@@ -1,0 +1,2759 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "section:Build",
+      "task:a1",
+      "task:task1",
+      "section:Ship",
+      "task:r1",
+      "task:m1"
+    ],
+    "report": {
+      "adaptations": [
+        "pinnedColumn"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 13.017,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Parser, 2024-05-06 to 2024-05-15",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 30.000,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 61.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 30.000,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 61.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "task:a1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Build",
+          "sourceRange": {
+            "end": 102,
+            "endColumn": 31,
+            "endLine": 5,
+            "start": 76,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Renderer, 2024-05-16 to 2024-05-29",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 30.000,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 91.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 30.000,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 91.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "task:task1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Build",
+          "sourceRange": {
+            "end": 130,
+            "endColumn": 28,
+            "endLine": 6,
+            "start": 107,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Review, critical, 2024-05-16 to 2024-05-21",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 30.000,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 151.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 30.000,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 151.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "task:r1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Ship",
+          "sourceRange": {
+            "end": 182,
+            "endColumn": 35,
+            "endLine": 8,
+            "start": 152,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Release, milestone, 2024-05-22",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 30.000,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 181.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 30.000,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 181.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "task:m1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Ship",
+          "sourceRange": {
+            "end": 223,
+            "endColumn": 41,
+            "endLine": 9,
+            "start": 187,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Section Build",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 90.000,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 31.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 30.000,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 31.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "section:Build",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 71,
+            "endColumn": 18,
+            "endLine": 4,
+            "start": 58,
+            "startColumn": 5,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Section Ship",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 90.000,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 121.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 30.000,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 121.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "section:Ship",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 147,
+            "endColumn": 17,
+            "endLine": 7,
+            "start": 135,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        }
+      ],
+      "height": 219.000,
+      "ops": [
+        {
+          "element": "section:Build",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[0]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 31.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[0]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 61.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[0]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 91.000
+            }
+          ]
+        },
+        {
+          "element": "section:Ship",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[1]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 121.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[1]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 151.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[1]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 387.200,
+              "x": 0.000,
+              "y": 181.000
+            }
+          ]
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "excludeBkgColor"
+          },
+          "height": 180.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 24.000,
+          "x": 151.200,
+          "y": 31.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "excludeBkgColor"
+          },
+          "height": 180.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 24.000,
+          "x": 235.200,
+          "y": 31.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "excludeBkgColor"
+          },
+          "height": 180.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 24.000,
+          "x": 319.200,
+          "y": 31.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 163.200,
+              "y": 211.000
+            },
+            {
+              "cmd": "L",
+              "x": 163.200,
+              "y": 31.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 247.200,
+              "y": 211.000
+            },
+            {
+              "cmd": "L",
+              "x": 247.200,
+              "y": 31.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 331.200,
+              "y": 211.000
+            },
+            {
+              "cmd": "L",
+              "x": 331.200,
+              "y": 31.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "element": "task:a1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "taskBkgColor"
+              },
+              "height": 25.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "taskBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.000,
+              "x": 91.200,
+              "y": 63.500
+            }
+          ]
+        },
+        {
+          "element": "task:task1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "taskBkgColor"
+              },
+              "height": 25.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "taskBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 168.000,
+              "x": 211.200,
+              "y": 93.500
+            }
+          ]
+        },
+        {
+          "element": "task:r1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "critBkgColor"
+              },
+              "height": 25.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "critBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 72.000,
+              "x": 211.200,
+              "y": 153.500
+            }
+          ]
+        },
+        {
+          "element": "task:m1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 283.200,
+                  "y": 181.858
+                },
+                {
+                  "cmd": "L",
+                  "x": 297.342,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 283.200,
+                  "y": 210.142
+                },
+                {
+                  "cmd": "L",
+                  "x": 269.058,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "taskBkgColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "taskBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 217.200,
+              "y": 31.000
+            },
+            {
+              "cmd": "L",
+              "x": 217.200,
+              "y": 211.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "todayLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "task:a1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 8.000,
+                "y": 67.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 78.450,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 8.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Parser",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "task:task1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 67.200,
+                "x": 8.000,
+                "y": 97.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 108.450,
+                  "end": 8,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 8.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Renderer",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "task:r1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 8.000,
+                "y": 157.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 168.450,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 8.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Review",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "task:m1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 8.000,
+                "y": 187.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 198.450,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 8.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "spans": [
+                {
+                  "end": 7,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "Release",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "section:Build",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 46.200,
+                "x": 8.000,
+                "y": 37.250
+              },
+              "color": {
+                "token": "titleColor"
+              },
+              "lines": [
+                {
+                  "baseline": 48.450,
+                  "end": 5,
+                  "start": 0,
+                  "width": 46.200,
+                  "x": 8.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Build",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "section:Ship",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 8.000,
+                "y": 127.250
+              },
+              "color": {
+                "token": "titleColor"
+              },
+              "lines": [
+                {
+                  "baseline": 138.450,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 8.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Ship",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "background"
+          },
+          "height": 23.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 387.200,
+          "x": 0.000,
+          "y": 8.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 127.200,
+            "y": 12.000
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 21.600,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 127.200
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-12",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 211.200,
+            "y": 12.000
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 21.600,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 211.200
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-19",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 295.200,
+            "y": 12.000
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 21.600,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 295.200
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-26",
+          "weight": 400
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 0.000,
+              "y": 31.000
+            },
+            {
+              "cmd": "L",
+              "x": 387.200,
+              "y": 31.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 83.200,
+              "y": 31.000
+            },
+            {
+              "cmd": "L",
+              "x": 83.200,
+              "y": 211.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "activeTaskBkgColor": "#595c5cff",
+          "activeTaskBorderColor": "#1f2020ff",
+          "altSectionBkgColor": "#333333ff",
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "critBkgColor": "#ff0000ff",
+          "critBorderColor": "#ff8888ff",
+          "doneTaskBkgColor": "#38383eff",
+          "doneTaskBorderColor": "#808080ff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "excludeBkgColor": "#eeeeeeff",
+          "ganttAxisText": "#cccccccc",
+          "ganttGridLine": "#cccccccc",
+          "ganttSection[0]": "#f4a8ff33",
+          "ganttSection[1]": "#33333333",
+          "ganttSection[2]": "#46ecd533",
+          "ganttSection[3]": "#33333333",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "sectionBkgColor": "#f4a8ffff",
+          "sectionBkgColor2": "#46ecd5ff",
+          "shadowColor": "#0000003d",
+          "taskBkgColor": "#1f2020ff",
+          "taskBorderColor": "#ccccccff",
+          "taskTextClickableColor": "#003163ff",
+          "taskTextColor": "#ccccccff",
+          "taskTextDarkColor": "#ccccccff",
+          "taskTextOutsideColor": "#ccccccff",
+          "textColor": "#ccccccff",
+          "titleColor": "#dfe0e0ff",
+          "todayLineColor": "#ff0000ff",
+          "vertLineColor": "#ccccccff"
+        },
+        "light": {
+          "activeTaskBkgColor": "#ffffffff",
+          "activeTaskBorderColor": "#ececfeff",
+          "altSectionBkgColor": "#ffffffff",
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "critBkgColor": "#ff0000ff",
+          "critBorderColor": "#ff8888ff",
+          "doneTaskBkgColor": "#d3d3d3ff",
+          "doneTaskBorderColor": "#808080ff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "excludeBkgColor": "#eeeeeeff",
+          "ganttAxisText": "#28253dcc",
+          "ganttGridLine": "#28253dcc",
+          "ganttSection[0]": "#f4a8ff33",
+          "ganttSection[1]": "#ffffff33",
+          "ganttSection[2]": "#46ecd533",
+          "ganttSection[3]": "#ffffff33",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "sectionBkgColor": "#f4a8ffff",
+          "sectionBkgColor2": "#46ecd5ff",
+          "shadowColor": "#0000000f",
+          "taskBkgColor": "#ececfeff",
+          "taskBorderColor": "#171717ff",
+          "taskTextClickableColor": "#003163ff",
+          "taskTextColor": "#28253dff",
+          "taskTextDarkColor": "#28253dff",
+          "taskTextOutsideColor": "#28253dff",
+          "textColor": "#28253dff",
+          "titleColor": "#000000ff",
+          "todayLineColor": "#ff0000ff",
+          "vertLineColor": "#171717ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "pinnedColumn"
+        ],
+        "measurerFallback": false
+      },
+      "stickyColumn": {
+        "corner": [
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "background"
+            },
+            "height": 23.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 8.000
+          },
+          {
+            "commands": [
+              {
+                "cmd": "M",
+                "x": 0.000,
+                "y": 31.000
+              },
+              {
+                "cmd": "L",
+                "x": 83.200,
+                "y": 31.000
+              }
+            ],
+            "fill": null,
+            "op": "path",
+            "stroke": {
+              "color": {
+                "token": "ganttGridLine"
+              },
+              "dash": [],
+              "width": 1.000
+            }
+          }
+        ],
+        "left": 0.000,
+        "ops": [
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "ganttSection[0]"
+            },
+            "height": 30.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 31.000
+          },
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "ganttSection[0]"
+            },
+            "height": 30.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 61.000
+          },
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "ganttSection[0]"
+            },
+            "height": 30.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 91.000
+          },
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "ganttSection[1]"
+            },
+            "height": 30.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 121.000
+          },
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "ganttSection[1]"
+            },
+            "height": 30.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 151.000
+          },
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "ganttSection[1]"
+            },
+            "height": 30.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 83.200,
+            "x": 0.000,
+            "y": 181.000
+          },
+          {
+            "box": {
+              "height": 17.500,
+              "width": 50.400,
+              "x": 8.000,
+              "y": 67.250
+            },
+            "color": {
+              "token": "textColor"
+            },
+            "lines": [
+              {
+                "baseline": 78.450,
+                "end": 6,
+                "start": 0,
+                "width": 50.400,
+                "x": 8.000
+              }
+            ],
+            "op": "text",
+            "size": 14.000,
+            "text": "Parser",
+            "weight": 400
+          },
+          {
+            "box": {
+              "height": 17.500,
+              "width": 67.200,
+              "x": 8.000,
+              "y": 97.250
+            },
+            "color": {
+              "token": "textColor"
+            },
+            "lines": [
+              {
+                "baseline": 108.450,
+                "end": 8,
+                "start": 0,
+                "width": 67.200,
+                "x": 8.000
+              }
+            ],
+            "op": "text",
+            "size": 14.000,
+            "text": "Renderer",
+            "weight": 400
+          },
+          {
+            "box": {
+              "height": 17.500,
+              "width": 50.400,
+              "x": 8.000,
+              "y": 157.250
+            },
+            "color": {
+              "token": "textColor"
+            },
+            "lines": [
+              {
+                "baseline": 168.450,
+                "end": 6,
+                "start": 0,
+                "width": 50.400,
+                "x": 8.000
+              }
+            ],
+            "op": "text",
+            "size": 14.000,
+            "text": "Review",
+            "weight": 400
+          },
+          {
+            "box": {
+              "height": 17.500,
+              "width": 58.800,
+              "x": 8.000,
+              "y": 187.250
+            },
+            "color": {
+              "token": "textColor"
+            },
+            "lines": [
+              {
+                "baseline": 198.450,
+                "end": 7,
+                "start": 0,
+                "width": 58.800,
+                "x": 8.000
+              }
+            ],
+            "op": "text",
+            "size": 14.000,
+            "spans": [
+              {
+                "end": 7,
+                "italic": true,
+                "role": "body",
+                "start": 0,
+                "weight": 400
+              }
+            ],
+            "text": "Release",
+            "weight": 400
+          },
+          {
+            "box": {
+              "height": 17.500,
+              "width": 46.200,
+              "x": 8.000,
+              "y": 37.250
+            },
+            "color": {
+              "token": "titleColor"
+            },
+            "lines": [
+              {
+                "baseline": 48.450,
+                "end": 5,
+                "start": 0,
+                "width": 46.200,
+                "x": 8.000
+              }
+            ],
+            "op": "text",
+            "size": 14.000,
+            "text": "Build",
+            "weight": 700
+          },
+          {
+            "box": {
+              "height": 17.500,
+              "width": 36.960,
+              "x": 8.000,
+              "y": 127.250
+            },
+            "color": {
+              "token": "titleColor"
+            },
+            "lines": [
+              {
+                "baseline": 138.450,
+                "end": 4,
+                "start": 0,
+                "width": 36.960,
+                "x": 8.000
+              }
+            ],
+            "op": "text",
+            "size": 14.000,
+            "text": "Ship",
+            "weight": 700
+          },
+          {
+            "commands": [
+              {
+                "cmd": "M",
+                "x": 83.200,
+                "y": 31.000
+              },
+              {
+                "cmd": "L",
+                "x": 83.200,
+                "y": 211.000
+              }
+            ],
+            "fill": null,
+            "op": "path",
+            "stroke": {
+              "color": {
+                "token": "ganttGridLine"
+              },
+              "dash": [],
+              "width": 1.000
+            }
+          }
+        ],
+        "right": 83.200
+      },
+      "stickyHeader": {
+        "bottom": 31.000,
+        "ops": [
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "background"
+            },
+            "height": 23.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 387.200,
+            "x": 0.000,
+            "y": 8.000
+          },
+          {
+            "box": {
+              "height": 15.000,
+              "width": 72.000,
+              "x": 127.200,
+              "y": 12.000
+            },
+            "color": {
+              "token": "ganttAxisText"
+            },
+            "lines": [
+              {
+                "baseline": 21.600,
+                "end": 10,
+                "start": 0,
+                "width": 72.000,
+                "x": 127.200
+              }
+            ],
+            "op": "text",
+            "size": 12.000,
+            "text": "2024-05-12",
+            "weight": 400
+          },
+          {
+            "box": {
+              "height": 15.000,
+              "width": 72.000,
+              "x": 211.200,
+              "y": 12.000
+            },
+            "color": {
+              "token": "ganttAxisText"
+            },
+            "lines": [
+              {
+                "baseline": 21.600,
+                "end": 10,
+                "start": 0,
+                "width": 72.000,
+                "x": 211.200
+              }
+            ],
+            "op": "text",
+            "size": 12.000,
+            "text": "2024-05-19",
+            "weight": 400
+          },
+          {
+            "box": {
+              "height": 15.000,
+              "width": 72.000,
+              "x": 295.200,
+              "y": 12.000
+            },
+            "color": {
+              "token": "ganttAxisText"
+            },
+            "lines": [
+              {
+                "baseline": 21.600,
+                "end": 10,
+                "start": 0,
+                "width": 72.000,
+                "x": 295.200
+              }
+            ],
+            "op": "text",
+            "size": 12.000,
+            "text": "2024-05-26",
+            "weight": 400
+          },
+          {
+            "commands": [
+              {
+                "cmd": "M",
+                "x": 0.000,
+                "y": 31.000
+              },
+              {
+                "cmd": "L",
+                "x": 387.200,
+                "y": 31.000
+              }
+            ],
+            "fill": null,
+            "op": "path",
+            "stroke": {
+              "color": {
+                "token": "ganttGridLine"
+              },
+              "dash": [],
+              "width": 1.000
+            }
+          }
+        ],
+        "top": 8.000
+      },
+      "width": 387.200
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "asAuthored",
+    "prior": null,
+    "reading": [
+      "section:Build",
+      "task:a1",
+      "task:task1",
+      "section:Ship",
+      "task:r1",
+      "task:m1"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 4.200,
+      "fits": false,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Parser, 2024-05-06 to 2024-05-15",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 25.000,
+            "width": 438.000,
+            "x": 75.000,
+            "y": 50.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 25.000,
+              "width": 438.000,
+              "x": 75.000,
+              "y": 50.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "task:a1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Build",
+          "sourceRange": {
+            "end": 102,
+            "endColumn": 31,
+            "endLine": 5,
+            "start": 76,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Renderer, 2024-05-16 to 2024-05-29",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 25.000,
+            "width": 612.000,
+            "x": 513.000,
+            "y": 80.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 25.000,
+              "width": 612.000,
+              "x": 513.000,
+              "y": 80.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "task:task1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Build",
+          "sourceRange": {
+            "end": 130,
+            "endColumn": 28,
+            "endLine": 6,
+            "start": 107,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Review, critical, 2024-05-16 to 2024-05-21",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 25.000,
+            "width": 262.000,
+            "x": 513.000,
+            "y": 110.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 25.000,
+              "width": 262.000,
+              "x": 513.000,
+              "y": 110.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "task:r1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Ship",
+          "sourceRange": {
+            "end": 182,
+            "endColumn": 35,
+            "endLine": 8,
+            "start": 152,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Release, milestone, 2024-05-22",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 28.284,
+            "width": 90.442,
+            "x": 760.858,
+            "y": 138.358
+          },
+          "hitShape": {
+            "box": {
+              "height": 28.284,
+              "width": 90.442,
+              "x": 760.858,
+              "y": 138.358
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "task:m1",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "section:Ship",
+          "sourceRange": {
+            "end": 223,
+            "endColumn": 41,
+            "endLine": 9,
+            "start": 187,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Section Build",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 60.000,
+            "width": 1162.500,
+            "x": 0.000,
+            "y": 48.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.000,
+              "width": 1162.500,
+              "x": 0.000,
+              "y": 48.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "section:Build",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 71,
+            "endColumn": 18,
+            "endLine": 4,
+            "start": 58,
+            "startColumn": 5,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Section Ship",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 60.000,
+            "width": 1162.500,
+            "x": 0.000,
+            "y": 108.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.000,
+              "width": 1162.500,
+              "x": 0.000,
+              "y": 108.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "section:Ship",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 147,
+            "endColumn": 17,
+            "endLine": 7,
+            "start": 135,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        }
+      ],
+      "height": 220.000,
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "excludeBkgColor"
+          },
+          "height": 135.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 87.000,
+          "x": 294.000,
+          "y": 35.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "excludeBkgColor"
+          },
+          "height": 135.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 87.000,
+          "x": 600.000,
+          "y": 35.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "excludeBkgColor"
+          },
+          "height": 135.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 88.000,
+          "x": 906.000,
+          "y": 35.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 119.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 119.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 206.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 206.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 294.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 294.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 381.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 381.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 469.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 469.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 556.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 556.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 644.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 644.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 731.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 731.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 819.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 819.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 906.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 906.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 994.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 994.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 1081.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "L",
+              "x": 1081.000,
+              "y": 35.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "ganttGridLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 83.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 83.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-07",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 170.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 170.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-09",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 258.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 258.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-11",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 345.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 345.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-13",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 433.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 433.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-15",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 520.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 520.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-17",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 608.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 608.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-19",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 695.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 695.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-21",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 783.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 783.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-23",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 870.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 870.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-25",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 958.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 958.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-27",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 72.000,
+            "x": 1045.000,
+            "y": 175.400
+          },
+          "color": {
+            "token": "ganttAxisText"
+          },
+          "lines": [
+            {
+              "baseline": 185.000,
+              "end": 10,
+              "start": 0,
+              "width": 72.000,
+              "x": 1045.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "2024-05-29",
+          "weight": 400
+        },
+        {
+          "element": "section:Build",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[0]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 1162.500,
+              "x": 0.000,
+              "y": 48.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[0]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 1162.500,
+              "x": 0.000,
+              "y": 78.000
+            }
+          ]
+        },
+        {
+          "element": "section:Ship",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[1]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 1162.500,
+              "x": 0.000,
+              "y": 108.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "ganttSection[1]"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 1162.500,
+              "x": 0.000,
+              "y": 138.000
+            }
+          ]
+        },
+        {
+          "element": "task:a1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "taskBkgColor"
+              },
+              "height": 25.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "taskBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 438.000,
+              "x": 75.000,
+              "y": 50.000
+            }
+          ]
+        },
+        {
+          "element": "task:task1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "taskBkgColor"
+              },
+              "height": 25.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "taskBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 612.000,
+              "x": 513.000,
+              "y": 80.000
+            }
+          ]
+        },
+        {
+          "element": "task:r1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "critBkgColor"
+              },
+              "height": 25.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "critBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 262.000,
+              "x": 513.000,
+              "y": 110.000
+            }
+          ]
+        },
+        {
+          "element": "task:m1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 775.000,
+                  "y": 138.358
+                },
+                {
+                  "cmd": "L",
+                  "x": 789.142,
+                  "y": 152.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 775.000,
+                  "y": 166.642
+                },
+                {
+                  "cmd": "L",
+                  "x": 760.858,
+                  "y": 152.500
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "taskBkgColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "taskBorderColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "task:a1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 268.800,
+                "y": 56.300
+              },
+              "color": {
+                "token": "taskTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 67.500,
+                  "end": 7,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 268.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Parser ",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "task:task1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 67.200,
+                "x": 785.400,
+                "y": 86.300
+              },
+              "color": {
+                "token": "taskTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 97.500,
+                  "end": 9,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 785.400
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Renderer ",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "task:r1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 618.800,
+                "y": 116.300
+              },
+              "color": {
+                "token": "taskTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 127.500,
+                  "end": 7,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 618.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Review ",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "task:m1",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 792.500,
+                "y": 146.300
+              },
+              "color": {
+                "token": "taskTextOutsideColor"
+              },
+              "lines": [
+                {
+                  "baseline": 157.500,
+                  "end": 8,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 792.500
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "spans": [
+                {
+                  "end": 8,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "Release ",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "section:Build",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 10.000,
+                "y": 73.000
+              },
+              "color": {
+                "token": "titleColor"
+              },
+              "lines": [
+                {
+                  "baseline": 84.200,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 10.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Build",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "section:Ship",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 17.500,
+                "width": 33.600,
+                "x": 10.000,
+                "y": 133.000
+              },
+              "color": {
+                "token": "titleColor"
+              },
+              "lines": [
+                {
+                  "baseline": 144.200,
+                  "end": 4,
+                  "start": 0,
+                  "width": 33.600,
+                  "x": 10.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Ship",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 535.000,
+              "y": 25.000
+            },
+            {
+              "cmd": "L",
+              "x": 535.000,
+              "y": 195.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "todayLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "activeTaskBkgColor": "#595c5cff",
+          "activeTaskBorderColor": "#1f2020ff",
+          "altSectionBkgColor": "#333333ff",
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "critBkgColor": "#ff0000ff",
+          "critBorderColor": "#ff8888ff",
+          "doneTaskBkgColor": "#38383eff",
+          "doneTaskBorderColor": "#808080ff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "excludeBkgColor": "#eeeeeeff",
+          "ganttAxisText": "#cccccccc",
+          "ganttGridLine": "#cccccccc",
+          "ganttSection[0]": "#f4a8ff33",
+          "ganttSection[1]": "#33333333",
+          "ganttSection[2]": "#46ecd533",
+          "ganttSection[3]": "#33333333",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "sectionBkgColor": "#f4a8ffff",
+          "sectionBkgColor2": "#46ecd5ff",
+          "shadowColor": "#0000003d",
+          "taskBkgColor": "#1f2020ff",
+          "taskBorderColor": "#ccccccff",
+          "taskTextClickableColor": "#003163ff",
+          "taskTextColor": "#ccccccff",
+          "taskTextDarkColor": "#ccccccff",
+          "taskTextOutsideColor": "#ccccccff",
+          "textColor": "#ccccccff",
+          "titleColor": "#dfe0e0ff",
+          "todayLineColor": "#ff0000ff",
+          "vertLineColor": "#ccccccff"
+        },
+        "light": {
+          "activeTaskBkgColor": "#ffffffff",
+          "activeTaskBorderColor": "#ececfeff",
+          "altSectionBkgColor": "#ffffffff",
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "critBkgColor": "#ff0000ff",
+          "critBorderColor": "#ff8888ff",
+          "doneTaskBkgColor": "#d3d3d3ff",
+          "doneTaskBorderColor": "#808080ff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "excludeBkgColor": "#eeeeeeff",
+          "ganttAxisText": "#28253dcc",
+          "ganttGridLine": "#28253dcc",
+          "ganttSection[0]": "#f4a8ff33",
+          "ganttSection[1]": "#ffffff33",
+          "ganttSection[2]": "#46ecd533",
+          "ganttSection[3]": "#ffffff33",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "sectionBkgColor": "#f4a8ffff",
+          "sectionBkgColor2": "#46ecd5ff",
+          "shadowColor": "#0000000f",
+          "taskBkgColor": "#ececfeff",
+          "taskBorderColor": "#171717ff",
+          "taskTextClickableColor": "#003163ff",
+          "taskTextColor": "#28253dff",
+          "taskTextDarkColor": "#28253dff",
+          "taskTextOutsideColor": "#28253dff",
+          "textColor": "#28253dff",
+          "titleColor": "#000000ff",
+          "todayLineColor": "#ff0000ff",
+          "vertLineColor": "#171717ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 1200.000
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  }
+]

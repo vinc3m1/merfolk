@@ -1,0 +1,93 @@
+{
+  "model": {
+    "dateFormat": "YYYY-ww",
+    "scheduleError": "dayjs cannot format 'w' without its week or time zone plugin",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "2d",
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 50,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 33,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-05"
+      },
+      {
+        "elementId": "task:b",
+        "end": "2d",
+        "id": "b",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 72,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 55,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "2024-00"
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 73,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 55,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

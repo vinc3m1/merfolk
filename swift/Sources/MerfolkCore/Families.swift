@@ -2,9 +2,9 @@
 //
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
 // scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift, ErFamily.swift and
-// PieFamily.swift for the others), and its model in its own file (FlowchartModel.swift,
-// SequenceModel.swift, StateModel.swift, ClassModel.swift, ErModel.swift, PieModel.swift). Everything is wired here and in DiagramModel
-// already, so a family adds code to its own files and never edits this one.
+// PieFamily.swift, GanttFamily.swift for the others), and its model in its own file (FlowchartModel.swift,
+// SequenceModel.swift, StateModel.swift, ClassModel.swift, ErModel.swift, PieModel.swift, GanttModel.swift).
+// Everything is wired here and in DiagramModel, so a family adds code to its own files and a line here.
 
 enum Families {
     /// Parses `source`: the source length limit, Mermaid's preprocessing, Mermaid's detectType, then
@@ -39,6 +39,9 @@ enum Families {
         case .pie:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = PieFamily.parse(context)
+        case .gantt:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = GanttFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -54,10 +57,10 @@ enum Families {
         return parser.faulted ? nil : result
     }
 
-    /// The scene for `model`: `Merfolk.scene`'s work, by family.
+    /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt charts.
     static func scene(
         _ model: DiagramModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double? = nil
     ) -> SceneResult {
         switch model {
         case .flowchart(let m): flowchartScene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
@@ -66,6 +69,8 @@ enum Families {
         case .classDiagram(let m): ClassFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .er(let m): ErFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .pie(let m): PieFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .gantt(let m):
+            GanttFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior, now: now)
         }
     }
 
@@ -78,6 +83,7 @@ enum Families {
         case .classDiagram(let m): ClassFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .er(let m): ErFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .pie(let m): PieFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .gantt(let m): GanttFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -100,6 +106,7 @@ enum Families {
         case .er(let m): .er(ErFamily.withDirection(m, direction))
         // A pie chart has no direction, so the session never holds one for it.
         case .pie: model
+        case .gantt(let m): .gantt(GanttFamily.withDirection(m, direction))
         }
     }
 
@@ -112,12 +119,14 @@ enum Families {
         case .classDiagram: ClassFamily.supported
         case .er: ErFamily.supported
         case .pie: PieFamily.supported
+        case .gantt: GanttFamily.supported
         }
     }
 
     /// Every family's own diagnostic codes, in registry order (the shared ones are in `DiagnosticCode.all` first).
     static var familyCodes: [DiagnosticCode] {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
+            + GanttFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

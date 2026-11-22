@@ -1,0 +1,12 @@
+{
+  "description": "Ids that are names of JavaScript's object prototype: `constructor` is found once a task has it; `__proto__` is never found.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1300,6 +1300,12 @@ class ConfigSection {
     /// A directive that is not `init` or `initialize`, such as `%%{wrap}%%`, in source order, with its
     /// original range. True when the family reads it; otherwise the reader reports it as ignored (`MF2008`).
     func readDirective(_ type: String, _ start: Int, _ end: Int, _ reader: ConfigReader) -> Bool { false }
+
+    /// A top-level frontmatter key other than `title` and `config`, such as the Gantt chart's
+    /// `displayMode` (Mermaid's frontmatter reads `title`, `displayMode` and `config` only), after the
+    /// frontmatter's `config:`. True when the family reads it; otherwise it is ignored, as in Mermaid.
+    @discardableResult
+    func readFrontmatterKey(_ key: String, _ value: ConfigValue, _ reader: ConfigReader) -> Bool { false }
 }
 
 /// A family that reads none of its own settings yet: each key is an `MF2008` info, as merfolk does not use it.
@@ -1527,6 +1533,12 @@ final class ConfigReader {
                     sanitize(v, false, false)
                     readConfig(v, false, false)
                 }
+            }
+        }
+        for i in 0..<root.keys.count where i < root.values.count {
+            let key = root.keys[i]
+            if key != Array("title".utf16) && key != Array("config".utf16) {
+                section.readFrontmatterKey(utf16String(key), root.values[i], self)
             }
         }
         return true

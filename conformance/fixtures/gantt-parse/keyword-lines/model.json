@@ -1,0 +1,124 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "diagramTitle": "of the plan : a, 2024-01-01, 1d",
+    "sections": [
+      "Real one"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:s",
+        "end": "1d",
+        "endTime": 1704153600000,
+        "id": "s",
+        "label": "Sectionals ",
+        "order": 0,
+        "range": {
+          "end": 107,
+          "endColumn": 34,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      },
+      {
+        "elementId": "task:c1",
+        "end": "1d",
+        "endTime": 1704240000000,
+        "id": "c1",
+        "label": "Clicker ",
+        "order": 1,
+        "range": {
+          "end": 160,
+          "endColumn": 32,
+          "endLine": 6,
+          "start": 133,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "Real one",
+        "start": "2024-01-02",
+        "startTime": 1704153600000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 78,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 129,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 112,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 161,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 133,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

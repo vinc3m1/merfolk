@@ -1261,6 +1261,13 @@ internal abstract class ConfigSection {
      * original range. True when the family reads it; otherwise the reader reports it as ignored (`MF2008`).
      */
     open fun readDirective(type: String, start: Int, end: Int, reader: ConfigReader): Boolean = false
+
+    /**
+     * A top-level frontmatter key other than `title` and `config`, such as the Gantt chart's
+     * `displayMode` (Mermaid's frontmatter reads `title`, `displayMode` and `config` only), after the
+     * frontmatter's `config:`. True when the family reads it; otherwise it is ignored, as in Mermaid.
+     */
+    open fun readFrontmatterKey(key: String, value: ConfigValue, reader: ConfigReader): Boolean = false
 }
 
 /** A family that reads none of its own settings yet: each key is an `MF2008` info, as merfolk does not use it. */
@@ -1434,6 +1441,10 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
                     readConfig(v, false, false)
                 }
             }
+        }
+        for (i in root.keys.indices) {
+            val key = root.keys[i]
+            if (key != "title" && key != "config") section.readFrontmatterKey(key, root.values[i], this)
         }
         return true
     }

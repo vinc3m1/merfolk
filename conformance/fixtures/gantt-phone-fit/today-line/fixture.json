@@ -1,0 +1,10 @@
+{
+  "description": "On a phone with the host's clock: the today line crosses the timeline behind the pinned task names; as authored too.",
+  "licence": "MIT OR Apache-2.0",
+  "now": 1715862896789,
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ]
+}

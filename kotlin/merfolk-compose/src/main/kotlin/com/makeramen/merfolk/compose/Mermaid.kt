@@ -104,6 +104,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *   ([MermaidAdaptation.Adaptive], the default: tighter spacing, narrower labels and a left-to-right
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
  *   source asks. The width is read inside [modifier], so padding there is left out of it.
+ * @param now the time a Gantt chart's today line marks, in milliseconds since the epoch
+ *   (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
+ *   line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: pass a new time to move it.
  * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
  *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
  *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
@@ -121,6 +124,7 @@ public fun Mermaid(
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
     adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
+    now: Long? = null,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
@@ -133,7 +137,7 @@ public fun Mermaid(
     // passes its constraints on unchanged: the diagram inside sizes itself exactly as it would alone.
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
-        val target = MermaidLayoutTarget.of(width, adaptation, zoom.minTextSize)
+        val target = MermaidLayoutTarget.of(width, adaptation, zoom.minTextSize).withClock(now)
         val state = rememberMermaidState(source, isComplete, style, target)
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
@@ -209,7 +213,8 @@ private class MermaidHolder(
  * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram).
  * A diagram already in the scene cache is ready on the first frame. Pass the whole text so far each
  * time while it streams in, with [isComplete] false. [target] is the width class and adaptation to
- * lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`); as authored by default.
+ * lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`, with `withClock` for a Gantt chart's
+ * today line); as authored by default.
  */
 @Composable
 public fun rememberMermaidState(
@@ -317,6 +322,7 @@ private fun MermaidDiagramContent(
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
     val visibleTop = remember { mutableFloatStateOf(0f) }
+    val visibleLeft = remember { mutableFloatStateOf(0f) }
     fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
     fun fire(element: MermaidElement) {
         currentOnTap?.invoke(MermaidTapEvent.of(element))
@@ -433,10 +439,15 @@ private fun MermaidDiagramContent(
                 )
             }
             .onGloballyPositioned { coordinates ->
-                if (!diagram.hasStickyHeader) return@onGloballyPositioned
-                val top = coordinates.boundsInWindow().top - coordinates.positionInWindow().y
+                if (!diagram.hasStickyHeader && !diagram.hasStickyColumn) return@onGloballyPositioned
+                val bounds = coordinates.boundsInWindow()
+                val position = coordinates.positionInWindow()
+                val top = bounds.top - position.y
                 val clamped = if (top > 0f) top else 0f
                 if (clamped != visibleTop.floatValue) visibleTop.floatValue = clamped
+                val left = bounds.left - position.x
+                val clampedLeft = if (left > 0f) left else 0f
+                if (clampedLeft != visibleLeft.floatValue) visibleLeft.floatValue = clampedLeft
             }
             .drawBehind {
                 holder.version // redraw on every pan and zoom
@@ -450,6 +461,10 @@ private fun MermaidDiagramContent(
                     }
                     // A sequence diagram's participant row, pinned to the top of what shows.
                     if (diagram.hasStickyHeader) renderer.drawStickyHeader(native, diagram, style, dark, fit, visibleTop.floatValue, size.width)
+                    // A Gantt chart's task names on a phone, pinned to the left of what shows.
+                    if (diagram.hasStickyColumn) {
+                        renderer.drawStickyColumn(native, diagram, style, dark, fit, visibleLeft.floatValue, visibleTop.floatValue, size.height)
+                    }
                 }
             },
     ) { measurables, constraints ->

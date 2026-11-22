@@ -1,0 +1,124 @@
+{
+  "model": {
+    "axisFormat": "%Y",
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "Long"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:e1",
+        "end": "40y",
+        "endTime": 1898553600000,
+        "id": "e1",
+        "label": "Era ",
+        "order": 0,
+        "range": {
+          "end": 87,
+          "endColumn": 27,
+          "endLine": 5,
+          "start": 63,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "section": "Long",
+        "start": "1990-03-01",
+        "startTime": 636249600000
+      },
+      {
+        "elementId": "task:task1",
+        "end": "25y",
+        "endTime": 2687472000000,
+        "id": "task1",
+        "label": "Next ",
+        "order": 1,
+        "range": {
+          "end": 109,
+          "endColumn": 22,
+          "endLine": 6,
+          "start": 90,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "section": "Long",
+        "start": "after e1",
+        "startTime": 1898553600000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 63,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 90,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

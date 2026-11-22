@@ -1,0 +1,10 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-ww",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [],
+  "tasksError": "t.week is not a function",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

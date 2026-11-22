@@ -62,6 +62,31 @@ struct MermaidUIViewTests {
         }
     }
 
+    @Test func aGanttChartPinsItsTaskNamesWhenItPansSideways() async throws {
+        let view = MermaidUIView()
+        view.now = Date(timeIntervalSince1970: 1_795_003_200)
+        view.setSource(
+            "gantt\n  dateFormat YYYY-MM-DD\n  section Build\n  Parser :a1, 2026-11-02, 10d\n  Renderer :after a1, 30d\n"
+                + "  section Ship\n  Release :milestone, 2026-12-20, 0d\n%% \(UUID().uuidString)"
+        )
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        let d = try #require(view.diagram)
+        #expect(d.adaptations == [.pinnedColumn])
+        window.layoutIfNeeded()
+        let overlay = try #require(view.subviews.first { $0 is StickyHeaderView })
+        let scroll = try #require(view.subviews.compactMap { $0 as? UIScrollView }.first)
+        // At rest the task names are in their own place: nothing pinned.
+        #expect(scroll.contentOffset.x <= 0.5)
+        #expect(overlay.isHidden)
+        // Panned sideways: the column is drawn again at the left.
+        scroll.contentOffset = CGPoint(x: 200, y: scroll.contentOffset.y)
+        #expect(!overlay.isHidden)
+        scroll.contentOffset = CGPoint(x: 0, y: scroll.contentOffset.y)
+        #expect(overlay.isHidden)
+        window.isHidden = true
+    }
+
     @Test func aTapReturnsTheElementId() async throws {
         let view = MermaidUIView()
         var taps: [MermaidTapEvent] = []

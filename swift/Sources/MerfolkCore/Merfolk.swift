@@ -40,6 +40,11 @@ public struct Merfolk: Sendable {
     /// `policy` ``LayoutPolicy/adaptive`` fits the diagram to `viewport` (tier 1 of the planner); the
     /// scene's report says what changed and holds the decision to pass back as `prior` next time.
     ///
+    /// `now` is the host's clock for a Gantt chart: its local wall-clock time, in milliseconds since
+    /// 1970-01-01T00:00 in the host's time zone (the instant plus the zone's offset). The core never
+    /// reads a clock: with nil, the chart has no today line, and what Mermaid takes from today (a task
+    /// after an id that does not exist, date fields a `dateFormat` leaves out) is 1970-01-01.
+    ///
     /// Internal tier. Kotlin also catches exceptions here. Swift cannot catch a trap and needs no
     /// counterpart: the Pele port validates its graph before it runs, and every index the layout and
     /// scene builder use is built from the model or from that graph.
@@ -50,9 +55,10 @@ public struct Merfolk: Sendable {
         control: Control? = nil,
         viewport: Viewport = .unbounded,
         policy: LayoutPolicy = .asAuthored,
-        prior: AdaptationDecision? = nil
+        prior: AdaptationDecision? = nil,
+        now: Double? = nil
     ) -> SceneResult {
-        Families.scene(model, measurer, theme, control ?? Control(), viewport: viewport, policy: policy, prior: prior)
+        Families.scene(model, measurer, theme, control ?? Control(), viewport: viewport, policy: policy, prior: prior, now: now)
     }
 
     private func internalError(_ detail: String) -> ParseResult {

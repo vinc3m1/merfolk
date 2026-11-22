@@ -2,7 +2,7 @@
 // docs corpus), de-duplicated.
 // Usage: node harvest.mjs --mermaid <mermaid checkout at mermaid@12.2.0> [--family <name>] [--pele <flowchart-docs.json>]
 //                         --work <scratch dir> --out <harvest.json>
-// --family is flowchart (the default), sequence, state, class, er or pie (families.mjs).
+// --family is flowchart (the default), sequence, state, class, er, pie or gantt (families.mjs).
 // The output is [{name, text, origins: [..]}], in a stable order. See README.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -160,7 +160,7 @@ async function recordSpec(file) {
     }
   });
   // Named imports: the test globals for vitest's names, a few real helpers, anything for the rest.
-  const fixed = { setConfig: () => {}, setSiteConfig: () => {}, cleanupComments: (s) => s };
+  const fixed = { setConfig: () => {}, setSiteConfig: () => {}, cleanupComments: (s) => s, convert };
   // Named imports that are parse calls themselves (the parser package's `pieParse`): they record too.
   for (const name of FAMILIES[family].recordCalls ?? []) fixed[name] = (s) => (anything.parse(s), anything);
   const testNames = ['describe', 'it', 'test', 'expect', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll'];
@@ -168,7 +168,15 @@ async function recordSpec(file) {
     {},
     { get: (_, key) => (testNames.includes(key) ? globalThis[key] : key in fixed ? fixed[key] : anything) },
   );
-  const modules = { flow: anything, named };
+  // The gantt database spec drives ganttDb's calls directly: each run of calls up to getTasks() is
+  // written back as the source that would make them (ganttRecorder).
+  const flow = family === 'gantt' && path.basename(file) === 'ganttDb.spec.ts' ? ganttRecorder(anything, (s) => {
+    if (!seen.has(s)) {
+      seen.add(s);
+      recorded.push(s);
+    }
+  }) : anything;
+  const modules = { flow, named };
   let src = fs.readFileSync(file, 'utf8');
   src = src.replace(/^import\s+type\s+[^;]*;?$/gm, '');
   src = src.replace(/^import\s+(\w+)\s*,\s*\{([^}]*)\}\s+from\s+['"][^'"]+['"];?/gm, (_, def, names) =>
@@ -189,6 +197,8 @@ async function recordSpec(file) {
   it.skip = it;
   it.only = it;
   it.todo = () => {};
+  it.skipIf = () => it;
+  it.runIf = () => it;
   it.each = (table) => (name, fn) => table.forEach((row) => run(fn, Array.isArray(row) ? row : [row]));
   const describe = (name, fn) => {
     hooks.push([]);
@@ -196,6 +206,8 @@ async function recordSpec(file) {
     hooks.pop();
   };
   describe.skip = describe;
+  describe.skipIf = () => describe;
+  describe.runIf = () => describe;
   describe.only = describe;
   describe.each = (table) => (name, fn) => table.forEach((row) => describe(name, () => fn(...(Array.isArray(row) ? row : [row]))));
   Object.assign(globalThis, {
@@ -223,6 +235,55 @@ async function recordSpec(file) {
     }
   }
   return recorded;
+}
+
+/** Mermaid's tests/util.ts `convert`: a jest-style table template as a list of objects. */
+function convert(template, ...params) {
+  const header = template[0].trim().split('|').map((s) => s.trim());
+  const out = [];
+  for (let i = 0; i < params.length; i += header.length) {
+    const chunk = params.slice(i, i + header.length);
+    out.push(Object.fromEntries(chunk.map((v, k) => [header[k], v])));
+  }
+  return out;
+}
+
+/**
+ * A stand-in for ganttDb that writes each test's calls back as gantt source lines (`setDateFormat(f)`
+ * is `dateFormat f`, `addTask(d, data)` is `d :data`, …) and hands the source to `onSource` when the
+ * test asks for the tasks; `clear()` starts again. Anything else is `anything`.
+ */
+function ganttRecorder(anything, onSource) {
+  let lines = [];
+  const line = (text) => (lines.push(text), anything);
+  const calls = {
+    clear: () => ((lines = []), anything),
+    setDateFormat: (t) => line('dateFormat ' + t),
+    setAxisFormat: (t) => line('axisFormat ' + t),
+    setTickInterval: (t) => line('tickInterval ' + t),
+    setTodayMarker: (t) => line('todayMarker ' + t),
+    enableInclusiveEndDates: () => line('inclusiveEndDates'),
+    setExcludes: (t) => line('excludes ' + t),
+    setIncludes: (t) => line('includes ' + t),
+    setWeekday: (t) => line('weekday ' + t),
+    setWeekend: (t) => line('weekend ' + t),
+    setDiagramTitle: (t) => line('title ' + t),
+    setAccTitle: (t) => line('accTitle: ' + t),
+    setAccDescription: (t) => line('accDescr: ' + t),
+    addSection: (t) => line('section ' + t),
+    addTask: (d, data) => line(d + ' :' + data),
+    setLink: (ids, url) => line(`click ${ids} href "${url}"`),
+    setClickEvent: (ids, fn, args) => line(`click ${ids} call ${fn}(${args ?? ''})`),
+    getTasks: () => {
+      if (lines.length) onSource('gantt\n' + lines.map((l) => '  ' + l).join('\n') + '\n');
+      return anything;
+    },
+  };
+  return new Proxy(function () {}, {
+    get: (_, prop) => (prop === 'then' ? undefined : typeof prop === 'string' && prop in calls ? calls[prop] : anything),
+    apply: () => anything,
+    construct: () => anything,
+  });
 }
 
 /** A value that tolerates any use: every property and call gives itself back; `parse(text)` records text. */

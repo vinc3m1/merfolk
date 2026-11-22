@@ -1,0 +1,36 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends"
+  ],
+  "sections": [
+    "Section"
+  ],
+  "tasks": [
+    {
+      "endTime": 1707696000000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1707696000000,
+      "section": "Section",
+      "startTime": 1704067200000,
+      "task": "A task          "
+    },
+    {
+      "endTime": 1710115200000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1710115200000,
+      "section": "Section",
+      "startTime": 1707696000000,
+      "task": "Another task    "
+    }
+  ],
+  "title": "A Gantt Diagram Excluding Fri - Sat weekends",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

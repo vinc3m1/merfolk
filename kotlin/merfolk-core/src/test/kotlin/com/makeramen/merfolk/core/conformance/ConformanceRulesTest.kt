@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
+import com.makeramen.merfolk.core.GanttFamily
 import com.makeramen.merfolk.core.PieFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
@@ -106,7 +107,8 @@ class ConformanceRulesTest {
 
     /**
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
-     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, pie `MFx5xx`).
+     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
+     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -117,11 +119,19 @@ class ConformanceRulesTest {
             assertTrue(seen.add(code.code), "${code.code} is in DiagnosticCode.ALL twice")
             assertTrue(doc.contains("| `${code.code}` |"), "${code.code} is not in conformance/diagnostics.md")
         }
-        val families = listOf(SequenceFamily.CODES to 1, StateFamily.CODES to 2, ClassFamily.CODES to 3, ErFamily.CODES to 4, PieFamily.CODES to 5)
-        for ((codes, hundred) in families) {
+        // Each family's block within every thousand: its first code and its size.
+        val families = listOf(
+            Triple(SequenceFamily.CODES, 100, 100),
+            Triple(StateFamily.CODES, 200, 100),
+            Triple(ClassFamily.CODES, 300, 100),
+            Triple(ErFamily.CODES, 400, 100),
+            Triple(PieFamily.CODES, 500, 20),
+            Triple(GanttFamily.CODES, 520, 20),
+        )
+        for ((codes, first, size) in families) {
             for (code in codes) {
-                val n = code.code.removePrefix("MF").toInt()
-                assertEquals(hundred, n % 1000 / 100, "${code.code} is outside its family's range")
+                val n = code.code.removePrefix("MF").toInt() % 1000
+                assertTrue(n >= first && n < first + size, "${code.code} is outside its family's range")
             }
         }
     }

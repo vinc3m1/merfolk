@@ -1,0 +1,12 @@
+{
+  "description": "A chain written backwards, longer than Mermaid's eleven passes: the last tasks stay unscheduled.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "axisFormat": " %Hh%M",
+  "dateFormat": " HH:mm:ss",
+  "diagramType": "gantt",
+  "sections": [
+    "DB Clean",
+    "Sessions"
+  ],
+  "tasks": [
+    {
+      "endTime": 1715861400000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715860800000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715863320000,
+      "id": "task2",
+      "order": 1,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715862600000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715864880000,
+      "id": "task3",
+      "order": 2,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715864400000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715866740000,
+      "id": "task4",
+      "order": 3,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715866200000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715868780000,
+      "id": "task5",
+      "order": 4,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715868000000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715870400000,
+      "id": "task6",
+      "order": 5,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715869800000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715872260000,
+      "id": "task7",
+      "order": 6,
+      "processed": true,
+      "section": "DB Clean",
+      "startTime": 1715871600000,
+      "task": "Clean"
+    },
+    {
+      "endTime": 1715864580000,
+      "id": "task8",
+      "order": 7,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715860800000,
+      "task": "A"
+    },
+    {
+      "endTime": 1715863320000,
+      "id": "task9",
+      "order": 8,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715862600000,
+      "task": "B"
+    },
+    {
+      "endTime": 1715865420000,
+      "id": "task10",
+      "order": 9,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715864700000,
+      "task": "C"
+    },
+    {
+      "endTime": 1715866740000,
+      "id": "task11",
+      "order": 10,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715864760000,
+      "task": "D"
+    },
+    {
+      "endTime": 1715868600000,
+      "id": "task12",
+      "order": 11,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715865300000,
+      "task": "E"
+    },
+    {
+      "endTime": 1715866320000,
+      "id": "task13",
+      "order": 12,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715865600000,
+      "task": "F"
+    },
+    {
+      "endTime": 1715867400000,
+      "id": "task14",
+      "order": 13,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715866320000,
+      "task": "G"
+    },
+    {
+      "endTime": 1715868600000,
+      "id": "task15",
+      "order": 14,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715867400000,
+      "task": "H"
+    },
+    {
+      "endTime": 1715869200000,
+      "id": "task16",
+      "order": 15,
+      "processed": true,
+      "section": "Sessions",
+      "startTime": 1715868600000,
+      "task": "I"
+    }
+  ],
+  "title": "GANTT compact",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

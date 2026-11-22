@@ -1,0 +1,197 @@
+{
+  "axisFormat": "",
+  "dateFormat": "               :YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    ":excludes",
+    "the",
+    "named",
+    "dates/days",
+    "from",
+    "being",
+    "included",
+    "in",
+    "a",
+    "charted",
+    "task.."
+  ],
+  "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "endTime": 1388966400000,
+      "id": "des1",
+      "manualEndTime": true,
+      "order": 0,
+      "processed": true,
+      "section": "A section",
+      "startTime": 1388966400000,
+      "task": "Completed task            "
+    },
+    {
+      "active": true,
+      "endTime": 1389484800000,
+      "id": "des2",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1389484800000,
+      "section": "A section",
+      "startTime": 1389225600000,
+      "task": "Active task               "
+    },
+    {
+      "endTime": 1389916800000,
+      "id": "des3",
+      "order": 2,
+      "processed": true,
+      "renderEndTime": 1389916800000,
+      "section": "A section",
+      "startTime": 1389484800000,
+      "task": "Future task               "
+    },
+    {
+      "endTime": 1390348800000,
+      "id": "des4",
+      "order": 3,
+      "processed": true,
+      "renderEndTime": 1390348800000,
+      "section": "A section",
+      "startTime": 1389916800000,
+      "task": "Future task2              "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389052800000,
+      "id": "task1",
+      "order": 4,
+      "processed": true,
+      "renderEndTime": 1389052800000,
+      "section": "Critical tasks",
+      "startTime": 1388966400000,
+      "task": "Completed task in the critical line "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389139200000,
+      "id": "task2",
+      "order": 5,
+      "processed": true,
+      "renderEndTime": 1389139200000,
+      "section": "Critical tasks",
+      "startTime": 1388966400000,
+      "task": "Implement parser and jison          "
+    },
+    {
+      "active": true,
+      "crit": true,
+      "endTime": 1389398400000,
+      "id": "task3",
+      "order": 6,
+      "processed": true,
+      "renderEndTime": 1389398400000,
+      "section": "Critical tasks",
+      "startTime": 1389139200000,
+      "task": "Create tests for parser             "
+    },
+    {
+      "crit": true,
+      "endTime": 1389830400000,
+      "id": "task4",
+      "order": 7,
+      "processed": true,
+      "renderEndTime": 1389830400000,
+      "section": "Critical tasks",
+      "startTime": 1389398400000,
+      "task": "Future task in critical line        "
+    },
+    {
+      "endTime": 1390003200000,
+      "id": "task5",
+      "order": 8,
+      "processed": true,
+      "renderEndTime": 1390003200000,
+      "section": "Critical tasks",
+      "startTime": 1389830400000,
+      "task": "Create tests for renderer           "
+    },
+    {
+      "endTime": 1390089600000,
+      "id": "task6",
+      "order": 9,
+      "processed": true,
+      "renderEndTime": 1390089600000,
+      "section": "Critical tasks",
+      "startTime": 1390003200000,
+      "task": "Add to mermaid                      "
+    },
+    {
+      "active": true,
+      "endTime": 1389225600000,
+      "id": "a1",
+      "order": 10,
+      "processed": true,
+      "renderEndTime": 1389225600000,
+      "section": "Documentation",
+      "startTime": 1388966400000,
+      "task": "Describe gantt syntax               "
+    },
+    {
+      "endTime": 1389297600000,
+      "id": "task7",
+      "order": 11,
+      "processed": true,
+      "section": "Documentation",
+      "startTime": 1389225600000,
+      "task": "Add gantt diagram to demo page      "
+    },
+    {
+      "endTime": 1389398400000,
+      "id": "doc1",
+      "order": 12,
+      "processed": true,
+      "renderEndTime": 1389398400000,
+      "section": "Documentation",
+      "startTime": 1389225600000,
+      "task": "Add another diagram to demo page    "
+    },
+    {
+      "endTime": 1389657600000,
+      "id": "task8",
+      "order": 13,
+      "processed": true,
+      "renderEndTime": 1389657600000,
+      "section": "Last section",
+      "startTime": 1389398400000,
+      "task": "Describe gantt syntax               "
+    },
+    {
+      "endTime": 1389729600000,
+      "id": "task9",
+      "order": 14,
+      "processed": true,
+      "section": "Last section",
+      "startTime": 1389657600000,
+      "task": "Add gantt diagram to demo page      "
+    },
+    {
+      "endTime": 1389902400000,
+      "id": "task10",
+      "order": 15,
+      "processed": true,
+      "renderEndTime": 1389902400000,
+      "section": "Last section",
+      "startTime": 1389729600000,
+      "task": "Add another diagram to demo page    "
+    }
+  ],
+  "title": "                    Adding GANTT diagram functionality to mermaid",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

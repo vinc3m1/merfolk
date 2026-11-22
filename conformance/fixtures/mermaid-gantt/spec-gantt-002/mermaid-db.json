@@ -1,0 +1,10 @@
+{
+  "axisFormat": "",
+  "dateFormat": "yyyy-mm-dd",
+  "diagramType": "gantt",
+  "inclusiveEndDates": true,
+  "sections": [],
+  "tasks": [],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

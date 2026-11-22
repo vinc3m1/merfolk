@@ -7,6 +7,7 @@ How sequence, state, class and ER diagrams plug into merfolk, so the four famili
 - **Revised**: 2026-11-22T05:30-08:00 (state diagrams landed in both cores: parser, StateDB port, Pele's state layout and the scene; conformance/README.md, "State diagrams")
 - **Revised**: 2026-11-22T12:00-08:00 (pie charts landed as a sixth family, without a stub: `DiagramFamily.PIE`, `PieModel` in `DiagramModel`, the `Families` dispatch, the conformance hooks and the `mermaid-pie` corpus; see [the pie chart design](2026-11-22-pie-charts.md))
 - **Revised**: 2026-11-22T07:10-08:00 (sequence, state, class and ER merged together: `Families` draws `LayoutPolicy.TRANSCRIPT` as `ADAPTIVE` for every family but sequence, in the scene and the size guess, the one edit to the shared files; the agreement of each corpus is in conformance/README.md, "The Mermaid oracle")
+- **Revised**: 2026-11-22T09:50-08:00 (Gantt charts, a sixth family, on the same plumbing ([Gantt charts](2026-11-22-gantt-charts.md)): `DiagramFamily.GANTT` (Swift `.gantt`), `GanttFamily`, the `.gantt` model case; edits to the shared files: `Merfolk.scene` and `Families.scene` take the host's clock (`now`, read only by Gantt charts), `FlowConfig` lets a family's config section read a frontmatter key of its own (`displayMode`), `Scene.stickyColumn`, the adaptation name `pinnedColumn`, and the theme resolver's palette includes the Gantt tokens it derives)
 
 ## What a source goes through
 

@@ -1,0 +1,85 @@
+{
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends"
+  ],
+  "sections": [
+    "A section",
+    "Critical tasks"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "endTime": 1389139200000,
+      "id": "des1",
+      "manualEndTime": true,
+      "order": 0,
+      "processed": true,
+      "section": "A section",
+      "startTime": 1388966400000,
+      "task": "Completed task            "
+    },
+    {
+      "active": true,
+      "endTime": 1389657600000,
+      "id": "des2",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1389657600000,
+      "section": "A section",
+      "startTime": 1389225600000,
+      "task": "Active task               "
+    },
+    {
+      "endTime": 1390262400000,
+      "id": "des3",
+      "order": 2,
+      "processed": true,
+      "renderEndTime": 1390262400000,
+      "section": "A section",
+      "startTime": 1389657600000,
+      "task": "Future task               "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389052800000,
+      "id": "task1",
+      "order": 3,
+      "processed": true,
+      "renderEndTime": 1389052800000,
+      "section": "Critical tasks",
+      "startTime": 1388966400000,
+      "task": "Completed task in the critical line "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389312000000,
+      "id": "task2",
+      "order": 4,
+      "processed": true,
+      "renderEndTime": 1389312000000,
+      "section": "Critical tasks",
+      "startTime": 1389139200000,
+      "task": "Implement parser and jison          "
+    },
+    {
+      "active": true,
+      "crit": true,
+      "endTime": 1389744000000,
+      "id": "task3",
+      "order": 5,
+      "processed": true,
+      "renderEndTime": 1389744000000,
+      "section": "Critical tasks",
+      "startTime": 1389312000000,
+      "task": "Create tests for parser             "
+    }
+  ],
+  "title": "Gantt dark mode done-task readability",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

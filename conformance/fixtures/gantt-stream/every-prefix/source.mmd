@@ -1,0 +1,10 @@
+gantt
+    title Launch
+    dateFormat YYYY-MM-DD
+    excludes weekends
+    section Build
+    Design :done, d1, 2024-01-01, 3d
+    Code :active, c1, after d1, 5d
+    section Ship
+    Release :milestone, r1, after c1, 0d
+    click c1 href "https://example.com"

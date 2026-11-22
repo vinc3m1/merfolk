@@ -286,6 +286,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case classDiagram(MerfolkCore::ClassModel)
   @_spi(Preview) case er(MerfolkCore::ErModel)
   @_spi(Preview) case pie(MerfolkCore::PieModel)
+  @_spi(Preview) case gantt(MerfolkCore::GanttModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -546,6 +547,76 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
     @_spi(Preview) get
   }
   @_spi(Preview) public static func == (a: MerfolkCore::FlowchartModel, b: MerfolkCore::FlowchartModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct GanttClick : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let link: Swift::String?
+  @_spi(Preview) public let callback: Swift::String?
+  @_spi(Preview) public let callbackArgs: [Swift::String]
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::GanttClick, b: MerfolkCore::GanttClick) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct GanttTask : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String?
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let section: Swift::String
+  @_spi(Preview) public let active: Swift::Bool
+  @_spi(Preview) public let done: Swift::Bool
+  @_spi(Preview) public let crit: Swift::Bool
+  @_spi(Preview) public let milestone: Swift::Bool
+  @_spi(Preview) public let vert: Swift::Bool
+  @_spi(Preview) public let order: Swift::Int
+  @_spi(Preview) public let start: Swift::String?
+  @_spi(Preview) public let end: Swift::String?
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let click: MerfolkCore::GanttClick?
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::GanttTask, b: MerfolkCore::GanttTask) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct GanttModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let dateFormat: Swift::String
+  @_spi(Preview) public let axisFormat: Swift::String
+  @_spi(Preview) public let tickInterval: Swift::String?
+  @_spi(Preview) public let todayMarker: Swift::String
+  @_spi(Preview) public let includes: [Swift::String]
+  @_spi(Preview) public let excludes: [Swift::String]
+  @_spi(Preview) public let inclusiveEndDates: Swift::Bool
+  @_spi(Preview) public let weekday: Swift::String
+  @_spi(Preview) public let weekend: Swift::String
+  @_spi(Preview) public let sections: [Swift::String]
+  @_spi(Preview) public let tasks: [MerfolkCore::GanttTask]
+  @_spi(Preview) public let diagramTitle: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::GanttModel, b: MerfolkCore::GanttModel) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get

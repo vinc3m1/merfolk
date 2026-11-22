@@ -142,4 +142,9 @@ package enum Adaptations {
     /// A pie chart's legend drawn below the pie (Mermaid's `legendPosition: bottom`) where it was
     /// authored beside it, so the chart is about as wide as the pie alone.
     package static let legendBelow = "legendBelow"
+
+    /// A Gantt chart drawn for a phone: the task names in a column at the left that the view keeps in
+    /// sight while the timeline scrolls sideways (``Scene/stickyColumn``), the time axis at the top
+    /// (``Scene/stickyHeader``) and a section's name on a row of its own.
+    package static let pinnedColumn = "pinnedColumn"
 }

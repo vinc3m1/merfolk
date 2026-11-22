@@ -58,11 +58,12 @@ package struct ResolvedColors: Hashable, Sendable {
     /// `palette` for a scene's own palette (`Scene.light` or `Scene.dark`, as `dark` says), and the
     /// colours a family derives from others in it derived again from this table: a sequence diagram's
     /// participant and activation fills and its `rect` fill, a pie chart's slice fills and outline at
-    /// its opacity. So host colours reach them, and a view that drops the source's `themeVariables`
-    /// drops them there too. A palette without them is `palette`'s.
+    /// its opacity, a Gantt chart's section bands and grid. So host colours reach them, and a view
+    /// that drops the source's `themeVariables` drops them there too. A palette without them is
+    /// `palette`'s.
     package func scenePalette(_ base: Palette, dark: Bool) -> Palette {
         let p = palette(base)
-        let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base)
+        let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base) + GanttScene.derived(self)
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {

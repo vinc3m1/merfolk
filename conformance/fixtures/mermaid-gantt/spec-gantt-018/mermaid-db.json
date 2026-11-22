@@ -1,0 +1,43 @@
+{
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "links": [
+    {
+      "id": "cl1",
+      "url": "https://mermaidjs.github.io/"
+    }
+  ],
+  "sections": [
+    "Clickable"
+  ],
+  "tasks": [
+    {
+      "active": true,
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1389312000000,
+      "id": "cl1",
+      "order": 0,
+      "processed": true,
+      "section": "Clickable",
+      "startTime": 1389052800000,
+      "task": "Visit mermaidjs           "
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1389571200000,
+      "id": "cl2",
+      "order": 1,
+      "processed": true,
+      "section": "Clickable",
+      "startTime": 1389312000000,
+      "task": "Calling a callback        "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

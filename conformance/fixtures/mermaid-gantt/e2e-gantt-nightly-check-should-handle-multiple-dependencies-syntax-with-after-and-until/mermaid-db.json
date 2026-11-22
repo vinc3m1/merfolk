@@ -1,0 +1,100 @@
+{
+  "axisFormat": " %d/%m",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekdays",
+    "2014-01-10"
+  ],
+  "sections": [
+    "team's critical event",
+    "new intern"
+  ],
+  "tasks": [
+    {
+      "crit": true,
+      "endTime": 1706745600000,
+      "id": "deadlineA",
+      "milestone": true,
+      "order": 0,
+      "processed": true,
+      "section": "team's critical event",
+      "startTime": 1706745600000,
+      "task": "deadline A           "
+    },
+    {
+      "crit": true,
+      "endTime": 1707955200000,
+      "id": "deadlineB",
+      "milestone": true,
+      "order": 1,
+      "processed": true,
+      "section": "team's critical event",
+      "startTime": 1707955200000,
+      "task": "deadline B           "
+    },
+    {
+      "endTime": 1707609600000,
+      "id": "bossaway",
+      "manualEndTime": true,
+      "order": 2,
+      "processed": true,
+      "section": "team's critical event",
+      "startTime": 1706400000000,
+      "task": "boss on leave        "
+    },
+    {
+      "endTime": 1704758400000,
+      "id": "onboarding",
+      "order": 3,
+      "processed": true,
+      "renderEndTime": 1704758400000,
+      "section": "new intern",
+      "startTime": 1704153600000,
+      "task": "onboarding           "
+    },
+    {
+      "endTime": 1705017600000,
+      "id": "litreview",
+      "order": 4,
+      "processed": true,
+      "renderEndTime": 1705017600000,
+      "section": "new intern",
+      "startTime": 1704153600000,
+      "task": "literature review    "
+    },
+    {
+      "endTime": 1706400000000,
+      "id": "projectA",
+      "order": 5,
+      "processed": true,
+      "renderEndTime": 1706400000000,
+      "section": "new intern",
+      "startTime": 1705017600000,
+      "task": "project A            "
+    },
+    {
+      "endTime": 1706745600000,
+      "id": "chilling",
+      "order": 6,
+      "processed": true,
+      "renderEndTime": 1706745600000,
+      "section": "new intern",
+      "startTime": 1706400000000,
+      "task": "chilling             "
+    },
+    {
+      "endTime": 1707955200000,
+      "id": "projectB",
+      "order": 7,
+      "processed": true,
+      "renderEndTime": 1707955200000,
+      "section": "new intern",
+      "startTime": 1706745600000,
+      "task": "project B            "
+    }
+  ],
+  "title": "Adding GANTT diagram to mermaid",
+  "todayMarker": "off",
+  "weekday": "sunday"
+}

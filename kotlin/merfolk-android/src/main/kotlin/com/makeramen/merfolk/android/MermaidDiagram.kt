@@ -141,6 +141,13 @@ public class MermaidDiagram internal constructor(
      */
     public val hasStickyHeader: Boolean get() = scene.stickyHeader != null
 
+    /**
+     * True for a diagram with a column the views keep in sight while it scrolls sideways (a Gantt
+     * chart's task names on a phone); a custom view draws it with [SceneRenderer.drawStickyColumn],
+     * after [SceneRenderer.drawStickyHeader].
+     */
+    public val hasStickyColumn: Boolean get() = scene.stickyColumn != null
+
     /** The planner's choice, passed back as the prior decision when the same stream renders again. */
     internal val decision: AdaptationDecision get() = scene.report.decision
 

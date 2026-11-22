@@ -1,0 +1,16 @@
+{
+  "axisFormat": "",
+  "dateFormat": "DD-MM-YYYY",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends",
+    "10-02-2025",
+    "11-02-2025",
+    "12-02-2025",
+    "01-05-2025"
+  ],
+  "sections": [],
+  "tasks": [],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

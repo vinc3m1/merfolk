@@ -23,6 +23,8 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T04:16-08:00 (class diagrams: new `MF1301` and `MF1302` for what Mermaid's class database throws on; the shared codes' class cases; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T05:36-08:00 (class diagrams: `MF3007` counts the depth of a dotted namespace name; both languages)
 - **Revised**: 2026-11-22T04:45-08:00 (entity relationship diagrams: the ER section below; the family reports shared codes only, `MF1400` to `MF4499` stay free)
+- **Revised**: 2026-11-22T09:00-08:00 (Gantt charts: the Gantt section below, `MF1521`, `MF1522` and `MF2521` (written `MF1501`, `MF1502` and `MF2501` on the Gantt branch); Kotlin first, then Swift)
+- **Revised**: 2026-11-22T11:13-08:00 (integration of the new families: there are more families than hundreds, so from pie on each family has a block of 20 codes in each hundred, from `MFx500` in merge order (pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, and so on); codes the family branches took twice were renumbered into their family's block)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -94,7 +96,8 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | state | `MF1200` to `MF1299` | `MF2200` to `MF2299` | `MF3200` to `MF3299` | `MF4200` to `MF4299` |
 | class | `MF1300` to `MF1399` | `MF2300` to `MF2399` | `MF3300` to `MF3399` | `MF4300` to `MF4399` |
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
-| pie | `MF1500` to `MF1599` | `MF2500` to `MF2599` | `MF3500` to `MF3599` | `MF4500` to `MF4599` |
+| pie | `MF1500` to `MF1519` | `MF2500` to `MF2519` | `MF3500` to `MF3519` | `MF4500` to `MF4519` |
+| Gantt | `MF1520` to `MF1539` | `MF2520` to `MF2539` | `MF3520` to `MF3539` | `MF4520` to `MF4539` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -166,3 +169,14 @@ The pie parser (`PieParser.kt`, `PieParser.swift`) reports the shared codes for 
 | `MF2008` | A `pie:` key merfolk does not draw with (`useMaxWidth`), or a `textPosition`, `donutHole`, `legendPosition` or `highlightSlice` of the wrong kind. |
 | `MF3002` | Sections past `maxNodes` (`More than <limit> slices`); a label given again does not count. |
 
+### Gantt charts
+
+Added 2026-11-22T09:00-08:00 with the Gantt chart family (`GanttParser.kt`, `GanttScene.kt` and the Swift files of the same names, on Mermaid 12.2.0's `gantt.jison` and `ganttDb.js`). The parser also reports these shared codes, with messages of its own: `MF1003` for a token the grammar does not allow there (`Expected ':' and the task's data after 'name', found a line break`, `A task needs a name before ':'`, `A statement cannot start with a date: …`, `'accDescription' is not a statement Mermaid's grammar has; …`, `Expected 'href "…"' or 'call name()' after 'click a', …`, `Expected 'gantt', found 'ganttish'` for a header word Mermaid's detector takes and its lexer does not); `MF1004` for `%%{` that no directive took (Mermaid's lexer enters a state it never defines); `MF1005` for input that ends inside a link's quotes, a callback's parentheses or name, or a multi-line accessibility description (Mermaid's grammar never sees its end: `A link is not closed with '"' before the end of the input`, `A click callback is not closed with ')' …`, `A click callback has no '(' …`, `An accessibility description is not closed with '}' …`); `MF2008` for `gantt` settings merfolk does not use (`fontSize` and `sectionFontSize`: the host sets the font; `weekday`, which Mermaid's renderer never reads); `MF3002` for tasks past `maxNodes` (`More than <n> tasks`). Lenient mode skips a bad statement through its line break and goes on.
+
+Mermaid's `parse` accepts a chart whose dates its renderer then cannot work out (its `getTasks()` throws): strict mode accepts it too, and the scene reports `MF2521`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1521` | `GanttParser.ONLY_TAGS` | A task whose fields are all tags (`Task :done, crit`): Mermaid's `getTaskTags` then tests a field that is not there and throws a TypeError, so its parse fails. Lenient mode leaves the task out. Message: `The task '<name>' has only tags; Mermaid needs an end date or a duration after them`. | the task |
+| `MF1522` | `GanttParser.TOP_AXIS_STATEMENT` | `topAxis` as a statement: Mermaid's grammar calls `yy.TopAxis()`, which its database does not have, so its parse fails (`gantt.topAxis: true` in the configuration works). Lenient mode draws the axis at the top too. Message: `Mermaid's parser fails on 'topAxis' (its database has no 'TopAxis'); set 'gantt.topAxis' in the configuration instead`. | the keyword |
+| `MF2521` | `GanttScene.CANNOT_SCHEDULE` | From `Merfolk.scene`, a warning with the scene: Mermaid's `getTasks()` throws on this chart, so Mermaid draws nothing (a start date neither the format nor JavaScript's date parser reads, a first task with no start, a task with more than three fields, a week or zone name token in the date format, excluded days without end), or, where Mermaid would walk excluded days for seconds, more than 200,000 days of that walk for one task (a task of more than about 520 years) or 1,000,000 in all (`The Gantt chart takes too much work to schedule`). merfolk draws the tasks it can place (with a walk of at most 200,000 days in all; the tasks after that point keep the ends their durations give): the first task starts at the clock's day, the others stay unscheduled (their rows and names drawn, no bar). Message: `Mermaid cannot draw this Gantt chart (<Mermaid's error>); merfolk draws the tasks it can place`. | the tasks |

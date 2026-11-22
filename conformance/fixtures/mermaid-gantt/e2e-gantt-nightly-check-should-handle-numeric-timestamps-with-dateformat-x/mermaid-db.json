@@ -1,0 +1,23 @@
+{
+  "axisFormat": "%L",
+  "dateFormat": "x",
+  "diagramType": "gantt",
+  "sections": [
+    "Pipeline"
+  ],
+  "tasks": [
+    {
+      "endTime": 120,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "Pipeline",
+      "startTime": 0,
+      "task": "Parse JSON p1"
+    }
+  ],
+  "tickInterval": "250millisecond",
+  "title": "Process time profile (ms)",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

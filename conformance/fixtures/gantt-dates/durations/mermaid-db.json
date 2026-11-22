@@ -1,0 +1,91 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1709164800000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1706659200000,
+      "task": "A "
+    },
+    {
+      "endTime": 1704240000000,
+      "id": "b",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "B "
+    },
+    {
+      "endTime": 1705276800000,
+      "id": "c",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "C "
+    },
+    {
+      "endTime": 1740700800000,
+      "id": "d",
+      "order": 3,
+      "processed": true,
+      "section": "",
+      "startTime": 1709164800000,
+      "task": "D "
+    },
+    {
+      "endTime": 1704196800000,
+      "id": "e",
+      "order": 4,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "E "
+    },
+    {
+      "endTime": 1704072600000,
+      "id": "f",
+      "order": 5,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "F "
+    },
+    {
+      "endTime": 1704067201500,
+      "id": "g",
+      "order": 6,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "G "
+    },
+    {
+      "endTime": 1704067200000,
+      "id": "h",
+      "order": 7,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "H "
+    },
+    {
+      "endTime": 1704067200000,
+      "id": "i",
+      "order": 8,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "I "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

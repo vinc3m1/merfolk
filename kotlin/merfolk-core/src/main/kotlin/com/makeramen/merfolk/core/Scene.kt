@@ -143,6 +143,27 @@ public class SceneElement(
 public class StickyHeader(public val top: Double, public val bottom: Double, public val ops: List<DrawOp>)
 
 /**
+ * The part of a scene a view pins to the left of what it shows once the scene's own copy has scrolled
+ * out of sight sideways: the ops between [left] and [right] (diagram points), drawn again over a band
+ * of the `background` colour that spans the scene's height, moved right by how far the scene has
+ * scrolled past [left] (and up and down with it), at most until [right] reaches the scene's right
+ * edge. The ops are the column's: its labels as in [Scene.ops], over its part of the row bands, so
+ * the band looks like the column it repeats. A Gantt chart's task names on a phone (layout strategy
+ * doc, section 4.4).
+ *
+ * [corner] is the column's part of [Scene.stickyHeader] (its background and rules, without the header's
+ * text), drawn after the column, moved right as the column is and down as the header is, so the
+ * header's text never shows over the column and the column never shows over the header.
+ */
+@MerfolkInternal
+public class StickyColumn(
+    public val left: Double,
+    public val right: Double,
+    public val ops: List<DrawOp>,
+    public val corner: List<DrawOp> = emptyList(),
+)
+
+/**
  * Everything a renderer and a view need. Colours are tokens looked up in [light] or [dark], so a
  * scheme switch is a repaint; element styles (`classDef`, `style`, `linkStyle`) are literals, the same
  * in both.
@@ -174,9 +195,14 @@ public class Scene(
     public val sourceTheme: List<ThemeOverride> = emptyList(),
     /**
      * A band at the top that a view keeps in sight while the diagram scrolls up (a sequence diagram's
-     * participant row), or null. Layout strategy doc, section 4.4.
+     * participant row, a Gantt chart's time axis on a phone), or null. Layout strategy doc, section 4.4.
      */
     public val stickyHeader: StickyHeader? = null,
+    /**
+     * A band at the left that a view keeps in sight while the diagram scrolls sideways (a Gantt chart's
+     * task names on a phone), or null. Drawn over [stickyHeader] where the two meet.
+     */
+    public val stickyColumn: StickyColumn? = null,
 ) {
     /** The element at ([x], [y]), within [tolerance] diagram points; see [HitTest]. */
     public fun hitTest(x: Double, y: Double, tolerance: Double): String? = HitTest.hitTest(elements, x, y, tolerance)

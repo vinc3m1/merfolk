@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and the task's data after 'Just a name', found a line break",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 21,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and the task's data after 'Just a name', found a line break",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 21,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

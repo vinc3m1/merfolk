@@ -1,0 +1,22 @@
+{
+  "axisFormat": "%d/%m",
+  "dateFormat": "Z",
+  "diagramType": "gantt",
+  "sections": [
+    "Section1"
+  ],
+  "tasks": [
+    {
+      "endTime": 1249693200000,
+      "id": "1",
+      "order": 0,
+      "processed": true,
+      "section": "Section1",
+      "startTime": 1249693200000,
+      "task": "Today"
+    }
+  ],
+  "title": "Hide today marker (vertical line should not be visible)",
+  "todayMarker": "off",
+  "weekday": "sunday"
+}

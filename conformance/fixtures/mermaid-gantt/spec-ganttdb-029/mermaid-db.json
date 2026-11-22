@@ -1,0 +1,30 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Vacation"
+  ],
+  "tasks": [
+    {
+      "endTime": 1733616000000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "Vacation",
+      "startTime": 1733011200000,
+      "task": "London Trip 1 "
+    },
+    {
+      "endTime": -55763251200000,
+      "id": "task2",
+      "order": 1,
+      "processed": true,
+      "section": "Vacation",
+      "startTime": -55763856000000,
+      "task": "London Trip 2 "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

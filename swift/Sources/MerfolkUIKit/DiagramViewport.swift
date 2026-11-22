@@ -244,12 +244,15 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     /// The diagram point the initial fit centres on, where the chart starts: the centre of the first
     /// node in reading order (a subgraph can span the whole diagram, so clusters are passed over),
-    /// else of the first element, else of the diagram. As on Android (`DiagramViewport.update`).
+    /// else of the first element, else of the diagram. A diagram with a pinned column (a Gantt chart's
+    /// task names on a phone) opens with the column in its own place, so nothing starts hidden under
+    /// it. As on Android (`DiagramViewport.update`).
     private var anchor: CGPoint {
         guard let d = shown else { return .zero }
         guard let first = d.elements.first(where: { $0.kind == .node }) ?? d.elements.first else {
             return CGPoint(x: d.width / 2, y: d.height / 2)
         }
+        if let column = d.scene.stickyColumn { return CGPoint(x: (column.left + column.right) / 2, y: first.frame.midY) }
         return CGPoint(x: first.frame.midX, y: first.frame.midY)
     }
 

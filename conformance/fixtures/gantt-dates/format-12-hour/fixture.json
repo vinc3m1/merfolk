@@ -1,0 +1,12 @@
+{
+  "description": "dateFormat h:mm A, and an hour that strict parsing gives back differently (invalid, so JavaScript's parser gets it).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

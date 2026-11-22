@@ -1,0 +1,28 @@
+{
+  "axisFormat": "",
+  "dateFormat": "",
+  "diagramType": "gantt",
+  "links": [
+    {
+      "id": "a",
+      "url": "https://example.com/"
+    }
+  ],
+  "sections": [],
+  "tasks": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1704153600000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "A "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

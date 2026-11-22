@@ -1,0 +1,42 @@
+{
+  "axisFormat": "%m/%d",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends",
+    "2024-01-10",
+    "friday"
+  ],
+  "includes": [
+    "2024-01-13"
+  ],
+  "inclusiveEndDates": true,
+  "sections": [
+    "A"
+  ],
+  "tasks": [
+    {
+      "endTime": 1705104000000,
+      "id": "a1",
+      "manualEndTime": true,
+      "order": 0,
+      "processed": true,
+      "section": "A",
+      "startTime": 1704672000000,
+      "task": "One "
+    },
+    {
+      "endTime": 1705363200000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1705363200000,
+      "section": "A",
+      "startTime": 1705104000000,
+      "task": "Two "
+    }
+  ],
+  "tickInterval": "1week",
+  "todayMarker": "stroke-width:5px,stroke:#00f",
+  "weekday": "monday"
+}

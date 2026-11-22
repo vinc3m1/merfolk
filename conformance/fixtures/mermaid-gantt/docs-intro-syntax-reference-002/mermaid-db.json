@@ -1,0 +1,30 @@
+{
+  "axisFormat": "",
+  "dateFormat": "",
+  "diagramType": "gantt",
+  "sections": [
+    "Waffle"
+  ],
+  "tasks": [
+    {
+      "endTime": 473385600000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "Waffle",
+      "startTime": 378691200000,
+      "task": "Iron  "
+    },
+    {
+      "endTime": 599616000000,
+      "id": "task2",
+      "order": 1,
+      "processed": true,
+      "section": "Waffle",
+      "startTime": 504921600000,
+      "task": "House "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

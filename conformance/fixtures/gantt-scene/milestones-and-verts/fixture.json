@@ -1,0 +1,12 @@
+{
+  "description": "Milestones as diamonds, vert markers as lines with their labels under the chart, clickable labels in bold.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

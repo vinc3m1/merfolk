@@ -30,6 +30,7 @@ enum FamilyConformanceHooks {
         case .classDiagram: ClassConformance.hooks
         case .er: ErConformance.hooks
         case .pie: PieConformance.hooks
+        case .gantt: GanttConformance.hooks
         }
     }
 }

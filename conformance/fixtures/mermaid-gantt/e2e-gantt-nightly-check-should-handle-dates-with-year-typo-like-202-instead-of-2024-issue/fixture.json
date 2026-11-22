@@ -1,0 +1,9 @@
+{
+  "description": "Regression test for issue #5496 — a task uses a mistyped 3-digit year (\"202-12-01\" instead of \"2024-12-01\") alongside a correctly-dated task with the same label, verifying the parser handles the malformed year gracefully.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-handle-dates-with-year-typo-like-202-instead-of-2024-issue-5496.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -4,8 +4,7 @@ package com.makeramen.merfolk.core
 
 /**
  * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
- * [ErModel] or [PieModel]. Only the flowchart parser makes a model so far; the other families' models are stubs
- * until each family lands.
+ * [ErModel], [PieModel] or [GanttModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {

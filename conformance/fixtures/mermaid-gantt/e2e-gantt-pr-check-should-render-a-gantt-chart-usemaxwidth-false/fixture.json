@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-a-gantt-chart.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-a-gantt-diagram-with-data-labels-at-the-top-when-topaxis-is-true.mmd (frontmatter removed)"
+  ],
+  "description": "The same baseline multi-section gantt chart as should-render-a-gantt-chart.mmd, with gantt.useMaxWidth explicitly set to false — renders at its natural fixed pixel width rather than scaling responsively to 100%.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-a-gantt-chart-usemaxwidth-false.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "links": [
+    {
+      "id": "constructor",
+      "url": "https://mermaid.js.org/"
+    }
+  ],
+  "sections": [
+    "Section"
+  ],
+  "tasks": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1728000000000,
+      "id": "constructor",
+      "order": 0,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1727740800000,
+      "task": "A task "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

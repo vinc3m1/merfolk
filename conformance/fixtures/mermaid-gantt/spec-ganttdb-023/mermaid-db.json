@@ -1,0 +1,171 @@
+{
+  "accTitle": "Project Execution",
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "section A section",
+    "section Critical tasks",
+    "section Documentation",
+    "section Last section"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "endTime": 1389139200000,
+      "id": "des1",
+      "manualEndTime": true,
+      "order": 0,
+      "processed": true,
+      "section": "section A section",
+      "startTime": 1388966400000,
+      "task": "Completed task "
+    },
+    {
+      "active": true,
+      "endTime": 1389484800000,
+      "id": "des2",
+      "order": 1,
+      "processed": true,
+      "section": "section A section",
+      "startTime": 1389225600000,
+      "task": "Active task "
+    },
+    {
+      "endTime": 1389916800000,
+      "id": "des3",
+      "order": 2,
+      "processed": true,
+      "section": "section A section",
+      "startTime": 1389484800000,
+      "task": "Future task "
+    },
+    {
+      "endTime": 1390348800000,
+      "id": "des4",
+      "order": 3,
+      "processed": true,
+      "section": "section A section",
+      "startTime": 1389916800000,
+      "task": "Future task2 "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389052800000,
+      "id": "task1",
+      "order": 4,
+      "processed": true,
+      "section": "section Critical tasks",
+      "startTime": 1388966400000,
+      "task": "Completed task in the critical line "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389312000000,
+      "id": "task2",
+      "order": 5,
+      "processed": true,
+      "section": "section Critical tasks",
+      "startTime": 1389139200000,
+      "task": "Implement parser and jison "
+    },
+    {
+      "active": true,
+      "crit": true,
+      "endTime": 1389571200000,
+      "id": "task3",
+      "order": 6,
+      "processed": true,
+      "section": "section Critical tasks",
+      "startTime": 1389312000000,
+      "task": "Create tests for parser "
+    },
+    {
+      "crit": true,
+      "endTime": 1390003200000,
+      "id": "task4",
+      "order": 7,
+      "processed": true,
+      "section": "section Critical tasks",
+      "startTime": 1389571200000,
+      "task": "Future task in critical line "
+    },
+    {
+      "endTime": 1390176000000,
+      "id": "task5",
+      "order": 8,
+      "processed": true,
+      "section": "section Critical tasks",
+      "startTime": 1390003200000,
+      "task": "Create tests for renderer "
+    },
+    {
+      "endTime": 1390262400000,
+      "id": "task6",
+      "order": 9,
+      "processed": true,
+      "section": "section Critical tasks",
+      "startTime": 1390176000000,
+      "task": "Add to mermaid "
+    },
+    {
+      "active": true,
+      "endTime": 1389398400000,
+      "id": "a1",
+      "order": 10,
+      "processed": true,
+      "section": "section Documentation",
+      "startTime": 1389139200000,
+      "task": "Describe gantt syntax "
+    },
+    {
+      "endTime": 1389470400000,
+      "id": "task7",
+      "order": 11,
+      "processed": true,
+      "section": "section Documentation",
+      "startTime": 1389398400000,
+      "task": "Add gantt diagram to demo page "
+    },
+    {
+      "endTime": 1389571200000,
+      "id": "doc1",
+      "order": 12,
+      "processed": true,
+      "section": "section Documentation",
+      "startTime": 1389398400000,
+      "task": "Add another diagram to demo page "
+    },
+    {
+      "endTime": 1389830400000,
+      "id": "task8",
+      "order": 13,
+      "processed": true,
+      "section": "section Last section",
+      "startTime": 1389571200000,
+      "task": "Describe gantt syntax "
+    },
+    {
+      "endTime": 1389902400000,
+      "id": "task9",
+      "order": 14,
+      "processed": true,
+      "section": "section Last section",
+      "startTime": 1389830400000,
+      "task": "Add gantt diagram to demo page "
+    },
+    {
+      "endTime": 1390075200000,
+      "id": "task10",
+      "order": 15,
+      "processed": true,
+      "section": "section Last section",
+      "startTime": 1389902400000,
+      "task": "Add another diagram to demo page "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

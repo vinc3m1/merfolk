@@ -1,0 +1,108 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "1d",
+        "endTime": 1704153600000,
+        "id": "a",
+        "label": "First ",
+        "order": 0,
+        "range": {
+          "end": 60,
+          "endColumn": 29,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      },
+      {
+        "elementId": "task:c",
+        "end": "1d",
+        "endTime": 1704240000000,
+        "id": "c",
+        "label": "Third ",
+        "order": 1,
+        "range": {
+          "end": 109,
+          "endColumn": 26,
+          "endLine": 5,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "",
+        "start": "after a",
+        "startTime": 1704153600000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 65,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 88,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    }
+  ]
+}

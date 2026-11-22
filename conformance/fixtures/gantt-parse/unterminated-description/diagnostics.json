@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "An accessibility description is not closed with '}' before the end of the input",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "An accessibility description is not closed with '}' before the end of the input",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "An accessibility description is not closed with '}' before the end of the input",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

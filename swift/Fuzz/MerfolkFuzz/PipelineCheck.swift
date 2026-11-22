@@ -267,8 +267,9 @@ enum PipelineCheck {
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
         }
-        // A scene comes with no diagnostics, but a Gantt chart Mermaid cannot schedule (MF2521, a warning).
-        if result.scene != nil && result.diagnostics.contains(where: { $0.code.code != "MF2521" || $0.severity != .warning }) {
+        // A scene comes with no diagnostics, but a Gantt chart Mermaid cannot schedule (MF2521, a warning)
+        // and a Sankey link left out because it closes a loop (MF2741, a warning).
+        if result.scene != nil && result.diagnostics.contains(where: { ($0.code.code != "MF2521" && $0.code.code != "MF2741") || $0.severity != .warning }) {
             throw finding("scene: diagnostics \(result.diagnostics) with a scene", source)
         }
         if result.scene != nil {
@@ -456,6 +457,12 @@ enum PipelineCheck {
             guard let s else { return }
             try num(s.width, "stroke width")
             for d in s.dash { try num(d, "dash") }
+            if let g = s.gradient {
+                try num(g.x1, "gradient x1")
+                try num(g.y1, "gradient y1")
+                try num(g.x2, "gradient x2")
+                try num(g.y2, "gradient y2")
+            }
         }
 
         func box(_ b: Box, _ what: String) throws {

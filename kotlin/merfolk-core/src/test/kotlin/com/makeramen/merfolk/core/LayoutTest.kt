@@ -574,6 +574,28 @@ class LayoutTest {
                 val inside = minOf(maxOf(qx, qy), 0.0)
                 outside + inside - r
             }
+            Boundary.POLYGON -> {
+                // The distance to the nearest edge of the outline.
+                val outline = input.geometry?.outline ?: emptyList()
+                var best = Double.POSITIVE_INFINITY
+                for (k in outline.indices) {
+                    val a = outline[k]
+                    val b = outline[(k + 1) % outline.size]
+                    val ex = b.x - a.x
+                    val ey = b.y - a.y
+                    val px = p.x - placed.centerX - a.x
+                    val py = p.y - placed.centerY - a.y
+                    val len = ex * ex + ey * ey
+                    var t = if (len > 0.0) (px * ex + py * ey) / len else 0.0
+                    if (t < 0.0) t = 0.0
+                    if (t > 1.0) t = 1.0
+                    val qx = px - t * ex
+                    val qy = py - t * ey
+                    val d = sqrt(qx * qx + qy * qy)
+                    if (d < best) best = d
+                }
+                best
+            }
         }
         assertTrue(abs(residual) < 1e-6, "point $p is $residual off node $node's outline in $source")
     }

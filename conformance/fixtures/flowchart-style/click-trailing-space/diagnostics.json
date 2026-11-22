@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a tooltip in quotes or a link target such as '_blank', found a line break",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 20,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a tooltip in quotes or a link target such as '_blank', found a line break",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 20,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

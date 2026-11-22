@@ -1,0 +1,13 @@
+{
+  "description": "Negative icon and image sizes, with the label below and above (pos: t): the model keeps them as written, the scene draws them as 0, so each label stays inside its node.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

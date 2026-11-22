@@ -7,13 +7,19 @@ import com.makeramen.merfolk.core.layout.pele.LEAD
 import com.makeramen.merfolk.core.layout.pele.PathOp
 import com.makeramen.merfolk.core.layout.pele.loopPath
 import com.makeramen.merfolk.core.layout.pele.routePath
+import kotlin.math.sqrt
 
 // Builds the scene from a planned layout: internal tier. Port changes line by line to SceneBuilder.swift.
 // Arithmetic and sqrt only (tools/check-float-ops.sh).
 //
-// Edges are drawn as Pele draws them: `routePath` turns a route into curves, leaving room at the
-// end for the arrowhead, and `loopPath` draws a self-loop. The arrowhead is merfolk's (neo's
-// `pointEnd-margin` marker).
+// Edges are drawn as Pele draws them: `routePath` turns a route into curves (in the edge's curve:
+// `linkStyle … interpolate` or edge data's `curve`, else `linkStyle default`'s, else the config's),
+// leaving room at each end for its mark, and `loopPath` draws a self-loop. The marks are merfolk's
+// (neo's `-margin` markers: arrowheads, circles and crosses, at either end), in the line's colour.
+// Invisible links are laid out but only their labels are drawn.
+//
+// Element styles (`classDef`, `style`, `linkStyle`, resolved by the planner) are literal colours over
+// the theme's tokens: fill, outline colour, width and dash, and label colour, size, weight and slant.
 
 @MerfolkInternal
 public object SceneBuilder {
@@ -57,7 +63,9 @@ public object SceneBuilder {
         val nodeElements = ArrayList<SceneElement>()
         val edgeElements = ArrayList<SceneElement>()
         val clusterElements = ArrayList<SceneElement>()
-        val reading = readingOrder(model, layout)
+        // The flow drawn, which the planner may have flipped from the model's.
+        val reading = readingOrder(model, layout, planned.direction)
+        val baseCurve = model.defaultInterpolate ?: model.config.curve
 
         // Clusters, outer before inner: by depth, then last closed first (Pele's order).
         val slot = colorSlots(model)
@@ -82,25 +90,23 @@ public object SceneBuilder {
             val cluster = model.clusters[j]
             val placed = layout.clusters[j]
             val box = placed.box
-            val fill = ColorRef.Token(Tokens.clusterFill(slot[j]))
+            val style = planned.clusterStyle(j)
+            val fill = paint(style.fill, ColorRef.Token(Tokens.clusterFill(slot[j])))
+            val border = stroke(style, ColorRef.Token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth, emptyList())
             val ops = ArrayList<DrawOp>(3)
-            ops.add(DrawOp.Rect(box.x + sx, box.y + sy, box.width, box.height, 0.0, shadow, null))
-            ops.add(
-                DrawOp.Rect(
-                    box.x, box.y, box.width, box.height, 0.0, fill,
-                    Stroke(ColorRef.Token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth, emptyList()),
-                ),
-            )
+            if (fill != null) ops.add(DrawOp.Rect(box.x + sx, box.y + sy, box.width, box.height, 0.0, shadow, null))
+            ops.add(DrawOp.Rect(box.x, box.y, box.width, box.height, 0.0, fill, border))
             val title = planned.clusterTitles[j]
             if (title != null) {
                 val request = planned.labels.requests[planned.labels.clusterRequest[j]]
-                val text = text(cluster.title, title, placed.titleX, placed.titleY, theme, ColorRef.Token(Tokens.TITLE_COLOR), request)
+                val titleColor = literal(style.color) ?: ColorRef.Token(Tokens.TITLE_COLOR)
+                val text = text(cluster.title, title, placed.titleX, placed.titleY, theme, titleColor, request)
                 if (placed.titleOverEdges) {
                     // An edge runs through the title wherever it goes: draw it over the edges, on a
                     // patch of the cluster's fill, so the line stops short of the letters.
                     val b = text.box
                     val patch = DrawOp.Rect(b.x - TITLE_PATCH, b.y, b.width + 2 * TITLE_PATCH, b.height, 0.0, fill, null)
-                    titleOps.add(DrawOp.Group(cluster.elementId, listOf(patch, text)))
+                    titleOps.add(DrawOp.Group(cluster.elementId, if (fill == null) listOf(text) else listOf(patch, text)))
                 } else {
                     ops.add(text)
                 }
@@ -109,30 +115,49 @@ public object SceneBuilder {
         }
 
         // How far from each side of each node and cluster its edges start to turn: as far as the
-        // largest arrowhead there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // largest mark there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // Invisible links take no part, as in Pele.
         val reach = HashMap<Int, Double>() // lookup only, never iterated
-        val arrowReach = g.arrowLength + LEAD
         for (e in model.edges.indices) {
             val edge = model.edges[e]
             val routed = layout.edges[e]
-            if (routed.loop >= 0 || routed.points.size < 2 || edge.head != EdgeHead.ARROW || routed.endSide < 0) continue
-            val key = (endIndex[edge.to] ?: continue) * 4 + routed.endSide
-            if (arrowReach > (reach[key] ?: 0.0)) reach[key] = arrowReach
+            if (routed.loop >= 0 || routed.points.size < 2 || edge.stroke == EdgeStroke.INVISIBLE) continue
+            val to = endIndex[edge.to]
+            if (edge.head != EdgeHead.NONE && routed.endSide >= 0 && to != null) {
+                val key = to * 4 + routed.endSide
+                val r = markReach(edge.head, false, g) + LEAD
+                if (r > (reach[key] ?: 0.0)) reach[key] = r
+            }
+            val from = endIndex[edge.from]
+            if (edge.startHead != EdgeHead.NONE && routed.startSide >= 0 && from != null) {
+                val key = from * 4 + routed.startSide
+                val r = markReach(edge.startHead, true, g) + LEAD
+                if (r > (reach[key] ?: 0.0)) reach[key] = r
+            }
         }
         fun reachOf(end: Int, side: Int): Double = if (side >= 0 && end >= 0) (reach[end * 4 + side] ?: 0.0) else 0.0
 
         for (e in model.edges.indices) {
             if (!control.charge(1)) break
             val edge = model.edges[e]
+            // Nothing to draw, hit or read out: no element (scene choice 12).
+            if (!hasElement(edge)) continue
             val routed = layout.edges[e]
-            val width = if (edge.stroke == EdgeStroke.THICK) g.thickStrokeWidth else g.strokeWidth
-            val dash = if (edge.stroke == EdgeStroke.DOTTED) listOf(g.dottedDash, g.dottedGap) else emptyList()
-            val arrow = edge.head == EdgeHead.ARROW
-            val trim = if (arrow) g.arrowLineInset else 0.0
+            val style = planned.edgeStyle(e)
+            val width = style.strokeWidth ?: if (edge.stroke == EdgeStroke.THICK) g.thickStrokeWidth else g.strokeWidth
+            val dash = style.strokeDash ?: if (edge.stroke == EdgeStroke.DOTTED) listOf(g.dottedDash, g.dottedGap) else emptyList()
+            // `stroke:none` hides the line and its marks.
+            val edgeColor = paint(style.stroke, lineColor)
+            val startTrim = markInset(edge.startHead, g)
+            val endTrim = markInset(edge.head, g)
             val from = endIndex[edge.from] ?: -1
             val to = endIndex[edge.to] ?: -1
-            val path: EdgePath? = if (routed.loop >= 0) {
-                loop(from, routed, layout, nn, theme, trim)
+            val path: EdgePath? = if (edge.stroke == EdgeStroke.INVISIBLE) {
+                // Laid out like any other edge, but not drawn (Mermaid's `edge-thickness-invisible`).
+                null
+            } else if (routed.loop >= 0) {
+                val looped = loop(from, routed, layout, nn, theme, endTrim)
+                if (looped == null || startTrim <= 0.0) looped else trimLoopStart(looped, startTrim)
             } else if (routed.points.size >= 2) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (k in routed.points.indices) {
@@ -140,38 +165,29 @@ public object SceneBuilder {
                     route[3 * k + 1] = routed.points[k].y
                     route[3 * k + 2] = routed.axes[k].toDouble()
                 }
-                routePath(route, null, 0.0, trim, reachOf(from, routed.startSide), reachOf(to, routed.endSide))
+                routePath(route, edge.interpolate ?: baseCurve, startTrim, endTrim, reachOf(from, routed.startSide), reachOf(to, routed.endSide))
             } else {
                 null
             }
-            val ops = ArrayList<DrawOp>(2)
+            val ops = ArrayList<DrawOp>(3)
             val hitPoints = ArrayList<Point>()
             val boundsPoints = ArrayList<Point>()
             if (path != null) {
-                ops.add(DrawOp.Path(commands(path, hitPoints), null, Stroke(lineColor, width, dash)))
+                ops.add(DrawOp.Path(commands(path, hitPoints), null, if (edgeColor == null) null else Stroke(edgeColor, width, dash)))
                 boundsPoints.addAll(hitPoints)
-                if (arrow) {
-                    val tipX = path.ex
-                    val tipY = path.ey
-                    val baseX = tipX - path.edx * g.arrowLength
-                    val baseY = tipY - path.edy * g.arrowLength
-                    val half = g.arrowWidth / 2.0
-                    val leftX = baseX - path.edy * half
-                    val leftY = baseY + path.edx * half
-                    val rightX = baseX + path.edy * half
-                    val rightY = baseY - path.edx * half
-                    val head = ArrayList<PathCommand>(4)
-                    head.add(PathCommand.MoveTo(tipX, tipY))
-                    head.add(PathCommand.LineTo(leftX, leftY))
-                    head.add(PathCommand.LineTo(rightX, rightY))
-                    head.add(PathCommand.Close)
-                    ops.add(DrawOp.Path(head, lineColor, null))
-                    // The line stops short of the tip, under the arrowhead; the hit shape reaches it.
-                    hitPoints.add(Point(tipX, tipY))
-                    boundsPoints.add(Point(tipX, tipY))
-                    boundsPoints.add(Point(leftX, leftY))
-                    boundsPoints.add(Point(rightX, rightY))
+                // The line stops short of a mark, under it; the hit shape reaches the end. A hidden line's
+                // marks are not drawn but still count towards the bounds.
+                val markOps = ArrayList<DrawOp>()
+                val markColor = edgeColor ?: lineColor
+                if (edge.startHead != EdgeHead.NONE) {
+                    mark(edge.startHead, true, path.sx, path.sy, path.sdx, path.sdy, g, markColor, markOps, boundsPoints)
+                    hitPoints.add(0, Point(path.sx, path.sy))
                 }
+                if (edge.head != EdgeHead.NONE) {
+                    mark(edge.head, false, path.ex, path.ey, path.edx, path.edy, g, markColor, markOps, boundsPoints)
+                    hitPoints.add(Point(path.ex, path.ey))
+                }
+                if (edgeColor != null) ops.addAll(markOps)
             }
             edgeOps.add(DrawOp.Group(edge.elementId, ops))
 
@@ -181,12 +197,13 @@ public object SceneBuilder {
                 val labelGroup = ArrayList<DrawOp>(2)
                 labelGroup.add(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.Token(Tokens.EDGE_LABEL_BACKGROUND), null))
                 val request = planned.labels.requests[planned.labels.edgeRequest[e]]
-                labelGroup.add(text(edge.label, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor, request))
+                val color = literal(style.color) ?: textColor
+                labelGroup.add(text(edge.label, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, color, request))
                 labelOps.add(DrawOp.Group(edge.elementId, labelGroup))
                 boundsPoints.add(Point(label.x, label.y))
                 boundsPoints.add(Point(label.x + label.width, label.y + label.height))
             }
-            var spoken = endLabel(model, from) + " to " + endLabel(model, to)
+            var spoken = endLabel(model, from) + " to " + endLabel(model, to) + markWords(edge)
             if (edge.label != null) spoken = spoken + ": " + speakable(edge.label)
             edgeElements.add(
                 SceneElement(
@@ -197,47 +214,70 @@ public object SceneBuilder {
             )
         }
 
-        val fill = ColorRef.Token(Tokens.MAIN_BKG)
-        val border = Stroke(ColorRef.Token(Tokens.NODE_BORDER), g.strokeWidth, emptyList())
+        val nodeFill = ColorRef.Token(Tokens.MAIN_BKG)
+        val nodeBorder = ColorRef.Token(Tokens.NODE_BORDER)
         for (i in model.nodes.indices) {
             if (!control.charge(1)) break
             val node = model.nodes[i]
             val placed = layout.nodes[i]
             val input = planned.shapes[i]
+            val style = planned.nodeStyle(i)
+            val fill = paint(style.fill, nodeFill)
+            val border = stroke(style, nodeBorder, g.strokeWidth, emptyList())
+            // A shape with no fill casts no shadow (Mermaid's drop shadow follows what is drawn).
+            val nodeShadow = if (fill == null) null else shadow
             val x = placed.centerX - placed.width / 2.0
             val y = placed.centerY - placed.height / 2.0
             val ops = ArrayList<DrawOp>(3)
             val hit: HitShape
+            val geometry = input.geometry
+            if (geometry != null) {
+                val hitShape = shapeOps(geometry, input, placed, theme, ops)
+                if (geometry.showLabel && node.label.isNotEmpty()) {
+                    val request = planned.labels.requests[planned.labels.nodeRequest[i]]
+                    ops.add(text(node.label, planned.nodeLabels[i], placed.centerX + geometry.labelX, placed.centerY + geometry.labelY, theme, textColor, request))
+                }
+                nodeOps.add(DrawOp.Group(node.elementId, ops))
+                nodeElements.add(
+                    SceneElement(
+                        node.elementId, ElementKind.NODE, Box(x, y, placed.width, placed.height), hitShape, null,
+                        speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                    ),
+                )
+                continue
+            }
             when (node.shape) {
                 NodeShape.DIAMOND -> {
                     val points = diamond(placed.centerX, placed.centerY, placed.width / 2.0, placed.height / 2.0)
                     val shifted = ArrayList<Point>(4)
                     for (p in points) shifted.add(Point(p.x + sx, p.y + sy))
-                    ops.add(polygon(shifted, shadow, null))
+                    if (nodeShadow != null) ops.add(polygon(shifted, nodeShadow, null))
                     ops.add(polygon(points, fill, border))
                     hit = HitShape.Polygon(points)
                 }
                 NodeShape.CIRCLE -> {
                     val rx = placed.width / 2.0
                     val ry = placed.height / 2.0
-                    ops.add(DrawOp.Ellipse(placed.centerX + sx, placed.centerY + sy, rx, ry, shadow, null))
+                    if (nodeShadow != null) ops.add(DrawOp.Ellipse(placed.centerX + sx, placed.centerY + sy, rx, ry, nodeShadow, null))
                     ops.add(DrawOp.Ellipse(placed.centerX, placed.centerY, rx, ry, fill, border))
                     hit = HitShape.Ellipse(placed.centerX, placed.centerY, rx, ry)
                 }
                 else -> {
                     val r = Outline.clampRadius(input.cornerRadius, placed.width / 2.0, placed.height / 2.0)
-                    ops.add(DrawOp.Rect(x + sx, y + sy, placed.width, placed.height, r, shadow, null))
+                    if (nodeShadow != null) ops.add(DrawOp.Rect(x + sx, y + sy, placed.width, placed.height, r, nodeShadow, null))
                     ops.add(DrawOp.Rect(x, y, placed.width, placed.height, r, fill, border))
                     hit = HitShape.RoundedRect(Box(x, y, placed.width, placed.height), r)
                 }
             }
             val request = planned.labels.requests[planned.labels.nodeRequest[i]]
-            ops.add(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor, request))
+            val color = literal(style.color) ?: textColor
+            ops.add(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, color, request))
             nodeOps.add(DrawOp.Group(node.elementId, ops))
             nodeElements.add(
                 SceneElement(
                     node.elementId, ElementKind.NODE, Box(x, y, placed.width, placed.height), hit, null,
                     speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                    node.click, node.tooltip,
                 ),
             )
         }
@@ -264,7 +304,85 @@ public object SceneBuilder {
         elements.addAll(nodeElements)
         elements.addAll(edgeElements)
         elements.addAll(clusterElements)
-        return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
+        val sourceTheme = sourceTheme(model)
+        var light = theme.light
+        var dark = theme.dark
+        if (sourceTheme.isNotEmpty()) {
+            light = ThemeResolver.resolve(false, emptyList(), sourceTheme).palette(theme.light)
+            dark = ThemeResolver.resolve(true, emptyList(), sourceTheme).palette(theme.dark)
+        }
+        val title = model.accTitle ?: model.title
+        return Scene(
+            layout.width, layout.height, light, dark, ops, elements, planned.report, title, model.accDescr, sourceTheme,
+        )
+    }
+
+    /** The source's `themeVariables` as theme overrides (theming doc, precedence level 3). */
+    public fun sourceTheme(model: FlowchartModel): List<ThemeOverride> {
+        val variables = model.config.themeVariables
+        if (variables.isEmpty()) return emptyList()
+        val out = ArrayList<ThemeOverride>(variables.size)
+        for (v in variables) out.add(ThemeOverride(v.name, v.value, v.range))
+        return out
+    }
+
+    /** An element style's colour as a literal, or null for the theme's. */
+    private fun literal(color: Rgba?): ColorRef? = if (color == null) null else ColorRef.Literal(color)
+
+    /** A fill or line colour: the style's literal over the theme's [token]; null (not drawn) for `none`. */
+    private fun paint(color: Rgba?, token: ColorRef): ColorRef? {
+        if (color == null) return token
+        if (color.alpha == 0) return null
+        return ColorRef.Literal(color)
+    }
+
+    /** An outline: the style's colour, width and dash over the theme's; null for `stroke:none` or no width. */
+    private fun stroke(style: ResolvedStyle, token: ColorRef, width: Double, dash: List<Double>): Stroke? {
+        val color = paint(style.stroke, token) ?: return null
+        val w = style.strokeWidth ?: width
+        if (w <= 0.0) return null
+        return Stroke(color, w, style.strokeDash ?: dash)
+    }
+
+    /**
+     * A shape from [NodeShapes] at its place: the shadows of the parts that cast one (the outline
+     * offset by the theme's shadow offset), then the parts. Returns its hit shape: the outline, or the
+     * exact box, ellipse or diamond its boundary says.
+     */
+    private fun shapeOps(geometry: NodeGeometry, input: LayoutNodeInput, placed: PositionedNode, theme: Theme, ops: MutableList<DrawOp>): HitShape {
+        val g = theme.geometry
+        val cx = placed.centerX
+        val cy = placed.centerY
+        val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
+        for (part in geometry.parts) {
+            if (!part.paint.shadow) continue
+            ops.add(partOp(part, cx + g.shadowOffsetX, cy + g.shadowOffsetY, shadow, null))
+        }
+        for (part in geometry.parts) {
+            val fill = part.paint.fill?.let { ColorRef.Token(it) }
+            val stroke = part.paint.stroke?.let { Stroke(ColorRef.Token(it), g.strokeWidth, emptyList()) }
+            ops.add(partOp(part, cx, cy, fill, stroke))
+        }
+        val hw = placed.width / 2.0
+        val hh = placed.height / 2.0
+        if (geometry.hitBox) return HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), 0.0)
+        return when (input.boundary) {
+            Boundary.POLYGON -> {
+                val points = ArrayList<Point>(geometry.outline.size)
+                for (p in geometry.outline) points.add(Point(p.x + cx, p.y + cy))
+                HitShape.Polygon(points)
+            }
+            Boundary.ELLIPSE -> HitShape.Ellipse(cx, cy, hw, hh)
+            Boundary.DIAMOND -> HitShape.Polygon(diamond(cx, cy, hw, hh))
+            Boundary.BOX -> HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), Outline.clampRadius(input.cornerRadius, hw, hh))
+        }
+    }
+
+    /** One part of a shape, its coordinates relative to ([cx], [cy]). */
+    private fun partOp(part: ShapePart, cx: Double, cy: Double, fill: ColorRef?, stroke: Stroke?): DrawOp = when (part) {
+        is ShapePart.Path -> DrawOp.Path(NodeShapes.shiftCommands(part.commands, cx, cy), fill, stroke)
+        is ShapePart.Ellipse -> DrawOp.Ellipse(part.centerX + cx, part.centerY + cy, part.radiusX, part.radiusY, fill, stroke)
+        is ShapePart.Rect -> DrawOp.Rect(part.x + cx, part.y + cy, part.width, part.height, part.cornerRadius, fill, stroke)
     }
 
     /** A self-loop's path ([loopPath]) on the node or cluster at [end], with [trim] left for its arrowhead. */
@@ -290,6 +408,124 @@ public object SceneBuilder {
         }
         // The label was placed by the layout; this edge only carries the path.
         return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+    }
+
+    // ---- Edge ends ----
+    //
+    // The marks are neo's `-margin` markers (Mermaid 12.2.0's markers.js), drawn as scene ops: each is
+    // placed from the end of the route ([x], [y]) and the way the route runs into its node there
+    // ([dx], [dy], a unit vector pointing into the node). An arrowhead's tip is on the outline; a
+    // circle or a cross sits a little away from it, as Mermaid draws them.
+
+    /** How far from the end of an edge its mark reaches back along it. */
+    private fun markReach(head: EdgeHead, atStart: Boolean, g: ThemeGeometry): Double = when (head) {
+        EdgeHead.NONE -> 0.0
+        EdgeHead.ARROW -> if (atStart) g.startArrowLength else g.arrowLength
+        EdgeHead.CIRCLE -> (if (atStart) g.circleStartOffset else g.circleEndOffset) + g.circleRadius
+        EdgeHead.CROSS -> (if (atStart) g.crossStartOffset else g.crossEndOffset) + g.crossHalf
+    }
+
+    /** How far from the end of an edge its line stops, for the mark there. */
+    private fun markInset(head: EdgeHead, g: ThemeGeometry): Double = when (head) {
+        EdgeHead.NONE -> 0.0
+        EdgeHead.ARROW -> g.arrowLineInset
+        EdgeHead.CIRCLE, EdgeHead.CROSS -> g.markLineInset
+    }
+
+    /** Adds the mark [head] at the end ([x], [y]) running into its node along ([dx], [dy]) to [ops], and its extent to [bounds]. */
+    private fun mark(
+        head: EdgeHead,
+        atStart: Boolean,
+        x: Double,
+        y: Double,
+        dx: Double,
+        dy: Double,
+        g: ThemeGeometry,
+        color: ColorRef,
+        ops: MutableList<DrawOp>,
+        bounds: MutableList<Point>,
+    ) {
+        when (head) {
+            EdgeHead.NONE -> {}
+            EdgeHead.ARROW -> {
+                val length = if (atStart) g.startArrowLength else g.arrowLength
+                val half = (if (atStart) g.startArrowWidth else g.arrowWidth) / 2.0
+                val baseX = x - dx * length
+                val baseY = y - dy * length
+                val leftX = baseX - dy * half
+                val leftY = baseY + dx * half
+                val rightX = baseX + dy * half
+                val rightY = baseY - dx * half
+                val commands = ArrayList<PathCommand>(4)
+                commands.add(PathCommand.MoveTo(x, y))
+                commands.add(PathCommand.LineTo(leftX, leftY))
+                commands.add(PathCommand.LineTo(rightX, rightY))
+                commands.add(PathCommand.Close)
+                ops.add(DrawOp.Path(commands, color, null))
+                bounds.add(Point(x, y))
+                bounds.add(Point(leftX, leftY))
+                bounds.add(Point(rightX, rightY))
+            }
+            EdgeHead.CIRCLE -> {
+                val offset = if (atStart) g.circleStartOffset else g.circleEndOffset
+                val cx = x - dx * offset
+                val cy = y - dy * offset
+                val r = g.circleRadius
+                ops.add(DrawOp.Ellipse(cx, cy, r, r, color, null))
+                bounds.add(Point(cx - r, cy - r))
+                bounds.add(Point(cx + r, cy + r))
+            }
+            EdgeHead.CROSS -> {
+                val offset = if (atStart) g.crossStartOffset else g.crossEndOffset
+                val cx = x - dx * offset
+                val cy = y - dy * offset
+                val a = g.crossHalf
+                // The two strokes run along (d + n) and (d − n), n = d turned a quarter.
+                val ux = (dx - dy) * a
+                val uy = (dy + dx) * a
+                val vx = (dx + dy) * a
+                val vy = (dy - dx) * a
+                val commands = ArrayList<PathCommand>(4)
+                commands.add(PathCommand.MoveTo(cx - ux, cy - uy))
+                commands.add(PathCommand.LineTo(cx + ux, cy + uy))
+                commands.add(PathCommand.MoveTo(cx - vx, cy - vy))
+                commands.add(PathCommand.LineTo(cx + vx, cy + vy))
+                ops.add(DrawOp.Path(commands, null, Stroke(color, g.crossStrokeWidth, emptyList())))
+                bounds.add(Point(cx - ux, cy - uy))
+                bounds.add(Point(cx + ux, cy + uy))
+                bounds.add(Point(cx - vx, cy - vy))
+                bounds.add(Point(cx + vx, cy + vy))
+            }
+        }
+    }
+
+    /**
+     * A self-loop ([loopPath], one cubic) with room left at its start for a mark, which Pele does not
+     * leave: the start moves [trim] towards the first control point, as Pele's own end moves towards
+     * the second, and the mark there points back along that line into the node.
+     */
+    private fun trimLoopStart(path: EdgePath, trim: Double): EdgePath {
+        val args = path.args.copyOf()
+        val dx = args[2] - args[0]
+        val dy = args[3] - args[1]
+        var len = sqrt(dx * dx + dy * dy)
+        if (len == 0.0) len = 1.0
+        val ux = dx / len
+        val uy = dy / len
+        args[0] = path.sx + ux * trim
+        args[1] = path.sy + uy * trim
+        return EdgePath(path.ops, args, path.sx, path.sy, -ux, -uy, path.ex, path.ey, path.edx, path.edy)
+    }
+
+    /** What an edge's marks add to its accessibility label: `, both ways` for `<-->`, and so on. */
+    private fun markWords(edge: FlowEdge): String = when {
+        edge.stroke == EdgeStroke.INVISIBLE -> ", invisible link"
+        edge.startHead == EdgeHead.ARROW -> ", both ways"
+        edge.startHead == EdgeHead.CROSS -> ", crosses at both ends"
+        edge.startHead == EdgeHead.CIRCLE -> ", circles at both ends"
+        edge.head == EdgeHead.CROSS -> ", ending in a cross"
+        edge.head == EdgeHead.CIRCLE -> ", ending in a circle"
+        else -> ""
     }
 
     /**
@@ -399,9 +635,10 @@ public object SceneBuilder {
      * is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
      * for nodes), rows go first to last in the flow's direction, and within a row items go left to
      * right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
-     * Edges come after every node and cluster, in model order.
+     * Edges come after every node and cluster, in model order; an edge with no element ([hasElement])
+     * takes no position (its slot holds 0). [direction] is the top level's flow as laid out.
      */
-    public fun readingOrder(model: FlowchartModel, layout: PositionedLayout): IntArray {
+    public fun readingOrder(model: FlowchartModel, layout: PositionedLayout, direction: FlowDirection = model.direction): IntArray {
         val nn = model.nodes.size
         val nc = model.clusters.size
         val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
@@ -465,7 +702,7 @@ public object SceneBuilder {
         val ordered = ArrayList<List<Int>>(nc + 1)
         for (level in 0..nc) {
             val items = levels[level]
-            val dir = if (level == nc) model.direction else layout.clusters[level].direction
+            val dir = if (level == nc) direction else layout.clusters[level].direction
             for (item in items) measure(item, dir)
             val byLead = items.sortedWith(Comparator { a, b -> if (lead[a] != lead[b]) lead[a].compareTo(lead[b]) else a.compareTo(b) })
             val result = ArrayList<Int>(items.size)
@@ -511,9 +748,17 @@ public object SceneBuilder {
                 stackAt.add(0)
             }
         }
-        for (e in model.edges.indices) position[nn + nc + e] = next++
+        for (e in model.edges.indices) {
+            if (hasElement(model.edges[e])) position[nn + nc + e] = next++
+        }
         return position
     }
+
+    /**
+     * Whether [edge] has an element in the scene: every edge but an invisible link without a label,
+     * which is neither drawn nor hit nor read out, and so is left out of the table and the drawing.
+     */
+    public fun hasElement(edge: FlowEdge): Boolean = edge.stroke != EdgeStroke.INVISIBLE || edge.label != null
 
     /**
      * Text centred on ([centerX], [centerY]); each line centred in the measured box, right-to-left
@@ -536,7 +781,8 @@ public object SceneBuilder {
         val spans = request?.spans ?: emptyList()
         val direction = request?.direction ?: TextDirection.AUTO
         val weight = request?.weight ?: LABEL_WEIGHT
-        return DrawOp.Text(value, theme.metrics.fontSize, weight, color, box, lines, spans, direction)
+        val size = request?.size ?: theme.metrics.fontSize
+        return DrawOp.Text(value, size, weight, color, box, lines, spans, direction)
     }
 
     private fun polygon(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {

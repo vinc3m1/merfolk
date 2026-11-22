@@ -1,0 +1,107 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "a",
+      "id": "L_start_a_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c",
+      "id": "L_b_c_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "b",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_c_d_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "e",
+      "id": "L_d_e_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "d",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "LR",
+      "id": "S",
+      "labelType": "text",
+      "nodes": [
+        "b",
+        "a"
+      ],
+      "title": "Own direction"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "start",
+      "label": "Write the code",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "a",
+      "label": "Open a pull request",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "b",
+      "label": "Review the change",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "c",
+      "label": "Merge to main",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "d",
+      "label": "Build the release",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "e",
+      "label": "Ship to the store",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

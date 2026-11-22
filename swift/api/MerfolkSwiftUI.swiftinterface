@@ -1,3 +1,4 @@
+import Combine
 import MerfolkCore
 import MerfolkUIKit
 import Swift
@@ -7,14 +8,14 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 @_Concurrency::MainActor @preconcurrency public struct MermaidView<Placeholder, ErrorContent> : SwiftUICore::View where Placeholder : SwiftUICore::View, ErrorContent : SwiftUICore::View {
-  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failed: MerfolkUIKit::MermaidState) -> ErrorContent)
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failed: MerfolkUIKit::MermaidState) -> ErrorContent)
   @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
     get
   }
   public typealias Body = @_opaqueReturnTypeOf("$s14MerfolkSwiftUI11MermaidViewV4bodyQrvp", 0) __<Placeholder, ErrorContent>
 }
 extension MerfolkSwiftUI::MermaidView where Placeholder == SwiftUICore::EmptyView, ErrorContent == SwiftUICore::EmptyView {
-  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true)
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, viewport: MerfolkSwiftUI::MermaidViewportState? = nil)
 }
 extension SwiftUICore::View {
   @_Concurrency::MainActor @preconcurrency public func mermaidStyle(_ style: MerfolkUIKit::MermaidStyle) -> some SwiftUICore::View
@@ -29,11 +30,37 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func mermaidZoom(_ isEnabled: Swift::Bool = true, maximumScale: CoreFoundation::CGFloat = MermaidZoomLevels.defaultMaximumZoom) -> some SwiftUICore::View
   
+  @_Concurrency::MainActor @preconcurrency public func mermaidAdaptation(_ adaptation: MerfolkUIKit::MermaidAdaptation) -> some SwiftUICore::View
+  
   @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
   
+}
+@_Concurrency::MainActor final public class MermaidViewportState : Combine::ObservableObject {
+  @Combine::Published<MerfolkUIKit::MermaidViewport?> @_projectedValueProperty($viewport) @_Concurrency::MainActor final public var viewport: MerfolkUIKit::MermaidViewport? {
+    get
+  }
+  @_Concurrency::MainActor final public var $viewport: Combine::Published<MerfolkUIKit::MermaidViewport?>.Combine::Publisher {
+    get
+  }
+  @_Concurrency::MainActor final public var scale: CoreFoundation::CGFloat {
+    get
+  }
+  @_Concurrency::MainActor final public var isTransformed: Swift::Bool {
+    get
+  }
+  @_Concurrency::MainActor final public var snapshot: MerfolkUIKit::MermaidViewportSnapshot? {
+    get
+  }
+  @_Concurrency::MainActor public init(restoring snapshot: MerfolkUIKit::MermaidViewportSnapshot? = nil)
+  @_Concurrency::MainActor final public func resetZoom(animated: Swift::Bool = false)
+  @_Concurrency::MainActor final public func zoom(to scale: CoreFoundation::CGFloat, animated: Swift::Bool = false)
+  @_Concurrency::MainActor final public func restore(_ snapshot: MerfolkUIKit::MermaidViewportSnapshot)
+  public typealias ObjectWillChangePublisher = Combine::ObservableObjectPublisher
+  @objc deinit
 }
 extension MerfolkUIKit::MermaidColor {
   public init(_ color: SwiftUICore::Color)
   public init(light: SwiftUICore::Color, dark: SwiftUICore::Color)
 }
 extension MerfolkSwiftUI::MermaidView : Swift::Sendable {}
+extension MerfolkSwiftUI::MermaidViewportState : Swift::Sendable {}

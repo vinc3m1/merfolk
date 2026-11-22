@@ -2,14 +2,6 @@
   "description": "Verifies that a classDef style (fill, stroke, color, stroke-dasharray) can be applied to an edge's label by assigning a class to the edge itself, using the edge-id syntax (link@-- ...",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-edge",
-    "swift": "unsupported-edge"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/v2-17-should-apply-class-def-colour-to-edge-label.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -5,14 +5,6 @@
   "description": "Verifies that nodes with very long generated ids and multi-line, non-Latin (CJK) label text render correctly when a shared class is applied to all of them, under the hand-drawn look.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-class",
-    "swift": "unsupported-class"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-flowchart-with-long-names-and-class-definitions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

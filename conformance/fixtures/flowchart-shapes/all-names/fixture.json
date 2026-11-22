@@ -1,0 +1,11 @@
+{
+  "description": "Every shape name Mermaid 12.2.0 accepts in shape data (short names, aliases, the lowercase internal names), each on its own node.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

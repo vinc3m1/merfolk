@@ -1,0 +1,13 @@
+{
+  "description": "YAML anchors are not supported yet.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk does not read YAML anchors, aliases or tags yet",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

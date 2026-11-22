@@ -1,0 +1,42 @@
+[
+  {
+    "width": 358
+  },
+  {
+    "width": 1000
+  },
+  {
+    "width": null
+  },
+  {
+    "policy": "asAuthored",
+    "width": 358
+  },
+  {
+    "prior": {
+      "flipped": true
+    },
+    "width": 1000
+  },
+  {
+    "prior": {
+      "flipped": true
+    },
+    "width": 2048
+  },
+  {
+    "prior": {
+      "flipped": true
+    },
+    "streaming": true,
+    "width": 2048
+  },
+  {
+    "streaming": true,
+    "width": 358
+  },
+  {
+    "minTextSize": 0,
+    "width": 358
+  }
+]

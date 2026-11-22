@@ -1,0 +1,82 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "**a [b**](c) d**",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "*x [y*](z)*",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "***strong em***",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "__a*b__",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "snake_case_name",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "~~**x**~~",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "G",
+      "label": "**中文**字",
+      "labelType": "markdown",
+      "shape": "square"
+    }
+  ]
+}

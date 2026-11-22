@@ -19,7 +19,7 @@ internal enum class Tok {
     MD_START, MD_STR,
     DOUBLECIRCLESTART, DOUBLECIRCLEEND, ELLIPSE_START, ELLIPSE_END, SUBROUTINESTART, SUBROUTINEEND,
     CYLINDERSTART, CYLINDEREND, TRAPSTART, INVTRAPSTART, TRAPEND, INVTRAPEND, VERTEX_WITH_PROPS_START,
-    TAGSTART, TAGEND, UP, SEP, STYLE_SEPARATOR, SHAPE_DATA,
+    TAGSTART, TAGEND, UP, SEP, STYLE_SEPARATOR, SHAPE_DATA, SHAPE_DATA_TEXT, SHAPE_DATA_END,
 
     // Statement keywords and their values.
     STYLE, LINKSTYLE, INTERPOLATE, CLASSDEF, CLASS, HREF, CLICK, CALLBACK, CALLBACKNAME, CALLBACKARGS,
@@ -1018,17 +1018,19 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
         return tok(Tok.CALLBACKARGS, p, s)
     }
 
+    // Shape data. `@{` is SHAPE_DATA; inside, jison's SHAPE_DATA tokens (a run of text, a `"`, string
+    // content, a `"`) are SHAPE_DATA_TEXT here, and the `}` jison drops is SHAPE_DATA_END, so the
+    // parser sees where the block ends.
     private fun lexShapeData(): Token? {
         val p = pos
         val c = text[p]
         if (c == '"') {
             push(LexState.SHAPE_DATA_STR)
-            return tok(Tok.SHAPE_DATA, p, p + 1)
+            return tok(Tok.SHAPE_DATA_TEXT, p, p + 1)
         }
         if (c == '}') {
             pop()
-            pos = p + 1
-            return null
+            return tok(Tok.SHAPE_DATA_END, p, p + 1)
         }
         var s = knownRunEnd(LexState.SHAPE_DATA, p)
         if (s < 0) {
@@ -1036,7 +1038,7 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
             while (s < n && text[s] != '}' && text[s] != '^' && text[s] != '"') s++
             noteRun(LexState.SHAPE_DATA, p, s)
         }
-        if (s > p) return tok(Tok.SHAPE_DATA, p, s)
+        if (s > p) return tok(Tok.SHAPE_DATA_TEXT, p, s)
         return error(p)
     }
 
@@ -1044,7 +1046,7 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
         val p = pos
         if (text[p] == '"') {
             pop()
-            return tok(Tok.SHAPE_DATA, p, p + 1)
+            return tok(Tok.SHAPE_DATA_TEXT, p, p + 1)
         }
         var s = knownRunEnd(LexState.SHAPE_DATA_STR, p)
         if (s < 0) {
@@ -1052,7 +1054,7 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
             while (s < n && text[s] != '"') s++
             noteRun(LexState.SHAPE_DATA_STR, p, s)
         }
-        return tok(Tok.SHAPE_DATA, p, s)
+        return tok(Tok.SHAPE_DATA_TEXT, p, s)
     }
 
     companion object {

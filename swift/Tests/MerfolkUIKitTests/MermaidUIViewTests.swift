@@ -240,9 +240,119 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(first) })
         let second = MermaidUIView()
         second.setSource(source)
+        // Laid out for its width, it is ready as soon as it knows the width, before it is in a window.
+        _ = second.sizeThatFits(CGSize(width: first.bounds.width, height: .infinity))
         #expect(isReady(second), "ready before it is in a window")
         #expect(second.renderCount == 0)
         #expect(second.diagram?.scene == first.diagram?.scene)
+        window.isHidden = true
+    }
+
+    let wide = "flowchart LR\n  A[Write the code] --> B[Open a pull request] --> C{Review passes?}\n"
+        + "  C -->|yes| D[Merge to main] --> E([Build the release]) --> F[Ship to the store]\n"
+        + "  C -->|no| G(Fix the comments) --> B\n  F --> H((Done))\n"
+
+    @Test func anInfiniteProposedWidthRendersAsAuthored() async throws {
+        let view = MermaidUIView()
+        #expect(view.adaptation == .adaptive)
+        view.setSource(wide + "%% \(UUID().uuidString)\n")
+        // In a window but sized by nothing: its bounds stay empty.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        _ = view.sizeThatFits(CGSize(width: CGFloat.infinity, height: .infinity))
+        #expect(await waitUntil { isReady(view) })
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.isEmpty)
+        #expect(view.renderCount == 1)
+        // Its own width, as authored.
+        #expect(view.sizeThatFits(CGSize(width: CGFloat.infinity, height: .infinity)).width == CGFloat(d.width))
+        window.isHidden = true
+    }
+
+    @Test func aFiniteWidthInTheSameTurnWinsOverInfinity() async throws {
+        let view = MermaidUIView()
+        view.setSource(wide + "%% \(UUID().uuidString)\n")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        // SwiftUI sizing a stack: an infinite proposal, then the width it settles on.
+        _ = view.sizeThatFits(CGSize(width: CGFloat.infinity, height: .infinity))
+        _ = view.sizeThatFits(CGSize(width: 358, height: CGFloat.infinity))
+        #expect(await waitUntil { isReady(view) })
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        #expect(view.diagram?.adaptations == [.compactSpacing, .flipDirection])
+        #expect(view.renderCount == 1)
+        window.isHidden = true
+    }
+
+    @Test func theSwiftUIViewWithFixedSizeReachesReady() async throws {
+        var states: [MermaidState] = []
+        let root = MermaidView(wide + "%% fixed \(UUID().uuidString)\n")
+            .onMermaidStateChange { states.append($0) }
+            .fixedSize()
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        #expect(await waitUntil { states.contains { if case .ready = $0 { true } else { false } } })
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        let view = try #require(findMermaidView(in: controller.view))
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.isEmpty)
+        #expect(abs(view.bounds.width - CGFloat(d.width)) < 1, "fixed size width \(view.bounds.width) vs \(d.width)")
+        window.isHidden = true
+    }
+
+    /// A window with `view` at its top left, its width from its intrinsic size alone, or at most
+    /// `cap` points wide.
+    func hostByIntrinsicWidth(_ view: UIView, cap: CGFloat? = nil) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        view.translatesAutoresizingMaskIntoConstraints = false
+        root.view.addSubview(view)
+        var constraints = [view.topAnchor.constraint(equalTo: root.view.topAnchor), view.leadingAnchor.constraint(equalTo: root.view.leadingAnchor)]
+        if let cap { constraints.append(view.widthAnchor.constraint(lessThanOrEqualToConstant: cap)) }
+        NSLayoutConstraint.activate(constraints)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        return window
+    }
+
+    @Test func aViewSizedByItsIntrinsicWidthDrawsAsAuthored() async throws {
+        let view = MermaidUIView()
+        view.setSource(wide + "%% intrinsic \(UUID().uuidString)\n")
+        let window = hostByIntrinsicWidth(view)
+        #expect(await waitUntil { isReady(view) })
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.isEmpty)
+        #expect(abs(view.bounds.width - CGFloat(d.width)) < 1, "its own width: \(view.bounds.width) vs \(d.width)")
+        #expect(view.renderCount == 1, "its own width plans nothing new")
+        window.isHidden = true
+    }
+
+    @Test func aViewCappedByItsHostPlansForTheCap() async throws {
+        let view = MermaidUIView()
+        view.setSource(wide + "%% capped \(UUID().uuidString)\n")
+        let window = hostByIntrinsicWidth(view, cap: 358)
+        #expect(await waitUntil { view.diagram.map { !$0.adaptations.isEmpty } ?? false })
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.contains(.flipDirection))
+        #expect(view.bounds.width <= 358)
+        // Narrowed to the adapted diagram's own width, the view plans nothing new: each plan does not
+        // narrow the next.
+        let renders = view.renderCount
+        #expect(renders <= 2, "at most as authored, then for the cap: \(renders)")
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        window.layoutIfNeeded()
+        #expect(view.renderCount == renders)
+        #expect(view.diagram === d)
         window.isHidden = true
     }
 

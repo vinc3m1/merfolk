@@ -51,19 +51,6 @@
         "startLine": 8
       },
       "severity": "warning"
-    },
-    {
-      "code": "MF2004",
-      "message": "Markdown strings are not supported yet",
-      "range": {
-        "end": 120,
-        "endColumn": 14,
-        "endLine": 10,
-        "start": 118,
-        "startColumn": 12,
-        "startLine": 10
-      },
-      "severity": "warning"
     }
   ],
   "strict": [

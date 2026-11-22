@@ -15,6 +15,9 @@ import java.io.File
 
 internal object MermaidOracle {
     const val STAGE = "mermaidDb"
+
+    /** The harvested corpus: its categories make the summary table, and the regenerators manage its markers. */
+    const val FAMILY = "mermaid-flowchart"
     const val AGREE = "agree"
 
     /** Strict mode disagrees with Mermaid on purpose (`mermaidException`). */
@@ -134,10 +137,19 @@ internal object MermaidOracle {
         }
     }
 
-    private val TOP_KEYS = listOf("classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices")
-    private val VERTEX_KEYS = listOf("id", "label", "labelType", "shape")
-    private val EDGE_KEYS = listOf("end", "id", "label", "labelType", "length", "start", "stroke", "type")
-    private val SUBGRAPH_KEYS = listOf("dir", "id", "labelType", "nodes", "title")
+    private val TOP_KEYS = listOf("accDescr", "accTitle", "classDefs", "diagramType", "direction", "edgeDefaults", "edges", "subgraphs", "vertices")
+    private val VERTEX_KEYS = listOf(
+        "assetHeight", "assetWidth", "classes", "constraint", "form", "icon", "id", "img", "label", "labelType", "link", "linkTarget",
+        "pos", "shape", "styles", "tooltip",
+    )
+    private val EDGE_KEYS = listOf(
+        "animate", "animation", "classes", "end", "id", "interpolate", "isUserDefinedId", "label", "labelType", "length", "start",
+        "stroke", "style", "type",
+    )
+    private val SUBGRAPH_KEYS = listOf("classes", "dir", "id", "labelType", "nodes", "title")
+
+    /** The keys of a vertex whose id is a subgraph's: its styles and classes are the cluster's. */
+    private val SUBGRAPH_VERTEX_KEYS = listOf("classes", "id", "label", "labelType", "shape", "styles")
 
     /** The fields merfolk models; any other field Mermaid recorded is a difference. */
     fun compareModel(db: JsonObject, model: FlowchartModel, c: Comparison) {
@@ -145,9 +157,23 @@ internal object MermaidOracle {
             if (key !in TOP_KEYS) c.bug("$key: not modelled by merfolk")
         }
         val subgraphs = array(db, "subgraphs")
-        compareSubgraphs(subgraphs, model.clusters.map { Cluster(it.id, it.title, it.direction?.name, it.children) }, c)
-        val classDefs = array(db, "classDefs")
-        if (classDefs.isNotEmpty()) c.bug("classDefs: Mermaid has ${classDefs.size}, merfolk models none")
+        // A vertex whose id is a subgraph's carries the subgraph's styles and the classes it is drawn with.
+        val subgraphVertices = HashMap<String, JsonObject>()
+        for (v in array(db, "vertices")) {
+            val o = v as? JsonObject ?: throw JsonException("vertices must be objects")
+            subgraphVertices[string(o, "id")] = o
+        }
+        compareSubgraphs(
+            subgraphs,
+            model.clusters.map {
+                Cluster(it.id, it.title, it.direction?.name, it.children, it.classes, it.styles, it.titleMarkdown)
+            },
+            c, subgraphVertices,
+        )
+        compareClassDefs(array(db, "classDefs"), model, c)
+        compareEdgeDefaults(db.members["edgeDefaults"], model, c)
+        compareOptional("accTitle", optionalString(db, "accTitle"), model.accTitle, c)
+        compareOptional("accDescr", optionalString(db, "accDescr"), model.accDescr, c)
         val direction = when (val d = db.members["direction"]) {
             null, JsonNull -> "TB"
             is JsonString -> d.value
@@ -181,17 +207,28 @@ internal object MermaidOracle {
             }
             val id = string(v, "id")
             if (id != node.id) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(node.id)}")
-            compareLabel("$path.label", string(v, "label"), node.label, c)
-            if (optionalString(v, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
-            val shape = optionalString(v, "shape")
-            val expected = when (node.shape) {
-                NodeShape.RECTANGLE -> shape == null || shape == "square"
-                NodeShape.ROUND -> shape == "round"
-                NodeShape.STADIUM -> shape == "stadium"
-                NodeShape.DIAMOND -> shape == "diamond"
-                NodeShape.CIRCLE -> shape == "circle"
+            compareLabelOf("$path.label", string(v, "label"), optionalString(v, "labelType"), node.label, node.labelMarkdown, c)
+            compareStrings("$path.classes", stringList(v, "classes"), node.classes, c)
+            compareStrings("$path.styles", stringList(v, "styles"), node.styles, c)
+            compareOptional("$path.link", optionalString(v, "link"), node.click?.link, c)
+            compareOptional("$path.linkTarget", optionalString(v, "linkTarget"), node.click?.target, c)
+            val tooltip = optionalString(v, "tooltip")
+            val ours = node.tooltip
+            if (tooltip != null && ours != null) {
+                compareLabel("$path.tooltip", tooltip, ours, c, false)
+            } else {
+                compareOptional("$path.tooltip", tooltip, ours, c)
             }
-            if (!expected) c.bug("$path.shape: Mermaid ${shape ?: "null"}, merfolk ${node.shape.name.lowercase()}")
+            val shape = optionalString(v, "shape")
+            if (NodeShape.forMermaidType(shape) != node.shape) c.bug("$path.shape: Mermaid ${shape ?: "null"}, merfolk ${node.shape.modelName}")
+            val asset = node.asset
+            compareText("$path.icon", optionalString(v, "icon"), asset?.icon, c)
+            compareText("$path.img", optionalString(v, "img"), asset?.image, c)
+            compareText("$path.form", optionalString(v, "form"), asset?.form, c)
+            compareText("$path.pos", optionalString(v, "pos"), asset?.pos, c)
+            compareText("$path.constraint", optionalString(v, "constraint"), asset?.constraint, c)
+            compareNumber("$path.assetWidth", v.members["assetWidth"], asset?.width, c)
+            compareNumber("$path.assetHeight", v.members["assetHeight"], asset?.height, c)
         }
 
         val edges = array(db, "edges")
@@ -203,38 +240,55 @@ internal object MermaidOracle {
             for (key in e.members.keys.sorted()) {
                 if (key !in EDGE_KEYS) c.bug("$path.$key: not modelled by merfolk")
             }
+            compareStrings("$path.classes", stringList(e, "classes"), edge.classes, c)
+            compareStrings("$path.style", stringList(e, "style"), edge.styles, c)
             val start = string(e, "start")
             val end = string(e, "end")
             if (start != edge.from || end != edge.to) {
                 c.bug("$path: Mermaid ${quote(start)} to ${quote(end)}, merfolk ${quote(edge.from)} to ${quote(edge.to)}")
             }
+            val id = string(e, "id")
+            if (id != edge.mermaidId) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(edge.mermaidId)}")
+            val userDefined = e.members["isUserDefinedId"] == JsonBool(true)
+            if (userDefined != (edge.userId != null)) c.bug("$path.isUserDefinedId: Mermaid $userDefined, merfolk ${edge.userId != null}")
             val type = optionalString(e, "type")
-            val head = when (type) {
-                "arrow_point" -> EdgeHead.ARROW
-                "arrow_open" -> EdgeHead.NONE
-                else -> null
+            val ourType = when {
+                edge.startHead != EdgeHead.NONE -> "double_" + mermaidHead(edge.startHead)
+                else -> mermaidHead(edge.head)
             }
-            if (head != edge.head) c.bug("$path.type: Mermaid ${type ?: "null"}, merfolk head ${edge.head.name.lowercase()}")
+            if (type != ourType) {
+                c.bug("$path.type: Mermaid ${type ?: "null"}, merfolk heads ${edge.startHead.name.lowercase()} and ${edge.head.name.lowercase()}")
+            }
             val strokeName = optionalString(e, "stroke")
             val stroke = when (strokeName) {
                 "normal" -> EdgeStroke.SOLID
                 "dotted" -> EdgeStroke.DOTTED
                 "thick" -> EdgeStroke.THICK
+                "invisible" -> EdgeStroke.INVISIBLE
                 else -> null
             }
             if (stroke != edge.stroke) c.bug("$path.stroke: Mermaid ${strokeName ?: "null"}, merfolk ${edge.stroke.name.lowercase()}")
+            val animate = truthy(e.members["animate"])
+            if (animate != edge.animate) c.bug("$path.animate: Mermaid $animate, merfolk ${edge.animate}")
+            val animation = scalarText(e.members["animation"])
+            if (animation != edge.animation) c.bug("$path.animation: Mermaid ${animation ?: "null"}, merfolk ${edge.animation ?: "null"}")
+            // Mermaid's `interpolate`, from `linkStyle` or edge data's `curve`: its text when truthy.
+            val interpolate = scalarText(e.members["interpolate"])
+            if (interpolate != edge.interpolate) {
+                c.bug("$path.interpolate: Mermaid ${interpolate ?: "null"}, merfolk ${edge.interpolate ?: "null"}")
+            }
             val length = (e.members["length"] as? JsonNumber)?.token
             if (length != edge.length.toString()) c.bug("$path.length: Mermaid ${length ?: "null"}, merfolk ${edge.length}")
             val label = string(e, "label")
-            val ours = edge.label
+            val labelType = optionalString(e, "labelType")
+            val ours = if (labelType == "markdown") edge.labelMarkdown else edge.label
             if (label.isEmpty()) {
                 if (ours != null) c.bug("$path.label: Mermaid none, merfolk ${quote(ours)}")
             } else if (ours == null) {
                 c.bug("$path.label: Mermaid ${quote(label)}, merfolk none")
             } else {
-                compareLabel("$path.label", label, ours, c)
+                compareLabelOf("$path.label", label, labelType, edge.label ?: "", edge.labelMarkdown, c)
             }
-            if (optionalString(e, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
         }
     }
 
@@ -242,7 +296,15 @@ internal object MermaidOracle {
      * A cluster as the comparison sees it: [direction] by name (`TB`, `BT`, `LR`, `RL`) or null, and
      * [children] as element ids (`node:A`, `cluster:s`), in the model's order.
      */
-    class Cluster(val id: String, val title: String, val direction: String?, val children: List<String>)
+    class Cluster(
+        val id: String,
+        val title: String,
+        val direction: String?,
+        val children: List<String>,
+        val classes: List<String> = emptyList(),
+        val styles: List<String> = emptyList(),
+        val titleMarkdown: String? = null,
+    )
 
     /**
      * Mermaid's `subgraphs` against the model's clusters, both inner before outer: same count; per
@@ -250,7 +312,7 @@ internal object MermaidOracle {
      * `labelType` not `markdown`, and `nodes` the same ids as the cluster's children, in any order. A model with no
      * clusters for a source that has some is one difference (the model does not have subgraphs yet).
      */
-    fun compareSubgraphs(subgraphs: List<JsonValue>, clusters: List<Cluster>, c: Comparison) {
+    fun compareSubgraphs(subgraphs: List<JsonValue>, clusters: List<Cluster>, c: Comparison, vertices: Map<String, JsonObject> = emptyMap()) {
         if (subgraphs.isEmpty() && clusters.isEmpty()) return
         if (clusters.isEmpty()) {
             c.bug("subgraphs: Mermaid has ${subgraphs.size}, merfolk models none")
@@ -266,8 +328,20 @@ internal object MermaidOracle {
             }
             val id = string(g, "id")
             if (id != cluster.id) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(cluster.id)}")
-            compareLabel("$path.title", string(g, "title"), cluster.title, c)
-            if (optionalString(g, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
+            compareLabelOf("$path.title", string(g, "title"), optionalString(g, "labelType"), cluster.title, cluster.titleMarkdown, c)
+            // Drawn with the classes and styles of the vertex with its id, when there is one (FlowDB.getData).
+            val vertex = vertices[id]
+            if (vertex != null) {
+                val vpath = "vertex ${quote(id)}"
+                for (key in vertex.members.keys.sorted()) {
+                    if (key !in SUBGRAPH_VERTEX_KEYS) c.bug("$vpath.$key: not modelled by merfolk")
+                }
+                compareStrings("$vpath.classes", stringList(vertex, "classes"), cluster.classes, c)
+                compareStrings("$vpath.styles", stringList(vertex, "styles"), cluster.styles, c)
+            } else {
+                compareStrings("$path.classes", stringList(g, "classes"), cluster.classes, c)
+                if (cluster.styles.isNotEmpty()) c.bug("$path.styles: Mermaid none, merfolk ${cluster.styles}")
+            }
             val dir = when (val d = optionalString(g, "dir")) {
                 "TD" -> "TB"
                 else -> d
@@ -282,15 +356,125 @@ internal object MermaidOracle {
         }
     }
 
+    /** `classDefs`, in order: id, styles and text styles exactly. */
+    private fun compareClassDefs(defs: List<JsonValue>, model: FlowchartModel, c: Comparison) {
+        if (defs.size != model.classDefs.size) c.bug("classDefs: Mermaid has ${defs.size}, merfolk ${model.classDefs.size}")
+        for (i in 0 until minOf(defs.size, model.classDefs.size)) {
+            val d = defs[i] as? JsonObject ?: throw JsonException("classDefs[$i] is not an object")
+            val ours = model.classDefs[i]
+            val id = string(d, "id")
+            if (id != ours.id) c.bug("classDefs[$i].id: Mermaid ${quote(id)}, merfolk ${quote(ours.id)}")
+            compareStrings("classDefs[$i].styles", stringList(d, "styles"), ours.styles, c)
+            compareStrings("classDefs[$i].textStyles", stringList(d, "textStyles"), ours.textStyles, c)
+        }
+    }
+
+    /** `edgeDefaults` (from `linkStyle default`): present exactly when the model has a default style or curve. */
+    private fun compareEdgeDefaults(value: JsonValue?, model: FlowchartModel, c: Comparison) {
+        if (value == null || value == JsonNull) {
+            if (model.defaultInterpolate != null || model.defaultEdgeStyles.isNotEmpty()) {
+                c.bug("edgeDefaults: Mermaid none, merfolk ${model.defaultInterpolate} ${model.defaultEdgeStyles}")
+            }
+            return
+        }
+        val d = value as? JsonObject ?: throw JsonException("edgeDefaults is not an object")
+        compareOptional("edgeDefaults.interpolate", optionalString(d, "interpolate"), model.defaultInterpolate, c)
+        compareStrings("edgeDefaults.style", stringList(d, "style"), model.defaultEdgeStyles, c)
+    }
+
+    private fun compareOptional(field: String, mermaid: String?, ours: String?, c: Comparison) {
+        if (mermaid == ours) return
+        c.bug("$field: Mermaid ${mermaid?.let { quote(it) } ?: "none"}, merfolk ${ours?.let { quote(it) } ?: "none"}")
+    }
+
+    private fun compareStrings(field: String, mermaid: List<String>, ours: List<String>, c: Comparison) {
+        if (mermaid == ours) return
+        c.bug("$field: Mermaid ${mermaid.joinToString(", ", "[", "]") { quote(it) }}, merfolk ${ours.joinToString(", ", "[", "]") { quote(it) }}")
+    }
+
+    /** A string list key that may be missing (an empty list). */
+    private fun stringList(obj: JsonObject, key: String): List<String> {
+        val v = obj.members[key] ?: return emptyList()
+        val a = v as? JsonArray ?: throw JsonException("$key must be an array")
+        return a.items.mapIndexed { j, n -> (n as? JsonString)?.value ?: throw JsonException("$key[$j] must be a string") }
+    }
+
     /**
-     * A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does, is the same string.
-     * Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`), which merfolk does not port,
-     * so a difference where either side holds `<`, `>` or `&` counts as `html-label`.
+     * A label of the given Mermaid `labelType`: a Markdown one is compared with the model's Markdown source
+     * (and the model must have one), any other with the label as drawn (and the model must have none).
      */
-    private fun compareLabel(field: String, mermaid: String, ours: String, c: Comparison) {
-        if (lineBreaks(mermaid) == ours) return
+    private fun compareLabelOf(field: String, mermaid: String, labelType: String?, ours: String, oursMarkdown: String?, c: Comparison) {
+        if (labelType == "markdown") {
+            if (oursMarkdown == null) {
+                c.bug("$field: Mermaid has a Markdown string, merfolk plain text")
+                return
+            }
+            compareLabel(field, mermaid, oursMarkdown, c, false)
+            return
+        }
+        if (oursMarkdown != null) c.bug("$field: Mermaid has plain text, merfolk a Markdown string")
+        compareLabel(field, mermaid, ours, c)
+    }
+
+    /**
+     * A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does (unless [breaks] is
+     * false), is the same string. Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`),
+     * which merfolk does not port, so a difference where either side holds `<`, `>` or `&` counts as
+     * `html-label`.
+     */
+    private fun compareLabel(field: String, mermaid: String, ours: String, c: Comparison, breaks: Boolean = true) {
+        if ((if (breaks) lineBreaks(mermaid) else mermaid) == ours) return
         val problem = "$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
         if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+    }
+
+    /** Mermaid's name for a mark at the end of an edge: `arrow_open` for none. */
+    private fun mermaidHead(head: EdgeHead): String = when (head) {
+        EdgeHead.NONE -> "arrow_open"
+        EdgeHead.ARROW -> "arrow_point"
+        EdgeHead.CROSS -> "arrow_cross"
+        EdgeHead.CIRCLE -> "arrow_circle"
+    }
+
+    // `animate`, `animation` and `interpolate` are recorded as FlowDB holds them (whatever edge data
+    // gave), and merfolk keeps what Mermaid's renderer reads: `animate`'s truthiness, and the others'
+    // String() when truthy (a falsy curve falls back to the default).
+
+    /** JavaScript's truthiness of a recorded value; a missing one is false. */
+    private fun truthy(v: JsonValue?): Boolean = when (v) {
+        null, JsonNull -> false
+        is JsonBool -> v.value
+        is JsonString -> v.value.isNotEmpty()
+        is JsonNumber -> v.token.any { it in '1'..'9' }
+        else -> true
+    }
+
+    /** A recorded value as merfolk keeps it: its text when truthy, else null. */
+    private fun scalarText(v: JsonValue?): String? = if (!truthy(v)) null else jsString(v)
+
+    /** JavaScript's String() of a recorded value (a number's JSON token is already what String() gives). */
+    private fun jsString(v: JsonValue?): String = when (v) {
+        null, JsonNull -> "null"
+        is JsonString -> v.value
+        is JsonBool -> v.value.toString()
+        is JsonNumber -> v.token
+        is JsonArray -> v.items.joinToString(",") { if (it == JsonNull) "" else jsString(it) }
+        is JsonObject -> "[object Object]"
+    }
+
+    /** An icon or image field: Mermaid's value (left out when not set) and merfolk's, exactly. */
+    private fun compareText(field: String, mermaid: String?, ours: String?, c: Comparison) {
+        if (mermaid != ours) c.bug("$field: Mermaid ${mermaid?.let { quote(it) } ?: "none"}, merfolk ${ours?.let { quote(it) } ?: "none"}")
+    }
+
+    /** `assetWidth` or `assetHeight`: Mermaid's number (left out when not set) and merfolk's, as numbers. */
+    private fun compareNumber(field: String, mermaid: JsonValue?, ours: Double?, c: Comparison) {
+        val value = when (mermaid) {
+            null, JsonNull -> null
+            is JsonNumber -> mermaid.token.toDouble()
+            else -> throw JsonException("$field must be a number or null")
+        }
+        if (value != ours) c.bug("$field: Mermaid ${value ?: "none"}, merfolk ${ours ?: "none"}")
     }
 
     private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0

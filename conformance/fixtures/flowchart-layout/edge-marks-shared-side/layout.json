@@ -1,0 +1,273 @@
+{
+  "clusters": [],
+  "edges": [
+    {
+      "axes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "edge:A->B#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 436.000,
+          "y": 139.000
+        },
+        {
+          "x": 436.000,
+          "y": 167.000
+        },
+        {
+          "x": 84.000,
+          "y": 167.000
+        },
+        {
+          "x": 84.000,
+          "y": 207.000
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    },
+    {
+      "axes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "edge:A->C#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 452.000,
+          "y": 139.000
+        },
+        {
+          "x": 452.000,
+          "y": 179.000
+        },
+        {
+          "x": 276.000,
+          "y": 179.000
+        },
+        {
+          "x": 276.000,
+          "y": 207.000
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    },
+    {
+      "axes": [
+        0,
+        0
+      ],
+      "id": "edge:A->D#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 468.000,
+          "y": 139.000
+        },
+        {
+          "x": 468.000,
+          "y": 207.000
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    },
+    {
+      "axes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "edge:A->E#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 484.000,
+          "y": 139.000
+        },
+        {
+          "x": 484.000,
+          "y": 179.000
+        },
+        {
+          "x": 660.000,
+          "y": 179.000
+        },
+        {
+          "x": 660.000,
+          "y": 207.000
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    },
+    {
+      "axes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "edge:A->F#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 500.000,
+          "y": 139.000
+        },
+        {
+          "x": 500.000,
+          "y": 167.000
+        },
+        {
+          "x": 852.000,
+          "y": 167.000
+        },
+        {
+          "x": 852.000,
+          "y": 207.000
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    },
+    {
+      "axes": [
+        0,
+        0
+      ],
+      "id": "edge:G->A#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 372.000,
+          "y": 49.500
+        },
+        {
+          "x": 444.000,
+          "y": 97.500
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    },
+    {
+      "axes": [
+        0,
+        0
+      ],
+      "id": "edge:H->A#0",
+      "label": null,
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 564.000,
+          "y": 49.500
+        },
+        {
+          "x": 492.000,
+          "y": 97.500
+        }
+      ],
+      "sides": [
+        2,
+        0
+      ]
+    }
+  ],
+  "height": 257.000,
+  "nodes": [
+    {
+      "centerX": 468.000,
+      "centerY": 118.250,
+      "height": 41.500,
+      "id": "node:A",
+      "width": 152.000
+    },
+    {
+      "centerX": 84.000,
+      "centerY": 227.750,
+      "height": 41.500,
+      "id": "node:B",
+      "width": 152.000
+    },
+    {
+      "centerX": 276.000,
+      "centerY": 227.750,
+      "height": 41.500,
+      "id": "node:C",
+      "width": 152.000
+    },
+    {
+      "centerX": 468.000,
+      "centerY": 227.750,
+      "height": 41.500,
+      "id": "node:D",
+      "width": 152.000
+    },
+    {
+      "centerX": 660.000,
+      "centerY": 227.750,
+      "height": 41.500,
+      "id": "node:E",
+      "width": 152.000
+    },
+    {
+      "centerX": 852.000,
+      "centerY": 227.750,
+      "height": 41.500,
+      "id": "node:F",
+      "width": 152.000
+    },
+    {
+      "centerX": 372.000,
+      "centerY": 28.750,
+      "height": 41.500,
+      "id": "node:G",
+      "width": 152.000
+    },
+    {
+      "centerX": 564.000,
+      "centerY": 28.750,
+      "height": 41.500,
+      "id": "node:H",
+      "width": 152.000
+    }
+  ],
+  "width": 936.000
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Shape data must follow its node directly. Mermaid rejects it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

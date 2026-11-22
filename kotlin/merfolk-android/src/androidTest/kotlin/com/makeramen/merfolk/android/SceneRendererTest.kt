@@ -11,7 +11,6 @@ import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.FontRole
-import com.makeramen.merfolk.core.LabelStyles
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Scene
@@ -41,11 +40,14 @@ class SceneRendererTest {
         return (result as RenderResult.Ready).diagram
     }
 
-    /** Draws at 1 px per point so pixel coordinates are diagram points. */
-    private fun draw(d: MermaidDiagram, dark: Boolean, renderer: SceneRenderer = SceneRenderer(measurer)): Bitmap {
-        val bitmap = Bitmap.createBitmap(d.width.toInt() + 1, d.height.toInt() + 1, Bitmap.Config.ARGB_8888)
+    /** Draws at [scale] px per point (1 by default, so pixel coordinates are diagram points). */
+    private fun draw(d: MermaidDiagram, dark: Boolean, renderer: SceneRenderer = SceneRenderer(measurer), scale: Int = 1): Bitmap {
+        val w = d.width.toInt() + 1
+        val h = d.height.toInt() + 1
+        val bitmap = Bitmap.createBitmap(w * scale, h * scale, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        renderer.drawBackground(canvas, d, dark, bitmap.width.toFloat(), bitmap.height.toFloat())
+        canvas.scale(scale.toFloat(), scale.toFloat())
+        renderer.drawBackground(canvas, d, dark, w.toFloat(), h.toFloat())
         renderer.draw(canvas, d, dark)
         return bitmap
     }
@@ -86,6 +88,86 @@ class SceneRendererTest {
             near(blended, bitmap.getPixel(left + 20, bottom + 3), 3)
             // Past the shadow: the background.
             near(token("background"), bitmap.getPixel(right + 6, bottom + 6), 1)
+        }
+    }
+
+    // The mark tests draw at 4 px per point and sample at diagram points × 4, the same cases and
+    // points as SceneRendererTests.swift.
+
+    /** The pixel at diagram point ([x], [y]) of a bitmap drawn at 4 px per point. */
+    private fun at4(bitmap: Bitmap, x: Double, y: Double): Int = bitmap.getPixel((x * 4).toInt(), (y * 4).toInt())
+
+    private fun far(expected: Int, actual: Int, distance: Int = 100) {
+        val d = maxOf(
+            Math.abs(Color.red(expected) - Color.red(actual)),
+            Math.abs(Color.green(expected) - Color.green(actual)),
+            Math.abs(Color.blue(expected) - Color.blue(actual)),
+        )
+        assertTrue("expected far from #%06x, got #%06x".format(expected and 0xffffff, actual and 0xffffff), d > distance)
+    }
+
+    @Test
+    fun circleAndCrossEnds() {
+        val d = diagram("flowchart TD\n  A[x] o--o B[y]\n  C[x] x--x D[y]\n")
+        val a = d.elements.single { it.id == "node:A" }
+        val nodeD = d.elements.single { it.id == "node:D" }
+        val bitmap = draw(d, false, scale = 4)
+        val line = SceneRenderer.argb(Theme.NEO_LITE.light.color("lineColor")!!)
+        // The filled circle at A's end (centre 9.8 out, radius 7) is wider than the line.
+        val ax = a.left + a.width / 2
+        near(line, at4(bitmap, ax + 4, a.top + a.height + 9.8), 60)
+        // The cross at D's end (centre 8.16 out): its strokes meet at the centre and reach 5.2 to each side.
+        val dx = nodeD.left + nodeD.width / 2
+        val crossY = nodeD.top - 8.16
+        near(line, at4(bitmap, dx, crossY), 60)
+        near(line, at4(bitmap, dx + 4, crossY - 4), 80)
+    }
+
+    @Test
+    fun startAndEndArrowheadsPointIntoTheirNodes() {
+        val d = diagram("flowchart TD\n  A[x] <--> B[y]\n")
+        val a = d.elements.single { it.id == "node:A" }
+        val b = d.elements.single { it.id == "node:B" }
+        val bitmap = draw(d, false, scale = 4)
+        val line = SceneRenderer.argb(Theme.NEO_LITE.light.color("lineColor")!!)
+        // The start arrowhead (11.5 long, 14 wide) has its tip on A and its base 11.5 out: 7.7 out it
+        // is 9.4 wide, so 3 to the side of the line is inside it; 2 out it is 2.4 wide, so 3 to the
+        // side is outside it (on A's shadow). Pointing the other way, both would be inside.
+        val ax = a.left + a.width / 2
+        val aBottom = a.top + a.height
+        near(line, at4(bitmap, ax + 3, aBottom + 7.7), 80)
+        far(line, at4(bitmap, ax + 3, aBottom + 2))
+        // The end arrowhead (10.5 long, 12.8 wide), tip on B: inside 7.7 out, outside 1.5 out.
+        val bx = b.left + b.width / 2
+        near(line, at4(bitmap, bx + 3, b.top - 7.7), 80)
+        far(line, at4(bitmap, bx + 3, b.top - 1.5))
+    }
+
+    @Test
+    fun anInvisibleLinkDrawsNothingAlongItsRoute() {
+        val model = Merfolk().parse("flowchart TD\n  A[x] ~~~ B[y]\n").model as FlowchartModel
+        val planned = Planner(Theme.NEO_LITE).run(model, measurer).planned!!
+        val d = MermaidDiagram(SceneBuilder.build(planned, Theme.NEO_LITE), emptyList())
+        val bitmap = draw(d, false)
+        val background = SceneRenderer.argb(Theme.NEO_LITE.light.color("background")!!)
+        // Points along the laid-out route, clear of the nodes' shadows at its ends.
+        val route = planned.layout.edges[0].points
+        assertTrue(route.size >= 2)
+        var length = 0.0
+        for (k in 1 until route.size) length += Math.hypot(route[k].x - route[k - 1].x, route[k].y - route[k - 1].y)
+        for (f in listOf(0.3, 0.4, 0.5, 0.6, 0.7)) {
+            // The point a share f of the way along the route.
+            var left = length * f
+            var k = 1
+            while (k < route.size - 1 && left > Math.hypot(route[k].x - route[k - 1].x, route[k].y - route[k - 1].y)) {
+                left -= Math.hypot(route[k].x - route[k - 1].x, route[k].y - route[k - 1].y)
+                k++
+            }
+            val p = route[k - 1]
+            val q = route[k]
+            val seg = Math.hypot(q.x - p.x, q.y - p.y)
+            val t = if (seg > 0.0) minOf(1.0, left / seg) else 0.0
+            near(background, bitmap.getPixel((p.x + (q.x - p.x) * t).toInt(), (p.y + (q.y - p.y) * t).toInt()), 1)
         }
     }
 
@@ -295,26 +377,39 @@ class SceneRendererTest {
 
     @Test
     fun aStyledSceneEndToEnd() {
-        // Spans from LabelStyles, measured by the platform, built into a scene and drawn.
-        val model = Merfolk().parse("flowchart TD\n  A[Bold and code] --> B[שלום עולם]").model as FlowchartModel
-        val styles = LabelStyles(nodeSpans = listOf(listOf(TextSpan(0, 4, TextStyle(700)), TextSpan(9, 13, TextStyle(400, false, FontRole.MONOSPACE)))))
-        val planned = Planner(Theme.NEO_LITE).run(model, measurer, styles = styles).planned!!
+        // A Markdown label's spans and a classDef's literal colours, measured by the platform, built into a
+        // scene and drawn.
+        val source = "flowchart TD\n  A[\"`**Bold** and _code_`\"] --> B[שלום עולם]\n  C[Hot]\n" +
+            "  classDef hot fill:#ff0000,color:#ffffff\n  class C hot"
+        val model = Merfolk().parse(source).model as FlowchartModel
+        val planned = Planner(Theme.NEO_LITE).run(model, measurer).planned!!
         assertFalse(planned.report.measurerFallback)
         val scene = SceneBuilder.build(planned, Theme.NEO_LITE)
         val d = MermaidDiagram(scene, emptyList())
-        val bitmap = draw(d, false)
-        val texts = scene.ops.flatMap { (it as DrawOp.Group).ops }.filterIsInstance<DrawOp.Text>().associateBy { it.text }
-        assertEquals(2, texts.getValue("Bold and code").spans.size)
-        assertTrue(texts.getValue("שלום עולם").lines.all { it.rtl })
-        for (element in d.elements) {
-            var dark = 0
-            for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {
-                for (y in element.top.toInt() + 4 until (element.top + element.height).toInt() - 4) {
-                    val p = bitmap.getPixel(x, y)
-                    if (Color.red(p) < 128) dark++
+        for (dark in listOf(false, true)) {
+            val bitmap = draw(d, dark)
+            val texts = scene.ops.flatMap { (it as DrawOp.Group).ops }.filterIsInstance<DrawOp.Text>().associateBy { it.text }
+            assertEquals(2, texts.getValue("Bold and code").spans.size)
+            assertTrue(texts.getValue("שלום עולם").lines.all { it.rtl })
+            for (element in d.elements) {
+                if (element.kind != MermaidElementKind.Node) continue
+                var text = 0
+                var red = 0
+                for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {
+                    for (y in element.top.toInt() + 4 until (element.top + element.height).toInt() - 4) {
+                        val p = bitmap.getPixel(x, y)
+                        if (Color.red(p) > 200 && Color.green(p) < 60 && Color.blue(p) < 60) red++
+                        if (element.id == "node:C") {
+                            if (Color.green(p) > 128) text++
+                        } else if (dark == (Color.red(p) > 128)) {
+                            text++
+                        }
+                    }
                 }
+                assertTrue("${element.id}: $text text pixels", text > 20)
+                // The classDef's fill is the same literal red in both schemes; the other nodes have none.
+                if (element.id == "node:C") assertTrue("node:C: $red red pixels", red > 200) else assertEquals(0, red)
             }
-            assertTrue("${element.id}: $dark text pixels", dark > 20)
         }
     }
 }

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Entity codes such as '#f9f;' are only allowed in labels",
+      "range": {
+        "end": 46,
+        "endColumn": 24,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 19,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Entity codes such as '#f9f;' are only allowed in labels",
+      "range": {
+        "end": 46,
+        "endColumn": 24,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 19,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

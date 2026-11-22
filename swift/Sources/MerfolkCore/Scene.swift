@@ -214,7 +214,8 @@ package enum HitShape: Hashable, Sendable {
 /// `bounds` is the element's drawn extent, without shadow. `labelBounds` is an edge's label box, hit
 /// before the edge line; nil for nodes, clusters and unlabelled edges. `accessibilityOrder` is the
 /// reading position, 0 first. `parent` is the id of the cluster a node or cluster is directly in; nil
-/// at the top level and for edges.
+/// at the top level and for edges. `click` is a node's `click` link or callback, for the host with the
+/// tap (never followed); `tooltip` its `click` tooltip.
 package struct SceneElement: Hashable, Sendable {
     package let id: String
     package let kind: ElementKind
@@ -225,10 +226,12 @@ package struct SceneElement: Hashable, Sendable {
     package let accessibilityOrder: Int
     package let parent: String?
     package let sourceRange: SourceRange
+    package let click: FlowClick?
+    package let tooltip: String?
 
     package init(
         _ id: String, _ kind: ElementKind, _ bounds: Box, _ hitShape: HitShape, _ labelBounds: Box?, _ accessibilityLabel: String,
-        _ accessibilityOrder: Int, _ parent: String?, _ sourceRange: SourceRange
+        _ accessibilityOrder: Int, _ parent: String?, _ sourceRange: SourceRange, click: FlowClick? = nil, tooltip: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -239,14 +242,18 @@ package struct SceneElement: Hashable, Sendable {
         self.accessibilityOrder = accessibilityOrder
         self.parent = parent
         self.sourceRange = sourceRange
+        self.click = click
+        self.tooltip = tooltip
     }
 }
 
 /// Everything a renderer and a view need. Colours are tokens looked up in `light` or `dark`, so a
-/// scheme switch is a repaint.
+/// scheme switch is a repaint; element styles (`classDef`, `style`, `linkStyle`) are literals, the same
+/// in both.
 package struct Scene: Hashable, Sendable {
     package let width: Double
     package let height: Double
+    /// The theme's palettes with the source's `themeVariables` resolved in (`sourceTheme`).
     package let light: Palette
     package let dark: Palette
     /// Groups in draw order: clusters (outer before inner), then edge lines, then cluster titles that
@@ -255,10 +262,18 @@ package struct Scene: Hashable, Sendable {
     /// Nodes in model order, then edges in model order, then clusters in model order.
     package let elements: [SceneElement]
     package let report: AdaptationReport
+    /// The diagram's accessibility label: `accTitle`, else the frontmatter `title`; nil for none.
+    package let accessibilityTitle: String?
+    /// The diagram's accessibility description: `accDescr`; nil for none.
+    package let accessibilityDescription: String?
+    /// The source's `themeVariables` (theming doc, precedence level 3), for a view to resolve again above
+    /// its host colours, or to leave out when the host ignores the source theme.
+    package let sourceTheme: [ThemeOverride]
 
     package init(
         _ width: Double, _ height: Double, _ light: Palette, _ dark: Palette, _ ops: [DrawOp], _ elements: [SceneElement],
-        _ report: AdaptationReport
+        _ report: AdaptationReport, accessibilityTitle: String? = nil, accessibilityDescription: String? = nil,
+        sourceTheme: [ThemeOverride] = []
     ) {
         self.width = width
         self.height = height
@@ -267,6 +282,9 @@ package struct Scene: Hashable, Sendable {
         self.ops = ops
         self.elements = elements
         self.report = report
+        self.accessibilityTitle = accessibilityTitle
+        self.accessibilityDescription = accessibilityDescription
+        self.sourceTheme = sourceTheme
     }
 
     /// The element at (`x`, `y`), within `tolerance` diagram points; see ``HitTest``.

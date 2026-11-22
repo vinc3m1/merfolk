@@ -42,16 +42,28 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The input ended inside a label, string, edge label or subgraph (a `subgraph` with no `end`).
     public static let unterminated = DiagnosticCode("MF1005")
 
-    /// A statement merfolk does not support yet, such as `classDef` or `style`.
+    /// Shape data names a shape Mermaid does not have, such as `A@{ shape: nope }`.
+    public static let unknownShape = DiagnosticCode("MF1006")
+
+    /// Shape data Mermaid's YAML reader rejects, such as a key given twice.
+    public static let invalidShapeData = DiagnosticCode("MF1007")
+
+    /// The frontmatter is not YAML that Mermaid reads (js-yaml rejects it, so Mermaid rejects the source).
+    public static let invalidFrontmatter = DiagnosticCode("MF1008")
+
+    /// `linkStyle` names an edge index the diagram does not have (yet). Mermaid rejects the source.
+    public static let linkStyleOutOfRange = DiagnosticCode("MF1009")
+
+    /// A statement merfolk does not support yet. None is left in flowcharts; kept for other diagram types.
     public static let unsupportedStatement = DiagnosticCode("MF2001")
 
-    /// A node shape merfolk does not support yet, such as `[[ ]]`.
+    /// Was a node shape merfolk did not support. No longer reported: every Mermaid 12.2.0 shape is drawn.
     public static let unsupportedShape = DiagnosticCode("MF2002")
 
-    /// An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`.
+    /// An edge merfolk does not support yet: an edge label whose ends do not match (`x-- a -->`), or an edge to an id only an edge has.
     public static let unsupportedEdge = DiagnosticCode("MF2003")
 
-    /// Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter.
+    /// Other syntax merfolk does not support yet, such as shape data YAML merfolk does not read or frontmatter YAML anchors.
     public static let unsupportedSyntax = DiagnosticCode("MF2004")
 
     /// Syntax Mermaid 12.2.0 rejects but lenient mode keeps: a `.` in an unquoted dotted edge label,
@@ -61,6 +73,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// Two subgraphs list each other (by id), so each would be inside the other. Mermaid 12.2.0 parses
     /// this but cannot draw it; merfolk leaves the link that closes the loop out. A warning in both modes.
     public static let subgraphCycle = DiagnosticCode("MF2006")
+
+    /// Configuration merfolk does not use: a frontmatter or `%%{init}%%` key such as `theme` or `look`, a
+    /// curve it draws as its default one, a directive other than `init`. Information only, in both modes.
+    public static let ignoredConfig = DiagnosticCode("MF2008")
 
     /// The source is longer than ``Limits/maxSourceLength``.
     public static let sourceTooLong = DiagnosticCode("MF3001")
@@ -90,16 +106,20 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored.
     public static let invalidThemeColor = DiagnosticCode("MF4001")
 
+    /// A `style`, `classDef` or `linkStyle` value merfolk cannot draw, such as `fill:notacolor`. It is ignored.
+    public static let invalidStyleValue = DiagnosticCode("MF4002")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
     /// Every code, in registry order.
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
+        unknownShape, invalidShapeData, invalidFrontmatter, linkStyleOutOfRange,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
-        subgraphCycle, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
+        subgraphCycle, ignoredConfig, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, invalidThemeColor,
-        internalError,
+        invalidStyleValue, internalError,
     ]
 }
 

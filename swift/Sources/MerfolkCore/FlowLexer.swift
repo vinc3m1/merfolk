@@ -18,7 +18,7 @@ enum Tok: CaseIterable {
     case MD_START, MD_STR
     case DOUBLECIRCLESTART, DOUBLECIRCLEEND, ELLIPSE_START, ELLIPSE_END, SUBROUTINESTART, SUBROUTINEEND
     case CYLINDERSTART, CYLINDEREND, TRAPSTART, INVTRAPSTART, TRAPEND, INVTRAPEND, VERTEX_WITH_PROPS_START
-    case TAGSTART, TAGEND, UP, SEP, STYLE_SEPARATOR, SHAPE_DATA
+    case TAGSTART, TAGEND, UP, SEP, STYLE_SEPARATOR, SHAPE_DATA, SHAPE_DATA_TEXT, SHAPE_DATA_END
 
     // Statement keywords and their values.
     case STYLE, LINKSTYLE, INTERPOLATE, CLASSDEF, CLASS, HREF, CLICK, CALLBACK, CALLBACKNAME, CALLBACKARGS
@@ -1037,17 +1037,19 @@ final class FlowLexer {
         return tok(.CALLBACKARGS, p, s)
     }
 
+    // Shape data. `@{` is SHAPE_DATA; inside, jison's SHAPE_DATA tokens (a run of text, a `"`, string
+    // content, a `"`) are SHAPE_DATA_TEXT here, and the `}` jison drops is SHAPE_DATA_END, so the
+    // parser sees where the block ends.
     private func lexShapeData() -> Token? {
         let p = pos
         let c = char(p)
         if c == ch("\"") {
             push(.SHAPE_DATA_STR)
-            return tok(.SHAPE_DATA, p, p + 1)
+            return tok(.SHAPE_DATA_TEXT, p, p + 1)
         }
         if c == ch("}") {
             pop()
-            pos = p + 1
-            return nil
+            return tok(.SHAPE_DATA_END, p, p + 1)
         }
         var s = knownRunEnd(.SHAPE_DATA, p)
         if s < 0 {
@@ -1055,7 +1057,7 @@ final class FlowLexer {
             while s < n && char(s) != ch("}") && char(s) != ch("^") && char(s) != ch("\"") { s += 1 }
             noteRun(.SHAPE_DATA, p, s)
         }
-        if s > p { return tok(.SHAPE_DATA, p, s) }
+        if s > p { return tok(.SHAPE_DATA_TEXT, p, s) }
         return error(p)
     }
 
@@ -1063,7 +1065,7 @@ final class FlowLexer {
         let p = pos
         if char(p) == ch("\"") {
             pop()
-            return tok(.SHAPE_DATA, p, p + 1)
+            return tok(.SHAPE_DATA_TEXT, p, p + 1)
         }
         var s = knownRunEnd(.SHAPE_DATA_STR, p)
         if s < 0 {
@@ -1071,7 +1073,7 @@ final class FlowLexer {
             while s < n && char(s) != ch("\"") { s += 1 }
             noteRun(.SHAPE_DATA_STR, p, s)
         }
-        return tok(.SHAPE_DATA, p, s)
+        return tok(.SHAPE_DATA_TEXT, p, s)
     }
 
     /// Rules 56–60 in order.

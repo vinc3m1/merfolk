@@ -23,6 +23,7 @@ enum Fixtures {
         "stream": 0,
         "estimate": geometryTolerance,
         "theme": 0,
+        "adapt": geometryTolerance,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
@@ -252,6 +253,8 @@ enum Fixtures {
             return try estimateJson(fixture)
         case "theme":
             return try themeJson(fixture)
+        case "adapt":
+            return try adaptJson(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }
@@ -423,15 +426,161 @@ enum Fixtures {
         guard case .flowchart(let model) = try parseSource(fixture).lenient.model else {
             throw JsonError("source.mmd has no flowchart model")
         }
-        let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), styles: try readStyles(fixture))
+        let outcome = Planner(Theme.neoLite).run(try withStyles(model, fixture), TestTextMeasurer())
         guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
         return planned
     }
 
+    /// `model` with the label spans of `styles.json`, if the fixture has one, in place of the parser's:
+    /// spans Markdown cannot write (monospace, or styles on right-to-left text) for the measurer and scene.
+    private static func withStyles(_ model: FlowchartModel, _ fixture: Fixture) throws -> FlowchartModel {
+        guard let styles = try readStyles(fixture) else { return model }
+        let nodeSpans = styles.nodes
+        let edgeSpans = styles.edges
+        let nodes = model.nodes.enumerated().map { i, n in
+            i >= nodeSpans.count ? n : FlowNode(
+                id: n.id, elementId: n.elementId, label: n.label, shape: n.shape, range: n.range, parent: n.parent, classes: n.classes,
+                styles: n.styles, labelMarkdown: n.labelMarkdown, labelSpans: nodeSpans[i], click: n.click, tooltip: n.tooltip,
+                asset: n.asset
+            )
+        }
+        let edges = model.edges.enumerated().map { i, e in
+            i >= edgeSpans.count ? e : FlowEdge(
+                elementId: e.elementId, from: e.from, to: e.to, stroke: e.stroke, head: e.head, length: e.length, label: e.label,
+                range: e.range, mermaidId: e.mermaidId, startHead: e.startHead, userId: e.userId, animate: e.animate,
+                animation: e.animation, classes: e.classes, styles: e.styles, interpolate: e.interpolate, labelMarkdown: e.labelMarkdown,
+                labelSpans: edgeSpans[i]
+            )
+        }
+        return FlowchartModel(
+            direction: model.direction, nodes: nodes, edges: edges, clusters: model.clusters, classDefs: model.classDefs,
+            defaultEdgeStyles: model.defaultEdgeStyles, defaultInterpolate: model.defaultInterpolate, accTitle: model.accTitle,
+            accDescr: model.accDescr, title: model.title, config: model.config
+        )
+    }
+
+    /// One case of `viewports.json`: what the view passes the planner.
+    struct ViewportCase {
+        let viewport: Viewport
+        let policy: LayoutPolicy
+        let prior: AdaptationDecision?
+    }
+
+    private static let viewportKeys: Set<String> = ["width", "minTextSize", "streaming", "policy", "prior"]
+
+    /// `viewports.json`: a non-empty array of `{"width": points or null, "minTextSize": 11,
+    /// "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`,
+    /// only `width` required. A width is turned into its width class, as views do.
+    static func readViewports(_ fixture: Fixture) throws -> [ViewportCase] {
+        guard case .array(let items) = try Json.parse(readText(fixture.dir.appendingPathComponent("viewports.json"))) else {
+            throw JsonError("viewports.json is not an array")
+        }
+        if items.isEmpty { throw JsonError("viewports.json is empty") }
+        return try items.map { item in
+            guard case .object(let obj) = item else { throw JsonError("viewports.json: each case must be an object") }
+            for key in Json.sortedKeys(obj) where !viewportKeys.contains(key) {
+                throw JsonError("viewports.json: unknown key \(key)")
+            }
+            let width: WidthClass
+            switch obj["width"] {
+            case .null: width = .unbounded
+            case .number(let token):
+                guard let w = Double(token) else { throw JsonError("viewports.json: width must be a number or null") }
+                width = WidthClass.of(w)
+            default: throw JsonError("viewports.json: width must be a number or null")
+            }
+            let minTextSize: Double
+            switch obj["minTextSize"] {
+            case nil: minTextSize = Viewport.defaultMinTextSize
+            case .number(let token):
+                guard let m = Double(token) else { throw JsonError("viewports.json: minTextSize must be a number") }
+                minTextSize = m
+            default: throw JsonError("viewports.json: minTextSize must be a number")
+            }
+            let streaming: Bool
+            switch obj["streaming"] {
+            case nil: streaming = false
+            case .bool(let b): streaming = b
+            default: throw JsonError("viewports.json: streaming must be a boolean")
+            }
+            let policy: LayoutPolicy
+            switch obj["policy"] {
+            case nil, .string("adaptive"): policy = .adaptive
+            case .string("asAuthored"): policy = .asAuthored
+            default: throw JsonError("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
+            }
+            let prior: AdaptationDecision?
+            switch obj["prior"] {
+            case nil, .null: prior = nil
+            case .object(let p):
+                for key in Json.sortedKeys(p) where key != "flipped" {
+                    throw JsonError("viewports.json: unknown prior key \(key)")
+                }
+                guard case .bool(let flipped) = p["flipped"] else { throw JsonError("viewports.json: prior.flipped must be a boolean") }
+                prior = AdaptationDecision(flipped: flipped)
+            default: throw JsonError("viewports.json: prior must be null or an object")
+            }
+            return ViewportCase(viewport: Viewport(width, minTextSize: minTextSize, streaming: streaming), policy: policy, prior: prior)
+        }
+    }
+
+    /// `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
+    /// model with the test measurer: the case as planned (its width class first), the adaptation
+    /// report, the layout (as in `layout.json`) and the scene's reading order.
+    private static func adaptJson(_ fixture: Fixture) throws -> JsonValue {
+        guard case .flowchart(let parsed) = try parseSource(fixture).lenient.model else {
+            throw JsonError("source.mmd has no flowchart model")
+        }
+        let model = try withStyles(parsed, fixture)
+        return .array(try readViewports(fixture).map { c in
+            let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
+            let scene = SceneBuilder.build(planned, Theme.neoLite)
+            return .object([
+                "widthClass": .string(c.viewport.widthClass.name),
+                "minTextSize": try Json.decimal(c.viewport.minTextSize),
+                "streaming": .bool(c.viewport.streaming),
+                "policy": .string(policyName(c.policy)),
+                "prior": decisionJson(c.prior),
+                "report": try reportJson(planned.report),
+                "layout": try SceneJson.layout(planned),
+                "reading": .array(scene.accessibilityOrder().map { .string($0.id) }),
+            ])
+        })
+    }
+
+    private static func policyName(_ policy: LayoutPolicy) -> String {
+        switch policy {
+        case .adaptive: return "adaptive"
+        case .asAuthored: return "asAuthored"
+        }
+    }
+
+    private static func decisionJson(_ d: AdaptationDecision?) -> JsonValue {
+        guard let d else { return .null }
+        return .object(["flipped": .bool(d.flipped)])
+    }
+
+    /// An ``AdaptationReport``, every field.
+    static func reportJson(_ r: AdaptationReport) throws -> JsonValue {
+        .object([
+            "adaptations": .array(r.adaptations.map { .string($0) }),
+            "measurerFallback": .bool(r.measurerFallback),
+            "direction": r.direction.map { .string($0.rawValue) } ?? .null,
+            "wrapWidth": try r.wrapWidth.map { try Json.decimal($0) } ?? .null,
+            "wrappedLabels": Json.integer(r.wrappedLabels),
+            "fits": .bool(r.fits),
+            "fitTextSize": try Json.decimal(r.fitTextSize),
+            "measureRounds": Json.integer(r.measureRounds),
+            "layouts": Json.integer(r.layouts),
+            "decision": decisionJson(r.decision),
+        ])
+    }
+
     /// `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index.
-    private static func readStyles(_ fixture: Fixture) throws -> LabelStyles {
+    private static func readStyles(_ fixture: Fixture) throws -> (nodes: [[TextSpan]], edges: [[TextSpan]])? {
         let url = fixture.dir.appendingPathComponent("styles.json")
-        guard FileManager.default.fileExists(atPath: url.path) else { return .none }
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         guard case .object(let json) = try Json.parse(readText(url)) else { throw JsonError("styles.json is not an object") }
         for key in json.keys where key != "nodes" && key != "edges" { throw JsonError("styles.json: unknown key \(key)") }
         func lists(_ key: String) throws -> [[TextSpan]] {
@@ -439,7 +588,20 @@ enum Fixtures {
             guard case .array(let items) = value else { throw JsonError("styles.json: \(key) must be an array") }
             return try items.map { try readSpans($0, "styles.json \(key)") }
         }
-        return LabelStyles(nodeSpans: try lists("nodes"), edgeSpans: try lists("edges"))
+        return (try lists("nodes"), try lists("edges"))
+    }
+
+    /// A node's `asset`: the keys shape data set; sizes as decimals.
+    static func assetJson(_ a: NodeAsset) -> JsonValue {
+        var m: [String: JsonValue] = [:]
+        if let v = a.icon { m["icon"] = .string(v) }
+        if let v = a.image { m["image"] = .string(v) }
+        if let v = a.form { m["form"] = .string(v) }
+        if let v = a.pos { m["pos"] = .string(v) }
+        if let v = a.constraint { m["constraint"] = .string(v) }
+        if let v = a.width { m["width"] = (try? Json.decimal(v)) ?? .null }
+        if let v = a.height { m["height"] = (try? Json.decimal(v)) ?? .null }
+        return .object(m)
     }
 
     static func rangeJson(_ r: SourceRange) -> JsonValue {
@@ -470,6 +632,15 @@ enum Fixtures {
         })
     }
 
+    private static func headName(_ head: EdgeHead) -> String {
+        switch head {
+        case .arrow: return "arrow"
+        case .none: return "none"
+        case .cross: return "cross"
+        case .circle: return "circle"
+        }
+    }
+
     /// `model.json`: the lenient model (or null) and the statements. A model with clusters also has
     /// `clusters`, and a `parent` on every node; one without is written as before clusters existed.
     static func parseJson(_ result: ParseResult) -> JsonValue {
@@ -480,22 +651,27 @@ enum Fixtures {
                 "type": .string("flowchart"),
                 "direction": .string(model.direction.rawValue),
                 "nodes": .array(model.nodes.map { node in
-                    let shape: String
-                    switch node.shape {
-                    case .rectangle: shape = "rectangle"
-                    case .round: shape = "round"
-                    case .stadium: shape = "stadium"
-                    case .diamond: shape = "diamond"
-                    case .circle: shape = "circle"
-                    }
                     var n: [String: JsonValue] = [
                         "id": .string(node.id),
                         "elementId": .string(node.elementId),
                         "label": .string(node.label),
-                        "shape": .string(shape),
+                        "shape": .string(node.shape.modelName),
                         "range": rangeJson(node.range),
                     ]
                     if hasClusters { n["parent"] = node.parent.map { .string($0) } ?? .null }
+                    styleJson(&n, node.classes, node.styles, node.labelMarkdown, node.labelSpans, "label")
+                    if let click = node.click {
+                        var m: [String: JsonValue] = [:]
+                        if let link = click.link { m["link"] = .string(link) }
+                        if let target = click.target { m["target"] = .string(target) }
+                        if let callback = click.callback {
+                            m["callback"] = .string(callback)
+                            m["callbackArgs"] = .array(click.callbackArgs.map { .string($0) })
+                        }
+                        n["click"] = .object(m)
+                    }
+                    if let tooltip = node.tooltip { n["tooltip"] = .string(tooltip) }
+                    if let asset = node.asset { n["asset"] = assetJson(asset) }
                     return .object(n)
                 }),
                 "edges": .array(model.edges.map { edge in
@@ -504,27 +680,32 @@ enum Fixtures {
                     case .solid: stroke = "solid"
                     case .dotted: stroke = "dotted"
                     case .thick: stroke = "thick"
+                    case .invisible: stroke = "invisible"
                     }
-                    let head: String
-                    switch edge.head {
-                    case .arrow: head = "arrow"
-                    case .none: head = "none"
-                    }
-                    return .object([
+                    var e: [String: JsonValue] = [
                         "elementId": .string(edge.elementId),
                         "from": .string(edge.from),
                         "to": .string(edge.to),
                         "stroke": .string(stroke),
-                        "head": .string(head),
+                        "head": .string(headName(edge.head)),
                         "length": Json.integer(edge.length),
                         "label": edge.label.map { .string($0) } ?? .null,
                         "range": rangeJson(edge.range),
-                    ])
+                        "mermaidId": .string(edge.mermaidId),
+                    ]
+                    // Written only when set, so edges without them read as before they existed.
+                    if edge.startHead != .none { e["startHead"] = .string(headName(edge.startHead)) }
+                    if let userId = edge.userId { e["userId"] = .string(userId) }
+                    if edge.animate { e["animate"] = .bool(true) }
+                    if let animation = edge.animation { e["animation"] = .string(animation) }
+                    styleJson(&e, edge.classes, edge.styles, edge.labelMarkdown, edge.labelSpans, "label")
+                    if let interpolate = edge.interpolate { e["interpolate"] = .string(interpolate) }
+                    return .object(e)
                 }),
             ]
             if hasClusters {
                 members["clusters"] = .array(model.clusters.map { c in
-                    .object([
+                    var m: [String: JsonValue] = [
                         "id": .string(c.id),
                         "elementId": .string(c.elementId),
                         "title": .string(c.title),
@@ -532,9 +713,26 @@ enum Fixtures {
                         "direction": c.direction.map { .string($0.rawValue) } ?? .null,
                         "children": .array(c.children.map { .string($0) }),
                         "range": rangeJson(c.range),
+                    ]
+                    styleJson(&m, c.classes, c.styles, c.titleMarkdown, c.titleSpans, "title")
+                    return .object(m)
+                })
+            }
+            if !model.classDefs.isEmpty {
+                members["classDefs"] = .array(model.classDefs.map { d in
+                    .object([
+                        "id": .string(d.id),
+                        "styles": .array(d.styles.map { .string($0) }),
+                        "textStyles": .array(d.textStyles.map { .string($0) }),
                     ])
                 })
             }
+            if !model.defaultEdgeStyles.isEmpty { members["defaultEdgeStyles"] = .array(model.defaultEdgeStyles.map { .string($0) }) }
+            if let v = model.defaultInterpolate { members["defaultInterpolate"] = .string(v) }
+            if let v = model.accTitle { members["accTitle"] = .string(v) }
+            if let v = model.accDescr { members["accDescr"] = .string(v) }
+            if let v = model.title { members["title"] = .string(v) }
+            if model.config != .default { members["config"] = configJson(model.config) }
             modelJson = .object(members)
         } else {
             modelJson = .null
@@ -547,11 +745,43 @@ enum Fixtures {
             case .subgraph: kind = "subgraph"
             case .end: kind = "end"
             case .direction: kind = "direction"
+            case .style: kind = "style"
+            case .click: kind = "click"
+            case .accessibility: kind = "accessibility"
             case .skipped: kind = "skipped"
             }
             return .object(["kind": .string(kind), "complete": .bool(s.complete), "range": rangeJson(s.range)])
         })
         return .object(["model": modelJson, "statements": statements])
+    }
+
+    /// The style keys of a node, edge or cluster, each only when set, so a model without styles is written
+    /// as before they existed: `classes`, `styles`, and the Markdown source and spans of its `label` (`label`
+    /// or `title`) as `labelMarkdown` and `labelSpans` (or `titleMarkdown`, `titleSpans`).
+    private static func styleJson(
+        _ out: inout [String: JsonValue], _ classes: [String], _ styles: [String], _ markdown: String?, _ spans: [TextSpan], _ label: String
+    ) {
+        if !classes.isEmpty { out["classes"] = .array(classes.map { .string($0) }) }
+        if !styles.isEmpty { out["styles"] = .array(styles.map { .string($0) }) }
+        if let markdown { out[label + "Markdown"] = .string(markdown) }
+        if !spans.isEmpty { out[label + "Spans"] = .array(spans.map { SceneJson.span($0) }) }
+    }
+
+    /// The model's `config`, each key only when it is not the default.
+    private static func configJson(_ config: FlowConfig) -> JsonValue {
+        var m: [String: JsonValue] = [:]
+        if !config.themeVariables.isEmpty {
+            m["themeVariables"] = .array(config.themeVariables.map { v in
+                .object(["name": .string(v.name), "value": .string(v.value), "range": rangeJson(v.range)])
+            })
+        }
+        if let v = config.curve { m["curve"] = .string(v) }
+        if let v = config.nodeSpacing { m["nodeSpacing"] = (try? Json.decimal(v)) ?? .null }
+        if let v = config.rankSpacing { m["rankSpacing"] = (try? Json.decimal(v)) ?? .null }
+        if let v = config.wrappingWidth { m["wrappingWidth"] = (try? Json.decimal(v)) ?? .null }
+        if !config.markdownAutoWrap { m["markdownAutoWrap"] = .bool(false) }
+        if config.inheritDir { m["inheritDir"] = .bool(true) }
+        return .object(m)
     }
 
     private static func readRequest(_ url: URL) throws -> TextRequest {

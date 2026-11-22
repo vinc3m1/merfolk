@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF1001",
+      "message": "Expected a 'flowchart' or 'graph' header; the source is empty",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF1001",
+      "message": "Expected a 'flowchart' or 'graph' header; the source is empty",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.android.MermaidAdaptation
 import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
@@ -61,6 +62,8 @@ class MermaidViewZoomTest {
             .putExtra(MainActivity.EXTRA_VARIANT, Variant.View.name)
             .putExtra(MainActivity.EXTRA_DARK, false)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
+            // As authored, so that it is wider than a phone and pans.
+            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AsAuthored.name)
         val s = ActivityScenario.launch<MainActivity>(intent).also { scenario = it }
         var view: MermaidView? = null
         waitFor("lr view") {

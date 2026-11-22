@@ -1,13 +1,47 @@
+public final class com/makeramen/merfolk/core/AdaptationDecision {
+	public static final field Companion Lcom/makeramen/merfolk/core/AdaptationDecision$Companion;
+	public static final field FLIPPED Lcom/makeramen/merfolk/core/AdaptationDecision;
+	public static final field NONE Lcom/makeramen/merfolk/core/AdaptationDecision;
+	public fun <init> (Z)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlipped ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/AdaptationDecision$Companion {
+}
+
 public final class com/makeramen/merfolk/core/AdaptationReport {
-	public fun <init> (Ljava/util/List;Z)V
+	public fun <init> (Ljava/util/List;ZLcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/WidthClass;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/lang/Double;IZDIILcom/makeramen/merfolk/core/AdaptationDecision;)V
+	public synthetic fun <init> (Ljava/util/List;ZLcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/WidthClass;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/lang/Double;IZDIILcom/makeramen/merfolk/core/AdaptationDecision;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAdaptations ()Ljava/util/List;
+	public final fun getDecision ()Lcom/makeramen/merfolk/core/AdaptationDecision;
+	public final fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getFitTextSize ()D
+	public final fun getFits ()Z
+	public final fun getLayouts ()I
+	public final fun getMeasureRounds ()I
 	public final fun getMeasurerFallback ()Z
+	public final fun getPolicy ()Lcom/makeramen/merfolk/core/LayoutPolicy;
+	public final fun getWidthClass ()Lcom/makeramen/merfolk/core/WidthClass;
+	public final fun getWrapWidth ()Ljava/lang/Double;
+	public final fun getWrappedLabels ()I
+}
+
+public final class com/makeramen/merfolk/core/Adaptations {
+	public static final field COMPACT_SPACING Ljava/lang/String;
+	public static final field FLIP_DIRECTION Ljava/lang/String;
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/Adaptations;
+	public static final field NARROW_NODES Ljava/lang/String;
+	public static final field WRAP_LABELS Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/Boundary : java/lang/Enum {
 	public static final field BOX Lcom/makeramen/merfolk/core/Boundary;
 	public static final field DIAMOND Lcom/makeramen/merfolk/core/Boundary;
 	public static final field ELLIPSE Lcom/makeramen/merfolk/core/Boundary;
+	public static final field POLYGON Lcom/makeramen/merfolk/core/Boundary;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/Boundary;
 	public static fun values ()[Lcom/makeramen/merfolk/core/Boundary;
@@ -93,9 +127,14 @@ public final class com/makeramen/merfolk/core/DiagnosticCode {
 public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getALL ()Ljava/util/List;
 	public final fun getCANCELLED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getIGNORED_CONFIG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINTERNAL_ERROR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_DIRECTION ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getINVALID_FRONTMATTER ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getINVALID_SHAPE_DATA ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getINVALID_STYLE_VALUE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_THEME_COLOR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getLINK_STYLE_OUT_OF_RANGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getNOT_A_FLOWCHART ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getREJECTED_BY_MERMAID ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSOURCE_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -106,6 +145,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getTOO_MANY_NODES ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getTOO_MANY_SUBGRAPHS ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNEXPECTED_TOKEN ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getUNKNOWN_SHAPE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNRECOGNIZED_TEXT ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNSUPPORTED_EDGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNSUPPORTED_SHAPE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -170,6 +210,8 @@ public final class com/makeramen/merfolk/core/DrawOp$Text : com/makeramen/merfol
 
 public final class com/makeramen/merfolk/core/EdgeHead : java/lang/Enum {
 	public static final field ARROW Lcom/makeramen/merfolk/core/EdgeHead;
+	public static final field CIRCLE Lcom/makeramen/merfolk/core/EdgeHead;
+	public static final field CROSS Lcom/makeramen/merfolk/core/EdgeHead;
 	public static final field NONE Lcom/makeramen/merfolk/core/EdgeHead;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/EdgeHead;
@@ -178,6 +220,7 @@ public final class com/makeramen/merfolk/core/EdgeHead : java/lang/Enum {
 
 public final class com/makeramen/merfolk/core/EdgeStroke : java/lang/Enum {
 	public static final field DOTTED Lcom/makeramen/merfolk/core/EdgeStroke;
+	public static final field INVISIBLE Lcom/makeramen/merfolk/core/EdgeStroke;
 	public static final field SOLID Lcom/makeramen/merfolk/core/EdgeStroke;
 	public static final field THICK Lcom/makeramen/merfolk/core/EdgeStroke;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -194,6 +237,15 @@ public final class com/makeramen/merfolk/core/ElementKind : java/lang/Enum {
 	public static fun values ()[Lcom/makeramen/merfolk/core/ElementKind;
 }
 
+public final class com/makeramen/merfolk/core/ElementStyles {
+	public static final field DEFAULT_CLASS Ljava/lang/String;
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/ElementStyles;
+	public final fun cluster (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/FlowCluster;)Ljava/util/List;
+	public final fun edge (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/FlowEdge;)Ljava/util/List;
+	public final fun node (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/FlowNode;)Ljava/util/List;
+	public final fun resolve (Ljava/util/List;)Lcom/makeramen/merfolk/core/ResolvedStyle;
+}
+
 public final class com/makeramen/merfolk/core/EstimatedSize {
 	public static final field Companion Lcom/makeramen/merfolk/core/EstimatedSize$Companion;
 	public fun <init> (DD)V
@@ -208,20 +260,69 @@ public final class com/makeramen/merfolk/core/EstimatedSize {
 public final class com/makeramen/merfolk/core/EstimatedSize$Companion {
 	public final fun getZERO ()Lcom/makeramen/merfolk/core/EstimatedSize;
 	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;)Lcom/makeramen/merfolk/core/EstimatedSize;
+	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;)Lcom/makeramen/merfolk/core/EstimatedSize;
+}
+
+public final class com/makeramen/merfolk/core/FlowClassDef {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getTextStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/FlowClick {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCallback ()Ljava/lang/String;
+	public final fun getCallbackArgs ()Ljava/util/List;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/FlowCluster {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Lcom/makeramen/merfolk/core/SourceRange;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Lcom/makeramen/merfolk/core/SourceRange;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Lcom/makeramen/merfolk/core/SourceRange;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getChildren ()Ljava/util/List;
+	public final fun getClasses ()Ljava/util/List;
 	public final fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
 	public final fun getElementId ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getParent ()Ljava/lang/String;
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStyles ()Ljava/util/List;
 	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitleMarkdown ()Ljava/lang/String;
+	public final fun getTitleSpans ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/FlowConfig {
+	public static final field Companion Lcom/makeramen/merfolk/core/FlowConfig$Companion;
+	public static final field DEFAULT Lcom/makeramen/merfolk/core/FlowConfig;
+	public static final field DRAWN_CURVES Ljava/util/List;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;ZZ)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurve ()Ljava/lang/String;
+	public final fun getInheritDir ()Z
+	public final fun getMarkdownAutoWrap ()Z
+	public final fun getNodeSpacing ()Ljava/lang/Double;
+	public final fun getRankSpacing ()Ljava/lang/Double;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getWrappingWidth ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/FlowConfig$Companion {
 }
 
 public final class com/makeramen/merfolk/core/FlowDirection : java/lang/Enum {
@@ -235,42 +336,67 @@ public final class com/makeramen/merfolk/core/FlowDirection : java/lang/Enum {
 }
 
 public final class com/makeramen/merfolk/core/FlowEdge {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnimate ()Z
+	public final fun getAnimation ()Ljava/lang/String;
+	public final fun getClasses ()Ljava/util/List;
 	public final fun getElementId ()Ljava/lang/String;
 	public final fun getFrom ()Ljava/lang/String;
 	public final fun getHead ()Lcom/makeramen/merfolk/core/EdgeHead;
+	public final fun getInterpolate ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelMarkdown ()Ljava/lang/String;
+	public final fun getLabelSpans ()Ljava/util/List;
 	public final fun getLength ()I
+	public final fun getMermaidId ()Ljava/lang/String;
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStartHead ()Lcom/makeramen/merfolk/core/EdgeHead;
 	public final fun getStroke ()Lcom/makeramen/merfolk/core/EdgeStroke;
+	public final fun getStyles ()Ljava/util/List;
 	public final fun getTo ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/FlowNode {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/NodeShape;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/NodeShape;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/NodeShape;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lcom/makeramen/merfolk/core/FlowClick;Ljava/lang/String;Lcom/makeramen/merfolk/core/NodeAsset;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/NodeShape;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lcom/makeramen/merfolk/core/FlowClick;Ljava/lang/String;Lcom/makeramen/merfolk/core/NodeAsset;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAsset ()Lcom/makeramen/merfolk/core/NodeAsset;
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getClick ()Lcom/makeramen/merfolk/core/FlowClick;
 	public final fun getElementId ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelMarkdown ()Ljava/lang/String;
+	public final fun getLabelSpans ()Ljava/util/List;
 	public final fun getParent ()Ljava/lang/String;
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
 	public final fun getShape ()Lcom/makeramen/merfolk/core/NodeShape;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getTooltip ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/FlowchartModel : com/makeramen/merfolk/core/DiagramModel {
-	public fun <init> (Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
-	public synthetic fun <init> (Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/FlowConfig;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/FlowConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getClassDefs ()Ljava/util/List;
 	public final fun getClusters ()Ljava/util/List;
+	public final fun getConfig ()Lcom/makeramen/merfolk/core/FlowConfig;
+	public final fun getDefaultEdgeStyles ()Ljava/util/List;
+	public final fun getDefaultInterpolate ()Ljava/lang/String;
 	public final fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
 	public final fun getEdges ()Ljava/util/List;
 	public final fun getNodes ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -325,27 +451,39 @@ public final class com/makeramen/merfolk/core/LabelBatch {
 	public final fun getRequests ()Ljava/util/List;
 }
 
-public final class com/makeramen/merfolk/core/LabelStyles {
-	public static final field Companion Lcom/makeramen/merfolk/core/LabelStyles$Companion;
-	public static final field NONE Lcom/makeramen/merfolk/core/LabelStyles;
-	public fun <init> ()V
-	public fun <init> (Ljava/util/List;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun edge (I)Ljava/util/List;
-	public final fun getEdgeSpans ()Ljava/util/List;
-	public final fun getNodeSpans ()Ljava/util/List;
-	public final fun node (I)Ljava/util/List;
-}
-
-public final class com/makeramen/merfolk/core/LabelStyles$Companion {
-}
-
 public final class com/makeramen/merfolk/core/LayoutNodeInput {
-	public fun <init> (DDLcom/makeramen/merfolk/core/Boundary;D)V
+	public fun <init> (DDLcom/makeramen/merfolk/core/Boundary;DLcom/makeramen/merfolk/core/NodeGeometry;)V
+	public synthetic fun <init> (DDLcom/makeramen/merfolk/core/Boundary;DLcom/makeramen/merfolk/core/NodeGeometry;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBoundary ()Lcom/makeramen/merfolk/core/Boundary;
 	public final fun getCornerRadius ()D
+	public final fun getGeometry ()Lcom/makeramen/merfolk/core/NodeGeometry;
 	public final fun getHeight ()D
 	public final fun getWidth ()D
+}
+
+public final class com/makeramen/merfolk/core/LayoutPolicy : java/lang/Enum {
+	public static final field ADAPTIVE Lcom/makeramen/merfolk/core/LayoutPolicy;
+	public static final field AS_AUTHORED Lcom/makeramen/merfolk/core/LayoutPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/LayoutPolicy;
+	public static fun values ()[Lcom/makeramen/merfolk/core/LayoutPolicy;
+}
+
+public final class com/makeramen/merfolk/core/LayoutSpacing {
+	public static final field COMPACT_CLUSTER_PADDING D
+	public static final field Companion Lcom/makeramen/merfolk/core/LayoutSpacing$Companion;
+	public fun <init> (DDDDD)V
+	public final fun compact ()Lcom/makeramen/merfolk/core/LayoutSpacing;
+	public final fun getClusterPadding ()D
+	public final fun getEdgeSpacing ()D
+	public final fun getNodeSpacing ()D
+	public final fun getPortSpacing ()D
+	public final fun getRankSpacing ()D
+	public static final fun of (Lcom/makeramen/merfolk/core/ThemeMetrics;)Lcom/makeramen/merfolk/core/LayoutSpacing;
+}
+
+public final class com/makeramen/merfolk/core/LayoutSpacing$Companion {
+	public final fun of (Lcom/makeramen/merfolk/core/ThemeMetrics;)Lcom/makeramen/merfolk/core/LayoutSpacing;
 }
 
 public final class com/makeramen/merfolk/core/LayoutValidation {
@@ -391,8 +529,8 @@ public final class com/makeramen/merfolk/core/Merfolk {
 	public final fun getLimits ()Lcom/makeramen/merfolk/core/Limits;
 	public final fun parse (Ljava/lang/String;Lcom/makeramen/merfolk/core/ParseMode;Lcom/makeramen/merfolk/core/Control;)Lcom/makeramen/merfolk/core/ParseResult;
 	public static synthetic fun parse$default (Lcom/makeramen/merfolk/core/Merfolk;Ljava/lang/String;Lcom/makeramen/merfolk/core/ParseMode;Lcom/makeramen/merfolk/core/Control;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/ParseResult;
-	public final fun scene (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;)Lcom/makeramen/merfolk/core/SceneResult;
-	public static synthetic fun scene$default (Lcom/makeramen/merfolk/core/Merfolk;Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/SceneResult;
+	public final fun scene (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/AdaptationDecision;)Lcom/makeramen/merfolk/core/SceneResult;
+	public static synthetic fun scene$default (Lcom/makeramen/merfolk/core/Merfolk;Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/AdaptationDecision;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/SceneResult;
 }
 
 public abstract interface annotation class com/makeramen/merfolk/core/MerfolkInternal : java/lang/annotation/Annotation {
@@ -401,22 +539,122 @@ public abstract interface annotation class com/makeramen/merfolk/core/MerfolkInt
 public abstract interface annotation class com/makeramen/merfolk/core/MerfolkPreview : java/lang/annotation/Annotation {
 }
 
+public final class com/makeramen/merfolk/core/NodeAsset {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConstraint ()Ljava/lang/String;
+	public final fun getForm ()Ljava/lang/String;
+	public final fun getHeight ()Ljava/lang/Double;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getImage ()Ljava/lang/String;
+	public final fun getPos ()Ljava/lang/String;
+	public final fun getWidth ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/NodeGeometry {
+	public fun <init> (Ljava/util/List;Ljava/util/List;DDZDDZ)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;DDZDDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getHitBox ()Z
+	public final fun getLabelX ()D
+	public final fun getLabelY ()D
+	public final fun getOutline ()Ljava/util/List;
+	public final fun getParts ()Ljava/util/List;
+	public final fun getShowLabel ()Z
+	public final fun getSpanAcross ()D
+	public final fun getSpanDown ()D
+}
+
 public final class com/makeramen/merfolk/core/NodeShape : java/lang/Enum {
+	public static final field ANCHOR Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BANG Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BOLT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BOW_TIE_RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BRACES Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BRACE_LEFT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BRACE_RIGHT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BROWSER Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field BUCKET Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CARD Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CHOICE Lcom/makeramen/merfolk/core/NodeShape;
 	public static final field CIRCLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CLOUD Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field COMPOSITE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CONSOLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CROSSED_CIRCLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CURVED_TRAPEZOID Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field CYLINDER Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field Companion Lcom/makeramen/merfolk/core/NodeShape$Companion;
+	public static final field DATASTORE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field DELAY Lcom/makeramen/merfolk/core/NodeShape;
 	public static final field DIAMOND Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field DIVIDED_RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field DOCUMENT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field DOCUMENTS Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field DOUBLE_CIRCLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field ELLIPSE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field FILLED_CIRCLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field FLAG Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field FLIPPED_TRIANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field FOLDER Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field FORK Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field FRAMED_CIRCLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field HEXAGON Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field HORIZONTAL_CYLINDER Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field HOURGLASS Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field ICON Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field INV_TRAPEZOID Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field LEAN_LEFT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field LEAN_RIGHT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field LINED_CYLINDER Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field LINED_DOCUMENT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field LINED_RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field NOTCHED_PENTAGON Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field NOTE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field ODD Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field PERSON Lcom/makeramen/merfolk/core/NodeShape;
 	public static final field RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
 	public static final field ROUND Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field SLOPED_RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field SMALL_CIRCLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field STACKED_RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
 	public static final field STADIUM Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field STATE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field SUBROUTINE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field TAGGED_DOCUMENT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field TAGGED_RECTANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field TEXT Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field TRAPEZOID Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field TRIANGLE Lcom/makeramen/merfolk/core/NodeShape;
+	public static final field WINDOW_PANE Lcom/makeramen/merfolk/core/NodeShape;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getModelName ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/NodeShape;
 	public static fun values ()[Lcom/makeramen/merfolk/core/NodeShape;
+}
+
+public final class com/makeramen/merfolk/core/NodeShape$Companion {
+	public final fun forMermaidType (Ljava/lang/String;)Lcom/makeramen/merfolk/core/NodeShape;
+	public final fun forName (Ljava/lang/String;)Lcom/makeramen/merfolk/core/NodeShape;
+}
+
+public final class com/makeramen/merfolk/core/NodeShapes {
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/NodeShapes;
+	public final fun input (Lcom/makeramen/merfolk/core/FlowNode;DDLcom/makeramen/merfolk/core/Theme;ZD)Lcom/makeramen/merfolk/core/LayoutNodeInput;
+	public static synthetic fun input$default (Lcom/makeramen/merfolk/core/NodeShapes;Lcom/makeramen/merfolk/core/FlowNode;DDLcom/makeramen/merfolk/core/Theme;ZDILjava/lang/Object;)Lcom/makeramen/merfolk/core/LayoutNodeInput;
+	public final fun shiftCommands (Ljava/util/List;DD)Ljava/util/List;
 }
 
 public final class com/makeramen/merfolk/core/Outline {
 	public static final field INSTANCE Lcom/makeramen/merfolk/core/Outline;
 	public final fun clampRadius (DDD)D
-	public final fun clip (Lcom/makeramen/merfolk/core/Boundary;DDDDDDD)Lcom/makeramen/merfolk/core/Point;
-	public final fun inset (Lcom/makeramen/merfolk/core/Boundary;DDDID)D
+	public final fun clip (Lcom/makeramen/merfolk/core/Boundary;DDDDDDDLjava/util/List;)Lcom/makeramen/merfolk/core/Point;
+	public static synthetic fun clip$default (Lcom/makeramen/merfolk/core/Outline;Lcom/makeramen/merfolk/core/Boundary;DDDDDDDLjava/util/List;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/Point;
+	public final fun inset (Lcom/makeramen/merfolk/core/Boundary;DDDIDLjava/util/List;)D
+	public static synthetic fun inset$default (Lcom/makeramen/merfolk/core/Outline;Lcom/makeramen/merfolk/core/Boundary;DDDIDLjava/util/List;ILjava/lang/Object;)D
 }
 
 public final class com/makeramen/merfolk/core/Palette {
@@ -485,29 +723,40 @@ public final class com/makeramen/merfolk/core/PlanOutcome {
 }
 
 public final class com/makeramen/merfolk/core/PlannedLayout {
-	public fun <init> (Lcom/makeramen/merfolk/core/FlowchartModel;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/PositionedLayout;Lcom/makeramen/merfolk/core/AdaptationReport;Lcom/makeramen/merfolk/core/LabelBatch;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/FlowchartModel;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/PositionedLayout;Lcom/makeramen/merfolk/core/AdaptationReport;Lcom/makeramen/merfolk/core/LabelBatch;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/FlowchartModel;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/PositionedLayout;Lcom/makeramen/merfolk/core/AdaptationReport;Lcom/makeramen/merfolk/core/LabelBatch;Lcom/makeramen/merfolk/core/FlowDirection;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clusterStyle (I)Lcom/makeramen/merfolk/core/ResolvedStyle;
+	public final fun edgeStyle (I)Lcom/makeramen/merfolk/core/ResolvedStyle;
+	public final fun getClusterStyles ()Ljava/util/List;
 	public final fun getClusterTitles ()Ljava/util/List;
+	public final fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
 	public final fun getEdgeLabels ()Ljava/util/List;
+	public final fun getEdgeStyles ()Ljava/util/List;
 	public final fun getLabels ()Lcom/makeramen/merfolk/core/LabelBatch;
 	public final fun getLayout ()Lcom/makeramen/merfolk/core/PositionedLayout;
 	public final fun getModel ()Lcom/makeramen/merfolk/core/FlowchartModel;
 	public final fun getNodeLabels ()Ljava/util/List;
+	public final fun getNodeStyles ()Ljava/util/List;
 	public final fun getReport ()Lcom/makeramen/merfolk/core/AdaptationReport;
 	public final fun getShapes ()Ljava/util/List;
+	public final fun nodeStyle (I)Lcom/makeramen/merfolk/core/ResolvedStyle;
 }
 
 public final class com/makeramen/merfolk/core/Planner {
 	public static final field Companion Lcom/makeramen/merfolk/core/Planner$Companion;
 	public fun <init> (Lcom/makeramen/merfolk/core/Theme;)V
 	public final fun getTheme ()Lcom/makeramen/merfolk/core/Theme;
-	public final fun run (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/LabelStyles;)Lcom/makeramen/merfolk/core/PlanOutcome;
-	public static synthetic fun run$default (Lcom/makeramen/merfolk/core/Planner;Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/LabelStyles;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/PlanOutcome;
+	public final fun run (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/AdaptationDecision;)Lcom/makeramen/merfolk/core/PlanOutcome;
+	public static synthetic fun run$default (Lcom/makeramen/merfolk/core/Planner;Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/AdaptationDecision;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/PlanOutcome;
 }
 
 public final class com/makeramen/merfolk/core/Planner$Companion {
-	public final fun labelBatch (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/ThemeMetrics;Lcom/makeramen/merfolk/core/LabelStyles;)Lcom/makeramen/merfolk/core/LabelBatch;
-	public static synthetic fun labelBatch$default (Lcom/makeramen/merfolk/core/Planner$Companion;Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/ThemeMetrics;Lcom/makeramen/merfolk/core/LabelStyles;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/LabelBatch;
-	public final fun nodeInput (Lcom/makeramen/merfolk/core/NodeShape;DDLcom/makeramen/merfolk/core/Theme;)Lcom/makeramen/merfolk/core/LayoutNodeInput;
+	public final fun configured (Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/FlowConfig;)Lcom/makeramen/merfolk/core/Theme;
+	public final fun labelBatch (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/ThemeMetrics;Ljava/util/List;Ljava/util/List;Ljava/util/List;Z)Lcom/makeramen/merfolk/core/LabelBatch;
+	public static synthetic fun labelBatch$default (Lcom/makeramen/merfolk/core/Planner$Companion;Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/ThemeMetrics;Ljava/util/List;Ljava/util/List;Ljava/util/List;ZILjava/lang/Object;)Lcom/makeramen/merfolk/core/LabelBatch;
+	public final fun labelSpans (Ljava/lang/String;Ljava/util/List;IZ)Ljava/util/List;
+	public final fun nodeInput (Lcom/makeramen/merfolk/core/NodeShape;DDLcom/makeramen/merfolk/core/Theme;D)Lcom/makeramen/merfolk/core/LayoutNodeInput;
+	public static synthetic fun nodeInput$default (Lcom/makeramen/merfolk/core/Planner$Companion;Lcom/makeramen/merfolk/core/NodeShape;DDLcom/makeramen/merfolk/core/Theme;DILjava/lang/Object;)Lcom/makeramen/merfolk/core/LayoutNodeInput;
 }
 
 public final class com/makeramen/merfolk/core/Point {
@@ -564,6 +813,26 @@ public final class com/makeramen/merfolk/core/ResolvedColors {
 	public final fun palette (Lcom/makeramen/merfolk/core/Palette;)Lcom/makeramen/merfolk/core/Palette;
 }
 
+public final class com/makeramen/merfolk/core/ResolvedStyle {
+	public static final field Companion Lcom/makeramen/merfolk/core/ResolvedStyle$Companion;
+	public static final field NONE Lcom/makeramen/merfolk/core/ResolvedStyle;
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/Rgba;Lcom/makeramen/merfolk/core/Rgba;Ljava/lang/Double;Ljava/util/List;Lcom/makeramen/merfolk/core/Rgba;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Double;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/Rgba;Lcom/makeramen/merfolk/core/Rgba;Ljava/lang/Double;Ljava/util/List;Lcom/makeramen/merfolk/core/Rgba;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getColor ()Lcom/makeramen/merfolk/core/Rgba;
+	public final fun getFill ()Lcom/makeramen/merfolk/core/Rgba;
+	public final fun getFontSize ()Ljava/lang/Double;
+	public final fun getFontWeight ()Ljava/lang/Integer;
+	public final fun getItalic ()Ljava/lang/Boolean;
+	public final fun getStroke ()Lcom/makeramen/merfolk/core/Rgba;
+	public final fun getStrokeDash ()Ljava/util/List;
+	public final fun getStrokeWidth ()Ljava/lang/Double;
+	public final fun isEmpty ()Z
+}
+
+public final class com/makeramen/merfolk/core/ResolvedStyle$Companion {
+}
+
 public final class com/makeramen/merfolk/core/Rgba {
 	public fun <init> (IIII)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -577,14 +846,18 @@ public final class com/makeramen/merfolk/core/Rgba {
 }
 
 public final class com/makeramen/merfolk/core/Scene {
-	public fun <init> (DDLcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/Palette;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/AdaptationReport;)V
+	public fun <init> (DDLcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/Palette;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/AdaptationReport;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (DDLcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/Palette;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/AdaptationReport;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun accessibilityOrder ()Ljava/util/List;
+	public final fun getAccessibilityDescription ()Ljava/lang/String;
+	public final fun getAccessibilityTitle ()Ljava/lang/String;
 	public final fun getDark ()Lcom/makeramen/merfolk/core/Palette;
 	public final fun getElements ()Ljava/util/List;
 	public final fun getHeight ()D
 	public final fun getLight ()Lcom/makeramen/merfolk/core/Palette;
 	public final fun getOps ()Ljava/util/List;
 	public final fun getReport ()Lcom/makeramen/merfolk/core/AdaptationReport;
+	public final fun getSourceTheme ()Ljava/util/List;
 	public final fun getWidth ()D
 	public final fun hitTest (DDD)Ljava/lang/String;
 }
@@ -597,20 +870,26 @@ public final class com/makeramen/merfolk/core/SceneBuilder {
 	public final fun build (Lcom/makeramen/merfolk/core/PlannedLayout;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;)Lcom/makeramen/merfolk/core/Scene;
 	public static synthetic fun build$default (Lcom/makeramen/merfolk/core/SceneBuilder;Lcom/makeramen/merfolk/core/PlannedLayout;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/Scene;
 	public final fun colorSlots (Lcom/makeramen/merfolk/core/FlowchartModel;)[I
-	public final fun readingOrder (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/PositionedLayout;)[I
+	public final fun hasElement (Lcom/makeramen/merfolk/core/FlowEdge;)Z
+	public final fun readingOrder (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/PositionedLayout;Lcom/makeramen/merfolk/core/FlowDirection;)[I
+	public static synthetic fun readingOrder$default (Lcom/makeramen/merfolk/core/SceneBuilder;Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/PositionedLayout;Lcom/makeramen/merfolk/core/FlowDirection;ILjava/lang/Object;)[I
+	public final fun sourceTheme (Lcom/makeramen/merfolk/core/FlowchartModel;)Ljava/util/List;
 }
 
 public final class com/makeramen/merfolk/core/SceneElement {
-	public fun <init> (Ljava/lang/String;Lcom/makeramen/merfolk/core/ElementKind;Lcom/makeramen/merfolk/core/Box;Lcom/makeramen/merfolk/core/HitShape;Lcom/makeramen/merfolk/core/Box;Ljava/lang/String;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;)V
+	public fun <init> (Ljava/lang/String;Lcom/makeramen/merfolk/core/ElementKind;Lcom/makeramen/merfolk/core/Box;Lcom/makeramen/merfolk/core/HitShape;Lcom/makeramen/merfolk/core/Box;Ljava/lang/String;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/core/FlowClick;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/makeramen/merfolk/core/ElementKind;Lcom/makeramen/merfolk/core/Box;Lcom/makeramen/merfolk/core/HitShape;Lcom/makeramen/merfolk/core/Box;Ljava/lang/String;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/core/FlowClick;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAccessibilityLabel ()Ljava/lang/String;
 	public final fun getAccessibilityOrder ()I
 	public final fun getBounds ()Lcom/makeramen/merfolk/core/Box;
+	public final fun getClick ()Lcom/makeramen/merfolk/core/FlowClick;
 	public final fun getHitShape ()Lcom/makeramen/merfolk/core/HitShape;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getKind ()Lcom/makeramen/merfolk/core/ElementKind;
 	public final fun getLabelBounds ()Lcom/makeramen/merfolk/core/Box;
 	public final fun getParent ()Ljava/lang/String;
 	public final fun getSourceRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTooltip ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/SceneResult {
@@ -628,6 +907,42 @@ public final class com/makeramen/merfolk/core/Severity : java/lang/Enum {
 	public static fun values ()[Lcom/makeramen/merfolk/core/Severity;
 }
 
+public final class com/makeramen/merfolk/core/ShapePaint {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public final fun getFill ()Ljava/lang/String;
+	public final fun getShadow ()Z
+	public final fun getStroke ()Ljava/lang/String;
+}
+
+public abstract interface class com/makeramen/merfolk/core/ShapePart {
+	public abstract fun getPaint ()Lcom/makeramen/merfolk/core/ShapePaint;
+}
+
+public final class com/makeramen/merfolk/core/ShapePart$Ellipse : com/makeramen/merfolk/core/ShapePart {
+	public fun <init> (DDDDLcom/makeramen/merfolk/core/ShapePaint;)V
+	public final fun getCenterX ()D
+	public final fun getCenterY ()D
+	public fun getPaint ()Lcom/makeramen/merfolk/core/ShapePaint;
+	public final fun getRadiusX ()D
+	public final fun getRadiusY ()D
+}
+
+public final class com/makeramen/merfolk/core/ShapePart$Path : com/makeramen/merfolk/core/ShapePart {
+	public fun <init> (Ljava/util/List;Lcom/makeramen/merfolk/core/ShapePaint;)V
+	public final fun getCommands ()Ljava/util/List;
+	public fun getPaint ()Lcom/makeramen/merfolk/core/ShapePaint;
+}
+
+public final class com/makeramen/merfolk/core/ShapePart$Rect : com/makeramen/merfolk/core/ShapePart {
+	public fun <init> (DDDDDLcom/makeramen/merfolk/core/ShapePaint;)V
+	public final fun getCornerRadius ()D
+	public final fun getHeight ()D
+	public fun getPaint ()Lcom/makeramen/merfolk/core/ShapePaint;
+	public final fun getWidth ()D
+	public final fun getX ()D
+	public final fun getY ()D
+}
+
 public final class com/makeramen/merfolk/core/SourceRange {
 	public fun <init> (IIIIII)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -642,11 +957,14 @@ public final class com/makeramen/merfolk/core/SourceRange {
 }
 
 public final class com/makeramen/merfolk/core/StatementKind : java/lang/Enum {
+	public static final field ACCESSIBILITY Lcom/makeramen/merfolk/core/StatementKind;
+	public static final field CLICK Lcom/makeramen/merfolk/core/StatementKind;
 	public static final field DIRECTION Lcom/makeramen/merfolk/core/StatementKind;
 	public static final field END Lcom/makeramen/merfolk/core/StatementKind;
 	public static final field GRAPH Lcom/makeramen/merfolk/core/StatementKind;
 	public static final field HEADER Lcom/makeramen/merfolk/core/StatementKind;
 	public static final field SKIPPED Lcom/makeramen/merfolk/core/StatementKind;
+	public static final field STYLE Lcom/makeramen/merfolk/core/StatementKind;
 	public static final field SUBGRAPH Lcom/makeramen/merfolk/core/StatementKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/StatementKind;
@@ -817,25 +1135,35 @@ public final class com/makeramen/merfolk/core/Theme$Companion {
 
 public final class com/makeramen/merfolk/core/ThemeGeometry {
 	public fun <init> ()V
-	public fun <init> (DDDDDDDDDDD)V
-	public synthetic fun <init> (DDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (DDDDDDDDDDDDDDDDDDDDD)V
+	public synthetic fun <init> (DDDDDDDDDDDDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getArrowLength ()D
 	public final fun getArrowLineInset ()D
 	public final fun getArrowWidth ()D
+	public final fun getCircleEndOffset ()D
+	public final fun getCircleRadius ()D
+	public final fun getCircleStartOffset ()D
 	public final fun getClusterStrokeWidth ()D
 	public final fun getCornerRadius ()D
+	public final fun getCrossEndOffset ()D
+	public final fun getCrossHalf ()D
+	public final fun getCrossStartOffset ()D
+	public final fun getCrossStrokeWidth ()D
 	public final fun getDottedDash ()D
 	public final fun getDottedGap ()D
+	public final fun getMarkLineInset ()D
 	public final fun getShadowOffsetX ()D
 	public final fun getShadowOffsetY ()D
+	public final fun getStartArrowLength ()D
+	public final fun getStartArrowWidth ()D
 	public final fun getStrokeWidth ()D
 	public final fun getThickStrokeWidth ()D
 }
 
 public final class com/makeramen/merfolk/core/ThemeMetrics {
 	public fun <init> ()V
-	public fun <init> (DDDDDDDDDDDDDDDDDD)V
-	public synthetic fun <init> (DDDDDDDDDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (DDDDDDDDDDDDDDDDDDD)V
+	public synthetic fun <init> (DDDDDDDDDDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCirclePadding ()D
 	public final fun getClusterPadding ()D
 	public final fun getDiagramPadding ()D
@@ -845,6 +1173,7 @@ public final class com/makeramen/merfolk/core/ThemeMetrics {
 	public final fun getFontSize ()D
 	public final fun getNodeLabelMaxWidth ()D
 	public final fun getNodeLabelMinWidth ()D
+	public final fun getNodePadding ()D
 	public final fun getNodeSpacing ()D
 	public final fun getPortSpacing ()D
 	public final fun getRankSpacing ()D
@@ -867,8 +1196,19 @@ public final class com/makeramen/merfolk/core/ThemeOverride {
 public final class com/makeramen/merfolk/core/ThemeResolver {
 	public static final field INSTANCE Lcom/makeramen/merfolk/core/ThemeResolver;
 	public final fun getNON_COLOR_NAMES ()Ljava/util/List;
+	public final fun rejectedByMermaid (Ljava/util/List;)Ljava/util/List;
 	public final fun resolve (ZLjava/util/List;Ljava/util/List;)Lcom/makeramen/merfolk/core/ResolvedColors;
 	public static synthetic fun resolve$default (Lcom/makeramen/merfolk/core/ThemeResolver;ZLjava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/ResolvedColors;
+}
+
+public final class com/makeramen/merfolk/core/ThemeVariable {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/Tokens {
@@ -890,5 +1230,41 @@ public final class com/makeramen/merfolk/core/TooLarge {
 	public fun <init> (JI)V
 	public final fun getItems ()J
 	public final fun getLimit ()I
+}
+
+public final class com/makeramen/merfolk/core/Viewport {
+	public static final field Companion Lcom/makeramen/merfolk/core/Viewport$Companion;
+	public static final field DEFAULT_MIN_TEXT_SIZE D
+	public static final field UNBOUNDED Lcom/makeramen/merfolk/core/Viewport;
+	public fun <init> (Lcom/makeramen/merfolk/core/WidthClass;DZ)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/WidthClass;DZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun budget (D)D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMinTextSize ()D
+	public final fun getStreaming ()Z
+	public final fun getWidthClass ()Lcom/makeramen/merfolk/core/WidthClass;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/Viewport$Companion {
+}
+
+public final class com/makeramen/merfolk/core/WidthClass {
+	public static final field Companion Lcom/makeramen/merfolk/core/WidthClass$Companion;
+	public static final field UNBOUNDED Lcom/makeramen/merfolk/core/WidthClass;
+	public static final fun all ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFloor ()D
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isBounded ()Z
+	public static final fun of (D)Lcom/makeramen/merfolk/core/WidthClass;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/WidthClass$Companion {
+	public final fun all ()Ljava/util/List;
+	public final fun of (D)Lcom/makeramen/merfolk/core/WidthClass;
 }
 

@@ -116,6 +116,14 @@ public struct MermaidColor: Hashable, Sendable {
     }
 }
 
+/// Whether a view uses the source's `themeVariables` (frontmatter or `%%{init}%%`) above the host's colours.
+public enum MermaidSourceTheme: Hashable, Sendable {
+    /// The source's colours win over the host's, as in Mermaid (theming doc, section 4).
+    case honor
+    /// The host's colours only: the source's `themeVariables` are dropped. Element styles still apply.
+    case ignore
+}
+
 /// How a Mermaid view looks (theming doc, section 8; v1 subset).
 ///
 /// Only `font` and `fontSize` change the layout. `colorScheme`, `colors` and `drawBackground` are a
@@ -127,23 +135,28 @@ public struct MermaidStyle: Hashable, Sendable {
     public var fontSize: Double
     /// Fill the view with the theme's `background` token behind the diagram.
     public var drawBackground: Bool
-    /// The host's theme colours (precedence level 2, under the source's `themeVariables` once merfolk
-    /// reads them). They seed Mermaid's derivation as `themeVariables` do, so `.primaryColor` changes
-    /// the colours derived from it, and any token can be set directly.
+    /// The host's theme colours (precedence level 2, under the source's `themeVariables`). They seed
+    /// Mermaid's derivation as `themeVariables` do, so `.primaryColor` changes the colours derived from
+    /// it, and any token can be set directly.
     public var colors: [MermaidToken: MermaidColor]
+    /// Whether the source's `themeVariables` apply above `colors` (the default) or are dropped.
+    /// `classDef`, `style` and `linkStyle` colours always apply.
+    public var sourceTheme: MermaidSourceTheme
 
     public init(
         colorScheme: MermaidColorScheme = .automatic,
         font: MermaidFont = .system,
         fontSize: Double = 14.0,
         drawBackground: Bool = true,
-        colors: [MermaidToken: MermaidColor] = [:]
+        colors: [MermaidToken: MermaidColor] = [:],
+        sourceTheme: MermaidSourceTheme = .honor
     ) {
         self.colorScheme = colorScheme
         self.font = font
         self.fontSize = fontSize
         self.drawBackground = drawBackground
         self.colors = colors
+        self.sourceTheme = sourceTheme
     }
 
     /// The default: follows the system appearance.
@@ -172,13 +185,27 @@ public struct MermaidStyle: Hashable, Sendable {
     package func palette(dark: Bool) -> Palette {
         let base = dark ? Theme.neoLite.dark : Theme.neoLite.light
         if colors.isEmpty { return base }
+        return ThemeResolver.resolve(dark, hostOverrides(dark)).palette(base)
+    }
+
+    /// The colours to draw `diagram` with: neo-lite's, then `colors`, then the diagram's source
+    /// `themeVariables` unless `sourceTheme` drops them. Resolves on every call; `SceneRenderer` keeps
+    /// the last result.
+    package func palette(dark: Bool, diagram: MermaidDiagram?) -> Palette {
+        guard let diagram, !diagram.scene.sourceTheme.isEmpty, sourceTheme == .honor else { return palette(dark: dark) }
+        // With no host colours the scene's own palettes already hold the source's.
+        if colors.isEmpty { return dark ? diagram.scene.dark : diagram.scene.light }
+        let base = dark ? Theme.neoLite.dark : Theme.neoLite.light
+        return ThemeResolver.resolve(dark, hostOverrides(dark), diagram.scene.sourceTheme).palette(base)
+    }
+
+    private func hostOverrides(_ dark: Bool) -> [ThemeOverride] {
         let sorted = colors.sorted { $0.key.rawValue.utf16.lexicographicallyPrecedes($1.key.rawValue.utf16) }
-        let overrides = sorted.map { entry -> ThemeOverride in
+        return sorted.map { entry -> ThemeOverride in
             let argb = dark ? entry.value.dark : entry.value.light
             let rgba = Rgba(Int((argb >> 16) & 0xff), Int((argb >> 8) & 0xff), Int(argb & 0xff), Int((argb >> 24) & 0xff))
             return ThemeOverride(entry.key.rawValue, rgba.hex())
         }
-        return ThemeResolver.resolve(dark, overrides).palette(base)
     }
 
     /// The core theme for this style: neo-lite with this style's metric tokens.

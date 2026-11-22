@@ -1,0 +1,70 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "animate": true,
+      "end": "B",
+      "id": "e1",
+      "interpolate": "stepAfter",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "animation": "fast",
+      "end": "C",
+      "id": "L_B_C_0",
+      "interpolate": "linear",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "e2",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

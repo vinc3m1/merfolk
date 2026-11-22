@@ -1,0 +1,151 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "e1",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "e2",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "dotted",
+      "type": "arrow_cross"
+    },
+    {
+      "end": "D",
+      "id": "e3",
+      "isUserDefinedId": true,
+      "label": "text",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "e4",
+      "isUserDefinedId": true,
+      "label": "pipe",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "thick",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_A_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "ab@",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "H",
+      "id": "e5",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "G",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "e6",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "H",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "F",
+      "label": "F",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "G",
+      "label": "G",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "H",
+      "label": "H",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "I",
+      "label": "I",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

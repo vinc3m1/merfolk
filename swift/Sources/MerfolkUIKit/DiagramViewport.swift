@@ -11,6 +11,8 @@ public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
     public let visibleRect: CGRect
     /// The diagram's fit, readable, rest and zoom range in this view.
     public let levels: MermaidZoomLevels
+    /// True once a gesture or a call moved the diagram from its initial fit; a reset and a new source clear it.
+    public let isTransformed: Bool
 
     /// True at the scale the view rests at (``MermaidUIView/fit``), within 1%.
     public var isAtRest: Bool { scale <= levels.rest * MermaidZoomLevels.sameScale && scale * MermaidZoomLevels.sameScale >= levels.rest }
@@ -19,6 +21,26 @@ public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
         func f(_ v: CGFloat) -> String { String(format: "%.2f", Double(v)) }
         return "MermaidViewport(scale \(f(scale)), visible x \(f(visibleRect.minX)) y \(f(visibleRect.minY)) w \(f(visibleRect.width)) h \(f(visibleRect.height)))"
     }
+}
+
+/// What a view's zoom needs to come back after its view is gone (a scene restored, a screen shown
+/// again): the scale and the diagram point at the centre of the view. ``MermaidUIView/viewportSnapshot``
+/// makes one; ``MermaidUIView/restoreViewport(_:)`` puts it back, clamped. `Codable`, so it can go in
+/// `@SceneStorage` or user defaults. Android's `rememberMermaidViewportState()` saves the same two.
+public struct MermaidViewportSnapshot: Hashable, Sendable, Codable {
+    /// View points per diagram point.
+    public var scale: CGFloat
+    /// The diagram point at the centre of the view, in diagram points.
+    public var center: CGPoint
+
+    public init(scale: CGFloat, center: CGPoint) {
+        self.scale = scale
+        self.center = center
+    }
+
+    /// A scale above 0 and a finite centre. A restore drops anything else (a corrupt or hand-built
+    /// snapshot): a NaN would reach the scroll view's zoom and offset, which UIKit rejects.
+    package var isValid: Bool { scale > 0 && center.x.isFinite && center.y.isFinite }
 }
 
 /// The inner scroll view. Horizontal pans scroll with deceleration; a pan it should not take never
@@ -105,7 +127,14 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// True once a gesture or an action moved the diagram. Until then every set-up re-places the
     /// initial fit: the rest scale, centred on the first node. After it, the zoom and scroll
     /// position are kept, clamped. A new source, a new fit and ``reset(animated:)`` clear it.
-    var isUserTransformed = false
+    private(set) var isUserTransformed = false
+    /// A zoom or a snapshot asked for before there was a diagram to apply it to: applied by the next
+    /// set-up that has one. A new source and a reset drop it.
+    var pending: Pending?
+    /// The snapshot last restored, until the next gesture or call: until then every set-up puts it
+    /// back (the view can still change size, as when its height follows the new diagram), as the
+    /// initial fit is put back before the first gesture.
+    private var restored: MermaidViewportSnapshot?
     private var configuring = false
     private var lastReported: MermaidViewport?
     /// A viewport report is scheduled for the next turn of the main run loop.
@@ -194,6 +223,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         centre()
         scrollView.contentOffset = isUserTransformed ? clamped(scrollView.contentOffset) : initialOffset
         configuring = false
+        if let r = restored, zoomEnabled { place(r) }
+        applyPending()
         updateBacking()
         if firstShow && owner.window != nil && (scrollView.canScrollHorizontally || scrollView.canScrollVertically) {
             scrollView.flashScrollIndicators()
@@ -286,6 +317,64 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         owner.drawDiagram(d, in: context)
     }
 
+    // MARK: Zoom from code before a diagram is on screen, and snapshots
+
+    enum Pending {
+        case zoom(CGFloat)
+        case restore(MermaidViewportSnapshot)
+    }
+
+    /// Applies ``pending`` now that the views are set up. With zoom off the initial fit is fixed, so it
+    /// is dropped. As on Android, a snapshot that lands on the initial fit leaves the view untransformed.
+    private func applyPending() {
+        guard let p = pending, levels != nil else { return }
+        pending = nil
+        guard owner.isZoomEnabled else { return }
+        switch p {
+        case .zoom(let scale):
+            setZoom(scale, animated: false)
+        case .restore(let snapshot):
+            place(snapshot)
+            restored = isUserTransformed ? snapshot : nil
+        }
+    }
+
+    /// `snapshot`'s scale, clamped, with its centre point at the centre of the view, clamped.
+    private func place(_ snapshot: MermaidViewportSnapshot) {
+        let target = min(max(snapshot.scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
+        configuring = true
+        if scrollView.zoomScale != target { scrollView.zoomScale = target }
+        centre()
+        scrollView.contentOffset = DiagramFit.initialOffset(
+            anchor: snapshot.center, scale: target, content: scrollView.contentSize, insets: scrollView.contentInset, in: scrollView.bounds.size
+        )
+        configuring = false
+        isUserTransformed = !isAtInitialPlacement
+    }
+
+    /// A gesture or a call moved the diagram: from now on its zoom and scroll position are kept.
+    private func userMoved() {
+        isUserTransformed = true
+        restored = nil
+    }
+
+    /// Back to placing the initial fit on every set-up (a new fit, zoom turned off). With
+    /// `dropPending`, a zoom or a snapshot waiting for a diagram goes too (a new source).
+    func forgetTransform(dropPending: Bool) {
+        isUserTransformed = false
+        restored = nil
+        if dropPending { pending = nil }
+    }
+
+    /// The scale and the diagram point at the view's centre, or nil at the initial fit (nothing to
+    /// keep) and before a diagram is on screen (unless a snapshot is waiting to be applied).
+    var snapshot: MermaidViewportSnapshot? {
+        if case .restore(let waiting) = pending { return waiting }
+        guard shown != nil, levels != nil, isUserTransformed else { return nil }
+        let centre = owner.convert(CGPoint(x: owner.bounds.midX, y: owner.bounds.midY), to: contentView)
+        return MermaidViewportSnapshot(scale: scrollView.zoomScale, center: centre)
+    }
+
     // MARK: Where the diagram is
 
     /// The diagram's placement in the owner's bounds now, or nil before it is set up.
@@ -298,7 +387,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     var viewport: MermaidViewport? {
         guard let d = shown, let lv = levels else { return nil }
         let visible = owner.convert(owner.bounds, to: contentView).intersection(CGRect(origin: .zero, size: d.size))
-        return MermaidViewport(scale: scrollView.zoomScale, visibleRect: visible.isNull ? .zero : visible, levels: lv)
+        return MermaidViewport(scale: scrollView.zoomScale, visibleRect: visible.isNull ? .zero : visible, levels: lv, isTransformed: isUserTransformed)
     }
 
     /// Tells the owner where the diagram rests, if that changed, on the next turn of the main run
@@ -319,12 +408,17 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     // MARK: Zooming and scrolling
 
     /// Zooms to `scale` (clamped to the pinch range) about the view's centre. True when it zoomed.
+    /// Before the views are set up for a diagram, it waits for them (``pending``). NaN does nothing.
     @discardableResult
     func setZoom(_ scale: CGFloat, animated: Bool) -> Bool {
-        guard levels != nil else { return false }
+        guard !scale.isNaN else { return false }
+        guard levels != nil else {
+            pending = .zoom(scale)
+            return false
+        }
         let target = min(max(scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
         guard abs(target - scrollView.zoomScale) > 0.0001 else { return false }
-        isUserTransformed = true
+        userMoved()
         let centre = CGPoint(x: owner.bounds.midX, y: owner.bounds.midY)
         zoom(to: target, keeping: owner.convert(centre, to: contentView), at: centre, animated: animated)
         return true
@@ -332,7 +426,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     /// Back to the initial fit: the rest scale, centred on the first node.
     func reset(animated: Bool) {
-        isUserTransformed = false
+        forgetTransform(dropPending: true)
         guard let lv = levels else { return }
         if animated {
             let centre = CGPoint(x: owner.bounds.midX, y: owner.bounds.midY)
@@ -360,7 +454,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         guard shown != nil else { return false }
         let target = contentView.convert(rect, to: scrollView)
         if scrollView.bounds.contains(target) { return false }
-        isUserTransformed = true
+        userMoved()
         let before = scrollView.contentOffset
         scrollView.scrollRectToVisible(target.insetBy(dx: -8, dy: -8), animated: false)
         if scrollView.contentOffset == before { return false }
@@ -385,7 +479,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         }
         offset = clamped(offset)
         guard offset != scrollView.contentOffset else { return false }
-        isUserTransformed = true
+        userMoved()
         scrollView.setContentOffset(offset, animated: false)
         updateBacking()
         settle()
@@ -403,7 +497,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     @objc private func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
         guard recognizer.state == .ended, owner.isZoomEnabled, let lv = levels else { return }
         let next = lv.nextStop(after: scrollView.zoomScale)
-        isUserTransformed = true
+        userMoved()
         let at = recognizer.location(in: owner)
         zoom(to: next, keeping: recognizer.location(in: contentView), at: at, animated: true)
     }
@@ -428,7 +522,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         guard !configuring else { return }
         detailView.isHidden = true
         if scrollView.pinchGestureRecognizer?.state == .began || scrollView.pinchGestureRecognizer?.state == .changed {
-            isUserTransformed = true
+            userMoved()
         }
     }
 
@@ -446,7 +540,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         guard !configuring else { return }
-        isUserTransformed = true
+        userMoved()
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
@@ -465,6 +559,18 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         guard !configuring else { return }
         updateBacking()
         settle()
+    }
+
+    /// Puts `snapshot` back now if a diagram is set up, else at the next set-up that has one. An
+    /// invalid snapshot (``MermaidViewportSnapshot/isValid``) does nothing.
+    func restore(_ snapshot: MermaidViewportSnapshot) {
+        guard snapshot.isValid else { return }
+        pending = .restore(snapshot)
+        if levels != nil {
+            applyPending()
+            updateBacking()
+            settle()
+        }
     }
 }
 #endif

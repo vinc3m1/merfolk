@@ -78,10 +78,54 @@ enum Samples {
         ),
     ]
 
-    /// A long left-to-right pipeline, far wider than a phone: it rests at a readable size and pans
-    /// sideways. Not in `all` (the Android demo's list); shown after it.
+    /// Styles and a source theme: classDef, style, linkStyle, Markdown labels, a click link and
+    /// accessibility; frontmatter themeVariables and a linear curve. The last two of the Android demo's
+    /// `all`; kept out of `all` here so the long list's rows stay as the UI tests expect.
+    static let styled: [Sample] = [
+        Sample(
+            id: "styled", title: "Styles: classDef, style, linkStyle, Markdown, click",
+            source: """
+                flowchart LR
+                  accTitle: Deploy pipeline
+                  accDescr: Code goes from build to test to deploy
+                  subgraph ci ["`**CI**`"]
+                    A["`**Build** _fast_`"]:::step --> test[Test]:::step
+                  end
+                  test --> deploy(Deploy)
+                  deploy --> done((Done))
+                  classDef step fill:#e0f2fe,stroke:#0284c7,color:#075985
+                  style done fill:#dcfce7,stroke:#16a34a,stroke-width:3px
+                  linkStyle 1 stroke:#f97316,stroke-width:3px
+                  click deploy href "https://example.com/deploy" "Open the deploy page"
+                """
+        ),
+        Sample(
+            id: "themed", title: "Source theme: frontmatter themeVariables and a linear curve",
+            source: """
+                ---
+                title: Themed
+                config:
+                  themeVariables:
+                    primaryColor: "#fef3c7"
+                    lineColor: "#b45309"
+                  flowchart:
+                    curve: linear
+                ---
+                flowchart TD
+                  A[Warm] --> B{Choose}
+                  B -->|left| C[One]
+                  B -->|right| D[Two]
+                  C -.-> E((End))
+                  D ==> E
+                """
+        ),
+    ]
+
+    /// A long left-to-right pipeline, far wider than a phone: adapted to the width (the default) it
+    /// runs down and reads without panning; as authored it rests at a readable size and pans
+    /// sideways. Not in `all`; shown after it, as in the Android demo.
     static let wide = Sample(
-        id: "wide", title: "Wide left to right: pans sideways",
+        id: "wide", title: "Wide left to right: readable on a phone",
         source: """
             flowchart LR
               A[Write the code] --> B[Open a pull request] --> C{Review passes?}
@@ -123,7 +167,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + [wide, broken]
+        let everything = all + styled + [wide, broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

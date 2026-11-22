@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.filterColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 42,
+        "endColumn": 43,
+        "endLine": 1,
+        "start": 29,
+        "startColumn": 30,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.borderColorArray' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 70,
+        "endColumn": 71,
+        "endLine": 1,
+        "start": 52,
+        "startColumn": 53,
+        "startLine": 1
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.filterColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 42,
+        "endColumn": 43,
+        "endLine": 1,
+        "start": 29,
+        "startColumn": 30,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.borderColorArray' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 70,
+        "endColumn": 71,
+        "endLine": 1,
+        "start": 52,
+        "startColumn": 53,
+        "startLine": 1
+      },
+      "severity": "info"
+    }
+  ]
+}

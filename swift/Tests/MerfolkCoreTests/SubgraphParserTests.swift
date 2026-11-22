@@ -164,7 +164,11 @@ struct SubgraphParserTests {
         for bad in ["subgraph a,b", "subgraph default", "subgraph A-->B", "subgraph A [T] x", "subgraph A[]", "subgraph \"\"", "subgraph[x]", "subgraph x|y"] {
             #expect(strict("graph TD\n\(bad)\nend").hasErrors, "\(bad)")
         }
-        #expect(codes(strict("graph TD\nsubgraph \"`md`\"\nend")) == ["MF2004"])
+        // A Markdown title: its text is the id too, as in Mermaid.
+        let md = try model(strict("graph TD\nsubgraph \"`**md**`\"\nend"))
+        #expect(md.clusters[0].id == "**md**")
+        #expect(md.clusters[0].title == "md")
+        #expect(md.clusters[0].titleMarkdown == "**md**")
     }
 
     @Test func endNeedsNoSeparator() throws {

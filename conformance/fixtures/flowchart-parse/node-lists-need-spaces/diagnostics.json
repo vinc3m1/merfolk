@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a space after '&' in a node list, found 'B'",
+      "range": {
+        "end": 19,
+        "endColumn": 7,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 6,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a link, ';' or a line break, found 'D'",
+      "range": {
+        "end": 26,
+        "endColumn": 7,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a space after '&' in a node list, found a line break",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 32,
+        "startColumn": 6,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a space after '&' in a node list, found 'B'",
+      "range": {
+        "end": 19,
+        "endColumn": 7,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 6,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

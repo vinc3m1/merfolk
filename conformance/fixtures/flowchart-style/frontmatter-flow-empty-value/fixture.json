@@ -1,0 +1,12 @@
+{
+  "description": "An empty value in a flow mapping is null, and a trailing comma is allowed.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

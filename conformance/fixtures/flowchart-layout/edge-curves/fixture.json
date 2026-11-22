@@ -1,0 +1,10 @@
+{
+  "description": "Edge data's curve: linear and the stepped curves as Pele draws them, except that a stepBefore out of a node (C to F) and a stepAfter into one (B to F) turn short of it; other names draw Pele's curve.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

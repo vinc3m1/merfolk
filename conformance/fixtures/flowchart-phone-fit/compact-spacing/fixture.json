@@ -1,0 +1,14 @@
+{
+  "description": "A three-node chain a little too wide: at 440 points Pele's tight spacing alone fits it; at 358 the nodes also get narrower than Mermaid's 120-point minimum, with nothing to measure again.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt",
+    "estimate"
+  ]
+}

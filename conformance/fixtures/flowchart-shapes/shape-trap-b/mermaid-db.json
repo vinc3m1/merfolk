@@ -1,0 +1,64 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "S",
+      "id": "L_A_S_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_S_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "S",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_S_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "S",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "in",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "S",
+      "label": "Shape label",
+      "labelType": "markdown",
+      "shape": "trap-b"
+    },
+    {
+      "id": "B",
+      "label": "out",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "out too",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -31,20 +32,28 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.makeramen.merfolk.android.MermaidAdaptation
+import com.makeramen.merfolk.android.MermaidAdaptationKind
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidFit
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
+import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.compose.MermaidViewportState
+import com.makeramen.merfolk.compose.rememberMermaidViewportState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Which variant the demo shows. */
 enum class Variant { Both, View, Compose }
@@ -57,6 +66,9 @@ class MainActivity : ComponentActivity() {
 
     /** The initial fit of every diagram on this screen: readable (the default) or the whole diagram. */
     var fit by mutableStateOf(MermaidFit.Readable)
+
+    /** Whether every diagram on this screen is laid out for its width (the default) or as authored. */
+    var adaptation by mutableStateOf(MermaidAdaptation.Adaptive)
 
     /** When set, only the sample with this id is shown (tests and screenshots). */
     var only: String? = null
@@ -88,6 +100,7 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra(EXTRA_VARIANT)?.let { name -> variant = Variant.valueOf(name) }
         if (intent?.hasExtra(EXTRA_DARK) == true) darkOverride = intent.getBooleanExtra(EXTRA_DARK, false)
         intent?.getStringExtra(EXTRA_FIT)?.let { name -> fit = MermaidFit.valueOf(name) }
+        intent?.getStringExtra(EXTRA_ADAPTATION)?.let { name -> adaptation = MermaidAdaptation.valueOf(name) }
         only = intent?.getStringExtra(EXTRA_ONLY)
         setContent { DemoScreen() }
     }
@@ -122,6 +135,15 @@ class MainActivity : ComponentActivity() {
                             FilterChip(selected = fit == f, onClick = { fit = f }, label = { Text(if (f == MermaidFit.Readable) "Readable" else "Fit width") })
                         }
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (a in MermaidAdaptation.entries) {
+                            FilterChip(
+                                selected = adaptation == a, onClick = { adaptation = a },
+                                label = { Text(if (a == MermaidAdaptation.Adaptive) "Adapt to width" else "As authored") },
+                                modifier = Modifier.testTag("adaptation:${a.name}"),
+                            )
+                        }
+                    }
                     Text(lastTap, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("last-tap"))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { startStream() }, modifier = Modifier.testTag("stream-button")) { Text("Stream") }
@@ -129,7 +151,7 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = { startActivity(ListActivity.intent(this@MainActivity, ListActivity.Kind.LazyColumn)) }) { Text("LazyColumn") }
                     }
                     if (streamRuns > 0) StreamCard(style, zoom)
-                    for (sample in Samples.all + Samples.broken) if (only == null || only == sample.id) SampleCard(sample, style, zoom)
+                    for (sample in Samples.all + Samples.wide + Samples.broken) if (only == null || only == sample.id) SampleCard(sample, style, zoom)
                 }
             }
         }
@@ -139,33 +161,47 @@ class MainActivity : ComponentActivity() {
     private fun SampleCard(sample: Sample, style: MermaidStyle, zoom: MermaidZoom) {
         Text(sample.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
         if (variant != Variant.Compose) {
-            Caption("MermaidView")
+            var adapted by remember { mutableStateOf<List<MermaidAdaptationKind>>(emptyList()) }
+            Caption("MermaidView" + adaptedNote(adapted))
             AndroidView(
                 factory = { context ->
                     MermaidView(context).apply {
                         tag = viewTag(sample.id)
-                        onTap = { lastTap = "View: ${it.id} (${it.label})" }
+                        onTap = { lastTap = "View: ${describe(it)}" }
+                        onStateChange = { (it as? MermaidState.Ready)?.let { r -> adapted = r.diagram.adaptations } }
                         setSource(sample.source)
                     }
                 },
                 update = { view ->
                     view.style = style
                     view.zoom = zoom
+                    view.adaptation = adaptation
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         if (variant != Variant.View) {
-            Caption("Mermaid()")
+            var adapted by remember { mutableStateOf<List<MermaidAdaptationKind>>(emptyList()) }
+            Caption("Mermaid()" + adaptedNote(adapted))
+            // Hoisted and saved: the zoom survives rotation, and the bar zooms and resets from code.
+            val viewport = rememberMermaidViewportState()
+            ViewportBar(sample.id, viewport, zoom.gestures)
             Mermaid(
                 source = sample.source,
                 style = style,
                 zoom = zoom,
-                onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                adaptation = adaptation,
+                viewportState = viewport,
+                onTap = { lastTap = "Compose: ${describe(it)}" },
+                onStateChange = { (it as? MermaidState.Ready)?.let { r -> adapted = r.diagram.adaptations } },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
         }
     }
+
+    /** What the planner changed for the width, for a caption. */
+    private fun adaptedNote(adaptations: List<MermaidAdaptationKind>): String =
+        if (adaptations.isEmpty()) "" else " · adapted for width: " + adaptations.joinToString(", ") { note(it) }
 
     /** The streaming sample in both views, fed one character at a time. */
     @Composable
@@ -186,13 +222,14 @@ class MainActivity : ComponentActivity() {
                 factory = { context ->
                     MermaidView(context).apply {
                         tag = viewTag(sample.id)
-                        onTap = { lastTap = "View: ${it.id} (${it.label})" }
+                        onTap = { lastTap = "View: ${describe(it)}" }
                         onStateChange = { streamViewStates.add(it to isComplete) }
                     }
                 },
                 update = { view ->
                     view.style = style
                     view.zoom = zoom
+                    view.adaptation = adaptation
                     view.setSource(streamText, streamComplete)
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -205,10 +242,35 @@ class MainActivity : ComponentActivity() {
                 isComplete = streamComplete,
                 style = style,
                 zoom = zoom,
-                onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                adaptation = adaptation,
+                onTap = { lastTap = "Compose: ${describe(it)}" },
                 onStateChange = { streamComposeStates.add(it to streamComplete) },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
+        }
+    }
+
+    /**
+     * The Compose caption, the current zoom and two buttons that set it from code. Its own
+     * composable, so only it recomposes while a pinch changes the scale.
+     */
+    @Composable
+    private fun ViewportBar(id: String, viewport: MermaidViewportState, gestures: Boolean) {
+        val scope = rememberCoroutineScope()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Caption("Mermaid()")
+            Spacer(Modifier.weight(1f))
+            Text(
+                "%.2fx".format(viewport.scale),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.testTag("scale:$id"),
+            )
+            TextButton(onClick = { scope.launch { viewport.animateZoomTo(2f) } }, enabled = gestures) { Text("2x") }
+            TextButton(
+                onClick = { viewport.resetZoom() },
+                enabled = viewport.isTransformed,
+                modifier = Modifier.testTag("reset:$id"),
+            ) { Text("Reset") }
         }
     }
 
@@ -227,9 +289,32 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_DARK = "dark"
         const val EXTRA_FIT = "fit"
         const val EXTRA_ONLY = "only"
+        const val EXTRA_ADAPTATION = "adaptation"
+
+        private fun note(kind: MermaidAdaptationKind): String = when (kind) {
+            MermaidAdaptationKind.CompactSpacing -> "tighter spacing"
+            MermaidAdaptationKind.WrapLabels -> "narrower labels"
+            MermaidAdaptationKind.NarrowNodes -> "narrower nodes"
+            MermaidAdaptationKind.FlipDirection -> "runs down"
+        }
 
         fun viewTag(id: String): String = "view:$id"
 
         fun composeTag(id: String): String = "compose:$id"
+    }
+}
+
+/**
+ * What the demo shows for a tap: the element, and a `click` link or callback as data (merfolk never
+ * opens or calls it; a host would decide here).
+ */
+internal fun describe(tap: MermaidTapEvent): String {
+    val what = "${tap.id} (${tap.label})"
+    val link = tap.link
+    val callback = tap.callback
+    return when {
+        link != null -> "$what links to $link" + (tap.tooltip?.let { ": $it" } ?: "")
+        callback != null -> "$what calls $callback(${tap.callbackArguments.joinToString(", ")})"
+        else -> what
     }
 }

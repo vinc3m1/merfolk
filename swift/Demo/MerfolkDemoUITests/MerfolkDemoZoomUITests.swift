@@ -11,10 +11,11 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// As authored unless `adaptive`: these tests need diagrams wider than the phone, to pan.
     @MainActor
-    private func launch(_ arguments: [String]) -> XCUIApplication {
+    private func launch(_ arguments: [String], adaptive: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-dark", "NO"] + arguments
+        app.launchArguments = ["-dark", "NO"] + (adaptive ? [] : ["-adaptation", "asAuthored"]) + arguments
         app.launch()
         return app
     }
@@ -95,6 +96,51 @@ final class MerfolkDemoZoomUITests: XCTestCase {
     @MainActor
     private func diagram(_ app: XCUIApplication, _ key: String) -> XCUIElement {
         app.descendants(matching: .any)["diagram:\(key)"].firstMatch
+    }
+
+    /// The SwiftUI sample's buttons zoom and reset through its MermaidViewportState, with no new layout.
+    @MainActor
+    func testTheSwiftUIViewportStateZoomsAndResetsFromCode() throws {
+        let app = launch(["-variant", "swiftui", "-sample", "wide"])
+        let zoom = app.staticTexts["zoom:swiftui:wide"]
+        XCTAssertTrue(wait(zoom, label: "label CONTAINS 'rest yes'", []), "no viewport: \(zoom.label)")
+        let reset = app.buttons["reset:swiftui:wide"]
+        XCTAssertFalse(reset.isEnabled, "nothing to reset at the initial fit")
+        sleep(1)
+        let before = try builds(app)
+        app.buttons["zoom-2x:swiftui:wide"].tap()
+        XCTAssertTrue(wait(zoom, label: "label BEGINSWITH 'scale 2.00'", []), "did not zoom: \(zoom.label)")
+        XCTAssertTrue(wait(reset, label: "enabled == true", []))
+        shoot(app, "swiftui-wide-2x")
+        reset.tap()
+        XCTAssertTrue(wait(zoom, label: "label CONTAINS 'rest yes'", []), "did not reset: \(zoom.label)")
+        XCTAssertEqual(try XCTUnwrap(viewport(zoom.label)).x, 0)
+        XCTAssertTrue(wait(reset, label: "enabled == false", []))
+        XCTAssertEqual(try builds(app), before, "zoom from code re-ran layout")
+        app.terminate()
+    }
+
+    @MainActor
+    func testTheWideSampleAdaptsToReadWithoutPanning() throws {
+        for variant in ["uikit", "swiftui"] {
+            let app = launch(["-variant", variant, "-sample", "wide"], adaptive: true)
+            let status = app.staticTexts["status:\(variant):wide"]
+            XCTAssertTrue(wait(status, label: "label CONTAINS 'adapted: tighter spacing, runs down'", []), "\(variant): \(status.label)")
+            let zoom = app.staticTexts["zoom:\(variant):wide"]
+            XCTAssertTrue(wait(zoom, label: "label BEGINSWITH 'scale'", []), "\(variant): no viewport: \(zoom.label)")
+            let rest = try XCTUnwrap(viewport(zoom.label), zoom.label)
+            // Readable (at least the 11 pt floor) with nothing to pan: every node is within the width.
+            XCTAssertGreaterThanOrEqual(rest.scale, 0.79, "\(variant): rests readable")
+            XCTAssertEqual(rest.x, 0)
+            for id in ["node:A", "node:H"] {
+                let node = app.descendants(matching: .any)[id]
+                XCTAssertTrue(node.waitForExistence(timeout: 5))
+                XCTAssertLessThanOrEqual(node.frame.maxX, app.frame.maxX + 1, "\(variant): \(id) fits the width: \(node.frame)")
+                XCTAssertGreaterThanOrEqual(node.frame.minX, app.frame.minX - 1, "\(variant): \(id) fits the width: \(node.frame)")
+            }
+            shoot(app, "\(variant)-wide-adapted")
+            app.terminate()
+        }
     }
 
     @MainActor

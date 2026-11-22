@@ -119,7 +119,7 @@ class FlowLexerTest {
     fun linkIdTakesTheRunUpToTheLastAt() {
         assertEquals("LINK_ID:A[x@", lex("A[x@y] --> B\n")[0])
         assertEquals(listOf("NODE_STRING:A", "SPACE: ", "LINK_ID:e1@", "LINK:--> ", "NODE_STRING:B", "NEWLINE:\n"), lex("A e1@--> B\n"))
-        assertEquals(listOf("NODE_STRING:A", "SHAPE_DATA:@{", "SHAPE_DATA: shape: rect "), lex("A@{ shape: rect }\n").subList(0, 3))
+        assertEquals(listOf("NODE_STRING:A", "SHAPE_DATA:@{", "SHAPE_DATA_TEXT: shape: rect "), lex("A@{ shape: rect }\n").subList(0, 3))
     }
 
     @Test

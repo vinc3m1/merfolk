@@ -25,16 +25,22 @@ public class Merfolk(public val limits: Limits = Limits()) {
     /**
      * A cheap guess at the drawn size of [source] in points, at most [width] wide, before any text is
      * measured: from the lenient parse only (node and edge counts and the direction). Deterministic.
-     * Views use it for placeholders, so list rows do not jump. See [EstimatedSize].
+     * Views use it for placeholders, so list rows do not jump. A bounded [width] is planned for as the
+     * views do by default, for its width class and readable at 11 points: a diagram too wide for it
+     * is guessed with tight spacing, and turned to run down when that makes it fit (see
+     * [EstimatedSize]). The guess is then scaled down to [width], never up.
      */
     public fun estimatedSize(source: String, width: Double = Double.POSITIVE_INFINITY): EstimatedSize =
-        EstimatedSize.of(parse(source).model).fitted(width)
+        EstimatedSize.of(parse(source).model, Viewport(WidthClass.of(width)), LayoutPolicy.ADAPTIVE).fitted(width)
 
     /**
      * Measures, lays out and builds the scene for [model]: one render's stages 3 to 5 (native
      * architecture doc, section 3). Never throws: a failure comes back as an internal-error diagnostic.
      * [control] can stop it at any check (an `MF3004` or `MF3005` error, and no scene). A diagram too
      * large to lay out is an `MF3006` error, before anything is measured.
+     *
+     * [policy] [LayoutPolicy.ADAPTIVE] fits the diagram to [viewport] (tier 1 of the planner); the
+     * scene's report says what changed and holds the decision to pass back as [prior] next time.
      */
     @MerfolkInternal
     public fun scene(
@@ -42,11 +48,14 @@ public class Merfolk(public val limits: Limits = Limits()) {
         measurer: TextMeasurer,
         theme: Theme = Theme.NEO_LITE,
         control: Control? = null,
+        viewport: Viewport = Viewport.UNBOUNDED,
+        policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
+        prior: AdaptationDecision? = null,
     ): SceneResult {
         val c = control ?: Control()
         try {
             val flowchart = model as FlowchartModel
-            val outcome = Planner(theme).run(flowchart, measurer, c)
+            val outcome = Planner(theme).run(flowchart, measurer, c, viewport, policy, prior)
             if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
             val planned = outcome.planned
             if (planned == null) {

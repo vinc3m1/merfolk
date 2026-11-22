@@ -1,0 +1,14 @@
+{
+  "description": "The demo's wide left-to-right pipeline runs down at phone widths, wraps instead at 1000 points, and stays as authored with no width, with the asAuthored policy or with no minimum text size; a flip holds with the prior decision and while streaming.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt",
+    "estimate"
+  ]
+}

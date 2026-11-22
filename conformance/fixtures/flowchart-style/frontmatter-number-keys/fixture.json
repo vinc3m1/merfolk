@@ -1,0 +1,13 @@
+{
+  "description": "Plain keys are typed before they are compared: 1 and 1.0 are the same key.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "duplicated mapping key (3:3)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

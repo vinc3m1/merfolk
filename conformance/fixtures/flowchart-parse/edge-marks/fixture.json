@@ -1,0 +1,11 @@
+{
+  "description": "Cross and circle ends, the same mark at both ends, for every stroke and length, with both kinds of label and in chains.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "s",
+      "labelType": "markdown",
+      "nodes": [
+        "A"
+      ],
+      "title": "**Bold** title"
+    },
+    {
+      "dir": null,
+      "id": "one",
+      "labelType": "markdown",
+      "nodes": [
+        "B"
+      ],
+      "title": "one"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -163,7 +163,11 @@ class SubgraphParserTest {
         for (bad in listOf("subgraph a,b", "subgraph default", "subgraph A-->B", "subgraph A [T] x", "subgraph A[]", "subgraph \"\"", "subgraph[x]", "subgraph x|y")) {
             assertTrue(strict("graph TD\n$bad\nend").hasErrors, bad)
         }
-        assertEquals(listOf("MF2004"), codes(strict("graph TD\nsubgraph \"`md`\"\nend")))
+        // A Markdown title: its text is the id too, as in Mermaid.
+        val md = model(strict("graph TD\nsubgraph \"`**md**`\"\nend"))
+        assertEquals("**md**", md.clusters[0].id)
+        assertEquals("md", md.clusters[0].title)
+        assertEquals("**md**", md.clusters[0].titleMarkdown)
     }
 
     @Test

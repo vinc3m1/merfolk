@@ -1,9 +1,14 @@
 // Builds the scene from a planned layout: internal tier (`package` access, Kotlin's @MerfolkInternal).
 // Port changes line by line to SceneBuilder.kt. Arithmetic and sqrt only (tools/check-float-ops.sh).
 //
-// Edges are drawn as Pele draws them: `routePath` turns a route into curves, leaving room at the
-// end for the arrowhead, and `loopPath` draws a self-loop. The arrowhead is merfolk's (neo's
-// `pointEnd-margin` marker).
+// Edges are drawn as Pele draws them: `routePath` turns a route into curves (in the edge's curve:
+// `linkStyle … interpolate` or edge data's `curve`, else `linkStyle default`'s, else the config's),
+// leaving room at each end for its mark, and `loopPath` draws a self-loop. The marks are merfolk's
+// (neo's `-margin` markers: arrowheads, circles and crosses, at either end), in the line's colour.
+// Invisible links are laid out but only their labels are drawn.
+//
+// Element styles (`classDef`, `style`, `linkStyle`, resolved by the planner) are literal colours over
+// the theme's tokens: fill, outline colour, width and dash, and label colour, size, weight and slant.
 //
 // Swift notes: ids are keyed by their UTF-16 code units, as the parser keys them. Kotlin's
 // `sortedWith` is stable; the sorts here go through StableSort, with comparators that break every
@@ -48,7 +53,9 @@ package enum SceneBuilder {
         var nodeElements: [SceneElement] = []
         var edgeElements: [SceneElement] = []
         var clusterElements: [SceneElement] = []
-        let reading = readingOrder(model, layout)
+        // The flow drawn, which the planner may have flipped from the model's.
+        let reading = readingOrder(model, layout, planned.direction)
+        let baseCurve = model.defaultInterpolate ?? model.config.curve
 
         // Clusters, outer before inner: by depth, then last closed first (Pele's order).
         let slot = colorSlots(model)
@@ -74,27 +81,23 @@ package enum SceneBuilder {
             let cluster = model.clusters[j]
             let placed = layout.clusters[j]
             let box = placed.box
-            let fill = ColorRef.token(Tokens.clusterFill(slot[j]))
+            let style = planned.clusterStyle(j)
+            let fill = paint(style.fill, ColorRef.token(Tokens.clusterFill(slot[j])))
+            let border = stroke(style, ColorRef.token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth, [])
             var ops: [DrawOp] = []
             ops.reserveCapacity(3)
-            ops.append(.rect(DrawOp.Rect(box.x + sx, box.y + sy, box.width, box.height, 0.0, shadow, nil)))
-            ops.append(
-                .rect(
-                    DrawOp.Rect(
-                        box.x, box.y, box.width, box.height, 0.0, fill,
-                        Stroke(ColorRef.token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth, [])
-                    )
-                )
-            )
+            if fill != nil { ops.append(.rect(DrawOp.Rect(box.x + sx, box.y + sy, box.width, box.height, 0.0, shadow, nil))) }
+            ops.append(.rect(DrawOp.Rect(box.x, box.y, box.width, box.height, 0.0, fill, border)))
             if let title = planned.clusterTitles[j] {
                 let request = labelRequest(planned.labels, planned.labels.clusterRequest, j)
-                let text = text(cluster.title, title, placed.titleX, placed.titleY, theme, ColorRef.token(Tokens.titleColor), request)
+                let titleColor = literal(style.color) ?? ColorRef.token(Tokens.titleColor)
+                let text = text(cluster.title, title, placed.titleX, placed.titleY, theme, titleColor, request)
                 if placed.titleOverEdges {
                     // An edge runs through the title wherever it goes: draw it over the edges, on a
                     // patch of the cluster's fill, so the line stops short of the letters.
                     let b = text.box
                     let patch = DrawOp.rect(DrawOp.Rect(b.x - titlePatch, b.y, b.width + 2 * titlePatch, b.height, 0.0, fill, nil))
-                    titleOps.append(.group(DrawOp.Group(cluster.elementId, [patch, .text(text)])))
+                    titleOps.append(.group(DrawOp.Group(cluster.elementId, fill == nil ? [.text(text)] : [patch, .text(text)])))
                 } else {
                     ops.append(.text(text))
                 }
@@ -103,32 +106,52 @@ package enum SceneBuilder {
         }
 
         // How far from each side of each node and cluster its edges start to turn: as far as the
-        // largest arrowhead there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // largest mark there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // Invisible links take no part, as in Pele.
         var reach: [Int: Double] = [:] // lookup only, never iterated
-        let arrowReach = g.arrowLength + LEAD
         for e in model.edges.indices {
             let edge = model.edges[e]
             let routed = layout.edges[e]
-            if routed.loop >= 0 || routed.points.count < 2 || edge.head != .arrow || routed.endSide < 0 { continue }
-            guard let to = endIndex[Array(edge.to.utf16)] else { continue }
-            let key = to * 4 + routed.endSide
-            if arrowReach > (reach[key] ?? 0.0) { reach[key] = arrowReach }
+            if routed.loop >= 0 || routed.points.count < 2 || edge.stroke == .invisible { continue }
+            if edge.head != .none && routed.endSide >= 0, let to = endIndex[Array(edge.to.utf16)] {
+                let key = to * 4 + routed.endSide
+                let r = markReach(edge.head, false, g) + LEAD
+                if r > (reach[key] ?? 0.0) { reach[key] = r }
+            }
+            if edge.startHead != .none && routed.startSide >= 0, let from = endIndex[Array(edge.from.utf16)] {
+                let key = from * 4 + routed.startSide
+                let r = markReach(edge.startHead, true, g) + LEAD
+                if r > (reach[key] ?? 0.0) { reach[key] = r }
+            }
         }
         func reachOf(_ end: Int, _ side: Int) -> Double { side >= 0 && end >= 0 ? (reach[end * 4 + side] ?? 0.0) : 0.0 }
 
         for e in model.edges.indices {
             if !control.charge(1) { break }
             let edge = model.edges[e]
+            // Nothing to draw, hit or read out: no element (scene choice 12).
+            if !hasElement(edge) { continue }
             let routed = layout.edges[e]
-            let width = edge.stroke == .thick ? g.thickStrokeWidth : g.strokeWidth
-            let dash = edge.stroke == .dotted ? [g.dottedDash, g.dottedGap] : []
-            let arrow = edge.head == .arrow
-            let trim = arrow ? g.arrowLineInset : 0.0
+            let style = planned.edgeStyle(e)
+            let width = style.strokeWidth ?? (edge.stroke == .thick ? g.thickStrokeWidth : g.strokeWidth)
+            let dash = style.strokeDash ?? (edge.stroke == .dotted ? [g.dottedDash, g.dottedGap] : [])
+            // `stroke:none` hides the line and its marks.
+            let edgeColor = paint(style.stroke, lineColor)
+            let startTrim = markInset(edge.startHead, g)
+            let endTrim = markInset(edge.head, g)
             let from = endIndex[Array(edge.from.utf16)] ?? -1
             let to = endIndex[Array(edge.to.utf16)] ?? -1
             let path: EdgePath?
-            if routed.loop >= 0 {
-                path = loop(from, routed, layout, nn, theme, trim)
+            if edge.stroke == .invisible {
+                // Laid out like any other edge, but not drawn (Mermaid's `edge-thickness-invisible`).
+                path = nil
+            } else if routed.loop >= 0 {
+                let looped = loop(from, routed, layout, nn, theme, endTrim)
+                if let looped, startTrim > 0.0 {
+                    path = trimLoopStart(looped, startTrim)
+                } else {
+                    path = looped
+                }
             } else if routed.points.count >= 2 && routed.axes.count == routed.points.count {
                 var route = [Double](repeating: 0.0, count: routed.points.count * 3)
                 for k in routed.points.indices {
@@ -136,40 +159,33 @@ package enum SceneBuilder {
                     route[3 * k + 1] = routed.points[k].y
                     route[3 * k + 2] = Double(routed.axes[k])
                 }
-                path = routePath(route, nil, 0.0, trim, startReach: reachOf(from, routed.startSide), endReach: reachOf(to, routed.endSide))
+                path = routePath(
+                    route, edge.interpolate ?? baseCurve, startTrim, endTrim, startReach: reachOf(from, routed.startSide),
+                    endReach: reachOf(to, routed.endSide)
+                )
             } else {
                 path = nil
             }
             var ops: [DrawOp] = []
-            ops.reserveCapacity(2)
+            ops.reserveCapacity(3)
             var hitPoints: [Point] = []
             var boundsPoints: [Point] = []
             if let path {
-                ops.append(.path(DrawOp.Path(commands(path, &hitPoints), nil, Stroke(lineColor, width, dash))))
+                ops.append(.path(DrawOp.Path(commands(path, &hitPoints), nil, edgeColor.map { Stroke($0, width, dash) })))
                 boundsPoints.append(contentsOf: hitPoints)
-                if arrow {
-                    let tipX = path.ex
-                    let tipY = path.ey
-                    let baseX = tipX - path.edx * g.arrowLength
-                    let baseY = tipY - path.edy * g.arrowLength
-                    let half = g.arrowWidth / 2.0
-                    let leftX = baseX - path.edy * half
-                    let leftY = baseY + path.edx * half
-                    let rightX = baseX + path.edy * half
-                    let rightY = baseY - path.edx * half
-                    var head: [PathCommand] = []
-                    head.reserveCapacity(4)
-                    head.append(.moveTo(x: tipX, y: tipY))
-                    head.append(.lineTo(x: leftX, y: leftY))
-                    head.append(.lineTo(x: rightX, y: rightY))
-                    head.append(.close)
-                    ops.append(.path(DrawOp.Path(head, lineColor, nil)))
-                    // The line stops short of the tip, under the arrowhead; the hit shape reaches it.
-                    hitPoints.append(Point(tipX, tipY))
-                    boundsPoints.append(Point(tipX, tipY))
-                    boundsPoints.append(Point(leftX, leftY))
-                    boundsPoints.append(Point(rightX, rightY))
+                // The line stops short of a mark, under it; the hit shape reaches the end. A hidden line's
+                // marks are not drawn but still count towards the bounds.
+                var markOps: [DrawOp] = []
+                let markColor = edgeColor ?? lineColor
+                if edge.startHead != .none {
+                    mark(edge.startHead, true, path.sx, path.sy, path.sdx, path.sdy, g, markColor, &markOps, &boundsPoints)
+                    hitPoints.insert(Point(path.sx, path.sy), at: 0)
                 }
+                if edge.head != .none {
+                    mark(edge.head, false, path.ex, path.ey, path.edx, path.edy, g, markColor, &markOps, &boundsPoints)
+                    hitPoints.append(Point(path.ex, path.ey))
+                }
+                if edgeColor != nil { ops.append(contentsOf: markOps) }
             }
             edgeOps.append(.group(DrawOp.Group(edge.elementId, ops)))
 
@@ -182,14 +198,15 @@ package enum SceneBuilder {
                     .rect(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.token(Tokens.edgeLabelBackground), nil))
                 )
                 let request = labelRequest(planned.labels, planned.labels.edgeRequest, e)
+                let color = literal(style.color) ?? textColor
                 labelGroup.append(
-                    .text(text(edgeLabel, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor, request))
+                    .text(text(edgeLabel, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, color, request))
                 )
                 labelOps.append(.group(DrawOp.Group(edge.elementId, labelGroup)))
                 boundsPoints.append(Point(label.x, label.y))
                 boundsPoints.append(Point(label.x + label.width, label.y + label.height))
             }
-            var spoken = endLabel(model, from) + " to " + endLabel(model, to)
+            var spoken = endLabel(model, from) + " to " + endLabel(model, to) + markWords(edge)
             if let edgeLabel = edge.label { spoken = spoken + ": " + speakable(edgeLabel) }
             edgeElements.append(
                 SceneElement(
@@ -200,46 +217,70 @@ package enum SceneBuilder {
             )
         }
 
-        let fill = ColorRef.token(Tokens.mainBkg)
-        let border = Stroke(ColorRef.token(Tokens.nodeBorder), g.strokeWidth, [])
+        let nodeFill = ColorRef.token(Tokens.mainBkg)
+        let nodeBorder = ColorRef.token(Tokens.nodeBorder)
         for i in model.nodes.indices {
             if !control.charge(1) { break }
             let node = model.nodes[i]
             let placed = layout.nodes[i]
             let input = planned.shapes[i]
+            let style = planned.nodeStyle(i)
+            let fill = paint(style.fill, nodeFill)
+            let border = stroke(style, nodeBorder, g.strokeWidth, [])
+            // A shape with no fill casts no shadow (Mermaid's drop shadow follows what is drawn).
+            let nodeShadow: ColorRef? = fill == nil ? nil : shadow
             let x = placed.centerX - placed.width / 2.0
             let y = placed.centerY - placed.height / 2.0
             var ops: [DrawOp] = []
             ops.reserveCapacity(3)
             let hit: HitShape
+            if let geometry = input.geometry {
+                let hitShape = shapeOps(geometry, input, placed, theme, &ops)
+                if geometry.showLabel && !node.label.isEmpty {
+                    let request = labelRequest(planned.labels, planned.labels.nodeRequest, i)
+                    ops.append(.text(text(
+                        node.label, planned.nodeLabels[i], placed.centerX + geometry.labelX, placed.centerY + geometry.labelY, theme,
+                        textColor, request)))
+                }
+                nodeOps.append(.group(DrawOp.Group(node.elementId, ops)))
+                nodeElements.append(
+                    SceneElement(
+                        node.elementId, .node, Box(x, y, placed.width, placed.height), hitShape, nil,
+                        speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range
+                    )
+                )
+                continue
+            }
             switch node.shape {
             case .diamond:
                 let points = diamond(placed.centerX, placed.centerY, placed.width / 2.0, placed.height / 2.0)
                 var shifted: [Point] = []
                 shifted.reserveCapacity(4)
                 for p in points { shifted.append(Point(p.x + sx, p.y + sy)) }
-                ops.append(polygon(shifted, shadow, nil))
+                if let nodeShadow { ops.append(polygon(shifted, nodeShadow, nil)) }
                 ops.append(polygon(points, fill, border))
                 hit = .polygon(HitShape.Polygon(points))
             case .circle:
                 let rx = placed.width / 2.0
                 let ry = placed.height / 2.0
-                ops.append(.ellipse(DrawOp.Ellipse(placed.centerX + sx, placed.centerY + sy, rx, ry, shadow, nil)))
+                if let nodeShadow { ops.append(.ellipse(DrawOp.Ellipse(placed.centerX + sx, placed.centerY + sy, rx, ry, nodeShadow, nil))) }
                 ops.append(.ellipse(DrawOp.Ellipse(placed.centerX, placed.centerY, rx, ry, fill, border)))
                 hit = .ellipse(HitShape.Ellipse(placed.centerX, placed.centerY, rx, ry))
             default:
                 let r = Outline.clampRadius(input.cornerRadius, placed.width / 2.0, placed.height / 2.0)
-                ops.append(.rect(DrawOp.Rect(x + sx, y + sy, placed.width, placed.height, r, shadow, nil)))
+                if let nodeShadow { ops.append(.rect(DrawOp.Rect(x + sx, y + sy, placed.width, placed.height, r, nodeShadow, nil))) }
                 ops.append(.rect(DrawOp.Rect(x, y, placed.width, placed.height, r, fill, border)))
                 hit = .roundedRect(HitShape.RoundedRect(Box(x, y, placed.width, placed.height), r))
             }
             let request = labelRequest(planned.labels, planned.labels.nodeRequest, i)
-            ops.append(.text(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor, request)))
+            let color = literal(style.color) ?? textColor
+            ops.append(.text(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, color, request)))
             nodeOps.append(.group(DrawOp.Group(node.elementId, ops)))
             nodeElements.append(
                 SceneElement(
                     node.elementId, .node, Box(x, y, placed.width, placed.height), hit, nil,
-                    speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range
+                    speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                    click: node.click, tooltip: node.tooltip
                 )
             )
         }
@@ -268,7 +309,91 @@ package enum SceneBuilder {
         elements.append(contentsOf: nodeElements)
         elements.append(contentsOf: edgeElements)
         elements.append(contentsOf: clusterElements)
-        return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
+        let sourceTheme = Self.sourceTheme(model)
+        var light = theme.light
+        var dark = theme.dark
+        if !sourceTheme.isEmpty {
+            light = ThemeResolver.resolve(false, [], sourceTheme).palette(theme.light)
+            dark = ThemeResolver.resolve(true, [], sourceTheme).palette(theme.dark)
+        }
+        let title = model.accTitle ?? model.title
+        return Scene(
+            layout.width, layout.height, light, dark, ops, elements, planned.report, accessibilityTitle: title,
+            accessibilityDescription: model.accDescr, sourceTheme: sourceTheme
+        )
+    }
+
+    /// The source's `themeVariables` as theme overrides (theming doc, precedence level 3).
+    package static func sourceTheme(_ model: FlowchartModel) -> [ThemeOverride] {
+        let variables = model.config.themeVariables
+        if variables.isEmpty { return [] }
+        var out: [ThemeOverride] = []
+        out.reserveCapacity(variables.count)
+        for v in variables { out.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        return out
+    }
+
+    /// An element style's colour as a literal, or nil for the theme's.
+    private static func literal(_ color: Rgba?) -> ColorRef? { color.map { ColorRef.literal($0) } }
+
+    /// A fill or line colour: the style's literal over the theme's `token`; nil (not drawn) for `none`.
+    private static func paint(_ color: Rgba?, _ token: ColorRef) -> ColorRef? {
+        guard let color else { return token }
+        if color.alpha == 0 { return nil }
+        return .literal(color)
+    }
+
+    /// An outline: the style's colour, width and dash over the theme's; nil for `stroke:none` or no width.
+    private static func stroke(_ style: ResolvedStyle, _ token: ColorRef, _ width: Double, _ dash: [Double]) -> Stroke? {
+        guard let color = paint(style.stroke, token) else { return nil }
+        let w = style.strokeWidth ?? width
+        if w <= 0.0 { return nil }
+        return Stroke(color, w, style.strokeDash ?? dash)
+    }
+
+    /// A shape from `NodeShapes` at its place: the shadows of the parts that cast one (the outline offset
+    /// by the theme's shadow offset), then the parts. Returns its hit shape: the outline, or the exact
+    /// box, ellipse or diamond its boundary says.
+    private static func shapeOps(
+        _ geometry: NodeGeometry, _ input: LayoutNodeInput, _ placed: PositionedNode, _ theme: Theme, _ ops: inout [DrawOp]
+    ) -> HitShape {
+        let g = theme.geometry
+        let cx = placed.centerX
+        let cy = placed.centerY
+        let shadow = ColorRef.token(Tokens.shadowColor)
+        for part in geometry.parts where part.paint.shadow {
+            ops.append(partOp(part, cx + g.shadowOffsetX, cy + g.shadowOffsetY, shadow, nil))
+        }
+        for part in geometry.parts {
+            let fill = part.paint.fill.map { ColorRef.token($0) }
+            let stroke = part.paint.stroke.map { Stroke(ColorRef.token($0), g.strokeWidth, []) }
+            ops.append(partOp(part, cx, cy, fill, stroke))
+        }
+        let hw = placed.width / 2.0
+        let hh = placed.height / 2.0
+        if geometry.hitBox { return .roundedRect(HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), 0.0)) }
+        switch input.boundary {
+        case .polygon:
+            var points: [Point] = []
+            points.reserveCapacity(geometry.outline.count)
+            for p in geometry.outline { points.append(Point(p.x + cx, p.y + cy)) }
+            return .polygon(HitShape.Polygon(points))
+        case .ellipse:
+            return .ellipse(HitShape.Ellipse(cx, cy, hw, hh))
+        case .diamond:
+            return .polygon(HitShape.Polygon(diamond(cx, cy, hw, hh)))
+        case .box:
+            return .roundedRect(HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), Outline.clampRadius(input.cornerRadius, hw, hh)))
+        }
+    }
+
+    /// One part of a shape, its coordinates relative to (`cx`, `cy`).
+    private static func partOp(_ part: ShapePart, _ cx: Double, _ cy: Double, _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {
+        switch part {
+        case .path(let p): return .path(DrawOp.Path(NodeShapes.shiftCommands(p.commands, cx, cy), fill, stroke))
+        case .ellipse(let e): return .ellipse(DrawOp.Ellipse(e.centerX + cx, e.centerY + cy, e.radiusX, e.radiusY, fill, stroke))
+        case .rect(let r): return .rect(DrawOp.Rect(r.x + cx, r.y + cy, r.width, r.height, r.cornerRadius, fill, stroke))
+        }
     }
 
     /// A self-loop's path (`loopPath`) on the node or cluster at `end`, with `trim` left for its arrowhead.
@@ -294,6 +419,132 @@ package enum SceneBuilder {
         }
         // The label was placed by the layout; this edge only carries the path.
         return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+    }
+
+    // ---- Edge ends ----
+    //
+    // The marks are neo's `-margin` markers (Mermaid 12.2.0's markers.js), drawn as scene ops: each is
+    // placed from the end of the route (`x`, `y`) and the way the route runs into its node there
+    // (`dx`, `dy`, a unit vector pointing into the node). An arrowhead's tip is on the outline; a
+    // circle or a cross sits a little away from it, as Mermaid draws them.
+
+    /// How far from the end of an edge its mark reaches back along it.
+    private static func markReach(_ head: EdgeHead, _ atStart: Bool, _ g: ThemeGeometry) -> Double {
+        switch head {
+        case .none: return 0.0
+        case .arrow: return atStart ? g.startArrowLength : g.arrowLength
+        case .circle: return (atStart ? g.circleStartOffset : g.circleEndOffset) + g.circleRadius
+        case .cross: return (atStart ? g.crossStartOffset : g.crossEndOffset) + g.crossHalf
+        }
+    }
+
+    /// How far from the end of an edge its line stops, for the mark there.
+    private static func markInset(_ head: EdgeHead, _ g: ThemeGeometry) -> Double {
+        switch head {
+        case .none: return 0.0
+        case .arrow: return g.arrowLineInset
+        case .circle, .cross: return g.markLineInset
+        }
+    }
+
+    /// Adds the mark `head` at the end (`x`, `y`) running into its node along (`dx`, `dy`) to `ops`, and its extent to `bounds`.
+    private static func mark(
+        _ head: EdgeHead,
+        _ atStart: Bool,
+        _ x: Double,
+        _ y: Double,
+        _ dx: Double,
+        _ dy: Double,
+        _ g: ThemeGeometry,
+        _ color: ColorRef,
+        _ ops: inout [DrawOp],
+        _ bounds: inout [Point]
+    ) {
+        switch head {
+        case .none:
+            break
+        case .arrow:
+            let length = atStart ? g.startArrowLength : g.arrowLength
+            let half = (atStart ? g.startArrowWidth : g.arrowWidth) / 2.0
+            let baseX = x - dx * length
+            let baseY = y - dy * length
+            let leftX = baseX - dy * half
+            let leftY = baseY + dx * half
+            let rightX = baseX + dy * half
+            let rightY = baseY - dx * half
+            var commands: [PathCommand] = []
+            commands.reserveCapacity(4)
+            commands.append(.moveTo(x: x, y: y))
+            commands.append(.lineTo(x: leftX, y: leftY))
+            commands.append(.lineTo(x: rightX, y: rightY))
+            commands.append(.close)
+            ops.append(.path(DrawOp.Path(commands, color, nil)))
+            bounds.append(Point(x, y))
+            bounds.append(Point(leftX, leftY))
+            bounds.append(Point(rightX, rightY))
+        case .circle:
+            let offset = atStart ? g.circleStartOffset : g.circleEndOffset
+            let cx = x - dx * offset
+            let cy = y - dy * offset
+            let r = g.circleRadius
+            ops.append(.ellipse(DrawOp.Ellipse(cx, cy, r, r, color, nil)))
+            bounds.append(Point(cx - r, cy - r))
+            bounds.append(Point(cx + r, cy + r))
+        case .cross:
+            let offset = atStart ? g.crossStartOffset : g.crossEndOffset
+            let cx = x - dx * offset
+            let cy = y - dy * offset
+            let a = g.crossHalf
+            // The two strokes run along (d + n) and (d − n), n = d turned a quarter.
+            let ux = (dx - dy) * a
+            let uy = (dy + dx) * a
+            let vx = (dx + dy) * a
+            let vy = (dy - dx) * a
+            var commands: [PathCommand] = []
+            commands.reserveCapacity(4)
+            commands.append(.moveTo(x: cx - ux, y: cy - uy))
+            commands.append(.lineTo(x: cx + ux, y: cy + uy))
+            commands.append(.moveTo(x: cx - vx, y: cy - vy))
+            commands.append(.lineTo(x: cx + vx, y: cy + vy))
+            ops.append(.path(DrawOp.Path(commands, nil, Stroke(color, g.crossStrokeWidth, []))))
+            bounds.append(Point(cx - ux, cy - uy))
+            bounds.append(Point(cx + ux, cy + uy))
+            bounds.append(Point(cx - vx, cy - vy))
+            bounds.append(Point(cx + vx, cy + vy))
+        }
+    }
+
+    /// A self-loop (`loopPath`, one cubic) with room left at its start for a mark, which Pele does not
+    /// leave: the start moves `trim` towards the first control point, as Pele's own end moves towards
+    /// the second, and the mark there points back along that line into the node.
+    private static func trimLoopStart(_ path: EdgePath, _ trim: Double) -> EdgePath {
+        var args = path.args
+        guard args.count >= 4 else { return path }
+        let dx = args[2] - args[0]
+        let dy = args[3] - args[1]
+        var len = (dx * dx + dy * dy).squareRoot()
+        if len == 0.0 { len = 1.0 }
+        let ux = dx / len
+        let uy = dy / len
+        args[0] = path.sx + ux * trim
+        args[1] = path.sy + uy * trim
+        return EdgePath(path.ops, args, path.sx, path.sy, -ux, -uy, path.ex, path.ey, path.edx, path.edy)
+    }
+
+    /// What an edge's marks add to its accessibility label: `, both ways` for `<-->`, and so on.
+    private static func markWords(_ edge: FlowEdge) -> String {
+        if edge.stroke == .invisible { return ", invisible link" }
+        switch edge.startHead {
+        case .arrow: return ", both ways"
+        case .cross: return ", crosses at both ends"
+        case .circle: return ", circles at both ends"
+        case .none: break
+        }
+        switch edge.head {
+        case .cross: return ", ending in a cross"
+        case .circle: return ", ending in a circle"
+        case .arrow, .none: return ""
+        }
     }
 
     /// `path` as scene commands, adding the points of its hit shape to `hit`: each curve becomes
@@ -401,8 +652,9 @@ package enum SceneBuilder {
     /// is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
     /// for nodes), rows go first to last in the flow's direction, and within a row items go left to
     /// right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
-    /// Edges come after every node and cluster, in model order.
-    package static func readingOrder(_ model: FlowchartModel, _ layout: PositionedLayout) -> [Int] {
+    /// Edges come after every node and cluster, in model order; an edge with no element (`hasElement`)
+    /// takes no position (its slot holds 0). `direction` is the top level's flow as laid out.
+    package static func readingOrder(_ model: FlowchartModel, _ layout: PositionedLayout, _ direction: FlowDirection? = nil) -> [Int] {
         let nn = model.nodes.count
         let nc = model.clusters.count
         var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
@@ -463,7 +715,7 @@ package enum SceneBuilder {
         ordered.reserveCapacity(nc + 1)
         for level in 0...nc {
             let items = levels[level]
-            let dir = level == nc ? model.direction : layout.clusters[level].direction
+            let dir = level == nc ? (direction ?? model.direction) : layout.clusters[level].direction
             for item in items { measure(item, dir) }
             var byLead = items
             StableSort.sort(&byLead, 0, byLead.count) { a, b in
@@ -513,12 +765,16 @@ package enum SceneBuilder {
                 stackAt.append(0)
             }
         }
-        for e in model.edges.indices {
+        for e in model.edges.indices where hasElement(model.edges[e]) {
             position[nn + nc + e] = next
             next += 1
         }
         return position
     }
+
+    /// Whether `edge` has an element in the scene: every edge but an invisible link without a label,
+    /// which is neither drawn nor hit nor read out, and so is left out of the table and the drawing.
+    package static func hasElement(_ edge: FlowEdge) -> Bool { edge.stroke != .invisible || edge.label != nil }
 
     /// The request label `index` was measured with, through `requestIndex` (Kotlin indexes directly).
     private static func labelRequest(_ labels: LabelBatch, _ requestIndex: [Int], _ index: Int) -> TextRequest? {
@@ -542,7 +798,8 @@ package enum SceneBuilder {
         let spans = request?.spans ?? []
         let direction = request?.direction ?? .auto
         let weight = request?.weight ?? labelWeight
-        return DrawOp.Text(value, theme.metrics.fontSize, weight, color, box, lines, spans, direction)
+        let size = request?.size ?? theme.metrics.fontSize
+        return DrawOp.Text(value, size, weight, color, box, lines, spans, direction)
     }
 
     private static func polygon(_ points: [Point], _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {

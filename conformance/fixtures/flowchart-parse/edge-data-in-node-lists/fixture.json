@@ -1,0 +1,11 @@
+{
+  "description": "Edge data on any vertex of a node list, first or not: the edge takes it, Mermaid makes no node for the id, and the other vertices are nodes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -6,14 +6,6 @@
   "description": "Verifies stadium-shaped nodes with multi-line (<br/>) labels, click-interaction bindings, and classDef-based styling render correctly under dagre layout with htmlLabels disabled and a custom font family.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-click",
-    "swift": "unsupported-click"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/v2-dagre-16-render-stadium-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

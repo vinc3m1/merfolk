@@ -1,8 +1,30 @@
 public final class com/makeramen/merfolk/compose/MermaidKt {
-	public static final fun Mermaid-eHTjO5g (Lcom/makeramen/merfolk/android/MermaidState;Landroidx/compose/ui/Modifier;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidZoom;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public static final fun Mermaid-f8-ukHw (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidZoom;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Mermaid-V-95POc (Lcom/makeramen/merfolk/android/MermaidState;Landroidx/compose/ui/Modifier;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidZoom;Lcom/makeramen/merfolk/compose/MermaidViewportState;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Mermaid-XFD2ZOI (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidZoom;Lcom/makeramen/merfolk/android/MermaidAdaptation;Lcom/makeramen/merfolk/compose/MermaidViewportState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 	public static final fun MermaidColor--OWjLjI (JJ)Lcom/makeramen/merfolk/android/MermaidColor;
 	public static synthetic fun MermaidColor--OWjLjI$default (JJILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidColor;
-	public static final fun rememberMermaidState (Ljava/lang/String;ZLcom/makeramen/merfolk/android/MermaidStyle;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/android/MermaidState;
+	public static final fun rememberMermaidState (Ljava/lang/String;ZLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidLayoutTarget;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/android/MermaidState;
+}
+
+public final class com/makeramen/merfolk/compose/MermaidViewportState {
+	public static final field $stable I
+	public static final field Companion Lcom/makeramen/merfolk/compose/MermaidViewportState$Companion;
+	public fun <init> ()V
+	public final fun animateZoomTo (FLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getMaxScale ()F
+	public final fun getMinScale ()F
+	public final fun getOffset-F1C5BW0 ()J
+	public final fun getScale ()F
+	public final fun isTransformed ()Z
+	public final fun resetZoom ()V
+	public final fun zoomTo (F)V
+}
+
+public final class com/makeramen/merfolk/compose/MermaidViewportState$Companion {
+	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class com/makeramen/merfolk/compose/MermaidViewportStateKt {
+	public static final fun rememberMermaidViewportState (Landroidx/compose/runtime/Composer;I)Lcom/makeramen/merfolk/compose/MermaidViewportState;
 }
 

@@ -16,6 +16,12 @@ import kotlin.math.min
 //  - functions that return two numbers return them one at a time, or in a small array;
 //  - [Work] is charged at loop level (PeleLayout.kt) and throws [Stopped] to end the layout;
 //  - crossing counts are Long.
+// One difference with effect, merfolk's own: an edge can have a mark at its start (`<-->`, `x--x`,
+// `o--o`), which upstream draws but does not lay out for. Such an end ([LEdge.startMark]) is
+// End.MARKED rather than End.LEAVES, and gets a place of its own on its side (`sideEnds`), as the
+// end of an edge into a node does at first; ends that leave side by side otherwise share one place
+// when the side is short, and their marks would be drawn on top of each other. Without start
+// marks the result is upstream's.
 //
 // Layered (Sugiyama-style) layout of one flat graph. Ranks run down the y axis; callers
 // rotate the result for other directions.
@@ -78,6 +84,9 @@ internal class LEdge(var tail: Int, var head: Int, var minlen: Int, var labelW: 
     var tailFixed: Boolean = false
     var headFixed: Boolean = false
     var reversed: Boolean = false
+
+    // merfolk's: the edge has a mark at its tail, so that end never shares a place (see the top).
+    var startMark: Boolean = false
     var points: DoubleArray = DoubleArray(0)
     var labelX: Double = 0.0
     var labelY: Double = 0.0
@@ -201,7 +210,13 @@ private object End {
     const val HELD: Int = 0
     const val LEAVES: Int = 1
     const val ARRIVES: Int = 2
+
+    // merfolk's: the end of an edge with a mark at its start, where it leaves its node.
+    const val MARKED: Int = 3
 }
+
+// merfolk's: what the tail of [e] is to its node, where it leaves it.
+private fun leavingKind(e: LEdge): Int = if (e.startMark) End.MARKED else End.LEAVES
 
 private fun isDummy(kind: Int): Boolean = kind == Kind.DUMMY || kind == Kind.LABEL
 
@@ -385,7 +400,7 @@ internal fun layered(nodes: List<LNode>, edges: List<LEdge>, opt: LayeredOptions
             var prev = a
             if (rb - ra > 1) firstDummy[ei] = next
             firstSeg[ei] = ce
-            if (EFK != null && !(if (e.reversed) e.headFixed else e.tailFixed)) EFK[ce] = if (e.reversed) End.ARRIVES else End.LEAVES
+            if (EFK != null && !(if (e.reversed) e.headFixed else e.tailFixed)) EFK[ce] = if (e.reversed) End.ARRIVES else leavingKind(e)
             for (r in ra + 1 until rb) {
                 val d = next++
                 RANK[d] = r
@@ -409,7 +424,7 @@ internal fun layered(nodes: List<LNode>, edges: List<LEdge>, opt: LayeredOptions
             ET[ce] = b
             EFD[ce] = if (prev == a) aDx else 0.0
             ETD[ce] = bDx
-            if (ETK != null && !(if (e.reversed) e.tailFixed else e.headFixed)) ETK[ce] = if (e.reversed) End.LEAVES else End.ARRIVES
+            if (ETK != null && !(if (e.reversed) e.tailFixed else e.headFixed)) ETK[ce] = if (e.reversed) leavingKind(e) else End.ARRIVES
             lastSeg[ei] = ce
             ce++
         }
@@ -1072,7 +1087,8 @@ internal fun rank(nodes: List<LNode>, edges: List<LEdge>, step: Int) {
 // When there is too little room for a full pitch between each pair, the edges that leave side by
 // side move closer together, since they have no arrowheads to keep apart. With less room still,
 // neighbours that run the same way share a place, which keeps an arrowhead apart from an edge
-// that leaves beside it.
+// that leaves beside it. An end with a mark at the start of its edge (merfolk's End.MARKED)
+// always has a full place: its mark is not drawn on another's.
 private fun sideEnds(g: Graph, v: Int, side: Int, span: Double, kinds: IntArray, ids: IntList, room: DoubleList): Double {
     val start = if (side == 0) g.predStart else g.succStart
     val list = if (side == 0) g.predE else g.succE
@@ -1089,7 +1105,8 @@ private fun sideEnds(g: Graph, v: Int, side: Int, span: Double, kinds: IntArray,
         for (k in 1 until ids.size) {
             val same = kinds[ids[k]] == kinds[ids[k - 1]]
             val leaves = same && kinds[ids[k]] == End.LEAVES
-            val gap = if (share == 0) 1.0 else if (share == 1) (if (leaves) 0.5 else 1.0) else (if (same) 0.0 else 1.0)
+            val marked = kinds[ids[k]] == End.MARKED || kinds[ids[k - 1]] == End.MARKED
+            val gap = if (share == 0 || marked) 1.0 else if (share == 1) (if (leaves) 0.5 else 1.0) else (if (same) 0.0 else 1.0)
             room.put(k, gap)
             total += room[k]
         }

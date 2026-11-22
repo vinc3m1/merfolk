@@ -1,7 +1,5 @@
 package com.makeramen.merfolk.compose
 
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -21,15 +19,15 @@ import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -62,11 +60,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
+import com.makeramen.merfolk.android.MermaidLayoutTarget
 import com.makeramen.merfolk.android.MermaidRendering
 import com.makeramen.merfolk.android.MermaidRequest
 import com.makeramen.merfolk.android.MermaidState
@@ -76,9 +76,7 @@ import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8). The same measurer and renderer as
@@ -98,6 +96,14 @@ import kotlinx.coroutines.launch
  *   drawn, and errors and direction changes are held back until it is true.
  * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
  *   resets the zoom and pan.
+ * @param adaptation whether the diagram is laid out for the width the composable is given
+ *   ([MermaidAdaptation.Adaptive], the default: tighter spacing, narrower labels and a left-to-right
+ *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
+ *   source asks. The width is read inside [modifier], so padding there is left out of it.
+ * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
+ *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
+ *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
+ *   theme change, process death); pass `remember { MermaidViewportState() }` for one that is not saved.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
@@ -110,44 +116,47 @@ public fun Mermaid(
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
+    adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
+    viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
 ) {
-    val state = rememberMermaidState(source, isComplete, style)
-    val currentOnStateChange by rememberUpdatedState(onStateChange)
-    LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
-    val resets = remember { ResetTracker() }
-    MermaidContent(state, modifier, style, zoom, onTap, tapTolerance, placeholder, error, resets.generation(source))
+    // The layout is planned for the width this composable has, known only inside a subcomposition.
+    // The box takes the host's modifier (so its padding, size and parent data apply as before) and
+    // passes its constraints on unchanged: the diagram inside sizes itself exactly as it would alone.
+    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
+        val target = MermaidLayoutTarget.of(width, adaptation, zoom.minTextSize)
+        val state = rememberMermaidState(source, isComplete, style, target)
+        val currentOnStateChange by rememberUpdatedState(onStateChange)
+        LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
+        // A source that does not continue the one before starts a fresh zoom and pan, as `MermaidView.setSource` does.
+        SideEffect { viewportState.onSource(source) }
+        MermaidContent(state, Modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
+    }
 }
 
-/** Draws a state from [rememberMermaidState], for hosts that hoist it. Wrap it in `key()` to reset the zoom. */
+/**
+ * Draws a state from [rememberMermaidState], for hosts that hoist it. It has no source to tell a
+ * new diagram by: call [MermaidViewportState.resetZoom], or with the default [viewportState] wrap
+ * it in `key()`, to reset the zoom.
+ */
 @Composable
 public fun Mermaid(
     state: MermaidState,
     modifier: Modifier = Modifier,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
+    viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
 ) {
-    MermaidContent(state, modifier, style, zoom, onTap, tapTolerance, placeholder, error, 0)
-}
-
-/** Counts sources that do not continue the one before: each starts a fresh zoom and pan, as `MermaidView.setSource` does. */
-private class ResetTracker {
-    private var last = ""
-    private var count = 0
-
-    fun generation(source: String): Int {
-        if (!source.startsWith(last)) count++
-        last = source
-        return count
-    }
+    MermaidContent(state, modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
 }
 
 @Composable
@@ -156,18 +165,18 @@ private fun MermaidContent(
     modifier: Modifier,
     style: MermaidStyle,
     zoom: MermaidZoom,
+    viewportState: MermaidViewportState,
     onTap: ((MermaidTapEvent) -> Unit)?,
     tapTolerance: Dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit,
     error: @Composable (MermaidState.Failed) -> Unit,
-    resetKey: Int,
 ) {
     when (state) {
-        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, onTap, tapTolerance, resetKey)
+        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, viewportState, onTap, tapTolerance)
         is MermaidState.Failed -> {
             val lastGood = state.lastGood
             if (lastGood != null) {
-                MermaidDiagramContent(lastGood, modifier, style, zoom, onTap, tapTolerance, resetKey)
+                MermaidDiagramContent(lastGood, modifier, style, zoom, viewportState, onTap, tapTolerance)
             } else {
                 Box(modifier) { error(state) }
             }
@@ -185,33 +194,41 @@ private class MermaidHolder(
     val requests: MutableStateFlow<MermaidRequest?>,
     val state: MutableState<MermaidState>,
 ) {
-    /** The request whose result is on screen, and the measurer and font size it was rendered with. */
+    /** The request whose result is on screen, and the measurer, font size and layout target it was rendered with. */
     var applied: MermaidRequest? = null
     var appliedMeasurer: StaticLayoutTextMeasurer? = null
     var appliedFontSize: Double = 0.0
+    var appliedTarget: MermaidLayoutTarget? = null
 }
 
 /**
  * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram).
  * A diagram already in the scene cache is ready on the first frame. Pass the whole text so far each
- * time while it streams in, with [isComplete] false.
+ * time while it streams in, with [isComplete] false. [target] is the width class and adaptation to
+ * lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`); as authored by default.
  */
 @Composable
-public fun rememberMermaidState(source: String, isComplete: Boolean = true, style: MermaidStyle = MermaidStyle()): MermaidState {
+public fun rememberMermaidState(
+    source: String,
+    isComplete: Boolean = true,
+    style: MermaidStyle = MermaidStyle(),
+    target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+): MermaidState {
     val measurer = rememberMeasurer(style)
     val holder = remember {
         val stream = MermaidStream()
         val first = stream.update(source, isComplete)
         val initial: MermaidState = MermaidState.Placeholder()
-        val known = first?.let { MermaidRendering.peek(it, measurer, style, initial) }
+        val known = first?.let { MermaidRendering.peek(it, measurer, style, initial, target) }
         val h = MermaidHolder(
             stream, MutableStateFlow(first),
-            mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial) } ?: initial),
+            mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial, target) } ?: initial),
         )
         if (known != null) {
             h.applied = first
             h.appliedMeasurer = measurer
             h.appliedFontSize = style.fontSize
+            h.appliedTarget = target
         }
         h
     }
@@ -221,20 +238,26 @@ public fun rememberMermaidState(source: String, isComplete: Boolean = true, styl
         holder.stream.update(source, isComplete)?.let { holder.requests.value = it }
     }
     // One render at a time: the flow is conflated, so a slow render is followed by the newest
-    // request only. Only inputs that change the layout restart this; colours never do.
-    LaunchedEffect(holder, measurer, style.fontSize) {
+    // request only. Only inputs that change the layout restart this (a new width class among them);
+    // colours never do.
+    LaunchedEffect(holder, measurer, style.fontSize, target) {
         holder.requests.collect { request ->
             if (request == null) return@collect
-            if (request === holder.applied && holder.appliedMeasurer === measurer && holder.appliedFontSize == style.fontSize) return@collect
+            if (request === holder.applied && holder.appliedMeasurer === measurer && holder.appliedFontSize == style.fontSize &&
+                holder.appliedTarget == target
+            ) {
+                return@collect
+            }
             val state = holder.state
-            val next = MermaidRendering.peek(request, measurer, style, state.value) ?: run {
-                state.value = MermaidRendering.pending(request, state.value)
-                MermaidRendering.render(request, measurer, style, state.value)
+            val next = MermaidRendering.peek(request, measurer, style, state.value, target) ?: run {
+                state.value = MermaidRendering.pending(request, state.value, target)
+                MermaidRendering.render(request, measurer, style, state.value, target)
             }
             state.value = next
             holder.applied = request
             holder.appliedMeasurer = measurer
             holder.appliedFontSize = style.fontSize
+            holder.appliedTarget = target
         }
     }
     return holder.state.value
@@ -261,50 +284,15 @@ private fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
     MermaidColorScheme.Dark -> true
 }
 
-/**
- * The pan and zoom of one drawn diagram. [version] changes on every move, and only the draw and the
- * placement of the semantics children read it, so a gesture redraws and re-places, nothing more.
- */
-private class ZoomHolder {
-    val viewport = DiagramViewport()
-    var version by mutableIntStateOf(0)
-
-    /** Whether each axis pans now; read in composition to enable the scrollables, so kept apart from [version]. */
-    var pansHorizontally by mutableStateOf(false)
-    var pansVertically by mutableStateOf(false)
-    var width = 0
-    var height = 0
-    var zoomJob: Job? = null
-
-    fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
-        // Called from measure and draw too, so it never bumps [version]: they already show the result.
-        if (viewport.update(diagram, density, width, height, fontSize, zoom)) updateAxes()
-        return viewport
-    }
-
-    /** A gesture or an action moved the transform. */
-    fun changed() {
-        version++
-        updateAxes()
-    }
-
-    private fun updateAxes() {
-        val h = viewport.overflowsHorizontally
-        val v = viewport.overflowsVertically
-        if (pansHorizontally != h) pansHorizontally = h
-        if (pansVertically != v) pansVertically = v
-    }
-}
-
 @Composable
 private fun MermaidDiagramContent(
     diagram: MermaidDiagram,
     modifier: Modifier,
     style: MermaidStyle,
     zoom: MermaidZoom,
+    holder: MermaidViewportState,
     onTap: ((MermaidTapEvent) -> Unit)?,
     tapTolerance: Dp,
-    resetKey: Int,
 ) {
     val measurer = rememberMeasurer(style)
     val renderer = remember(measurer) { SceneRenderer(measurer) }
@@ -315,35 +303,21 @@ private fun MermaidDiagramContent(
     val fontSize by rememberUpdatedState(style.fontSize)
     val density = measurer.density
     val toleranceDp = tapTolerance.value
-    val holder = remember(resetKey) { ZoomHolder() }
     val scope = rememberCoroutineScope()
+    // Zoom animations run in this scope (it has the frame clock); calls wait for a layout once the diagram leaves.
+    DisposableEffect(holder, scope) {
+        holder.animationScope = scope
+        onDispose { holder.detach() }
+    }
     val gestures = zoom.gestures
     fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
     fun fire(element: MermaidElement) {
-        currentOnTap?.invoke(
-            MermaidTapEvent(
-                element.id, element.kind, element.label, element.sourceRange,
-                MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
-            ),
-        )
+        currentOnTap?.invoke(MermaidTapEvent.of(element))
     }
-    fun stopZoomAnimation() {
-        holder.zoomJob?.cancel()
-        holder.zoomJob = null
-    }
+    fun stopZoomAnimation() = holder.stopZoomAnimation()
     fun animateZoomTo(target: Double, focus: Offset): Boolean {
-        val v = sync()
-        stopZoomAnimation()
-        val start = v.zoom
-        val end = target.coerceIn(v.minZoom, v.maxZoom)
-        if (kotlin.math.abs(end - start) < 1e-9) return false
-        holder.zoomJob = scope.launch {
-            animate(0f, 1f, animationSpec = tween(ZOOM_ANIMATION_MS)) { fraction, _ ->
-                holder.viewport.zoomTo(start + (end - start) * fraction, focus.x.toDouble(), focus.y.toDouble())
-                holder.changed()
-            }
-        }
-        return true
+        sync()
+        return holder.launchZoomAnimation(scope, target, focus.x, focus.y) != null
     }
     fun zoomStep(factor: Double): Boolean {
         if (!currentZoom.gestures) return false
@@ -384,7 +358,7 @@ private fun MermaidDiagramContent(
         modifier = modifier
             .semantics {
                 isTraversalGroup = true
-                contentDescription = diagram.summary
+                contentDescription = diagram.contentDescription
                 if (gestures) {
                     customActions = listOf(
                         CustomAccessibilityAction(ZOOM_IN_LABEL) { zoomStep(ZOOM_STEP) },
@@ -418,8 +392,8 @@ private fun MermaidDiagramContent(
                 vertical, Orientation.Vertical, enabled = gestures && holder.pansVertically,
                 overscrollEffect = overscroll,
             )
-            // Keyed on the holder too: a new source makes a new one, and a handler that kept the old
-            // one would zoom a transform no longer on screen.
+            // Keyed on the state too: a host can pass another, and a handler that kept the old one
+            // would zoom a transform no longer on screen.
             .pointerInput(holder, gestures) {
                 if (!gestures) return@pointerInput
                 // Two fingers: zoom about the point between them, and pan as they move together.
@@ -456,7 +430,7 @@ private fun MermaidDiagramContent(
                 val fit = sync().fit()
                 drawIntoCanvas { canvas ->
                     val native = canvas.nativeCanvas
-                    if (style.drawBackground) renderer.drawBackground(native, style, dark, size.width, size.height)
+                    if (style.drawBackground) renderer.drawBackground(native, style, diagram, dark, size.width, size.height)
                     native.withTranslation(fit.offsetX, fit.offsetY) {
                         scale(fit.scale, fit.scale)
                         renderer.draw(this, diagram, style, dark)
@@ -485,7 +459,6 @@ private fun MermaidDiagramContent(
     }
 }
 
-private const val ZOOM_ANIMATION_MS = 250
 private const val ZOOM_STEP = 1.5
 private const val MIN_A11Y_SIZE_DP = 12f
 private const val ZOOM_IN_LABEL = "Zoom in"

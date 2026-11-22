@@ -1,0 +1,185 @@
+{
+  "model": {
+    "direction": "LR",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:A1",
+        "id": "A1",
+        "label": "bang",
+        "labelMarkdown": "bang",
+        "range": {
+          "end": 44,
+          "endColumn": 32,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "shape": "bang"
+      },
+      {
+        "elementId": "node:A2",
+        "id": "A2",
+        "label": "notch-rect",
+        "labelMarkdown": "notch-rect",
+        "range": {
+          "end": 88,
+          "endColumn": 44,
+          "endLine": 3,
+          "start": 45,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "shape": "card"
+      },
+      {
+        "elementId": "node:A3",
+        "id": "A3",
+        "label": "cloud",
+        "labelMarkdown": "cloud",
+        "range": {
+          "end": 122,
+          "endColumn": 34,
+          "endLine": 4,
+          "start": 89,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "shape": "cloud"
+      },
+      {
+        "elementId": "node:A4",
+        "id": "A4",
+        "label": "hourglass",
+        "labelMarkdown": "hourglass",
+        "range": {
+          "end": 164,
+          "endColumn": 42,
+          "endLine": 5,
+          "start": 123,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "shape": "hourglass"
+      },
+      {
+        "elementId": "node:A5",
+        "id": "A5",
+        "label": "bolt",
+        "labelMarkdown": "bolt",
+        "range": {
+          "end": 196,
+          "endColumn": 32,
+          "endLine": 6,
+          "start": 165,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "shape": "bolt"
+      },
+      {
+        "elementId": "node:A6",
+        "id": "A6",
+        "label": "brace",
+        "labelMarkdown": "brace",
+        "range": {
+          "end": 230,
+          "endColumn": 34,
+          "endLine": 7,
+          "start": 197,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "shape": "brace-left"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 165,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 123,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 197,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 165,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 231,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 197,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

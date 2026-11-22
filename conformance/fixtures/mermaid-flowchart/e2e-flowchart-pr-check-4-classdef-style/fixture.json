@@ -2,14 +2,6 @@
   "description": "Both styling paths in one small diagram: a classDef applied via `class` (node B) and a direct inline `style` statement (node C), so a regression in either the class-based or direct-style path shows up here.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-classDef",
-    "swift": "unsupported-classDef"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/4-classdef-style.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

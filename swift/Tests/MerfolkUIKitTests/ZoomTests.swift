@@ -180,8 +180,10 @@ struct ZoomViewTests {
         return true
     }
 
+    /// As authored: these tests need diagrams wider than the view, to pan and zoom.
     func ready(_ source: String, fit: MermaidFit = .readable) async throws -> (MermaidUIView, UIWindow) {
         let view = MermaidUIView()
+        view.adaptation = .asAuthored
         view.fit = fit
         view.setSource(source)
         let window = host(view)
@@ -461,16 +463,26 @@ struct ZoomViewTests {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
         window.isHidden = false
+        // Only rows on screen: the list keeps prefetched and reusable cells hidden, and SwiftUI does
+        // not update a hidden row (its diagram can arrive while its height is the placeholder's) until
+        // the row is shown again.
+        func rowsOnScreen() -> [MermaidUIView] {
+            controller.view.layoutIfNeeded()
+            return findMermaidViews(in: controller.view).filter { isOnScreen($0, in: window) }
+        }
+        func atRest(_ v: MermaidUIView) -> Bool {
+            v.diagram != nil && abs(v.bounds.height - v.sizeThatFits(CGSize(width: v.bounds.width, height: .infinity)).height) < 1
+        }
+        func describe(_ views: [MermaidUIView]) -> String {
+            "\(views.map { "\($0.source.suffix(7)): \($0.bounds.size) \($0.diagram.map { "\($0.size)" } ?? "-")" })"
+        }
         var views: [MermaidUIView] = []
         // Rows take their real height once SwiftUI hears the diagram is ready, a turn later.
         let settled = await waitUntil(10) {
-            controller.view.layoutIfNeeded()
-            views = findMermaidViews(in: controller.view)
-            return !views.isEmpty && views.allSatisfy { v in
-                v.diagram != nil && abs(v.bounds.height - v.sizeThatFits(CGSize(width: v.bounds.width, height: .infinity)).height) < 1
-            }
+            views = rowsOnScreen()
+            return !views.isEmpty && views.allSatisfy(atRest)
         }
-        #expect(settled, "rows: \(views.map { "\($0.bounds.size) \($0.diagram.map { "\($0.size)" } ?? "-")" })")
+        #expect(settled, "rows: \(describe(views))")
         controller.view.setNeedsLayout()
         controller.view.layoutIfNeeded()
         for view in views {
@@ -483,7 +495,40 @@ struct ZoomViewTests {
                 #expect(try !scroll(view).canScrollVertically)
             }
         }
+        // Scrolled down row by row, each row that comes on screen (prefetched while hidden, or new)
+        // takes its rest height too.
+        let list = try #require(findList(in: controller.view))
+        for row in 1..<12 {
+            list.scrollToItem(at: IndexPath(item: row, section: 0), at: .top, animated: false)
+            let tag = "list \(row)"
+            let rested = await waitUntil(10) {
+                views = rowsOnScreen()
+                return views.contains { $0.source.hasSuffix(tag) } && views.allSatisfy(atRest)
+            }
+            #expect(rested, "row \(row): \(describe(views))")
+        }
         window.isHidden = true
+    }
+
+    /// No ancestor is hidden, and some of it is inside the window.
+    func isOnScreen(_ view: UIView, in window: UIWindow) -> Bool {
+        var next: UIView? = view
+        while let v = next {
+            if v.isHidden || v.alpha == 0 { return false }
+            next = v.superview
+        }
+        return view.convert(view.bounds, to: window).intersects(window.bounds)
+    }
+
+    /// The list's collection view.
+    func findList(in view: UIView) -> UICollectionView? {
+        var stack = [view]
+        while !stack.isEmpty {
+            let next = stack.removeFirst()
+            if let list = next as? UICollectionView { return list }
+            stack.append(contentsOf: next.subviews)
+        }
+        return nil
     }
 
     func findMermaidViews(in view: UIView) -> [MermaidUIView] {

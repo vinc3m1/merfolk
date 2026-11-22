@@ -1,0 +1,13 @@
+{
+  "description": "Labels with bold, code and italic spans re-wrap from their styled break widths and keep their spans.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt"
+  ]
+}

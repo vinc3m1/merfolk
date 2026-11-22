@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1006",
+      "message": "No such shape: constructor.",
+      "range": {
+        "end": 39,
+        "endColumn": 27,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1006",
+      "message": "No such shape: constructor.",
+      "range": {
+        "end": 39,
+        "endColumn": 27,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

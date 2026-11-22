@@ -1,0 +1,11 @@
+{
+  "description": "Edge data on an id an edge has, at the end of a link: Mermaid gives the edge the data and keeps the link with no node at its end (its renderer cannot draw it), which merfolk does not support (MF2003).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk does not support an edge to or from an id only an edge has",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

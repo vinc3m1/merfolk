@@ -154,22 +154,28 @@ class FlowParserTest {
 
     @Test
     fun unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() {
-        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        val source = "graph TD\nA --> B\nC@{a: [1]}\nD x-- t --> E"
         val s = strict(source)
-        assertEquals(listOf("MF2001"), codes(s))
+        assertEquals(listOf("MF2004"), codes(s))
         assertNull(s.model)
         val l = lenient(source)
-        assertEquals(listOf("MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"), codes(l))
+        assertEquals(listOf("MF2004", "MF2003"), codes(l))
         assertTrue(l.diagnostics.all { it.severity == Severity.WARNING })
         assertEquals(listOf("A", "B"), model(l).nodes.map { it.id })
     }
 
     @Test
     fun frontmatterAndDirectives() {
+        // `theme` is ignored with an info diagnostic: merfolk draws one look.
         val source = "---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\ngraph TD\nA"
-        assertEquals(listOf("MF2004", "MF2004"), codes(lenient(source)))
+        assertEquals(listOf("MF2008"), codes(lenient(source)))
+        assertEquals(listOf(Severity.INFO), lenient(source).diagnostics.map { it.severity })
         assertEquals(1, model(lenient(source)).nodes.size)
-        assertEquals(listOf("MF2004"), codes(strict(source)))
+        assertEquals("x", model(strict(source)).title)
+        assertEquals(listOf("MF2008"), codes(strict(source)))
+        // YAML that js-yaml rejects, Mermaid rejects.
+        assertEquals(listOf("MF1008"), codes(strict("---\ntitle: x: y\n---\ngraph TD\nA")))
+        assertNull(strict("---\ntitle: x: y\n---\ngraph TD\nA").model)
     }
 
     @Test
@@ -286,6 +292,58 @@ class FlowParserTest {
     }
 
     @Test
+    fun nodeListsMakeEveryEdgeInMermaidsOrder() {
+        val m = model(strict("graph TD\nA & B --> C & D --> E"))
+        assertEquals(listOf("A->C", "A->D", "B->C", "B->D", "C->E", "D->E"), m.edges.map { it.from + "->" + it.to })
+        assertEquals(listOf("edge:A->C#0", "edge:A->D#0", "edge:B->C#0", "edge:B->D#0", "edge:C->E#0", "edge:D->E#0"), m.edges.map { it.elementId })
+        assertEquals(listOf("MF1003"), codes(strict("graph TD\nA &B")))
+        assertEquals(listOf("MF1003"), codes(strict("graph TD\nA[a]& B")))
+        assertEquals(listOf("A&B"), model(strict("graph TD\nA&B")).nodes.map { it.id })
+    }
+
+    @Test
+    fun edgeIdsGoToOneEdge() {
+        val m = model(strict("graph TD\nA & B e1@--> C & D\nA e1@--> C\nX e2@-- t --> Y\nY e3@ ==>|p| Z"))
+        assertEquals(listOf(null, null, "e1", null, null, "e2", "e3"), m.edges.map { it.userId })
+        assertEquals(listOf("L_A_C_0", "L_A_D_0", "e1", "L_B_D_0", "L_A_C_2", "e2", "e3"), m.edges.map { it.mermaidId })
+        assertEquals(listOf("MF1003"), codes(strict("graph TD\nA e1@ B")))
+    }
+
+    @Test
+    fun marksAtBothEnds() {
+        val m = model(strict("graph LR\nA <--> B\nA x-.-x C\nA o==o D\nA --x E\nA ~~~ F\nA o-- t --o G"))
+        assertEquals(
+            listOf(EdgeHead.ARROW, EdgeHead.CROSS, EdgeHead.CIRCLE, EdgeHead.NONE, EdgeHead.NONE, EdgeHead.CIRCLE),
+            m.edges.map { it.startHead },
+        )
+        assertEquals(
+            listOf(EdgeHead.ARROW, EdgeHead.CROSS, EdgeHead.CIRCLE, EdgeHead.CROSS, EdgeHead.NONE, EdgeHead.CIRCLE),
+            m.edges.map { it.head },
+        )
+        assertEquals(EdgeStroke.INVISIBLE, m.edges[4].stroke)
+        assertEquals(listOf("MF2003"), codes(strict("graph LR\nA x-- t --> B")))
+    }
+
+    @Test
+    fun edgeDataGoesToTheEdge() {
+        val m = model(strict("graph LR\nA e1@--> B\nB --> C\ne1@{ animate: true, animation: slow }\nL_B_C_0@{ curve: linear }"))
+        assertEquals(listOf("A", "B", "C"), m.nodes.map { it.id })
+        assertTrue(m.edges[0].animate)
+        assertEquals("slow", m.edges[0].animation)
+        assertEquals("linear", m.edges[1].interpolate)
+        // Not an edge's id: a node's shape data.
+        assertEquals(NodeShape.CIRCLE, model(strict("graph LR\nA --> B\nB@{ shape: circle }")).nodes[1].shape)
+        // The YAML is read as shape data's: a key given twice is rejected as there.
+        assertEquals(listOf("MF1007"), codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1, a: 2 }")))
+        // Edge data on a vertex that is not the statement's first: the edge's id makes no node.
+        assertEquals(listOf("MF2003"), codes(strict("graph LR\nA e1@--> B\nC --> e1@{ animate: true }")))
+        assertEquals(listOf("MF1005"), codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1")))
+        // Mermaid makes no node for an id an edge has, so an edge to it is not supported.
+        assertEquals(listOf("A", "B"), model(strict("graph LR\nA --> B\nL_A_B_0")).nodes.map { it.id })
+        assertEquals(listOf("MF2003"), codes(strict("graph LR\nA --> B\nL_A_B_0 --> C")))
+    }
+
+    @Test
     fun deepNestingAndLongLinesDoNotOverflowTheStack() {
         val deep = "graph TD\nA" + "[".repeat(40_000)
         assertNotNull(lenient(deep).model)
@@ -317,6 +375,12 @@ class FlowParserTest {
             // ... nor parse a chain over many lines that fails at its end again from every line.
             "graph TD\n" + "G -->\n".repeat(8_300),
             "graph TD\n" + "G --\nG -->\n".repeat(4_100),
+            // Node lists: a long one, a cross product far past the edge limit (counted, not made),
+            // and lists over many lines that fail at their end.
+            "graph TD\n" + "A & ".repeat(12_000) + "B",
+            "graph TD\n" + "A & ".repeat(6_000) + "X --> " + "B & ".repeat(6_000) + "C",
+            "graph TD\n" + "A & B -->\n".repeat(4_900),
+            "graph TD\nA e1@--> B\n" + "e1@{ animate: true }\n".repeat(2_000),
         )
         for (input in inputs) {
             val start = System.nanoTime()

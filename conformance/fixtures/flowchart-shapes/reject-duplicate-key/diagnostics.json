@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read this shape data: the key 'shape' is given twice",
+      "range": {
+        "end": 48,
+        "endColumn": 36,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read this shape data: the key 'shape' is given twice",
+      "range": {
+        "end": 48,
+        "endColumn": 36,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 
@@ -40,6 +42,11 @@ public class MermaidBounds(public val left: Double, public val top: Double, publ
  * @property labelBounds an edge's label box (hit before the edge line), or null for nodes and edges
  *   without a label. Hosts can anchor a popup or highlight to it.
  * @property order reading position, 0 first.
+ * @property link a node's `click` link (after Mermaid's URL sanitising), or null. merfolk never opens it.
+ * @property linkTarget the link's target as written (`_blank`, `_self`, …), or null.
+ * @property tooltip a node's `click` tooltip, or null.
+ * @property callback the callback a node's `click` names, or null. merfolk never calls it.
+ * @property callbackArguments the callback's arguments as Mermaid passes them (the node id when there are none).
  */
 public class MermaidElement internal constructor(
     public val id: String,
@@ -52,15 +59,26 @@ public class MermaidElement internal constructor(
     public val labelBounds: MermaidBounds?,
     public val order: Int,
     public val sourceRange: SourceRange,
+    public val link: String? = null,
+    public val linkTarget: String? = null,
+    public val tooltip: String? = null,
+    public val callback: String? = null,
+    public val callbackArguments: List<String> = emptyList(),
 ) {
     override fun toString(): String = "MermaidElement($id, $kind, \"$label\")"
 }
 
 /**
- * A tap on a diagram element. merfolk never acts on it; the host decides.
+ * A tap on a diagram element. merfolk never acts on it; the host decides, and a `click` link or
+ * callback in the source is only data here: merfolk never opens the link or runs anything.
  *
  * @property bounds the element's drawn extent in diagram points (dp), unscaled; null when unknown.
  * @property labelBounds an edge's label box in diagram points, or null.
+ * @property link the node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or null.
+ * @property linkTarget the link's target as written (`_blank`, `_self`, `_parent`, `_top`), or null.
+ * @property tooltip the node's `click` tooltip, or null.
+ * @property callback the callback the node's `click` names, or null.
+ * @property callbackArguments the callback's arguments, as Mermaid would pass them.
  */
 public class MermaidTapEvent(
     public val id: String,
@@ -69,13 +87,23 @@ public class MermaidTapEvent(
     public val sourceRange: SourceRange,
     public val bounds: MermaidBounds? = null,
     public val labelBounds: MermaidBounds? = null,
+    public val link: String? = null,
+    public val linkTarget: String? = null,
+    public val tooltip: String? = null,
+    public val callback: String? = null,
+    public val callbackArguments: List<String> = emptyList(),
 ) {
-    override fun toString(): String = "MermaidTapEvent($id, $kind, \"$label\")"
+    override fun toString(): String =
+        "MermaidTapEvent($id, $kind, \"$label\"" + (if (link == null) "" else ", link=$link") +
+            (if (callback == null) "" else ", callback=$callback") + ")"
 
-    internal companion object {
-        fun of(element: MermaidElement): MermaidTapEvent = MermaidTapEvent(
+    public companion object {
+        /** The tap event for [element], with its bounds and its `click` data. */
+        @JvmStatic
+        public fun of(element: MermaidElement): MermaidTapEvent = MermaidTapEvent(
             element.id, element.kind, element.label, element.sourceRange,
             MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
+            element.link, element.linkTarget, element.tooltip, element.callback, element.callbackArguments,
         )
     }
 }
@@ -93,10 +121,22 @@ public class MermaidDiagram internal constructor(
     @property:MerfolkInternal public val scene: Scene,
     public val diagnostics: List<Diagnostic>,
     public val isPartial: Boolean = false,
+    /** The stream of the request it answers, for the next render's prior decision. */
+    internal val stream: Long = 0L,
 ) {
     /** The diagram's natural size in dp. Views scale it down to fit, never up. */
     public val width: Double get() = scene.width
     public val height: Double get() = scene.height
+
+    /**
+     * What the view's adaptation changed to fit its width, in the order of [MermaidAdaptationKind].
+     * Empty when the diagram is as authored. A host can offer "Show as authored" with
+     * [MermaidAdaptation.AsAuthored].
+     */
+    public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.mapNotNull { MermaidAdaptationKind.of(it) }
+
+    /** The planner's choice, passed back as the prior decision when the same stream renders again. */
+    internal val decision: AdaptationDecision get() = scene.report.decision
 
     /** Every element in reading order (the core's `Scene.accessibilityOrder()`). */
     public val elements: List<MermaidElement> = buildElements(scene)
@@ -107,6 +147,40 @@ public class MermaidDiagram internal constructor(
     public fun hitTest(x: Double, y: Double, tolerance: Double): MermaidElement? {
         val id = scene.hitTest(x, y, tolerance) ?: return null
         return byId[id]
+    }
+
+    /** The source's accessibility title: `accTitle`, else the frontmatter `title`; null when it has none. */
+    public val accessibilityTitle: String? get() = scene.accessibilityTitle
+
+    /** The source's accessibility description (`accDescr`), or null. */
+    public val accessibilityDescription: String? get() = scene.accessibilityDescription
+
+    /** What a screen reader says for the whole diagram: its [accessibilityTitle], else the [summary]. */
+    public val accessibilityLabel: String get() = scene.accessibilityTitle ?: summary
+
+    /**
+     * The view's content description: the [accessibilityLabel], then the [accessibilityDescription] when
+     * there is one. Android has no separate description for a view, so the two are read together.
+     */
+    public val contentDescription: String
+        get() {
+            val description = scene.accessibilityDescription ?: return accessibilityLabel
+            return "$accessibilityLabel. $description"
+        }
+
+    // The palettes for the last style colours and source-theme choice drawn with (theming doc, section 4).
+    private var paletteKey: Any? = null
+    private var paletteCache: Array<Palette>? = null
+
+    /** The palettes for host [colors] over this diagram's source `themeVariables`, cached for the last style. */
+    @MerfolkInternal
+    public fun palettes(key: Any, resolve: () -> Array<Palette>): Array<Palette> {
+        val cached = paletteCache
+        if (cached != null && paletteKey == key) return cached
+        val fresh = resolve()
+        paletteKey = key
+        paletteCache = fresh
+        return fresh
     }
 
     /** A short description of the whole diagram for the container's content description. */
@@ -134,6 +208,7 @@ public class MermaidDiagram internal constructor(
                 MermaidBounds.of(it.labelBounds),
                 it.accessibilityOrder,
                 it.sourceRange,
+                it.click?.link, it.click?.target, it.tooltip, it.click?.callback, it.click?.callbackArgs ?: emptyList(),
             )
         }
     }

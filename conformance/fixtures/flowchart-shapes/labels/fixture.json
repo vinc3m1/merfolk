@@ -1,0 +1,11 @@
+{
+  "description": "A shape data label is kept as written and read as Markdown unless labelType says text or string; a bracket label after it is plain again.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

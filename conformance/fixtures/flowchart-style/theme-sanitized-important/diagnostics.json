@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF4001",
+      "message": "The value of theme colour lineColor is empty (Mermaid empties a value with characters other than letters, digits, spaces and #%(),.;), so merfolk draws its default",
+      "range": {
+        "end": 59,
+        "endColumn": 60,
+        "endLine": 1,
+        "start": 42,
+        "startColumn": 43,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF4001",
+      "message": "The value of theme colour lineColor is empty (Mermaid empties a value with characters other than letters, digits, spaces and #%(),.;), so merfolk draws its default",
+      "range": {
+        "end": 59,
+        "endColumn": 60,
+        "endLine": 1,
+        "start": 42,
+        "startColumn": 43,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ]
+}

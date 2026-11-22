@@ -46,6 +46,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_start_A_0",
         "range": {
           "end": 78,
           "endColumn": 14,
@@ -63,6 +64,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_A_B_0",
         "range": {
           "end": 88,
           "endColumn": 10,
@@ -80,6 +82,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_B_stop_0",
         "range": {
           "end": 102,
           "endColumn": 14,
@@ -97,6 +100,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_a1_b1_0",
         "range": {
           "end": 114,
           "endColumn": 12,

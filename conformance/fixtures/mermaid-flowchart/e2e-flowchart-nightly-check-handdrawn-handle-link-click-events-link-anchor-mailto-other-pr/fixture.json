@@ -5,14 +5,6 @@
   "description": "Checks that click bindings on nodes support same-tab and new-tab links, in-page anchor links, mailto links, custom protocol links, and callback-based script clicks, under the hand-drawn look.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-node-list",
-    "swift": "unsupported-node-list"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/handle-link-click-events-link-anchor-mailto-other-protocol-script.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

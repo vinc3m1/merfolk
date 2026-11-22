@@ -39,6 +39,30 @@ struct HitTestTests {
         #expect(s.hitTest(s.width - 1.0, 1.0, 0.0) == nil)
     }
 
+    @Test func marksAndInvisibleLinks() throws {
+        let s = try scene("flowchart TD\n  A x--o B\n  A x--x C\n  A ~~~ D\n  A ~~~|hidden| E")
+        // A mark at each end: the hit shape reaches both ends, past where the line stops.
+        let line = try polyline(try element(s, "edge:A->C#0"))
+        let a = try element(s, "node:A").bounds
+        let c = try element(s, "node:C").bounds
+        let first = try #require(line.first)
+        let last = try #require(line.last)
+        #expect(first.y <= a.y + a.height + 0.001, "starts at A: \(first)")
+        #expect(last.y >= c.y - 0.001, "ends at C: \(last)")
+        #expect(try element(s, "edge:A->C#0").accessibilityLabel == "A to C, crosses at both ends")
+        // An invisible link without a label has no element and draws nothing: nothing to hit or read out.
+        #expect(!s.elements.contains { $0.id == "edge:A->D#0" })
+        #expect(!s.ops.contains { if case .group(let g) = $0 { return g.elementId == "edge:A->D#0" } else { return false } })
+        #expect(s.accessibilityOrder().map(\.id).last == "edge:A->E#0")
+        #expect(s.elements.filter { $0.kind == .edge }.count == 3)
+        // One with a label is hit only on its label, which is drawn.
+        let labelled = try element(s, "edge:A->E#0")
+        #expect(try polyline(labelled).isEmpty)
+        let label = try #require(labelled.labelBounds, "no label")
+        #expect(s.hitTest(label.x + 1.0, label.y + 1.0, 0.0) == "edge:A->E#0")
+        #expect(labelled.accessibilityLabel == "A to E, invisible link: hidden")
+    }
+
     @Test func toleranceWidensTheTarget() throws {
         let s = try scene("flowchart TD\n  A")
         let a = try element(s, "node:A").bounds
@@ -62,6 +86,53 @@ struct HitTestTests {
         #expect(s.hitTest(c.x + 2.0, c.y + 2.0, 0.0) == nil)
         #expect(s.hitTest(c.x + c.width / 2.0, c.y + 1.0, 0.0) == "node:c")
     }
+
+    @Test func everyShapeIsHitAtItsCentre() throws {
+        // A short label and one 40 lines tall, which once pushed the odd shape's notch past its centre.
+        let tall = Array(repeating: "line", count: 40).joined(separator: "<br>")
+        let covered = Set(Self.shapeNames.map { $0 == "ellipse" ? NodeShape.ellipse : NodeShape.forName(Array($0.utf16)) })
+        #expect(Set(NodeShape.allCases.map { Optional($0) }) == covered)
+        for name in Self.shapeNames {
+            for label in ["x", tall] {
+                let node = name == "ellipse" ? "A(-\(label)-)" : "A@{ shape: \(name), label: \"\(label)\" }"
+                let s = try scene("flowchart TD\n  \(node)")
+                let a = try element(s, "node:A").bounds
+                #expect(s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0) == "node:A", "\(name), \(label.utf16.count) characters")
+            }
+        }
+    }
+
+    @Test func anHourglassIsHitAtItsCentreWhereverItIs() throws {
+        // Planned for a phone, the hourglass sits at x = 498.137…, where its centre worked out from
+        // its bounds is an ulp off the point its triangles meet at (a Swift fuzzer finding): it is hit
+        // in its box, not on its outline.
+        guard case .flowchart(let model) = Merfolk().parse("flowchart LR\nA1@{ shape: bang, label: bang }\nA2@{ shape: notch-rect, label: notch-rect }\nA3@{ shape: cloud, label: cloud }\nA4@{ shape: hourglass, label: hourglass }\nA5@{ shape: bolt, label: bolt }\nA6@{ shape: brace, label: brace }\n", mode: .lenient).model else {
+            throw Failure(description: "no model")
+        }
+        let phone = Viewport(WidthClass.of(358.0))
+        guard let planned = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: phone, policy: .adaptive).planned else {
+            throw Failure(description: "no plan")
+        }
+        let s = SceneBuilder.build(planned, Theme.neoLite)
+        for el in s.elements {
+            let b = el.bounds
+            #expect(s.hitTest(b.x + b.width / 2.0, b.y + b.height / 2.0, 0.0) == el.id)
+        }
+        guard case .roundedRect = try element(s, "node:A4").hitShape else {
+            Issue.record("the hourglass is not hit in its box")
+            return
+        }
+    }
+
+    /// One shape data name per shape (the ellipse has none: it is written `(- -)`).
+    private static let shapeNames = [
+        "rect", "rounded", "stadium", "diamond", "circle", "subroutine", "cylinder", "doublecircle", "odd", "hexagon",
+        "lean-right", "lean-left", "trapezoid", "inv-trapezoid", "ellipse", "datastore", "folder", "bucket", "console",
+        "browser", "person", "bang", "cloud", "text", "card", "lin-rect", "sm-circ", "fr-circ", "fork", "hourglass",
+        "brace", "brace-r", "braces", "bolt", "doc", "delay", "h-cyl", "lin-cyl", "curv-trap", "div-rect", "tri",
+        "win-pane", "f-circ", "notch-pent", "flip-tri", "sl-rect", "docs", "st-rect", "bow-rect", "cross-circ",
+        "tag-doc", "tag-rect", "flag", "lin-doc", "state", "choice", "note", "composite", "anchor", "icon",
+    ]
 
     @Test func theNearestEdgeWins() throws {
         let s = try scene("flowchart TD\n  A --> B\n  A --> C")

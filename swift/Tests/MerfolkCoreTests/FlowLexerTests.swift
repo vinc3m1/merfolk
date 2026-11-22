@@ -110,7 +110,7 @@ struct FlowLexerTests {
     @Test func linkIdTakesTheRunUpToTheLastAt() {
         #expect(lex("A[x@y] --> B\n").first == "LINK_ID:A[x@")
         #expect(lex("A e1@--> B\n") == ["NODE_STRING:A", "SPACE: ", "LINK_ID:e1@", "LINK:--> ", "NODE_STRING:B", "NEWLINE:\n"])
-        #expect(Array(lex("A@{ shape: rect }\n").prefix(3)) == ["NODE_STRING:A", "SHAPE_DATA:@{", "SHAPE_DATA: shape: rect "])
+        #expect(Array(lex("A@{ shape: rect }\n").prefix(3)) == ["NODE_STRING:A", "SHAPE_DATA:@{", "SHAPE_DATA_TEXT: shape: rect "])
     }
 
     @Test func aLineWithDirectionIsADirectionStatement() {

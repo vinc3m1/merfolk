@@ -1,0 +1,13 @@
+{
+  "description": "A linkStyle index with a leading zero is not an index to Mermaid, so it rejects it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Cannot set properties of undefined (setting 'style')",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

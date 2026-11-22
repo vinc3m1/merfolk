@@ -52,6 +52,15 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun anInvisibleLinkWithoutALabelIsNoConnection() {
+        val result = render("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n")
+        result as RenderResult.Ready
+        val d = result.diagram
+        assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.Edge }.map { it.id })
+        assertEquals("Flowchart, 4 nodes, 2 connections", d.summary)
+    }
+
+    @Test
     fun hitTestingFindsTheNodeAtItsCentre() {
         val d = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val a = d.elements.first { it.id == "node:A" }
@@ -123,6 +132,15 @@ class RenderPipelineTest {
         // Once something is drawn, a pending render keeps it on screen.
         val ready = MermaidState.Ready((render(source) as RenderResult.Ready).diagram)
         assertSame(ready, MermaidRendering.pending(request, ready))
+        // For a width class, the estimate is the one for that width: a chain too wide for 284 dp is
+        // guessed running down, as the planner will draw it.
+        val chain = "flowchart LR\n  A --> B --> C\n"
+        val lr = assertNotNullAnd(MermaidStream().update(chain, true))
+        val adapted = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.Adaptive)) as MermaidState.Placeholder
+        assertEquals(Merfolk().estimatedSize(chain, 284.0), adapted.estimate)
+        assertEquals(EstimatedSize(168.0, 212.5), adapted.estimate)
+        val authored = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.AsAuthored)) as MermaidState.Placeholder
+        assertEquals(Merfolk().estimatedSize(chain), authored.estimate)
     }
 
     @Test
@@ -221,6 +239,51 @@ class RenderPipelineTest {
     private fun <T> assertNotNullAnd(value: T?): T {
         assertNotNull(value)
         return value!!
+    }
+
+    @Test
+    fun clicksAndAccessibilityReachTheDiagram() {
+        val source = "flowchart TD\n  accTitle: Pipeline\n  accDescr: Build then ship\n  A[Build] --> B[Ship] --> C\n" +
+            "  click A href \"https://Example.com\" \"Docs\" _blank\n  click B call ship(B, 2)\n"
+        val d = (render(source) as RenderResult.Ready).diagram
+        assertEquals("Pipeline", d.accessibilityTitle)
+        assertEquals("Build then ship", d.accessibilityDescription)
+        assertEquals("Pipeline", d.accessibilityLabel)
+        assertEquals("Pipeline. Build then ship", d.contentDescription)
+        val a = MermaidTapEvent.of(d.elements.first { it.id == "node:A" })
+        assertEquals("https://example.com/", a.link)
+        assertEquals("_blank", a.linkTarget)
+        assertEquals("Docs", a.tooltip)
+        assertNull(a.callback)
+        val b = MermaidTapEvent.of(d.elements.first { it.id == "node:B" })
+        assertEquals("ship", b.callback)
+        assertEquals(listOf("B", "2"), b.callbackArguments)
+        assertNull(b.link)
+        val c = MermaidTapEvent.of(d.elements.first { it.id == "node:C" })
+        assertNull(c.link)
+        assertNull(c.callback)
+        // Without accTitle the summary is the label.
+        val plain = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
+        assertEquals(plain.summary, plain.contentDescription)
+    }
+
+    @Test
+    fun sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() {
+        val d = (render("%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
+        val red = com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff)
+        val line = com.makeramen.merfolk.core.Tokens.LINE_COLOR
+        assertEquals(red, MermaidStyle().palette(false, d).color(line))
+        assertEquals(red, MermaidStyle().palette(true, d).color(line))
+        // The source is above the host, as in Mermaid.
+        val green = MermaidStyle(colors = mapOf(MermaidToken.LineColor to MermaidColor(0xff00ff00.toInt())))
+        assertEquals(red, green.palette(false, d).color(line))
+        // A host that ignores the source theme keeps its own colours.
+        val ignoring = green.copy(sourceTheme = MermaidSourceTheme.Ignore)
+        assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, d).color(line))
+        assertEquals(
+            com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line),
+            MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore).palette(false, d).color(line),
+        )
     }
 
     @Test

@@ -1,5 +1,5 @@
 {
-  "description": "Subgraph lines Mermaid rejects: a comma or default in the id, a link, text after the title, a markdown title.",
+  "description": "Subgraph lines Mermaid rejects: a comma or default in the id, a link, text after the title.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
   "pendingIn": [],

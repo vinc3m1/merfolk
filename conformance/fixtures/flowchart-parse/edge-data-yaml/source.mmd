@@ -1,0 +1,12 @@
+flowchart LR
+  A e1@--> B
+  B e2@--> C
+  C e3@--> D
+  e1@{ "animate": true, animation: "fast\tslow", curve: 'stepAfter' }
+  e2@{
+    animation: |
+      two
+      lines
+    curve: linear # a comment
+  }
+  e3@{ animate: 0.5, animation: 1.50, curve: 0.0000001 }

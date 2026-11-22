@@ -5,14 +5,6 @@
   "description": "Verifies that a long markdown-string node label, including an explicit blank-line break and a very long paragraph, wraps correctly within the node, with htmlLabels disabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-directive",
-    "swift": "unsupported-directive"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/wrapping-long-text-with-a-new-line-2.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

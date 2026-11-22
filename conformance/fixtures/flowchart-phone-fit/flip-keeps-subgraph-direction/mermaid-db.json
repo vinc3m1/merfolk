@@ -1,0 +1,129 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "plain",
+      "id": "L_start_plain_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_c_d_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "own",
+      "id": "L_plain_own_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "plain",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "done",
+      "id": "L_own_done_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "own",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "plain",
+      "labelType": "text",
+      "nodes": [
+        "b",
+        "a"
+      ],
+      "title": "Plain group"
+    },
+    {
+      "dir": "LR",
+      "id": "own",
+      "labelType": "text",
+      "nodes": [
+        "d",
+        "c"
+      ],
+      "title": "Own direction"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "plain",
+      "label": "plain",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a",
+      "label": "First step",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "b",
+      "label": "Second step",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "c",
+      "label": "Third step",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "d",
+      "label": "Fourth step",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "own",
+      "label": "own",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "labelType": "text",
+      "shape": "circle"
+    }
+  ]
+}

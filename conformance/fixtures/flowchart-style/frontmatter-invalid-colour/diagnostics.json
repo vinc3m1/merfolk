@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF4001",
+      "message": "The value of theme colour primaryColor is not a colour; it is ignored",
+      "range": {
+        "end": 57,
+        "endColumn": 28,
+        "endLine": 4,
+        "start": 48,
+        "startColumn": 19,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF4001",
+      "message": "The value of theme colour primaryColor is not a colour; it is ignored",
+      "range": {
+        "end": 57,
+        "endColumn": 28,
+        "endLine": 4,
+        "start": 48,
+        "startColumn": 19,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

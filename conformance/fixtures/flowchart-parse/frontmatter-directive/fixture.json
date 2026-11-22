@@ -1,0 +1,11 @@
+{
+  "description": "Frontmatter with a title and an init directive with a flowchart curve: read into the model's title and config; both modes parse the diagram.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 75,
+        "endColumn": 28,
+        "endLine": 2,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 75,
+        "endColumn": 28,
+        "endLine": 2,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "info"
+    }
+  ]
+}

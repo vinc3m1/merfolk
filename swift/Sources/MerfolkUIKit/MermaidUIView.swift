@@ -19,6 +19,11 @@ import UIKit
 /// change (style or trait collection) or a host-colour change is a repaint only: colours are looked
 /// up when drawing. A Dynamic Type change measures and lays out again.
 ///
+/// By default (``adaptation``) the diagram is laid out for the view's width: when it would not be
+/// readable at that width, the planner tightens its spacing, wraps long labels narrower and turns a
+/// left-to-right flowchart to run down, as far as needed (layout strategy doc, section 4.2). It plans
+/// per width class, so a small resize only rescales.
+///
 /// Pan and zoom: the diagram sits in a scroll view inside this view. A diagram wider than the view
 /// at its rest scale pans sideways, with deceleration, and opens centred on its first node;
 /// pinch zooms (from the whole diagram in view up to ``maximumZoom``) and double-tap steps through
@@ -59,7 +64,7 @@ public final class MermaidUIView: UIView {
     public var fit: MermaidFit = .readable {
         didSet {
             guard fit != oldValue else { return }
-            zoom.isUserTransformed = false
+            zoom.forgetTransform(dropPending: false)
             zoomOptionsChanged()
         }
     }
@@ -69,7 +74,25 @@ public final class MermaidUIView: UIView {
     /// floor is `minimumTextSize / style.fontSize` of the natural size whatever the text size. Default
     /// 11, the smallest size Apple's interface guidelines use for body text.
     public var minimumTextSize: CGFloat = 11 {
-        didSet { if minimumTextSize != oldValue { zoomOptionsChanged() } }
+        didSet {
+            guard minimumTextSize != oldValue else { return }
+            zoomOptionsChanged()
+            // An adaptive layout is planned for it too.
+            if adaptation == .adaptive { submit() }
+        }
+    }
+
+    /// Whether the diagram is laid out for the view's width (``MermaidAdaptation/adaptive``, the
+    /// default) or exactly as the source asks (``MermaidAdaptation/asAuthored``). Changing it renders
+    /// again. The width is the bounds' or a proposed one (`sizeThatFits(_:)`); an infinite proposed
+    /// width (SwiftUI's `.fixedSize()`, a horizontal `ScrollView`) is unbounded, laid out as
+    /// authored. An adaptive view shows its placeholder until it has one of these. A UIKit layout
+    /// that sizes the view from its intrinsic width alone (no width of its own: only a leading or a
+    /// centre constraint, say) lays it out as authored, at the diagram's own width, and plans for a
+    /// narrower width when the layout caps it there (a `lessThanOrEqual` trailing constraint);
+    /// pinning both sides gives the view the width to plan for from the start.
+    public var adaptation: MermaidAdaptation = .adaptive {
+        didSet { if adaptation != oldValue { restartRender() } }
     }
 
     /// Pinch and double-tap zoom, and the VoiceOver zoom actions. Panning a diagram wider than the
@@ -77,7 +100,7 @@ public final class MermaidUIView: UIView {
     public var isZoomEnabled = true {
         didSet {
             guard isZoomEnabled != oldValue else { return }
-            if !isZoomEnabled { zoom.isUserTransformed = false }
+            if !isZoomEnabled { zoom.forgetTransform(dropPending: false) }
             zoomOptionsChanged()
         }
     }
@@ -93,6 +116,9 @@ public final class MermaidUIView: UIView {
     /// loop, never from inside layout or a SwiftUI view update, so it may change state; several
     /// settles in one turn report once, with the latest viewport.
     public var onViewportChange: ((MermaidViewport) -> Void)?
+
+    /// Also called on every settle, after ``onViewportChange``: the SwiftUI view's viewport state.
+    package var onViewportSettle: ((MermaidViewport) -> Void)?
 
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { zoom.viewport }
@@ -144,6 +170,12 @@ public final class MermaidUIView: UIView {
     /// The newest request, and the sequence number of the one whose result is on screen.
     private var request: MermaidRequest?
     private var appliedSequence = 0
+    private var appliedTarget: MermaidLayoutTarget?
+    /// The width the layout is planned for, from the bounds or a proposed size (infinite when
+    /// unbounded); nil before either.
+    private var availableWidth: Double?
+    /// An infinite proposed width is waiting for the next turn of the main queue to take effect.
+    private var unboundedPending = false
 
     /// The one render in flight, if any.
     private var task: Task<Void, Never>?
@@ -198,7 +230,7 @@ public final class MermaidUIView: UIView {
     /// with the last good diagram on screen (section 7). Call it with the whole text so far each time.
     public func setSource(_ source: String, isComplete: Bool = true) {
         // Text that does not continue the last (not a stream growing) is a new diagram: start at rest.
-        if !source.utf16.starts(with: self.source.utf16) { zoom.isUserTransformed = false }
+        if !source.utf16.starts(with: self.source.utf16) { zoom.forgetTransform(dropPending: true) }
         self.source = source
         self.isComplete = isComplete
         guard let next = stream.update(source, isComplete: isComplete) else { return }
@@ -215,8 +247,26 @@ public final class MermaidUIView: UIView {
     }
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre.
+    /// Before a diagram is on screen, it is applied (without animation) once one is; a new source
+    /// that does not continue the last drops it. Nothing happens with ``isZoomEnabled`` off, or for NaN.
     public func setZoomScale(_ scale: CGFloat, animated: Bool) {
         zoom.setZoom(scale, animated: animated)
+    }
+
+    /// True once a gesture or a call moved the diagram from its initial fit. ``resetZoom(animated:)``,
+    /// a new source and a new ``fit`` clear it.
+    public var isTransformed: Bool { zoom.isUserTransformed }
+
+    /// The zoom to keep when this view goes away (a scene saved, a screen left): the scale and the
+    /// diagram point at the centre of the view. Nil at the initial fit and before a diagram is on screen.
+    public var viewportSnapshot: MermaidViewportSnapshot? { zoom.snapshot }
+
+    /// Puts a ``viewportSnapshot`` back, clamped to this view's zoom range and edges: now if a diagram
+    /// is on screen, else once one is (a new source that does not continue the last drops it).
+    /// Nothing happens with ``isZoomEnabled`` off, or for a snapshot whose scale is not above 0 or
+    /// whose centre is not finite. No re-layout either way.
+    public func restoreViewport(_ snapshot: MermaidViewportSnapshot) {
+        zoom.restore(snapshot)
     }
 
     /// Back to the initial fit: the rest scale (``fit``), centred on the diagram's first node in
@@ -231,14 +281,65 @@ public final class MermaidUIView: UIView {
 
     // MARK: Rendering
 
-    /// Shows the newest request: at once when no layout is needed, else by a render after the one in flight.
-    private func submit() {
-        guard let req = request, req.sequence > appliedSequence else { return }
-        if let known = MermaidRendering.peek(req, measurer: measurer, style: style, current: state) {
-            apply(req, known)
+    /// What the view's width asks of the layout, or nil while an adaptive layout waits for a width.
+    private var target: MermaidLayoutTarget? {
+        if adaptation == .asAuthored { return .asAuthored }
+        guard let availableWidth else { return nil }
+        return .of(width: availableWidth, adaptation: adaptation, minimumTextSize: Double(minimumTextSize))
+    }
+
+    /// The width the layout is planned for is now `width`: a new width class re-plans at once, so a
+    /// cached diagram for it is there for the size being asked. The SwiftUI view passes its proposal.
+    package func planWidth(_ width: CGFloat) {
+        if width == .infinity {
+            planUnbounded()
             return
         }
-        let pending = MermaidRendering.pending(req, current: state)
+        guard width.isFinite, width > 0, Double(width) != availableWidth else { return }
+        let before = target
+        availableWidth = Double(width)
+        if target != before { submit() }
+    }
+
+    /// The bounds' width, from layout. A width that is the diagram's own and narrower than the width
+    /// it was planned for is a host sizing the view from its intrinsic width (the diagram's): the plan
+    /// stays, or each plan would narrow the next.
+    private func planLaidOutWidth(_ width: CGFloat) {
+        if let d = diagram, let planned = availableWidth, Double(width) < planned, abs(Double(width) - d.width) < 1 { return }
+        planWidth(width)
+    }
+
+    /// An infinite proposed width: laid out as authored, at its natural width, if no width is known
+    /// by the next turn of the main queue. SwiftUI also proposes infinity while sizing stacks, just
+    /// before the width it settles on, which wins; a known width is never replaced by infinity.
+    private func planUnbounded() {
+        guard availableWidth == nil, !unboundedPending else { return }
+        unboundedPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.unboundedPending = false
+            guard self.availableWidth == nil else { return }
+            self.availableWidth = .infinity
+            self.submit()
+        }
+    }
+
+    /// Shows the newest request for the current width class: at once when no layout is needed, else
+    /// by a render after the one in flight.
+    private func submit() {
+        guard let req = request else { return }
+        guard let target else {
+            // Laid out for a width not known yet: the placeholder until there is one.
+            let pending = MermaidRendering.pending(req, current: state)
+            if pending != state { setState(pending) }
+            return
+        }
+        if req.sequence <= appliedSequence && target == appliedTarget { return }
+        if let known = MermaidRendering.peek(req, measurer: measurer, style: style, current: state, target: target) {
+            apply(req, target, known)
+            return
+        }
+        let pending = MermaidRendering.pending(req, current: state, target: target)
         if pending != state { setState(pending) }
         if task != nil { return }  // one in flight; it submits the newest request when it is done
         guard window != nil else { return }  // rendered when the view is in a window
@@ -249,25 +350,32 @@ public final class MermaidUIView: UIView {
         task = Task { [weak self] in
             // A cancelled render throws, or finished just before: whoever cancelled it has cleared
             // `task` (perhaps for a new one) and decides what is next.
-            guard let next = try? await MermaidRendering.render(req, measurer: m, style: st, current: current) else { return }
+            guard let next = try? await MermaidRendering.render(req, measurer: m, style: st, current: current, target: target) else { return }
             guard let self, !Task.isCancelled else { return }
             self.task = nil
-            if m.fingerprint == self.measurer.fingerprint && st.fontSize == self.style.fontSize { self.apply(req, next) }
+            // A render for a width class the view has left is dropped; the newest one follows.
+            if m.fingerprint == self.measurer.fingerprint && st.fontSize == self.style.fontSize && target == self.target {
+                self.apply(req, target, next)
+            }
             self.submit()
         }
     }
 
-    private func apply(_ req: MermaidRequest, _ newState: MermaidState) {
-        guard req.sequence > appliedSequence else { return }  // a newer request is on screen already
+    private func apply(_ req: MermaidRequest, _ target: MermaidLayoutTarget, _ newState: MermaidState) {
+        // A newer request is on screen already, or this one for this width class.
+        if req.sequence < appliedSequence || (req.sequence == appliedSequence && target == appliedTarget) { return }
         appliedSequence = req.sequence
+        appliedTarget = target
         if newState != state { setState(newState) }
     }
 
-    /// The measurer or font size changed: stop the render in flight and render the newest request again.
+    /// The measurer, font size or adaptation changed: stop the render in flight and render the newest
+    /// request again.
     private func restartRender() {
         task?.cancel()
         task = nil
         appliedSequence = 0
+        appliedTarget = nil
         submit()
     }
 
@@ -357,6 +465,7 @@ public final class MermaidUIView: UIView {
 
     public override func sizeThatFits(_ size: CGSize) -> CGSize {
         let maxWidth: CGFloat? = size.width.isFinite && size.width > 0 ? size.width : nil
+        if let maxWidth { planWidth(maxWidth) } else if size.width == .infinity { planWidth(.infinity) }
         if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth, minimumScale: restFloor) }
         let width = maxWidth ?? 0
         switch state {
@@ -368,9 +477,12 @@ public final class MermaidUIView: UIView {
 
     public override func layoutSubviews() {
         super.layoutSubviews()
+        // Laid out with no width: a UIKit host that sizes the view from its intrinsic width alone.
+        if bounds.width <= 0 && window != nil { planUnbounded() }
         guard bounds.size != lastLayoutSize else { return }
         let widthChanged = bounds.width != lastLayoutSize.width
         lastLayoutSize = bounds.size
+        if widthChanged { planLaidOutWidth(bounds.width) }
         // The height follows the width when the diagram (or the placeholder's estimate) is scaled down to fit.
         if widthChanged && (diagram != nil || state.estimatedHeight() != nil) { invalidateIntrinsicContentSize() }
         zoom.update()
@@ -382,8 +494,8 @@ public final class MermaidUIView: UIView {
     public override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let dark = isDark
-        if diagram != nil {
-            if style.drawBackground { renderer.drawBackground(style, in: context, dark: dark, rect: bounds) }
+        if let diagram {
+            if style.drawBackground { renderer.drawBackground(style, diagram, in: context, dark: dark, rect: bounds) }
         } else if case .failed = state, showsErrorMessage {
             drawError(context, dark: dark)
         }
@@ -461,6 +573,7 @@ public final class MermaidUIView: UIView {
     func viewportDidSettle(_ viewport: MermaidViewport) {
         if window != nil && UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
         onViewportChange?(viewport)
+        onViewportSettle?(viewport)
     }
 
     /// The element under view point `point` (zoom and scroll included), with `tolerance` points of
@@ -487,13 +600,17 @@ public final class MermaidUIView: UIView {
         switch state {
         case .ready(let d):
             isAccessibilityElement = false
-            accessibilityLabel = d.summary
+            // The source's accTitle (or the summary), and its accDescr as the hint VoiceOver reads after it.
+            accessibilityLabel = d.accessibilityLabel
+            accessibilityHint = d.accessibilityDescription
         case .failed(_, let lastGood):
             isAccessibilityElement = lastGood == nil
             accessibilityLabel = "Diagram error. \(state.message ?? "")"
+            accessibilityHint = nil
         case .placeholder:
             isAccessibilityElement = false
             accessibilityLabel = nil
+            accessibilityHint = nil
         }
     }
 

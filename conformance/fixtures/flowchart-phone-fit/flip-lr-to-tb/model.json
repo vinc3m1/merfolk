@@ -1,0 +1,328 @@
+{
+  "model": {
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 59,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_B_C_0",
+        "range": {
+          "end": 81,
+          "endColumn": 69,
+          "endLine": 2,
+          "start": 37,
+          "startColumn": 25,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "C"
+      },
+      {
+        "elementId": "edge:C->D#0",
+        "from": "C",
+        "head": "arrow",
+        "label": "yes",
+        "length": 1,
+        "mermaidId": "L_C_D_0",
+        "range": {
+          "end": 111,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 84,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "D"
+      },
+      {
+        "elementId": "edge:D->E#0",
+        "from": "D",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_D_E_0",
+        "range": {
+          "end": 138,
+          "endColumn": 57,
+          "endLine": 3,
+          "start": 95,
+          "startColumn": 14,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "E"
+      },
+      {
+        "elementId": "edge:E->F#0",
+        "from": "E",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_E_F_0",
+        "range": {
+          "end": 163,
+          "endColumn": 82,
+          "endLine": 3,
+          "start": 116,
+          "startColumn": 35,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "F"
+      },
+      {
+        "elementId": "edge:C->G#0",
+        "from": "C",
+        "head": "arrow",
+        "label": "no",
+        "length": 1,
+        "mermaidId": "L_C_G_0",
+        "range": {
+          "end": 195,
+          "endColumn": 32,
+          "endLine": 4,
+          "start": 166,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "stroke": "solid",
+        "to": "G"
+      },
+      {
+        "elementId": "edge:G->B#0",
+        "from": "G",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_G_B_0",
+        "range": {
+          "end": 201,
+          "endColumn": 38,
+          "endLine": 4,
+          "start": 176,
+          "startColumn": 13,
+          "startLine": 4
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:F->H#0",
+        "from": "F",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_F_H_0",
+        "range": {
+          "end": 219,
+          "endColumn": 18,
+          "endLine": 5,
+          "start": 204,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "stroke": "solid",
+        "to": "H"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "Write the code",
+        "range": {
+          "end": 32,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "Open a pull request",
+        "range": {
+          "end": 59,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 37,
+          "startColumn": 25,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "Review passes?",
+        "range": {
+          "end": 81,
+          "endColumn": 69,
+          "endLine": 2,
+          "start": 64,
+          "startColumn": 52,
+          "startLine": 2
+        },
+        "shape": "diamond"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "Merge to main",
+        "range": {
+          "end": 111,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 95,
+          "startColumn": 14,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "label": "Build the release",
+        "range": {
+          "end": 138,
+          "endColumn": 57,
+          "endLine": 3,
+          "start": 116,
+          "startColumn": 35,
+          "startLine": 3
+        },
+        "shape": "stadium"
+      },
+      {
+        "elementId": "node:F",
+        "id": "F",
+        "label": "Ship to the store",
+        "range": {
+          "end": 163,
+          "endColumn": 82,
+          "endLine": 3,
+          "start": 143,
+          "startColumn": 62,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:G",
+        "id": "G",
+        "label": "Fix the comments",
+        "range": {
+          "end": 195,
+          "endColumn": 32,
+          "endLine": 4,
+          "start": 176,
+          "startColumn": 13,
+          "startLine": 4
+        },
+        "shape": "round"
+      },
+      {
+        "elementId": "node:H",
+        "id": "H",
+        "label": "Done",
+        "range": {
+          "end": 219,
+          "endColumn": 18,
+          "endLine": 5,
+          "start": 210,
+          "startColumn": 9,
+          "startLine": 5
+        },
+        "shape": "circle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 202,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 166,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 220,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 204,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

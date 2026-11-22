@@ -1,0 +1,13 @@
+flowchart TD
+  A e1@--> B
+  A e2@--> C
+  A e3@--> D
+  A e4@--> E
+  B --> F
+  C --> F
+  e1@{ curve: linear }
+  e2@{ curve: step }
+  e3@{ curve: stepBefore }
+  e4@{ curve: basis }
+  L_B_F_0@{ curve: stepAfter }
+  L_C_F_0@{ curve: stepBefore }

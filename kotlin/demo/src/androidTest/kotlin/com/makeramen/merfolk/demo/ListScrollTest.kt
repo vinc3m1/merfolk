@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.demo
 
+import androidx.compose.ui.test.onChild
+import com.makeramen.merfolk.android.MermaidAdaptation
 import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -40,7 +42,10 @@ class ListScrollTest {
     }
 
     private fun launch(kind: ListActivity.Kind): ActivityScenario<ListActivity> =
-        ActivityScenario.launch<ListActivity>(ListActivity.intent(ApplicationProvider.getApplicationContext(), kind)).also { scenario = it }
+        ActivityScenario.launch<ListActivity>(
+            // As authored, so that the wide rows pan sideways.
+            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AsAuthored),
+        ).also { scenario = it }
 
     private fun <T> onMain(block: () -> T): T {
         var result: T? = null
@@ -156,7 +161,8 @@ class ListScrollTest {
     }
 
     private fun lazyScroll(id: String, horizontal: Boolean): Pair<Float, Float> {
-        val config = compose.onNodeWithTag(ListActivity.rowTag(id)).fetchSemanticsNode().config
+        // The row's tag is on the box that reads its width; the diagram's semantics are on its child.
+        val config = compose.onNodeWithTag(ListActivity.rowTag(id)).onChild().fetchSemanticsNode().config
         val range = config[if (horizontal) SemanticsProperties.HorizontalScrollAxisRange else SemanticsProperties.VerticalScrollAxisRange]
         return range.value() to range.maxValue()
     }

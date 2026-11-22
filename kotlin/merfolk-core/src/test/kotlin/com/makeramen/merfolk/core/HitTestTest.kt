@@ -34,6 +34,29 @@ class HitTestTest {
     }
 
     @Test
+    fun marksAndInvisibleLinks() {
+        val s = scene("flowchart TD\n  A x--o B\n  A x--x C\n  A ~~~ D\n  A ~~~|hidden| E")
+        // A mark at each end: the hit shape reaches both ends, past where the line stops.
+        val line = (element(s, "edge:A->C#0").hitShape as HitShape.Polyline).points
+        val a = element(s, "node:A").bounds
+        val c = element(s, "node:C").bounds
+        assertTrue(line.first().y <= a.y + a.height + 0.001, "starts at A: ${line.first()}")
+        assertTrue(line.last().y >= c.y - 0.001, "ends at C: ${line.last()}")
+        assertEquals("A to C, crosses at both ends", element(s, "edge:A->C#0").accessibilityLabel)
+        // An invisible link without a label has no element and draws nothing: nothing to hit or read out.
+        assertTrue(s.elements.none { it.id == "edge:A->D#0" })
+        assertTrue(s.ops.none { it is DrawOp.Group && it.elementId == "edge:A->D#0" })
+        assertEquals("edge:A->E#0", s.accessibilityOrder().last().id)
+        assertEquals(3, s.elements.count { it.kind == ElementKind.EDGE })
+        // One with a label is hit only on its label, which is drawn.
+        val labelled = element(s, "edge:A->E#0")
+        assertTrue((labelled.hitShape as HitShape.Polyline).points.isEmpty())
+        val label = labelled.labelBounds ?: fail("no label")
+        assertEquals("edge:A->E#0", s.hitTest(label.x + 1.0, label.y + 1.0, 0.0))
+        assertEquals("A to E, invisible link: hidden", labelled.accessibilityLabel)
+    }
+
+    @Test
     fun toleranceWidensTheTarget() {
         val s = scene("flowchart TD\n  A")
         val a = element(s, "node:A").bounds
@@ -57,6 +80,39 @@ class HitTestTest {
         val c = element(s, "node:c").bounds
         assertNull(s.hitTest(c.x + 2.0, c.y + 2.0, 0.0))
         assertEquals("node:c", s.hitTest(c.x + c.width / 2.0, c.y + 1.0, 0.0))
+    }
+
+    @Test
+    fun everyShapeIsHitAtItsCentre() {
+        // A short label and one 40 lines tall, which once pushed the odd shape's notch past its centre.
+        val tall = (1..40).joinToString("<br>") { "line" }
+        val covered = SHAPE_NAMES.map { if (it == "ellipse") NodeShape.ELLIPSE else NodeShape.forName(it) }.toSet()
+        assertEquals(NodeShape.entries.toSet(), covered)
+        for (name in SHAPE_NAMES) {
+            for (label in listOf("x", tall)) {
+                val node = if (name == "ellipse") "A(-$label-)" else "A@{ shape: $name, label: \"$label\" }"
+                val s = scene("flowchart TD\n  $node")
+                val a = element(s, "node:A").bounds
+                assertEquals("node:A", s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0), "$name, ${label.length} characters")
+            }
+        }
+    }
+
+    @Test
+    fun anHourglassIsHitAtItsCentreWhereverItIs() {
+        // Planned for a phone, the hourglass sits at x = 498.137…, where its centre worked out from
+        // its bounds is an ulp off the point its triangles meet at (a Swift fuzzer finding): it is hit
+        // in its box, not on its outline.
+        val model = Merfolk().parse("flowchart LR\nA1@{ shape: bang, label: bang }\nA2@{ shape: notch-rect, label: notch-rect }\nA3@{ shape: cloud, label: cloud }\nA4@{ shape: hourglass, label: hourglass }\nA5@{ shape: bolt, label: bolt }\nA6@{ shape: brace, label: brace }\n", ParseMode.LENIENT).model as? FlowchartModel ?: fail("no model")
+        val phone = Viewport(WidthClass.of(358.0))
+        val planned = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = phone, policy = LayoutPolicy.ADAPTIVE).planned
+            ?: fail("no plan")
+        val s = SceneBuilder.build(planned, Theme.NEO_LITE)
+        for (el in s.elements) {
+            val b = el.bounds
+            assertEquals(el.id, s.hitTest(b.x + b.width / 2.0, b.y + b.height / 2.0, 0.0))
+        }
+        assertTrue(element(s, "node:A4").hitShape is HitShape.RoundedRect)
     }
 
     @Test
@@ -104,5 +160,17 @@ class HitTestTest {
         val mid = line[line.size / 2]
         assertEquals("edge:a->b#0", s.hitTest(mid.x, mid.y, 1.0))
         assertNull(s.hitTest(outer.x - 6.0, outer.y - 6.0, 2.0))
+    }
+
+    private companion object {
+        /** One shape data name per shape (the ellipse has none: it is written `(- -)`). */
+        val SHAPE_NAMES = listOf(
+            "rect", "rounded", "stadium", "diamond", "circle", "subroutine", "cylinder", "doublecircle", "odd", "hexagon",
+            "lean-right", "lean-left", "trapezoid", "inv-trapezoid", "ellipse", "datastore", "folder", "bucket", "console",
+            "browser", "person", "bang", "cloud", "text", "card", "lin-rect", "sm-circ", "fr-circ", "fork", "hourglass",
+            "brace", "brace-r", "braces", "bolt", "doc", "delay", "h-cyl", "lin-cyl", "curv-trap", "div-rect", "tri",
+            "win-pane", "f-circ", "notch-pent", "flip-tri", "sl-rect", "docs", "st-rect", "bow-rect", "cross-circ",
+            "tag-doc", "tag-rect", "flag", "lin-doc", "state", "choice", "note", "composite", "anchor", "icon",
+        )
     }
 }

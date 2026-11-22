@@ -22,6 +22,47 @@ struct RenderPipelineTests {
         return nil
     }
 
+    @Test func clicksAndAccessibilityReachTheDiagram() throws {
+        let source = "flowchart TD\n  accTitle: Pipeline\n  accDescr: Build then ship\n  A[Build] --> B[Ship] --> C\n"
+            + "  click A href \"https://Example.com\" \"Docs\" _blank\n  click B call ship(B, 2)\n"
+        let d = try #require(ready(source))
+        #expect(d.accessibilityTitle == "Pipeline")
+        #expect(d.accessibilityDescription == "Build then ship")
+        #expect(d.accessibilityLabel == "Pipeline")
+        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }))
+        #expect(a.link == "https://example.com/")
+        #expect(a.linkTarget == "_blank")
+        #expect(a.tooltip == "Docs")
+        #expect(a.callback == nil)
+        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }))
+        #expect(b.callback == "ship")
+        #expect(b.callbackArguments == ["B", "2"])
+        #expect(b.link == nil)
+        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }))
+        #expect(c.link == nil && c.callback == nil)
+        // Without accTitle the summary is the label.
+        let plain = try #require(ready("flowchart TD\n  A --> B\n"))
+        #expect(plain.accessibilityLabel == plain.summary)
+    }
+
+    @Test func sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() throws {
+        let d = try #require(ready("%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n"))
+        let red = Rgba(0xff, 0, 0, 0xff)
+        #expect(MermaidStyle().palette(dark: false, diagram: d).color(Tokens.lineColor) == red)
+        #expect(MermaidStyle().palette(dark: true, diagram: d).color(Tokens.lineColor) == red)
+        // The source is above the host, as in Mermaid.
+        let green = MermaidStyle(colors: [.lineColor: MermaidColor(argb: 0xff00ff00)])
+        #expect(green.palette(dark: false, diagram: d).color(Tokens.lineColor) == red)
+        // A host that ignores the source theme keeps its own colours.
+        var ignoring = green
+        ignoring.sourceTheme = .ignore
+        #expect(ignoring.palette(dark: false, diagram: d).color(Tokens.lineColor) == Rgba(0, 0xff, 0, 0xff))
+        #expect(
+            MermaidStyle(sourceTheme: .ignore).palette(dark: false, diagram: d).color(Tokens.lineColor)
+                == Theme.neoLite.light.color(Tokens.lineColor)
+        )
+    }
+
     @Test func aFlowchartIsReadyWithItsElementsInReadingOrder() throws {
         let d = try #require(ready("flowchart LR\n  A[One] -->|go| B(Two)\n"))
         #expect(d.width > 0.0 && d.height > 0.0)
@@ -39,6 +80,12 @@ struct RenderPipelineTests {
         let tap = MermaidTapEvent(edge)
         #expect(tap.labelFrame == label)
         #expect(tap.frame == edge.frame)
+    }
+
+    @Test func anInvisibleLinkWithoutALabelIsNoConnection() throws {
+        let d = try #require(ready("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n"))
+        #expect(d.elements.filter { $0.kind == .edge }.map(\.id) == ["edge:A->C#0", "edge:A->D#0"])
+        #expect(d.summary == "Flowchart, 4 nodes, 2 connections")
     }
 
     @Test func hitTestingFindsTheNodeAtItsCentre() throws {
@@ -141,6 +188,15 @@ struct RenderPipelineTests {
         // Once something is drawn, a pending render keeps it on screen.
         let ready = MermaidState.ready(try #require(ready(source)))
         #expect(MermaidRendering.pending(r, current: ready) == ready)
+        // For a width class, the estimate is the one for that width: a chain too wide for 284 points
+        // is guessed running down, as the planner will draw it.
+        let chain = "flowchart LR\n  A --> B --> C\n"
+        let lr = try request(chain)
+        let adapted = MermaidRendering.pending(lr, current: .placeholder(estimate: .zero), target: .of(width: 284, adaptation: .adaptive))
+        #expect(adapted == .placeholder(estimate: Merfolk().estimatedSize(chain, width: 284.0)))
+        #expect(adapted == .placeholder(estimate: EstimatedSize(width: 168.0, height: 212.5)))
+        let authored = MermaidRendering.pending(lr, current: .placeholder(estimate: .zero), target: .of(width: 284, adaptation: .asAuthored))
+        #expect(authored == .placeholder(estimate: Merfolk().estimatedSize(chain)))
     }
 
     @Test func aDifferentFontSizeOrDirectionIsADifferentKey() throws {

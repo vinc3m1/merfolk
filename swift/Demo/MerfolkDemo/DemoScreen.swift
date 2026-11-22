@@ -40,11 +40,17 @@ struct DemoScreen: View {
                     .fixedSize()
                     .accessibilityIdentifier("dark-switch")
             }
-            Picker("Variant", selection: $model.variant) {
-                ForEach(Variant.allCases) { Text($0.title).tag($0) }
+            HStack {
+                Picker("Variant", selection: $model.variant) {
+                    ForEach(Variant.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("variant")
+                // On this row, not the title's: the title row has no room left on a phone.
+                Toggle("Adapt", isOn: adaptationBinding)
+                    .fixedSize()
+                    .accessibilityIdentifier("adaptation-switch")
             }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("variant")
             Text(model.lastTap)
                 .font(.footnote)
                 .accessibilityIdentifier("last-tap")
@@ -61,6 +67,10 @@ struct DemoScreen: View {
                 DebugCounters()
             }
         }
+    }
+
+    private var adaptationBinding: Binding<Bool> {
+        Binding(get: { model.adaptation == .adaptive }, set: { model.adaptation = $0 ? .adaptive : .asAuthored })
     }
 
     private var darkBinding: Binding<Bool> {
@@ -108,28 +118,51 @@ struct SwiftUISamples: View {
                         .frame(maxWidth: .infinity)
                 }
                 ForEach(Samples.shown) { sample in
-                    Text(sample.title).font(.headline).padding(.top, 8)
-                    let key = "swiftui:\(sample.id)"
-                    Text("MermaidView · \(model.statuses[key] ?? "placeholder")")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("status:\(key)")
-                    Text(model.viewports[key] ?? "")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("zoom:\(key)")
-                    MermaidView(sample.source)
-                        .onMermaidTap { model.tapped(.swiftui, $0) }
-                        .onMermaidStateChange { model.stateChanged(key, $0) }
-                        .onMermaidViewportChange { model.viewportChanged(key, $0) }
-                        .onAppear { model.renderStarted(key) }
-                        .frame(maxWidth: .infinity)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("diagram:\(key)")
+                    SwiftUISampleCard(model: model, sample: sample)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
+        .mermaidAdaptation(model.adaptation)
+    }
+}
+
+/// One SwiftUI sample, with its own viewport state: the zoom it settled at, and buttons that zoom
+/// and reset it from code.
+struct SwiftUISampleCard: View {
+    @ObservedObject var model: DemoModel
+    let sample: Sample
+    @StateObject private var viewport = MermaidViewportState()
+
+    var body: some View {
+        let key = "swiftui:\(sample.id)"
+        Text(sample.title).font(.headline).padding(.top, 8)
+        Text("MermaidView · \(model.statuses[key] ?? "placeholder")")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("status:\(key)")
+        HStack {
+            Text(model.viewports[key] ?? "")
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("zoom:\(key)")
+            Spacer()
+            Button("2x") { viewport.zoom(to: 2, animated: true) }
+                .accessibilityIdentifier("zoom-2x:\(key)")
+            Button("Reset") { viewport.resetZoom(animated: true) }
+                .disabled(!viewport.isTransformed)
+                .accessibilityIdentifier("reset:\(key)")
+        }
+        .font(.caption)
+        .buttonStyle(.borderless)
+        MermaidView(sample.source, viewport: viewport)
+            .onMermaidTap { model.tapped(.swiftui, $0) }
+            .onMermaidStateChange { model.stateChanged(key, $0) }
+            .onMermaidViewportChange { model.viewportChanged(key, $0) }
+            .onAppear { model.renderStarted(key) }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("diagram:\(key)")
     }
 }

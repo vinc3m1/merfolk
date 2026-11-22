@@ -1,0 +1,26 @@
+{
+  "nodes": [
+    [
+      {
+        "end": 24,
+        "start": 12,
+        "weight": 700
+      }
+    ],
+    [
+      {
+        "end": 19,
+        "role": "monospace",
+        "start": 11
+      }
+    ],
+    [
+      {
+        "end": 6,
+        "italic": true,
+        "start": 0
+      }
+    ],
+    []
+  ]
+}

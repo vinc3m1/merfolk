@@ -41,7 +41,7 @@
     },
     {
       "code": "MF4001",
-      "message": "The value of theme colour nodeBorder is not a colour; it is ignored",
+      "message": "The value of theme colour primaryColor is not a colour; it is ignored",
       "range": {
         "end": 0,
         "endColumn": 1,
@@ -54,7 +54,7 @@
     },
     {
       "code": "MF4001",
-      "message": "The value of theme colour primaryColor is not a colour; it is ignored",
+      "message": "The value of theme colour nodeBorder is empty (Mermaid empties a value with characters other than letters, digits, spaces and #%(),.;), so merfolk draws its default",
       "range": {
         "end": 0,
         "endColumn": 1,
@@ -165,7 +165,7 @@
     "commitLabelColor": "#333333ff",
     "commitLineColor": "#bdbcccff",
     "compositeBackground": "#ffffffff",
-    "compositeBorder": "#28253dff",
+    "compositeBorder": "#171717ff",
     "compositeTitleBackground": "#f9f9fbff",
     "critBkgColor": "#ff0000ff",
     "critBorderColor": "#ff8888ff",
@@ -214,7 +214,7 @@
     "gradientStart": "#0042ebff",
     "gradientStop": "#eb0042ff",
     "gridColor": "#d3d3d3ff",
-    "innerEndBackground": "#28253dff",
+    "innerEndBackground": "#171717ff",
     "labelBackgroundColor": "#ffffffff",
     "labelBoxBkgColor": "#ffffffff",
     "labelBoxBorderColor": "#28253dff",
@@ -223,7 +223,6 @@
     "loopTextColor": "#28253dff",
     "mainBkg": "#ffffffff",
     "nodeBkg": "#ccccccff",
-    "nodeBorder": "#28253dff",
     "nodeTextColor": "#28253dff",
     "noteBkgColor": "#fff5adff",
     "noteBorderColor": "#facc15ff",

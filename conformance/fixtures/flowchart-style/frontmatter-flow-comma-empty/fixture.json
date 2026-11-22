@@ -1,0 +1,13 @@
+{
+  "description": "A flow entry cannot be empty: two commas in a row are an error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "expected the node content, but found ',' (1:15)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

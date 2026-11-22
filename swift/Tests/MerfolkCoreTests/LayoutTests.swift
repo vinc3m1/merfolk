@@ -545,6 +545,27 @@ struct LayoutTests {
             let outside = ((qx > 0.0 ? qx * qx : 0.0) + (qy > 0.0 ? qy * qy : 0.0)).squareRoot()
             let inside = min(max(qx, qy), 0.0)
             residual = outside + inside - r
+        case .polygon:
+            // The distance to the nearest edge of the outline.
+            let outline = input.geometry?.outline ?? []
+            var best = Double.infinity
+            for k in 0..<outline.count {
+                let a = outline[k]
+                let b = outline[(k + 1) % outline.count]
+                let ex = b.x - a.x
+                let ey = b.y - a.y
+                let px = p.x - placed.centerX - a.x
+                let py = p.y - placed.centerY - a.y
+                let len = ex * ex + ey * ey
+                var t = len > 0.0 ? (px * ex + py * ey) / len : 0.0
+                if t < 0.0 { t = 0.0 }
+                if t > 1.0 { t = 1.0 }
+                let qx = px - t * ex
+                let qy = py - t * ey
+                let d = (qx * qx + qy * qy).squareRoot()
+                if d < best { best = d }
+            }
+            residual = best
         }
         #expect(abs(residual) < 1e-6, "point \(p) is \(residual) off node \(node)'s outline in \(source)")
     }

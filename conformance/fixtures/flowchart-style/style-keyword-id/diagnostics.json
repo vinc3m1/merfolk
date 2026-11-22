@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a node id after 'style', found 'end'",
+      "range": {
+        "end": 34,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a node id after 'style', found 'end'",
+      "range": {
+        "end": 34,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

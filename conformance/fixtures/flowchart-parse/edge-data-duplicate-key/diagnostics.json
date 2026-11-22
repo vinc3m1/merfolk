@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read this edge data: the key 'animate' is given twice",
+      "range": {
+        "end": 64,
+        "endColumn": 39,
+        "endLine": 3,
+        "start": 30,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read this edge data: the key 'animate' is given twice",
+      "range": {
+        "end": 64,
+        "endColumn": 39,
+        "endLine": 3,
+        "start": 30,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

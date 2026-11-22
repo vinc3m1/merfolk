@@ -2,14 +2,6 @@
   "description": "Verifies that a subgraph annotated with the @{ view: collapsed } shape-data directive renders as a single collapsed node rather than expanding its children, and that edges which originally pointed into or out of the subgraph are redirected to that collapsed node.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-collapsed-subgraph-as-a-single-node-with-edges-redirected-to-it.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

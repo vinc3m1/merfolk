@@ -24,15 +24,21 @@ public struct Merfolk: Sendable {
 
     /// A cheap guess at the drawn size of `source` in points, at most `width` wide, before any text is
     /// measured: from the lenient parse only (node and edge counts and the direction). Deterministic.
-    /// Views use it for placeholders, so list rows do not jump. See ``EstimatedSize``.
+    /// Views use it for placeholders, so list rows do not jump. A bounded `width` is planned for as the
+    /// views do by default, for its width class and readable at 11 points: a diagram too wide for it
+    /// is guessed with tight spacing, and turned to run down when that makes it fit (see
+    /// ``EstimatedSize``). The guess is then scaled down to `width`, never up.
     public func estimatedSize(_ source: String, width: Double = .infinity) -> EstimatedSize {
-        EstimatedSize.of(parse(source).model).fitted(width)
+        EstimatedSize.of(parse(source).model, viewport: Viewport(WidthClass.of(width)), policy: .adaptive).fitted(width)
     }
 
     /// Measures, lays out and builds the scene for `model`: one render's stages 3 to 5 (native
     /// architecture doc, section 3). Never traps: a failure comes back as an internal-error diagnostic.
     /// `control` can stop it at any check (an `MF3004` or `MF3005` error, and no scene). A diagram too
     /// large to lay out is an `MF3006` error, before anything is measured.
+    ///
+    /// `policy` ``LayoutPolicy/adaptive`` fits the diagram to `viewport` (tier 1 of the planner); the
+    /// scene's report says what changed and holds the decision to pass back as `prior` next time.
     ///
     /// Internal tier. Kotlin also catches exceptions here. Swift cannot catch a trap and needs no
     /// counterpart: the Pele port validates its graph before it runs, and every index the layout and
@@ -41,12 +47,15 @@ public struct Merfolk: Sendable {
         _ model: DiagramModel,
         _ measurer: any TextMeasurer,
         _ theme: Theme = .neoLite,
-        control: Control? = nil
+        control: Control? = nil,
+        viewport: Viewport = .unbounded,
+        policy: LayoutPolicy = .asAuthored,
+        prior: AdaptationDecision? = nil
     ) -> SceneResult {
         let c = control ?? Control()
         switch model {
         case .flowchart(let flowchart):
-            let outcome = Planner(theme).run(flowchart, measurer, c)
+            let outcome = Planner(theme).run(flowchart, measurer, c, viewport: viewport, policy: policy, prior: prior)
             if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
             guard let planned = outcome.planned else {
                 if let tooLarge = outcome.tooLarge {

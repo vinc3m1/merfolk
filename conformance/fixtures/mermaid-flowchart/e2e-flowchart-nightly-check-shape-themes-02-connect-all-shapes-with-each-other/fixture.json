@@ -7,14 +7,6 @@
   "description": "Fully interconnects the tagged-rectangle, documents, lightning-bolt, filled-circle, and window-pane node shapes (every shape linked to every other) under the 'neo' theme with the 'neo' look, verifying this batch of 5 shapes renders correctly and stays visually distinct under this theme/look combination.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-themes/02-connect-all-shapes-with-each-other.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

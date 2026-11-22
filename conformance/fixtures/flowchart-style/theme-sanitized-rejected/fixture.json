@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid empties a theme colour with characters it does not keep (here /); it derives from an empty primaryColor and throws.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Unsupported color format: \"\"",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

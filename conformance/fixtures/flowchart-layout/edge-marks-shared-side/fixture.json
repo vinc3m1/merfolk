@@ -1,0 +1,10 @@
+{
+  "description": "Several edges with a mark at the start leave one side of a node: each start has a place of its own, so the marks are not drawn on top of each other.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

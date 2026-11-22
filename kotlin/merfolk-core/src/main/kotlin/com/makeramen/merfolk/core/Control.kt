@@ -8,6 +8,8 @@ package com.makeramen.merfolk.core
 //
 //  - parse: one unit per token lexed plus one per statement loop step, charged once per statement;
 //  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
+//    when adapting, one unit per first-batch request before each label re-wrap, and the second
+//    round's requests before measuring them, with a check after;
 //  - layout: nodes + edges for cycle breaking and ranking; the layer graph's size; each ordering
 //    sweep pair the layer graph's size, and each crossing count the square of each rank pair's
 //    segment count; each coordinate pass the layer graph's size; nodes + edges for routing;

@@ -6,14 +6,6 @@
   "description": "Renders five sibling subgraphs (Ingest, Transform, Store, Serve, Observe) chained in a top-to-bottom pipeline under the plain redux theme, checking that each top-level container - including one holding a database-shaped node - gets its own distinct themed background and border color.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape",
-    "swift": "unsupported-shape"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/01-should-render-subgraphs-subgraph-containers.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

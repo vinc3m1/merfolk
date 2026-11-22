@@ -1,0 +1,123 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "warm",
+        "styles": [
+          "fill:#f96",
+          "stroke:#333",
+          "stroke-width:4px",
+          "color:#fff"
+        ],
+        "textStyles": [
+          "color:#fff"
+        ]
+      }
+    ],
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 34,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "classes": [
+          "warm"
+        ],
+        "elementId": "node:A",
+        "id": "A",
+        "label": "Warm",
+        "range": {
+          "end": 22,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "Cold",
+        "range": {
+          "end": 34,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 27,
+          "startColumn": 15,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 116,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 103,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

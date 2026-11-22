@@ -21,9 +21,8 @@ public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
     }
 }
 
-/// The inner scroll view. Horizontal pans scroll with deceleration; a pan it cannot scroll (most
-/// often a vertical drag while the diagram fits the view's height) never begins, so it goes to an
-/// enclosing scroll view such as a list.
+/// The inner scroll view. Horizontal pans scroll with deceleration; a pan it should not take never
+/// begins, so it goes to an enclosing scroll view such as a list (see ``takesDrag(_:)``).
 final class DiagramScrollView: UIScrollView {
     /// Overflow under this many points does not count: the view's height is rounded to pixels.
     static let slack: CGFloat = 1
@@ -31,12 +30,32 @@ final class DiagramScrollView: UIScrollView {
     var canScrollHorizontally: Bool { contentSize.width + contentInset.left + contentInset.right > bounds.width + Self.slack }
     var canScrollVertically: Bool { contentSize.height + contentInset.top + contentInset.bottom > bounds.height + Self.slack }
 
+    /// True when the diagram can move to show more above (`direction` < 0) or below (> 0).
+    func canScrollVertically(_ direction: Int) -> Bool {
+        guard canScrollVertically else { return false }
+        let top = -contentInset.top
+        let bottom = contentSize.height + contentInset.bottom - bounds.height
+        return direction > 0 ? contentOffset.y < bottom - Self.slack : contentOffset.y > top + Self.slack
+    }
+
+    /// Whether a one-finger drag that has moved by `translation` is the diagram's. Mostly sideways:
+    /// when the diagram overflows horizontally (it rubber-bands at the ends). Mostly up or down: only
+    /// when the zoomed diagram can move that way, so at the rest scale, and at the top or bottom edge
+    /// of a zoomed diagram, the drag goes to the enclosing list. A drag the diagram takes stays its
+    /// own to the end, as with any nested `UIScrollView`.
+    func takesDrag(_ translation: CGPoint) -> Bool {
+        if abs(translation.y) > abs(translation.x) {
+            // A finger moving up (negative y) brings in what is below.
+            return canScrollVertically(translation.y < 0 ? 1 : -1)
+        }
+        return canScrollHorizontally
+    }
+
     override func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
         if recognizer === panGestureRecognizer {
             var t = panGestureRecognizer.translation(in: self)
             if t == .zero { t = panGestureRecognizer.velocity(in: self) }
-            let vertical = abs(t.y) > abs(t.x)
-            if vertical ? !canScrollVertically : !canScrollHorizontally { return false }
+            if !takesDrag(t) { return false }
         }
         return super.gestureRecognizerShouldBegin(recognizer)
     }

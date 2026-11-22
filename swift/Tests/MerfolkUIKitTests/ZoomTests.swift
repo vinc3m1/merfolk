@@ -335,6 +335,23 @@ struct ZoomViewTests {
         window.isHidden = true
     }
 
+    @Test func verticalDragsGoToTheListAtTheEdges() async throws {
+        let (view, window) = try await ready(Self.wide)
+        let s = try scroll(view)
+        let up = CGPoint(x: 0, y: -20)  // finger moving up: shows what is below
+        let down = CGPoint(x: 0, y: 20)
+        #expect(s.takesDrag(CGPoint(x: -20, y: 5)), "sideways: the diagram pans")
+        #expect(!s.takesDrag(up) && !s.takesDrag(down), "at rest every vertical drag is the list's")
+        view.setZoomScale(2, animated: false)
+        s.setContentOffset(CGPoint(x: s.contentOffset.x, y: -s.contentInset.top), animated: false)
+        #expect(s.takesDrag(up), "zoomed, at the top: up pans the diagram")
+        #expect(!s.takesDrag(down), "zoomed, at the top: down goes to the list")
+        s.setContentOffset(CGPoint(x: s.contentOffset.x, y: s.contentSize.height + s.contentInset.bottom - s.bounds.height), animated: false)
+        #expect(!s.takesDrag(up), "zoomed, at the bottom: up goes to the list")
+        #expect(s.takesDrag(down))
+        window.isHidden = true
+    }
+
     @Test func viewportReportsAreDeferredAndCoalesced() async throws {
         let (view, window) = try await ready(Self.wide)
         var viewports: [MermaidViewport] = []

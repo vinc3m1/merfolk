@@ -8,6 +8,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_A_B_0",
         "range": {
           "end": 29,
           "endColumn": 17,
@@ -25,6 +26,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_B_A_0",
         "range": {
           "end": 58,
           "endColumn": 13,

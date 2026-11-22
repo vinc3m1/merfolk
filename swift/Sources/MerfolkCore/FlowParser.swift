@@ -1308,7 +1308,7 @@ final class FlowParser {
             edges.append(FlowEdge(
                 elementId: id, from: from.id, to: to.id, stroke: link.stroke, head: link.head,
                 length: link.length, label: label, range: range(from.start, to.end),
-                startHead: link.startHead, id: p.userId.map { utf16String($0) }
+                mermaidId: utf16String(p.mermaidId), startHead: link.startHead, userId: p.userId.map { utf16String($0) }
             ))
             if edgeIds[p.mermaidId] == nil { edgeIds[p.mermaidId] = edges.count - 1 }
         }
@@ -1452,7 +1452,8 @@ final class FlowParser {
         }
         edges[pending.edge] = FlowEdge(
             elementId: e.elementId, from: e.from, to: e.to, stroke: e.stroke, head: e.head, length: e.length, label: e.label,
-            range: e.range, startHead: e.startHead, id: e.id, animate: animate, animation: animation, curve: curve
+            range: e.range, mermaidId: e.mermaidId, startHead: e.startHead, userId: e.userId, animate: animate, animation: animation,
+            curve: curve
         )
         addStatement(statementStart, statementEnd(sep), .graph, statementComplete(sep))
     }

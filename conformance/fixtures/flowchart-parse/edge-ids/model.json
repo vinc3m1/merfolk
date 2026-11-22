@@ -6,9 +6,9 @@
         "elementId": "edge:A->B#0",
         "from": "A",
         "head": "arrow",
-        "id": "e1",
         "label": null,
         "length": 1,
+        "mermaidId": "e1",
         "range": {
           "end": 25,
           "endColumn": 13,
@@ -18,15 +18,16 @@
           "startLine": 2
         },
         "stroke": "solid",
-        "to": "B"
+        "to": "B",
+        "userId": "e1"
       },
       {
         "elementId": "edge:B->C#0",
         "from": "B",
         "head": "cross",
-        "id": "e2",
         "label": null,
         "length": 1,
+        "mermaidId": "e2",
         "range": {
           "end": 39,
           "endColumn": 14,
@@ -36,15 +37,16 @@
           "startLine": 3
         },
         "stroke": "dotted",
-        "to": "C"
+        "to": "C",
+        "userId": "e2"
       },
       {
         "elementId": "edge:C->D#0",
         "from": "C",
         "head": "arrow",
-        "id": "e3",
         "label": "text",
         "length": 1,
+        "mermaidId": "e3",
         "range": {
           "end": 60,
           "endColumn": 21,
@@ -54,15 +56,16 @@
           "startLine": 4
         },
         "stroke": "solid",
-        "to": "D"
+        "to": "D",
+        "userId": "e3"
       },
       {
         "elementId": "edge:D->E#0",
         "from": "D",
         "head": "arrow",
-        "id": "e4",
         "label": "pipe",
         "length": 1,
+        "mermaidId": "e4",
         "range": {
           "end": 79,
           "endColumn": 19,
@@ -72,7 +75,8 @@
           "startLine": 5
         },
         "stroke": "thick",
-        "to": "E"
+        "to": "E",
+        "userId": "e4"
       },
       {
         "elementId": "edge:A->C#0",
@@ -80,6 +84,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_A_C_0",
         "range": {
           "end": 92,
           "endColumn": 13,
@@ -95,9 +100,9 @@
         "elementId": "edge:F->G#0",
         "from": "F",
         "head": "arrow",
-        "id": "ab@",
         "label": null,
         "length": 1,
+        "mermaidId": "ab@",
         "range": {
           "end": 106,
           "endColumn": 14,
@@ -107,15 +112,16 @@
           "startLine": 7
         },
         "stroke": "solid",
-        "to": "G"
+        "to": "G",
+        "userId": "ab@"
       },
       {
         "elementId": "edge:G->H#0",
         "from": "G",
         "head": "arrow",
-        "id": "e5",
         "label": null,
         "length": 1,
+        "mermaidId": "e5",
         "range": {
           "end": 120,
           "endColumn": 14,
@@ -125,15 +131,16 @@
           "startLine": 8
         },
         "stroke": "solid",
-        "to": "H"
+        "to": "H",
+        "userId": "e5"
       },
       {
         "elementId": "edge:H->I#0",
         "from": "H",
         "head": "none",
-        "id": "e6",
         "label": null,
         "length": 1,
+        "mermaidId": "e6",
         "range": {
           "end": 133,
           "endColumn": 13,
@@ -143,7 +150,8 @@
           "startLine": 9
         },
         "stroke": "invisible",
-        "to": "I"
+        "to": "I",
+        "userId": "e6"
       }
     ],
     "nodes": [

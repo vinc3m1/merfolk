@@ -198,7 +198,6 @@ internal object MermaidOracle {
 
         val edges = array(db, "edges")
         if (edges.size != model.edges.size) c.bug("edges: Mermaid has ${edges.size}, merfolk ${model.edges.size}")
-        val counts = HashMap<String, Int>()
         for (i in 0 until minOf(edges.size, model.edges.size)) {
             val e = edges[i] as? JsonObject ?: throw JsonException("edges[$i] is not an object")
             val edge = model.edges[i]
@@ -211,15 +210,10 @@ internal object MermaidOracle {
             if (start != edge.from || end != edge.to) {
                 c.bug("$path: Mermaid ${quote(start)} to ${quote(end)}, merfolk ${quote(edge.from)} to ${quote(edge.to)}")
             }
-            // Mermaid's id: the source's, or L_ + start + _ + end + _ + its counter (0, then 2, 3, …).
-            val pair = edge.from + "\u0000" + edge.to
-            val earlier = counts[pair] ?: 0
-            counts[pair] = earlier + 1
-            val ourId = edge.id ?: ("L_" + edge.from + "_" + edge.to + "_" + (if (earlier == 0) 0 else earlier + 1))
             val id = string(e, "id")
-            if (id != ourId) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(ourId)}")
+            if (id != edge.mermaidId) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(edge.mermaidId)}")
             val userDefined = e.members["isUserDefinedId"] == JsonBool(true)
-            if (userDefined != (edge.id != null)) c.bug("$path.isUserDefinedId: Mermaid $userDefined, merfolk ${edge.id != null}")
+            if (userDefined != (edge.userId != null)) c.bug("$path.isUserDefinedId: Mermaid $userDefined, merfolk ${edge.userId != null}")
             val type = optionalString(e, "type")
             val ourType = when {
                 edge.startHead != EdgeHead.NONE -> "double_" + mermaidHead(edge.startHead)

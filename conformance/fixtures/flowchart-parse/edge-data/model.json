@@ -8,9 +8,9 @@
         "elementId": "edge:A->B#0",
         "from": "A",
         "head": "arrow",
-        "id": "e1",
         "label": null,
         "length": 1,
+        "mermaidId": "e1",
         "range": {
           "end": 25,
           "endColumn": 13,
@@ -20,7 +20,8 @@
           "startLine": 2
         },
         "stroke": "solid",
-        "to": "B"
+        "to": "B",
+        "userId": "e1"
       },
       {
         "animation": "fast",
@@ -30,6 +31,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_B_C_0",
         "range": {
           "end": 35,
           "endColumn": 10,
@@ -45,9 +47,9 @@
         "elementId": "edge:C->D#0",
         "from": "C",
         "head": "arrow",
-        "id": "e2",
         "label": null,
         "length": 1,
+        "mermaidId": "e2",
         "range": {
           "end": 223,
           "endColumn": 13,
@@ -57,7 +59,8 @@
           "startLine": 12
         },
         "stroke": "solid",
-        "to": "D"
+        "to": "D",
+        "userId": "e2"
       }
     ],
     "nodes": [

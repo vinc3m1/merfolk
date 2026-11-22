@@ -298,7 +298,8 @@ class FlowParserTest {
     @Test
     fun edgeIdsGoToOneEdge() {
         val m = model(strict("graph TD\nA & B e1@--> C & D\nA e1@--> C\nX e2@-- t --> Y\nY e3@ ==>|p| Z"))
-        assertEquals(listOf(null, null, "e1", null, null, "e2", "e3"), m.edges.map { it.id })
+        assertEquals(listOf(null, null, "e1", null, null, "e2", "e3"), m.edges.map { it.userId })
+        assertEquals(listOf("L_A_C_0", "L_A_D_0", "e1", "L_B_D_0", "L_A_C_2", "e2", "e3"), m.edges.map { it.mermaidId })
         assertEquals(listOf("MF1003"), codes(strict("graph TD\nA e1@ B")))
     }
 

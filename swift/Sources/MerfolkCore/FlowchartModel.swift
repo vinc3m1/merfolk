@@ -115,24 +115,30 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     /// From the start of the source node to the end of the target node. An edge that a node list made
     /// (`A & B --> C`) runs from its own source node to its own target node.
     public let range: SourceRange
+    /// Mermaid's id for the edge, which edge data (`L_A_B_0@{ … }`) and Mermaid's other per-edge
+    /// statements name it by: the source's (`userId`) when it has one, else `L_` + `from` + `_` + `to` +
+    /// `_` + a counter, 0 for the first edge between the two and then 2, 3, … (Mermaid skips 1).
+    public let mermaidId: String
     /// The mark at the `from` end: `.none` except for links with a mark at both ends (`<-->`, `x--x`,
     /// `o--o`, and their dotted and thick forms), where it is the same as `head`.
     public let startHead: EdgeHead
     /// The id the source gave the edge (`A e1@--> B`), or nil. As in Mermaid, an edge gets the id only
     /// if no earlier edge has it, and in a node list only the edge from the last source node to the
     /// first target node gets it.
-    public let id: String?
+    public let userId: String?
     /// Mermaid's `animate` edge data (`e1@{ animate: true }`) was truthy. Recorded only: merfolk does
     /// not animate edges yet.
     public let animate: Bool
-    /// Mermaid's `animation` edge data (`fast`, `slow`), or nil. Recorded only.
+    /// Mermaid's `animation` edge data (`fast`, `slow`), or nil. Recorded only. The name is passed
+    /// through as written, not checked against the names Mermaid's styles know.
     public let animation: String?
-    /// Mermaid's `curve` edge data (`linear`, `step`, `basis`, …), or nil for the default.
+    /// Mermaid's `curve` edge data (`linear`, `step`, `basis`, …), or nil for the default. The name is
+    /// passed through as written; the scene draws the names it knows and Pele's curve for any other.
     public let curve: String?
 
     public init(
         elementId: String, from: String, to: String, stroke: EdgeStroke, head: EdgeHead, length: Int,
-        label: String?, range: SourceRange, startHead: EdgeHead = .none, id: String? = nil, animate: Bool = false,
+        label: String?, range: SourceRange, mermaidId: String, startHead: EdgeHead = .none, userId: String? = nil, animate: Bool = false,
         animation: String? = nil, curve: String? = nil
     ) {
         self.elementId = elementId
@@ -143,8 +149,9 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
         self.length = length
         self.label = label
         self.range = range
+        self.mermaidId = mermaidId
         self.startHead = startHead
-        self.id = id
+        self.userId = userId
         self.animate = animate
         self.animation = animation
         self.curve = curve
@@ -153,11 +160,11 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     public var description: String {
         var extra = ""
         if startHead != .none { extra += ", startHead=\(startHead)" }
-        if let id { extra += ", id=\(id)" }
+        if let userId { extra += ", userId=\(userId)" }
         if animate { extra += ", animate" }
         if let animation { extra += ", animation=\(animation)" }
         if let curve { extra += ", curve=\(curve)" }
-        return "FlowEdge(\(elementId), \(stroke), \(head), length=\(length), label=\(label ?? "nil"), \(range)\(extra))"
+        return "FlowEdge(\(elementId), \(mermaidId), \(stroke), \(head), length=\(length), label=\(label ?? "nil"), \(range)\(extra))"
     }
 }
 

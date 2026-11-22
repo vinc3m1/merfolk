@@ -524,10 +524,11 @@ enum Fixtures {
                         "length": Json.integer(edge.length),
                         "label": edge.label.map { .string($0) } ?? .null,
                         "range": rangeJson(edge.range),
+                        "mermaidId": .string(edge.mermaidId),
                     ]
                     // Written only when set, so edges without them read as before they existed.
                     if edge.startHead != .none { e["startHead"] = .string(headName(edge.startHead)) }
-                    if let id = edge.id { e["id"] = .string(id) }
+                    if let userId = edge.userId { e["userId"] = .string(userId) }
                     if edge.animate { e["animate"] = .bool(true) }
                     if let animation = edge.animation { e["animation"] = .string(animation) }
                     if let curve = edge.curve { e["curve"] = .string(curve) }

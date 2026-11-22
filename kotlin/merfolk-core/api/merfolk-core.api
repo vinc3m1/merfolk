@@ -238,8 +238,8 @@ public final class com/makeramen/merfolk/core/FlowDirection : java/lang/Enum {
 }
 
 public final class com/makeramen/merfolk/core/FlowEdge {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAnimate ()Z
 	public final fun getAnimation ()Ljava/lang/String;
@@ -247,13 +247,14 @@ public final class com/makeramen/merfolk/core/FlowEdge {
 	public final fun getElementId ()Ljava/lang/String;
 	public final fun getFrom ()Ljava/lang/String;
 	public final fun getHead ()Lcom/makeramen/merfolk/core/EdgeHead;
-	public final fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getLength ()I
+	public final fun getMermaidId ()Ljava/lang/String;
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
 	public final fun getStartHead ()Lcom/makeramen/merfolk/core/EdgeHead;
 	public final fun getStroke ()Lcom/makeramen/merfolk/core/EdgeStroke;
 	public final fun getTo ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -606,6 +607,7 @@ public final class com/makeramen/merfolk/core/SceneBuilder {
 	public final fun build (Lcom/makeramen/merfolk/core/PlannedLayout;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;)Lcom/makeramen/merfolk/core/Scene;
 	public static synthetic fun build$default (Lcom/makeramen/merfolk/core/SceneBuilder;Lcom/makeramen/merfolk/core/PlannedLayout;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/Scene;
 	public final fun colorSlots (Lcom/makeramen/merfolk/core/FlowchartModel;)[I
+	public final fun hasElement (Lcom/makeramen/merfolk/core/FlowEdge;)Z
 	public final fun readingOrder (Lcom/makeramen/merfolk/core/FlowchartModel;Lcom/makeramen/merfolk/core/PositionedLayout;)[I
 }
 

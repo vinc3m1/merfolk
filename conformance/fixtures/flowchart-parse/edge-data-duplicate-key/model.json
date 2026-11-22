@@ -6,9 +6,9 @@
         "elementId": "edge:A->B#0",
         "from": "A",
         "head": "arrow",
-        "id": "e1",
         "label": null,
         "length": 1,
+        "mermaidId": "e1",
         "range": {
           "end": 25,
           "endColumn": 13,
@@ -18,7 +18,8 @@
           "startLine": 2
         },
         "stroke": "solid",
-        "to": "B"
+        "to": "B",
+        "userId": "e1"
       },
       {
         "elementId": "edge:B->C#0",
@@ -26,6 +27,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_B_C_0",
         "range": {
           "end": 74,
           "endColumn": 10,

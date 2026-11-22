@@ -280,7 +280,6 @@ enum MermaidOracle {
 
         let edges = try array(db, "edges")
         if edges.count != model.edges.count { c.bug("edges: Mermaid has \(edges.count), merfolk \(model.edges.count)") }
-        var counts: [[UInt16]: Int] = [:]
         for i in 0..<min(edges.count, model.edges.count) {
             guard case .object(let e) = edges[i] else { throw JsonError("edges[\(i)] is not an object") }
             let edge = model.edges[i]
@@ -293,15 +292,10 @@ enum MermaidOracle {
             if !same(start, edge.from) || !same(end, edge.to) {
                 c.bug("\(path): Mermaid \(quote(start)) to \(quote(end)), merfolk \(quote(edge.from)) to \(quote(edge.to))")
             }
-            // Mermaid's id: the source's, or L_ + start + _ + end + _ + its counter (0, then 2, 3, …).
-            let pair = Array(edge.from.utf16) + [0] + Array(edge.to.utf16)
-            let earlier = counts[pair] ?? 0
-            counts[pair] = earlier + 1
-            let ourId = edge.id ?? ("L_" + edge.from + "_" + edge.to + "_" + String(earlier == 0 ? 0 : earlier + 1))
             let id = try string(e, "id")
-            if !same(id, ourId) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(ourId))") }
+            if !same(id, edge.mermaidId) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(edge.mermaidId))") }
             let userDefined = e["isUserDefinedId"] == .bool(true)
-            if userDefined != (edge.id != nil) { c.bug("\(path).isUserDefinedId: Mermaid \(userDefined), merfolk \(edge.id != nil)") }
+            if userDefined != (edge.userId != nil) { c.bug("\(path).isUserDefinedId: Mermaid \(userDefined), merfolk \(edge.userId != nil)") }
             let type = try optionalString(e, "type")
             let ourType = edge.startHead != .none ? "double_" + mermaidHead(edge.startHead) : mermaidHead(edge.head)
             if type != ourType {

@@ -516,9 +516,10 @@ internal object Fixtures {
                     e["length"] = Json.integer(edge.length)
                     e["label"] = if (label == null) JsonNull else JsonString(label)
                     e["range"] = rangeJson(edge.range)
+                    e["mermaidId"] = JsonString(edge.mermaidId)
                     // Written only when set, so edges without them read as before they existed.
                     if (edge.startHead != EdgeHead.NONE) e["startHead"] = JsonString(headName(edge.startHead))
-                    edge.id?.let { e["id"] = JsonString(it) }
+                    edge.userId?.let { e["userId"] = JsonString(it) }
                     if (edge.animate) e["animate"] = JsonBool(true)
                     edge.animation?.let { e["animation"] = JsonString(it) }
                     edge.curve?.let { e["curve"] = JsonString(it) }

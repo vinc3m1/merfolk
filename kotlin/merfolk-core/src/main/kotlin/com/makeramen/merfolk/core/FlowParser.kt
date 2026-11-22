@@ -1188,7 +1188,7 @@ internal class FlowParser(
             edges.add(
                 FlowEdge(
                     id, from.id, to.id, link.stroke, link.head, link.length, label, range(from.start, to.end),
-                    link.startHead, p.userId,
+                    p.mermaidId, link.startHead, p.userId,
                 ),
             )
             if (!edgeIds.containsKey(p.mermaidId)) edgeIds[p.mermaidId] = edges.size - 1
@@ -1314,7 +1314,8 @@ internal class FlowParser(
             }
         }
         edges[pending.edge] = FlowEdge(
-            e.elementId, e.from, e.to, e.stroke, e.head, e.length, e.label, e.range, e.startHead, e.id, animate, animation, curve,
+            e.elementId, e.from, e.to, e.stroke, e.head, e.length, e.label, e.range, e.mermaidId, e.startHead, e.userId,
+            animate, animation, curve,
         )
         addStatement(statementStart, statementEnd(sep), StatementKind.GRAPH, statementComplete(sep))
     }

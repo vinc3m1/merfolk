@@ -270,7 +270,8 @@ struct FlowParserTests {
 
     @Test func edgeIdsGoToOneEdge() throws {
         let m = try model(strict("graph TD\nA & B e1@--> C & D\nA e1@--> C\nX e2@-- t --> Y\nY e3@ ==>|p| Z"))
-        #expect(m.edges.map(\.id) == [nil, nil, "e1", nil, nil, "e2", "e3"])
+        #expect(m.edges.map(\.userId) == [nil, nil, "e1", nil, nil, "e2", "e3"])
+        #expect(m.edges.map(\.mermaidId) == ["L_A_C_0", "L_A_D_0", "e1", "L_B_D_0", "L_A_C_2", "e2", "e3"])
         #expect(codes(strict("graph TD\nA e1@ B")) == ["MF1003"])
     }
 

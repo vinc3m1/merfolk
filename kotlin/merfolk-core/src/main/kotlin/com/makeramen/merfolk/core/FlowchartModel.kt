@@ -111,13 +111,19 @@ public class FlowNode(
  * @property head the mark at the [to] end.
  * @property startHead the mark at the [from] end: [EdgeHead.NONE] except for links with a mark at
  *   both ends (`<-->`, `x--x`, `o--o`, and their dotted and thick forms), where it is the same as [head].
- * @property id the id the source gave the edge (`A e1@--> B`), or null. As in Mermaid, an edge gets the
+ * @property mermaidId Mermaid's id for the edge, which edge data (`L_A_B_0@{ … }`) and Mermaid's other
+ *   per-edge statements name it by: the source's ([userId]) when it has one, else `L_` + [from] + `_` +
+ *   [to] + `_` + a counter, 0 for the first edge between the two and then 2, 3, … (Mermaid skips 1).
+ * @property userId the id the source gave the edge (`A e1@--> B`), or null. As in Mermaid, an edge gets the
  *   id only if no earlier edge has it, and in a node list only the edge from the last source node to
  *   the first target node gets it.
  * @property animate Mermaid's `animate` edge data (`e1@{ animate: true }`) was truthy. Recorded only:
  *   merfolk does not animate edges yet.
- * @property animation Mermaid's `animation` edge data (`fast`, `slow`), or null. Recorded only.
+ * @property animation Mermaid's `animation` edge data (`fast`, `slow`), or null. Recorded only. The
+ *   name is passed through as written, not checked against the names Mermaid's styles know.
  * @property curve Mermaid's `curve` edge data (`linear`, `step`, `basis`, …), or null for the default.
+ *   The name is passed through as written; the scene draws the names it knows and Pele's curve for any
+ *   other.
  */
 @MerfolkPreview
 public class FlowEdge(
@@ -129,8 +135,9 @@ public class FlowEdge(
     public val length: Int,
     public val label: String?,
     public val range: SourceRange,
+    public val mermaidId: String,
     public val startHead: EdgeHead = EdgeHead.NONE,
-    public val id: String? = null,
+    public val userId: String? = null,
     public val animate: Boolean = false,
     public val animation: String? = null,
     public val curve: String? = null,
@@ -138,7 +145,8 @@ public class FlowEdge(
     override fun equals(other: Any?): Boolean =
         other is FlowEdge && elementId == other.elementId && from == other.from && to == other.to &&
             stroke == other.stroke && head == other.head && length == other.length && label == other.label &&
-            range == other.range && startHead == other.startHead && id == other.id && animate == other.animate &&
+            range == other.range && mermaidId == other.mermaidId && startHead == other.startHead && userId == other.userId &&
+            animate == other.animate &&
             animation == other.animation && curve == other.curve
 
     override fun hashCode(): Int {
@@ -150,8 +158,9 @@ public class FlowEdge(
         result = 31 * result + length
         result = 31 * result + (label?.hashCode() ?: 0)
         result = 31 * result + range.hashCode()
+        result = 31 * result + mermaidId.hashCode()
         result = 31 * result + startHead.hashCode()
-        result = 31 * result + (id?.hashCode() ?: 0)
+        result = 31 * result + (userId?.hashCode() ?: 0)
         result = 31 * result + animate.hashCode()
         result = 31 * result + (animation?.hashCode() ?: 0)
         result = 31 * result + (curve?.hashCode() ?: 0)
@@ -161,11 +170,11 @@ public class FlowEdge(
     override fun toString(): String {
         val extra = StringBuilder()
         if (startHead != EdgeHead.NONE) extra.append(", startHead=").append(startHead)
-        if (id != null) extra.append(", id=").append(id)
+        if (userId != null) extra.append(", userId=").append(userId)
         if (animate) extra.append(", animate")
         if (animation != null) extra.append(", animation=").append(animation)
         if (curve != null) extra.append(", curve=").append(curve)
-        return "FlowEdge($elementId, $stroke, $head, length=$length, label=$label, $range$extra)"
+        return "FlowEdge($elementId, $mermaidId, $stroke, $head, length=$length, label=$label, $range$extra)"
     }
 }
 

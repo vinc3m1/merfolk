@@ -268,6 +268,22 @@ class PeleLayoutTest {
     }
 
     @Test
+    fun aCallersGroupsAndOrderOnlyAreRejected() {
+        // Only the compound layout sets these, per group. A caller's could index out of range
+        // (`of` 5 in a graph of 3), loop for ever (groups that are each other's parent) or return
+        // an empty layout (orderOnly), so the entry rejects them.
+        val bad = listOf(
+            opt.withGroups(LayeredGroups(intArrayOf(5, 5, 5), intArrayOf(0)), false),
+            opt.withGroups(LayeredGroups(intArrayOf(0, 0, 1), intArrayOf(1, 0)), false),
+            LayeredOptions(50.0, 16.0, 50.0, 20.0, orderOnly = true),
+        )
+        for (options in bad) {
+            val (nodes, edges) = simple()
+            assertTrue(rejected(nodes, edges, options).contains("groups and orderOnly"))
+        }
+    }
+
+    @Test
     fun tooManyItemsAreRejected() {
         val nodes = ArrayList<CNode>()
         for (i in 0 until PeleLayout.MAX_ITEMS + 1) nodes.add(cnode(1.0, 1.0))
@@ -287,6 +303,42 @@ class PeleLayoutTest {
         }
         assertTrue(used[0] > 0)
         assertEquals(used[0], used[1])
+    }
+
+    /** A fixed compound graph, built the same way in the Swift test: two groups (one LR inside one TB), eight leaves. */
+    private fun fixedGraph(): Graph {
+        val nodes = ArrayList<CNode>()
+        for (g in 0 until 2) {
+            val c = cnode(0.0, 0.0, g - 1)
+            c.isGroup = true
+            c.padX = 20.0
+            c.padTop = 30.0
+            c.padBottom = 20.0
+            c.span = Double.POSITIVE_INFINITY
+            if (g == 1) c.dir = Dir.LR
+            nodes.add(c)
+        }
+        for (i in 2 until 10) {
+            val c = cnode(40.0 + (i * 37) % 120, 30.0 + (i * 11) % 40, if (i % 3 == 0) 1 else if (i % 3 == 1) 0 else -1)
+            c.span = c.w - 24
+            nodes.add(c)
+        }
+        for (i in nodes.indices) nodes[i].seq = i.toDouble()
+        val edges = ArrayList<CEdge>()
+        for (i in 2 until 9) edges.add(CEdge(i, i + 1, if (i == 4) 2 else 1, if (i % 2 == 0) 40.0 else 0.0, if (i % 2 == 0) 20.0 else 0.0))
+        edges.add(CEdge(2, 9))
+        edges.add(CEdge(3, 7))
+        edges.add(CEdge(9, 2))
+        return Graph(nodes, edges, Dir.TB)
+    }
+
+    @Test
+    fun workUnitsMatchTheSwiftPort() {
+        // The same constant is in the Swift test: a budget stops both ports at the same place only
+        // while they charge the same units. Change both, and this number, together.
+        val control = Control()
+        assertNotNull(lay(fixedGraph(), control = control).result)
+        assertEquals(FIXED_GRAPH_WORK, control.workUsed)
     }
 
     @Test
@@ -416,5 +468,9 @@ class PeleLayoutTest {
         assertEquals(1, endSide(doubleArrayOf(100.4, 20.0, 1.0), 0, c))
         assertEquals(3, endSide(doubleArrayOf(0.0, 10.0, 1.0), 0, c))
         assertEquals(-1, endSide(doubleArrayOf(50.0, 20.0, 0.0), 0, c))
+    }
+
+    private companion object {
+        const val FIXED_GRAPH_WORK: Long = 14_796L
     }
 }

@@ -186,6 +186,14 @@ internal fun options(style: String?): LayeredOptions = LayeredOptions(
 )
 
 /** The curve run_pele.ts draws a style with. */
+/**
+ * What `run_pele.ts` draws for a route of fewer than two points, which `routePath` is not written
+ * for: a self-loop's empty route gives "MNaN,NaN"; one point gives "M" at it, or NaN with `linear`
+ * (its end direction is 0/0 there). Both flatten to a single point.
+ */
+internal fun shortDrawn(route: DoubleArray, curve: String?): DoubleArray =
+    if (route.size < 3 || curve == "linear") doubleArrayOf(Double.NaN, Double.NaN) else doubleArrayOf(written(route[0]), written(route[1]))
+
 internal fun curve(style: String?): String? = if (style == "tracks") "step" else if (style == "straight") "linear" else null
 
 private fun run(file: File, outDir: File, reps: Int) {
@@ -246,8 +254,8 @@ private fun run(file: File, outDir: File, reps: Int) {
                 k += 3
             }
             out.append("],\"drawn\":[")
-            // A self-loop has no route (the inputs drop them); upstream would draw "MNaN,NaN".
-            val drawn = if (r.size >= 6) drawn(routePath(r, curve(g.style), 0.0, 0.0)) else DoubleArray(0)
+            // A self-loop has no route: Pele draws it with `loopPath`, which is not ported.
+            val drawn = if (r.size >= 6) drawn(routePath(r, curve(g.style), 0.0, 0.0)) else shortDrawn(r, curve(g.style))
             for (j in 0 until drawn.size / 2) {
                 if (j > 0) out.append(',')
                 out.append('[').number(drawn[2 * j]).append(',').number(drawn[2 * j + 1]).append(']')

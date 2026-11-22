@@ -10,9 +10,10 @@ Tags: **[M]** measured in this run. **[S]** read in source code. **[I]** inferen
 
 - **Bit-identical to Pele 3a2f075 on all 1,276 bake-off inputs** (1,270 real flowcharts, plus c500, c500b, c500c, dag50, dag500 and dag5000), with ε = 0 [M]. Node boxes, every route coordinate, label positions and the drawn curves (`routePath`, flattened) all match. `compare.mjs --strict` passes.
 - **Also identical on 6,465 more inputs** [M]: the 15 extra c500 seeds and 6,450 variants from `variants.mjs` (labels, edge lengths 2 and 3, per-group directions, `tracks` and `straight`).
+- **And on 1,290 inputs with self-loops** [M] (`loops.mjs`, 2,331 loops; added 2026-11-21T19:39-08:00 after review). Before that, both runners wrote no drawn points for a self-loop's empty route where `run_pele.ts` writes one `[null,null]` point, so `--strict` failed on any self-loop; the runners now match.
 - **No difference needed explaining**, except one crash that both ports had and Pele does not (next section).
 - **Quality metrics equal Pele's field for field** (harness `metrics.ts`, every field but timing, on the six synthetic inputs and the 15 seeds) [M]. They are the bake-off's numbers: c500 32,867 crossings, c500b 16,858, c500c 2,844, dag50 85, dag500 4,614, dag5000 286,907; 62 crossings in total over the 1,270 fixtures; no failures, no non-finite values, no invariant breaks.
-- **Work units equal the Kotlin twin's**: every `work.charge` call sits at the Kotlin spot with the same unit expression (checked side by side) [S]. The unit tests check that the units are the same every run and that a budget cut stops the layout.
+- **Work units equal the Kotlin twin's**: every `work.charge` call sits at the Kotlin spot with the same unit expression (checked side by side) [S]. A reviewer measured equal units on 4,291 inputs [M]. Both test suites now assert the same constant (14,796) on one hand-built graph, so a charge changed in one language only fails CI. The unit tests also check that the units are the same every run and that a budget cut stops the layout.
 
 ## One bug, in both ports
 
@@ -58,16 +59,20 @@ Not ported, as in Kotlin: `lanes.ts`, `components.ts`, shape clipping, label wra
   - **Min and max.** `Swift.min`/`max` differ from JavaScript on NaN and on signed zeros; `Js.min`/`Js.max` match it, and every Double min or max uses them. `kotlin.math` already matches, so Kotlin has none.
   - **Sorting.** Swift's `sort` is not documented as stable, so every sort goes through `StableSort`, the same hand-written merge sort as the Kotlin.
   - **Ranges.** `a..<b` traps when `a > b`, where Kotlin's `until` is empty, so such loops use `stride` or `while`.
-  - **No force unwraps.** Dictionary lookups that always succeed on valid input (`levelOf`, `portOf`, `routes`, the layout cache) fall back to a spare value instead of `!`.
+  - **No force unwraps.** Dictionary lookups that always succeed on valid input (`levelOf`, `portOf`, `routes`, the layout cache) fall back to a spare value instead of `!`. Where Kotlin writes `!!` on an optional array (`EFK`, `ETK`, `empty`, `place`, `GRP`, `groupParent`, `pieces`, `byRank`), Swift uses `?[i]`, `?? 0`, `if let` or `guard let`, with the same result on every path the layout takes. (The first version still had 18 such `!`, each guarded; review found them.)
   - **Typed throws.** `Work.charge` throws `Stopped`; `PeleLayout.layout` catches it and returns "stopped".
   - **No hash-ordered iteration.** The Set in `inheritCrossedDirections` is iterated in Kotlin; its result does not depend on order, and Swift walks an array in parent order instead.
-- **Validation** is the Kotlin's, unchanged (finite sizes ≥ 0 and ≤ 10⁶, `span` may be +∞, `seq` finite, parents in range, no cycle, nesting ≤ 64, edge ends in range, `minlen` 1 to 10, at most 100,000 nodes plus edges).
+- **Validation** is the Kotlin's, unchanged (finite sizes ≥ 0 and ≤ 10⁶, `span` may be +∞, `seq` finite, parents in range, no cycle, nesting ≤ 64, edge ends in range, `minlen` 1 to 10, at most 100,000 nodes plus edges). Since review, both ports also reject a caller's `groups` or `orderOnly`: only the compound layout sets those, per group, and a caller's could trap (a group index out of range), loop without charging work (a cycle of group parents) or return an empty layout.
 - **The differential runner** is the `MerfolkPeleDiff` executable target (like `swift/Fuzz`, not a product). It writes the same JSON as `run_pele.ts` and Kotlin's `PeleDiff`, including label positions and drawn curves.
 - **`tools/check-float-ops.sh`** now checks `Pele*` in both languages, and turns globbing off so its name patterns are not expanded against the current directory.
 
 ## Maths functions
 
 The same as in the [Kotlin note](2026-11-21-pele-kotlin-port.md#maths-functions): beyond sqrt, abs, floor, ceil, min and max, the ported code uses only `Math.hypot` (`Js.hypotOf`, V8's two-argument algorithm), `Math.round` (`Js.round`, JavaScript's halves-up rounding, unlike Swift's `rounded()`) and `Math.sign` (`Js.sign`). `edges.ts` also calls `Math.atan2`, `Math.cos`, `Math.sin` and `Math.PI` (lines 367–371, in `arc`, which samples paths for the fill checks) and `Math.hypot` in `loopPath` (line 525); neither function is ported.
+
+## Known gaps before integration
+
+- **Self-loops are not drawn.** Pele's layout gives a self-loop (`A --> A`) an empty route; Pele's SVG step draws it with `loopPath` (`src/svg/edges.ts`, which calls `Math.hypot` at line 525). Neither port has `loopPath` yet, so switching the planner to this engine as it stands would drop every self-loop. Port it (with `Js.hypotOf`) in both languages before or with the switch, and draw loops with it in the diff runners.
 
 ## How to rerun
 

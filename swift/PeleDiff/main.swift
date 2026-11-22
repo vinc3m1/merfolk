@@ -186,6 +186,13 @@ func options(_ style: String?) -> LayeredOptions {
 }
 
 /// The curve run_pele.ts draws a style with.
+/// What `run_pele.ts` draws for a route of fewer than two points, which `routePath` is not written
+/// for: a self-loop's empty route gives "MNaN,NaN"; one point gives "M" at it, or NaN with `linear`
+/// (its end direction is 0/0 there). Both flatten to a single point.
+func shortDrawn(_ route: [Double], _ curve: String?) -> [Double] {
+    route.count < 3 || curve == "linear" ? [Double.nan, Double.nan] : [written(route[0]), written(route[1])]
+}
+
 func curve(_ style: String?) -> String? { style == "tracks" ? "step" : style == "straight" ? "linear" : nil }
 
 func run(_ file: String, _ outDir: String, _ reps: Int) throws {
@@ -232,8 +239,8 @@ func run(_ file: String, _ outDir: String, _ reps: Int) throws {
                 k += 3
             }
             s += pts.joined(separator: ",") + "],\"drawn\":["
-            // A self-loop has no route (the inputs drop them); upstream would draw "MNaN,NaN".
-            let flat = r.count >= 6 ? drawn(routePath(r, curve(g.style), 0.0, 0.0)) : []
+            // A self-loop has no route: Pele draws it with `loopPath`, which is not ported.
+            let flat = r.count >= 6 ? drawn(routePath(r, curve(g.style), 0.0, 0.0)) : shortDrawn(r, curve(g.style))
             var dp: [String] = []
             for j in 0..<(flat.count / 2) { dp.append("[\(number(flat[2 * j])),\(number(flat[2 * j + 1]))]") }
             s += dp.joined(separator: ",") + "],\"route\":[" + r.map(number).joined(separator: ",") + "]"

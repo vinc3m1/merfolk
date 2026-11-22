@@ -21,6 +21,7 @@ Tools used: Node 24.21, rustc 1.99.1, esbuild 0.28.2 from Pele's dev dependencie
 - `extract.ts`: extracts real flowcharts from the Mermaid and Pele sources into graph JSON with fixed node sizes.
 - `run_pele.ts`, `run_elk.mjs`, `rust/`: one runner per engine (`rust/` holds the pele-rs, dugong and bad-input runners). The Kotlin port's runner is `PeleDiff` in `merfolk-core`'s test sources (`./gradlew :merfolk-core:peleDiff`); the Swift port's is the `MerfolkPeleDiff` executable target (`swift run -c release MerfolkPeleDiff`).
 - `variants.mjs`: derives inputs with labels, edge lengths, group directions and styles, for the differential test.
+- `loops.mjs`: derives inputs with self-loops (which the bake-off drops), for the differential test.
 - `metrics.ts`, `compare.mjs`, `summary.mjs`: score the results and compare engines; `compare.mjs` also checks pele-rs against Pele coordinate by coordinate.
 - `badinput.ts`, `probe.mjs`: the bad-input probe.
 - `driver.mjs`: runs every engine over every input twice, in separate processes, with timeouts. Usage: `node driver.mjs <work> [engine ...]`.
@@ -37,7 +38,8 @@ node harness/gen.mjs out/inputs/syn
 for s in 1 2 3 4 5; do node harness/gen.mjs out/inputs/seeds $s; done
 node build/extract.mjs out/inputs/real src/merman/fixtures/flowchart src/pele/tests/corpus/flowchart-docs.json
 node harness/variants.mjs out/inputs/var out/inputs/syn out/inputs/real out/inputs/seeds
-for s in syn seeds real var; do node build/run_pele_3a2f075.mjs out/res/pele/$s 0 out/inputs/$s/*.json; done
+node harness/loops.mjs out/inputs/loop out/inputs/syn out/inputs/seeds out/inputs/real
+for s in syn seeds real var loop; do node build/run_pele_3a2f075.mjs out/res/pele/$s 0 out/inputs/$s/*.json; done
 # from the repo's kotlin/ directory, for each set:
 ./gradlew :merfolk-core:peleDiff -Ppele.args="<work>/out/res/kotlin/syn 0 <work>/out/inputs/syn"
 # back in <work>:
@@ -52,6 +54,8 @@ node harness/compare.mjs out/res/pele/syn out/res/swift/syn syn --strict
 
 - `variants.mjs` derives inputs with edge labels, edge lengths, per-group directions and the `tracks` and `straight` styles, which the bake-off inputs leave out. `run_pele.ts` and the Kotlin runner read those optional fields; on the bake-off inputs they behave as before.
 - `compare.mjs` also compares label positions and drawn curves (`routePath`, flattened as `common.ts` does) when both results have them.
+- A self-loop gets an empty route from Pele's layout (Pele's SVG step draws it with `loopPath`, which is not ported yet). `run_pele.ts` still passes it to `routePath`, which writes `MNaN,NaN`, so its drawn curve is one `[null,null]` point. Both port runners write the same. On the 1,290 `loop` inputs (2,331 self-loops) both ports are bit-identical to Pele.
+- Run the bundle of the current `run_pele.ts`: an older one that ignores `style` makes the `__trk`, `__str` and `loop` inputs look different.
 - `--strict` exits 1 on any difference.
 - To time the port, pass more reps (for example 30); the first runs include JIT warm-up.
 - The pele-rs runner needs only `pele` and `serde_json`. Drop `dugong` from `rust/Cargo.toml` if merman is not cloned.

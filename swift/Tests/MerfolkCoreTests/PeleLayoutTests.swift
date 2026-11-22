@@ -280,6 +280,21 @@ struct PeleLayoutTests {
         #expect(rejected(nodes, [CEdge(0, 1)], negativeHeadRoom).contains("spacing"))
     }
 
+    @Test func aCallersGroupsAndOrderOnlyAreRejected() {
+        // Only the compound layout sets these, per group. A caller's could index out of range
+        // (`of` 5 in a graph of 3), loop for ever (groups that are each other's parent) or return
+        // an empty layout (orderOnly), so the entry rejects them.
+        let bad = [
+            opt.withGroups(LayeredGroups([5, 5, 5], [0]), false),
+            opt.withGroups(LayeredGroups([0, 0, 1], [1, 0]), false),
+            LayeredOptions(nodeSep: 50.0, edgeSep: 16.0, rankSep: 50.0, portSep: 20.0, orderOnly: true),
+        ]
+        for options in bad {
+            let (nodes, edges) = simple()
+            #expect(rejected(nodes, edges, options).contains("groups and orderOnly"))
+        }
+    }
+
     @Test func tooManyItemsAreRejected() {
         var nodes: [CNode] = []
         for _ in 0..<(PeleLayout.maxItems + 1) { nodes.append(cnode(1.0, 1.0)) }
@@ -298,6 +313,44 @@ struct PeleLayoutTests {
         }
         #expect(used[0] > 0)
         #expect(used[0] == used[1])
+    }
+
+    /// A fixed compound graph, built the same way in the Kotlin test: two groups (one LR inside one TB), eight leaves.
+    private func fixedGraph() -> Graph {
+        var nodes: [CNode] = []
+        for g in 0..<2 {
+            let c = cnode(0.0, 0.0, g - 1)
+            c.isGroup = true
+            c.padX = 20.0
+            c.padTop = 30.0
+            c.padBottom = 20.0
+            c.span = Double.infinity
+            if g == 1 { c.dir = .LR }
+            nodes.append(c)
+        }
+        for i in 2..<10 {
+            let c = cnode(40.0 + Double((i * 37) % 120), 30.0 + Double((i * 11) % 40), i % 3 == 0 ? 1 : i % 3 == 1 ? 0 : -1)
+            c.span = c.w - 24
+            nodes.append(c)
+        }
+        for i in 0..<nodes.count { nodes[i].seq = Double(i) }
+        var edges: [CEdge] = []
+        for i in 2..<9 { edges.append(CEdge(i, i + 1, i == 4 ? 2 : 1, i % 2 == 0 ? 40.0 : 0.0, i % 2 == 0 ? 20.0 : 0.0)) }
+        edges.append(CEdge(2, 9))
+        edges.append(CEdge(3, 7))
+        edges.append(CEdge(9, 2))
+        return Graph(nodes: nodes, edges: edges, dir: .TB)
+    }
+
+    /// The same constant is in the Kotlin test.
+    private static let fixedGraphWork = 14_796
+
+    @Test func workUnitsMatchTheKotlinPort() {
+        // A budget stops both ports at the same place only while they charge the same units.
+        // Change both, and this number, together.
+        let control = Control()
+        #expect(lay(fixedGraph(), control: control).result != nil)
+        #expect(control.workUsed == Self.fixedGraphWork)
     }
 
     @Test func aBudgetStopsTheLayoutAtTheSamePlace() {

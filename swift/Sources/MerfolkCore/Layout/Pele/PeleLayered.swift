@@ -457,7 +457,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
             var prev = a
             if rb - ra > 1 { firstDummy[ei] = next }
             firstSeg[ei] = ce
-            if EFK != nil && !(e.reversed ? e.headFixed : e.tailFixed) { EFK![ce] = e.reversed ? End.ARRIVES : End.LEAVES }
+            if EFK != nil && !(e.reversed ? e.headFixed : e.tailFixed) { EFK?[ce] = e.reversed ? End.ARRIVES : End.LEAVES }
             // Swift: stride, since `ra + 1 ..< rb` traps where Kotlin's `until` is just empty.
             for r in stride(from: ra + 1, to: rb, by: 1) {
                 let d = next
@@ -483,7 +483,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
             ET[ce] = b
             EFD[ce] = prev == a ? aDx : 0.0
             ETD[ce] = bDx
-            if ETK != nil && !(e.reversed ? e.tailFixed : e.headFixed) { ETK![ce] = e.reversed ? End.LEAVES : End.ARRIVES }
+            if ETK != nil && !(e.reversed ? e.tailFixed : e.headFixed) { ETK?[ce] = e.reversed ? End.LEAVES : End.ARRIVES }
             lastSeg[ei] = ce
             ce += 1
         }
@@ -737,14 +737,14 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
             let end = d0 < 0 ? d0 : d0 + span[ei] - 1
             for d in stride(from: d0, to: end, by: 1) {
                 // So is one that has a bend left out in a rank of labels: its curve crosses that rank.
-                let bare = empty != nil && empty![RANK[d]] == 1
+                let bare = (empty?[RANK[d]] ?? 0) == 1
                 if !opt.tracks && bare != onLine[d] { twin = true }
             }
             if twin { continue }
             var x = xs[EF[firstSeg[ei]]] + g.EFD[firstSeg[ei]]
             var rank = RANK[EF[firstSeg[ei]]]
             for d in stride(from: d0, to: end, by: 1) {
-                if empty != nil && empty![RANK[d]] != 0 { continue }
+                if (empty?[RANK[d]] ?? 0) != 0 { continue }
                 pieces.from.append(x)
                 pieces.to.append(xs[d])
                 pieces.rank.append(rank)
@@ -814,10 +814,10 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     if let pieces {
         var room = [Double](repeating: 0.0, count: maxRank + 1)
         for r in 0..<maxRank {
-            if empty != nil && empty![r] != 0 { continue }
+            if (empty?[r] ?? 0) != 0 { continue }
             var next = r + 1
             room[r] = gapUnder[r]
-            while next < maxRank && empty != nil && empty![next] != 0 {
+            while next < maxRank && (empty?[next] ?? 0) != 0 {
                 room[r] += gapUnder[next]
                 next += 1
             }
@@ -846,7 +846,8 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     // Where a piece runs across its gap, or would on another track of its group: its tracks sit
     // in the middle of the gap, the first at the top.
     func trackY(_ piece: Int, _ onTrack: Int) -> Double {
-        let p = pieces!
+        // Swift: called only where there are pieces; Kotlin's `pieces!!`.
+        guard let p = pieces else { return 0.0 }
         let r = p.rank[piece]
         let top = bandBottom[r]
         let bottom = bandTop[below[r]]
@@ -1061,8 +1062,7 @@ package func orient(_ nodes: [LNode], _ edges: [LEdge]) {
         if state[root] != 0 { continue }
         stack.append(root)
         state[root] = 1
-        while !stack.isEmpty {
-            let v = stack.last!
+        while let v = stack.last {
             if cursor[v] < start[v + 1] {
                 let e = edges[out[cursor[v]]]
                 cursor[v] += 1
@@ -1351,7 +1351,7 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
     let layerStart = g.layerStart
     let order = g.order
     let pos = g.pos
-    func placed(_ v: Int) -> Bool { KIND[v] == Kind.LABEL || (KIND[v] == Kind.DUMMY && !(empty != nil && empty![RANK[v]] == 1)) }
+    func placed(_ v: Int) -> Bool { KIND[v] == Kind.LABEL || (KIND[v] == Kind.DUMMY && !((empty?[RANK[v]] ?? 0) == 1)) }
     // Where segment `e` ends on the way up (side 0) or down, and how many ends share that side of
     // the node there: none for a point that is not on a node. Upstream returns both as a pair.
     func endX(_ e: Int, _ side: Int) -> Double {
@@ -1614,7 +1614,7 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
     let layerStart = g.layerStart
     let order = g.order
     let pos = g.pos
-    func passed(_ u: Int) -> Bool { empty != nil && KIND[u] == Kind.DUMMY && empty![RANK[u]] == 1 }
+    func passed(_ u: Int) -> Bool { empty != nil && KIND[u] == Kind.DUMMY && empty?[RANK[u]] == 1 }
     // Each edge from one point that is held in place to the next, past the bends in ranks that hold nothing else.
     var a: [Int] = []
     var b: [Int] = []
@@ -1770,7 +1770,7 @@ private func assignTracks(
         levels.append(0)
         if abs(from[k] - to[k]) < IN_LINE { continue }
         if byRank[rank[k]] != nil {
-            byRank[rank[k]]!.append(k)
+            byRank[rank[k]]?.append(k)
         } else {
             var created: [Int] = []
             created.append(k)
@@ -1996,7 +1996,7 @@ private func assignTracks(
     var beside = [Bool](repeating: false, count: total)
     for ro in 0..<rankOrder.count {
         let r = rankOrder[ro]
-        var all = byRank[r]!
+        var all = byRank[r] ?? []
         if !curved {
             trackCount[r] = try lay(&all)
             // Swift: Kotlin's `lay` sorts the list held in byRank itself; write it back to match.
@@ -2306,7 +2306,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 var next = 0
                 for i in layerStart[r + 1]..<layerStart[r + 2] {
                     let v = g.order[i]
-                    for k in predStart[v]..<predStart[v + 1] { place![predE[k]] = next + placeIn[predE[k]] }
+                    for k in predStart[v]..<predStart[v + 1] { place?[predE[k]] = next + placeIn[predE[k]] }
                     next += places[v]
                 }
                 southLen = next
@@ -2319,7 +2319,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 let to = succStart[v + 1]
                 let t0 = t
                 for k in from..<to {
-                    targets[t] = place != nil ? place![leaving[k]] : g.pos[ET[succE[k]]]
+                    targets[t] = place?[leaving[k]] ?? g.pos[ET[succE[k]]]
                     t += 1
                 }
                 let d = t - t0
@@ -2376,19 +2376,21 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     // Keep groups contiguous, ordering each by its mean key.
     let groups = groupParent?.count ?? 0
     var depth = [Int](repeating: 0, count: groups)
-    for gr in 0..<groups {
-        var p = gr
-        while p >= 0 {
-            depth[gr] += 1
-            p = groupParent![p]
+    if let groupParent {
+        for gr in 0..<groups {
+            var p = gr
+            while p >= 0 {
+                depth[gr] += 1
+                p = groupParent[p]
+            }
         }
     }
     var groupSum = [Double](repeating: 0.0, count: groups)
     var groupCount = [Int](repeating: 0, count: groups)
     var groupFirst = [Int](repeating: 0, count: groups)
     func arrange(_ r: Int, _ key: [Double]) {
-        let grp = GRP!
-        let parent = groupParent!
+        // Swift: called only with groups; Kotlin's `GRP!!` and `groupParent!!`.
+        guard let grp = GRP, let parent = groupParent else { return }
         let s = layerStart[r]
         let e = layerStart[r + 1]
         for i in s..<e {
@@ -2562,7 +2564,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 while i + 1 < layerStart[r + 1] {
                     let a = g.order[i]
                     let b = g.order[i + 1]
-                    if pinOf(a) != pinOf(b) || (GRP != nil && GRP![a] != GRP![b]) {
+                    if pinOf(a) != pinOf(b) || (GRP != nil && GRP?[a] != GRP?[b]) {
                         i += 1
                         continue
                     }

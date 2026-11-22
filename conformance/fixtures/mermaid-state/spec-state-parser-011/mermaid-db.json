@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "pending",
+      "id": "edge0",
+      "label": "recoverable error (ex: timeout)",
+      "start": "locked"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "locked",
+      "label": "locked",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "pending",
+      "label": "pending",
+      "shape": "rect"
+    }
+  ]
+}

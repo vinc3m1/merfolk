@@ -1,0 +1,24 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "long1",
+      "label": "A long long name",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "longlonglongid",
+      "label": "A",
+      "shape": "rect"
+    }
+  ]
+}

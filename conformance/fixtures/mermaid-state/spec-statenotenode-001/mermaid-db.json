@@ -1,0 +1,84 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge0",
+      "label": "",
+      "start": "A"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "Composite----note-1",
+      "id": "Composite-Composite----note-1",
+      "label": null,
+      "pattern": "dashed",
+      "start": "Composite"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Composite",
+      "isGroup": true,
+      "label": "Composite",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "parentId": "Composite",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "B",
+      "parentId": "Composite",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "id": "Composite----parent",
+      "isGroup": true,
+      "label": "hello",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "Composite----note-1",
+      "label": "hello",
+      "parentId": "Composite----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge0",
+      "label": "ACT",
+      "start": "Inactive"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Active",
+      "id": "edge1",
+      "label": "LOG",
+      "start": "Active"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Active",
+      "isGroup": true,
+      "label": "Active",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Idle",
+      "label": "Idle",
+      "parentId": "Active",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Inactive",
+      "label": "Inactive",
+      "shape": "rect"
+    }
+  ]
+}

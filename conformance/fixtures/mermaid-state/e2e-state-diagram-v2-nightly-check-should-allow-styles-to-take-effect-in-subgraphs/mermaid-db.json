@@ -1,0 +1,47 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "roundWithTitle",
+      "isGroup": true,
+      "label": "roundWithTitle",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "stroke:#00f",
+        "fill:black",
+        "color:white"
+      ],
+      "id": "C",
+      "label": "Black with white text",
+      "parentId": "roundWithTitle",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "stroke:#00f",
+        "fill:black",
+        "color:white"
+      ],
+      "id": "D",
+      "label": "Black with white text",
+      "shape": "rect"
+    }
+  ]
+}

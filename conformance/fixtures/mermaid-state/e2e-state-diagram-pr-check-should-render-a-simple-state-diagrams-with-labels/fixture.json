@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram with a linear chain from State1 branching out to four sibling states, each transition carrying its own text label (Transition 1-5), exercising labeled-edge rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/pr-check/should-render-a-simple-state-diagrams-with-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

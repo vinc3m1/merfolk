@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "s52",
+      "id": "edge0",
+      "label": "",
+      "start": "s51"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "s51",
+      "label": "s51",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "s52",
+      "label": "s52",
+      "shape": "rect"
+    }
+  ]
+}

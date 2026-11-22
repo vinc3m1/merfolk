@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "a8",
+      "id": "edge0",
+      "label": "A transition",
+      "start": "a7"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "a7",
+      "label": "a7",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "a8",
+      "label": "a8",
+      "shape": "rect"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Regression fixture for issue #1433: the simplest possible state diagram shape ([*] --> State1 --> [*]), a minimal start/end transition used as a baseline rendering check.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/1433-should-render-a-simple-state-diagram-with-a-title.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

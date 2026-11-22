@@ -1,0 +1,103 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "TN1----note-0",
+      "id": "TN1-TN1----note-0",
+      "label": null,
+      "pattern": "dashed",
+      "start": "TN1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "TN2",
+      "id": "edge1",
+      "label": "",
+      "start": "TN1"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "TN2",
+      "id": "TN2----note-2-TN2",
+      "label": null,
+      "pattern": "dashed",
+      "start": "TN2----note-2"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TN1",
+      "label": "The state with a note",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TN1----parent",
+      "isGroup": true,
+      "label": "Important information! You can write\n         notes.",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "TN1----note-0",
+      "label": "Important information! You can write\n         notes.",
+      "parentId": "TN1----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TN2",
+      "label": "TN2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TN2----parent",
+      "isGroup": true,
+      "label": "This is the note to the left.",
+      "position": "left of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "TN2----note-2",
+      "label": "This is the note to the left.",
+      "parentId": "TN2----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

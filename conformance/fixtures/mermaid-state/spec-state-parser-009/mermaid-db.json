@@ -1,0 +1,87 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "bigState1",
+      "id": "edge0",
+      "label": "should point to \\nBig State 1 container",
+      "start": "namedState1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "bigState2",
+      "id": "edge1",
+      "label": "should point to \\nbigState2 container",
+      "start": "namedState2"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "namedState1",
+      "label": "Small State 1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "bigState1",
+      "isGroup": true,
+      "label": "Big State 1",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "bigState1InternalState",
+      "label": "bigState1InternalState",
+      "parentId": "bigState1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "namedState2",
+      "label": "Small State 2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "bigState2",
+      "isGroup": true,
+      "label": "bigState2",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "bigState2InternalState",
+      "label": "bigState2InternalState",
+      "parentId": "bigState2",
+      "shape": "rect"
+    }
+  ]
+}

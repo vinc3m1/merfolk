@@ -1,0 +1,17 @@
+{
+  "description": "State1 has a single-line description while State2's description is built from two separate `State2:` declarations that get concatenated into a multi-line description - tests the multi-part description accumulation syntax.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-states-with-descriptions-including-multi-line-descriptions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

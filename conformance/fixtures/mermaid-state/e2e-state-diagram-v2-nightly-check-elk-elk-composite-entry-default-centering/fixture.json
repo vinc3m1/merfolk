@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-multiple-composite-states.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/tmp-v12.0.0-faulty-diags/state-diagram.mmd (frontmatter removed)"
+  ],
+  "description": "Two chained composite states under the ELK layout - TV (Off/On) transitioning into Console, which itself nests a further composite Playing (Alive/Dead) - verifying ELK centers each composite's entry/ initial-state arrow by default.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/elk/elk-composite-entry-default-centering.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

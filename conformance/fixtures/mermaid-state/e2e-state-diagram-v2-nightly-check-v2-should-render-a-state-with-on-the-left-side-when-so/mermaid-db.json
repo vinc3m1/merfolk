@@ -1,0 +1,51 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "State1",
+      "id": "State1----note-0-State1",
+      "label": null,
+      "pattern": "dashed",
+      "start": "State1----note-0"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "The state with a note with minus - and plus + in it",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1----parent",
+      "isGroup": true,
+      "label": "Important information! You can write\n  notes with . and  in them.",
+      "position": "left of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "State1----note-0",
+      "label": "Important information! You can write\n  notes with . and  in them.",
+      "parentId": "State1----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

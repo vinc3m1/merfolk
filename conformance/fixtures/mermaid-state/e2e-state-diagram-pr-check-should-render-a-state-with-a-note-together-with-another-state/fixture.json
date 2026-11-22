@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram note rendering with special characters (+, -) in the state description, note text, and transition label, plus an HTML <br/> line break inside a note-left annotation.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/pr-check/should-render-a-state-with-a-note-together-with-another-state.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

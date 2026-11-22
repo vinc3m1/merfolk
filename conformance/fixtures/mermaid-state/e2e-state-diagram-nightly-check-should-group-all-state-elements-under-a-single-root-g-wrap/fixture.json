@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram with a small traffic-light-style state machine (Still/Moving/Crash) used to verify that all rendered state elements are grouped under a single root SVG `g` wrapper.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-group-all-state-elements-under-a-single-root-g-wrapper.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

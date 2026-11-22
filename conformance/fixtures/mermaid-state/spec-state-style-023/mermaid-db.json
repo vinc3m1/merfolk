@@ -1,0 +1,30 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "background:#bbb"
+      ],
+      "id": "id1",
+      "label": "id1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "background:#bbb"
+      ],
+      "id": "id2",
+      "label": "id2",
+      "shape": "rect"
+    }
+  ]
+}

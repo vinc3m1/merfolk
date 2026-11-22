@@ -1,0 +1,69 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "State1----note-0",
+      "id": "State1-State1----note-0",
+      "label": null,
+      "pattern": "dashed",
+      "start": "State1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2",
+      "id": "edge1",
+      "label": "",
+      "start": "State1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "State1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1----parent",
+      "isGroup": true,
+      "label": "this sentence contains send note inside the note text",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "State1----note-0",
+      "label": "this sentence contains send note inside the note text",
+      "parentId": "State1----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State2",
+      "label": "State2",
+      "shape": "rect"
+    }
+  ]
+}

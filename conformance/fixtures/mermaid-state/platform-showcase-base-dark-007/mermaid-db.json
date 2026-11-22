@@ -1,0 +1,372 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Active",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NumLockOff",
+      "id": "edge1",
+      "label": "",
+      "start": "divider-1_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NumLockOn",
+      "id": "edge2",
+      "label": "EvNumLockPressed",
+      "start": "NumLockOff"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NumLockOff",
+      "id": "edge3",
+      "label": "EvNumLockPressed",
+      "start": "NumLockOn"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "CapsLockOff",
+      "id": "edge4",
+      "label": "",
+      "start": "divider-2_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "CapsLockOn",
+      "id": "edge5",
+      "label": "EvCapsLockPressed",
+      "start": "CapsLockOff"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "CapsLockOff",
+      "id": "edge6",
+      "label": "EvCapsLockPressed",
+      "start": "CapsLockOn"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "ScrollLockOff",
+      "id": "edge7",
+      "label": "",
+      "start": "generated-1_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "ScrollLockOn",
+      "id": "edge8",
+      "label": "EvCapsLockPressed",
+      "start": "ScrollLockOff"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "ScrollLockOff",
+      "id": "edge9",
+      "label": "EvCapsLockPressed",
+      "start": "ScrollLockOn"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge10",
+      "label": "",
+      "start": "A"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "A",
+      "id": "edge11",
+      "label": "",
+      "start": "B"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "SomethingElse2",
+      "id": "edge12",
+      "label": "",
+      "start": "Active"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "SomethingElse2----note-13",
+      "id": "SomethingElse2-SomethingElse2----note-13",
+      "label": null,
+      "pattern": "dashed",
+      "start": "SomethingElse2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge14",
+      "label": "",
+      "start": "SomethingElse2"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Active",
+      "isGroup": true,
+      "label": "Active",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Active",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "divider-1_start",
+      "label": "divider-1_start",
+      "parentId": "divider-1",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "NumLockOff",
+      "label": "NumLockOff",
+      "parentId": "divider-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "NumLockOn",
+      "label": "NumLockOn",
+      "parentId": "divider-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-2",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Active",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "divider-2_start",
+      "label": "divider-2_start",
+      "parentId": "divider-2",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "CapsLockOff",
+      "label": "CapsLockOff",
+      "parentId": "divider-2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "CapsLockOn",
+      "label": "CapsLockOn",
+      "parentId": "divider-2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "generated-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Active",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "generated-1_start",
+      "label": "generated-1_start",
+      "parentId": "generated-1",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "ScrollLockOff",
+      "label": "ScrollLockOff",
+      "parentId": "generated-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "ScrollLockOn",
+      "label": "ScrollLockOn",
+      "parentId": "generated-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "SomethingElse",
+      "isGroup": true,
+      "label": "SomethingElse",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "parentId": "SomethingElse",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "B",
+      "parentId": "SomethingElse",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "SomethingElse2",
+      "label": "SomethingElse2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "SomethingElse2----parent",
+      "isGroup": true,
+      "label": "This is the note to the right.",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "SomethingElse2----note-13",
+      "label": "This is the note to the right.",
+      "parentId": "SomethingElse2----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_end",
+      "label": "root_end",
+      "shape": "stateEnd"
+    }
+  ]
+}

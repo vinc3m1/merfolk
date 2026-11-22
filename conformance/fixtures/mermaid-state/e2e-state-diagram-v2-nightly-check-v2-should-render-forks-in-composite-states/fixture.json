@@ -1,0 +1,17 @@
+{
+  "description": "The same fork/join pattern as v2-should-render-forks-and-joins.mmd (`<<fork>>` splitting into State2/State3, `<<join>>` merging into State4), but nested inside a composite state (TV) instead of at the top level - tests fork/join rendering within a composite boundary.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-forks-in-composite-states.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

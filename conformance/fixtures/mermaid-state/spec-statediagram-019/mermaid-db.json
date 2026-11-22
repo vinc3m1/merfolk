@@ -1,0 +1,193 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State1",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2",
+      "id": "edge1",
+      "label": "Succeeded",
+      "start": "State1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge2",
+      "label": "Aborted",
+      "start": "State1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State3",
+      "id": "edge3",
+      "label": "Succeeded",
+      "start": "State2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge4",
+      "label": "Aborted",
+      "start": "State2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "long1",
+      "id": "edge5",
+      "label": "",
+      "start": "State3_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "long1",
+      "id": "edge6",
+      "label": "New Data",
+      "start": "long1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "ProcessData",
+      "id": "edge7",
+      "label": "Enough Data",
+      "start": "long1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State3",
+      "id": "edge8",
+      "label": "Failed",
+      "start": "State3"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge9",
+      "label": "Succeeded / Save Result",
+      "start": "State3"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge10",
+      "label": "Aborted",
+      "start": "State3"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "State1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State2",
+      "label": "State2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_end",
+      "label": "root_end",
+      "shape": "stateEnd"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State3",
+      "isGroup": true,
+      "label": "State3",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "description": [
+        "Just a test"
+      ],
+      "id": "long1",
+      "label": "Accumulate Enough Data\nLong State Name",
+      "parentId": "State3",
+      "shape": "rectWithTitle"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State3_start",
+      "label": "State3_start",
+      "parentId": "State3",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "ProcessData",
+      "label": "ProcessData",
+      "parentId": "State3",
+      "shape": "rect"
+    }
+  ]
+}

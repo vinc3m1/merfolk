@@ -1,0 +1,17 @@
+{
+  "description": "State1 (with a `note right of`) transitioning to State2 (with a `note left of`), rendered under the ELK layout; guards against ELK reserving title-width space for a note group's label, which would push the states apart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/elk/elk-notes-keep-their-layout.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

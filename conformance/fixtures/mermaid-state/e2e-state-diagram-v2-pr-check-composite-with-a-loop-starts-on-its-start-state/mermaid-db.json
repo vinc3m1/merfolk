@@ -1,0 +1,126 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Still",
+      "id": "edge0",
+      "label": "",
+      "start": "apa_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "apa_end",
+      "id": "edge1",
+      "label": "",
+      "start": "Still"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Moving",
+      "id": "edge2",
+      "label": "",
+      "start": "Still"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Still",
+      "id": "edge3",
+      "label": "",
+      "start": "Moving"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Crash",
+      "id": "edge4",
+      "label": "",
+      "start": "Moving"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "apa_end",
+      "id": "edge5",
+      "label": "",
+      "start": "Crash"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "apa",
+      "isGroup": true,
+      "label": "apa",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "apa_start",
+      "label": "apa_start",
+      "parentId": "apa",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Still",
+      "label": "Still",
+      "parentId": "apa",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "apa_end",
+      "label": "apa_end",
+      "parentId": "apa",
+      "shape": "stateEnd"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Moving",
+      "label": "Moving",
+      "parentId": "apa",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Crash",
+      "label": "Crash",
+      "parentId": "apa",
+      "shape": "rect"
+    }
+  ]
+}

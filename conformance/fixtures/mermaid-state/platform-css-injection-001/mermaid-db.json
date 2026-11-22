@@ -1,0 +1,45 @@
+{
+  "classDefs": [
+    {
+      "id": "x",
+      "styles": [
+        "}}body{.otp{border: 1px solid red}.otp{color: red}.otp-1{ background-image: url(\"https://example.test/1.png\")}.otp-2{ background-image: url(\"https://example.test/2.png\")}.otp-3{ background-image: url(\"https://example.test/3.png\")}.otp-4{ background-image: url(\"https://example.test/4.png\")}.otp-5{ background-image: url(\"https://example.test/5.png\")}}"
+      ],
+      "textStyles": [
+        "}}body{.otp{border: 1px solid red}.otp{fill: red}.otp-1{ background-image: url(\"https://example.test/1.png\")}.otp-2{ background-image: url(\"https://example.test/2.png\")}.otp-3{ background-image: url(\"https://example.test/3.png\")}.otp-4{ background-image: url(\"https://example.test/4.png\")}.otp-5{ background-image: url(\"https://example.test/5.png\")}}"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "A",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": "rect"
+    }
+  ]
+}

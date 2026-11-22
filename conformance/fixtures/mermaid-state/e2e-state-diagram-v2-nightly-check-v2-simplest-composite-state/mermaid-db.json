@@ -1,0 +1,29 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Parent",
+      "isGroup": true,
+      "label": "Parent",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "C",
+      "label": "C",
+      "parentId": "Parent",
+      "shape": "rect"
+    }
+  ]
+}

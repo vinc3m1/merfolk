@@ -1,0 +1,51 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "State1----note-0",
+      "id": "State1-State1----note-0",
+      "label": null,
+      "pattern": "dashed",
+      "start": "State1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "The state with a note",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1----parent",
+      "isGroup": true,
+      "label": "Important information! You can write\n  notes.",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "State1----note-0",
+      "label": "Important information! You can write\n  notes.",
+      "parentId": "State1----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

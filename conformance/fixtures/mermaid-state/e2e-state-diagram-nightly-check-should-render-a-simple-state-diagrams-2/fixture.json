@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram with State1 branching to two sibling states (State2, State3) and also transitioning directly to the final state, a slightly more branched variant than should-render-a-simple-state-diagrams.mmd (single linear path) and should-render-a-simple-state-diagram.mmd (v2 syntax).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-simple-state-diagrams-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

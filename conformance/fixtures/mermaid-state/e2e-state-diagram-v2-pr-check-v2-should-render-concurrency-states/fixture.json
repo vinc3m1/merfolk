@@ -1,0 +1,17 @@
+{
+  "description": "Composite state \"Active\" split into three concurrent regions via the `--` divider syntax (NumLock, CapsLock, ScrollLock toggles), exercising concurrency/orthogonal region rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/v2-should-render-concurrency-states.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

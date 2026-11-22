@@ -1,0 +1,89 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "s2",
+      "isGroup": true,
+      "label": "s2",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "s2",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "s3",
+      "label": "s3",
+      "parentId": "divider-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-2",
+      "isGroup": true,
+      "label": "",
+      "parentId": "s2",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "s4",
+      "label": "s4",
+      "parentId": "divider-2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "generated-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "s2",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "55",
+      "label": "55",
+      "parentId": "generated-1",
+      "shape": "rect"
+    }
+  ]
+}

@@ -10,13 +10,13 @@ package com.makeramen.merfolk.core
 // linear scale's `bimap` (`r0 * (1 - t) + r1 * t`, with the ends swapped for a descending domain) and
 // the band scale's `rescale` with `paddingInner(1)`, `paddingOuter(0)` and `align(0.5)`.
 //
-// d3's tickSpec takes `Math.floor(Math.log10(step))`, which no IEEE operation gives exactly. merfolk
+// d3's tickSpec takes the floor of the step's base-10 logarithm, which no IEEE operation gives exactly. merfolk
 // takes the largest power of ten, as JavaScript parses `1e<k>`, that is not above the step: the same
 // power but for a step within a few units in the last place below a power of ten, where V8's
 // logarithm rounds up. There d3's power is one more and its `error` (`step / 10^power`) just under 1
 // instead of just under 10, so the factor is 1 instead of 10 and the increment `10^power * factor`
-// the same number: below 10^22 both products are exact, so the ticks are the same. Math.pow(10, k) in
-// V8 is the correctly rounded 10^k for every k, as the parse is.
+// the same number: below 10^22 both products are exact, so the ticks are the same. V8's power of ten
+// is the correctly rounded 10^k for every k, as the parse is.
 
 internal object XyChartScale {
     private val E10 = sqrt(50.0)
@@ -26,10 +26,10 @@ internal object XyChartScale {
     /** 10^k for k from -324 to 309, as JavaScript parses `1e<k>`: 0 at the bottom, Infinity at the top. */
     private val POWERS = DoubleArray(634) { ("1e" + (it - 324)).toDouble() }
 
-    /** Math.pow(10, [k]): the correctly rounded 10^k (0 below the smallest subnormal, Infinity above the largest double). */
+    /** JavaScript's 10 to the power [k]: the correctly rounded 10^k (0 below the smallest subnormal, Infinity above the largest double). */
     fun powerOfTen(k: Int): Double = if (k < -324) 0.0 else if (k > 309) Double.POSITIVE_INFINITY else POWERS[k + 324]
 
-    /** `Math.floor(Math.log10(x))` for a finite [x] above 0, as described above. */
+    /** The floor of [x]'s base-10 logarithm as V8 computes it, for a finite [x] above 0, as described above. */
     fun decade(x: Double): Int {
         var lo = -324
         var hi = 309
@@ -41,7 +41,7 @@ internal object XyChartScale {
         return lo
     }
 
-    /** JavaScript's Math.round: the nearest integer, a half rounded up. */
+    /** JavaScript's rounding to a whole number: the nearest integer, a half rounded up. */
     fun jsRound(x: Double): Double {
         val r = floor(x)
         return if (x - r >= 0.5) r + 1.0 else r
@@ -58,8 +58,9 @@ internal object XyChartScale {
         val i2 = spec[1]
         val inc = spec[2]
         if (!(i2 >= i1)) return emptyList()
-        val n = (i2 - i1 + 1.0).toInt()
-        if (n > MAX_TICKS) return emptyList()
+        val span = i2 - i1 + 1.0
+        if (!(span <= MAX_TICKS.toDouble())) return emptyList()
+        val n = span.toInt()
         val out = ArrayList<Double>(n)
         for (i in 0 until n) {
             val k = i.toDouble()

@@ -845,13 +845,13 @@ internal object XyChartScene {
         texts.measure()
         for (it in items) {
             val m = texts.get(it.text, it.size)
-            val left = when (it.h) {
+            val lx = when (it.h) {
                 H_LEFT -> it.x
                 H_CENTER -> it.x - m.width / 2.0
                 else -> it.x - m.width
             }
-            val top = if (it.v == V_TOP) it.y else if (it.v == V_BOTTOM) it.y - m.height else it.y - m.height / 2.0
-            val op = SceneText.placed(texts.request(it.text, it.size), m, left, top, m.width, TextAlign.CENTER, it.color)
+            val ty = if (it.v == V_TOP) it.y else if (it.v == V_BOTTOM) it.y - m.height else it.y - m.height / 2.0
+            val op = SceneText.placed(texts.request(it.text, it.size), m, lx, ty, m.width, TextAlign.CENTER, it.color)
             out.add(if (it.rotation == 0.0) op else DrawOp.Text(op.text, op.size, op.weight, op.color, op.box, op.lines, op.spans, op.direction, TextRotation(it.rotation, it.x, it.y)))
         }
         items.clear()
@@ -933,9 +933,12 @@ internal object XyChartScene {
         var text = DEFAULT_PALETTE
         for (v in model.themeVariables) if (v.name == "xyChart.plotColorPalette") text = v.value
         val out = ArrayList<Rgba>()
-        for (part in text.split(',')) {
-            val c = ThemeColor.parseOverride(MermaidLexing.jsTrim(part))
+        var from = 0
+        for (k in 0..text.length) {
+            if (k < text.length && text[k] != ',') continue
+            val c = ThemeColor.parseOverride(MermaidLexing.jsTrim(text.substring(from, k)))
             out.add(c?.toRgba() ?: Rgba(0, 0, 0, 0xff))
+            from = k + 1
         }
         return out
     }

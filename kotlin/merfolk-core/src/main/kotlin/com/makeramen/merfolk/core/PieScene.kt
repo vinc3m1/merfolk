@@ -72,6 +72,7 @@ internal object PieTrig {
      * multiple of a quarter turn is exactly 0 or ±1 and equal fractions give equal results.
      */
     fun sinCosFraction(num: Int, den: Int): DoubleArray {
+        if (den <= 0 || num < 0) return doubleArrayOf(0.0, 1.0)
         val q4 = 4L * num.toLong()
         val quadrant = ((q4 / den.toLong()) % 4L).toInt()
         val f = (q4 % den.toLong()).toDouble() / den.toDouble()

@@ -78,8 +78,8 @@ internal class RadarParser(private val ctx: ParseContext) {
     private var labelFailed = false
     private var showLegend: Boolean? = null
     private var ticks: Double? = null
-    private var max: Double? = null
-    private var min: Double? = null
+    private var maxOption: Double? = null
+    private var minOption: Double? = null
     private var graticule: RadarGraticule? = null
 
     init {
@@ -121,7 +121,7 @@ internal class RadarParser(private val ctx: ParseContext) {
         if (t > MAX_TICKS) t = MAX_TICKS
         return ctx.result(
             RadarModel(
-                title, axes, curves, showLegend ?: true, t, max, min ?: 0.0, graticule ?: RadarGraticule.CIRCLE, accTitle, accDescr,
+                title, axes, curves, showLegend ?: true, t, maxOption, minOption ?: 0.0, graticule ?: RadarGraticule.CIRCLE, accTitle, accDescr,
                 if (fmTitle.isNullOrEmpty()) null else fmTitle, section.settings(), reader?.themeVariables() ?: emptyList(),
             ),
         )
@@ -388,8 +388,8 @@ internal class RadarParser(private val ctx: ParseContext) {
         }
         if (legend != null) showLegend = legend
         if (tickCount != null) ticks = tickCount
-        if (maxValue != null) max = maxValue
-        if (minValue != null) min = minValue
+        if (maxValue != null) maxOption = maxValue
+        if (minValue != null) minOption = minValue
         if (rings != null) graticule = rings
         addStatement(s, prevEnd, StatementKind.SETTING)
     }

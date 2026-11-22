@@ -16,7 +16,7 @@ package com.makeramen.merfolk.core
 // No trigonometry: axis i of n points at `i / n` of a turn from twelve o'clock, so its direction is
 // (sin, −cos) of that turn, which PieTrig.sinCosFraction gives: the quarter turns counted exactly in
 // whole numbers and the rest by the pie chart's polynomials (exact 0 and ±1 at the quarter turns; for
-// any other axis count Mermaid's Math.cos and Math.sin differ from these in the last bits only).
+// any other axis count Mermaid's JavaScript cosines and sines differ from these in the last bits only).
 //
 // Colours are the redux themes' as Mermaid's radar styles take them: the curves `cScale0` to
 // `cScale11` at `radar.curveOpacity` (0.5) with a solid outline, the rings `radar.graticuleColor`

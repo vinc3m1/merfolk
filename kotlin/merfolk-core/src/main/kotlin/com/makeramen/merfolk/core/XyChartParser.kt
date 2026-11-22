@@ -252,8 +252,8 @@ internal class XyChartParser(private val ctx: ParseContext) {
             axisTitle = clean(label)
         }
         var categories: List<String>? = null
-        var min = 0.0
-        var max = 0.0
+        var lo = 0.0
+        var hi = 0.0
         var range = false
         if (x && type(k) == XyChartTok.SQUARE_BRACES_START) {
             val list = ArrayList<String>()
@@ -275,11 +275,11 @@ internal class XyChartParser(private val ctx: ParseContext) {
                 val what = if (x) "a title, categories such as [a, b] or a range such as 0 --> 10" else "a title or a range such as 0 --> 10"
                 return fail(k, "Expected $what, found ${describe(k)}")
             }
-            min = JsNumber.parse(raw(k++))
+            lo = JsNumber.parse(raw(k++))
             if (type(k) != XyChartTok.ARROW_DELIMITER) return fail(k, "Expected '-->' after the range's first number, found ${describe(k)}")
             k++
             if (type(k) != XyChartTok.NUMBER) return fail(k, "Expected a number after '-->', found ${describe(k)}")
-            max = JsNumber.parse(raw(k++))
+            hi = JsNumber.parse(raw(k++))
             range = true
         }
         // The axis data's action runs first, then the title's (an x-axis without one gets "").
@@ -289,13 +289,13 @@ internal class XyChartParser(private val ctx: ParseContext) {
                 xCategories = categories
                 hasSetXAxis = true
             } else if (range) {
-                setXAxisRange(min, max)
+                setXAxisRange(lo, hi)
             }
             if (axisTitle != null || categories != null || range) xTitle = axisTitle ?: ""
         } else {
             if (range) {
-                yMin = min
-                yMax = max
+                yMin = lo
+                yMax = hi
                 hasSetYAxis = true
             }
             yTitle = axisTitle ?: ""
@@ -403,14 +403,14 @@ internal class XyChartParser(private val ctx: ParseContext) {
     }
 
     internal companion object {
-        /** JavaScript's `Math.min` of two numbers: NaN if either is, and -0 below +0. */
+        /** JavaScript's smaller of two numbers (its `min`): NaN if either is, and -0 below +0. */
         fun jsMin(a: Double, b: Double): Double {
             if (a.isNaN() || b.isNaN()) return Double.NaN
             if (a == b) return if (a == 0.0 && (1.0 / a) < 0.0) a else b
             return if (a < b) a else b
         }
 
-        /** JavaScript's `Math.max` of two numbers: NaN if either is, and +0 above -0. */
+        /** JavaScript's larger of two numbers (its `max`): NaN if either is, and +0 above -0. */
         fun jsMax(a: Double, b: Double): Double {
             if (a.isNaN() || b.isNaN()) return Double.NaN
             if (a == b) return if (a == 0.0 && (1.0 / a) > 0.0) a else b

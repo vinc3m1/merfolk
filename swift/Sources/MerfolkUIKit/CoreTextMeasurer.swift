@@ -202,7 +202,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
             // widest word when that is wider (TextRequest.breakWords), with a little to spare. Text
             // whose every paragraph fits on one line has no word wider than the width, so the word
             // pass (a tokenizer and a width per word) runs only for text that wraps.
-            let fits = Self.paragraphs(units).allSatisfy { width(typesetter, $0.lowerBound, $0.upperBound) <= breakWidth }
+            let fits = Self.paragraphs(units).allSatisfy { self.width(typesetter, $0.lowerBound, $0.upperBound) <= breakWidth }
             if !fits {
                 let widest = widestWord(text, units, typesetter)
                 if widest > breakWidth { breakWidth = widest + 0.01 }

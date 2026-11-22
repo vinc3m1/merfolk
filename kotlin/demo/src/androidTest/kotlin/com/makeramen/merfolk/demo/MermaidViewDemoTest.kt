@@ -105,12 +105,17 @@ class MermaidViewDemoTest {
             var tapped: MermaidTapEvent? = null
             onMain { v.onTap = { tapped = it } }
             val (x, y) = centreOf(v, a).let { it[0] to it[1] }
+            // Node A is on screen at the initial fit: the readable fit opens on the first element.
+            assertTrue(sample.id, onMain { x >= 0f && x <= v.width && y >= 0f && y <= v.height })
             tapDirectly(v, x, y)
+            // A tap fires once the double-tap timeout has passed.
+            waitFor("tap on ${sample.id}") { tapped != null }
             assertEquals(sample.id, "node:A", tapped?.id)
             // Far outside every element: no tap.
             tapped = null
             tapDirectly(v, 1f, 1f)
-            assertNull(sample.id, tapped)
+            Thread.sleep(DOUBLE_TAP_WAIT_MS)
+            assertNull(sample.id, onMain { tapped })
         }
     }
 
@@ -168,6 +173,7 @@ class MermaidViewDemoTest {
         onMain { v.onTap = { tapped = it } }
         val p = centreOf(v, edge)
         tapDirectly(v, p[0], p[1])
+        waitFor("tap") { tapped != null }
         assertEquals("edge:D->E#0", tapped?.id)
         assertEquals("Diamond to Circle: yes", tapped?.label)
     }
@@ -240,6 +246,11 @@ class MermaidViewDemoTest {
         } finally {
             shell("cmd uimode night no")
         }
+    }
+
+    private companion object {
+        /** Longer than the double-tap timeout (300 ms), after which a single tap is confirmed. */
+        const val DOUBLE_TAP_WAIT_MS = 600L
     }
 
     private fun shell(command: String) {

@@ -16,12 +16,13 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.makeramen.merfolk.android.DiagramFit
+import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -69,12 +70,22 @@ class MermaidComposeTest {
             rule.waitForIdle()
             val diagram = (state as MermaidState.Ready).diagram
             val node = rule.onNodeWithTag("diagram").fetchSemanticsNode()
-            val fit = DiagramFit.of(diagram.width, diagram.height, density, node.size.width, node.size.height)
+            // The initial fit, as the composable places it before any gesture.
+            val viewport = DiagramViewport()
+            val first = diagram.elements.first()
+            viewport.update(
+                diagram.width, diagram.height, density, node.size.width, node.size.height, 14.0, MermaidZoom(),
+                first.left + first.width / 2.0, first.top + first.height / 2.0,
+            )
+            val fit = viewport.fit()
             val a = diagram.elements.first { it.id == "node:A" }
             tapped = null
             rule.onNodeWithTag("diagram").performTouchInput {
                 click(Offset(fit.toViewX(a.left + a.width / 2), fit.toViewY(a.top + a.height / 2)))
             }
+            // A tap is confirmed once the double-tap timeout has passed.
+            rule.mainClock.advanceTimeBy(500)
+            rule.waitUntil(5_000) { tapped != null }
             rule.runOnIdle { assertEquals(sample.id, "node:A", tapped?.id) }
         }
     }

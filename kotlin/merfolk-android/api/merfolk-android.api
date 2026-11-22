@@ -1,21 +1,74 @@
 public final class com/makeramen/merfolk/android/DiagramFit {
 	public static final field Companion Lcom/makeramen/merfolk/android/DiagramFit$Companion;
 	public fun <init> (FFFF)V
+	public final fun accessibilityBox (Lcom/makeramen/merfolk/android/MermaidElement;FII)[I
 	public static final fun desiredSize (DDFLjava/lang/Integer;)[I
+	public static final fun desiredSize (DDFLjava/lang/Integer;D)[I
 	public final fun getOffsetX ()F
 	public final fun getOffsetY ()F
 	public final fun getScale ()F
 	public final fun getZoom ()F
+	public final fun hitTest (Lcom/makeramen/merfolk/android/MermaidDiagram;FFF)Lcom/makeramen/merfolk/android/MermaidElement;
 	public static final fun of (DDFII)Lcom/makeramen/merfolk/android/DiagramFit;
 	public final fun toDiagramX (F)D
 	public final fun toDiagramY (F)D
 	public final fun toViewX (D)F
 	public final fun toViewY (D)F
+	public final fun viewBounds (Lcom/makeramen/merfolk/android/MermaidElement;F)[F
 }
 
 public final class com/makeramen/merfolk/android/DiagramFit$Companion {
 	public final fun desiredSize (DDFLjava/lang/Integer;)[I
+	public final fun desiredSize (DDFLjava/lang/Integer;D)[I
+	public static synthetic fun desiredSize$default (Lcom/makeramen/merfolk/android/DiagramFit$Companion;DDFLjava/lang/Integer;DILjava/lang/Object;)[I
 	public final fun of (DDFII)Lcom/makeramen/merfolk/android/DiagramFit;
+}
+
+public final class com/makeramen/merfolk/android/DiagramViewport {
+	public fun <init> ()V
+	public final fun canPanHorizontally (I)Z
+	public final fun canPanVertically (I)Z
+	public final fun doubleTapLevels ()[D
+	public final fun doubleTapZoom ()D
+	public final fun dragOwner (DDD)Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public final fun fit ()Lcom/makeramen/merfolk/android/DiagramFit;
+	public final fun getBaseZoom ()D
+	public final fun getFitZoom ()D
+	public final fun getMaxScrollX ()D
+	public final fun getMaxScrollY ()D
+	public final fun getMaxZoom ()D
+	public final fun getMinZoom ()D
+	public final fun getOverflowsHorizontally ()Z
+	public final fun getOverflowsVertically ()Z
+	public final fun getPanX ()D
+	public final fun getPanY ()D
+	public final fun getReadableZoom ()D
+	public final fun getScale ()D
+	public final fun getScaledHeight ()D
+	public final fun getScaledWidth ()D
+	public final fun getScrollX ()D
+	public final fun getScrollY ()D
+	public final fun getZoom ()D
+	public final fun isUserTransformed ()Z
+	public final fun panBy (DD)[D
+	public final fun panTo (DD)Z
+	public final fun reset ()V
+	public final fun reveal (DDDD)Z
+	public fun toString ()Ljava/lang/String;
+	public final fun update (DDFIIDLcom/makeramen/merfolk/android/MermaidZoom;DD)Z
+	public final fun update (Lcom/makeramen/merfolk/android/MermaidDiagram;FIIDLcom/makeramen/merfolk/android/MermaidZoom;)Z
+	public final fun zoomBy (DDD)Z
+	public final fun zoomTo (DDD)Z
+}
+
+public final class com/makeramen/merfolk/android/DiagramViewport$Drag : java/lang/Enum {
+	public static final field Horizontal Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field Parent Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field Undecided Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field Vertical Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static fun values ()[Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
 }
 
 public final class com/makeramen/merfolk/android/MermaidBounds {
@@ -78,6 +131,14 @@ public final class com/makeramen/merfolk/android/MermaidElementKind : java/lang/
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidElementKind;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidElementKind;
+}
+
+public final class com/makeramen/merfolk/android/MermaidFit : java/lang/Enum {
+	public static final field Readable Lcom/makeramen/merfolk/android/MermaidFit;
+	public static final field Width Lcom/makeramen/merfolk/android/MermaidFit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidFit;
+	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidFit;
 }
 
 public abstract class com/makeramen/merfolk/android/MermaidFont {
@@ -184,8 +245,12 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun canScrollHorizontally (I)Z
+	public fun canScrollVertically (I)Z
+	public fun computeScroll ()V
 	public final fun diagramFit ()Lcom/makeramen/merfolk/android/DiagramFit;
 	public fun dispatchKeyEvent (Landroid/view/KeyEvent;)Z
+	public fun draw (Landroid/graphics/Canvas;)V
 	public final fun getDiagram ()Lcom/makeramen/merfolk/android/MermaidDiagram;
 	public final fun getDrawCount ()I
 	public final fun getOnStateChange ()Lkotlin/jvm/functions/Function1;
@@ -195,9 +260,13 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun getState ()Lcom/makeramen/merfolk/android/MermaidState;
 	public final fun getStyle ()Lcom/makeramen/merfolk/android/MermaidStyle;
 	public final fun getTapToleranceDp ()F
+	public final fun getZoom ()Lcom/makeramen/merfolk/android/MermaidZoom;
+	public final fun getZoomLevel ()D
 	public final fun isComplete ()Z
 	public fun onTouchEvent (Landroid/view/MotionEvent;)Z
+	public fun performAccessibilityAction (ILandroid/os/Bundle;)Z
 	public fun performClick ()Z
+	public final fun resetZoom ()V
 	public final fun setOnStateChange (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
 	public final fun setSource (Ljava/lang/String;)V
@@ -205,6 +274,33 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public static synthetic fun setSource$default (Lcom/makeramen/merfolk/android/MermaidView;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun setStyle (Lcom/makeramen/merfolk/android/MermaidStyle;)V
 	public final fun setTapToleranceDp (F)V
+	public final fun setZoom (Lcom/makeramen/merfolk/android/MermaidZoom;)V
+}
+
+public final class com/makeramen/merfolk/android/MermaidZoom {
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidZoom$Companion;
+	public static final field Fixed Lcom/makeramen/merfolk/android/MermaidZoom;
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZ)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/makeramen/merfolk/android/MermaidFit;
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()Z
+	public final fun copy (Lcom/makeramen/merfolk/android/MermaidFit;DDZ)Lcom/makeramen/merfolk/android/MermaidZoom;
+	public static synthetic fun copy$default (Lcom/makeramen/merfolk/android/MermaidZoom;Lcom/makeramen/merfolk/android/MermaidFit;DDZILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidZoom;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFit ()Lcom/makeramen/merfolk/android/MermaidFit;
+	public final fun getGestures ()Z
+	public final fun getMaxZoom ()D
+	public final fun getMinTextSize ()D
+	public fun hashCode ()I
+	public final fun initialFloor (D)D
+	public final fun readableZoom (D)D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidZoom$Companion {
 }
 
 public final class com/makeramen/merfolk/android/SceneRenderer {

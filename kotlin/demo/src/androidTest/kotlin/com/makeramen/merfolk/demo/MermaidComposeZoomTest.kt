@@ -1,0 +1,220 @@
+package com.makeramen.merfolk.demo
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidStyle
+import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.android.MermaidZoom
+import com.makeramen.merfolk.compose.Mermaid
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Pan and zoom on the Mermaid() composable: the readable fit, pan, pinch, double tap, taps and
+// semantics under a transform, and zero re-layouts throughout.
+@RunWith(AndroidJUnit4::class)
+class MermaidComposeZoomTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private var state: MermaidState? = null
+    private var tapped: MermaidTapEvent? = null
+    private var zoom by mutableStateOf(MermaidZoom())
+    private var source by mutableStateOf(Samples.all[1].source) // the wide left-to-right sample
+
+    private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram")
+
+    private fun setUp() {
+        rule.setContent {
+            Column(Modifier.padding(16.dp)) {
+                Mermaid(
+                    source = source,
+                    style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                    zoom = zoom,
+                    onTap = { tapped = it },
+                    onStateChange = { state = it },
+                    modifier = Modifier.fillMaxWidth().testTag("diagram"),
+                )
+            }
+        }
+        rule.waitUntil(30_000) { state is MermaidState.Ready }
+        rule.waitForIdle()
+    }
+
+    private fun scrollX(): Float = diagramNode.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value()
+
+    private fun maxScrollX(): Float = diagramNode.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].maxValue()
+
+    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot.width
+
+    /** The centre of an element's semantics box, in the diagram's own coordinates. */
+    private fun centreOf(label: String): Offset {
+        val box = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot
+        val root = diagramNode.fetchSemanticsNode().boundsInRoot
+        return Offset(box.center.x - root.left, box.center.y - root.top)
+    }
+
+    private fun pinchAbout(c: Offset) {
+        diagramNode.performTouchInput {
+            pinch(c - Offset(100f, 0f), c - Offset(250f, 0f), c + Offset(100f, 0f), c + Offset(250f, 0f))
+        }
+        rule.waitForIdle()
+    }
+
+    private fun counters(): List<Int> = listOf(MermaidDebug.sceneBuilds, diagramNode.fetchSemanticsNode().size.height)
+
+    @Test
+    fun theWideChartOpensReadableAndPansSideways() {
+        setUp()
+        val diagram = (state as MermaidState.Ready).diagram
+        val node = diagramNode.fetchSemanticsNode()
+        // Taller than fitting the width: the height follows the readable zoom, 11/14.
+        val density = rule.density.density
+        assertEquals(diagram.height * density * 11.0 / 14.0, node.size.height.toDouble(), 1.5)
+        assertEquals(0f, scrollX())
+        assertTrue(maxScrollX() > 0f)
+        val before = counters()
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        assertTrue("panned: ${scrollX()}", scrollX() > 0f)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun pinchDoubleTapAndTapsUnderZoom() {
+        setUp()
+        val before = counters()
+        // Pinch about Validate: it stays under the fingers and grows (semantics bounds follow).
+        val validate = widthOf("Validate")
+        val c = centreOf("Validate")
+        pinchAbout(c)
+        val zoomed = widthOf("Validate")
+        assertTrue("$validate -> $zoomed", zoomed > validate * 2f)
+        assertEquals(c.x, centreOf("Validate").x, 4f)
+        assertEquals("scene builds, height", before, counters())
+        // A double tap (back to the whole diagram from here) is not a tap.
+        diagramNode.performTouchInput { doubleClick(c) }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
+        assertNull("a double tap is not a tap", tapped)
+        assertEquals(0f, maxScrollX())
+        // A tap where Validate is now hits it.
+        val point = centreOf("Validate")
+        diagramNode.performTouchInput { click(point) }
+        rule.mainClock.advanceTimeBy(500)
+        rule.waitUntil(5_000) { tapped != null }
+        assertEquals("node:B", tapped?.id)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun zoomActionsAndScrollSemantics() {
+        setUp()
+        val before = counters()
+        val actions = diagramNode.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Zoom in", "Zoom out"), actions.map { it.label })
+        val validate = widthOf("Validate")
+        rule.runOnIdle { actions.first { it.label == "Zoom in" }.action() }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
+        assertEquals(validate * 1.5f, widthOf("Validate"), 3f)
+        // Scrolling forward pans to the right.
+        val scroll = diagramNode.fetchSemanticsNode().config[SemanticsActions.ScrollBy]
+        rule.runOnIdle { scroll.action!!.invoke(200f, 0f) }
+        rule.waitForIdle()
+        assertTrue(scrollX() > 0f)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun withGesturesOffTheWholeDiagramShowsAndATapIsImmediate() {
+        setUp()
+        rule.runOnIdle { zoom = MermaidZoom.Fixed }
+        rule.waitForIdle()
+        // No pan, no scroll range, no zoom actions.
+        val config = diagramNode.fetchSemanticsNode().config
+        assertNull(config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange))
+        assertNull(config.getOrNull(SemanticsActions.CustomActions))
+        val box = rule.onNodeWithContentDescription("Request").fetchSemanticsNode().boundsInRoot
+        val root = diagramNode.fetchSemanticsNode().boundsInRoot
+        diagramNode.performTouchInput { click(Offset(box.center.x - root.left, box.center.y - root.top)) }
+        rule.runOnIdle { assertEquals("node:A", tapped?.id) }
+    }
+
+    @Test
+    fun aNewSourceResetsTheZoomAndPinchStillWorks() {
+        source = Samples.all[1].source + "\n  A --> Z[Zed]"
+        setUp()
+        val validate = widthOf("Validate")
+        pinchAbout(centreOf("Validate"))
+        assertTrue(widthOf("Validate") > validate * 2f)
+        // A different chart (not a continuation) starts again from its own fit...
+        rule.runOnIdle { source = Samples.all[1].source }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Zed").fetchSemanticsNode() }.isFailure }
+        rule.waitForIdle()
+        assertEquals(validate, widthOf("Validate"), 1f)
+        // ...and the gestures drive the new transform, not the one before the reset.
+        val before = counters()
+        pinchAbout(centreOf("Validate"))
+        assertTrue("pinch after a reset: $validate -> ${widthOf("Validate")}", widthOf("Validate") > validate * 2f)
+        assertEquals("scene builds, height", before, counters())
+        diagramNode.performTouchInput { doubleClick(centreOf("Validate")) }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
+        assertEquals(0f, maxScrollX())
+    }
+
+    @Test
+    fun zoomingALargeChartToTheMaximumKeepsEverySemanticsBoxInsideTheView() {
+        // A fan of 60 nodes, a 55-node chain and an edge from the far end of the fan to the chain's
+        // end: at 4x that edge is tens of thousands of pixels each way.
+        val fan = (0 until 60).joinToString("\n") { "  R --> C$it" }
+        val chain = (0 until 54).joinToString("\n") { "  K$it --> K${it + 1}" }
+        source = "flowchart TD\n$fan\n  C0 --> K0\n$chain\n  C59 --> K54\n"
+        setUp()
+        val actions = diagramNode.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        val zoomIn = actions.first { it.label == "Zoom in" }
+        assertEquals(4.0, MermaidZoom().maxZoom, 0.0)
+        repeat(6) {
+            rule.runOnIdle { zoomIn.action() }
+            rule.mainClock.advanceTimeBy(1_000)
+            rule.waitForIdle()
+        }
+        val root = diagramNode.fetchSemanticsNode().boundsInRoot
+        for (child in diagramNode.fetchSemanticsNode().children) {
+            val b = child.boundsInRoot
+            assertTrue("$b inside $root", b.left >= root.left - 0.5f && b.right <= root.right + 0.5f)
+            assertTrue("$b inside $root", b.top >= root.top - 0.5f && b.bottom <= root.bottom + 0.5f)
+        }
+        // Before the boxes were clipped, measuring this one threw (Constraints cannot hold its size).
+        val edge = (state as MermaidState.Ready).diagram.elements.first { it.id.startsWith("edge:C59->K54") }
+        assertTrue(rule.onNodeWithContentDescription(edge.label).fetchSemanticsNode().boundsInRoot.width > 0f)
+    }
+}

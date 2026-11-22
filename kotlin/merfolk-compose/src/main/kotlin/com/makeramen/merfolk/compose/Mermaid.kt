@@ -1,34 +1,58 @@
 package com.makeramen.merfolk.compose
 
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.overscroll
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.horizontalScrollAxisRange
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -36,9 +60,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
+import com.makeramen.merfolk.android.DiagramViewport
+import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
-import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidElement
 import com.makeramen.merfolk.android.MermaidRendering
 import com.makeramen.merfolk.android.MermaidRequest
@@ -46,9 +71,12 @@ import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStream
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8). The same measurer and renderer as
@@ -59,8 +87,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * time, newest request next; it is cancelled (inside the core) when the composable leaves or the
  * font changes. A colour-scheme change only redraws.
  *
+ * Pan and zoom follow `MermaidView` ([zoom]; `kotlin/merfolk-android/README.md`, "Pan and zoom"):
+ * pinch, double tap, drag and fling move a view transform and never re-render. Horizontal drags pan a
+ * wide diagram; vertical drags scroll a parent `LazyColumn` unless the diagram is zoomed in and can
+ * move that way, and what it cannot use goes to the parent through nested scrolling.
+ *
  * @param isComplete false while the source is still streaming in: only complete statements are
  *   drawn, and errors and direction changes are held back until it is true.
+ * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
+ *   resets the zoom and pan.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
@@ -72,6 +107,7 @@ public fun Mermaid(
     modifier: Modifier = Modifier,
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
+    zoom: MermaidZoom = MermaidZoom(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
@@ -81,26 +117,55 @@ public fun Mermaid(
     val state = rememberMermaidState(source, isComplete, style)
     val currentOnStateChange by rememberUpdatedState(onStateChange)
     LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
-    Mermaid(state, modifier, style, onTap, tapTolerance, placeholder, error)
+    val resets = remember { ResetTracker() }
+    MermaidContent(state, modifier, style, zoom, onTap, tapTolerance, placeholder, error, resets.generation(source))
 }
 
-/** Draws a state from [rememberMermaidState], for hosts that hoist it. */
+/** Draws a state from [rememberMermaidState], for hosts that hoist it. Wrap it in `key()` to reset the zoom. */
 @Composable
 public fun Mermaid(
     state: MermaidState,
     modifier: Modifier = Modifier,
     style: MermaidStyle = MermaidStyle(),
+    zoom: MermaidZoom = MermaidZoom(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
 ) {
+    MermaidContent(state, modifier, style, zoom, onTap, tapTolerance, placeholder, error, 0)
+}
+
+/** Counts sources that do not continue the one before: each starts a fresh zoom and pan, as `MermaidView.setSource` does. */
+private class ResetTracker {
+    private var last = ""
+    private var count = 0
+
+    fun generation(source: String): Int {
+        if (!source.startsWith(last)) count++
+        last = source
+        return count
+    }
+}
+
+@Composable
+private fun MermaidContent(
+    state: MermaidState,
+    modifier: Modifier,
+    style: MermaidStyle,
+    zoom: MermaidZoom,
+    onTap: ((MermaidTapEvent) -> Unit)?,
+    tapTolerance: Dp,
+    placeholder: @Composable (estimatedHeight: Dp) -> Unit,
+    error: @Composable (MermaidState.Failed) -> Unit,
+    resetKey: Int,
+) {
     when (state) {
-        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, onTap, tapTolerance)
+        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, onTap, tapTolerance, resetKey)
         is MermaidState.Failed -> {
             val lastGood = state.lastGood
             if (lastGood != null) {
-                MermaidDiagramContent(lastGood, modifier, style, onTap, tapTolerance)
+                MermaidDiagramContent(lastGood, modifier, style, zoom, onTap, tapTolerance, resetKey)
             } else {
                 Box(modifier) { error(state) }
             }
@@ -191,20 +256,64 @@ private fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
     MermaidColorScheme.Dark -> true
 }
 
+/**
+ * The pan and zoom of one drawn diagram. [version] changes on every move, and only the draw and the
+ * placement of the semantics children read it, so a gesture redraws and re-places, nothing more.
+ */
+private class ZoomHolder {
+    val viewport = DiagramViewport()
+    var version by mutableIntStateOf(0)
+
+    /** Whether each axis pans now; read in composition to enable the scrollables, so kept apart from [version]. */
+    var pansHorizontally by mutableStateOf(false)
+    var pansVertically by mutableStateOf(false)
+    var width = 0
+    var height = 0
+    var zoomJob: Job? = null
+
+    fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
+        // Called from measure and draw too, so it never bumps [version]: they already show the result.
+        if (viewport.update(diagram, density, width, height, fontSize, zoom)) updateAxes()
+        return viewport
+    }
+
+    /** A gesture or an action moved the transform. */
+    fun changed() {
+        version++
+        updateAxes()
+    }
+
+    private fun updateAxes() {
+        val h = viewport.overflowsHorizontally
+        val v = viewport.overflowsVertically
+        if (pansHorizontally != h) pansHorizontally = h
+        if (pansVertically != v) pansVertically = v
+    }
+}
+
 @Composable
 private fun MermaidDiagramContent(
     diagram: MermaidDiagram,
     modifier: Modifier,
     style: MermaidStyle,
+    zoom: MermaidZoom,
     onTap: ((MermaidTapEvent) -> Unit)?,
     tapTolerance: Dp,
+    resetKey: Int,
 ) {
     val measurer = rememberMeasurer(style)
     val renderer = remember(measurer) { SceneRenderer(measurer) }
     val dark = isDark(style)
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentDiagram by rememberUpdatedState(diagram)
+    val currentZoom by rememberUpdatedState(zoom)
+    val fontSize by rememberUpdatedState(style.fontSize)
     val density = measurer.density
     val toleranceDp = tapTolerance.value
+    val holder = remember(resetKey) { ZoomHolder() }
+    val scope = rememberCoroutineScope()
+    val gestures = zoom.gestures
+    fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
     fun fire(element: MermaidElement) {
         currentOnTap?.invoke(
             MermaidTapEvent(
@@ -212,6 +321,43 @@ private fun MermaidDiagramContent(
                 MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
             ),
         )
+    }
+    fun stopZoomAnimation() {
+        holder.zoomJob?.cancel()
+        holder.zoomJob = null
+    }
+    fun animateZoomTo(target: Double, focus: Offset): Boolean {
+        val v = sync()
+        stopZoomAnimation()
+        val start = v.zoom
+        val end = target.coerceIn(v.minZoom, v.maxZoom)
+        if (kotlin.math.abs(end - start) < 1e-9) return false
+        holder.zoomJob = scope.launch {
+            animate(0f, 1f, animationSpec = tween(ZOOM_ANIMATION_MS)) { fraction, _ ->
+                holder.viewport.zoomTo(start + (end - start) * fraction, focus.x.toDouble(), focus.y.toDouble())
+                holder.changed()
+            }
+        }
+        return true
+    }
+    fun zoomStep(factor: Double): Boolean {
+        if (!currentZoom.gestures) return false
+        val v = sync()
+        return animateZoomTo(v.zoom * factor, Offset(holder.width / 2f, holder.height / 2f))
+    }
+
+    val overscroll = rememberOverscrollEffect()
+    val horizontal = rememberScrollableState { delta ->
+        stopZoomAnimation()
+        val used = sync().panBy(delta.toDouble(), 0.0)[0].toFloat()
+        if (used != 0f) holder.changed()
+        used
+    }
+    val vertical = rememberScrollableState { delta ->
+        stopZoomAnimation()
+        val used = sync().panBy(0.0, delta.toDouble())[1].toFloat()
+        if (used != 0f) holder.changed()
+        used
     }
 
     Layout(
@@ -234,9 +380,75 @@ private fun MermaidDiagramContent(
             .semantics {
                 isTraversalGroup = true
                 contentDescription = diagram.summary
+                if (gestures) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(ZOOM_IN_LABEL) { zoomStep(ZOOM_STEP) },
+                        CustomAccessibilityAction(ZOOM_OUT_LABEL) { zoomStep(1.0 / ZOOM_STEP) },
+                    )
+                    horizontalScrollAxisRange = ScrollAxisRange(
+                        value = { sync().scrollX.toFloat() },
+                        maxValue = { sync().maxScrollX.toFloat() },
+                    )
+                    verticalScrollAxisRange = ScrollAxisRange(
+                        value = { sync().scrollY.toFloat() },
+                        maxValue = { sync().maxScrollY.toFloat() },
+                    )
+                    // Scrolling forward shows more to the right or below: the diagram moves the other way.
+                    scrollBy { x, y ->
+                        stopZoomAnimation()
+                        val used = sync().panBy(-x.toDouble(), -y.toDouble())
+                        val moved = used[0] != 0.0 || used[1] != 0.0
+                        if (moved) holder.changed()
+                        moved
+                    }
+                }
+            }
+            .clipToBounds()
+            .overscroll(overscroll)
+            .scrollable(
+                horizontal, Orientation.Horizontal, enabled = gestures && holder.pansHorizontally,
+                overscrollEffect = overscroll,
+            )
+            .scrollable(
+                vertical, Orientation.Vertical, enabled = gestures && holder.pansVertically,
+                overscrollEffect = overscroll,
+            )
+            // Keyed on the holder too: a new source makes a new one, and a handler that kept the old
+            // one would zoom a transform no longer on screen.
+            .pointerInput(holder, gestures) {
+                if (!gestures) return@pointerInput
+                // Two fingers: zoom about the point between them, and pan as they move together.
+                // Consumed, so neither the diagram's drags nor the parent list move meanwhile.
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            stopZoomAnimation()
+                            val change = event.calculateZoom()
+                            val pan = event.calculatePan()
+                            val centroid = event.calculateCentroid(useCurrent = true)
+                            val v = sync()
+                            v.panBy(pan.x.toDouble(), pan.y.toDouble())
+                            v.zoomBy(change.toDouble(), centroid.x.toDouble(), centroid.y.toDouble())
+                            holder.changed()
+                            for (c in event.changes) if (c.positionChanged()) c.consume()
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            }
+            .pointerInput(holder, diagram, gestures) {
+                detectTapGestures(
+                    onDoubleTap = if (gestures) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
+                    onTap = { offset ->
+                        val element = sync().fit().hitTest(diagram, offset.x, offset.y, toleranceDp)
+                        if (element != null) fire(element)
+                    },
+                )
             }
             .drawBehind {
-                val fit = DiagramFit.of(diagram.width, diagram.height, density, size.width.toInt(), size.height.toInt())
+                holder.version // redraw on every pan and zoom
+                val fit = sync().fit()
                 drawIntoCanvas { canvas ->
                     val native = canvas.nativeCanvas
                     if (style.drawBackground) renderer.drawBackground(native, diagram, dark, size.width, size.height)
@@ -245,36 +457,34 @@ private fun MermaidDiagramContent(
                         renderer.draw(this, diagram, dark)
                     }
                 }
-            }
-            .pointerInput(diagram) {
-                detectTapGestures { offset ->
-                    val fit = DiagramFit.of(diagram.width, diagram.height, density, size.width, size.height)
-                    val zoom = if (fit.zoom > 0f) fit.zoom else 1f
-                    val element = diagram.hitTest(fit.toDiagramX(offset.x), fit.toDiagramY(offset.y), (toleranceDp / zoom).toDouble())
-                    if (element != null) fire(element)
-                }
             },
     ) { measurables, constraints ->
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else null
-        val desired = DiagramFit.desiredSize(diagram.width, diagram.height, density, maxWidth)
+        val desired = DiagramFit.desiredSize(diagram.width, diagram.height, density, maxWidth, zoom.initialFloor(style.fontSize))
         val width = if (constraints.hasFixedWidth) constraints.maxWidth else desired[0].coerceIn(constraints.minWidth, constraints.maxWidth)
         val height = desired[1].coerceIn(constraints.minHeight, constraints.maxHeight)
-        val fit = DiagramFit.of(diagram.width, diagram.height, density, width, height)
+        holder.width = width
+        holder.height = height
+        holder.version // re-measure the semantics children on every pan and zoom (never the diagram)
+        val fit = sync().fit()
         val elements = diagram.elements
+        // Clipped to the view, so a zoomed-in element never asks for more than Constraints can hold.
+        val boxes = Array(elements.size) { fit.accessibilityBox(elements[it], MIN_A11Y_SIZE_DP, width, height) }
         val placeables = measurables.mapIndexed { i, measurable ->
-            val e = elements[i]
-            val w = (e.width * fit.scale).toInt().coerceAtLeast(1)
-            val h = (e.height * fit.scale).toInt().coerceAtLeast(1)
-            measurable.measure(Constraints.fixed(w, h))
+            val b = boxes[i]
+            measurable.measure(Constraints.fixed(b[2] - b[0], b[3] - b[1]))
         }
         layout(width, height) {
-            placeables.forEachIndexed { i, placeable ->
-                val e = elements[i]
-                placeable.place(fit.toViewX(e.left).toInt(), fit.toViewY(e.top).toInt())
-            }
+            placeables.forEachIndexed { i, placeable -> placeable.place(boxes[i][0], boxes[i][1]) }
         }
     }
 }
+
+private const val ZOOM_ANIMATION_MS = 250
+private const val ZOOM_STEP = 1.5
+private const val MIN_A11Y_SIZE_DP = 12f
+private const val ZOOM_IN_LABEL = "Zoom in"
+private const val ZOOM_OUT_LABEL = "Zoom out"
 
 /** The default error UI: the first error message. */
 @Composable

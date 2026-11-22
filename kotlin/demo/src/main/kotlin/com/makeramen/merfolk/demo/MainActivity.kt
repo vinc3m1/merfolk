@@ -38,9 +38,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidFit
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import kotlinx.coroutines.delay
 
@@ -52,6 +54,12 @@ class MainActivity : ComponentActivity() {
     var darkOverride by mutableStateOf<Boolean?>(null)
 
     var variant by mutableStateOf(Variant.Both)
+
+    /** The initial fit of every diagram on this screen: readable (the default) or the whole diagram. */
+    var fit by mutableStateOf(MermaidFit.Readable)
+
+    /** When set, only the sample with this id is shown (tests and screenshots). */
+    var only: String? = null
 
     /** The last tap, shown at the top. */
     var lastTap by mutableStateOf("Tap a node or an edge")
@@ -79,6 +87,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         intent?.getStringExtra(EXTRA_VARIANT)?.let { name -> variant = Variant.valueOf(name) }
         if (intent?.hasExtra(EXTRA_DARK) == true) darkOverride = intent.getBooleanExtra(EXTRA_DARK, false)
+        intent?.getStringExtra(EXTRA_FIT)?.let { name -> fit = MermaidFit.valueOf(name) }
+        only = intent?.getStringExtra(EXTRA_ONLY)
         setContent { DemoScreen() }
     }
 
@@ -86,6 +96,7 @@ class MainActivity : ComponentActivity() {
     private fun DemoScreen() {
         val dark = darkOverride ?: isSystemInDarkTheme()
         val style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.Dark else MermaidColorScheme.Light)
+        val zoom = MermaidZoom(fit = fit)
         MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
             Surface(Modifier.fillMaxSize()) {
                 Column(
@@ -106,17 +117,26 @@ class MainActivity : ComponentActivity() {
                             FilterChip(selected = variant == v, onClick = { variant = v }, label = { Text(v.name) })
                         }
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (f in MermaidFit.entries) {
+                            FilterChip(selected = fit == f, onClick = { fit = f }, label = { Text(if (f == MermaidFit.Readable) "Readable" else "Fit width") })
+                        }
+                    }
                     Text(lastTap, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("last-tap"))
-                    Button(onClick = { startStream() }, modifier = Modifier.testTag("stream-button")) { Text("Stream") }
-                    if (streamRuns > 0) StreamCard(style)
-                    for (sample in Samples.all + Samples.broken) SampleCard(sample, style)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { startStream() }, modifier = Modifier.testTag("stream-button")) { Text("Stream") }
+                        Button(onClick = { startActivity(ListActivity.intent(this@MainActivity, ListActivity.Kind.RecyclerView)) }) { Text("RecyclerView") }
+                        Button(onClick = { startActivity(ListActivity.intent(this@MainActivity, ListActivity.Kind.LazyColumn)) }) { Text("LazyColumn") }
+                    }
+                    if (streamRuns > 0) StreamCard(style, zoom)
+                    for (sample in Samples.all + Samples.broken) if (only == null || only == sample.id) SampleCard(sample, style, zoom)
                 }
             }
         }
     }
 
     @Composable
-    private fun SampleCard(sample: Sample, style: MermaidStyle) {
+    private fun SampleCard(sample: Sample, style: MermaidStyle, zoom: MermaidZoom) {
         Text(sample.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
         if (variant != Variant.Compose) {
             Caption("MermaidView")
@@ -128,7 +148,10 @@ class MainActivity : ComponentActivity() {
                         setSource(sample.source)
                     }
                 },
-                update = { view -> view.style = style },
+                update = { view ->
+                    view.style = style
+                    view.zoom = zoom
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -137,6 +160,7 @@ class MainActivity : ComponentActivity() {
             Mermaid(
                 source = sample.source,
                 style = style,
+                zoom = zoom,
                 onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
@@ -145,7 +169,7 @@ class MainActivity : ComponentActivity() {
 
     /** The streaming sample in both views, fed one character at a time. */
     @Composable
-    private fun StreamCard(style: MermaidStyle) {
+    private fun StreamCard(style: MermaidStyle, zoom: MermaidZoom) {
         val sample = Samples.streaming
         LaunchedEffect(streamRuns) {
             streamComplete = false
@@ -168,6 +192,7 @@ class MainActivity : ComponentActivity() {
                 },
                 update = { view ->
                     view.style = style
+                    view.zoom = zoom
                     view.setSource(streamText, streamComplete)
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -179,6 +204,7 @@ class MainActivity : ComponentActivity() {
                 source = streamText,
                 isComplete = streamComplete,
                 style = style,
+                zoom = zoom,
                 onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
                 onStateChange = { streamComposeStates.add(it to streamComplete) },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
@@ -199,6 +225,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_VARIANT = "variant"
         const val EXTRA_DARK = "dark"
+        const val EXTRA_FIT = "fit"
+        const val EXTRA_ONLY = "only"
 
         fun viewTag(id: String): String = "view:$id"
 

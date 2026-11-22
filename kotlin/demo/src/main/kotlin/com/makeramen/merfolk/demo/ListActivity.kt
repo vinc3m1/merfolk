@@ -1,0 +1,161 @@
+package com.makeramen.merfolk.demo
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.compose.Mermaid
+
+/**
+ * Thirty diagrams in one scrolling list, as MermaidView rows in a RecyclerView or Mermaid() items in a
+ * LazyColumn: vertical drags scroll the list, horizontal drags pan a wide diagram, pinch zooms one.
+ */
+class ListActivity : ComponentActivity() {
+    enum class Kind { RecyclerView, LazyColumn }
+
+    /** The last tap, for tests. */
+    var lastTap by mutableStateOf<String?>(null)
+
+    /** The RecyclerView, for tests (null in the LazyColumn variant). */
+    var recycler: RecyclerView? = null
+        private set
+
+    /** The LazyColumn's state, for tests (null in the RecyclerView variant). */
+    var lazyState: LazyListState? = null
+        private set
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
+        title = "merfolk: ${Samples.list.size} diagrams in a $kind"
+        if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
+    }
+
+    private fun showRecyclerView() {
+        val list = RecyclerView(this)
+        list.layoutManager = LinearLayoutManager(this)
+        list.adapter = Adapter()
+        list.clipToPadding = false
+        list.tag = RECYCLER_TAG
+        list.setBackgroundColor(if (isNight()) 0xFF141218.toInt() else 0xFFFFFBFE.toInt())
+        ViewCompat.setOnApplyWindowInsetsListener(list) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        recycler = list
+        setContentView(list)
+    }
+
+    private fun isNight(): Boolean =
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    private class Holder(val root: LinearLayout, val title: TextView, val diagram: MermaidView) : RecyclerView.ViewHolder(root)
+
+    private inner class Adapter : RecyclerView.Adapter<Holder>() {
+        override fun getItemCount(): Int = Samples.list.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val context = parent.context
+            val pad = dp(context, 16f)
+            val root = LinearLayout(context)
+            root.orientation = LinearLayout.VERTICAL
+            root.setPadding(pad, pad / 2, pad, pad / 2)
+            root.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val title = TextView(context)
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            title.setTextColor(if (isNight()) 0xFFE6E0E9.toInt() else 0xFF1D1B20.toInt())
+            root.addView(title)
+            val diagram = MermaidView(context)
+            root.addView(diagram, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            return Holder(root, title, diagram)
+        }
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val sample = Samples.list[position]
+            holder.title.text = sample.title
+            holder.diagram.tag = rowTag(sample.id)
+            holder.diagram.onTap = { lastTap = "${sample.id}: ${it.id}" }
+            // A recycled row gets a source that does not continue the last one: zoom and pan reset.
+            holder.diagram.setSource(sample.source)
+        }
+    }
+
+    private fun showLazyColumn() {
+        setContent {
+            val dark = isSystemInDarkTheme()
+            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                Surface(Modifier.fillMaxSize()) {
+                    val state = rememberLazyListState()
+                    lazyState = state
+                    LazyColumn(
+                        state = state,
+                        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(LAZY_TAG),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(Samples.list, key = { it.id }) { sample ->
+                            Column {
+                                Text(sample.title, style = MaterialTheme.typography.titleMedium)
+                                Mermaid(
+                                    source = sample.source,
+                                    onTap = { lastTap = "${sample.id}: ${it.id}" },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(rowTag(sample.id)),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val EXTRA_KIND = "kind"
+        const val RECYCLER_TAG = "recycler"
+        const val LAZY_TAG = "lazy"
+
+        fun rowTag(id: String): String = "row:$id"
+
+        fun intent(context: Context, kind: Kind): Intent =
+            Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name)
+
+        private fun dp(context: Context, value: Float): Int =
+            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()
+    }
+}

@@ -10,6 +10,8 @@ junit = "5.14.4"
 androidx-core = "1.19.1"
 androidx-customview = "1.2.0"
 androidx-activity = "1.13.0"
+# Demo only: the long-list screen. Never a dependency of a library module.
+androidx-recyclerview = "1.4.0"
 compose-bom = "2026.09.00"
 kotlinx-coroutines = "1.11.0"
 junit4 = "4.13.2"
@@ -26,6 +28,7 @@ jazzer = "0.30.0"
 androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 androidx-customview = { module = "androidx.customview:customview", version.ref = "androidx-customview" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }

@@ -91,4 +91,10 @@ object Samples {
 
     /** A source with an error, for the failed state. */
     val broken: Sample = Sample("broken", "Failed state: not a flowchart", "sequenceDiagram\n  Alice->>Bob: Hi")
+
+    /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
+    val list: List<Sample> = (1..30).map { i ->
+        val base = all[(i - 1) % all.size]
+        Sample("row$i", "$i. ${base.title}", base.source + "\n  A --> R$i[Row $i]")
+    }
 }

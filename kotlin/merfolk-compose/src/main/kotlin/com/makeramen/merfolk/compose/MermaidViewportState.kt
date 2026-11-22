@@ -130,6 +130,12 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     private var zoomJob: Job? = null
     private var laidOut = false
     private var pending: Pending? = restored
+
+    /**
+     * The transform last restored, until the next move: until then every change of size or diagram
+     * puts it back, as the initial fit is put back before the first gesture.
+     */
+    private var restoredTo: Pending.Restore? = null
     private var lastSource: String? = null
 
     /**
@@ -138,6 +144,8 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      */
     internal fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
         var moved = viewport.update(diagram, density, width, height, fontSize, zoom)
+        val r = restoredTo
+        if (moved && r != null && laidOut && zoom.gestures) place(r)
         if (!laidOut && width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0) {
             laidOut = true
             if (applyPending(zoom)) moved = true
@@ -148,6 +156,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     /** A gesture or an action moved the transform. */
     internal fun changed() {
+        restoredTo = null
         version++
         refresh()
     }
@@ -163,6 +172,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     internal fun detach() {
         stopZoomAnimation()
         laidOut = false
+        restoredTo = null
         animationScope = null
     }
 
@@ -195,12 +205,19 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         return when (p) {
             is Pending.Zoom -> viewport.zoomTo(p.scale.toDouble(), width / 2.0, height / 2.0)
             is Pending.Restore -> {
-                val zoomed = viewport.zoomTo(p.scale.toDouble(), 0.0, 0.0)
-                val s = viewport.scale
-                val panned = viewport.panTo(width / 2.0 - p.centreX * s, height / 2.0 - p.centreY * s)
-                zoomed || panned
+                val moved = place(p)
+                restoredTo = if (viewport.isUserTransformed) p else null
+                moved
             }
         }
+    }
+
+    /** [p]'s zoom, clamped, with its centre point at the centre of the view, clamped. True when it moved. */
+    private fun place(p: Pending.Restore): Boolean {
+        val zoomed = viewport.zoomTo(p.scale.toDouble(), 0.0, 0.0)
+        val s = viewport.scale
+        val panned = viewport.panTo(width / 2.0 - p.centreX * s, height / 2.0 - p.centreY * s)
+        return zoomed || panned
     }
 
     private fun refresh() {

@@ -50,6 +50,7 @@ class MermaidViewportStateTest {
     private var scope: CoroutineScope? = null
     private var source by mutableStateOf(Samples.all[1].source) // the wide left-to-right sample
     private var zoom by mutableStateOf(MermaidZoom())
+    private var padding by mutableStateOf(16.dp)
 
     private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram")
 
@@ -58,7 +59,7 @@ class MermaidViewportStateTest {
         val v = rememberMermaidViewportState()
         viewport = v
         scope = rememberCoroutineScope()
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(padding)) {
             Mermaid(
                 source = source,
                 style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
@@ -210,6 +211,12 @@ class MermaidViewportStateTest {
         assertEquals(centre.y, centre().y, 0.5f)
         assertEquals(offset.x, v().offset.x, 1f)
         assertEquals(height, diagramNode.fetchSemanticsNode().size.height)
+        // Until the next move, a new size keeps the restored centre in the middle (as the initial
+        // fit is kept before the first gesture).
+        rule.runOnIdle { padding = 48.dp }
+        rule.waitForIdle()
+        assertEquals(centre.x, centre().x, 0.5f)
+        assertEquals(2.5f, v().scale, 0.0001f)
     }
 
     @Test

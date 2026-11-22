@@ -1559,8 +1559,10 @@ enum C4Scene {
     }
 
     private static func relSpoken(_ model: C4Model, _ rel: C4Rel, _ k: Int) -> String {
-        let from = name(model, rel.field("from"))
-        let to = name(model, rel.field("to"))
+        // Rel_Back's arrowhead is at its first end (C4-PlantUML's `from <-- to`): read the way it points.
+        let back = rel.type == "rel_b"
+        let from = name(model, rel.field(back ? "to" : "from"))
+        let to = name(model, rel.field(back ? "from" : "to"))
         var sb = ""
         if model.c4Type == "C4Dynamic" { sb += String(k + 1) + ": " }
         sb += from + (rel.type == "birel" ? " and " : " to ") + to

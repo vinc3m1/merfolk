@@ -263,7 +263,7 @@
       }
     },
     {
-      "accessibilityLabel": "E-mail system to Customer: Notifies",
+      "accessibilityLabel": "Customer to E-mail system: Notifies",
       "accessibilityOrder": 6,
       "bounds": {
         "height": 222.126,

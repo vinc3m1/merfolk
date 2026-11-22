@@ -1529,8 +1529,10 @@ internal object C4Scene {
     }
 
     private fun relSpoken(model: C4Model, rel: C4Rel, k: Int): String {
-        val from = name(model, rel.field("from"))
-        val to = name(model, rel.field("to"))
+        // Rel_Back's arrowhead is at its first end (C4-PlantUML's `from <-- to`): read the way it points.
+        val back = rel.type == "rel_b"
+        val from = name(model, rel.field(if (back) "to" else "from"))
+        val to = name(model, rel.field(if (back) "from" else "to"))
         val sb = StringBuilder()
         if (model.c4Type == "C4Dynamic") sb.append(k + 1).append(": ")
         sb.append(from).append(if (rel.type == "birel") " and " else " to ").append(to)

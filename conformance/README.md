@@ -51,6 +51,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T09:50-08:00 (Gantt charts: the family parses, schedules, lays out and draws in both languages; the `mermaid-gantt` corpus (129, recorded under a fixed clock in UTC), 128 agree and one `mermaidException`; new fixture folders `gantt-parse`, `gantt-dates`, `gantt-scene`, `gantt-phone-fit` and `gantt-stream`; the Gantt `model.json` with the scheduled times, and `GanttConformance.compareDb`; `stickyColumn` in `scene.json`. See [the Gantt design](../docs/design/2026-11-22-gantt-charts.md))
 - **Revised**: 2026-11-22T09:40-08:00 (mindmaps and timelines: two new families, the `mermaid-mindmap` and `mermaid-timeline` corpora, the `mindmap-*` and `timeline-*` fixture folders, their `model.json` and `mermaidDb` comparison; 79 of 84 mindmaps (5 `html-label`) and all 44 timelines agree in both languages. See [the mindmaps and timelines design](../docs/design/2026-11-22-mindmaps-and-timelines.md))
 - **Revised**: 2026-11-22T12:20-08:00 (round 5 integration: the seven new families' corpora sit together in the oracle table; `flowchart-parse/not-a-flowchart` and `flowchart-stream/not-a-flowchart` use a requirement diagram, now that Gantt charts parse; the quadrant y-axis labels' `rotation` is written in the git graph's `{"degrees", "x", "y"}` form; the quadrant phone-fit `long-labels` label wraps at its widest word, as the visual audit's rule says)
+- **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams: the `mermaid-c4` corpus, recorded one source per process; `c4-parse`, `c4-scene`, `c4-stream`, `c4-phone-fit`; the section "C4 diagrams"; both languages)
 
 ## Running
 
@@ -239,10 +240,11 @@ Current exceptions:
 | `limit-source-length` | accept | reject | `mermaid.parse` does not check `maxTextSize`; only `render` does |
 | `flowchart-subgraph/limit-depth`, `limit-depth-by-id`, `limit-count` | accept | reject | Mermaid has no subgraph nesting or count limit |
 | `gitgraph-parse/limit-commits`, `limit-links`, `limit-branches` | accept | reject | Mermaid has no limit on git graphs |
+| `c4-parse/limit-elements` | accept | reject | Mermaid has no limit on C4 elements |
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28) and `mermaid-quadrant` (50), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50) and `mermaid-c4` (196), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), both runners agree with Mermaid 12.2.0 on:
 
@@ -260,6 +262,7 @@ After the four families were merged (2026-11-22T07:10-08:00), both runners agree
 | `mermaid-gitgraph` | 250 | 250 | 250 | 0 |
 | `mermaid-journey` (added 2026-11-22T09:40-08:00) | 28 | 28 | 28 | 0 |
 | `mermaid-quadrant` (added 2026-11-22T09:40-08:00) | 50 | 50 | 50 | 0 |
+| `mermaid-c4` (added 2026-11-22T14:00-08:00) | 196 | 196 | 196 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -784,6 +787,18 @@ The two families (`Journey*` and `Quadrant*` files in each language, the same li
 `model.json` for a journey is `{"type": "journey", "sections", "tasks", "actors"}`, plus `title`, `accTitle`, `accDescr`, `frontmatterTitle` and `themeVariables` when set; each task `elementId` (`task:` and its index), `name`, `section`, `score` (a string of the number as JavaScript writes it: `"5"`, `"1e+308"`, `"NaN"`, compared exactly), `people`, `range`. For a quadrant chart: `{"type": "quadrant", "quadrants", "xAxisLeft", "xAxisRight", "yAxisBottom", "yAxisTop", "points"}`, plus `title`, `classDefs` (`name` and the styles), `accTitle`, `accDescr`, `frontmatterTitle` and `themeVariables` when set; each point `elementId` (`point:` and its index), `label`, `className` when set, `x`, `y` (strings, as `score`), `radius` (a string too), `color`, `strokeColor`, `strokeWidth` when set, `range`. The `mermaidDb` comparison is field by field against the projections in tools/oracle/README.md; scores and coordinates are compared as JavaScript writes them.
 
 In `scene.json` the quadrant chart's y-axis labels have a `rotation` (`{"degrees": -90, "x", "y"}`, the turn about the centre of the text's box), as a git graph's turned commit labels do.
+
+## C4 diagrams
+
+The family (`C4*` files in each language, the same line by line) is described in [its design](../docs/design/2026-11-22-c4-diagrams.md). Its fixtures:
+
+- `mermaid-c4/` (196, all accepted), harvested from Mermaid's e2e tests, docs, demos and the C4 parser specs; all agree in both languages. Mermaid's `c4Db.clear()` leaves `accDescription` alone, so `write-corpus.mjs` and `verify.mjs` record each C4 source in a fresh process (`isolated`, as for Gantt charts). A differential run of 20,000 generated sources through Mermaid 12.2.0 and both cores' strict mode agreed on every verdict and database, but for 285 titles and descriptions DOMPurify rewrites (`html-label`);
+- `c4-parse/` (15): every element, boundary and relationship keyword, `$key="value"` arguments where c4Db stores them (whole objects in an alias or label slot), the updates with `parseInt`, a value without quotes running past `)` to the next comma, titles and accessibility, each kind of rejection (a direction, a space before `(`, an empty boundary, a statement after `{` on its line, an unclosed string, the header alone, two statements on a line), and a limit (`mermaidException`);
+- `c4-scene/` (5): the scene under the test measurer (Mermaid's grid inside a boundary pushed down by its texts, each shape and its intersections, deployment nodes two to a row, `C4Dynamic` numbers, colours and offsets, a relationship to a boundary, a boundary inside itself drawn once);
+- `c4-phone-fit/wrap-rows`: the `adapt` stage at 320 points (`wrapRows`), as authored and at 1600, with the size estimates;
+- `c4-stream/every-prefix`; `fuzz-regressions/c4-empty-boundary-with-a-wide-name`.
+
+`model.json` for a C4 diagram is `{"type": "c4", "c4Type", "shapeInRow", "boundaryInRow", "elements", "boundaries", "rels"}`, plus `title`, `accDescr`, `settings` (when not Mermaid's defaults), `frontmatterTitle` and `themeVariables` when set; each element, boundary and relationship `elementId`, `fields` (each key as the projection writes it: a string, `{"text": …}`, `{key: value}`, `{"text": {key: value}}`, a number, `true` for `wrap`) and `range`; the row counts as JavaScript writes them. The `mermaidDb` stage compares `c4Type`, `title`, `accDescr`, `c4ShapeInRow`, `c4BoundaryInRow`, and each shape, boundary (the `global` one first) and relationship structurally, key by key, after turning Mermaid's entity placeholders back in keys and values; a difference in a string with `<`, `>` or `&` is `html-label`.
 
 ## Not here yet
 

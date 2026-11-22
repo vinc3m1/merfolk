@@ -702,7 +702,7 @@
       "accessibilityLabel": "Branch main",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 19.000,
+        "height": 85.692,
         "width": 307.680,
         "x": 110.960,
         "y": 8.000
@@ -734,7 +734,7 @@
       "accessibilityLabel": "Branch nice_feature",
       "accessibilityOrder": 1,
       "bounds": {
-        "height": 19.000,
+        "height": 34.356,
         "width": 371.040,
         "x": 47.600,
         "y": 101.692
@@ -766,7 +766,7 @@
       "accessibilityLabel": "Branch very_nice_feature",
       "accessibilityOrder": 2,
       "bounds": {
-        "height": 19.000,
+        "height": 34.356,
         "width": 410.640,
         "x": 8.000,
         "y": 145.692

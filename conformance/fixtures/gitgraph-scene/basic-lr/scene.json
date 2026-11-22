@@ -624,10 +624,10 @@
       "accessibilityLabel": "Branch main",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 19.000,
+        "height": 82.408,
         "width": 395.680,
         "x": 31.760,
-        "y": 25.250
+        "y": 8.000
       },
       "hitShape": {
         "box": {
@@ -656,7 +656,7 @@
       "accessibilityLabel": "Branch develop",
       "accessibilityOrder": 1,
       "bounds": {
-        "height": 19.000,
+        "height": 60.024,
         "width": 419.440,
         "x": 8.000,
         "y": 98.408
@@ -688,7 +688,7 @@
       "accessibilityLabel": "Branch hotfix",
       "accessibilityOrder": 2,
       "bounds": {
-        "height": 19.000,
+        "height": 44.624,
         "width": 411.520,
         "x": 15.920,
         "y": 166.432

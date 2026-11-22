@@ -662,6 +662,19 @@ internal object GitGraphScene {
             )
         }
 
+        // A branch's element holds its commits, ids and tags too, so each commit is inside the branch it is in.
+        if (model.config.showBranches) {
+            for (k in commitElements.indices) {
+                val l = p.lane[k]
+                if (l >= branchElements.size) continue
+                val b = branchElements[l]
+                branchElements[l] = SceneElement(
+                    b.id, b.kind, union(b.bounds, commitElements[k].bounds), b.hitShape, b.labelBounds, b.accessibilityLabel,
+                    b.accessibilityOrder, b.parent, b.sourceRange,
+                )
+            }
+        }
+
         val ops = ArrayList<DrawOp>()
         val title = texts.title
         if (title != null) {

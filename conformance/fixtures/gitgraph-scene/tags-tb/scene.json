@@ -232,8 +232,8 @@
       "accessibilityOrder": 0,
       "bounds": {
         "height": 147.000,
-        "width": 47.680,
-        "x": 9.016,
+        "width": 148.456,
+        "x": 8.000,
         "y": 8.000
       },
       "hitShape": {
@@ -264,8 +264,8 @@
       "accessibilityOrder": 1,
       "bounds": {
         "height": 147.000,
-        "width": 23.920,
-        "x": 181.353,
+        "width": 68.056,
+        "x": 168.456,
         "y": 8.000
       },
       "hitShape": {

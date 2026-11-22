@@ -114,10 +114,10 @@
       "accessibilityLabel": "Branch main",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 19.000,
+        "height": 92.675,
         "width": 131.680,
         "x": 8.000,
-        "y": 25.250
+        "y": 8.000
       },
       "hitShape": {
         "box": {
@@ -146,7 +146,7 @@
       "accessibilityLabel": "Branch b",
       "accessibilityOrder": 1,
       "bounds": {
-        "height": 19.000,
+        "height": 75.425,
         "width": 107.920,
         "x": 31.760,
         "y": 108.675

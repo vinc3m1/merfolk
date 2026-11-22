@@ -677,6 +677,19 @@ enum GitGraphScene {
             )
         }
 
+        // A branch's element holds its commits, ids and tags too, so each commit is inside the branch it is in.
+        if model.config.showBranches {
+            for k in 0..<commitElements.count {
+                let l = p.lane[k]
+                if l >= branchElements.count { continue }
+                let b = branchElements[l]
+                branchElements[l] = SceneElement(
+                    b.id, b.kind, union(b.bounds, commitElements[k].bounds), b.hitShape, b.labelBounds, b.accessibilityLabel,
+                    b.accessibilityOrder, b.parent, b.sourceRange
+                )
+            }
+        }
+
         var ops: [DrawOp] = []
         if let title = texts.title {
             ops.append(

@@ -625,8 +625,8 @@
       "accessibilityOrder": 0,
       "bounds": {
         "height": 367.000,
-        "width": 47.680,
-        "x": 39.818,
+        "width": 125.258,
+        "x": 8.000,
         "y": 8.000
       },
       "hitShape": {
@@ -656,9 +656,9 @@
       "accessibilityLabel": "Branch develop",
       "accessibilityOrder": 1,
       "bounds": {
-        "height": 367.000,
-        "width": 71.440,
-        "x": 160.062,
+        "height": 382.663,
+        "width": 86.244,
+        "x": 145.258,
         "y": 8.000
       },
       "hitShape": {
@@ -689,8 +689,8 @@
       "accessibilityOrder": 2,
       "bounds": {
         "height": 367.000,
-        "width": 63.520,
-        "x": 242.866,
+        "width": 66.884,
+        "x": 239.502,
         "y": 8.000
       },
       "hitShape": {

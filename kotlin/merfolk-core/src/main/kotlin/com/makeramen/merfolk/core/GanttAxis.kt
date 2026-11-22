@@ -38,6 +38,7 @@ internal object GanttAxis {
      * [weekStart] the first day of a week (0 Sunday … 6 Saturday).
      */
     class Interval(val unit: Int, val step: Double, val weekStart: Int) {
+        // Inside this class `floor` is the interval's own: the maths floor is `kotlin.math.floor`.
         private fun floorBase(t: Double): Double = when (unit) {
             MILLISECOND -> t
             SECOND -> t - GanttDates.milliseconds(t)
@@ -71,7 +72,7 @@ internal object GanttAxis {
         }
 
         /** For weeks: `interval.count(0, d)`, whole weeks from the one 1970-01-01 is in. */
-        private fun weeksFromEpoch(t: Double): Double = floor((floorBase(t) - floorBase(0.0)) / D_WEEK)
+        private fun weeksFromEpoch(t: Double): Double = kotlin.math.floor((floorBase(t) - floorBase(0.0)) / D_WEEK)
 
         private fun test(t: Double): Boolean {
             if (unit == WEEK) return weeksFromEpoch(t) % step == 0.0
@@ -83,9 +84,9 @@ internal object GanttAxis {
             if (t.isNaN()) return t
             if (step <= 1.0) return floorBase(t)
             when (unit) {
-                MILLISECOND -> return floor(t / step) * step
+                MILLISECOND -> return kotlin.math.floor(t / step) * step
                 YEAR -> {
-                    t = GanttDates.setFullYear(t, floor(GanttDates.year(t) / step) * step)
+                    t = GanttDates.setFullYear(t, kotlin.math.floor(GanttDates.year(t) / step) * step)
                     return GanttDates.startOfDay(GanttDates.setDate(GanttDates.setMonth(t, 0.0), 1.0))
                 }
             }

@@ -1,0 +1,11 @@
+{
+  "description": "A chart three and a half seconds long: d3 ticks every 500 milliseconds (Mermaid: 00.000, 00.500, … 03.500).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Kotlin fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

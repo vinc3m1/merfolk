@@ -1,0 +1,150 @@
+{
+  "model": {
+    "axisFormat": "%m-%d",
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "Plan"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:b1",
+        "end": "30d",
+        "endTime": 1706832000000,
+        "id": "b1",
+        "label": "Build ",
+        "order": 0,
+        "range": {
+          "end": 130,
+          "endColumn": 29,
+          "endLine": 7,
+          "start": 104,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "section": "Plan",
+        "start": "2024-01-03",
+        "startTime": 1704240000000
+      },
+      {
+        "elementId": "task:task1",
+        "end": "20d",
+        "endTime": 1708560000000,
+        "id": "task1",
+        "label": "Ship ",
+        "order": 1,
+        "range": {
+          "end": 152,
+          "endColumn": 22,
+          "endLine": 8,
+          "start": 133,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "section": "Plan",
+        "start": "after b1",
+        "startTime": 1706832000000
+      }
+    ],
+    "tickInterval": "2week",
+    "type": "gantt",
+    "weekday": "monday"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 104,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 153,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 133,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -18,6 +18,9 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 
 # The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages.
 names='Layout* Layered* Planner* Scene* HitTest* Theme* EstimatedSize*'
+# Files that exist in Kotlin only for now. The Pele layout port (layout/pele/Pele*.kt) lands in
+# Kotlin first; its Swift twin comes next, and then `Pele*` moves up into `names`.
+kotlin_only_names='Pele*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 
@@ -37,6 +40,15 @@ for name in $names; do
         fi
         files="$files $found"
     done
+done
+for name in $kotlin_only_names; do
+    found=''
+    [ -d "$kotlin_dir" ] && found=$(find "$kotlin_dir" -type f -name "$name.kt" | sort)
+    if [ -z "$found" ]; then
+        echo "error: no $name.kt under ${kotlin_dir#$root/}; update kotlin_only_names in tools/check-float-ops.sh" >&2
+        status=1
+    fi
+    files="$files $found"
 done
 
 checked=0

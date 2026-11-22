@@ -56,6 +56,17 @@ tasks.register<Test>("regenFixtures") {
     testLogging { showStandardStreams = true }
 }
 
+// The Pele port's differential runner (tools/layout-bakeoff/README.md): reads the bake-off's graph
+// JSON and writes the same result JSON as the harness's Pele runner. Test code, never published.
+tasks.register<JavaExec>("peleDiff") {
+    description = "Lays out bake-off graphs with the Pele port: -Ppele.args=\"<outDir> <reps> <input.json or dir>...\"."
+    group = "verification"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.layout.pele.PeleDiff")
+    jvmArgs("-Xss512k")
+    args(providers.gradleProperty("pele.args").getOrElse("").split(' ').filter { it.isNotEmpty() })
+}
+
 // Fuzzing (tools/fuzz/README.md). A source set of its own, so Jazzer is never on the main or test
 // classpath and never in the published artifact.
 val fuzz: SourceSet by sourceSets.creating {

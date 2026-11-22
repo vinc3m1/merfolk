@@ -121,6 +121,54 @@ enum Samples {
         ),
     ]
 
+    /// State diagrams: composite states with concurrent regions, a note and labelled transitions; and a
+    /// left-to-right one with a fork, a join, a choice and a classDef, which runs down on a phone. The
+    /// Android demo's `states`; kept out of `all` so the long list's rows stay as the UI tests expect.
+    static let states: [Sample] = [
+        Sample(
+            id: "state", title: "State diagram: composite states, regions, a note",
+            source: """
+                stateDiagram-v2
+                  [*] --> A
+                  A : Idle
+                  A --> Working : start
+                  state Working {
+                    [*] --> Fetching
+                    Fetching --> Parsing : data
+                    --
+                    [*] --> Logging
+                  }
+                  Working --> Done : finish
+                  Working --> A : cancel
+                  note right of Done : All work saved
+                  Done --> [*]
+                """
+        ),
+        Sample(
+            id: "stateLr", title: "State diagram: fork, join and choice, left to right",
+            source: """
+                stateDiagram-v2
+                  direction LR
+                  [*] --> A
+                  A : Order
+                  state split <<fork>>
+                  A --> split
+                  split --> Pack
+                  split --> Bill
+                  state merge <<join>>
+                  Pack --> merge
+                  Bill --> merge
+                  state paid <<choice>>
+                  merge --> paid
+                  paid --> Ship : paid
+                  paid --> Cancel : refused
+                  classDef warn fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+                  class Cancel warn
+                  Ship --> [*]
+                """
+        ),
+    ]
+
     /// A long left-to-right pipeline, far wider than a phone: adapted to the width (the default) it
     /// runs down and reads without panning; as authored it rests at a readable size and pans
     /// sideways. Not in `all`; shown after it, as in the Android demo.
@@ -167,7 +215,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + [wide, broken]
+        let everything = all + styled + states + [wide, broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathEffect
 import android.graphics.RectF
+import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withScale
@@ -205,7 +206,11 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         // Trailing spaces draw nothing and are not in the measured width; draw the same visible run.
         val end = StaticLayoutTextMeasurer.visibleEnd(text, line.start, line.end)
         if (end <= line.start) return
-        canvas.drawText(text, line.start, end, (line.x * density).toFloat(), (line.baseline * density).toFloat(), paint)
+        val x = (line.x * density).toFloat()
+        val y = (line.baseline * density).toFloat()
+        canvas.drawText(text, line.start, end, x, y, paint)
+        // A word broken across lines (TextRequest.breakWords): the hyphen after its piece.
+        if (line.hyphen) canvas.drawText("-", x + paint.measureText(text, line.start, end), y, paint)
     }
 
     /** A label's lines as one-line layouts of its styled text, built on first draw (null for an empty line). */
@@ -214,7 +219,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         return text.lines.map { line ->
             val start = line.start.coerceIn(0, styled.length)
             val end = StaticLayoutTextMeasurer.visibleEnd(styled, start, line.end.coerceIn(start, styled.length))
-            if (end <= start) null else measurer.lineLayout(styled, start, end, paint, line.rtl)
+            when {
+                end <= start -> null
+                // A word broken across lines: its piece with the hyphen after it, in the base style.
+                line.hyphen -> measurer.lineLayout(SpannableStringBuilder(styled, start, end).append("-"), 0, end - start + 1, paint, line.rtl)
+                else -> measurer.lineLayout(styled, start, end, paint, line.rtl)
+            }
         }
     }
 

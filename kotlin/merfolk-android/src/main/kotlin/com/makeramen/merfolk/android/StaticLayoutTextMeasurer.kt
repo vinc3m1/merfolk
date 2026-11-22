@@ -37,6 +37,11 @@ import kotlin.math.ceil
  * real pixel size and divided by the density, so the numbers match what [SceneRenderer] draws with
  * [textPaint].
  *
+ * StaticLayout splits a word that is wider than the layout; this measurer never lets it. Without
+ * [TextRequest.breakWords] the layout is as wide as the widest word when that is wider than the
+ * request's width. With it, lines are filled between ICU line breaks here, and a word wider than the
+ * width is broken as Mermaid's `breakString` breaks it, with a hyphen ([Line.hyphen]).
+ *
  * Spans become a [SpannableString] with one font span per style run (the core's
  * [TextSpan.styleRuns]), so [SceneRenderer] draws exactly the runs measured here; monospace runs use
  * [Typeface.MONOSPACE]. Directions map to [TextDirectionHeuristics] (`AUTO` is first-strong,
@@ -133,8 +138,12 @@ public class StaticLayoutTextMeasurer(
     @SuppressLint("WrongConstant")
     private fun measure(request: TextRequest, paint: TextPaint): TextMeasurement {
         val text = styledText(request.text, request.weight, request.spans)
+        if (request.breakWords && request.maxWidth.isFinite()) return measureBreakingWords(request, text, paint)
         val widthPx = if (request.maxWidth.isFinite()) {
-            val px = ceil(request.maxWidth * density).toInt()
+            // StaticLayout splits a word wider than the layout; no word is split, so the text wraps
+            // at its widest word when that is wider (TextRequest.breakWords), a pixel to spare.
+            val widest = widestWord(text, paint)
+            val px = if (widest > request.maxWidth) ceil(widest * density).toInt() + 1 else ceil(request.maxWidth * density).toInt()
             if (px < 1) 1 else px
         } else {
             UNBOUNDED_WIDTH_PX
@@ -208,6 +217,134 @@ public class StaticLayoutTextMeasurer(
             paragraphStart = paragraphEnd + 1
         }
         return result
+    }
+
+    /** The paragraphs of [text] (between `\n`s), as start and end offsets. */
+    private fun paragraphs(text: CharSequence): List<IntArray> {
+        val result = ArrayList<IntArray>()
+        var start = 0
+        while (true) {
+            var end = start
+            while (end < text.length && text[end] != '\n') end++
+            result.add(intArrayOf(start, end))
+            if (end >= text.length) break
+            start = end + 1
+        }
+        return result
+    }
+
+    /** The width in dp of [text]'s widest word: the text from one ICU line break to the next, without trailing spaces. */
+    private fun widestWord(text: CharSequence, paint: TextPaint): Double {
+        val d = density.toDouble()
+        val iterator = BreakIterator.getLineInstance(ULocale.forLocale(locale))
+        var widest = 0.0
+        for (p in paragraphs(text)) {
+            if (p[1] == p[0]) continue
+            iterator.setText(text.subSequence(p[0], p[1]).toString())
+            var last = p[0]
+            var boundary = iterator.next()
+            while (boundary != BreakIterator.DONE) {
+                val offset = p[0] + boundary
+                val visible = visibleEnd(text, last, offset)
+                if (visible > last) {
+                    val w = Layout.getDesiredWidth(text, last, visible, paint) / d
+                    if (w > widest) widest = w
+                }
+                last = offset
+                boundary = iterator.next()
+            }
+        }
+        return widest
+    }
+
+    /**
+     * [request] with [TextRequest.breakWords]: lines filled greedily between ICU line breaks, a word
+     * wider than the width broken as Mermaid's `breakString` breaks it (grapheme clusters taken one
+     * at a time, a piece ending at the one that reaches the width, every piece but the last with a
+     * hyphen). Each line's metrics come from a one-line layout of it, as the renderer draws it.
+     */
+    @SuppressLint("WrongConstant")
+    private fun measureBreakingWords(request: TextRequest, text: CharSequence, paint: TextPaint): TextMeasurement {
+        val d = density.toDouble()
+        val maxWidth = request.maxWidth
+        val hyphenWidth = paint.measureText("-") / d
+        val ranges = ArrayList<IntArray>() // start, end, hyphen (1 or 0), right to left (1 or 0)
+        val iterator = BreakIterator.getLineInstance(ULocale.forLocale(locale))
+        val clusters = BreakIterator.getCharacterInstance(ULocale.forLocale(locale))
+        fun width(start: Int, end: Int): Double {
+            val visible = visibleEnd(text, start, end)
+            return if (visible > start) Layout.getDesiredWidth(text, start, visible, paint) / d else 0.0
+        }
+        for (p in paragraphs(text)) {
+            val rtl = if (p[1] > p[0] && heuristic(request.direction).isRtl(text, p[0], p[1] - p[0])) 1 else 0
+            var lineStart = p[0]
+            var lineEnd = p[0]
+            if (p[1] > p[0]) {
+                val paragraph = text.subSequence(p[0], p[1]).toString()
+                iterator.setText(paragraph)
+                clusters.setText(paragraph)
+                var last = p[0]
+                var boundary = iterator.next()
+                while (boundary != BreakIterator.DONE) {
+                    val offset = p[0] + boundary
+                    if (lineEnd > lineStart && width(lineStart, offset) > maxWidth) {
+                        ranges.add(intArrayOf(lineStart, lineEnd, 0, rtl))
+                        lineStart = lineEnd
+                    }
+                    val wordEnd = visibleEnd(text, last, offset)
+                    if (lineStart == last && width(last, wordEnd) > maxWidth) {
+                        var pieceStart = last
+                        var c = clusters.following(last - p[0])
+                        while (c != BreakIterator.DONE && p[0] + c < wordEnd) {
+                            val end = p[0] + c
+                            if (Layout.getDesiredWidth(text, pieceStart, end, paint) / d >= maxWidth) {
+                                ranges.add(intArrayOf(pieceStart, end, 1, rtl))
+                                pieceStart = end
+                            }
+                            c = clusters.next()
+                        }
+                        lineStart = pieceStart
+                    }
+                    lineEnd = offset
+                    last = offset
+                    boundary = iterator.next()
+                }
+            }
+            ranges.add(intArrayOf(lineStart, p[1], 0, rtl))
+        }
+        val lines = ArrayList<Line>(ranges.size)
+        var top = 0.0
+        var width = 0.0
+        var overflowed = false
+        for (r in ranges) {
+            val hyphen = r[2] == 1
+            val lineWidth = width(r[0], r[1]) + if (hyphen) hyphenWidth else 0.0
+            if (lineWidth > width) width = lineWidth
+            if (lineWidth > maxWidth) overflowed = true
+            val builder = StaticLayout.Builder.obtain(text, r[0], r[1], paint, UNBOUNDED_WIDTH_PX)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setIncludePad(false)
+                .setLineSpacing(0f, 1f)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                .setTextDirection(if (r[3] == 1) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+                .setMaxLines(1)
+            if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
+            val layout = builder.build()
+            lines.add(
+                Line(
+                    r[0], r[1], lineWidth,
+                    -layout.getLineAscent(0) / d,
+                    layout.getLineDescent(0) / d,
+                    top + layout.getLineBaseline(0) / d,
+                    r[3] == 1,
+                    hyphen,
+                ),
+            )
+            top += layout.height / d
+        }
+        val breaks = if (request.reportBreaks) breaks(text, paint) else null
+        return TextMeasurement(width, top, lines, overflowed, breaks)
     }
 
     /** Sets [style]'s font on [paint]: what [typeface] gives, made bold or slanted by hand where the font cannot be. */

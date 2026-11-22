@@ -53,9 +53,10 @@ internal class RequirementParser(private val ctx: ParseContext) {
         val textStyles = ArrayList<String>()
     }
 
-    // The last `\n` of the source (not the appended one), in the encoded text, and the line the next
-    // text may still turn into one token (ErParser.heldWordEnd: `direction`, `accTitle`, `accDescr`).
-    private val sourceEnd: Int
+    // Where the appended line break is in the encoded text (its last character: anything from here on
+    // is not in the source), and, in the parser's text, the line the next text may still turn into one
+    // token (ErParser.heldWordEnd: `direction`, `accTitle`, `accDescr`).
+    private val sourceEnd: Int = t.length - 1
     private val heldStart: Int
     private val heldEnd: Int
 
@@ -63,14 +64,10 @@ internal class RequirementParser(private val ctx: ParseContext) {
     private var endReported = false
 
     init {
-        // The encoded index of the virtual newline.
-        var v = t.length - 1
-        while (v > 0 && enc.start(v) >= ctx.virtualNewline) v--
-        sourceEnd = if (t.isNotEmpty() && enc.start(v) < ctx.virtualNewline) v + 1 else 0
-        val held = ErParser.heldWordEnd(t, sourceEnd)
+        val held = ErParser.heldWordEnd(ctx.text, ctx.virtualNewline)
         heldEnd = held
         var h = held - 1
-        while (h >= 0 && t[h] != '\n') h--
+        while (h >= 0 && ctx.text[h] != '\n') h--
         heldStart = h + 1
     }
 
@@ -186,7 +183,7 @@ internal class RequirementParser(private val ctx: ParseContext) {
 
     /** Whether a statement whose last token is [last] is complete: the source holds what ends it, and its line is not held. */
     private fun completeAfter(last: Int): Boolean {
-        val e = tokEnd(last)
+        val e = end(last)
         if (heldEnd >= 0 && e > heldStart && e <= heldEnd) return false
         if (type(last + 1) == ReqTok.END || type(last + 1) == ReqTok.EOF) return false
         // A string runs to what stops it: that must be in the source (not the appended line break).

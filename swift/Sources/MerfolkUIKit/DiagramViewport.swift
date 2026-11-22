@@ -527,8 +527,13 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        owner.updateStickyHeader()
         guard !configuring else { return }
         centre()
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        owner.updateStickyHeader()
     }
 
     func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {

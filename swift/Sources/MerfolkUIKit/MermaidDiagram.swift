@@ -110,6 +110,10 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// authored" with ``MermaidAdaptation/asAuthored``.
     public var adaptations: [MermaidAdaptationKind] { scene.report.adaptations.compactMap { MermaidAdaptationKind(rawValue: $0) } }
 
+    /// True for a diagram with a row the views keep in sight while it scrolls up (a sequence diagram's
+    /// participants); a custom view draws it with ``SceneRenderer/drawStickyHeader(_:in:style:dark:fit:shift:width:)``.
+    public var hasStickyHeader: Bool { scene.stickyHeader != nil }
+
     /// The planner's choice, passed back as the prior decision when the same stream renders again.
     var decision: AdaptationDecision { scene.report.decision }
 

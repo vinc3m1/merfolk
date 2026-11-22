@@ -177,6 +177,15 @@ public final class MermaidUIView: UIView {
     /// An infinite proposed width is waiting for the next turn of the main queue to take effect.
     private var unboundedPending = false
 
+    /// A sequence diagram's participant row, pinned to the top of what shows once the diagram has
+    /// scrolled up past it (in the view, or with a scrolling parent): see ``updateStickyHeader()``.
+    private let stickyView = StickyHeaderView()
+    /// The scrolling parent whose scrolling moves the pinned header, and its observation.
+    private weak var observedScroll: UIScrollView?
+    private var scrollObservation: NSKeyValueObservation?
+    /// Where the pinned header was last drawn: its shift in diagram points, and the top of what shows.
+    private var stickyShift: CGFloat = 0
+
     /// The one render in flight, if any.
     private var task: Task<Void, Never>?
     private var accessibilityChildren: [UIAccessibilityElement]?
@@ -205,6 +214,9 @@ public final class MermaidUIView: UIView {
         isAccessibilityElement = false
         accessibilityContainerType = .semanticGroup
         addSubview(zoom.scrollView)
+        stickyView.owner = self
+        stickyView.isHidden = true
+        addSubview(stickyView)
         if #available(iOS 17.0, *) {
             registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: MermaidUIView, _: UITraitCollection) in
                 // The scene holds both palettes: a repaint, no new layout.
@@ -424,11 +436,68 @@ public final class MermaidUIView: UIView {
         super.didMoveToWindow()
         if window == nil {
             cancelRender()
+            scrollObservation = nil
+            observedScroll = nil
         } else {
             refreshMeasurer()
             submit()
             zoom.updateBacking()  // the screen scale may differ
+            observeScrollingParent()
         }
+    }
+
+    // MARK: The pinned participant row
+
+    /// Watches the nearest scrolling parent, so the pinned header follows its scrolling.
+    private func observeScrollingParent() {
+        var v = superview
+        while let s = v, !(s is UIScrollView) { v = s.superview }
+        let scroll = v as? UIScrollView
+        if scroll === observedScroll { return }
+        observedScroll = scroll
+        scrollObservation = scroll?.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.updateStickyHeader() }
+        }
+    }
+
+    /// The top of what shows of the view, in its own points: above 0 once a scrolling parent (or the
+    /// window) has moved part of it out of sight.
+    private func visibleTop() -> CGFloat {
+        var top: CGFloat = 0
+        var v = superview
+        while let s = v {
+            if s is UIScrollView || s === window {
+                let r = s.convert(s.bounds, to: self)
+                if r.minY > top { top = r.minY }
+            }
+            v = s.superview
+        }
+        return top
+    }
+
+    /// Shows the pinned header where it belongs now: hidden while the diagram's own participant row is
+    /// in sight, else drawn at the top of what shows (``StickyHeaderView``).
+    func updateStickyHeader() {
+        stickyView.frame = bounds
+        guard let d = diagram, d.hasStickyHeader, let fit = diagramFit() else {
+            if !stickyView.isHidden { stickyView.isHidden = true }
+            return
+        }
+        let shift = renderer.stickyShift(d, fit: fit, visibleTop: visibleTop())
+        if shift <= 0 {
+            if !stickyView.isHidden { stickyView.isHidden = true }
+            stickyShift = 0
+            return
+        }
+        stickyView.isHidden = false
+        stickyShift = shift
+        stickyView.setNeedsDisplay()
+    }
+
+    /// Draws the pinned header into the overlay's `context` (the view's own points).
+    fileprivate func drawStickyHeader(in context: CGContext) {
+        guard let d = diagram, let fit = diagramFit(), stickyShift > 0 else { return }
+        renderer.drawStickyHeader(d, in: context, style: style, dark: isDark, fit: fit, shift: stickyShift, width: bounds.width)
     }
 
     /// The zoom options changed: a new rest scale and intrinsic size; no layout of the diagram.
@@ -486,6 +555,7 @@ public final class MermaidUIView: UIView {
         // The height follows the width when the diagram (or the placeholder's estimate) is scaled down to fit.
         if widthChanged && (diagram != nil || state.estimatedHeight() != nil) { invalidateIntrinsicContentSize() }
         zoom.update()
+        updateStickyHeader()
     }
 
     // MARK: Drawing
@@ -510,6 +580,7 @@ public final class MermaidUIView: UIView {
     private func repaint() {
         setNeedsDisplay()
         zoom.repaint()
+        if !stickyView.isHidden { stickyView.setNeedsDisplay() }
     }
 
     /// Lays out and draws every pending layer now, for tests.
@@ -734,6 +805,28 @@ final class MermaidAccessibilityElement: UIAccessibilityElement {
 
     override func accessibilityElementDidBecomeFocused() {
         owner?.accessibilityFocused(self)
+    }
+}
+
+/// The overlay that draws a sequence diagram's pinned participant row over the scrolling diagram. It
+/// takes no touches and is not an accessibility element: the row it repeats is in the diagram.
+final class StickyHeaderView: UIView {
+    weak var owner: MermaidUIView?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = nil
+        isUserInteractionEnabled = false
+        contentMode = .redraw
+        isAccessibilityElement = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func draw(_ rect: CGRect) {
+        guard let context = UIGraphicsGetCurrentContext() else { return }
+        owner?.drawStickyHeader(in: context)
     }
 }
 #endif

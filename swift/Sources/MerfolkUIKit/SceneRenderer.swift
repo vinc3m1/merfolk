@@ -23,6 +23,8 @@ import UIKit
 public final class SceneRenderer {
     public let measurer: CoreTextMeasurer
     private var prepared: PreparedScene?
+    /// A diagram's pinned header, prepared on first use.
+    private var preparedSticky: PreparedScene?
     // Resolved colours for the last two palettes drawn with (light and dark, usually).
     private var paletteA: Palette?
     private var colorsA: [ColorRef: CGColor] = [:]
@@ -87,13 +89,62 @@ public final class SceneRenderer {
         drawCount += 1
         MermaidDebug.counters.withLock { $0.draws += 1 }
         let p = prepare(diagram)
+        drawPrepared(p.ops, in: context, palette: palette)
+    }
+
+    /// How far down, in diagram points, `diagram`'s pinned header (a sequence diagram's participant row)
+    /// is drawn so it shows at `visibleTop` (view points) with the diagram placed by `fit`, or 0 when its
+    /// own row is in sight or it has none. It stops when the diagram's bottom comes up to it.
+    public func stickyShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleTop: CGFloat) -> CGFloat {
+        guard let sticky = diagram.scene.stickyHeader, fit.scale > 0 else { return 0 }
+        let natural = fit.offsetY + CGFloat(sticky.top) * fit.scale
+        if natural >= visibleTop { return 0 }
+        var dy = (visibleTop - natural) / fit.scale
+        let most = CGFloat(diagram.scene.height - sticky.bottom)
+        if dy > most { dy = most }
+        return dy > 0 ? dy : 0
+    }
+
+    /// Draws `diagram`'s pinned header `shift` diagram points below its own place (``stickyShift(_:fit:visibleTop:)``),
+    /// over a band of the background colour as wide as the view (`width` points), moving sideways with
+    /// the diagram placed by `fit`. `context` is in the view's points.
+    public func drawStickyHeader(
+        _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat, width: CGFloat
+    ) {
+        guard let sticky = diagram.scene.stickyHeader, shift > 0, fit.scale > 0 else { return }
+        let palette = self.palette(style, dark: dark, diagram: diagram)
+        let ops: [PreparedOp]
+        if let cached = preparedSticky, cached.diagram === diagram {
+            ops = cached.ops
+        } else {
+            var out: [PreparedOp] = []
+            var fonts: [FontKey: CTFont] = [:]
+            flatten(sticky.ops, &out, &fonts)
+            preparedSticky = PreparedScene(diagram: diagram, ops: out)
+            ops = out
+        }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.translateBy(x: fit.offsetX, y: fit.offsetY)
+        context.scaleBy(x: fit.scale, y: fit.scale)
+        context.translateBy(x: 0, y: shift)
+        let left = -fit.offsetX / fit.scale
+        let right = (width - fit.offsetX) / fit.scale
+        if let c = palette.color(Tokens.background) {
+            context.setFillColor(Self.cgColor(c))
+            context.fill(CGRect(x: left, y: CGFloat(sticky.top), width: right - left, height: CGFloat(sticky.bottom - sticky.top)))
+        }
+        drawPrepared(ops, in: context, palette: palette)
+    }
+
+    private func drawPrepared(_ ops: [PreparedOp], in context: CGContext, palette: Palette) {
         let slotB = useSlotB(palette)
         context.saveGState()
         defer { context.restoreGState() }
         context.setLineJoin(.miter)
         context.setLineCap(.butt)
         context.setMiterLimit(4)  // SVG's default
-        for op in p.ops {
+        for op in ops {
             switch op {
             case .shape(let shape):
                 if let fill = shape.fill, let color = color(fill, palette, slotB), color.alpha > 0 {

@@ -172,6 +172,9 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
   final public var adaptations: [MerfolkUIKit::MermaidAdaptationKind] {
     get
   }
+  final public var hasStickyHeader: Swift::Bool {
+    get
+  }
   final public var width: Swift::Double {
     get
   }
@@ -255,6 +258,7 @@ public enum MermaidDebug {
 public enum MermaidAdaptation : Swift::Hashable, Swift::Sendable {
   case adaptive
   case asAuthored
+  case transcript
   public static func == (a: MerfolkUIKit::MermaidAdaptation, b: MerfolkUIKit::MermaidAdaptation) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
@@ -266,6 +270,7 @@ public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Senda
   case wrapLabels
   case narrowNodes
   case flipDirection
+  case hideFooter
   public init?(rawValue: Swift::String)
   public typealias AllCases = [MerfolkUIKit::MermaidAdaptationKind]
   public typealias RawValue = Swift::String
@@ -503,6 +508,8 @@ final public class SceneRenderer {
   public init(measurer: MerfolkUIKit::CoreTextMeasurer)
   final public func draw(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool)
   final public func draw(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool)
+  final public func stickyShift(_ diagram: MerfolkUIKit::MermaidDiagram, fit: MerfolkUIKit::DiagramFit, visibleTop: CoreFoundation::CGFloat) -> CoreFoundation::CGFloat
+  final public func drawStickyHeader(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool, fit: MerfolkUIKit::DiagramFit, shift: CoreFoundation::CGFloat, width: CoreFoundation::CGFloat)
   final public func backgroundColor(for diagram: MerfolkUIKit::MermaidDiagram, dark: Swift::Bool) -> CoreGraphics::CGColor?
   final public func backgroundColor(_ style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool) -> CoreGraphics::CGColor?
   final public func drawBackground(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)

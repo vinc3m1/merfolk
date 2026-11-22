@@ -17,8 +17,9 @@ import UIKit
 /// Spans become font attributes on each style run (the core's ``TextSpan/styleRuns(_:weight:spans:)``):
 /// system weights, italic by symbolic trait, monospace as the monospaced system font. A left-to-right
 /// or right-to-left request sets the paragraph style's base writing direction; `auto` leaves it
-/// natural (first strong character). Each line reports its paragraph's direction. Break widths come
-/// from `CFStringTokenizer`'s line-break units, measured with lines of the same typesetter.
+/// natural (first strong character). Each line reports its paragraph's direction, read from CoreText.
+/// Break widths come from `CFStringTokenizer`'s line-break units, measured with lines of the same
+/// typesetter.
 ///
 /// A value type holding only `Sendable` values. Every call builds its own fonts and typesetters,
 /// so it is safe to call from any thread at once.
@@ -186,7 +187,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
             string = attributedString(text, size: request.size, weight: request.weight, spans: request.spans, direction: request.direction)
         }
         let typesetter = CTTypesetterCreateWithAttributedString(string)
-        let rtl = paragraphDirections(text, request.direction, typesetter)
+        let directions = paragraphDirections(units, request.direction, font)
         var paragraph = 0
         let breakWidth: Double = request.maxWidth.isFinite ? (request.maxWidth > 1.0 ? request.maxWidth : 1.0) : 1.0e7
         let fontAscent = Double(CTFontGetAscent(font))
@@ -219,7 +220,9 @@ public struct CoreTextMeasurer: Hashable, Sendable {
             }
             if lineWidth > width { width = lineWidth }
             if lineWidth > request.maxWidth + 0.001 { overflowed = true }
-            let lineRtl = paragraph < rtl.count ? rtl[paragraph] : false
+            // Lines come in order, so the paragraph holding this line's start only moves forward.
+            while paragraph + 1 < directions.count && directions[paragraph + 1].start <= lineStart { paragraph += 1 }
+            let lineRtl = paragraph < directions.count ? directions[paragraph].rtl : false
             lines.append(Line(
                 start: lineStart, end: contentEnd, width: lineWidth, ascent: ascent, descent: descent, baseline: top + ascent, rtl: lineRtl
             ))
@@ -240,7 +243,6 @@ public struct CoreTextMeasurer: Hashable, Sendable {
                 if contentEnd > start && units[contentEnd] == 0x0A && units[contentEnd - 1] == 0x0D { contentEnd -= 1 }
             }
             addLine(start, contentEnd)
-            if endedWithBreak { paragraph += 1 }
             start = end
         }
         // An empty label, or one ending in a line break, still has a (last) empty line.
@@ -268,45 +270,63 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         return result
     }
 
-    /// Whether each paragraph runs right to left: the request's direction, or for `auto` the
-    /// direction CoreText gave the paragraph's first letter (letters are strong in the bidi
-    /// algorithm, so this is its first-strong rule; a paragraph with no letter is left to right).
-    private func paragraphDirections(_ text: String, _ direction: TextDirection, _ typesetter: CTTypesetter) -> [Bool] {
-        let units = Array(text.utf16)
-        let ranges = Self.paragraphs(units)
-        switch direction {
-        case .ltr: return ranges.map { _ in false }
-        case .rtl: return ranges.map { _ in true }
-        case .auto: break
-        }
-        // The UTF-16 offset of every letter that starts a scalar, in order.
-        var letters: [(offset: Int, length: Int)] = []
-        var offset = 0
-        for scalar in text.unicodeScalars {
-            let length = scalar.value > 0xFFFF ? 2 : 1
-            switch scalar.properties.generalCategory {
-            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: letters.append((offset, length))
-            default: break
+    /// Where each bidi paragraph starts and whether it runs right to left: the request's direction,
+    /// or for `auto` the direction CoreText gives the paragraph. Bidi paragraphs end at a bidi
+    /// paragraph separator (`\n`, `\r`, U+001C–U+001E, U+0085, U+2029), not at U+2028, which only
+    /// breaks the line.
+    private func paragraphDirections(_ units: [UInt16], _ direction: TextDirection, _ font: CTFont) -> [(start: Int, rtl: Bool)] {
+        var result: [(start: Int, rtl: Bool)] = []
+        var start = 0
+        var i = 0
+        while i <= units.count {
+            let separator = i < units.count && Self.isBidiParagraphSeparator(units[i])
+            if i == units.count || separator {
+                let rtl: Bool
+                switch direction {
+                case .ltr: rtl = false
+                case .rtl: rtl = true
+                case .auto: rtl = autoRtl(units, start, i, font)
+                }
+                result.append((start, rtl))
+                // `\r\n` is one separator.
+                if separator && units[i] == 0x0D && i + 1 < units.count && units[i + 1] == 0x0A { i += 1 }
+                start = i + 1
             }
-            offset += length
-        }
-        var result: [Bool] = []
-        var next = 0
-        for range in ranges {
-            while next < letters.count && letters[next].offset < range.lowerBound { next += 1 }
-            guard next < letters.count, letters[next].offset < range.upperBound else {
-                result.append(false)
-                continue
-            }
-            let letter = letters[next]
-            let line = CTTypesetterCreateLine(typesetter, CFRange(location: letter.offset, length: letter.length))
-            var rtl = false
-            if let runs = CTLineGetGlyphRuns(line) as? [CTRun], let first = runs.first {
-                rtl = CTRunGetStatus(first).contains(.rightToLeft)
-            }
-            result.append(rtl)
+            i += 1
         }
         return result
+    }
+
+    /// Whether CoreText runs the paragraph `units[start..<end]` right to left. A paragraph separator
+    /// takes the paragraph's level (bidi rule L1), so this typesets the paragraph followed by
+    /// U+2029 and reads the direction of the separator's run. That is CoreText's own first-strong
+    /// rule, marks (U+200E, U+200F, U+061C) and isolates included. Text with nothing from U+0590 up
+    /// has no right-to-left or explicit bidi character, so it is left to right without typesetting.
+    private func autoRtl(_ units: [UInt16], _ start: Int, _ end: Int, _ font: CTFont) -> Bool {
+        var any = false
+        for i in start..<end where units[i] >= 0x0590 {
+            any = true
+            break
+        }
+        if !any { return false }
+        let probe = String(decoding: units[start..<end], as: UTF16.self) + "\u{2029}"
+        let line = CTLineCreateWithAttributedString(attributedString(probe, font: font))
+        let separator = CFIndex(probe.utf16.count - 1)
+        guard let runs = CTLineGetGlyphRuns(line) as? [CTRun] else { return false }
+        for run in runs {
+            let range = CTRunGetStringRange(run)
+            if range.location <= separator && separator < range.location + range.length {
+                return CTRunGetStatus(run).contains(.rightToLeft)
+            }
+        }
+        return false
+    }
+
+    private static func isBidiParagraphSeparator(_ unit: UInt16) -> Bool {
+        switch unit {
+        case 0x0A, 0x0D, 0x1C...0x1E, 0x85, 0x2029: true
+        default: false
+        }
     }
 
     /// The break opportunities of each paragraph, from `CFStringTokenizer`'s line-break units for

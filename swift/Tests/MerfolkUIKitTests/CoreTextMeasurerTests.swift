@@ -164,6 +164,16 @@ struct CoreTextMeasurerTests {
         #expect(rtl("שלום", .ltr) == [false])
         let wrapped = rtl("שלום עולם abc def ghi", maxWidth: 50)
         #expect(wrapped.count > 1 && wrapped.allSatisfy { $0 }, "\(wrapped)")
+        // Strong characters that are not letters count: the marks, and digits of scripts with strong
+        // classes. An isolate's contents do not; U+2028 breaks the line but not the bidi paragraph.
+        #expect(rtl("\u{200F}abc") == [true])
+        #expect(rtl("\u{200E}שלום") == [false])
+        #expect(rtl("\u{061C}abc") == [true])
+        #expect(rtl("\u{0966}שלום") == [false])
+        #expect(rtl("\u{2067}שלום\u{2069} abc") == [false])
+        #expect(rtl("abc\u{2028}שלום") == [false, false])
+        #expect(rtl("שלום\u{2028}abc") == [true, true])
+        #expect(rtl("abc\r\nשלום\u{2029}abc") == [false, true, false])
         // A line's width does not depend on its direction.
         let ltr = width(TextRequest("abc def", size: 14, direction: .ltr))
         #expect(abs(ltr - width(TextRequest("abc def", size: 14, direction: .rtl))) < 0.5)

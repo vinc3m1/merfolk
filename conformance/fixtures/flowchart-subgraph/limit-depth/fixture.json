@@ -1,0 +1,14 @@
+{
+  "description": "A subgraph nested deeper than maxSubgraphDepth (64 by default) stops parsing with MF3007; the model keeps what came before.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no subgraph nesting limit",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

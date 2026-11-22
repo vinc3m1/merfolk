@@ -1,0 +1,107 @@
+[
+  {
+    "cut": 13,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
+  },
+  {
+    "cut": 23,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:S",
+      "node:x",
+      "edge:S->x#0"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 36,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 36,
+        "start": 25
+      }
+    ],
+    "ids": [
+      "node:S",
+      "node:x",
+      "edge:S->x#0"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
+  },
+  {
+    "cut": 42,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 42,
+        "start": 25
+      }
+    ],
+    "ids": [
+      "node:S",
+      "node:x",
+      "node:a",
+      "edge:S->x#0"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 48,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:x",
+      "node:a",
+      "edge:S->x#0",
+      "cluster:S"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
+  },
+  {
+    "cut": 52,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:x",
+      "node:a",
+      "node:y",
+      "edge:S->x#0",
+      "cluster:S"
+    ],
+    "isFinal": true,
+    "statements": 6,
+    "step": "render"
+  }
+]

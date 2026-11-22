@@ -1,0 +1,12 @@
+flowchart TB
+  top --> outer_node
+  subgraph outer [Outer]
+    outer_node
+    subgraph middle [Middle]
+      middle_node
+      subgraph inner [Inner]
+        inner_node
+      end
+    end
+    outer_node --> inner_node
+  end

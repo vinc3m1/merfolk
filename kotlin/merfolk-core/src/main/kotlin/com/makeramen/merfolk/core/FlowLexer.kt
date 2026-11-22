@@ -78,6 +78,13 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
     private val dirLastStart = IntArray(5)
     private val dirTokenEnd = IntArray(5)
 
+    /**
+     * Which of rules 56–60 made the last [Tok.DIRECTION] token: an index into [DIRECTION_VALUES]. Read it
+     * right after that token is lexed; the next one may change it.
+     */
+    var directionRule: Int = -1
+        private set
+
     // Per state, the earliest position from which a text run is known to reach the end of the input.
     // A run from any later position in the same state reaches it too, so lenient recovery, which
     // re-lexes line after line, does not rescan the same long run each time.
@@ -357,7 +364,10 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
             }
         }
         for (r in 0 until 5) {
-            if (dirLastStart[r] >= p) return dirTokenEnd[r]
+            if (dirLastStart[r] >= p) {
+                directionRule = r
+                return dirTokenEnd[r]
+            }
         }
         return -1
     }

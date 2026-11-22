@@ -1,0 +1,301 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:a"
+        ],
+        "direction": null,
+        "elementId": "cluster:id1",
+        "id": "id1",
+        "parent": null,
+        "range": {
+          "end": 51,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Title one"
+      },
+      {
+        "children": [
+          "node:b"
+        ],
+        "direction": null,
+        "elementId": "cluster:id2",
+        "id": "id2",
+        "parent": null,
+        "range": {
+          "end": 94,
+          "endColumn": 6,
+          "endLine": 7,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "Quoted title"
+      },
+      {
+        "children": [
+          "node:c"
+        ],
+        "direction": null,
+        "elementId": "cluster:id3",
+        "id": "id3",
+        "parent": null,
+        "range": {
+          "end": 135,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 97,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "title": "Two\nlines"
+      },
+      {
+        "children": [
+          "node:d"
+        ],
+        "direction": null,
+        "elementId": "cluster:A B",
+        "id": "A B",
+        "parent": null,
+        "range": {
+          "end": 173,
+          "endColumn": 6,
+          "endLine": 13,
+          "start": 138,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "title": "Spaced id"
+      }
+    ],
+    "direction": "LR",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "label": "a",
+        "parent": "id1",
+        "range": {
+          "end": 45,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 44,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:b",
+        "id": "b",
+        "label": "b",
+        "parent": "id2",
+        "range": {
+          "end": 88,
+          "endColumn": 6,
+          "endLine": 6,
+          "start": 87,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:c",
+        "id": "c",
+        "label": "c",
+        "parent": "id3",
+        "range": {
+          "end": 129,
+          "endColumn": 6,
+          "endLine": 9,
+          "start": 128,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:d",
+        "id": "d",
+        "label": "d",
+        "parent": "A B",
+        "range": {
+          "end": 167,
+          "endColumn": 6,
+          "endLine": 12,
+          "start": 166,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 87,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 128,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 136,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 132,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 162,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 138,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 168,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 166,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 174,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 170,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    }
+  ]
+}

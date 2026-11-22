@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2006",
+      "message": "Subgraph 'A' lists 'B', which contains it; 'B' is not put inside 'A'",
+      "range": {
+        "end": 56,
+        "endColumn": 13,
+        "endLine": 6,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2006",
+      "message": "Subgraph 'A' lists 'B', which contains it; 'B' is not put inside 'A'",
+      "range": {
+        "end": 56,
+        "endColumn": 13,
+        "endLine": 6,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "A node first mentioned outside any subgraph and then inside one is in the subgraph; its label and shape stay.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

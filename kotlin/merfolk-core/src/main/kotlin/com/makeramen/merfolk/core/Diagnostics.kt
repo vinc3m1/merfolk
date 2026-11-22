@@ -44,10 +44,10 @@ public class DiagnosticCode private constructor(
         /** Text no lexer rule matches, such as a stray `)` or an emoji in a node id. */
         public val UNRECOGNIZED_TEXT: DiagnosticCode = DiagnosticCode("MF1004")
 
-        /** The input ended inside a label, string or edge label. */
+        /** The input ended inside a label, string, edge label or subgraph (a `subgraph` with no `end`). */
         public val UNTERMINATED: DiagnosticCode = DiagnosticCode("MF1005")
 
-        /** A statement merfolk does not support yet, such as `subgraph` or `classDef`. */
+        /** A statement merfolk does not support yet, such as `classDef` or `style`. */
         public val UNSUPPORTED_STATEMENT: DiagnosticCode = DiagnosticCode("MF2001")
 
         /** A node shape merfolk does not support yet, such as `[[ ]]`. */
@@ -64,6 +64,18 @@ public class DiagnosticCode private constructor(
          * an `=` in a thick one. A lenient warning only; strict mode reports [UNRECOGNIZED_TEXT], as Mermaid does.
          */
         public val REJECTED_BY_MERMAID: DiagnosticCode = DiagnosticCode("MF2005")
+
+        /**
+         * Two subgraphs list each other (by id), so each would be inside the other. Mermaid 12.2.0 parses
+         * this but cannot draw it; merfolk leaves the link that closes the loop out. A warning in both modes.
+         */
+        public val SUBGRAPH_CYCLE: DiagnosticCode = DiagnosticCode("MF2006")
+
+        /**
+         * Information from `Merfolk.scene`: the layout does not draw subgraph boxes yet, so the clusters,
+         * and edges to or from them, are left out of the scene. Goes away with the milestone 2 layout.
+         */
+        public val SUBGRAPHS_NOT_DRAWN: DiagnosticCode = DiagnosticCode("MF2007")
 
         /** The source is longer than [Limits.maxSourceLength]. */
         public val SOURCE_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3001")
@@ -86,6 +98,12 @@ public class DiagnosticCode private constructor(
          */
         public val TOO_LARGE_TO_LAY_OUT: DiagnosticCode = DiagnosticCode("MF3006")
 
+        /** A cluster would be nested deeper than [Limits.maxSubgraphDepth]. */
+        public val SUBGRAPHS_TOO_DEEP: DiagnosticCode = DiagnosticCode("MF3007")
+
+        /** The diagram has more clusters than [Limits.maxSubgraphs]. */
+        public val TOO_MANY_SUBGRAPHS: DiagnosticCode = DiagnosticCode("MF3008")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
@@ -93,8 +111,8 @@ public class DiagnosticCode private constructor(
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
             UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
-            SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED, CANCELLED, TOO_LARGE_TO_LAY_OUT,
-            INTERNAL_ERROR,
+            SUBGRAPH_CYCLE, SUBGRAPHS_NOT_DRAWN, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
+            CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, INTERNAL_ERROR,
         )
     }
 }

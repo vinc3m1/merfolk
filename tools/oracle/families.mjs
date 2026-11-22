@@ -294,6 +294,67 @@ function projectEr(db, diagramType) {
   return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), entities, relationships, subgraphs };
 }
 
+// ---- Git graphs ----
+
+/**
+ * GitGraph's database (gitGraphAst.ts): the commits in `seq` order (id, message, type and the
+ * `merge`'s own type by commitType name: NORMAL, REVERSE, HIGHLIGHT, MERGE, CHERRY_PICK; tags,
+ * parents, branch, and a merge's `customId`), the branches in drawing order
+ * (getBranchesAsObjArray) with each one's head, the current branch and head, the direction, and the
+ * gitGraph settings the renderer reads (getConfig: mainBranchName, mainBranchOrder, showBranches,
+ * showCommitLabel, rotateCommitLabel, parallelCommits). Mermaid names a commit without an id
+ * `<seq>-<seven random hex digits>`; such an id (the pattern with the commit's own seq, on a commit
+ * that is not a merge with a custom id) becomes `generated-<seq>`, wherever it appears (ids, parents,
+ * heads, inside a cherry-pick's tags), so the file is stable and a deterministic id compares with it.
+ */
+function projectGit(db, diagramType) {
+  const commitList = [...db.getCommits().values()].sort((a, b) => a.seq - b.seq);
+  const renamed = new Map();
+  for (const c of commitList) {
+    const m = /^(\d+)-[0-9a-f]{7}$/.exec(String(c.id));
+    if (m && Number(m[1]) === c.seq && !(c.type === db.commitType.MERGE && c.customId)) renamed.set(c.id, `generated-${c.seq}`);
+  }
+  const rename = (id) => {
+    if (id === undefined || id === null) return null;
+    const s = String(id);
+    if (renamed.has(s)) return renamed.get(s);
+    return unencodeEntities(s.replace(/\d+-[0-9a-f]{7}/g, (t) => renamed.get(t) ?? t));
+  };
+  const typeName = (t) => (t === undefined || t === null ? null : nameOf(db.commitType, t));
+  const commits = commitList.map((c) => ({
+    branch: str(c.branch),
+    customId: bool(c.customId),
+    customType: typeName(c.customType),
+    id: rename(c.id),
+    message: str(c.message),
+    parents: (c.parents ?? []).map(rename),
+    seq: num(c.seq),
+    tags: (c.tags ?? []).map(rename),
+    type: typeName(c.type),
+  }));
+  const heads = db.getBranches();
+  const branches = db.getBranchesAsObjArray().map((b) => ({ head: rename(heads.get(b.name)), name: str(b.name) }));
+  const cfg = db.getConfig?.() ?? {};
+  const config = {
+    mainBranchName: plain(cfg.mainBranchName),
+    mainBranchOrder: plain(cfg.mainBranchOrder),
+    parallelCommits: plain(cfg.parallelCommits),
+    rotateCommitLabel: plain(cfg.rotateCommitLabel),
+    showBranches: plain(cfg.showBranches),
+    showCommitLabel: plain(cfg.showCommitLabel),
+  };
+  return {
+    ...common(db),
+    branches,
+    commits,
+    config,
+    currentBranch: str(db.getCurrentBranch()),
+    diagramType,
+    direction: str(db.getDirection()),
+    head: rename(db.getHead()?.id),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -332,6 +393,15 @@ export const FAMILIES = {
     project: projectEr,
     compact: (p) => strip(p, keep(['entities', 'relationships', 'direction', 'name', 'label', 'entityA', 'entityB', 'cardA', 'cardB', 'relType', 'roleA'])),
     specs: ['packages/mermaid/src/diagrams/er'],
+  },
+  gitgraph: {
+    diagramTypes: ['gitGraph'],
+    detectorIds: ['gitGraph'],
+    project: projectGit,
+    // Every commit keeps its id, type, parents and branch; a branch its name; the settings all of theirs.
+    compact: (p) =>
+      strip(p, keep(['commits', 'branches', 'config', 'direction', 'currentBranch', 'id', 'type', 'parents', 'branch', 'seq', 'name', 'mainBranchName', 'showBranches', 'showCommitLabel', 'rotateCommitLabel', 'parallelCommits', 'mainBranchOrder', 'message'])),
+    specs: ['packages/mermaid/src/diagrams/git', 'packages/parser/tests/gitGraph.test.ts'],
   },
 };
 

@@ -24,7 +24,7 @@ if (!FAMILIES[family]) {
 const STUB_FAMILIES = ['sequence', 'state', 'class', 'er'];
 await setup(opt.modules);
 const FAMILY = 'mermaid-' + family;
-const NOUN = { flowchart: 'Flowchart', sequence: 'Sequence diagram', state: 'State diagram', class: 'Class diagram', er: 'ER diagram' }[family];
+const NOUN = { flowchart: 'Flowchart', sequence: 'Sequence diagram', state: 'State diagram', class: 'Class diagram', er: 'ER diagram', gitgraph: 'Git graph' }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });
 

@@ -37,7 +37,7 @@ struct LayoutTargetTests {
         let cache = SceneCache(capacity: 4)
         let adapted = try ready(RenderPipeline.renderComplete(wide, measurer, style, cache: cache, target: phone))
         let authored = try ready(RenderPipeline.renderComplete(wide, measurer, style, cache: cache))
-        #expect(adapted.adaptations == ["compactSpacing", "flipDirection"])
+        #expect(adapted.adaptations == [.compactSpacing, .flipDirection])
         #expect(authored.adaptations.isEmpty)
         // Readable at 358 points without panning: the readable fit's scale is at least 11 / 14.
         #expect(adapted.width <= 358.0 * 14.0 / 11.0)

@@ -102,11 +102,11 @@ public class MermaidDiagram internal constructor(
     public val height: Double get() = scene.height
 
     /**
-     * What the view's adaptation changed to fit its width, in order: `compactSpacing`, `wrapLabels`,
-     * `flipDirection`. Empty when the diagram is as authored. A host can offer "Show as authored"
-     * with [MermaidAdaptation.AsAuthored].
+     * What the view's adaptation changed to fit its width, in the order of [MermaidAdaptationKind].
+     * Empty when the diagram is as authored. A host can offer "Show as authored" with
+     * [MermaidAdaptation.AsAuthored].
      */
-    public val adaptations: List<String> get() = scene.report.adaptations
+    public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.mapNotNull { MermaidAdaptationKind.of(it) }
 
     /** The planner's choice, passed back as the prior decision when the same stream renders again. */
     internal val decision: AdaptationDecision get() = scene.report.decision

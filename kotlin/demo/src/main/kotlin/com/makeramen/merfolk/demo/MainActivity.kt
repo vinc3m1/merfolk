@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.makeramen.merfolk.android.MermaidAdaptation
+import com.makeramen.merfolk.android.MermaidAdaptationKind
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidFit
 import com.makeramen.merfolk.android.MermaidState
@@ -154,7 +155,7 @@ class MainActivity : ComponentActivity() {
     private fun SampleCard(sample: Sample, style: MermaidStyle, zoom: MermaidZoom) {
         Text(sample.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
         if (variant != Variant.Compose) {
-            var adapted by remember { mutableStateOf<List<String>>(emptyList()) }
+            var adapted by remember { mutableStateOf<List<MermaidAdaptationKind>>(emptyList()) }
             Caption("MermaidView" + adaptedNote(adapted))
             AndroidView(
                 factory = { context ->
@@ -174,7 +175,7 @@ class MainActivity : ComponentActivity() {
             )
         }
         if (variant != Variant.View) {
-            var adapted by remember { mutableStateOf<List<String>>(emptyList()) }
+            var adapted by remember { mutableStateOf<List<MermaidAdaptationKind>>(emptyList()) }
             Caption("Mermaid()" + adaptedNote(adapted))
             Mermaid(
                 source = sample.source,
@@ -189,8 +190,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /** What the planner changed for the width, for a caption. */
-    private fun adaptedNote(adaptations: List<String>): String =
-        if (adaptations.isEmpty()) "" else " · adapted for width: " + adaptations.joinToString(", ") { NOTES[it] ?: it }
+    private fun adaptedNote(adaptations: List<MermaidAdaptationKind>): String =
+        if (adaptations.isEmpty()) "" else " · adapted for width: " + adaptations.joinToString(", ") { note(it) }
 
     /** The streaming sample in both views, fed one character at a time. */
     @Composable
@@ -256,7 +257,12 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ONLY = "only"
         const val EXTRA_ADAPTATION = "adaptation"
 
-        private val NOTES = mapOf("compactSpacing" to "tighter spacing", "wrapLabels" to "narrower labels", "flipDirection" to "runs down")
+        private fun note(kind: MermaidAdaptationKind): String = when (kind) {
+            MermaidAdaptationKind.CompactSpacing -> "tighter spacing"
+            MermaidAdaptationKind.WrapLabels -> "narrower labels"
+            MermaidAdaptationKind.NarrowNodes -> "narrower nodes"
+            MermaidAdaptationKind.FlipDirection -> "runs down"
+        }
 
         fun viewTag(id: String): String = "view:$id"
 

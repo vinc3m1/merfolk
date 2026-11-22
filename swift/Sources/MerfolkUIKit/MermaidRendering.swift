@@ -49,6 +49,20 @@ public enum MermaidAdaptation: Hashable, Sendable {
     case asAuthored
 }
 
+/// One change the adaptive layout made to fit a view's width, in ``MermaidDiagram/adaptations``.
+/// Mirrors merfolk-android's `MermaidAdaptationKind`; later tiers add more. The raw value is the
+/// core's name for it, as in the conformance fixtures' adaptation reports.
+public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
+    /// Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less.
+    case compactSpacing
+    /// Long node and edge labels wrapped onto more, narrower lines.
+    case wrapLabels
+    /// Nodes narrower than Mermaid's 120-point minimum, down to the wrap width.
+    case narrowNodes
+    /// A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top.
+    case flipDirection
+}
+
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's
 /// smallest text size. Values for widths in one class are equal, so a small resize renders nothing
 /// new (native architecture doc, section 9). Views make one per render.

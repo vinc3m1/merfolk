@@ -38,8 +38,8 @@ class LayoutTargetTest {
     fun theWideSampleRunsDownOnAPhoneAndIsReadable() {
         val adapted = ready(RenderPipeline.renderComplete(wide, measurer, style, target = phone))
         val authored = ready(RenderPipeline.renderComplete(wide, measurer, style))
-        assertEquals(listOf("compactSpacing", "flipDirection"), adapted.adaptations)
-        assertEquals(emptyList<String>(), authored.adaptations)
+        assertEquals(listOf(MermaidAdaptationKind.CompactSpacing, MermaidAdaptationKind.FlipDirection), adapted.adaptations)
+        assertEquals(emptyList<MermaidAdaptationKind>(), authored.adaptations)
         // Readable at 358 dp without panning: the readable fit's zoom is at least 11 / 14.
         assertTrue(adapted.width <= 358.0 * 14.0 / 11.0)
         assertTrue(authored.width > 358.0 * 14.0 / 11.0)

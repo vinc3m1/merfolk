@@ -79,6 +79,23 @@ public final class com/makeramen/merfolk/android/MermaidAdaptation : java/lang/E
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidAdaptation;
 }
 
+public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/lang/Enum {
+	public static final field CompactSpacing Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidAdaptationKind$Companion;
+	public static final field FlipDirection Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field NarrowNodes Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field WrapLabels Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+}
+
+public final class com/makeramen/merfolk/android/MermaidAdaptationKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+}
+
 public final class com/makeramen/merfolk/android/MermaidBounds {
 	public fun <init> (DDDD)V
 	public fun equals (Ljava/lang/Object;)Z

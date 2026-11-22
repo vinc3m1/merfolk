@@ -153,10 +153,18 @@ final class DemoModel: ObservableObject {
 
     /// "scale 0.79 · x 120 · y 0 · rest no": the UI tests read it.
     /// What the planner changed for the width, for a caption.
-    static func adaptedNote(_ adaptations: [String]) -> String {
+    static func adaptedNote(_ adaptations: [MermaidAdaptationKind]) -> String {
         if adaptations.isEmpty { return "" }
-        let notes = ["compactSpacing": "tighter spacing", "wrapLabels": "narrower labels", "flipDirection": "runs down"]
-        return " · adapted: " + adaptations.map { notes[$0] ?? $0 }.joined(separator: ", ")
+        return " · adapted: " + adaptations.map(note).joined(separator: ", ")
+    }
+
+    static func note(_ kind: MermaidAdaptationKind) -> String {
+        switch kind {
+        case .compactSpacing: "tighter spacing"
+        case .wrapLabels: "narrower labels"
+        case .narrowNodes: "narrower nodes"
+        case .flipDirection: "runs down"
+        }
     }
 
     static func describe(_ v: MermaidViewport) -> String {

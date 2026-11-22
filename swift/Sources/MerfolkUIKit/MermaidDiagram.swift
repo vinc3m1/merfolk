@@ -76,10 +76,10 @@ public final class MermaidDiagram: Hashable, Sendable {
         self.elements = Self.buildElements(scene)
     }
 
-    /// What the view's adaptation changed to fit its width, in order: `compactSpacing`,
-    /// `wrapLabels`, `flipDirection`. Empty when the diagram is as authored. A host can offer "Show
-    /// as authored" with ``MermaidAdaptation/asAuthored``.
-    public var adaptations: [String] { scene.report.adaptations }
+    /// What the view's adaptation changed to fit its width, in the order of
+    /// ``MermaidAdaptationKind``. Empty when the diagram is as authored. A host can offer "Show as
+    /// authored" with ``MermaidAdaptation/asAuthored``.
+    public var adaptations: [MermaidAdaptationKind] { scene.report.adaptations.compactMap { MermaidAdaptationKind(rawValue: $0) } }
 
     /// The planner's choice, passed back as the prior decision when the same stream renders again.
     var decision: AdaptationDecision { scene.report.decision }

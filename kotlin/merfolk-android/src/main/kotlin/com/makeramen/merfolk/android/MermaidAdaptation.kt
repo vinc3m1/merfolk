@@ -22,6 +22,33 @@ public enum class MermaidAdaptation {
 }
 
 /**
+ * One change the adaptive layout made to fit a view's width, in [MermaidDiagram.adaptations].
+ * Mirrored by MerfolkUIKit's `MermaidAdaptationKind`; later tiers add more.
+ *
+ * @property id the core's name for it, as in the conformance fixtures' adaptation reports.
+ */
+public enum class MermaidAdaptationKind(public val id: String) {
+    /** Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less. */
+    CompactSpacing("compactSpacing"),
+
+    /** Long node and edge labels wrapped onto more, narrower lines. */
+    WrapLabels("wrapLabels"),
+
+    /** Nodes narrower than Mermaid's 120-point minimum, down to the wrap width. */
+    NarrowNodes("narrowNodes"),
+
+    /** A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top. */
+    FlipDirection("flipDirection"),
+    ;
+
+    public companion object {
+        /** The kind named [id], or null for a name this version does not know. */
+        @JvmStatic
+        public fun of(id: String): MermaidAdaptationKind? = values().firstOrNull { it.id == id }
+    }
+}
+
+/**
  * What a view's width asks of the layout: its width class, the adaptation and the readable fit's
  * smallest text size. Values for widths in one class are equal, so a small resize renders nothing
  * new (native architecture doc, section 9). Views make one per render; hosts that hoist the

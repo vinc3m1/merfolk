@@ -2,7 +2,6 @@
   "description": "Three databases inside a group all connect from the same right-to-left port pair (`:R --> L:`) into a single MCP server, combined with an explicit `align column db1 db2 db3`, verifying the three same-port siblings stack vertically without overlapping.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-stack-three-same-port-databases-in-a-column-without-overlap.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

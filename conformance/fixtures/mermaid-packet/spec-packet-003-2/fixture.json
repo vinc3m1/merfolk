@@ -2,7 +2,6 @@
   "description": "Packet diagram parser unit test input, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 packages/parser/tests/packet.test.ts parse call 3",
   "stages": [
     "mermaidDb"

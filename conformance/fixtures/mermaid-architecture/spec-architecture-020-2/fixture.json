@@ -3,7 +3,6 @@
   "licence": "MIT",
   "mermaid": "reject",
   "mermaidError": "The service [a]'s parent does not exist. Please make sure the parent is created before this service",
-  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 packages/parser/tests/architecture.test.ts parse call 20",
   "stages": [
     "mermaidDb"

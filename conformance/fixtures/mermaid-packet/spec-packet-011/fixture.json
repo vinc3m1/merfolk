@@ -3,7 +3,6 @@
   "licence": "MIT",
   "mermaid": "reject",
   "mermaidError": "Packet block 18 - 18 is not contiguous. It should start from 16.",
-  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/packet/packet.spec.ts parse call 11",
   "stages": [
     "mermaidDb"

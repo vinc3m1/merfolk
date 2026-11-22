@@ -5,7 +5,6 @@
   "description": "A single service declared with a nonexistent icon name (`iconnamedoesntexist`), verifying that architecture-beta falls back to a default/placeholder icon instead of failing to render.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-render-an-architecture-diagram-with-the-fallback-icon.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

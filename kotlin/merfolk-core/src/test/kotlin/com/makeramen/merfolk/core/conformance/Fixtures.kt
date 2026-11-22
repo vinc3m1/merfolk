@@ -1,7 +1,12 @@
 package com.makeramen.merfolk.core.conformance
 
+import com.makeramen.merfolk.core.AdaptationDecision
+import com.makeramen.merfolk.core.AdaptationReport
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EdgeHead
+import com.makeramen.merfolk.core.LayoutPolicy
+import com.makeramen.merfolk.core.Viewport
+import com.makeramen.merfolk.core.WidthClass
 import com.makeramen.merfolk.core.EdgeStroke
 import com.makeramen.merfolk.core.FlowConfig
 import com.makeramen.merfolk.core.FlowEdge
@@ -56,6 +61,7 @@ internal object Fixtures {
         "stream" to 0L,
         "estimate" to GEOMETRY_TOLERANCE,
         "theme" to 0L,
+        "adapt" to GEOMETRY_TOLERANCE,
     )
 
     /**
@@ -246,6 +252,7 @@ internal object Fixtures {
         "stream" -> streamJson(fixture)
         "estimate" -> estimateJson(fixture)
         "theme" -> themeJson(fixture)
+        "adapt" -> adaptJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
     }
 
@@ -450,6 +457,118 @@ internal object Fixtures {
         return FlowchartModel(
             model.direction, nodes, edges, model.clusters, model.classDefs, model.defaultEdgeStyles, model.defaultInterpolate,
             model.accTitle, model.accDescr, model.title, model.config,
+        )
+    }
+
+    /** One case of `viewports.json`: what the view passes the planner. */
+    class ViewportCase(val viewport: Viewport, val policy: LayoutPolicy, val prior: AdaptationDecision?)
+
+    private val VIEWPORT_KEYS = setOf("width", "minTextSize", "streaming", "policy", "prior")
+
+    /**
+     * `viewports.json`: a non-empty array of `{"width": points or null, "minTextSize": 11,
+     * "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`,
+     * only `width` required. A width is turned into its width class, as views do.
+     */
+    fun readViewports(fixture: Fixture): List<ViewportCase> {
+        val json = Json.parse(File(fixture.dir, "viewports.json").readText(Charsets.UTF_8)) as? JsonArray
+            ?: throw JsonException("viewports.json is not an array")
+        if (json.items.isEmpty()) throw JsonException("viewports.json is empty")
+        return json.items.map { item ->
+            val obj = item as? JsonObject ?: throw JsonException("viewports.json: each case must be an object")
+            for (key in obj.members.keys) {
+                if (key !in VIEWPORT_KEYS) throw JsonException("viewports.json: unknown key $key")
+            }
+            val width = when (val w = obj.members["width"]) {
+                JsonNull -> WidthClass.UNBOUNDED
+                is JsonNumber -> WidthClass.of(w.token.toDouble())
+                else -> throw JsonException("viewports.json: width must be a number or null")
+            }
+            val minTextSize = when (val m = obj.members["minTextSize"]) {
+                null -> Viewport.DEFAULT_MIN_TEXT_SIZE
+                is JsonNumber -> m.token.toDouble()
+                else -> throw JsonException("viewports.json: minTextSize must be a number")
+            }
+            val streaming = when (val s = obj.members["streaming"]) {
+                null -> false
+                is JsonBool -> s.value
+                else -> throw JsonException("viewports.json: streaming must be a boolean")
+            }
+            val policy = when (obj.members["policy"]) {
+                null, JsonString("adaptive") -> LayoutPolicy.ADAPTIVE
+                JsonString("asAuthored") -> LayoutPolicy.AS_AUTHORED
+                else -> throw JsonException("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
+            }
+            val prior = when (val p = obj.members["prior"]) {
+                null, JsonNull -> null
+                is JsonObject -> {
+                    for (key in p.members.keys) {
+                        if (key != "flipped") throw JsonException("viewports.json: unknown prior key $key")
+                    }
+                    val flipped = p.members["flipped"] as? JsonBool ?: throw JsonException("viewports.json: prior.flipped must be a boolean")
+                    AdaptationDecision(flipped.value)
+                }
+                else -> throw JsonException("viewports.json: prior must be null or an object")
+            }
+            ViewportCase(Viewport(width, minTextSize, streaming), policy, prior)
+        }
+    }
+
+    /**
+     * `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
+     * model with the test measurer: the case as planned (its width class first), the adaptation
+     * report, the layout (as in `layout.json`) and the scene's reading order.
+     */
+    private fun adaptJson(fixture: Fixture): JsonValue {
+        val parsed = parseSource(fixture).lenient.model as? FlowchartModel
+            ?: throw IllegalStateException("source.mmd has no flowchart model")
+        val model = withStyles(parsed, fixture)
+        return JsonArray(
+            readViewports(fixture).map { case ->
+                val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
+                val planned = outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
+                val scene = SceneBuilder.build(planned, Theme.NEO_LITE)
+                JsonObject(
+                    mapOf(
+                        "widthClass" to JsonString(case.viewport.widthClass.name),
+                        "minTextSize" to Json.decimal(case.viewport.minTextSize),
+                        "streaming" to JsonBool(case.viewport.streaming),
+                        "policy" to JsonString(policyName(case.policy)),
+                        "prior" to decisionJson(case.prior),
+                        "report" to reportJson(planned.report),
+                        "layout" to SceneJson.layout(planned),
+                        "reading" to JsonArray(scene.accessibilityOrder().map { JsonString(it.id) }),
+                    ),
+                )
+            },
+        )
+    }
+
+    private fun policyName(policy: LayoutPolicy): String = when (policy) {
+        LayoutPolicy.ADAPTIVE -> "adaptive"
+        LayoutPolicy.AS_AUTHORED -> "asAuthored"
+    }
+
+    private fun decisionJson(d: AdaptationDecision?): JsonValue =
+        if (d == null) JsonNull else JsonObject(mapOf("flipped" to JsonBool(d.flipped)))
+
+    /** An [AdaptationReport], every field. */
+    fun reportJson(r: AdaptationReport): JsonValue {
+        val wrapWidth = r.wrapWidth
+        val direction = r.direction
+        return JsonObject(
+            mapOf(
+                "adaptations" to JsonArray(r.adaptations.map { JsonString(it) }),
+                "measurerFallback" to JsonBool(r.measurerFallback),
+                "direction" to (if (direction == null) JsonNull else JsonString(direction.name)),
+                "wrapWidth" to (if (wrapWidth == null) JsonNull else Json.decimal(wrapWidth)),
+                "wrappedLabels" to Json.integer(r.wrappedLabels),
+                "fits" to JsonBool(r.fits),
+                "fitTextSize" to Json.decimal(r.fitTextSize),
+                "measureRounds" to Json.integer(r.measureRounds),
+                "layouts" to Json.integer(r.layouts),
+                "decision" to decisionJson(r.decision),
+            ),
         )
     }
 

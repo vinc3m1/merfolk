@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.core.fuzz
 
+import com.makeramen.merfolk.core.AdaptationDecision
+import com.makeramen.merfolk.core.Adaptations
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.Diagnostic
@@ -8,25 +10,33 @@ import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.EdgeStroke
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.FlowCluster
+import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.FlowNode
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.HitShape
+import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.ParseMode
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.PathCommand
+import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 import com.makeramen.merfolk.core.Stroke
 import com.makeramen.merfolk.core.TestTextMeasurer
+import com.makeramen.merfolk.core.Theme
+import com.makeramen.merfolk.core.Viewport
+import com.makeramen.merfolk.core.WidthClass
 
 // The checks every fuzz input goes through, shared by both fuzz targets. Port changes line by line to
 // swift/Fuzz/MerfolkFuzz/PipelineCheck.swift.
 //
 // One input runs the whole pipeline: parse in strict and lenient mode, then (for each model) measure
-// with the test measurer, lay out, build the scene, and hit test at a few points. It runs twice and
+// with the test measurer, lay out, build the scene, and hit test at a few points; the default model
+// is also planned adaptively for a phone, and for a narrow width with a flip held while streaming
+// (the planner's tier 1). It runs twice and
 // the two runs must agree exactly. Any failed check throws FuzzFinding, which Jazzer reports as a
 // finding and saves the input for.
 
@@ -63,7 +73,12 @@ internal object PipelineCheck {
         val strictModel = strict.model
         if (strict.hasErrors != (strictModel == null)) fail("strict mode: hasErrors=${strict.hasErrors} but model ${if (strictModel == null) "null" else "present"}", source)
         if (strictModel != null && strictModel != lenient.model) fail("strict model differs from the lenient model without errors", source)
-        (lenient.model as FlowchartModel?)?.let { scene(source, defaultMerfolk, it, out) }
+        (lenient.model as FlowchartModel?)?.let { model ->
+            val authored = scene(source, defaultMerfolk, model, out)
+            val adapted = scene(source, defaultMerfolk, model, out, PHONE, LayoutPolicy.ADAPTIVE, null)
+            if (authored != null && adapted != null) checkAdapted(source, model, authored, adapted)
+            scene(source, defaultMerfolk, model, out, NARROW_STREAMING, LayoutPolicy.ADAPTIVE, AdaptationDecision.FLIPPED)
+        }
 
         val tight = tightMerfolk.parse(source, ParseMode.LENIENT)
         checkParse(source, tight, "tight", out, tightMerfolk.limits)
@@ -150,8 +165,51 @@ internal object PipelineCheck {
         if (r.startLine < 1 || r.startColumn < 1 || r.endLine < r.startLine || r.endColumn < 1) fail("$what: bad line or column in $r", source)
     }
 
-    private fun scene(source: String, merfolk: Merfolk, model: FlowchartModel, out: StringBuilder) {
-        val result = merfolk.scene(model, TestTextMeasurer())
+    /** A phone's content width, and a narrow one while streaming (a flip held). */
+    private val PHONE = Viewport(WidthClass.of(358.0))
+    private val NARROW_STREAMING = Viewport(WidthClass.of(200.0), streaming = true)
+
+    /** What the adaptive plan for [PHONE] must keep, against the authored one. */
+    private fun checkAdapted(source: String, model: FlowchartModel, authored: Scene, adapted: Scene) {
+        val r = adapted.report
+        val budget = PHONE.budget(14.0)
+        if (r.fits != (adapted.width <= budget)) fail("adapted: report says fits=${r.fits} at width ${adapted.width}", source)
+        if (authored.width <= budget && r.adaptations.isNotEmpty()) fail("adapted: fits as authored but adapted ${r.adaptations}", source)
+        if (adapted.width > authored.width + 1.0) fail("adapted: ${adapted.width} wider than authored ${authored.width}", source)
+        val flips = Adaptations.FLIP_DIRECTION in r.adaptations
+        if (flips && !(model.direction == FlowDirection.LR || model.direction == FlowDirection.RL)) fail("adapted: flipped a ${model.direction} diagram", source)
+        if (flips && !r.fits) fail("adapted: flipped but does not fit", source)
+        if (r.measureRounds > 2 || r.layouts > 7) fail("adapted: ${r.measureRounds} measure rounds, ${r.layouts} layouts", source)
+        if ((Adaptations.WRAP_LABELS in r.adaptations) != (r.wrappedLabels > 0)) fail("adapted: ${r.adaptations} with ${r.wrappedLabels} labels wrapped", source)
+        val wrapWidth = r.wrapWidth
+        if (Adaptations.NARROW_NODES in r.adaptations && !(wrapWidth != null && wrapWidth < 120.0)) fail("adapted: narrowNodes with wrap width $wrapWidth", source)
+        checkOwnDirections(source, model)
+    }
+
+    /** Every cluster with its own `direction` is drawn in the same direction on [PHONE] as authored. */
+    private fun checkOwnDirections(source: String, model: FlowchartModel) {
+        if (model.clusters.none { it.direction != null }) return
+        val planner = Planner(Theme.NEO_LITE)
+        val authored = planner.run(model, TestTextMeasurer()).planned ?: return
+        val adapted = planner.run(model, TestTextMeasurer(), viewport = PHONE, policy = LayoutPolicy.ADAPTIVE).planned ?: return
+        for (j in model.clusters.indices) {
+            if (model.clusters[j].direction == null) continue
+            val a = authored.layout.clusters[j].direction
+            val b = adapted.layout.clusters[j].direction
+            if (a != b) fail("adapted: cluster ${model.clusters[j].id} drawn $a as authored but $b adapted", source)
+        }
+    }
+
+    private fun scene(
+        source: String,
+        merfolk: Merfolk,
+        model: FlowchartModel,
+        out: StringBuilder,
+        viewport: Viewport = Viewport.UNBOUNDED,
+        policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
+        prior: AdaptationDecision? = null,
+    ): Scene? {
+        val result = merfolk.scene(model, TestTextMeasurer(), viewport = viewport, policy = policy, prior = prior)
         for (d in result.diagnostics) {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("scene: internal error: ${d.message}", source)
         }
@@ -164,7 +222,7 @@ internal object PipelineCheck {
             if (d == null || d.code != DiagnosticCode.TOO_LARGE_TO_LAY_OUT) fail("scene: no scene and diagnostics ${result.diagnostics}", source)
             checkRange(source, d.range, "scene: diagnostic ${d.code}")
             out.append("scene: ").append(describe(d)).append('\n')
-            return
+            return null
         }
         val dump = Dump(source, model.edges.filter { it.stroke == EdgeStroke.INVISIBLE }.map { it.elementId }.toSet())
         dump.scene(scene)
@@ -213,6 +271,8 @@ internal object PipelineCheck {
         out.append(scene.hitTest(Double.NaN, 1.0, 4.0)).append(' ')
         out.append(scene.hitTest(1.0, 1.0, Double.NaN)).append(' ')
         out.append(scene.hitTest(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)).append('\n')
+        out.append(scene.report.adaptations).append(' ').append(scene.report.decision).append('\n')
+        return scene
     }
 
     fun fail(message: String, source: String): Nothing {

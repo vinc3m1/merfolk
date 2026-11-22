@@ -169,7 +169,7 @@ class Planner(policy: Policy, viewport: Viewport, prior: PriorDecision?) {
 - Non-graph families (sequence, gantt) get the same `Viewport`, `Policy` and adaptation report, and compute geometry in family code.
 - **Hysteresis** (not flipping back and forth near a threshold) lives in the view. The view passes its previous decision as `prior`, which is part of the cache key. Layout itself is deterministic.
 - **Work budgets, not wall-clock deadlines.** `Control` holds a cancellation check and iteration caps. The host enforces time by cancelling. A result cut short by a budget is never cached.
-- Milestone 1 ships the planner slot with one rule: fit to width by scaling, and wrap labels at a fixed maximum width. The tier-1 rungs (tighter spacing, wrap to column, direction by fit, zoom policy) come in milestone 3.
+- Milestone 1 ships the planner slot with one rule: fit to width by scaling, and wrap labels at a fixed maximum width. The tier-1 rungs (tighter spacing, wrap to column, direction by fit, zoom policy) come in milestone 3. Spacing, wrap and direction by fit are built (2026-11-21, [phone fit, tier 1](2026-11-21-phone-fit-planner-tier-1.md)): the planner measures once, and a second time only for labels it re-wrapped.
 
 ## 6. Conformance corpus
 
@@ -328,7 +328,7 @@ Each stage caches its output under a key made of its own inputs plus the key of 
 | Colour scheme, paint tokens (colours) | repaint only: the scene already holds both palettes | everything |
 | Zoom, scale-to-fit, scroll | view transform only | everything |
 
-- **Width class** (proposal): compact < 400 pt, regular 400–700 pt, wide > 700 pt. Inside one class, a width change is only a scale.
+- **Width class**: bands of view widths 10 to 25% apart (floors 160, 200, … 2048 points), planned for at their floor; a phone's 358-point content width is in `w320` ([phone fit, tier 1](2026-11-21-phone-fit-planner-tier-1.md)). Inside one class, a width change is only a scale. The first proposal here (compact < 400 pt, regular 400–700 pt, wide > 700 pt) was too coarse to plan against.
 - The scene cache is an LRU inside `Merfolk`, shared by all views using that instance (default: a process-wide shared instance). Size limit by count (proposal: 64 scenes).
 - Cancelled, failed and budget-truncated results are never cached.
 
@@ -393,3 +393,4 @@ All efforts are rough estimates for one experienced engineer, both languages tog
 - 2026-11-21T19:17-08:00 — Pele's layout core is ported to Kotlin and to Swift (milestone 2, step 2), line by line from Pele `3a2f075`, bit-identical to it on all 1,276 bake-off inputs, 15 seeds and 6,450 variants in both languages, with the same work units. Not yet used by the planner. Notes: [Kotlin](../research/2026-11-21-pele-kotlin-port.md), [Swift](../research/2026-11-21-pele-swift-port.md).
 - 2026-11-21T19:39-08:00 — Known gap for the engine switch: the Pele ports give a self-loop no route, and Pele's `loopPath` (which draws it) is not ported yet. Port it in both languages with the switch, or self-loops disappear. Also identical to Pele on 1,290 inputs with self-loops.
 - 2026-11-21T19:45-08:00 — Pan and zoom on Android (`MermaidZoom`, `DiagramViewport`): the readable fit is the default, so a wide chart keeps 11 sp text and pans; pinch, double tap, drag, fling, and vertical drags handed to a scrolling parent. The rules, written for the iOS views too, are in `kotlin/merfolk-android/README.md`.
+- 2026-11-21T21:47-08:00 — Sections 5 and 9: the planner's tier 1 (spacing, wrap, direction by fit) is built, and the width classes are bands 10 to 25% apart instead of three.

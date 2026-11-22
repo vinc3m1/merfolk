@@ -35,10 +35,82 @@ public enum MermaidDebug {
     public static var lastRenderNanos: UInt64 { counters.withLock { $0.lastRenderNanos } }
 }
 
+/// Whether a view lays a diagram out for the width it has (the adaptive planner's first tier: layout
+/// strategy doc, section 4.2). Mirrors merfolk-android's `MermaidAdaptation`.
+public enum MermaidAdaptation: Hashable, Sendable {
+    /// Fits the view's width at readable size, and only as far as needed: Pele's tighter spacing,
+    /// long labels wrapped narrower, and a left-to-right (or right-to-left) flowchart drawn top to
+    /// bottom (or bottom to top) when that is what makes it fit. Node and edge sets, labels, shapes,
+    /// subgraphs and the directions written inside them never change. The default.
+    case adaptive
+
+    /// As the source asks, at any width: a wide diagram pans (``MermaidFit/readable``) or shrinks
+    /// (``MermaidFit/width``).
+    case asAuthored
+}
+
+/// One change the adaptive layout made to fit a view's width, in ``MermaidDiagram/adaptations``.
+/// Mirrors merfolk-android's `MermaidAdaptationKind`; later tiers add more. The raw value is the
+/// core's name for it, as in the conformance fixtures' adaptation reports.
+public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
+    /// Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less.
+    case compactSpacing
+    /// Long node and edge labels wrapped onto more, narrower lines.
+    case wrapLabels
+    /// Nodes narrower than Mermaid's 120-point minimum, down to the wrap width.
+    case narrowNodes
+    /// A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top.
+    case flipDirection
+}
+
+/// What a view's width asks of the layout: its width class, the adaptation and the readable fit's
+/// smallest text size. Values for widths in one class are equal, so a small resize renders nothing
+/// new (native architecture doc, section 9). Views make one per render.
+public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
+    let widthClass: WidthClass
+    let adaptive: Bool
+    let minimumTextSize: Double
+
+    private init(_ widthClass: WidthClass, _ adaptive: Bool, _ minimumTextSize: Double) {
+        self.widthClass = widthClass
+        self.adaptive = adaptive
+        self.minimumTextSize = minimumTextSize
+    }
+
+    /// The width class planned for, such as `w320`, or `unbounded` (as authored).
+    public var widthClassName: String { widthClass.name }
+
+    /// The core's policy.
+    var policy: LayoutPolicy { adaptive ? .adaptive : .asAuthored }
+
+    /// The core's viewport; `streaming` holds a flip until the source is complete.
+    func viewport(streaming: Bool) -> Viewport { Viewport(widthClass, minTextSize: minimumTextSize, streaming: streaming) }
+
+    public var description: String {
+        adaptive ? "MermaidLayoutTarget(\(widthClassName), minimumTextSize=\(minimumTextSize))" : "MermaidLayoutTarget(asAuthored)"
+    }
+
+    /// No width to fit: the layout the source asks for.
+    public static let asAuthored = MermaidLayoutTarget(.unbounded, false, 0.0)
+
+    /// For a view `width` points wide (infinite when it can grow sideways), laid out per
+    /// `adaptation`, readable when body text is at least `minimumTextSize` (``MermaidUIView/minimumTextSize``).
+    /// ``asAuthored`` when nothing could adapt: the adaptation is off, the width unbounded, or any
+    /// text size is readable.
+    public static func of(width: Double, adaptation: MermaidAdaptation, minimumTextSize: Double = 11.0) -> MermaidLayoutTarget {
+        if adaptation == .asAuthored { return asAuthored }
+        let widthClass = WidthClass.of(width)
+        if !widthClass.isBounded || !(minimumTextSize > 0.0) { return asAuthored }
+        return MermaidLayoutTarget(widthClass, true, minimumTextSize)
+    }
+}
+
 /// What a view asks to draw: one step of its ``MermaidStream``. Opaque; hand it to ``MermaidRendering``.
 public struct MermaidRequest: Sendable, CustomStringConvertible {
     let core: StreamRequest
     let sequence: Int
+    /// Which stream of its ``MermaidStream`` this is part of: a new one starts after each complete source.
+    var stream: Int = 0
 
     /// The text that will be drawn: all of it once complete, otherwise the text up to the last
     /// complete statement.
@@ -56,6 +128,11 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
 public final class MermaidStream {
     private let session = StreamingSession(merfolk: RenderPipeline.merfolk)
     private var sequence = 0
+    private var lastComplete = true
+    private var stream = 0
+
+    /// Stream numbers, process-wide, so no two views share one.
+    private static let streams = OSAllocatedUnfairLock(initialState: 0)
 
     /// The newest request, or nil before the first.
     public private(set) var current: MermaidRequest?
@@ -64,9 +141,18 @@ public final class MermaidStream {
 
     /// The request for `source`, or nil when what is on screen is still right (nothing to do).
     public func update(_ source: String, isComplete: Bool) -> MermaidRequest? {
+        // As the core's session: the update after a complete one starts a new stream. The planner's
+        // prior decision is only ever one this stream made.
+        if lastComplete {
+            stream = Self.streams.withLock { n in
+                n += 1
+                return n
+            }
+        }
+        lastComplete = isComplete
         guard case .render(let request) = session.update(source, isFinal: isComplete) else { return nil }
         sequence += 1
-        let next = MermaidRequest(core: request, sequence: sequence)
+        let next = MermaidRequest(core: request, sequence: sequence, stream: stream)
         current = next
         return next
     }
@@ -74,21 +160,30 @@ public final class MermaidStream {
 
 /// One render's layout inputs. Equal keys give the same scene, so this is also the scene cache key.
 /// The source compares by UTF-16 code units, as Kotlin compares strings: two canonically equivalent
-/// sources can still hold different ids.
+/// sources can still hold different ids. The planner's inputs are as it reads them: `priorFlipped`
+/// only for an LR or RL diagram that adapts, `hold` (a flip held while streaming) only with it, so
+/// renders that cannot differ share a key.
 struct RenderKey: Hashable, Sendable {
     let source: String
     let direction: FlowDirection?
     let fingerprint: String
     let fontSize: Double
+    var target: MermaidLayoutTarget = .asAuthored
+    var priorFlipped = false
+    var hold = false
 
     static func == (lhs: RenderKey, rhs: RenderKey) -> Bool {
         lhs.fontSize == rhs.fontSize && lhs.direction == rhs.direction && lhs.fingerprint.utf16.elementsEqual(rhs.fingerprint.utf16)
+            && lhs.target == rhs.target && lhs.priorFlipped == rhs.priorFlipped && lhs.hold == rhs.hold
             && lhs.source.utf16.elementsEqual(rhs.source.utf16)
     }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(fontSize)
         hasher.combine(direction)
+        hasher.combine(target)
+        hasher.combine(priorFlipped)
+        hasher.combine(hold)
         hasher.combine(source.utf16.count)
         for unit in source.utf16 { hasher.combine(unit) }
         for unit in fingerprint.utf16 { hasher.combine(unit) }
@@ -116,8 +211,9 @@ enum RenderPipeline {
 
     /// The answer when no layout is needed: nothing to draw, an error, or a cached scene. Nil otherwise.
     /// `cache` is the shared one except in tests, which pass their own so that tests running in
-    /// parallel cannot evict or clear what another test checks.
-    static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache) -> RenderResult? {
+    /// parallel cannot evict or clear what another test checks. `stream` is the request's stream,
+    /// which the diagram keeps for the next render's prior decision.
+    static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache, stream: Int = 0) -> RenderResult? {
         // No source at all is a placeholder, never an error.
         if isBlank(request.source) { return .empty(.zero) }
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
@@ -129,17 +225,21 @@ enum RenderPipeline {
         }
         guard let hit = cache[key] else { return nil }
         MermaidDebug.counters.withLock { $0.cacheHits += 1 }
-        return .ready(diagram(hit, request))
+        return .ready(diagram(hit, request, stream))
     }
 
     static func render(
-        _ request: StreamRequest, _ key: RenderKey, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, cache: SceneCache = cache
+        _ request: StreamRequest, _ key: RenderKey, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, cache: SceneCache = cache,
+        stream: Int = 0
     ) -> RenderResult {
-        if let known = quick(request, key, cache: cache) { return known }
+        if let known = quick(request, key, cache: cache, stream: stream) { return known }
         guard let model = request.model else { return .empty(.zero) }
         let started = DispatchTime.now().uptimeNanoseconds
         MermaidDebug.counters.withLock { $0.sceneBuilds += 1 }
-        let result = merfolk.scene(model, measurer, theme, control: control)
+        let prior: AdaptationDecision? = key.priorFlipped ? .flippedDecision : nil
+        let result = merfolk.scene(
+            model, measurer, theme, control: control, viewport: key.target.viewport(streaming: key.hold), policy: key.target.policy, prior: prior
+        )
         guard let scene = result.scene else {
             if control.stopReason != nil {
                 MermaidDebug.counters.withLock { $0.cancelledRenders += 1 }
@@ -150,19 +250,20 @@ enum RenderPipeline {
         let elapsed = DispatchTime.now().uptimeNanoseconds - started
         MermaidDebug.counters.withLock { $0.lastRenderNanos = elapsed }
         cache[key] = scene
-        return .ready(diagram(scene, request))
+        return .ready(diagram(scene, request, stream))
     }
 
-    private static func diagram(_ scene: Scene, _ request: StreamRequest) -> MermaidDiagram {
-        MermaidDiagram(scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isFinal)
+    private static func diagram(_ scene: Scene, _ request: StreamRequest, _ stream: Int) -> MermaidDiagram {
+        MermaidDiagram(scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isFinal, stream: stream)
     }
 
-    /// Renders a complete `source` now, on this thread. For tests.
+    /// Renders a complete `source` now, on this thread, for `target`. For tests.
     static func renderComplete(
-        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ control: Control = Control(), cache: SceneCache = cache
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ control: Control = Control(), cache: SceneCache = cache,
+        target: MermaidLayoutTarget = .asAuthored
     ) -> RenderResult {
         guard case .render(let request) = StreamingSession(merfolk: merfolk).update(source, isFinal: true) else { return .empty(.zero) }
-        return render(request, MermaidRendering.key(request, measurer, style), measurer, style.theme(), control, cache: cache)
+        return render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), control, cache: cache)
     }
 
     private static func isEmpty(_ model: DiagramModel) -> Bool {
@@ -229,9 +330,14 @@ final class SceneCache: Sendable {
 /// the next ``MermaidState``. Views get requests from a ``MermaidStream`` and keep one render in flight.
 public enum MermaidRendering {
     /// The next state if it is known without a layout: a placeholder, an error, or a cached diagram
-    /// (so a diagram seen before draws on its first frame). Nil when a render is needed.
-    public static func peek(_ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState) -> MermaidState? {
-        guard let result = RenderPipeline.quick(request.core, key(request.core, measurer, style)) else { return nil }
+    /// (so a diagram seen before draws on its first frame). Nil when a render is needed. `target` is
+    /// the view's width class and adaptation; the diagram in `current`, when it is from the same
+    /// stream, gives the planner its prior decision.
+    public static func peek(
+        _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget = .asAuthored
+    ) -> MermaidState? {
+        let key = key(request.core, measurer, style, target, prior(request, current))
+        guard let result = RenderPipeline.quick(request.core, key, stream: request.stream) else { return nil }
         return next(result, isComplete: request.isComplete, current: current)
     }
 
@@ -244,23 +350,28 @@ public enum MermaidRendering {
     /// Measures, lays out and builds the scene on a background task, then returns the state that
     /// follows `current`. Cancelling the calling task stops the core's work at its next check (the
     /// core's `Control`, through `Task.isCancelled`), caches nothing, and throws `CancellationError`.
+    /// `target` and `current` as for ``peek(_:measurer:style:current:target:)``.
     public static func render(
         _ request: MermaidRequest,
         measurer: CoreTextMeasurer,
         style: MermaidStyle,
-        current: MermaidState
+        current: MermaidState,
+        target: MermaidLayoutTarget = .asAuthored
     ) async throws(CancellationError) -> MermaidState {
-        let result = try await renderResult(request.core, measurer, style)
+        let result = try await renderResult(request.core, measurer, style, target, prior(request, current), stream: request.stream)
         return next(result, isComplete: request.isComplete, current: current)
     }
 
-    static func renderResult(_ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle) async throws(CancellationError) -> RenderResult {
-        let key = key(request, measurer, style)
+    static func renderResult(
+        _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget = .asAuthored,
+        _ prior: AdaptationDecision? = nil, stream: Int = 0
+    ) async throws(CancellationError) -> RenderResult {
+        let key = key(request, measurer, style, target, prior)
         let theme = style.theme()
         let work = Task.detached(priority: .userInitiated) { () -> RenderResult in
             // Runs on the render thread at every check: this detached task's cancellation.
             let control = Control(isCancelled: { Task.isCancelled })
-            return RenderPipeline.render(request, key, measurer, theme, control)
+            return RenderPipeline.render(request, key, measurer, theme, control, stream: stream)
         }
         let result = await withTaskCancellationHandler {
             await work.value
@@ -272,10 +383,26 @@ public enum MermaidRendering {
         return result
     }
 
-    static func key(_ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle) -> RenderKey {
+    static func key(
+        _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget = .asAuthored,
+        _ prior: AdaptationDecision? = nil
+    ) -> RenderKey {
         var direction: FlowDirection?
         if case .flowchart(let flowchart) = request.model { direction = flowchart.direction }
-        return RenderKey(source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize)
+        let canFlip = direction == .lr || direction == .rl
+        let priorFlipped = target.adaptive && canFlip && (prior?.flipped ?? false)
+        return RenderKey(
+            source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize, target: target,
+            priorFlipped: priorFlipped, hold: priorFlipped && !request.isFinal
+        )
+    }
+
+    /// The planner's prior decision for `request`: the one the diagram in `current` was planned with
+    /// an answer to, when it is from the same stream (a resize, or more of the same streaming text).
+    /// A new source starts with none, so a reused cell never inherits another diagram's.
+    static func prior(_ request: MermaidRequest, _ current: MermaidState) -> AdaptationDecision? {
+        guard let shown = current.diagram, shown.stream == request.stream, request.stream != 0 else { return nil }
+        return shown.decision
     }
 
     /// Folds a result into the state after `current`. Errors are held back while streaming.

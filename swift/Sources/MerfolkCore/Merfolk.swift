@@ -34,6 +34,9 @@ public struct Merfolk: Sendable {
     /// `control` can stop it at any check (an `MF3004` or `MF3005` error, and no scene). A diagram too
     /// large to lay out is an `MF3006` error, before anything is measured.
     ///
+    /// `policy` ``LayoutPolicy/adaptive`` fits the diagram to `viewport` (tier 1 of the planner); the
+    /// scene's report says what changed and holds the decision to pass back as `prior` next time.
+    ///
     /// Internal tier. Kotlin also catches exceptions here. Swift cannot catch a trap and needs no
     /// counterpart: the Pele port validates its graph before it runs, and every index the layout and
     /// scene builder use is built from the model or from that graph.
@@ -41,12 +44,15 @@ public struct Merfolk: Sendable {
         _ model: DiagramModel,
         _ measurer: any TextMeasurer,
         _ theme: Theme = .neoLite,
-        control: Control? = nil
+        control: Control? = nil,
+        viewport: Viewport = .unbounded,
+        policy: LayoutPolicy = .asAuthored,
+        prior: AdaptationDecision? = nil
     ) -> SceneResult {
         let c = control ?? Control()
         switch model {
         case .flowchart(let flowchart):
-            let outcome = Planner(theme).run(flowchart, measurer, c)
+            let outcome = Planner(theme).run(flowchart, measurer, c, viewport: viewport, policy: policy, prior: prior)
             if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
             guard let planned = outcome.planned else {
                 if let tooLarge = outcome.tooLarge {

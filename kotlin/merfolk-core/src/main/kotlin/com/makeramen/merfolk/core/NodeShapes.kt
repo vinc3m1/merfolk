@@ -340,14 +340,22 @@ public object NodeShapes {
      * [Planner.nodeInput] sizes. [sideways] is true when the diagram flows across (Mermaid turns a
      * fork bar upright then).
      */
-    public fun input(node: FlowNode, labelWidth: Double, labelHeight: Double, theme: Theme, sideways: Boolean): LayoutNodeInput? {
+    public fun input(
+        node: FlowNode,
+        labelWidth: Double,
+        labelHeight: Double,
+        theme: Theme,
+        sideways: Boolean,
+        minLabelWidth: Double = theme.metrics.nodeLabelMinWidth,
+    ): LayoutNodeInput? {
         val asset = node.asset
         if (asset != null && (asset.image != null || asset.icon != null)) {
             return assetShape(node, asset, labelWidth, labelHeight, theme)
         }
         val m = theme.metrics
-        // Mermaid's labelHelper widens a label to flowchart.minNodeWidth, but not an empty one.
-        val bw = if (node.label.isEmpty() || labelWidth >= m.nodeLabelMinWidth) labelWidth else m.nodeLabelMinWidth
+        // Mermaid's labelHelper widens a label to flowchart.minNodeWidth (less when the planner narrows
+        // nodes to fit), but not an empty one.
+        val bw = if (node.label.isEmpty() || labelWidth >= minLabelWidth) labelWidth else minLabelWidth
         val bh = labelHeight
         val p = m.nodePadding
         val b = ShapeBuilder()

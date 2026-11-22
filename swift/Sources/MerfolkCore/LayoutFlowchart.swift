@@ -19,6 +19,40 @@ package struct FlowLayoutOutcome {
     }
 }
 
+/// The spacing the layout uses: the theme's (``of(_:)``), or Pele's tight variant of it
+/// (``compact()``) when the planner tightens a diagram to fit a phone (layout strategy doc, section
+/// 4.2, tier 1).
+package struct LayoutSpacing: Hashable, Sendable {
+    package let nodeSpacing: Double
+    package let rankSpacing: Double
+    package let edgeSpacing: Double
+    package let portSpacing: Double
+    package let clusterPadding: Double
+
+    package init(_ nodeSpacing: Double, _ rankSpacing: Double, _ edgeSpacing: Double, _ portSpacing: Double, _ clusterPadding: Double) {
+        self.nodeSpacing = nodeSpacing
+        self.rankSpacing = rankSpacing
+        self.edgeSpacing = edgeSpacing
+        self.portSpacing = portSpacing
+        self.clusterPadding = clusterPadding
+    }
+
+    /// Pele's tight flowchart (`src/diagrams/flowchart/render.ts` at 3a2f075): half the node spacing,
+    /// three quarters of the rank spacing, and clusters padded 12 instead of 20. Edge and port
+    /// spacing stay.
+    package func compact() -> LayoutSpacing {
+        LayoutSpacing(nodeSpacing * 0.5, rankSpacing * 0.75, edgeSpacing, portSpacing, Self.compactClusterPadding)
+    }
+
+    /// Pele's tight cluster padding.
+    package static let compactClusterPadding: Double = 12.0
+
+    /// The theme's spacing.
+    package static func of(_ metrics: ThemeMetrics) -> LayoutSpacing {
+        LayoutSpacing(metrics.nodeSpacing, metrics.rankSpacing, metrics.edgeSpacing, metrics.portSpacing, metrics.clusterPadding)
+    }
+}
+
 package enum LayoutFlowchart {
     // Pele's flowchart renderer: the title's room above a cluster's contents is its height plus
     // this, and the title's centre sits this far below the cluster's top plus half its height.
@@ -43,19 +77,24 @@ package enum LayoutFlowchart {
     private static let corner = 12.0
 
     /// Lays out `model`. `shapes`, `edgeLabels` and `titles` are per node, edge and cluster, in model
-    /// order. Charges `control` at loop level; returns "stopped" when it says stop.
+    /// order. Charges `control` at loop level; returns "stopped" when it says stop. `spacing` and
+    /// `direction` (the top level's; a cluster's own stays) are the theme's and the model's unless the
+    /// planner adapts them.
     package static func layout(
         _ model: FlowchartModel,
         _ shapes: [LayoutNodeInput],
         _ edgeLabels: [TextMeasurement?],
         _ titles: [TextMeasurement?],
         _ theme: Theme,
-        _ control: Control
+        _ control: Control,
+        spacing: LayoutSpacing? = nil,
+        direction topDirection: FlowDirection? = nil
     ) -> FlowLayoutOutcome {
         let m = theme.metrics
         let nc = model.clusters.count
         let nn = model.nodes.count
-        let pad = m.clusterPadding
+        let spacing = spacing ?? LayoutSpacing.of(m)
+        let pad = spacing.clusterPadding
 
         // Layout nodes: the clusters, last closed first (Pele's order: outer before inner), then the
         // nodes. `seq` is that order; a cluster takes the smallest of its members' in the layout.
@@ -72,7 +111,8 @@ package enum LayoutFlowchart {
             c.isGroup = true
             c.dir = cluster.direction.map { dir($0) }
             c.padX = pad
-            c.padTop = th > 0.0 ? th + titleRoom : pad
+            // Without a title, Pele keeps its untightened group padding above the contents.
+            c.padTop = th > 0.0 ? th + titleRoom : m.clusterPadding
             c.padBottom = pad
             c.minW = tw + 2 * pad - titleWidthSlack
             c.seq = Double(cnodes.count)
@@ -100,7 +140,7 @@ package enum LayoutFlowchart {
         for edge in model.edges { ends.append([index[Array(edge.from.utf16)] ?? -1, index[Array(edge.to.utf16)] ?? -1]) }
         inheritCrossedDirections(cnodes, ends)
 
-        let rootDir = dir(model.direction)
+        let rootDir = dir(topDirection ?? model.direction)
         // The direction a node's or cluster's contents flow in: its own, else its nearest ancestor's.
         func flowOf(_ i: Int) -> Dir {
             var d: Dir? = cnodes[i].dir
@@ -167,10 +207,10 @@ package enum LayoutFlowchart {
         }
 
         let options = LayeredOptions(
-            nodeSep: m.nodeSpacing,
-            edgeSep: m.edgeSpacing,
-            rankSep: m.rankSpacing,
-            portSep: m.portSpacing,
+            nodeSep: spacing.nodeSpacing,
+            edgeSep: spacing.edgeSpacing,
+            rankSep: spacing.rankSpacing,
+            portSep: spacing.portSpacing,
             headRoom: theme.geometry.arrowLength
         )
         let outcome = PeleLayout.layout(cnodes, cedges, rootDir, options, control)
@@ -357,6 +397,56 @@ package enum LayoutFlowchart {
         default: s = side - 2 * corner
         }
         return s > 0.0 ? s : 0.0
+    }
+
+    /// Whether a cluster's own `direction` is drawn as the top level's: an edge crosses the cluster
+    /// (one end inside, one outside), so the layout drops its direction (Mermaid's rule,
+    /// `inheritCrossedDirections`, run on the graph `layout` builds), and no cluster around it keeps
+    /// one of its own. Turning the top level would then turn a direction the source wrote.
+    package static func ownDirectionFollowsTop(_ model: FlowchartModel) -> Bool {
+        let nc = model.clusters.count
+        let nn = model.nodes.count
+        // The layout's graph, without sizes: cluster j at j, node i at nc + i. Ids map as in
+        // `layout`, clusters first and then nodes, so a node that shares a cluster's id wins.
+        var cnodes: [CNode] = []
+        cnodes.reserveCapacity(nc + nn)
+        var index: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for j in 0..<nc {
+            let c = cnode(0.0, 0.0)
+            c.isGroup = true
+            c.dir = model.clusters[j].direction.map { dir($0) }
+            index[Array(model.clusters[j].id.utf16)] = j
+            cnodes.append(c)
+        }
+        for i in 0..<nn {
+            index[Array(model.nodes[i].id.utf16)] = nc + i
+            cnodes.append(cnode(0.0, 0.0))
+        }
+        for j in 0..<nc {
+            let parent = model.clusters[j].parent
+            cnodes[j].parent = parent.map { index[Array($0.utf16)] ?? -1 } ?? -1
+        }
+        for i in 0..<nn {
+            let parent = model.nodes[i].parent
+            cnodes[nc + i].parent = parent.map { index[Array($0.utf16)] ?? -1 } ?? -1
+        }
+        var ends: [[Int]] = []
+        ends.reserveCapacity(model.edges.count)
+        for edge in model.edges { ends.append([index[Array(edge.from.utf16)] ?? -1, index[Array(edge.to.utf16)] ?? -1]) }
+        inheritCrossedDirections(cnodes, ends)
+        for j in 0..<nc where model.clusters[j].direction != nil {
+            // Its own direction, else the nearest one kept around it; none is the top level's.
+            var kept = cnodes[j].dir != nil
+            var p = cnodes[j].parent
+            var hops = 0
+            while !kept && p >= 0 && hops < nc + nn {
+                kept = cnodes[p].dir != nil
+                p = cnodes[p].parent
+                hops += 1
+            }
+            if !kept { return true }
+        }
+        return false
     }
 
     private static func dir(_ d: FlowDirection) -> Dir {

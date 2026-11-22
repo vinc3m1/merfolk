@@ -381,14 +381,18 @@ package enum NodeShapes {
     /// The drawn size and outline of `node` from its measured label, or nil for the five shapes
     /// `Planner.nodeInput` sizes. `sideways` is true when the diagram flows across (Mermaid turns a
     /// fork bar upright then).
-    package static func input(_ node: FlowNode, _ labelWidth: Double, _ labelHeight: Double, _ theme: Theme, _ sideways: Bool) -> LayoutNodeInput? {
+    package static func input(
+        _ node: FlowNode, _ labelWidth: Double, _ labelHeight: Double, _ theme: Theme, _ sideways: Bool, minLabelWidth: Double? = nil
+    ) -> LayoutNodeInput? {
         let asset = node.asset
         if let asset, asset.image != nil || asset.icon != nil {
             return assetShape(node, asset, labelWidth, labelHeight, theme)
         }
         let m = theme.metrics
-        // Mermaid's labelHelper widens a label to flowchart.minNodeWidth, but not an empty one.
-        let bw = node.label.isEmpty || labelWidth >= m.nodeLabelMinWidth ? labelWidth : m.nodeLabelMinWidth
+        // Mermaid's labelHelper widens a label to flowchart.minNodeWidth (less when the planner narrows
+        // nodes to fit), but not an empty one.
+        let minWidth = minLabelWidth ?? m.nodeLabelMinWidth
+        let bw = node.label.isEmpty || labelWidth >= minWidth ? labelWidth : minWidth
         let bh = labelHeight
         let p = m.nodePadding
         let b = ShapeBuilder()

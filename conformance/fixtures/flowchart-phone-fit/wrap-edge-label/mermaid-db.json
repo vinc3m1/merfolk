@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "a fairly long edge label that wraps onto lines",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "End",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

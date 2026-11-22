@@ -62,6 +62,11 @@ import kotlin.math.sqrt
  * pan as a view transform, never a re-layout; vertical drags go to a scrolling parent unless the
  * diagram is zoomed in and can move that way. The rules are in `kotlin/merfolk-android/README.md`.
  * A colour-scheme or host-colour change is a repaint only: colours are looked up when drawing.
+ *
+ * By default ([adaptation]) the diagram is laid out for the view's width: when it would not be
+ * readable at that width, the planner tightens its spacing, wraps long labels narrower and turns a
+ * left-to-right flowchart to run down, as far as needed (layout strategy doc, section 4.2). It plans
+ * per width class, so a small resize only rescales.
  */
 public class MermaidView @JvmOverloads constructor(
     context: Context,
@@ -88,18 +93,32 @@ public class MermaidView @JvmOverloads constructor(
 
     /**
      * The initial fit and the gestures. Changing it re-measures the view (the readable fit is taller)
-     * but never re-renders the diagram.
+     * but never re-renders the diagram, except that a new [MermaidZoom.minTextSize] re-plans an
+     * adaptive layout.
      */
     public var zoom: MermaidZoom = MermaidZoom()
         set(value) {
             if (field == value) return
+            val replan = field.minTextSize != value.minTextSize && adaptation == MermaidAdaptation.Adaptive
             field = value
+            if (replan) submit()
             stopMotion()
             tapDetector.setOnDoubleTapListener(if (value.gestures) gestures else null)
             updateZoomActions()
             requestLayout()
             invalidate()
             accessibility.invalidateRoot()
+        }
+
+    /**
+     * Whether the diagram is laid out for the view's width ([MermaidAdaptation.Adaptive], the default)
+     * or exactly as the source asks ([MermaidAdaptation.AsAuthored]). Changing it renders again.
+     */
+    public var adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive
+        set(value) {
+            if (field == value) return
+            field = value
+            restartRender()
         }
 
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
@@ -128,9 +147,16 @@ public class MermaidView @JvmOverloads constructor(
     private var scope: CoroutineScope? = null
     private val stream = MermaidStream()
 
-    /** The newest request, and the sequence number of the one whose result is on screen. */
+    /** The newest request, and the sequence number and layout target of the one whose result is on screen. */
     private var request: MermaidRequest? = null
     private var appliedSequence = 0L
+    private var appliedTarget: MermaidLayoutTarget? = null
+
+    /** The content width in dp from the last measure (infinite when unbounded); NaN before the first. */
+    private var availableWidthDp = Double.NaN
+
+    /** True inside [onMeasure], which measures with the new state itself. */
+    private var measuring = false
 
     /** The one render in flight, if any. */
     private var job: Job? = null
@@ -233,13 +259,33 @@ public class MermaidView @JvmOverloads constructor(
         return viewport
     }
 
-    /** Shows the newest request: at once when no layout is needed, else by a render after the one in flight. */
+    /**
+     * What the view's width asks of the layout, or null while an adaptive layout waits for the first
+     * measure to know the width.
+     */
+    private fun target(): MermaidLayoutTarget? = when {
+        adaptation == MermaidAdaptation.AsAuthored -> MermaidLayoutTarget.AsAuthored
+        availableWidthDp.isNaN() -> null
+        else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize)
+    }
+
+    /**
+     * Shows the newest request for the current width class: at once when no layout is needed, else by
+     * a render after the one in flight.
+     */
     private fun submit() {
         val req = request ?: return
-        if (req.sequence <= appliedSequence) return
-        val known = MermaidRendering.peek(req, measurer, style, state)
+        val target = target()
+        if (target == null) {
+            // Laid out for a width not known yet: the placeholder until the first measure.
+            val pending = MermaidRendering.pending(req, state)
+            if (pending !== state) setState(pending)
+            return
+        }
+        if (req.sequence <= appliedSequence && target == appliedTarget) return
+        val known = MermaidRendering.peek(req, measurer, style, state, target)
         if (known != null) {
-            apply(req, known)
+            apply(req, target, known)
             return
         }
         val pending = MermaidRendering.pending(req, state)
@@ -250,24 +296,28 @@ public class MermaidView @JvmOverloads constructor(
         val st = style
         renderCount++
         job = s.launch {
-            val next = MermaidRendering.render(req, m, st, state)
+            val next = MermaidRendering.render(req, m, st, state, target)
             job = null
-            if (m === measurer && st.fontSize == style.fontSize) apply(req, next)
+            // A render for a width class the view has left is dropped; the newest one follows.
+            if (m === measurer && st.fontSize == style.fontSize && target == target()) apply(req, target, next)
             submit()
         }
     }
 
-    private fun apply(req: MermaidRequest, newState: MermaidState) {
-        if (req.sequence <= appliedSequence) return // a newer request is on screen already
+    private fun apply(req: MermaidRequest, target: MermaidLayoutTarget, newState: MermaidState) {
+        // A newer request is on screen already, or this one for this width class.
+        if (req.sequence < appliedSequence || (req.sequence == appliedSequence && target == appliedTarget)) return
         appliedSequence = req.sequence
+        appliedTarget = target
         if (newState !== state) setState(newState)
     }
 
-    /** The measurer or font size changed: stop the render in flight and render the newest request again. */
+    /** The measurer, font size or adaptation changed: stop the render in flight and render the newest request again. */
     private fun restartRender() {
         job?.cancel()
         job = null
         appliedSequence = 0L
+        appliedTarget = null
         submit()
     }
 
@@ -286,10 +336,16 @@ public class MermaidView @JvmOverloads constructor(
             is MermaidState.Placeholder -> null
         }
         if (d == null) stopMotion()
-        if (sizeChanged) requestLayout()
+        if (sizeChanged && !measuring) requestLayout()
         invalidate()
         accessibility.invalidateRoot()
-        onStateChange?.invoke(newState)
+        if (measuring) {
+            // Not from inside a measure pass: the host hears of it once the pass is over, if it is
+            // still the state then (a later one reports itself).
+            post { if (state === newState) onStateChange?.invoke(newState) }
+        } else {
+            onStateChange?.invoke(newState)
+        }
     }
 
     private fun replaceMeasurer(m: StaticLayoutTextMeasurer) {
@@ -340,6 +396,21 @@ public class MermaidView @JvmOverloads constructor(
         val horizontal = paddingLeft + paddingRight
         val vertical = paddingTop + paddingBottom
         val density = measurer.density
+        // The width the layout is planned for. A new width class re-plans now, so a cached diagram
+        // for it is measured in this pass. No width (a 0dp weight pass) says nothing about it.
+        val available = availableWidth(widthMode == MeasureSpec.UNSPECIFIED, widthSize - horizontal, density.toDouble())
+        if (available != null && !(available == availableWidthDp)) {
+            val before = target()
+            availableWidthDp = available
+            if (target() != before) {
+                measuring = true
+                try {
+                    submit()
+                } finally {
+                    measuring = false
+                }
+            }
+        }
         val d = diagram
         val w: Int
         val h: Int
@@ -949,4 +1020,16 @@ public class MermaidView @JvmOverloads constructor(
         const val ZOOM_IN_LABEL = "Zoom in"
         const val ZOOM_OUT_LABEL = "Zoom out"
     }
+}
+
+/**
+ * The width in dp a view plans its layout for, from its measure spec: infinite when the parent lets
+ * it grow sideways ([unbounded], `MeasureSpec.UNSPECIFIED`: laid out as authored), else its content
+ * width; null when that is 0 or less (a `0dp` weight pass, or padding wider than the view), which
+ * says nothing about the width it will have. MerfolkUIKit's `planWidth` reads widths the same way.
+ */
+internal fun availableWidth(unbounded: Boolean, contentPx: Int, density: Double): Double? = when {
+    unbounded -> Double.POSITIVE_INFINITY
+    contentPx <= 0 -> null
+    else -> contentPx / density
 }

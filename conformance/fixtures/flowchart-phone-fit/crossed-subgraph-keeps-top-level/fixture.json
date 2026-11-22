@@ -1,0 +1,13 @@
+{
+  "description": "An edge into a subgraph drops its own direction LR (Mermaid's rule), so it is drawn as the top level: the top level is not turned, though turning it would fit, and the subgraph stays left to right.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt"
+  ]
+}

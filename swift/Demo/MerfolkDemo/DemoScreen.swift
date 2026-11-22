@@ -40,11 +40,17 @@ struct DemoScreen: View {
                     .fixedSize()
                     .accessibilityIdentifier("dark-switch")
             }
-            Picker("Variant", selection: $model.variant) {
-                ForEach(Variant.allCases) { Text($0.title).tag($0) }
+            HStack {
+                Picker("Variant", selection: $model.variant) {
+                    ForEach(Variant.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("variant")
+                // On this row, not the title's: the title row has no room left on a phone.
+                Toggle("Adapt", isOn: adaptationBinding)
+                    .fixedSize()
+                    .accessibilityIdentifier("adaptation-switch")
             }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("variant")
             Text(model.lastTap)
                 .font(.footnote)
                 .accessibilityIdentifier("last-tap")
@@ -61,6 +67,10 @@ struct DemoScreen: View {
                 DebugCounters()
             }
         }
+    }
+
+    private var adaptationBinding: Binding<Bool> {
+        Binding(get: { model.adaptation == .adaptive }, set: { model.adaptation = $0 ? .adaptive : .asAuthored })
     }
 
     private var darkBinding: Binding<Bool> {
@@ -131,5 +141,6 @@ struct SwiftUISamples: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
+        .mermaidAdaptation(model.adaptation)
     }
 }

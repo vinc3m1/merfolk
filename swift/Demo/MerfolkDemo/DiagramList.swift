@@ -1,3 +1,4 @@
+import Combine
 import MerfolkSwiftUI
 import MerfolkUIKit
 import SwiftUI
@@ -25,6 +26,7 @@ struct SwiftUIList: View {
             .padding(.vertical, 4)
         }
         .listStyle(.plain)
+        .mermaidAdaptation(model.adaptation)
         .accessibilityIdentifier("list")
     }
 }
@@ -45,6 +47,7 @@ struct UIKitList: UIViewControllerRepresentable {
 final class DiagramListViewController: UIViewController, UICollectionViewDataSource {
     private let model: DemoModel
     private var collectionView: UICollectionView?
+    private var subscription: AnyCancellable?
 
     init(model: DemoModel) {
         self.model = model
@@ -70,6 +73,10 @@ final class DiagramListViewController: UIViewController, UICollectionViewDataSou
         list.register(DiagramCell.self, forCellWithReuseIdentifier: DiagramCell.reuseIdentifier)
         view.addSubview(list)
         collectionView = list
+        // A new adaptation lays every row out again.
+        subscription = model.$adaptation.dropFirst().sink { [weak self] _ in
+            DispatchQueue.main.async { self?.collectionView?.reloadData() }
+        }
     }
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -120,6 +127,7 @@ final class DiagramCell: UICollectionViewCell {
         diagram.onViewportChange = { [weak model] viewport in
             model?.viewportChanged(key, viewport)
         }
+        diagram.adaptation = model.adaptation
         diagram.setSource(sample.source)
         setNeedsLayout()
     }

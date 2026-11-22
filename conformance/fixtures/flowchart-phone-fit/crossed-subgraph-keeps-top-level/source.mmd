@@ -1,0 +1,7 @@
+flowchart LR
+  start[Write the code] --> a
+  subgraph S [Own direction]
+    direction LR
+    a[Open a pull request] --> b[Review the change]
+  end
+  b --> c[Merge to main] --> d[Build the release] --> e[Ship to the store]

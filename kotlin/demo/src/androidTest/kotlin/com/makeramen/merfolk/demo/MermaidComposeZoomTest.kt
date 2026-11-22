@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.demo
 
+import androidx.compose.ui.test.onChild
+import com.makeramen.merfolk.android.MermaidAdaptation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,7 +51,8 @@ class MermaidComposeZoomTest {
     private var zoom by mutableStateOf(MermaidZoom())
     private var source by mutableStateOf(Samples.all[1].source) // the wide left-to-right sample
 
-    private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram")
+    // The tag is on the box that reads the width; the diagram's semantics are on its child.
+    private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram").onChild()
 
     private fun setUp() {
         rule.setContent {
@@ -58,6 +61,8 @@ class MermaidComposeZoomTest {
                     source = source,
                     style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
                     zoom = zoom,
+                    // As authored, so that it is wider than a phone and pans.
+                    adaptation = MermaidAdaptation.AsAuthored,
                     onTap = { tapped = it },
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),

@@ -56,6 +56,7 @@
 
 ## History
 
+- 2026-11-21T21:47-08:00 — The planner's tier 1 rungs (tighter spacing, label wrap to width, direction by fit) are built in both cores and all four views ([phone fit, tier 1](../design/2026-11-21-phone-fit-planner-tier-1.md)); the policies are named `ADAPTIVE` and `AS_AUTHORED` in code. The adaptive planner stays Proposed until the rest of tier 1 (zoom and level of detail, outline) is built.
 - 2026-11-16T01:12-08:00 — Milestone references aligned with the native architecture doc's milestone table; the note about changing the old milestone-1 exit criteria is removed because that table is replaced.
 - 2026-11-16T01:05-08:00 — Owner confirmed Pele as the starting point and the amended crossing criterion. The default-engine decision is Accepted; the adaptive planner stays Proposed.
 - 2026-11-16T01:00-08:00 — Revised; still Proposed.

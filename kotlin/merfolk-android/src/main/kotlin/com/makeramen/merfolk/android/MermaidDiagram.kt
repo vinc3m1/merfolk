@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.ElementKind
@@ -120,10 +121,22 @@ public class MermaidDiagram internal constructor(
     @property:MerfolkInternal public val scene: Scene,
     public val diagnostics: List<Diagnostic>,
     public val isPartial: Boolean = false,
+    /** The stream of the request it answers, for the next render's prior decision. */
+    internal val stream: Long = 0L,
 ) {
     /** The diagram's natural size in dp. Views scale it down to fit, never up. */
     public val width: Double get() = scene.width
     public val height: Double get() = scene.height
+
+    /**
+     * What the view's adaptation changed to fit its width, in the order of [MermaidAdaptationKind].
+     * Empty when the diagram is as authored. A host can offer "Show as authored" with
+     * [MermaidAdaptation.AsAuthored].
+     */
+    public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.mapNotNull { MermaidAdaptationKind.of(it) }
+
+    /** The planner's choice, passed back as the prior decision when the same stream renders again. */
+    internal val decision: AdaptationDecision get() = scene.report.decision
 
     /** Every element in reading order (the core's `Scene.accessibilityOrder()`). */
     public val elements: List<MermaidElement> = buildElements(scene)

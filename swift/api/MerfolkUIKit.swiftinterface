@@ -156,6 +156,9 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
   final public let diagnostics: [MerfolkCore::Diagnostic]
   final public let isPartial: Swift::Bool
   final public let elements: [MerfolkUIKit::MermaidElement]
+  final public var adaptations: [MerfolkUIKit::MermaidAdaptationKind] {
+    get
+  }
   final public var width: Swift::Double {
     get
   }
@@ -236,6 +239,45 @@ public enum MermaidDebug {
     get
   }
 }
+public enum MermaidAdaptation : Swift::Hashable, Swift::Sendable {
+  case adaptive
+  case asAuthored
+  public static func == (a: MerfolkUIKit::MermaidAdaptation, b: MerfolkUIKit::MermaidAdaptation) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Sendable, Swift::CaseIterable {
+  case compactSpacing
+  case wrapLabels
+  case narrowNodes
+  case flipDirection
+  public init?(rawValue: Swift::String)
+  public typealias AllCases = [MerfolkUIKit::MermaidAdaptationKind]
+  public typealias RawValue = Swift::String
+  nonisolated public static var allCases: [MerfolkUIKit::MermaidAdaptationKind] {
+    get
+  }
+  public var rawValue: Swift::String {
+    get
+  }
+}
+public struct MermaidLayoutTarget : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public var widthClassName: Swift::String {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static let asAuthored: MerfolkUIKit::MermaidLayoutTarget
+  public static func of(width: Swift::Double, adaptation: MerfolkUIKit::MermaidAdaptation, minimumTextSize: Swift::Double = 11.0) -> MerfolkUIKit::MermaidLayoutTarget
+  public static func == (a: MerfolkUIKit::MermaidLayoutTarget, b: MerfolkUIKit::MermaidLayoutTarget) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidRequest : Swift::Sendable, Swift::CustomStringConvertible {
   public var source: Swift::String {
     get
@@ -256,9 +298,9 @@ final public class MermaidStream {
   @objc deinit
 }
 public enum MermaidRendering {
-  public static func peek(_ request: MerfolkUIKit::MermaidRequest, measurer: MerfolkUIKit::CoreTextMeasurer, style: MerfolkUIKit::MermaidStyle, current: MerfolkUIKit::MermaidState) -> MerfolkUIKit::MermaidState?
+  public static func peek(_ request: MerfolkUIKit::MermaidRequest, measurer: MerfolkUIKit::CoreTextMeasurer, style: MerfolkUIKit::MermaidStyle, current: MerfolkUIKit::MermaidState, target: MerfolkUIKit::MermaidLayoutTarget = .asAuthored) -> MerfolkUIKit::MermaidState?
   public static func pending(_ request: MerfolkUIKit::MermaidRequest, current: MerfolkUIKit::MermaidState) -> MerfolkUIKit::MermaidState
-  public static func render(_ request: MerfolkUIKit::MermaidRequest, measurer: MerfolkUIKit::CoreTextMeasurer, style: MerfolkUIKit::MermaidStyle, current: MerfolkUIKit::MermaidState) async throws(_Concurrency::CancellationError) -> MerfolkUIKit::MermaidState
+  public static func render(_ request: MerfolkUIKit::MermaidRequest, measurer: MerfolkUIKit::CoreTextMeasurer, style: MerfolkUIKit::MermaidStyle, current: MerfolkUIKit::MermaidState, target: MerfolkUIKit::MermaidLayoutTarget = .asAuthored) async throws(_Concurrency::CancellationError) -> MerfolkUIKit::MermaidState
 }
 public enum MermaidColorScheme : Swift::Hashable, Swift::Sendable {
   case automatic
@@ -364,6 +406,10 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
     get
     set
   }
+  @_Concurrency::MainActor final public var adaptation: MerfolkUIKit::MermaidAdaptation {
+    get
+    set
+  }
   @_Concurrency::MainActor final public var isZoomEnabled: Swift::Bool {
     get
     set
@@ -444,3 +490,4 @@ final public class SceneRenderer {
   final public func drawBackground(_ style: MerfolkUIKit::MermaidStyle, _ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)
   @objc deinit
 }
+extension MerfolkUIKit::MermaidAdaptationKind : Swift::RawRepresentable {}

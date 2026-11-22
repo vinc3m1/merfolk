@@ -115,6 +115,22 @@ object Samples {
         ),
     )
 
+    /**
+     * A long left-to-right pipeline, far wider than a phone, as in the iOS demo: adapted to the width
+     * (the default) it runs down and reads without panning; as authored it pans sideways. Not in
+     * [all], which the list screen's rows and the tests index.
+     */
+    val wide: Sample = Sample(
+        "wide", "Wide left to right: readable on a phone",
+        """
+        flowchart LR
+          A[Write the code] --> B[Open a pull request] --> C{Review passes?}
+          C -->|yes| D[Merge to main] --> E([Build the release]) --> F[Ship to the store]
+          C -->|no| G(Fix the comments) --> B
+          F --> H((Done))
+        """.trimIndent(),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

@@ -62,10 +62,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
+import com.makeramen.merfolk.android.MermaidAdaptation
+import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
+import com.makeramen.merfolk.android.MermaidLayoutTarget
 import com.makeramen.merfolk.android.MermaidRendering
 import com.makeramen.merfolk.android.MermaidRequest
 import com.makeramen.merfolk.android.MermaidState
@@ -97,6 +100,10 @@ import kotlinx.coroutines.launch
  *   drawn, and errors and direction changes are held back until it is true.
  * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
  *   resets the zoom and pan.
+ * @param adaptation whether the diagram is laid out for the width the composable is given
+ *   ([MermaidAdaptation.Adaptive], the default: tighter spacing, narrower labels and a left-to-right
+ *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
+ *   source asks. The width is read inside [modifier], so padding there is left out of it.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
@@ -109,17 +116,26 @@ public fun Mermaid(
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
+    adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
 ) {
-    val state = rememberMermaidState(source, isComplete, style)
-    val currentOnStateChange by rememberUpdatedState(onStateChange)
-    LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
     val resets = remember { ResetTracker() }
-    MermaidContent(state, modifier, style, zoom, onTap, tapTolerance, placeholder, error, resets.generation(source))
+    val resetKey = resets.generation(source)
+    // The layout is planned for the width this composable has, known only inside a subcomposition.
+    // The box takes the host's modifier (so its padding, size and parent data apply as before) and
+    // passes its constraints on unchanged: the diagram inside sizes itself exactly as it would alone.
+    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
+        val target = MermaidLayoutTarget.of(width, adaptation, zoom.minTextSize)
+        val state = rememberMermaidState(source, isComplete, style, target)
+        val currentOnStateChange by rememberUpdatedState(onStateChange)
+        LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
+        MermaidContent(state, Modifier, style, zoom, onTap, tapTolerance, placeholder, error, resetKey)
+    }
 }
 
 /** Draws a state from [rememberMermaidState], for hosts that hoist it. Wrap it in `key()` to reset the zoom. */
@@ -184,25 +200,32 @@ private class MermaidHolder(
     val requests: MutableStateFlow<MermaidRequest?>,
     val state: MutableState<MermaidState>,
 ) {
-    /** The request whose result is on screen, and the measurer and font size it was rendered with. */
+    /** The request whose result is on screen, and the measurer, font size and layout target it was rendered with. */
     var applied: MermaidRequest? = null
     var appliedMeasurer: StaticLayoutTextMeasurer? = null
     var appliedFontSize: Double = 0.0
+    var appliedTarget: MermaidLayoutTarget? = null
 }
 
 /**
  * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram).
  * A diagram already in the scene cache is ready on the first frame. Pass the whole text so far each
- * time while it streams in, with [isComplete] false.
+ * time while it streams in, with [isComplete] false. [target] is the width class and adaptation to
+ * lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`); as authored by default.
  */
 @Composable
-public fun rememberMermaidState(source: String, isComplete: Boolean = true, style: MermaidStyle = MermaidStyle()): MermaidState {
+public fun rememberMermaidState(
+    source: String,
+    isComplete: Boolean = true,
+    style: MermaidStyle = MermaidStyle(),
+    target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+): MermaidState {
     val measurer = rememberMeasurer(style)
     val holder = remember {
         val stream = MermaidStream()
         val first = stream.update(source, isComplete)
         val initial: MermaidState = MermaidState.Placeholder()
-        val known = first?.let { MermaidRendering.peek(it, measurer, style, initial) }
+        val known = first?.let { MermaidRendering.peek(it, measurer, style, initial, target) }
         val h = MermaidHolder(
             stream, MutableStateFlow(first),
             mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial) } ?: initial),
@@ -211,6 +234,7 @@ public fun rememberMermaidState(source: String, isComplete: Boolean = true, styl
             h.applied = first
             h.appliedMeasurer = measurer
             h.appliedFontSize = style.fontSize
+            h.appliedTarget = target
         }
         h
     }
@@ -220,20 +244,26 @@ public fun rememberMermaidState(source: String, isComplete: Boolean = true, styl
         holder.stream.update(source, isComplete)?.let { holder.requests.value = it }
     }
     // One render at a time: the flow is conflated, so a slow render is followed by the newest
-    // request only. Only inputs that change the layout restart this; colours never do.
-    LaunchedEffect(holder, measurer, style.fontSize) {
+    // request only. Only inputs that change the layout restart this (a new width class among them);
+    // colours never do.
+    LaunchedEffect(holder, measurer, style.fontSize, target) {
         holder.requests.collect { request ->
             if (request == null) return@collect
-            if (request === holder.applied && holder.appliedMeasurer === measurer && holder.appliedFontSize == style.fontSize) return@collect
+            if (request === holder.applied && holder.appliedMeasurer === measurer && holder.appliedFontSize == style.fontSize &&
+                holder.appliedTarget == target
+            ) {
+                return@collect
+            }
             val state = holder.state
-            val next = MermaidRendering.peek(request, measurer, style, state.value) ?: run {
+            val next = MermaidRendering.peek(request, measurer, style, state.value, target) ?: run {
                 state.value = MermaidRendering.pending(request, state.value)
-                MermaidRendering.render(request, measurer, style, state.value)
+                MermaidRendering.render(request, measurer, style, state.value, target)
             }
             state.value = next
             holder.applied = request
             holder.appliedMeasurer = measurer
             holder.appliedFontSize = style.fontSize
+            holder.appliedTarget = target
         }
     }
     return holder.state.value

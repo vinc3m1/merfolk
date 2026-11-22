@@ -1,0 +1,13 @@
+{
+  "description": "A two-node chain that already fits a phone at readable size: the adaptive planner changes nothing, measures once and lays out once.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt"
+  ]
+}

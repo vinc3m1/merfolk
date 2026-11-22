@@ -3,20 +3,62 @@
 //
 // The planner sits above measurement (native architecture doc, section 5): it builds one batch of
 // text requests, calls the measurer once, sizes the nodes, and runs the layout (the Pele port,
-// through LayoutFlowchart). No adaptations are applied yet; the slot where they go is marked below.
+// through LayoutFlowchart). Under LayoutPolicy.adaptive it may then adapt the layout to the
+// viewport (PlannerAdapt.swift), measuring once more at most.
 
 /// What the planner changed to fit the viewport, for the host and for tests.
 package struct AdaptationReport: Hashable, Sendable {
-    /// Adaptations applied, in order. Always empty so far.
+    /// Adaptations applied, in the order of ``Adaptations``; empty when the layout is as authored.
     package let adaptations: [String]
     /// True when the host's measurer returned the wrong count or a non-finite or negative size, so
     /// every label was measured with ``TestTextMeasurer`` instead (section 4: never mix two metric
     /// systems in one layout). Kotlin also falls back when the measurer throws; a Swift measurer cannot.
     package let measurerFallback: Bool
+    /// The policy planned with.
+    package let policy: LayoutPolicy
+    /// The width class planned for.
+    package let widthClass: WidthClass
+    /// The top-level direction drawn: the model's, or the flipped one. Nil only in reports made by hand.
+    package let direction: FlowDirection?
+    /// The width long labels were wrapped and nodes narrowed to, in points, or nil when neither was done.
+    package let wrapWidth: Double?
+    /// How many node and edge labels were wrapped narrower.
+    package let wrappedLabels: Int
+    /// The layout fits the width class at readable size (``Viewport/budget(_:)``); always true when unbounded.
+    package let fits: Bool
+    /// Body text size, in points, when the whole diagram is scaled to the class's floor width: the
+    /// font size times the fit scale (at most 1). The font size itself when unbounded.
+    package let fitTextSize: Double
+    /// How many times the measurer was called: 1, or 2 when wrapped labels were measured again.
+    package let measureRounds: Int
+    /// How many layouts the planner ran, the one kept included.
+    package let layouts: Int
+    /// What the view passes back as the prior decision next time.
+    package let decision: AdaptationDecision
 
     package init(_ adaptations: [String], _ measurerFallback: Bool) {
+        self.init(
+            adaptations, measurerFallback, .asAuthored, .unbounded, nil, nil, 0, true, 0.0, 1, 1, .none
+        )
+    }
+
+    package init(
+        _ adaptations: [String], _ measurerFallback: Bool, _ policy: LayoutPolicy, _ widthClass: WidthClass,
+        _ direction: FlowDirection?, _ wrapWidth: Double?, _ wrappedLabels: Int, _ fits: Bool, _ fitTextSize: Double,
+        _ measureRounds: Int, _ layouts: Int, _ decision: AdaptationDecision
+    ) {
         self.adaptations = adaptations
         self.measurerFallback = measurerFallback
+        self.policy = policy
+        self.widthClass = widthClass
+        self.direction = direction
+        self.wrapWidth = wrapWidth
+        self.wrappedLabels = wrappedLabels
+        self.fits = fits
+        self.fitTextSize = fitTextSize
+        self.measureRounds = measureRounds
+        self.layouts = layouts
+        self.decision = decision
     }
 }
 
@@ -55,6 +97,8 @@ package struct PlannedLayout: Hashable, Sendable {
     package let report: AdaptationReport
     /// The requests the labels were measured with; the scene draws their spans and direction.
     package let labels: LabelBatch
+    /// The top-level direction the layout flows in: the model's, unless the planner flipped it.
+    package let direction: FlowDirection
     /// Each node's, edge's and cluster's style (`ElementStyles`), in model order; empty lists draw the theme's.
     package let nodeStyles: [ResolvedStyle]
     package let edgeStyles: [ResolvedStyle]
@@ -63,7 +107,8 @@ package struct PlannedLayout: Hashable, Sendable {
     package init(
         _ model: FlowchartModel, _ nodeLabels: [TextMeasurement], _ edgeLabels: [TextMeasurement?],
         _ clusterTitles: [TextMeasurement?], _ shapes: [LayoutNodeInput], _ layout: PositionedLayout, _ report: AdaptationReport,
-        _ labels: LabelBatch, _ nodeStyles: [ResolvedStyle] = [], _ edgeStyles: [ResolvedStyle] = [], _ clusterStyles: [ResolvedStyle] = []
+        _ labels: LabelBatch, _ direction: FlowDirection? = nil, _ nodeStyles: [ResolvedStyle] = [], _ edgeStyles: [ResolvedStyle] = [],
+        _ clusterStyles: [ResolvedStyle] = []
     ) {
         self.model = model
         self.nodeLabels = nodeLabels
@@ -73,6 +118,7 @@ package struct PlannedLayout: Hashable, Sendable {
         self.layout = layout
         self.report = report
         self.labels = labels
+        self.direction = direction ?? model.direction
         self.nodeStyles = nodeStyles
         self.edgeStyles = edgeStyles
         self.clusterStyles = clusterStyles
@@ -83,6 +129,74 @@ package struct PlannedLayout: Hashable, Sendable {
     package func edgeStyle(_ i: Int) -> ResolvedStyle { i >= 0 && i < edgeStyles.count ? edgeStyles[i] : .none }
 
     package func clusterStyle(_ i: Int) -> ResolvedStyle { i >= 0 && i < clusterStyles.count ? clusterStyles[i] : .none }
+}
+
+/// Each node's, edge's and cluster's resolved style (`ElementStyles`), in model order.
+struct ResolvedStyles {
+    let nodes: [ResolvedStyle]
+    let edges: [ResolvedStyle]
+    let clusters: [ResolvedStyle]
+
+    static func of(_ model: FlowchartModel) -> ResolvedStyles {
+        var nodes: [ResolvedStyle] = []
+        nodes.reserveCapacity(model.nodes.count)
+        for node in model.nodes { nodes.append(ElementStyles.resolve(ElementStyles.node(model, node))) }
+        var edges: [ResolvedStyle] = []
+        edges.reserveCapacity(model.edges.count)
+        for edge in model.edges { edges.append(ElementStyles.resolve(ElementStyles.edge(model, edge))) }
+        var clusters: [ResolvedStyle] = []
+        clusters.reserveCapacity(model.clusters.count)
+        for cluster in model.clusters { clusters.append(ElementStyles.resolve(ElementStyles.cluster(model, cluster))) }
+        return ResolvedStyles(nodes: nodes, edges: edges, clusters: clusters)
+    }
+}
+
+/// The measured labels of one layout, per node, edge and cluster, in model order.
+struct LabelSet: Sendable {
+    let nodes: [TextMeasurement]
+    /// Nil for an edge without a label.
+    let edges: [TextMeasurement?]
+    /// Nil for a cluster with an empty title.
+    let titles: [TextMeasurement?]
+
+    init(_ nodes: [TextMeasurement], _ edges: [TextMeasurement?], _ titles: [TextMeasurement?]) {
+        self.nodes = nodes
+        self.edges = edges
+        self.titles = titles
+    }
+
+    /// The labels of `model` from `measured`, which answers `batch`'s requests in order.
+    static func of(_ model: FlowchartModel, _ batch: LabelBatch, _ measured: [TextMeasurement]) -> LabelSet {
+        var nodes: [TextMeasurement] = []
+        nodes.reserveCapacity(model.nodes.count)
+        for i in model.nodes.indices { nodes.append(measured[batch.nodeRequest[i]]) }
+        var edges: [TextMeasurement?] = []
+        edges.reserveCapacity(model.edges.count)
+        for e in model.edges.indices {
+            let r = batch.edgeRequest[e]
+            edges.append(r < 0 ? nil : measured[r])
+        }
+        var titles: [TextMeasurement?] = []
+        titles.reserveCapacity(model.clusters.count)
+        for j in model.clusters.indices {
+            let r = batch.clusterRequest[j]
+            titles.append(r < 0 ? nil : measured[r])
+        }
+        return LabelSet(nodes, edges, titles)
+    }
+}
+
+/// One layout of measured labels: the shapes sized from them, and where everything went.
+struct Attempt: Sendable {
+    let labels: LabelSet
+    let shapes: [LayoutNodeInput]
+    let layout: PositionedLayout
+}
+
+/// An ``Attempt``, or why there is none ("stopped" when the ``Control`` said stop).
+struct AttemptOutcome: Sendable {
+    let attempt: Attempt?
+    let error: String?
 }
 
 /// A plan, or why there is none. `tooLarge` is set when the diagram is over the layout's size cap
@@ -109,26 +223,38 @@ package struct Planner: Sendable {
 
     /// Measures, sizes and lays out `model`: labels with the spans the model carries (Markdown) and the
     /// size, weight and slant of each element's style, with the source config's spacings and wrap
-    /// width. Calls `measurer` at most once. When `control` stops the work, the outcome has no plan and
+    /// width. Calls `measurer` once, or twice when `policy` is ``LayoutPolicy/adaptive`` and labels are
+    /// wrapped narrower to fit `viewport` (PlannerAdapt.swift; `prior` is the view's last
+    /// ``AdaptationReport/decision``). When `control` stops the work, the outcome has no plan and
     /// ``Control/stopReason`` says why.
-    package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control()) -> PlanOutcome {
+    package func run(
+        _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control(),
+        viewport: Viewport = .unbounded, policy: LayoutPolicy = .asAuthored, prior: AdaptationDecision? = nil
+    ) -> PlanOutcome {
         // The layout's size cap counts nodes, clusters and edges, so it is checked before anything
         // is measured: a diagram too large to lay out costs no measuring.
         let items = model.nodes.count + model.clusters.count + model.edges.count
         if items > PeleLayout.maxItems {
             return PlanOutcome(nil, "too many nodes, clusters and edges to lay out (\(items))", tooLarge: TooLarge(items, PeleLayout.maxItems))
         }
-        let theme = Self.configured(self.theme, model.config)
-        var nodeStyles: [ResolvedStyle] = []
-        nodeStyles.reserveCapacity(model.nodes.count)
-        for node in model.nodes { nodeStyles.append(ElementStyles.resolve(ElementStyles.node(model, node))) }
-        var edgeStyles: [ResolvedStyle] = []
-        edgeStyles.reserveCapacity(model.edges.count)
-        for edge in model.edges { edgeStyles.append(ElementStyles.resolve(ElementStyles.edge(model, edge))) }
-        var clusterStyles: [ResolvedStyle] = []
-        clusterStyles.reserveCapacity(model.clusters.count)
-        for cluster in model.clusters { clusterStyles.append(ElementStyles.resolve(ElementStyles.cluster(model, cluster))) }
-        let batch = Self.labelBatch(model, theme.metrics, nodeStyles, edgeStyles, clusterStyles)
+        // The source config's metric settings, for this diagram only (the adaptive planner reads them too).
+        let configured = Self.configured(theme, model.config)
+        if configured != theme {
+            return Planner(configured).plan(model, measurer, control, viewport, policy, prior)
+        }
+        return plan(model, measurer, control, viewport, policy, prior)
+    }
+
+    /// `run` with `theme` already configured for `model`.
+    private func plan(
+        _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control, _ viewport: Viewport, _ policy: LayoutPolicy,
+        _ prior: AdaptationDecision?
+    ) -> PlanOutcome {
+        let styles = ResolvedStyles.of(model)
+        let budget = viewport.budget(theme.metrics.fontSize)
+        // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.
+        let adaptive = policy == .adaptive && budget != Double.infinity
+        let batch = Self.labelBatch(model, theme.metrics, styles.nodes, styles.edges, styles.clusters, reportBreaks: adaptive)
         if !control.charge(batch.requests.count) { return PlanOutcome(nil, "stopped") }
         var fallback = false
         var measurements = Self.measureOnce(measurer, batch.requests)
@@ -139,45 +265,58 @@ package struct Planner: Sendable {
             measurements = TestTextMeasurer().measure(batch.requests)
         }
         let measured = measurements ?? []
+        if adaptive {
+            var adapt = PlannerAdapt(self, model, measurer, control, viewport, prior, styles)
+            return adapt.plan(batch, measured, fallback)
+        }
 
-        // Planner slot. No adaptations yet. Later rules (fit to width, re-wrapping labels from their
-        // break widths, a narrower wrap width measured once more, direction by fit) go here,
-        // re-measuring at most twice more, and are listed in the report.
-        let adaptations: [String] = []
-
-        var nodeLabels: [TextMeasurement] = []
-        nodeLabels.reserveCapacity(model.nodes.count)
-        for i in model.nodes.indices { nodeLabels.append(measured[batch.nodeRequest[i]]) }
-        var edgeLabels: [TextMeasurement?] = []
-        edgeLabels.reserveCapacity(model.edges.count)
-        for e in model.edges.indices {
-            let r = batch.edgeRequest[e]
-            edgeLabels.append(r < 0 ? nil : measured[r])
-        }
-        var titles: [TextMeasurement?] = []
-        titles.reserveCapacity(model.clusters.count)
-        for j in model.clusters.indices {
-            let r = batch.clusterRequest[j]
-            titles.append(r < 0 ? nil : measured[r])
-        }
-        var shapes: [LayoutNodeInput] = []
-        shapes.reserveCapacity(model.nodes.count)
-        let sideways = model.direction == .lr || model.direction == .rl
-        for i in model.nodes.indices {
-            let node = model.nodes[i]
-            let w = nodeLabels[i].width
-            let h = nodeLabels[i].height
-            shapes.append(NodeShapes.input(node, w, h, theme, sideways) ?? Self.nodeInput(node.shape, w, h, theme))
-        }
-        let outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
-        guard let layout = outcome.layout else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
+        let outcome = attempt(
+            model, LabelSet.of(model, batch, measured), LayoutSpacing.of(theme.metrics), theme.metrics.nodeLabelMinWidth, model.direction, control
+        )
+        guard let a = outcome.attempt else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
+        let report = AdaptationReport(
+            [], fallback, policy, viewport.widthClass, model.direction, nil, 0,
+            a.layout.width <= budget, fitTextSize(viewport, a.layout.width), 1, 1, .none
+        )
         return PlanOutcome(
             PlannedLayout(
-                model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback), batch,
-                nodeStyles, edgeStyles, clusterStyles
+                model, a.labels.nodes, a.labels.edges, a.labels.titles, a.shapes, a.layout, report, batch, model.direction,
+                styles.nodes, styles.edges, styles.clusters
             ),
             nil
         )
+    }
+
+    /// Sizes the nodes from `labels`, each at least `minLabelWidth` wide inside, and lays out `model`
+    /// with `spacing`, its top level flowing in `direction`.
+    func attempt(
+        _ model: FlowchartModel, _ labels: LabelSet, _ spacing: LayoutSpacing, _ minLabelWidth: Double, _ direction: FlowDirection,
+        _ control: Control
+    ) -> AttemptOutcome {
+        var shapes: [LayoutNodeInput] = []
+        shapes.reserveCapacity(model.nodes.count)
+        // The fork stands upright when the diagram is drawn flowing across.
+        let sideways = direction == .lr || direction == .rl
+        for i in model.nodes.indices {
+            let node = model.nodes[i]
+            let w = labels.nodes[i].width
+            let h = labels.nodes[i].height
+            shapes.append(
+                NodeShapes.input(node, w, h, theme, sideways, minLabelWidth: minLabelWidth)
+                    ?? Self.nodeInput(node.shape, w, h, theme, minLabelWidth: minLabelWidth)
+            )
+        }
+        let outcome = LayoutFlowchart.layout(model, shapes, labels.edges, labels.titles, theme, control, spacing: spacing, direction: direction)
+        guard let layout = outcome.layout else { return AttemptOutcome(attempt: nil, error: outcome.error ?? "layout failed") }
+        return AttemptOutcome(attempt: Attempt(labels: labels, shapes: shapes, layout: layout), error: nil)
+    }
+
+    /// Body text size when a layout `width` wide is scaled to `viewport`'s floor (never up).
+    func fitTextSize(_ viewport: Viewport, _ width: Double) -> Double {
+        let size = theme.metrics.fontSize
+        let floor = viewport.widthClass.floor
+        if !viewport.widthClass.isBounded || !(width > floor) { return size }
+        return size * (floor / width)
     }
 
     /// `theme` with the source config's metric settings: `flowchart.wrappingWidth` for node labels,
@@ -232,7 +371,7 @@ package struct Planner: Sendable {
     /// A `TextRequest` compared as Kotlin's `TextRequest.equals` does: text by UTF-16 code units (Swift's
     /// `String ==` would merge canonically equivalent labels), sizes by `Double.equals` (bit patterns,
     /// all NaNs equal).
-    private struct RequestKey: Hashable {
+    struct RequestKey: Hashable {
         let text: [UInt16]
         let size: UInt64
         let maxWidth: UInt64
@@ -257,10 +396,11 @@ package struct Planner: Sendable {
     /// The measure batch: one request per distinct (text, size, wrap width, weight, spans), the size,
     /// weight and slant from each element's style (else the theme's). A Markdown label does not wrap
     /// when the config turns `markdownAutoWrap` off. Cluster titles do not wrap (Pele and Mermaid give
-    /// them the room they need).
+    /// them the room they need). `reportBreaks` asks for node and edge labels' break widths, which the
+    /// adaptive planner re-wraps labels from.
     package static func labelBatch(
         _ model: FlowchartModel, _ metrics: ThemeMetrics, _ nodeStyles: [ResolvedStyle] = [], _ edgeStyles: [ResolvedStyle] = [],
-        _ clusterStyles: [ResolvedStyle] = []
+        _ clusterStyles: [ResolvedStyle] = [], reportBreaks: Bool = false
     ) -> LabelBatch {
         var requests: [TextRequest] = []
         var index: [RequestKey: Int] = [:] // lookup only, never iterated
@@ -272,12 +412,14 @@ package struct Planner: Sendable {
             index[key] = i
             return i
         }
-        func request(_ text: String, _ spans: [TextSpan], _ maxWidth: Double, _ markdown: Bool, _ style: ResolvedStyle) -> TextRequest {
+        func request(
+            _ text: String, _ spans: [TextSpan], _ maxWidth: Double, _ markdown: Bool, _ style: ResolvedStyle, _ breaks: Bool
+        ) -> TextRequest {
             let weight = style.fontWeight ?? SceneBuilder.labelWeight
             let wrap = markdown && !model.config.markdownAutoWrap ? Double.infinity : maxWidth
             return TextRequest(
                 text, size: style.fontSize ?? metrics.fontSize, maxWidth: wrap, weight: weight,
-                spans: labelSpans(text, spans, weight, style.italic == true)
+                spans: labelSpans(text, spans, weight, style.italic == true), reportBreaks: breaks
             )
         }
         var nodeRequest: [Int] = []
@@ -285,7 +427,7 @@ package struct Planner: Sendable {
         for i in model.nodes.indices {
             let node = model.nodes[i]
             let style = i < nodeStyles.count ? nodeStyles[i] : .none
-            nodeRequest.append(add(request(node.label, node.labelSpans, metrics.nodeLabelMaxWidth, node.labelMarkdown != nil, style)))
+            nodeRequest.append(add(request(node.label, node.labelSpans, metrics.nodeLabelMaxWidth, node.labelMarkdown != nil, style, reportBreaks)))
         }
         var edgeRequest: [Int] = []
         edgeRequest.reserveCapacity(model.edges.count)
@@ -293,7 +435,7 @@ package struct Planner: Sendable {
             let edge = model.edges[e]
             let style = e < edgeStyles.count ? edgeStyles[e] : .none
             if let label = edge.label {
-                edgeRequest.append(add(request(label, edge.labelSpans, metrics.edgeLabelMaxWidth, edge.labelMarkdown != nil, style)))
+                edgeRequest.append(add(request(label, edge.labelSpans, metrics.edgeLabelMaxWidth, edge.labelMarkdown != nil, style, reportBreaks)))
             } else {
                 edgeRequest.append(-1)
             }
@@ -305,14 +447,14 @@ package struct Planner: Sendable {
             let title = cluster.title
             let style = j < clusterStyles.count ? clusterStyles[j] : .none
             clusterRequest.append(
-                title.isEmpty ? -1 : add(request(title, cluster.titleSpans, Double.infinity, cluster.titleMarkdown != nil, style))
+                title.isEmpty ? -1 : add(request(title, cluster.titleSpans, Double.infinity, cluster.titleMarkdown != nil, style, false))
             )
         }
         return LabelBatch(requests, nodeRequest, edgeRequest, clusterRequest)
     }
 
     /// The measurer's answer, or nil if it is unusable (all or nothing).
-    private static func measureOnce(_ measurer: any TextMeasurer, _ requests: [TextRequest]) -> [TextMeasurement]? {
+    static func measureOnce(_ measurer: any TextMeasurer, _ requests: [TextRequest]) -> [TextMeasurement]? {
         if requests.isEmpty { return [] }
         let result = measurer.measure(requests)
         if result.count != requests.count { return nil }
@@ -330,9 +472,12 @@ package struct Planner: Sendable {
     /// A node's size from its measured label, following Mermaid 12.2.0's neo-look shape code.
     /// The stadium uses an exact circle where Mermaid uses a 49-segment polygon (its
     /// cosine-of-π/98 factor), so stadiums can be up to 0.05% narrower than Mermaid's.
-    package static func nodeInput(_ shape: NodeShape, _ labelWidth: Double, _ labelHeight: Double, _ theme: Theme) -> LayoutNodeInput {
+    package static func nodeInput(
+        _ shape: NodeShape, _ labelWidth: Double, _ labelHeight: Double, _ theme: Theme, minLabelWidth: Double? = nil
+    ) -> LayoutNodeInput {
         let m = theme.metrics
-        let boxWidth = labelWidth < m.nodeLabelMinWidth ? m.nodeLabelMinWidth : labelWidth
+        let minWidth = minLabelWidth ?? m.nodeLabelMinWidth
+        let boxWidth = labelWidth < minWidth ? minWidth : labelWidth
         switch shape {
         case .rectangle:
             return LayoutNodeInput(boxWidth + m.rectPaddingX * 2.0, labelHeight + m.rectPaddingY * 2.0, .box, 0.0)

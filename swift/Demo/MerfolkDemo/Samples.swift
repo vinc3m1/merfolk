@@ -121,10 +121,11 @@ enum Samples {
         ),
     ]
 
-    /// A long left-to-right pipeline, far wider than a phone: it rests at a readable size and pans
-    /// sideways. Not in `all` (the Android demo's list); shown after it.
+    /// A long left-to-right pipeline, far wider than a phone: adapted to the width (the default) it
+    /// runs down and reads without panning; as authored it rests at a readable size and pans
+    /// sideways. Not in `all`; shown after it, as in the Android demo.
     static let wide = Sample(
-        id: "wide", title: "Wide left to right: pans sideways",
+        id: "wide", title: "Wide left to right: readable on a phone",
         source: """
             flowchart LR
               A[Write the code] --> B[Open a pull request] --> C{Review passes?}

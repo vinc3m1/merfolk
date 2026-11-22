@@ -23,6 +23,7 @@ enum Fixtures {
         "stream": 0,
         "estimate": geometryTolerance,
         "theme": 0,
+        "adapt": geometryTolerance,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
@@ -252,6 +253,8 @@ enum Fixtures {
             return try estimateJson(fixture)
         case "theme":
             return try themeJson(fixture)
+        case "adapt":
+            return try adaptJson(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }
@@ -454,6 +457,124 @@ enum Fixtures {
             defaultEdgeStyles: model.defaultEdgeStyles, defaultInterpolate: model.defaultInterpolate, accTitle: model.accTitle,
             accDescr: model.accDescr, title: model.title, config: model.config
         )
+    }
+
+    /// One case of `viewports.json`: what the view passes the planner.
+    struct ViewportCase {
+        let viewport: Viewport
+        let policy: LayoutPolicy
+        let prior: AdaptationDecision?
+    }
+
+    private static let viewportKeys: Set<String> = ["width", "minTextSize", "streaming", "policy", "prior"]
+
+    /// `viewports.json`: a non-empty array of `{"width": points or null, "minTextSize": 11,
+    /// "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`,
+    /// only `width` required. A width is turned into its width class, as views do.
+    static func readViewports(_ fixture: Fixture) throws -> [ViewportCase] {
+        guard case .array(let items) = try Json.parse(readText(fixture.dir.appendingPathComponent("viewports.json"))) else {
+            throw JsonError("viewports.json is not an array")
+        }
+        if items.isEmpty { throw JsonError("viewports.json is empty") }
+        return try items.map { item in
+            guard case .object(let obj) = item else { throw JsonError("viewports.json: each case must be an object") }
+            for key in Json.sortedKeys(obj) where !viewportKeys.contains(key) {
+                throw JsonError("viewports.json: unknown key \(key)")
+            }
+            let width: WidthClass
+            switch obj["width"] {
+            case .null: width = .unbounded
+            case .number(let token):
+                guard let w = Double(token) else { throw JsonError("viewports.json: width must be a number or null") }
+                width = WidthClass.of(w)
+            default: throw JsonError("viewports.json: width must be a number or null")
+            }
+            let minTextSize: Double
+            switch obj["minTextSize"] {
+            case nil: minTextSize = Viewport.defaultMinTextSize
+            case .number(let token):
+                guard let m = Double(token) else { throw JsonError("viewports.json: minTextSize must be a number") }
+                minTextSize = m
+            default: throw JsonError("viewports.json: minTextSize must be a number")
+            }
+            let streaming: Bool
+            switch obj["streaming"] {
+            case nil: streaming = false
+            case .bool(let b): streaming = b
+            default: throw JsonError("viewports.json: streaming must be a boolean")
+            }
+            let policy: LayoutPolicy
+            switch obj["policy"] {
+            case nil, .string("adaptive"): policy = .adaptive
+            case .string("asAuthored"): policy = .asAuthored
+            default: throw JsonError("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
+            }
+            let prior: AdaptationDecision?
+            switch obj["prior"] {
+            case nil, .null: prior = nil
+            case .object(let p):
+                for key in Json.sortedKeys(p) where key != "flipped" {
+                    throw JsonError("viewports.json: unknown prior key \(key)")
+                }
+                guard case .bool(let flipped) = p["flipped"] else { throw JsonError("viewports.json: prior.flipped must be a boolean") }
+                prior = AdaptationDecision(flipped: flipped)
+            default: throw JsonError("viewports.json: prior must be null or an object")
+            }
+            return ViewportCase(viewport: Viewport(width, minTextSize: minTextSize, streaming: streaming), policy: policy, prior: prior)
+        }
+    }
+
+    /// `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
+    /// model with the test measurer: the case as planned (its width class first), the adaptation
+    /// report, the layout (as in `layout.json`) and the scene's reading order.
+    private static func adaptJson(_ fixture: Fixture) throws -> JsonValue {
+        guard case .flowchart(let parsed) = try parseSource(fixture).lenient.model else {
+            throw JsonError("source.mmd has no flowchart model")
+        }
+        let model = try withStyles(parsed, fixture)
+        return .array(try readViewports(fixture).map { c in
+            let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
+            let scene = SceneBuilder.build(planned, Theme.neoLite)
+            return .object([
+                "widthClass": .string(c.viewport.widthClass.name),
+                "minTextSize": try Json.decimal(c.viewport.minTextSize),
+                "streaming": .bool(c.viewport.streaming),
+                "policy": .string(policyName(c.policy)),
+                "prior": decisionJson(c.prior),
+                "report": try reportJson(planned.report),
+                "layout": try SceneJson.layout(planned),
+                "reading": .array(scene.accessibilityOrder().map { .string($0.id) }),
+            ])
+        })
+    }
+
+    private static func policyName(_ policy: LayoutPolicy) -> String {
+        switch policy {
+        case .adaptive: return "adaptive"
+        case .asAuthored: return "asAuthored"
+        }
+    }
+
+    private static func decisionJson(_ d: AdaptationDecision?) -> JsonValue {
+        guard let d else { return .null }
+        return .object(["flipped": .bool(d.flipped)])
+    }
+
+    /// An ``AdaptationReport``, every field.
+    static func reportJson(_ r: AdaptationReport) throws -> JsonValue {
+        .object([
+            "adaptations": .array(r.adaptations.map { .string($0) }),
+            "measurerFallback": .bool(r.measurerFallback),
+            "direction": r.direction.map { .string($0.rawValue) } ?? .null,
+            "wrapWidth": try r.wrapWidth.map { try Json.decimal($0) } ?? .null,
+            "wrappedLabels": Json.integer(r.wrappedLabels),
+            "fits": .bool(r.fits),
+            "fitTextSize": try Json.decimal(r.fitTextSize),
+            "measureRounds": Json.integer(r.measureRounds),
+            "layouts": Json.integer(r.layouts),
+            "decision": decisionJson(r.decision),
+        ])
     }
 
     /// `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index.

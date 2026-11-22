@@ -1,0 +1,13 @@
+{
+  "description": "A long edge label in a left-to-right chain wraps narrower, so the chain fits without turning.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt"
+  ]
+}

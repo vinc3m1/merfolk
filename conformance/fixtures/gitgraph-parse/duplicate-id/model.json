@@ -1,0 +1,104 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "A",
+        "name": "main",
+        "order": 0.000
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:B",
+        "id": "B",
+        "parents": [
+          "A"
+        ],
+        "range": {
+          "end": 42,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 28,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "seq": 1,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "main",
+        "elementId": "node:A",
+        "id": "A",
+        "parents": [
+          "B"
+        ],
+        "range": {
+          "end": 59,
+          "endColumn": 17,
+          "endLine": 4,
+          "start": 45,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "seq": 2,
+        "type": "NORMAL"
+      }
+    ],
+    "currentBranch": "main",
+    "direction": "LR",
+    "head": "A",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

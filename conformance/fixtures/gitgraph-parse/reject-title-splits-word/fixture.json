@@ -1,0 +1,12 @@
+{
+  "description": "Langium's TITLE terminal comes before REFERENCE and matches title alone, so titles is TITLE then s, which the grammar rejects (MF1003).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

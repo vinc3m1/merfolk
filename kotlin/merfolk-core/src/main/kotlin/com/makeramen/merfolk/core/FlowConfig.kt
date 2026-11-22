@@ -1384,6 +1384,11 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
         return variables
     }
 
+    /** An `MF2008` info: merfolk ignores the value of the config key [name], because [why], between [start] and [end]. */
+    fun ignoredValue(name: String, why: String, start: Int, end: Int) {
+        problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The value of '$name' is ignored: $why", start, end))
+    }
+
     /** An `MF2008` info: merfolk does not use the config key [name], between [start] and [end]. */
     fun ignored(name: String, start: Int, end: Int) {
         problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key '$name' is ignored: merfolk does not use it", start, end))

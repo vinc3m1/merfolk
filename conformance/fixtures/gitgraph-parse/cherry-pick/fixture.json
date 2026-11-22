@@ -1,0 +1,12 @@
+{
+  "description": "Cherry-picks with Mermaid's default tag, a tag of their own, and of a merge with its parent.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

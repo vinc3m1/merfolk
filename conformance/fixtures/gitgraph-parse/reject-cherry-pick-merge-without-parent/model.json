@@ -1,0 +1,200 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "M",
+        "name": "main",
+        "order": 0.000
+      },
+      {
+        "elementId": "cluster:develop",
+        "head": "B",
+        "name": "develop",
+        "order": 0.000,
+        "range": {
+          "end": 42,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 28,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cluster:other",
+        "head": "M",
+        "name": "other",
+        "order": 0.000,
+        "range": {
+          "end": 114,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 102,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:A",
+        "id": "A",
+        "parents": [],
+        "range": {
+          "end": 25,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "develop",
+        "elementId": "node:B",
+        "id": "B",
+        "parents": [
+          "A"
+        ],
+        "range": {
+          "end": 59,
+          "endColumn": 17,
+          "endLine": 4,
+          "start": 45,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "seq": 1,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "main",
+        "customId": true,
+        "elementId": "node:M",
+        "id": "M",
+        "mergedBranch": "develop",
+        "message": "merged branch develop into main",
+        "parents": [
+          "A",
+          "B"
+        ],
+        "range": {
+          "end": 99,
+          "endColumn": 24,
+          "endLine": 6,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "seq": 2,
+        "type": "MERGE"
+      }
+    ],
+    "currentBranch": "other",
+    "direction": "LR",
+    "head": "M",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 62,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 102,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

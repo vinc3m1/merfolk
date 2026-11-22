@@ -128,6 +128,12 @@ internal object FlowchartGenerator {
         "mindmapX",
         "timelineX",
         "MindMap",
+        "gitGraph",
+        "gitGraph",
+        "gitGraph:",
+        "gitGraph TB:",
+        "gitGraph BT:",
+        "gitGraphX",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -416,6 +422,58 @@ internal object FlowchartGenerator {
         "\"long\" : " + "9".repeat(330),
     )
 
+    // A git graph's statements: every statement and option, the database's errors, the Langium lexer's
+    // quirks (a keyword at the start of a name, a number before a dot, `title` inside a word).
+    private val gitStatements = listOf(
+        "commit",
+        "commit id: \"A\"",
+        "commit id: \"B\" tag: \"v1\"",
+        "commit type: HIGHLIGHT",
+        "commit type: REVERSE msg: \"m\"",
+        "commit 'bare' tag: 'x' tag: \"\"",
+        "commit id: \"\"",
+        "commit id: \"A\"",
+        "commit type: normal",
+        "commit msg:",
+        "commit id: \"multi\\nline\"",
+        "commit msg: \"two\nlines\"",
+        "branch develop",
+        "branch feature order: 2",
+        "branch \"quoted name\"",
+        "branch 1.0.1",
+        "branch 12.0",
+        "branch titles",
+        "branch a.b-c/d",
+        "branch develop",
+        "branch x order: 01",
+        "checkout develop",
+        "checkout main",
+        "switch feature",
+        "checkout \"quoted name\"",
+        "checkout nowhere",
+        "merge develop",
+        "merge feature id: \"M\" tag: \"rel\" type: HIGHLIGHT",
+        "merge main",
+        "merge \"quoted name\" type: REVERSE",
+        "cherry-pick id: \"A\"",
+        "cherry-pick id: \"B\" tag: \"picked\"",
+        "cherry-pick id: \"M\" parent: \"A\"",
+        "cherry-pick",
+        "title Release",
+        "title",
+        "titlex",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n}",
+        "accDescr {",
+        "---\nfoo: 1\n---",
+        "---",
+        "commit %% c",
+        "é",
+        "\"",
+        "gitGraph",
+    )
+
     // A sequence diagram's own statements, more of them than in familyStatements: every participant
     // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties
     // (with deep and large JSON), details, wrap directives, entity codes and blocks nested a few deep
@@ -537,6 +595,7 @@ internal object FlowchartGenerator {
         sb.append(header)
         val sequence = header == "sequenceDiagram"
         val pie = header.startsWith("pie")
+        val git = header.startsWith("gitGraph")
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -546,7 +605,7 @@ internal object FlowchartGenerator {
                 1 -> chain(c, sb)
                 2 -> {
                     // Many of one statement, towards the participant, message and member limits.
-                    val line = c.pick(familyStatements)
+                    val line = if (git) c.pick(gitStatements) else c.pick(familyStatements)
                     val times = c.pick(smallRepeatCounts)
                     // A pie chart's sections, each its own label, towards the slice limit.
                     if (pie) for (k in 0 until times) sb.append("\"s").append(k).append("\" : ").append(k).append('\n')
@@ -554,7 +613,15 @@ internal object FlowchartGenerator {
                 }
                 3 -> if (sequence) sequenceBlock(c, sb, 0) else if (header == "mindmap") deepMindmap(c, sb) else deepStates(c, sb)
                 else -> sb.append(
-                    if (sequence && c.bool()) c.pick(sequenceStatements) else if (pie && c.int(4) != 0) c.pick(pieStatements) else c.pick(familyStatements),
+                    if (sequence && c.bool()) {
+                        c.pick(sequenceStatements)
+                    } else if (pie && c.int(4) != 0) {
+                        c.pick(pieStatements)
+                    } else if (git && c.int(4) != 0) {
+                        c.pick(gitStatements)
+                    } else {
+                        c.pick(familyStatements)
+                    },
                 )
             }
             sb.append(c.pick(separators))

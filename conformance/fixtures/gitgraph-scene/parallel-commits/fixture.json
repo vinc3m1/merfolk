@@ -1,0 +1,10 @@
+{
+  "description": "parallelCommits: each commit one step after its furthest parent, so branches growing side by side share positions (the example in Mermaid's docs).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

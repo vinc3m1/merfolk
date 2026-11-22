@@ -1,0 +1,9 @@
+{
+  "description": "Regression test for issue #6593: BT gitGraph with two sibling branches (nice_feature and very_nice_feature) both forked from main, each merged back into main independently, verifying correct rendering of multiple separate merges into the same branch.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/77-should-render-a-bt-gitgraph-with-three-branches-and-multiple-merges-regression-6593.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

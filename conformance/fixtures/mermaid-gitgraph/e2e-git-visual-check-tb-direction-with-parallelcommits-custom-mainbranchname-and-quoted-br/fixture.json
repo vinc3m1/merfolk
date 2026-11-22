@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Gitgraph covering TB direction, parallelCommits: true (disables temporal spacing), a custom mainBranchName (\"production\"), and a quoted branch name (\"hotfix/v1.1\"), rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Trying to checkout branch which is not yet created. (Help try using \"branch production\")",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

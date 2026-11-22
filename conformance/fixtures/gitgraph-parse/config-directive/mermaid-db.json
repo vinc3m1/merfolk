@@ -1,0 +1,40 @@
+{
+  "branches": [
+    {
+      "head": "generated-1",
+      "name": "production"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "production",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "production",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "production",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": false
+  },
+  "currentBranch": "production",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-1"
+}

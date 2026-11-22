@@ -1,0 +1,10 @@
+{
+  "description": "rotateCommitLabel false: ids centred under their commits, each commit as far along as its id needs.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

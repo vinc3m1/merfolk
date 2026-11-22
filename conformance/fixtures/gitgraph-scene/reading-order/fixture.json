@@ -1,0 +1,10 @@
+{
+  "description": "The element table and reading order: branches, then each commit followed by the lines into it, with accessibility labels for each kind.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

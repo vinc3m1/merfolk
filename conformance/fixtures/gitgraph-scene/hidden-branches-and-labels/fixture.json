@@ -1,0 +1,10 @@
+{
+  "description": "showBranches and showCommitLabel false: no lanes, no branch labels, no ids; tags stay.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

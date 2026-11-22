@@ -1,0 +1,12 @@
+{
+  "description": "Double- and single-quoted strings with escapes, a bare string as the message, two tags, a quoted branch name, an entity code kept as written.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

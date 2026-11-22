@@ -2,10 +2,11 @@
 //
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
 // scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift, ErFamily.swift,
-// PieFamily.swift, GanttFamily.swift, MindmapFamily.swift and TimelineFamily.swift for the others), and
-// its model in its own file (FlowchartModel.swift, SequenceModel.swift, StateModel.swift, ClassModel.swift,
-// ErModel.swift, PieModel.swift, GanttModel.swift, MindmapModel.swift, TimelineModel.swift). Everything is
-// wired here and in DiagramModel, so a family adds code to its own files and a line here.
+// PieFamily.swift, GanttFamily.swift, MindmapFamily.swift, TimelineFamily.swift and GitGraphFamily.swift
+// for the others), and its model in its own file (FlowchartModel.swift, SequenceModel.swift,
+// StateModel.swift, ClassModel.swift, ErModel.swift, PieModel.swift, GanttModel.swift, MindmapModel.swift,
+// TimelineModel.swift, GitGraphModel.swift). Everything is wired here and in DiagramModel, so a family adds
+// code to its own files and a line here.
 
 enum Families {
     /// Parses `source`: the source length limit, Mermaid's preprocessing, Mermaid's detectType, then
@@ -49,6 +50,9 @@ enum Families {
         case .timeline:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = TimelineFamily.parse(context)
+        case .gitGraph:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = GitGraphFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -80,6 +84,7 @@ enum Families {
             GanttFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior, now: now)
         case .mindmap(let m): MindmapFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .timeline(let m): TimelineFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .gitGraph(let m): GitGraphFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -95,6 +100,7 @@ enum Families {
         case .gantt(let m): GanttFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .mindmap(let m): MindmapFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .timeline(let m): TimelineFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .gitGraph(let m): GitGraphFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -120,6 +126,7 @@ enum Families {
         case .gantt(let m): .gantt(GanttFamily.withDirection(m, direction))
         case .mindmap(let m): .mindmap(MindmapFamily.withDirection(m, direction))
         case .timeline(let m): .timeline(TimelineFamily.withDirection(m, direction))
+        case .gitGraph(let m): .gitGraph(GitGraphFamily.withDirection(m, direction))
         }
     }
 
@@ -135,13 +142,14 @@ enum Families {
         case .gantt: GanttFamily.supported
         case .mindmap: MindmapFamily.supported
         case .timeline: TimelineFamily.supported
+        case .gitGraph: GitGraphFamily.supported
         }
     }
 
     /// Every family's own diagnostic codes, in registry order (the shared ones are in `DiagnosticCode.all` first).
     static var familyCodes: [DiagnosticCode] {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
-            + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes
+            + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

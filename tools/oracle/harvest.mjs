@@ -2,7 +2,7 @@
 // docs corpus), de-duplicated.
 // Usage: node harvest.mjs --mermaid <mermaid checkout at mermaid@12.2.0> [--family <name>] [--pele <flowchart-docs.json>]
 //                         --work <scratch dir> --out <harvest.json>
-// --family is flowchart (the default), sequence, state, class, er, pie, gantt, mindmap or timeline (families.mjs).
+// --family is flowchart (the default), sequence, state, class, er, pie, gantt, mindmap, timeline or gitgraph (families.mjs).
 // The output is [{name, text, origins: [..]}], in a stable order. See README.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -138,13 +138,16 @@ const workDir = path.resolve(opt.work, 'specs-' + family);
 fs.mkdirSync(workDir, { recursive: true });
 const specFiles = [];
 for (const dir of FAMILIES[family].specs) {
-  specFiles.push(...walk(path.join(root, dir), (p) => p.endsWith('.spec.js') || (family !== 'flowchart' && p.endsWith('.spec.ts'))));
+  // A file named on its own (the Langium parser's tests, `*.test.ts`) is taken as it is.
+  if (fs.statSync(path.join(root, dir)).isFile()) specFiles.push(path.join(root, dir));
+  else specFiles.push(...walk(path.join(root, dir), (p) => p.endsWith('.spec.js') || (family !== 'flowchart' && p.endsWith('.spec.ts'))));
 }
 // A family's other test files (the Langium grammar's own tests in the parser package), after its specs.
 const testFiles = (FAMILIES[family].tests ?? []).map((f) => path.join(root, f));
 for (const f of [...specFiles.sort(), ...testFiles]) {
   const recorded = await recordSpec(f);
-  const base = (f.endsWith('.test.ts') ? 'test-' : 'spec-') + slug(path.basename(f).replace(/\.(spec|test)\.[jt]s$/, ''));
+  // A family's `tests` files are named `test-…` (pie); its `specs`, files named on their own too, `spec-…`.
+  const base = (testFiles.includes(f) ? 'test-' : 'spec-') + slug(path.basename(f).replace(/\.(spec|test)\.[jt]s$/, ''));
   recorded.forEach((text, i) => {
     if (looks(text)) found.push({ name: base + '-' + pad(i + 1), text, origin: { path: rel(f), call: i + 1 } });
   });
@@ -164,9 +167,15 @@ async function recordSpec(file) {
   // Named imports that are parse calls themselves (the parser package's `pieParse`): they record too.
   for (const name of FAMILIES[family].recordCalls ?? []) fixed[name] = (s) => (anything.parse(s), anything);
   const testNames = ['describe', 'it', 'test', 'expect', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll'];
+  // The Langium parser's tests parse with helpers named `<diagram>Parse` (`gitGraphParse`): each
+  // records its text as a `parse` call does.
+  const record = (s) => (typeof s === 'string' && !seen.has(s) && (seen.add(s), recorded.push(s)), anything);
   const named = new Proxy(
     {},
-    { get: (_, key) => (testNames.includes(key) ? globalThis[key] : key in fixed ? fixed[key] : anything) },
+    {
+      get: (_, key) =>
+        testNames.includes(key) ? globalThis[key] : key in fixed ? fixed[key] : typeof key === 'string' && /^[a-z]\w*Parse$/.test(key) ? record : anything,
+    },
   );
   // The gantt database spec drives ganttDb's calls directly: each run of calls up to getTasks() is
   // written back as the source that would make them (ganttRecorder).

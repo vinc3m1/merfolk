@@ -1,0 +1,112 @@
+{
+  "branches": [
+    {
+      "head": "M",
+      "name": "main"
+    },
+    {
+      "head": "B",
+      "name": "feature"
+    },
+    {
+      "head": "generated-7",
+      "name": "release"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "M",
+      "message": "merged branch feature into main",
+      "parents": [
+        "ZERO",
+        "B"
+      ],
+      "seq": 3,
+      "type": "MERGE"
+    },
+    {
+      "branch": "release",
+      "id": "C",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release",
+      "id": "generated-5",
+      "message": "cherry-picked merged branch feature into main into release",
+      "parents": [
+        "C",
+        "M"
+      ],
+      "seq": 5,
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "release",
+      "id": "D",
+      "message": "",
+      "parents": [
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release",
+      "id": "generated-7",
+      "message": "cherry-picked merged branch feature into main into release",
+      "parents": [
+        "D",
+        "M"
+      ],
+      "seq": 7,
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "release",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-7"
+}

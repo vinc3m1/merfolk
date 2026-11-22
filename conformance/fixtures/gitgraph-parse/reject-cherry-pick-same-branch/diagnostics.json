@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1581",
+      "message": "Incorrect usage of \"cherryPick\". Source commit is already on current branch",
+      "range": {
+        "end": 47,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1581",
+      "message": "Incorrect usage of \"cherryPick\". Source commit is already on current branch",
+      "range": {
+        "end": 47,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

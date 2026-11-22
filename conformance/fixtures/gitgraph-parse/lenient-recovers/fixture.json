@@ -1,0 +1,12 @@
+{
+  "description": "Lenient mode skips each bad statement (a syntax error, a database error) to the end of its line and keeps the rest.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

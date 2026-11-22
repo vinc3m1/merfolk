@@ -1,0 +1,101 @@
+{
+  "branches": [
+    {
+      "head": "TWO",
+      "name": "main"
+    },
+    {
+      "head": "C",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "ONE",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "customType": "HIGHLIGHT",
+      "id": "Release 1.0",
+      "message": "merged branch develop into main",
+      "parents": [
+        "ONE",
+        "B"
+      ],
+      "seq": 4,
+      "tags": [
+        "SAML v2.0",
+        "OpenID v1.1"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "TWO",
+      "message": "",
+      "parents": [
+        "Release 1.0"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "C",
+      "message": "",
+      "parents": [
+        "B"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "develop",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "C"
+}

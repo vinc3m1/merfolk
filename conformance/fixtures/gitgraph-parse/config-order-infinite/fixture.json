@@ -1,0 +1,12 @@
+{
+  "description": "A mainBranchOrder past the largest double (1e400 is Infinity in JSON.parse) puts main after every branch, as Mermaid's sort does.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

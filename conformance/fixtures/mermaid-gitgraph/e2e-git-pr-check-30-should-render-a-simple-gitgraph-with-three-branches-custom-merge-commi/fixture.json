@@ -1,0 +1,9 @@
+{
+  "description": "Vertical gitgraph with three branches (main, nice_feature, very_nice_feature) where the merge command sets a custom id, custom tag, and REVERSE type all at once.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/30-should-render-a-simple-gitgraph-with-three-branches-custom-merge-commit-id-tag-type-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "branches": [
+    {
+      "head": "M",
+      "name": "main"
+    },
+    {
+      "head": "B",
+      "name": "feature"
+    },
+    {
+      "head": "generated-4",
+      "name": "release"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "M",
+      "message": "merged branch feature into main",
+      "parents": [
+        "ZERO",
+        "B"
+      ],
+      "seq": 3,
+      "type": "MERGE"
+    },
+    {
+      "branch": "release",
+      "id": "generated-4",
+      "message": "cherry-picked merged branch feature into main into release",
+      "parents": [
+        "ZERO",
+        "M"
+      ],
+      "seq": 4,
+      "tags": [
+        "v1.0"
+      ],
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "release",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-4"
+}

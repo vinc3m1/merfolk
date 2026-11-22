@@ -1,0 +1,9 @@
+{
+  "description": "LR-orientation gitgraph where branch x is declared right after the first commit but not checked out or committed to until after further commits happen on main, exercising a branch created before it is \"used\".",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/36-should-render-gitgraph-with-branch-that-is-not-used-immediately.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

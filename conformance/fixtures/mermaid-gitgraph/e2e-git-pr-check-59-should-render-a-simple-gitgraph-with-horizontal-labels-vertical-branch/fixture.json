@@ -1,0 +1,9 @@
+{
+  "description": "Bottom-to-top gitgraph with rotateCommitLabel: false, rendering four sequential commit labels horizontally instead of rotated.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/59-should-render-a-simple-gitgraph-with-horizontal-labels-vertical-branch-bottom-to-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

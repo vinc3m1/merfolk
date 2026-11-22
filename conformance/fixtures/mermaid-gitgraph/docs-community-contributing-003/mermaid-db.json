@@ -1,0 +1,95 @@
+{
+  "branches": [
+    {
+      "head": "generated-6",
+      "name": "develop"
+    },
+    {
+      "head": "generated-4",
+      "name": "docs/2910_update-guidelines"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "develop",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "docs/2910_update-guidelines",
+      "id": "generated-2",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "docs/2910_update-guidelines",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "generated-2"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "docs/2910_update-guidelines",
+      "id": "generated-4",
+      "message": "",
+      "parents": [
+        "generated-3"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-5",
+      "message": "merged branch docs/2910_update-guidelines into develop",
+      "parents": [
+        "generated-1",
+        "generated-4"
+      ],
+      "seq": 5,
+      "type": "MERGE"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-6",
+      "message": "",
+      "parents": [
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "develop",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "develop",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-6"
+}

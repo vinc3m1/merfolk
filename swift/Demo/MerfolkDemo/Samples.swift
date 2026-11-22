@@ -348,6 +348,52 @@ enum Samples {
         ),
     ]
 
+    /// Git graphs: branches, merges with tags, every commit type and a cherry-pick, left to right
+    /// (turned to run down on a phone) and top to bottom. As in the Android demo; not in `all`.
+    static let git: [Sample] = [
+        Sample(
+            id: "git", title: "Git graph: a release with a hotfix and a cherry-pick",
+            source: """
+                gitGraph
+                  commit id: "init"
+                  commit id: "setup" tag: "v0.1"
+                  branch develop
+                  checkout develop
+                  commit id: "feat-a"
+                  commit id: "feat-b" type: HIGHLIGHT
+                  checkout main
+                  merge develop tag: "v1.0"
+                  branch hotfix
+                  commit id: "fix" type: REVERSE
+                  checkout main
+                  merge hotfix id: "release" tag: "v1.0.1"
+                  checkout develop
+                  commit id: "feat-c"
+                  cherry-pick id: "fix"
+                """
+        ),
+        Sample(
+            id: "git-tb", title: "Git graph: top to bottom, parallel commits",
+            source: """
+                ---
+                config:
+                  gitGraph:
+                    parallelCommits: true
+                ---
+                gitGraph TB:
+                  commit id: "1"
+                  branch feature
+                  commit id: "2"
+                  checkout main
+                  commit id: "3" tag: "rc"
+                  checkout feature
+                  commit id: "4"
+                  checkout main
+                  merge feature id: "ship"
+                """
+        ),
+    ]
+
     /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
     static var streamed: Sample {
         DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a diagram merfolk draws", source: broken.source + "\n") : streaming
@@ -515,7 +561,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

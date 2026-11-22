@@ -1,0 +1,50 @@
+{
+  "branches": [
+    {
+      "head": "Highlight Commit",
+      "name": "main"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "Normal Commit",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Reverse Commit",
+      "message": "",
+      "parents": [
+        "Normal Commit"
+      ],
+      "seq": 1,
+      "type": "REVERSE"
+    },
+    {
+      "branch": "main",
+      "id": "Highlight Commit",
+      "message": "",
+      "parents": [
+        "Reverse Commit"
+      ],
+      "seq": 2,
+      "type": "HIGHLIGHT"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "Highlight Commit"
+}

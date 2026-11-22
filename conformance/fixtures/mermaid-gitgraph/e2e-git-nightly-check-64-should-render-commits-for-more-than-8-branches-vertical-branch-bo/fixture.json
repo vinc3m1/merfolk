@@ -1,0 +1,9 @@
+{
+  "description": "BT gitGraph creating nine sequential branches (exceeding the default 8-color palette), each with one commit immediately merged back into main, testing branch color cycling and commit rendering with more than 8 branches.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/64-should-render-commits-for-more-than-8-branches-vertical-branch-bottom-to-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

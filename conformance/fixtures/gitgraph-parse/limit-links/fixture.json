@@ -1,0 +1,16 @@
+{
+  "description": "Parent links past maxEdges (MF3003): the merge would add two.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxEdges": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no limit on git graphs",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

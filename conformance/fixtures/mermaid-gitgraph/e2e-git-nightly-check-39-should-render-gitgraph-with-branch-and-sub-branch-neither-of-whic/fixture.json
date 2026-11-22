@@ -1,0 +1,9 @@
+{
+  "description": "Vertical (TB) counterpart of the branch-and-sub-branch-neither-used- immediately test.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/39-should-render-gitgraph-with-branch-and-sub-branch-neither-of-which-used-immediately-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

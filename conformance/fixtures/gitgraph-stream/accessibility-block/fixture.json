@@ -1,0 +1,9 @@
+{
+  "description": "A multi-line accDescr block: until its closing brace arrives no statement from its opener on is complete, since the brace could swallow them.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

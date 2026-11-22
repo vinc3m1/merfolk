@@ -22,6 +22,7 @@ internal enum class DiagramFamily(val modelType: String, val mermaidIds: List<St
     GANTT("gantt", listOf("gantt")),
     MINDMAP("mindmap", listOf("mindmap")),
     TIMELINE("timeline", listOf("timeline")),
+    GIT_GRAPH("gitGraph", listOf("gitGraph")),
     ;
 
     companion object {

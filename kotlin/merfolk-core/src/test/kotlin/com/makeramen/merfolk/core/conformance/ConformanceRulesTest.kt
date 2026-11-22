@@ -4,8 +4,9 @@ import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
 import com.makeramen.merfolk.core.GanttFamily
-import com.makeramen.merfolk.core.PieFamily
+import com.makeramen.merfolk.core.GitGraphFamily
 import com.makeramen.merfolk.core.MindmapFamily
+import com.makeramen.merfolk.core.PieFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
 import com.makeramen.merfolk.core.TimelineFamily
@@ -111,7 +112,7 @@ class ConformanceRulesTest {
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
      * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
      * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
-     * `MFx560` to `MFx579`).
+     * `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -132,6 +133,7 @@ class ConformanceRulesTest {
             Triple(GanttFamily.CODES, 520, 20),
             Triple(MindmapFamily.CODES, 540, 20),
             Triple(TimelineFamily.CODES, 560, 20),
+            Triple(GitGraphFamily.CODES, 580, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

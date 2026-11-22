@@ -1,0 +1,173 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:feature",
+        "head": "1-3c6ef36",
+        "name": "feature",
+        "order": 0.000,
+        "range": {
+          "end": 265,
+          "endColumn": 17,
+          "endLine": 15,
+          "start": 251,
+          "startColumn": 3,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "cluster:trunk",
+        "head": "2-daa66d1",
+        "name": "trunk",
+        "order": 2.000
+      }
+    ],
+    "commits": [
+      {
+        "branch": "trunk",
+        "elementId": "node:0-9e3779b",
+        "generatedId": true,
+        "id": "0-9e3779b",
+        "parents": [],
+        "range": {
+          "end": 248,
+          "endColumn": 9,
+          "endLine": 14,
+          "start": 242,
+          "startColumn": 3,
+          "startLine": 14
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "feature",
+        "elementId": "node:1-3c6ef36",
+        "generatedId": true,
+        "id": "1-3c6ef36",
+        "parents": [
+          "0-9e3779b"
+        ],
+        "range": {
+          "end": 274,
+          "endColumn": 9,
+          "endLine": 16,
+          "start": 268,
+          "startColumn": 3,
+          "startLine": 16
+        },
+        "seq": 1,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "trunk",
+        "elementId": "node:2-daa66d1",
+        "generatedId": true,
+        "id": "2-daa66d1",
+        "mergedBranch": "feature",
+        "message": "merged branch feature into trunk",
+        "parents": [
+          "0-9e3779b",
+          "1-3c6ef36"
+        ],
+        "range": {
+          "end": 307,
+          "endColumn": 16,
+          "endLine": 18,
+          "start": 294,
+          "startColumn": 3,
+          "startLine": 18
+        },
+        "seq": 2,
+        "type": "MERGE"
+      }
+    ],
+    "config": {
+      "mainBranchName": "trunk",
+      "mainBranchOrder": 2.000,
+      "parallelCommits": true,
+      "rotateCommitLabel": false,
+      "showBranches": false,
+      "showCommitLabel": false
+    },
+    "currentBranch": "trunk",
+    "direction": "LR",
+    "frontmatterTitle": "Frontmatter title",
+    "head": "2-daa66d1",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 240,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 231,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 249,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 242,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 266,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 251,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 275,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 268,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 292,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 277,
+        "startColumn": 3,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 308,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 294,
+        "startColumn": 3,
+        "startLine": 18
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ package com.makeramen.merfolk.core
 
 /**
  * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
- * [ErModel], [PieModel], [GanttModel], [MindmapModel] or [TimelineModel].
+ * [ErModel], [PieModel], [GanttModel], [MindmapModel], [TimelineModel] or [GitGraphModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {

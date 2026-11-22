@@ -211,12 +211,13 @@ public final class com/makeramen/merfolk/core/DrawOp$Rect : com/makeramen/merfol
 }
 
 public final class com/makeramen/merfolk/core/DrawOp$Text : com/makeramen/merfolk/core/DrawOp {
-	public fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;)V
-	public synthetic fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;Lcom/makeramen/merfolk/core/TextRotation;)V
+	public synthetic fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;Lcom/makeramen/merfolk/core/TextRotation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBox ()Lcom/makeramen/merfolk/core/Box;
 	public final fun getColor ()Lcom/makeramen/merfolk/core/ColorRef;
 	public final fun getDirection ()Lcom/makeramen/merfolk/core/TextDirection;
 	public final fun getLines ()Ljava/util/List;
+	public final fun getRotation ()Lcom/makeramen/merfolk/core/TextRotation;
 	public final fun getSize ()D
 	public final fun getSpans ()Ljava/util/List;
 	public final fun getText ()Ljava/lang/String;
@@ -555,6 +556,80 @@ public final class com/makeramen/merfolk/core/GanttTask {
 	public final fun getStart ()Ljava/lang/String;
 	public final fun getVert ()Z
 	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/GitBranch {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getHead ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOrder ()D
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/GitCommit {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBranch ()Ljava/lang/String;
+	public final fun getCustomId ()Z
+	public final fun getCustomType ()Lcom/makeramen/merfolk/core/GitCommitType;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getGeneratedId ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMergedBranch ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getParents ()Ljava/util/List;
+	public final fun getPickedCommit ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSeq ()I
+	public final fun getSymbol ()Lcom/makeramen/merfolk/core/GitCommitType;
+	public final fun getTags ()Ljava/util/List;
+	public final fun getType ()Lcom/makeramen/merfolk/core/GitCommitType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/GitCommitType : java/lang/Enum {
+	public static final field CHERRY_PICK Lcom/makeramen/merfolk/core/GitCommitType;
+	public static final field HIGHLIGHT Lcom/makeramen/merfolk/core/GitCommitType;
+	public static final field MERGE Lcom/makeramen/merfolk/core/GitCommitType;
+	public static final field NORMAL Lcom/makeramen/merfolk/core/GitCommitType;
+	public static final field REVERSE Lcom/makeramen/merfolk/core/GitCommitType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/GitCommitType;
+	public static fun values ()[Lcom/makeramen/merfolk/core/GitCommitType;
+}
+
+public final class com/makeramen/merfolk/core/GitGraphConfig {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMainBranchName ()Ljava/lang/String;
+	public final fun getMainBranchOrder ()D
+	public final fun getParallelCommits ()Z
+	public final fun getRotateCommitLabel ()Z
+	public final fun getShowBranches ()Z
+	public final fun getShowCommitLabel ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/GitGraphModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getBranches ()Ljava/util/List;
+	public final fun getCommits ()Ljava/util/List;
+	public final fun getConfig ()Lcom/makeramen/merfolk/core/GitGraphConfig;
+	public final fun getCurrentBranch ()Ljava/lang/String;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getHead ()Ljava/lang/String;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1659,6 +1734,13 @@ public final class com/makeramen/merfolk/core/TextRequest {
 	public fun hashCode ()I
 	public final fun styleRuns ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TextRotation {
+	public fun <init> (DDD)V
+	public final fun getDegrees ()D
+	public final fun getPivotX ()D
+	public final fun getPivotY ()D
 }
 
 public final class com/makeramen/merfolk/core/TextSpan {

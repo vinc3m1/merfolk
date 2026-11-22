@@ -1,0 +1,123 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "2-daa66d1",
+        "name": "main",
+        "order": 0.000
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:0-9e3779b",
+        "generatedId": true,
+        "id": "0-9e3779b",
+        "parents": [],
+        "range": {
+          "end": 17,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "main",
+        "elementId": "node:1-3c6ef36",
+        "generatedId": true,
+        "id": "1-3c6ef36",
+        "parents": [
+          "0-9e3779b"
+        ],
+        "range": {
+          "end": 26,
+          "endColumn": 9,
+          "endLine": 3,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "seq": 1,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "main",
+        "elementId": "node:2-daa66d1",
+        "generatedId": true,
+        "id": "2-daa66d1",
+        "parents": [
+          "1-3c6ef36"
+        ],
+        "range": {
+          "end": 35,
+          "endColumn": 9,
+          "endLine": 4,
+          "start": 29,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "seq": 2,
+        "type": "NORMAL"
+      }
+    ],
+    "currentBranch": "main",
+    "direction": "LR",
+    "head": "2-daa66d1",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 29,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

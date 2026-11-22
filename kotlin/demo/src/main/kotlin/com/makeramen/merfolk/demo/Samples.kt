@@ -382,6 +382,54 @@ object Samples {
         ),
     )
 
+    /**
+     * Git graphs: branches, merges with tags, every commit type and a cherry-pick, left to right
+     * (turned to run down on a phone) and top to bottom. Shown after [er]; not in [all].
+     */
+    val git: List<Sample> = listOf(
+        Sample(
+            "git", "Git graph: a release with a hotfix and a cherry-pick",
+            """
+            gitGraph
+              commit id: "init"
+              commit id: "setup" tag: "v0.1"
+              branch develop
+              checkout develop
+              commit id: "feat-a"
+              commit id: "feat-b" type: HIGHLIGHT
+              checkout main
+              merge develop tag: "v1.0"
+              branch hotfix
+              commit id: "fix" type: REVERSE
+              checkout main
+              merge hotfix id: "release" tag: "v1.0.1"
+              checkout develop
+              commit id: "feat-c"
+              cherry-pick id: "fix"
+            """.trimIndent(),
+        ),
+        Sample(
+            "git-tb", "Git graph: top to bottom, parallel commits",
+            """
+            ---
+            config:
+              gitGraph:
+                parallelCommits: true
+            ---
+            gitGraph TB:
+              commit id: "1"
+              branch feature
+              commit id: "2"
+              checkout main
+              commit id: "3" tag: "rc"
+              checkout feature
+              commit id: "4"
+              checkout main
+              merge feature id: "ship"
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

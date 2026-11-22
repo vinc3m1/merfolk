@@ -35,4 +35,45 @@ struct JsNumberTests {
         #expect(JsNumber.string(Double.nan) == "NaN")
         #expect(JsNumber.string(-Double.infinity) == "-Infinity")
     }
+
+    /// `Number(text)`: the expected values are V8's (Node 24), except `0x20000000000001`, past 2^53,
+    /// which V8 rounds to 9007199254740992 and merfolk does not read.
+    @Test func parse() {
+        let cases: [(String, Double?)] = [
+            ("", 0.0),
+            (" \t\n", 0.0),
+            (" 2 ", 2.0),
+            ("\u{00a0}2\u{3000}", 2.0),
+            ("\u{feff}-3.5", -3.5),
+            ("+.5", 0.5),
+            ("5.", 5.0),
+            ("1e400", Double.infinity),
+            ("-1e400", -Double.infinity),
+            ("1E-400", 0.0),
+            ("-Infinity", -Double.infinity),
+            ("+Infinity", Double.infinity),
+            ("infinity", nil),
+            ("0x1F", 31.0),
+            ("0X1f", 31.0),
+            ("0o17", 15.0),
+            ("0b101", 5.0),
+            ("-0x10", nil),
+            ("0x", nil),
+            ("1_000", nil),
+            ("2d", nil),
+            ("NaN", nil),
+            ("1e", nil),
+            (".", nil),
+            ("+", nil),
+            ("0x20000000000000", 9007199254740992.0),
+            ("0x20000000000001", nil),
+            ("first", nil),
+            ("00012", 12.0),
+            ("12abc", nil),
+            ("1.0000000000000002220446049250313", 1.0000000000000002),
+        ]
+        for (text, expected) in cases {
+            #expect(JsNumber.parse(Array(text.utf16)) == expected, "\(text)")
+        }
+    }
 }

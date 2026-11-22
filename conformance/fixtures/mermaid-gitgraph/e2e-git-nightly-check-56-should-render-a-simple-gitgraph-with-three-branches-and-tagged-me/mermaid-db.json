@@ -1,0 +1,133 @@
+{
+  "branches": [
+    {
+      "head": "9",
+      "name": "main"
+    },
+    {
+      "head": "7",
+      "name": "nice_feature"
+    },
+    {
+      "head": "8",
+      "name": "very_nice_feature"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "2",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "nice_feature",
+      "id": "3",
+      "message": "",
+      "parents": [
+        "2"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "4",
+      "message": "",
+      "parents": [
+        "2"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "very_nice_feature",
+      "id": "5",
+      "message": "",
+      "parents": [
+        "3"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "6",
+      "message": "",
+      "parents": [
+        "4"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "nice_feature",
+      "id": "7",
+      "message": "",
+      "parents": [
+        "3"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "12345",
+      "message": "merged branch nice_feature into main",
+      "parents": [
+        "6",
+        "7"
+      ],
+      "seq": 7,
+      "tags": [
+        "my merge commit"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "very_nice_feature",
+      "id": "8",
+      "message": "",
+      "parents": [
+        "5"
+      ],
+      "seq": 8,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "9",
+      "message": "",
+      "parents": [
+        "12345"
+      ],
+      "seq": 9,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "BT",
+  "head": "9"
+}

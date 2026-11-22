@@ -1,0 +1,183 @@
+{
+  "branches": [
+    {
+      "head": "SanFrancisco",
+      "name": "MetroLine1"
+    },
+    {
+      "head": "Houston",
+      "name": "MetroLine2"
+    },
+    {
+      "head": "Boston",
+      "name": "MetroLine3"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "MetroLine1",
+      "id": "NewYork",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "Dallas",
+      "message": "",
+      "parents": [
+        "NewYork"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine2",
+      "id": "LosAngeles",
+      "message": "",
+      "parents": [
+        "Dallas"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine2",
+      "id": "Chicago",
+      "message": "",
+      "parents": [
+        "LosAngeles"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine2",
+      "id": "Houston",
+      "message": "",
+      "parents": [
+        "Chicago"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine3",
+      "id": "Phoenix",
+      "message": "",
+      "parents": [
+        "Houston"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine3",
+      "id": "Denver",
+      "message": "",
+      "parents": [
+        "Phoenix"
+      ],
+      "seq": 6,
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "Atlanta",
+      "message": "",
+      "parents": [
+        "Dallas"
+      ],
+      "seq": 8,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "generated-9",
+      "message": "merged branch MetroLine3 into MetroLine1",
+      "parents": [
+        "Atlanta",
+        "Boston"
+      ],
+      "seq": 9,
+      "type": "MERGE"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "Miami",
+      "message": "",
+      "parents": [
+        "generated-9"
+      ],
+      "seq": 10,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "Washington",
+      "message": "",
+      "parents": [
+        "Miami"
+      ],
+      "seq": 11,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "generated-12",
+      "message": "merged branch MetroLine2 into MetroLine1",
+      "parents": [
+        "Washington",
+        "Houston"
+      ],
+      "seq": 12,
+      "tags": [
+        "MY JUNCTION"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "Boston",
+      "message": "",
+      "parents": [
+        "generated-12"
+      ],
+      "seq": 13,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "Detroit",
+      "message": "",
+      "parents": [
+        "Boston"
+      ],
+      "seq": 14,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "MetroLine1",
+      "id": "SanFrancisco",
+      "message": "",
+      "parents": [
+        "Detroit"
+      ],
+      "seq": 15,
+      "type": "REVERSE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "MetroLine1",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "MetroLine1",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "SanFrancisco"
+}

@@ -1,0 +1,122 @@
+{
+  "branches": [
+    {
+      "head": "generated-7",
+      "name": "main"
+    },
+    {
+      "head": "B",
+      "name": "develop"
+    },
+    {
+      "head": "M",
+      "name": "release"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "ONE",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-3",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "ONE",
+        "A"
+      ],
+      "seq": 3,
+      "tags": [
+        "cherry-pick:A"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "develop",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-5",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "generated-3",
+        "B"
+      ],
+      "seq": 5,
+      "tags": [
+        "picked"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "release",
+      "customId": true,
+      "id": "M",
+      "message": "merged branch develop into release",
+      "parents": [
+        "generated-5",
+        "B"
+      ],
+      "seq": 6,
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-7",
+      "message": "cherry-picked merged branch develop into release into main",
+      "parents": [
+        "generated-5",
+        "M"
+      ],
+      "seq": 7,
+      "tags": [
+        "cherry-pick:M|parent:B"
+      ],
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-7"
+}

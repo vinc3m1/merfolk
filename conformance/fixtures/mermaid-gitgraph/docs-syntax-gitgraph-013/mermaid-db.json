@@ -1,0 +1,132 @@
+{
+  "branches": [
+    {
+      "head": "ci: ...",
+      "name": "main"
+    },
+    {
+      "head": "test(client): ...",
+      "name": "c2"
+    },
+    {
+      "head": "generated-8",
+      "name": "b1"
+    },
+    {
+      "head": "generated-9",
+      "name": "b2"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "feat(api): ...",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "a",
+      "message": "",
+      "parents": [
+        "feat(api): ..."
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "b",
+      "message": "",
+      "parents": [
+        "a"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "fix(client): .extra long label..",
+      "message": "",
+      "parents": [
+        "b"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "c2",
+      "id": "feat(modules): ...",
+      "message": "",
+      "parents": [
+        "fix(client): .extra long label.."
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "c2",
+      "id": "test(client): ...",
+      "message": "",
+      "parents": [
+        "feat(modules): ..."
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "fix(api): ...",
+      "message": "",
+      "parents": [
+        "fix(client): .extra long label.."
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "ci: ...",
+      "message": "",
+      "parents": [
+        "fix(api): ..."
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b1",
+      "id": "generated-8",
+      "message": "",
+      "parents": [
+        "ci: ..."
+      ],
+      "seq": 8,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b2",
+      "id": "generated-9",
+      "message": "",
+      "parents": [
+        "generated-8"
+      ],
+      "seq": 9,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": false,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "b2",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-9"
+}

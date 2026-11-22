@@ -1,0 +1,99 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "0-9e3779b",
+        "name": "main",
+        "order": 0.000
+      },
+      {
+        "elementId": "cluster:develop",
+        "head": "0-9e3779b",
+        "name": "develop",
+        "order": 0.000,
+        "range": {
+          "end": 34,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:0-9e3779b",
+        "generatedId": true,
+        "id": "0-9e3779b",
+        "parents": [],
+        "range": {
+          "end": 17,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      }
+    ],
+    "currentBranch": "develop",
+    "direction": "LR",
+    "head": "0-9e3779b",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

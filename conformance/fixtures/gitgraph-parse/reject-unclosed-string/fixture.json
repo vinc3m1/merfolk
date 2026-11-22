@@ -1,0 +1,12 @@
+{
+  "description": "A quote that starts no string: Mermaid's lexer skips it (MF1005).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

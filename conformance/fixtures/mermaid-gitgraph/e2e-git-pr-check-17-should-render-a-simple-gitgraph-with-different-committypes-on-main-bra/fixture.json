@@ -1,0 +1,9 @@
+{
+  "description": "Vertical (TB) gitgraph with three sequential commits on main only, exercising the NORMAL (default), REVERSE, and HIGHLIGHT commit types.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/17-should-render-a-simple-gitgraph-with-different-committypes-on-main-branch-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

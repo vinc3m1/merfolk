@@ -9,6 +9,77 @@ package com.makeramen.merfolk.core
 // Internal. Port changes line by line to JsNumber.swift.
 
 internal object JsNumber {
+    /**
+     * `Number(text)` in JavaScript (ECMAScript's StringToNumber), or null where that is NaN: white
+     * space trimmed as JavaScript trims it, empty is 0, `Infinity` with an optional sign, a decimal
+     * literal correctly rounded, and `0x`, `0o` and `0b` integers, except that one past 2^53 is null
+     * (merfolk does not round those).
+     */
+    fun parse(text: String): Double? {
+        var s = 0
+        var e = text.length
+        while (s < e && isSpace(text[s].code)) s++
+        while (e > s && isSpace(text[e - 1].code)) e--
+        if (s == e) return 0.0
+        if (e - s > 2 && text[s] == '0') {
+            val base = when (text[s + 1]) {
+                'x', 'X' -> 16
+                'o', 'O' -> 8
+                'b', 'B' -> 2
+                else -> 0
+            }
+            if (base != 0) {
+                var v = 0L
+                for (i in s + 2 until e) {
+                    val d = digit(text[i].code)
+                    if (d < 0 || d >= base) return null
+                    v = v * base + d
+                    if (v > 9007199254740992L) return null
+                }
+                return v.toDouble()
+            }
+        }
+        var i = s
+        if (text[i] == '+' || text[i] == '-') i++
+        if (e - i == 8 && text.regionMatches(i, "Infinity", 0, 8)) {
+            return if (text[s] == '-') Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+        }
+        var digits = 0
+        while (i < e && text[i] in '0'..'9') {
+            i++
+            digits++
+        }
+        if (i < e && text[i] == '.') {
+            i++
+            while (i < e && text[i] in '0'..'9') {
+                i++
+                digits++
+            }
+        }
+        if (digits == 0) return null
+        if (i < e && (text[i] == 'e' || text[i] == 'E')) {
+            i++
+            if (i < e && (text[i] == '+' || text[i] == '-')) i++
+            val x = i
+            while (i < e && text[i] in '0'..'9') i++
+            if (i == x) return null
+        }
+        if (i != e) return null
+        return text.substring(s, e).toDouble()
+    }
+
+    /** JavaScript's StrWhiteSpaceChar: its white space and line terminators. */
+    private fun isSpace(c: Int): Boolean =
+        c in 0x09..0x0D || c == 0x20 || c == 0xA0 || c == 0x1680 || c in 0x2000..0x200A || c == 0x2028 ||
+            c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000 || c == 0xFEFF
+
+    private fun digit(c: Int): Int = when (c) {
+        in 0x30..0x39 -> c - 0x30
+        in 0x41..0x46 -> c - 0x41 + 10
+        in 0x61..0x66 -> c - 0x61 + 10
+        else -> -1
+    }
+
     /** `String(d)` in JavaScript. */
     fun string(d: Double): String {
         if (d.isNaN()) return "NaN"

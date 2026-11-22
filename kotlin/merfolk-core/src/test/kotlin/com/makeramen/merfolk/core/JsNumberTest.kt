@@ -38,4 +38,46 @@ class JsNumberTest {
         assertEquals("NaN", JsNumber.string(Double.NaN))
         assertEquals("-Infinity", JsNumber.string(Double.NEGATIVE_INFINITY))
     }
+
+    /**
+     * `Number(text)`: the expected values are V8's (Node 24), except `0x20000000000001`, past 2^53,
+     * which V8 rounds to 9007199254740992 and merfolk does not read.
+     */
+    @Test
+    fun parse() {
+        val cases = listOf<Pair<String, Double?>>(
+            "" to 0.0,
+            " \t\n" to 0.0,
+            " 2 " to 2.0,
+            "\u00a02\u3000" to 2.0,
+            "\ufeff-3.5" to -3.5,
+            "+.5" to 0.5,
+            "5." to 5.0,
+            "1e400" to Double.POSITIVE_INFINITY,
+            "-1e400" to Double.NEGATIVE_INFINITY,
+            "1E-400" to 0.0,
+            "-Infinity" to Double.NEGATIVE_INFINITY,
+            "+Infinity" to Double.POSITIVE_INFINITY,
+            "infinity" to null,
+            "0x1F" to 31.0,
+            "0X1f" to 31.0,
+            "0o17" to 15.0,
+            "0b101" to 5.0,
+            "-0x10" to null,
+            "0x" to null,
+            "1_000" to null,
+            "2d" to null,
+            "NaN" to null,
+            "1e" to null,
+            "." to null,
+            "+" to null,
+            "0x20000000000000" to 9007199254740992.0,
+            "0x20000000000001" to null,
+            "first" to null,
+            "00012" to 12.0,
+            "12abc" to null,
+            "1.0000000000000002220446049250313" to 1.0000000000000002,
+        )
+        for ((text, expected) in cases) assertEquals(expected, JsNumber.parse(text), text)
+    }
 }

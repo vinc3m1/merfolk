@@ -1,0 +1,13 @@
+gitGraph
+  commit id: "normal"
+  commit id: "reverse" type: REVERSE
+  commit id: "highlight" type: HIGHLIGHT
+  branch side
+  commit id: "s-normal"
+  commit id: "s-reverse" type: REVERSE
+  commit id: "s-highlight" type: HIGHLIGHT
+  checkout main
+  merge side
+  merge side id: "typed-merge" type: REVERSE
+  branch picks
+  cherry-pick id: "s-normal"

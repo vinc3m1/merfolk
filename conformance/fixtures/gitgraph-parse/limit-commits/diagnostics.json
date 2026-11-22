@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 commits",
+      "range": {
+        "end": 44,
+        "endColumn": 9,
+        "endLine": 5,
+        "start": 38,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 commits",
+      "range": {
+        "end": 44,
+        "endColumn": 9,
+        "endLine": 5,
+        "start": 38,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

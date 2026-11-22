@@ -1,0 +1,16 @@
+{
+  "description": "Branches past maxSubgraphs (MF3008), the main branch included.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSubgraphs": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no limit on git graphs",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Every gitGraph setting from the frontmatter: a main branch named trunk with an order, the three flags off, parallel commits on, and a key merfolk does not use (MF2008).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

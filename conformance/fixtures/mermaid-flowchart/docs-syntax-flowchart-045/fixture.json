@@ -6,11 +6,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape-data",
     "swift": "unsupported-shape-data"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 45",

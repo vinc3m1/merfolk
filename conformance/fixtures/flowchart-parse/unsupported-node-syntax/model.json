@@ -3,6 +3,23 @@
     "direction": "LR",
     "edges": [
       {
+        "elementId": "edge:F->G#0",
+        "from": "F",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 71,
+          "endColumn": 28,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "stroke": "solid",
+        "to": "G"
+      },
+      {
         "elementId": "edge:J->K#0",
         "from": "J",
         "head": "arrow",
@@ -21,6 +38,34 @@
       }
     ],
     "nodes": [
+      {
+        "elementId": "node:F",
+        "id": "F",
+        "label": "F",
+        "range": {
+          "end": 65,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "circle"
+      },
+      {
+        "elementId": "node:G",
+        "id": "G",
+        "label": "G",
+        "range": {
+          "end": 71,
+          "endColumn": 28,
+          "endLine": 4,
+          "start": 70,
+          "startColumn": 27,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
       {
         "elementId": "node:J",
         "id": "J",
@@ -91,7 +136,7 @@
     },
     {
       "complete": true,
-      "kind": "skipped",
+      "kind": "graph",
       "range": {
         "end": 72,
         "endColumn": 1,

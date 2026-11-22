@@ -1,0 +1,69 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": "rounded"
+    },
+    {
+      "id": "B",
+      "label": "B label",
+      "labelType": "markdown",
+      "shape": "stadium"
+    },
+    {
+      "id": "C",
+      "label": "it's",
+      "labelType": "markdown",
+      "shape": "hex"
+    },
+    {
+      "id": "D",
+      "label": "for D",
+      "labelType": "markdown",
+      "shape": "tri"
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "shape": "cyl"
+    },
+    {
+      "id": "F",
+      "label": "tab\there é A",
+      "labelType": "string",
+      "shape": null
+    },
+    {
+      "id": "G",
+      "label": "plain words here",
+      "labelType": "markdown",
+      "shape": "doc"
+    },
+    {
+      "id": "H",
+      "label": "H",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "I",
+      "label": "I",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "J",
+      "label": "J",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

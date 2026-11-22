@@ -1,0 +1,19 @@
+{
+  "description": "The notch-pent shape (loop limit: the top corners cut), with edges clipped to its outline.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

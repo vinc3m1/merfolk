@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with a value that is not plain text or a string is not supported yet",
+      "range": {
+        "end": 47,
+        "endColumn": 35,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Shape data with a value that is not plain text or a string is not supported yet",
+      "range": {
+        "end": 74,
+        "endColumn": 27,
+        "endLine": 3,
+        "start": 51,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Shape data with a 'label' that merfolk cannot read is not supported yet",
+      "range": {
+        "end": 92,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 78,
+        "startColumn": 4,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Shape data with a 'w' that merfolk cannot read is not supported yet",
+      "range": {
+        "end": 107,
+        "endColumn": 15,
+        "endLine": 5,
+        "start": 96,
+        "startColumn": 4,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Shape data with a nested collection is not supported yet",
+      "range": {
+        "end": 144,
+        "endColumn": 4,
+        "endLine": 9,
+        "start": 111,
+        "startColumn": 4,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with a value that is not plain text or a string is not supported yet",
+      "range": {
+        "end": 47,
+        "endColumn": 35,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

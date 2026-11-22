@@ -28,19 +28,6 @@
     },
     {
       "code": "MF2004",
-      "message": "Shape data '@{ }' is not supported yet",
-      "range": {
-        "end": 49,
-        "endColumn": 6,
-        "endLine": 4,
-        "start": 47,
-        "startColumn": 4,
-        "startLine": 4
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2004",
       "message": "Markdown strings are not supported yet",
       "range": {
         "end": 78,

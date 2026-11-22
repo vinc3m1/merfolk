@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape",
+    "kotlin": "unsupported-edge",
     "swift": "unsupported-shape"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/circle-content-sizing.mmd",

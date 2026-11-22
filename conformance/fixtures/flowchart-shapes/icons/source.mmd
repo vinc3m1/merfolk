@@ -1,0 +1,9 @@
+flowchart TB
+  A@{ icon: "fa:bell", form: square, label: "Square" }
+  B@{ icon: "fa:bell", form: circle }
+  C@{ icon: "fa:bell", form: rounded, pos: t, label: "Top" }
+  D@{ icon: "fa:bell", h: 64 }
+  E@{ img: "https://example.com/a.png", w: 60, h: 40, label: "Image" }
+  F@{ img: "https://example.com/a.png", constraint: "on", h: 50 }
+  G[G] --> G@{ icon: "fa:x" }
+  A --> B --> C --> D --> E --> F --> G

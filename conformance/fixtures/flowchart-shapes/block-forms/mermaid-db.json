@@ -1,0 +1,39 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "B",
+      "label": "first line\nsecond line\n",
+      "labelType": "markdown",
+      "shape": "rect"
+    },
+    {
+      "id": "C",
+      "label": "folded words\nnew paragraph",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "a string<br/>over lines",
+      "labelType": "markdown",
+      "shape": "hex"
+    },
+    {
+      "id": "E",
+      "label": "two lines, one indent",
+      "labelType": "markdown",
+      "shape": "stadium"
+    }
+  ]
+}

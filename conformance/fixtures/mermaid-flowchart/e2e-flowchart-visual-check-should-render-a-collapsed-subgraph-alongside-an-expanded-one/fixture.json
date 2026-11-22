@@ -3,11 +3,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape-data",
     "swift": "unsupported-shape-data"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-collapsed-subgraph-alongside-an-expanded-one.mmd (frontmatter removed)",

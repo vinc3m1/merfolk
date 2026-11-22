@@ -3,11 +3,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape",
     "swift": "unsupported-shape"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/conf-and-directives/pr-check/no-config-use-default.mmd (frontmatter removed)",

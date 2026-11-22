@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape",
+    "kotlin": "unsupported-linkStyle",
     "swift": "unsupported-shape"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 31",

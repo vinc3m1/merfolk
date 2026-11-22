@@ -1,0 +1,253 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 36,
+          "endColumn": 24,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 53,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 39,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "C"
+      },
+      {
+        "elementId": "edge:C->D#0",
+        "from": "C",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 75,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 56,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "stroke": "solid",
+        "to": "D"
+      },
+      {
+        "elementId": "edge:D->E#0",
+        "from": "D",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 109,
+          "endColumn": 34,
+          "endLine": 5,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "stroke": "solid",
+        "to": "E"
+      },
+      {
+        "elementId": "edge:E->F#0",
+        "from": "E",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 124,
+          "endColumn": 15,
+          "endLine": 6,
+          "start": 112,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "stroke": "solid",
+        "to": "F"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "a/b",
+        "range": {
+          "end": 23,
+          "endColumn": 11,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "lean-right"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "a\\b",
+        "range": {
+          "end": 36,
+          "endColumn": 24,
+          "endLine": 2,
+          "start": 28,
+          "startColumn": 16,
+          "startLine": 2
+        },
+        "shape": "lean-left"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "a-b",
+        "range": {
+          "end": 53,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 45,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "shape": "ellipse"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "quoted",
+        "range": {
+          "end": 75,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 62,
+          "startColumn": 9,
+          "startLine": 4
+        },
+        "shape": "lean-right"
+      },
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "label": "hex \n two lines",
+        "range": {
+          "end": 109,
+          "endColumn": 34,
+          "endLine": 5,
+          "start": 84,
+          "startColumn": 9,
+          "startLine": 5
+        },
+        "shape": "hexagon"
+      },
+      {
+        "elementId": "node:F",
+        "id": "F",
+        "label": "x",
+        "range": {
+          "end": 124,
+          "endColumn": 15,
+          "endLine": 6,
+          "start": 118,
+          "startColumn": 9,
+          "startLine": 6
+        },
+        "shape": "trapezoid"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 112,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

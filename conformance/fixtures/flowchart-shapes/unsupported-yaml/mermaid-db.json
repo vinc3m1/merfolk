@@ -1,0 +1,62 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "G",
+      "id": "L_F_G_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "x,y",
+      "labelType": "markdown",
+      "shape": "rect"
+    },
+    {
+      "id": "B",
+      "label": "anchored",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "12",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "F",
+      "label": "F",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "G",
+      "label": "G",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

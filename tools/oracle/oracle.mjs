@@ -154,6 +154,8 @@ export function projectFlowDb(db, diagramType) {
  * Mermaid's verdict on `source` and, for an accepted diagram of a family the oracle knows, its
  * database projection (`family` names it; null for other diagram types, which have no projection).
  */
+const instrumented = new Set();
+
 export async function record(source, { maxEdges = 500 } = {}) {
   mermaid.initialize({ startOnLoad: false, maxEdges });
   let diagramType;
@@ -166,7 +168,16 @@ export async function record(source, { maxEdges = 500 } = {}) {
   const family = familyOfType(diagramType);
   if (family) {
     mermaid.initialize({ startOnLoad: false, maxEdges });
-    const diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
+    let diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
+    // A family whose database keeps what it parsed out of reach (the quadrant chart's builder) records
+    // its database's calls instead: the first time, instrument it and parse again.
+    const instrument = FAMILIES[family].instrument;
+    if (instrument && !instrumented.has(family)) {
+      instrument(diagram.db);
+      instrumented.add(family);
+      mermaid.initialize({ startOnLoad: false, maxEdges });
+      diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
+    }
     db = FAMILIES[family].project(diagram.db, diagramType);
   }
   return { verdict: 'accept', diagramType, family, error: null, db };

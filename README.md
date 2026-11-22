@@ -141,7 +141,7 @@ Flowcharts:
 - Nodes: `A`, `A[rectangle]`, `A(round)`, `A([stadium])`, `A{diamond}`, `A((circle))`; quoted labels; `<br>` for a line break.
 - Links: `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, longer forms (`---->`), and labels as `-->|text|` or `-- text -->`.
 - Chains (`A --> B --> C`), `;` or newlines between statements, `%%` comments.
-- Subgraphs (`subgraph` … `end`, with titles, nesting, `direction` and edges to a subgraph): Android only for now; iOS reports them with a diagnostic until its port lands.
+- Subgraphs (`subgraph` … `end`, with titles, nesting, `direction` and edges to a subgraph).
 
 Anything else, such as `classDef`, `style`, other shapes, `&`, or other diagram types, is reported with a diagnostic code. By default views parse leniently: an unsupported or broken statement is skipped with a warning and the rest is drawn. Codes and their meanings: [conformance/diagnostics.md](conformance/diagnostics.md). Exact behaviour, including where merfolk follows Mermaid 12.2.0's quirks: [conformance/README.md](conformance/README.md).
 

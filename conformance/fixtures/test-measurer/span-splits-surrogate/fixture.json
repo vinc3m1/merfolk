@@ -1,0 +1,11 @@
+{
+  "description": "A scalar takes the style of its first UTF-16 unit: a span starting at a low surrogate does not style that scalar.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

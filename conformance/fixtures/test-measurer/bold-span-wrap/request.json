@@ -1,0 +1,12 @@
+{
+  "maxWidth": 52,
+  "size": 10,
+  "spans": [
+    {
+      "end": 9,
+      "start": 5,
+      "weight": 700
+    }
+  ],
+  "text": "aaaa bbbb cccc"
+}

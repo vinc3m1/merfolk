@@ -1,0 +1,11 @@
+{
+  "description": "A span sets the whole style of its range, so a weight-400 span inside a bold request is regular.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

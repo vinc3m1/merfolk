@@ -1,5 +1,8 @@
 package com.makeramen.merfolk.core
 
+// The text-measurement contract (native architecture doc, section 4): preview tier.
+// Port changes line by line to TextMeasurer.swift.
+
 /**
  * Measures label text for layout. The platform supplies one (StaticLayout on Android); tests and the
  * conformance corpus use [TestTextMeasurer].
@@ -15,29 +18,161 @@ public interface TextMeasurer {
     public fun measure(batch: List<TextRequest>): List<TextMeasurement>
 }
 
+/** Which font family a run of text uses. */
+@MerfolkPreview
+public enum class FontRole {
+    /** The label font. */
+    BODY,
+
+    /** The platform's monospaced font, for code. */
+    MONOSPACE,
+}
+
+/** The base direction of a request's paragraphs. */
+@MerfolkPreview
+public enum class TextDirection {
+    /** Each paragraph from its first strong character; left to right when it has none. */
+    AUTO,
+    LTR,
+    RTL,
+}
+
+/**
+ * How a run of text is drawn. The size belongs to the request.
+ *
+ * @property weight 100 to 900; 400 is regular, 700 bold. The test measurer treats 600 and up as bold.
+ */
+@MerfolkPreview
+public class TextStyle(
+    public val weight: Int = 400,
+    public val italic: Boolean = false,
+    public val role: FontRole = FontRole.BODY,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is TextStyle && weight == other.weight && italic == other.italic && role == other.role
+
+    override fun hashCode(): Int {
+        var result = weight
+        result = 31 * result + italic.hashCode()
+        result = 31 * result + role.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "TextStyle(weight=$weight, italic=$italic, role=$role)"
+}
+
+/**
+ * A styled range of a request's text, such as a bold word or a code span in a Markdown label.
+ *
+ * Offsets are UTF-16, end exclusive. A span sets the whole style of its range; where spans overlap,
+ * the later one wins. Offsets are clamped to the text, and a scalar takes the style of its first
+ * UTF-16 unit, so any list of spans is valid. [styleRuns] resolves a list into plain runs.
+ */
+@MerfolkPreview
+public class TextSpan(
+    public val start: Int,
+    public val end: Int,
+    public val style: TextStyle,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is TextSpan && start == other.start && end == other.end && style == other.style
+
+    override fun hashCode(): Int {
+        var result = start
+        result = 31 * result + end
+        result = 31 * result + style.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "TextSpan($start, $end, $style)"
+
+    public companion object {
+        /**
+         * The style of every part of [text]: runs in order that cover it exactly, never empty, with
+         * neighbours of different styles. Text outside every span is regular body text of [weight].
+         * Empty text has no runs.
+         */
+        @JvmStatic
+        public fun styleRuns(text: String, weight: Int, spans: List<TextSpan>): List<TextSpan> {
+            val n = text.length
+            val runs = ArrayList<TextSpan>()
+            if (n == 0) return runs
+            val base = TextStyle(weight)
+            if (spans.isEmpty()) {
+                runs.add(TextSpan(0, n, base))
+                return runs
+            }
+            // The span that styles each UTF-16 unit, or -1 for the base style.
+            val owner = IntArray(n) { -1 }
+            for (k in spans.indices) {
+                val s = clamp(spans[k].start, n)
+                val e = clamp(spans[k].end, n)
+                for (i in s until e) owner[i] = k
+            }
+            // A low surrogate after a high one belongs to the scalar that starts at the high one.
+            for (i in 1 until n) {
+                if (Character.isLowSurrogate(text[i]) && Character.isHighSurrogate(text[i - 1])) owner[i] = owner[i - 1]
+            }
+            var runStart = 0
+            var runStyle = if (owner[0] < 0) base else spans[owner[0]].style
+            for (i in 1..n) {
+                val style = if (i == n) null else if (owner[i] < 0) base else spans[owner[i]].style
+                if (style != runStyle) {
+                    runs.add(TextSpan(runStart, i, runStyle))
+                    runStart = i
+                    if (style != null) runStyle = style
+                }
+            }
+            return runs
+        }
+
+        private fun clamp(offset: Int, length: Int): Int = if (offset < 0) 0 else if (offset > length) length else offset
+    }
+}
+
 /**
  * One piece of text to measure.
  *
  * @property size font size in design points, before any font scaling.
  * @property maxWidth wrap width; [Double.POSITIVE_INFINITY] means no wrapping.
+ * @property weight the weight of text outside [spans].
+ * @property spans styled ranges of [text]; see [TextSpan].
+ * @property direction the base direction of each paragraph (text between `\n`s).
+ * @property reportBreaks asks for [TextMeasurement.breaks]. Off by default: platform measurers pay
+ *   for them with one extra width measurement per break opportunity.
  */
 @MerfolkPreview
 public class TextRequest(
     public val text: String,
     public val size: Double,
     public val maxWidth: Double = Double.POSITIVE_INFINITY,
+    public val weight: Int = 400,
+    public val spans: List<TextSpan> = emptyList(),
+    public val direction: TextDirection = TextDirection.AUTO,
+    public val reportBreaks: Boolean = false,
 ) {
+    /** [TextSpan.styleRuns] of this request. */
+    public fun styleRuns(): List<TextSpan> = TextSpan.styleRuns(text, weight, spans)
+
     override fun equals(other: Any?): Boolean =
-        other is TextRequest && text == other.text && size.equals(other.size) && maxWidth.equals(other.maxWidth)
+        other is TextRequest && text == other.text && size.equals(other.size) && maxWidth.equals(other.maxWidth) &&
+            weight == other.weight && spans == other.spans && direction == other.direction &&
+            reportBreaks == other.reportBreaks
 
     override fun hashCode(): Int {
         var result = text.hashCode()
         result = 31 * result + size.hashCode()
         result = 31 * result + maxWidth.hashCode()
+        result = 31 * result + weight
+        result = 31 * result + spans.hashCode()
+        result = 31 * result + direction.hashCode()
+        result = 31 * result + reportBreaks.hashCode()
         return result
     }
 
-    override fun toString(): String = "TextRequest(text=$text, size=$size, maxWidth=$maxWidth)"
+    override fun toString(): String =
+        "TextRequest(text=$text, size=$size, maxWidth=$maxWidth, weight=$weight, spans=$spans, " +
+            "direction=$direction, reportBreaks=$reportBreaks)"
 }
 
 /**
@@ -45,6 +180,7 @@ public class TextRequest(
  *
  * @property width the widest line.
  * @property overflowed true when some line is wider than the request's `maxWidth`.
+ * @property breaks the break opportunities, when the request asked for them; otherwise null.
  */
 @MerfolkPreview
 public class TextMeasurement(
@@ -52,21 +188,23 @@ public class TextMeasurement(
     public val height: Double,
     public val lines: List<Line>,
     public val overflowed: Boolean,
+    public val breaks: List<Break>? = null,
 ) {
     override fun equals(other: Any?): Boolean =
         other is TextMeasurement && width.equals(other.width) && height.equals(other.height) &&
-            lines == other.lines && overflowed == other.overflowed
+            lines == other.lines && overflowed == other.overflowed && breaks == other.breaks
 
     override fun hashCode(): Int {
         var result = width.hashCode()
         result = 31 * result + height.hashCode()
         result = 31 * result + lines.hashCode()
         result = 31 * result + overflowed.hashCode()
+        result = 31 * result + (breaks?.hashCode() ?: 0)
         return result
     }
 
     override fun toString(): String =
-        "TextMeasurement(width=$width, height=$height, lines=$lines, overflowed=$overflowed)"
+        "TextMeasurement(width=$width, height=$height, lines=$lines, overflowed=$overflowed, breaks=$breaks)"
 }
 
 /**
@@ -76,6 +214,8 @@ public class TextMeasurement(
  * @property end UTF-16 offset just past the line, including trailing spaces but not a `\n`.
  * @property width the line's width without trailing spaces.
  * @property baseline distance from the top of the text box to this line's baseline.
+ * @property rtl true when the line's paragraph runs right to left. Renderers draw the line in that
+ *   direction; its box is the same either way.
  */
 @MerfolkPreview
 public class Line(
@@ -85,10 +225,12 @@ public class Line(
     public val ascent: Double,
     public val descent: Double,
     public val baseline: Double,
+    public val rtl: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean =
         other is Line && start == other.start && end == other.end && width.equals(other.width) &&
-            ascent.equals(other.ascent) && descent.equals(other.descent) && baseline.equals(other.baseline)
+            ascent.equals(other.ascent) && descent.equals(other.descent) && baseline.equals(other.baseline) &&
+            rtl == other.rtl
 
     override fun hashCode(): Int {
         var result = start
@@ -97,9 +239,45 @@ public class Line(
         result = 31 * result + ascent.hashCode()
         result = 31 * result + descent.hashCode()
         result = 31 * result + baseline.hashCode()
+        result = 31 * result + rtl.hashCode()
         return result
     }
 
     override fun toString(): String =
-        "Line(start=$start, end=$end, width=$width, ascent=$ascent, descent=$descent, baseline=$baseline)"
+        "Line(start=$start, end=$end, width=$width, ascent=$ascent, descent=$descent, baseline=$baseline, rtl=$rtl)"
+}
+
+/**
+ * A place where a line may end, so the planner can re-wrap a label to a narrower width by
+ * arithmetic (native architecture doc, section 4). The re-wrapped width is then measured for real.
+ *
+ * Widths run from the start of the break's paragraph. A line from break `a` (or the paragraph
+ * start) to break `b` is `b.widthBefore - (a.widthBefore + a.trailingSpace)` wide.
+ *
+ * @property offset UTF-16 offset where the line would end; the next line starts here, or after the
+ *   `\n` when [forced].
+ * @property widthBefore width from the paragraph start to [offset], without the spaces just before it.
+ * @property trailingSpace width of the spaces just before [offset].
+ * @property forced true at the end of each paragraph: before a `\n`, and at the end of the text.
+ */
+@MerfolkPreview
+public class Break(
+    public val offset: Int,
+    public val widthBefore: Double,
+    public val trailingSpace: Double,
+    public val forced: Boolean,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is Break && offset == other.offset && widthBefore.equals(other.widthBefore) &&
+            trailingSpace.equals(other.trailingSpace) && forced == other.forced
+
+    override fun hashCode(): Int {
+        var result = offset
+        result = 31 * result + widthBefore.hashCode()
+        result = 31 * result + trailingSpace.hashCode()
+        result = 31 * result + forced.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "Break(offset=$offset, widthBefore=$widthBefore, trailingSpace=$trailingSpace, forced=$forced)"
 }

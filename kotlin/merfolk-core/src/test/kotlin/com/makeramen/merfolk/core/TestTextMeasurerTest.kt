@@ -152,4 +152,135 @@ class TestTextMeasurerTest {
         val batch = listOf(TextRequest("abc", 10.0), TextRequest("a", 20.0), TextRequest("", 10.0))
         assertEquals(listOf(18.0, 12.0, 0.0), measurer.measure(batch).map { it.width })
     }
+
+    @Test
+    fun styleRunsCoverTheText() {
+        val bold = TextStyle(700)
+        val mono = TextStyle(400, false, FontRole.MONOSPACE)
+        fun runs(text: String, spans: List<TextSpan>, weight: Int = 400) =
+            TextSpan.styleRuns(text, weight, spans).map { Triple(it.start, it.end, it.style) }
+
+        assertEquals(emptyList(), runs("", listOf(TextSpan(0, 1, bold))))
+        assertEquals(listOf(Triple(0, 3, TextStyle())), runs("abc", emptyList()))
+        assertEquals(listOf(Triple(0, 3, TextStyle(700))), runs("abc", emptyList(), weight = 700))
+        assertEquals(
+            listOf(Triple(0, 1, TextStyle()), Triple(1, 2, bold), Triple(2, 3, TextStyle())),
+            runs("abc", listOf(TextSpan(1, 2, bold))),
+        )
+        // Later spans win; equal neighbours merge; offsets are clamped; an empty or reversed span does nothing.
+        assertEquals(listOf(Triple(0, 2, bold), Triple(2, 6, mono)), runs("abcdef", listOf(TextSpan(0, 4, bold), TextSpan(2, 6, mono))))
+        assertEquals(listOf(Triple(0, 3, bold)), runs("abc", listOf(TextSpan(-1, 2, bold), TextSpan(2, 9, bold), TextSpan(2, 1, mono))))
+        // A scalar takes the style of its first unit.
+        assertEquals(listOf(Triple(0, 3, TextStyle()), Triple(3, 4, bold)), runs("a😀b", listOf(TextSpan(2, 4, bold))))
+        assertEquals(
+            listOf(Triple(0, 1, TextStyle()), Triple(1, 3, bold), Triple(3, 4, TextStyle())),
+            runs("a😀b", listOf(TextSpan(1, 2, bold))),
+        )
+    }
+
+    @Test
+    fun spansChangeAdvances() {
+        val bold = TextStyle(700)
+        assertEquals(66.0, measurer.measure(TextRequest("abcdefghij", 10.0, weight = 700)).width)
+        assertEquals(60.0, measurer.measure(TextRequest("abcdefghij", 10.0, weight = 599)).width)
+        assertEquals(18.6, measurer.measure(TextRequest("abc", 10.0, spans = listOf(TextSpan(1, 2, bold)))).width)
+        assertEquals(18.0, measurer.measure(TextRequest("abc", 10.0, spans = listOf(TextSpan(0, 3, TextStyle(400, true))))).width)
+        val mono = TextStyle(400, false, FontRole.MONOSPACE)
+        assertEquals(24.0, measurer.measure(TextRequest("a 中b", 10.0, spans = listOf(TextSpan(0, 4, mono)))).width)
+    }
+
+    @Test
+    fun strongDirectionTable() {
+        val rtl = listOf(
+            0x05D0, 0x0627, 0x0710, 0x0780, 0x07CA, 0x0800, 0x08FF, 0x200F, 0xFB1D, 0xFDFF, 0xFE70, 0xFEFE,
+            0x10800, 0x10FFF, 0x1E800, 0x1E900, 0x1EFFF,
+        )
+        for (scalar in rtl) {
+            assertEquals(true, TestTextMeasurer.isStrongRtl(scalar) && !TestTextMeasurer.isNeutral(scalar), "U+%04X".format(scalar))
+        }
+        val neutral = listOf(
+            0x20, 0x31, 0x40, 0x5B, 0x7B, 0xA0, 0xAB, 0xB6, 0xBB, 0xD7, 0xF7, 0x0301, 0x0661, 0x06F5, 0x200B, 0x2014,
+            0x3001, 0xFE0F, 0xFEFF, 0xFF01, 0xFF3B, 0xFF5B, 0x1F600,
+        )
+        for (scalar in neutral) assertEquals(true, TestTextMeasurer.isNeutral(scalar), "U+%04X".format(scalar))
+        val ltr = listOf(0x41, 0x7A, 0xAA, 0xB5, 0xBA, 0xC0, 0xE9, 0x0370, 0x0915, 0x200E, 0x4E2D, 0xAC00, 0xFB00, 0xFF21, 0x10000, 0x1D400)
+        for (scalar in ltr) {
+            assertEquals(false, TestTextMeasurer.isNeutral(scalar) || TestTextMeasurer.isStrongRtl(scalar), "U+%04X".format(scalar))
+        }
+    }
+
+    @Test
+    fun linesCarryTheirParagraphDirection() {
+        fun rtl(text: String, direction: TextDirection = TextDirection.AUTO, maxWidth: Double = Double.POSITIVE_INFINITY) =
+            measurer.measure(TextRequest(text, 10.0, maxWidth, direction = direction)).lines.map { it.rtl }
+
+        assertEquals(listOf(false), rtl(""))
+        assertEquals(listOf(true), rtl("שלום"))
+        assertEquals(listOf(true), rtl("12 (שלום) abc"))
+        assertEquals(listOf(false), rtl("abc שלום"))
+        assertEquals(listOf(false, true, false), rtl("a\nשלום\n1"))
+        assertEquals(listOf(true, true), rtl("שלום abcd", maxWidth = 30.0))
+        assertEquals(listOf(true, true), rtl("a\nb", TextDirection.RTL))
+        assertEquals(listOf(false), rtl("שלום", TextDirection.LTR))
+    }
+
+    @Test
+    fun breaksOnlyWhenAsked() {
+        assertEquals(null, measure("a b").breaks)
+        val m = measurer.measure(TextRequest("a b", 10.0, reportBreaks = true))
+        assertEquals(listOf(Break(2, 6.0, 3.0, false), Break(3, 15.0, 0.0, true)), m.breaks)
+    }
+
+    /**
+     * Re-wraps by arithmetic from the breaks, as the planner will: the same greedy fill as the
+     * measurer, so it must give the measurer's own lines. Size 1000 keeps every width an integer.
+     */
+    @Test
+    fun breaksRewrapToTheMeasuredLines() {
+        val alphabet = listOf("a", "bb", " ", "  ", "-", "中", "\n", "é", "😀", "שׁ")
+        var seed = 20261121L
+        fun next(bound: Int): Int {
+            seed = seed * 6364136223846793005L + 1442695040888963407L
+            return ((seed ushr 33) % bound).toInt()
+        }
+        for (case in 0 until 300) {
+            val text = StringBuilder()
+            repeat(next(12)) { text.append(alphabet[next(alphabet.size)]) }
+            val spans = ArrayList<TextSpan>()
+            repeat(next(3)) {
+                val start = next(text.length + 1)
+                val weight = if (next(2) == 0) 700 else 400
+                val role = if (next(2) == 0) FontRole.MONOSPACE else FontRole.BODY
+                spans.add(TextSpan(start, start + next(4), TextStyle(weight, false, role)))
+            }
+            val maxWidth = (next(8) * 500).toDouble()
+            val m = measurer.measure(TextRequest(text.toString(), 1000.0, maxWidth, spans = spans, reportBreaks = true))
+            val expected = m.lines.map { Span(it.start, it.end, it.width) }
+            assertEquals(expected, rewrap(m.breaks!!, maxWidth), "case $case: \"$text\" at $maxWidth")
+        }
+    }
+
+    /** Greedy fill over break widths: the first segment of a line is always taken. */
+    private fun rewrap(breaks: List<Break>, maxWidth: Double): List<Span> {
+        val lines = ArrayList<Span>()
+        var lineStart = 0
+        var lineStartWidth = 0.0
+        var current: Break? = null
+        for (b in breaks) {
+            val c = current
+            if (c != null && b.widthBefore - lineStartWidth > maxWidth) {
+                lines.add(Span(lineStart, c.offset, c.widthBefore - lineStartWidth))
+                lineStart = c.offset
+                lineStartWidth = c.widthBefore + c.trailingSpace
+            }
+            current = b
+            if (b.forced) {
+                lines.add(Span(lineStart, b.offset, b.widthBefore - lineStartWidth))
+                lineStart = b.offset + 1
+                lineStartWidth = 0.0
+                current = null
+            }
+        }
+        return lines
+    }
 }

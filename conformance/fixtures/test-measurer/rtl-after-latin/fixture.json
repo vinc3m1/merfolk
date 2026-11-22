@@ -1,0 +1,11 @@
+{
+  "description": "Latin first: left to right, even with Hebrew later in the paragraph.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

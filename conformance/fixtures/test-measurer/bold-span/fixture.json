@@ -1,0 +1,11 @@
+{
+  "description": "A bold span widens only its own scalars.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

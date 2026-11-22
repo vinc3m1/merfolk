@@ -1,0 +1,11 @@
+{
+  "description": "Every line of a right-to-left paragraph is right to left, a Latin-only line included.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

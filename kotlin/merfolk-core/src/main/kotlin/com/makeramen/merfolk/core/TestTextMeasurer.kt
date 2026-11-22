@@ -16,16 +16,25 @@ public class TestTextMeasurer : TextMeasurer {
     /** Measures one request. */
     public fun measure(request: TextRequest): TextMeasurement {
         val text = request.text
-        val breaker = LineBreaker(request.size, request.maxWidth)
+        val runs = request.styleRuns()
+        val rtl = paragraphDirections(text, request.direction)
+        val breaker = LineBreaker(request.size, request.maxWidth, request.reportBreaks)
+        var paragraph = 0
+        breaker.startParagraph(0, rtl[0])
+        var run = 0
         var offset = 0
         while (offset < text.length) {
             val scalar = text.codePointAt(offset)
             val end = offset + if (scalar > 0xFFFF) 2 else 1
             if (scalar == NEWLINE) {
                 breaker.endParagraph()
-                breaker.startParagraph(end)
+                paragraph++
+                breaker.startParagraph(end, rtl[paragraph])
             } else {
-                breaker.add(scalar, end)
+                // The runs cover the text, and a scalar takes the style of its first unit.
+                while (runs[run].end <= offset) run++
+                val style = runs[run].style
+                breaker.add(scalar, end, style.weight, style.role == FontRole.MONOSPACE)
             }
             offset = end
         }
@@ -39,7 +48,7 @@ public class TestTextMeasurer : TextMeasurer {
             if (line.width > request.maxWidth) overflowed = true
         }
         val height = lines.size.toDouble() * 1.25 * request.size
-        return TextMeasurement(width, height, lines, overflowed)
+        return TextMeasurement(width, height, lines, overflowed, breaker.breaks())
     }
 
     internal companion object {
@@ -67,14 +76,70 @@ public class TestTextMeasurer : TextMeasurer {
         fun isWide(scalar: Int): Boolean =
             scalar in 0x1100..0x115F || scalar in 0x2E80..0xA4CF || scalar in 0xAC00..0xD7A3 ||
                 scalar in 0xF900..0xFAFF || scalar in 0xFF00..0xFF60 || scalar in 0x1F300..0x1FAFF
+
+        /**
+         * Not strong in either direction: ASCII and Latin-1 punctuation, digits and symbols, combining
+         * marks, Arabic digits, general punctuation and symbols, CJK punctuation, variation selectors,
+         * fullwidth punctuation and digits, emoji. A small table, not the Unicode bidi classes
+         * (`conformance/README.md`, test measurer choice 15).
+         */
+        fun isNeutral(scalar: Int): Boolean =
+            scalar in 0x0000..0x0040 || scalar in 0x005B..0x0060 || scalar in 0x007B..0x00A9 ||
+                scalar in 0x00AB..0x00B4 || scalar in 0x00B6..0x00B9 || scalar in 0x00BB..0x00BF ||
+                scalar == 0x00D7 || scalar == 0x00F7 || scalar in 0x0300..0x036F || scalar in 0x0660..0x0669 ||
+                scalar in 0x06F0..0x06F9 || scalar in 0x2000..0x200D || scalar in 0x2010..0x2BFF ||
+                scalar in 0x3000..0x303F || scalar in 0xFE00..0xFE6F || scalar == 0xFEFF ||
+                scalar in 0xFF00..0xFF20 || scalar in 0xFF3B..0xFF40 || scalar in 0xFF5B..0xFF65 ||
+                scalar in 0x1F000..0x1FAFF
+
+        /**
+         * Strong right to left, unless [isNeutral]: Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan,
+         * Mandaic and the Arabic extensions (U+0590–U+08FF), the right-to-left mark, the Hebrew and
+         * Arabic presentation forms, and the right-to-left blocks of plane 1 (U+10800–U+10FFF, U+1E800–U+1EFFF).
+         * Every other scalar that is not neutral is strong left to right.
+         */
+        fun isStrongRtl(scalar: Int): Boolean =
+            scalar in 0x0590..0x08FF || scalar == 0x200F || scalar in 0xFB1D..0xFDFF || scalar in 0xFE70..0xFEFE ||
+                scalar in 0x10800..0x10FFF || scalar in 0x1E800..0x1EFFF
+
+        /**
+         * Whether each paragraph (text between `\n`s) runs right to left: [direction], or for
+         * [TextDirection.AUTO] its first strong character, left to right when it has none.
+         */
+        fun paragraphDirections(text: String, direction: TextDirection): List<Boolean> {
+            val result = ArrayList<Boolean>()
+            var found = false
+            var rtl = false
+            var offset = 0
+            while (offset < text.length) {
+                val scalar = text.codePointAt(offset)
+                offset += if (scalar > 0xFFFF) 2 else 1
+                if (scalar == NEWLINE) {
+                    result.add(resolve(direction, rtl))
+                    found = false
+                    rtl = false
+                } else if (!found && !isNeutral(scalar)) {
+                    found = true
+                    rtl = isStrongRtl(scalar)
+                }
+            }
+            result.add(resolve(direction, rtl))
+            return result
+        }
+
+        private fun resolve(direction: TextDirection, firstStrongRtl: Boolean): Boolean = when (direction) {
+            TextDirection.LTR -> false
+            TextDirection.RTL -> true
+            TextDirection.AUTO -> firstStrongRtl
+        }
     }
 }
 
 /**
  * Splits a paragraph into segments at break opportunities, then fills lines greedily.
- * Offsets are UTF-16; widths are kept as 64-bit integer units until a line is closed.
+ * Offsets are UTF-16; widths are kept as 64-bit integer units until a line or break is closed.
  */
-private class LineBreaker(private val size: Double, private val maxWidth: Double) {
+private class LineBreaker(private val size: Double, private val maxWidth: Double, private val reportBreaks: Boolean) {
     val lines = ArrayList<Line>()
 
     // The segment being built: text since the last break opportunity.
@@ -92,16 +157,29 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
     private var lineTrailingSpaceUnits = 0L
     private var lineEmpty = true
 
-    fun startParagraph(start: Int) {
+    // The paragraph: its direction, and for breaks the units since its start.
+    private var paragraphRtl = false
+    private var paragraphUnits = 0L
+    private var paragraphTrailingSpaceUnits = 0L
+    private var paragraphFirstBreak = 0
+    private val pending = ArrayList<PendingBreak>()
+
+    private class PendingBreak(val offset: Int, val units: Long, val trailingSpaceUnits: Long, var forced: Boolean)
+
+    fun startParagraph(start: Int, rtl: Boolean) {
         segmentStart = start
         segmentEnd = start
         lineStart = start
         lineEnd = start
+        paragraphRtl = rtl
+        paragraphUnits = 0L
+        paragraphTrailingSpaceUnits = 0L
+        paragraphFirstBreak = pending.size
     }
 
-    /** Adds one scalar that ends at UTF-16 offset [end]. */
-    fun add(scalar: Int, end: Int) {
-        val units = TestTextMeasurer.advanceUnits(scalar, 400, false)
+    /** Adds one scalar that ends at UTF-16 offset [end], in [weight] and the monospace font if [monospace]. */
+    fun add(scalar: Int, end: Int, weight: Int, monospace: Boolean) {
+        val units = TestTextMeasurer.advanceUnits(scalar, weight, monospace)
         val wide = TestTextMeasurer.isWide(scalar)
         val space = scalar == TestTextMeasurer.SPACE
         // Break before a wide scalar, and after a run of spaces.
@@ -122,6 +200,21 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
     fun endParagraph() {
         closeSegment()
         closeLine()
+        if (!reportBreaks) return
+        // The paragraph's last break is its end; an empty paragraph has only that.
+        if (pending.size > paragraphFirstBreak) {
+            pending[pending.size - 1].forced = true
+        } else {
+            pending.add(PendingBreak(segmentEnd, 0L, 0L, true))
+        }
+    }
+
+    /** The break opportunities, or null when the request did not ask for them. */
+    fun breaks(): List<Break>? {
+        if (!reportBreaks) return null
+        val result = ArrayList<Break>(pending.size)
+        for (b in pending) result.add(Break(b.offset, width(b.units), width(b.trailingSpaceUnits), b.forced))
+        return result
     }
 
     private fun closeSegment() {
@@ -135,6 +228,7 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
         lineTrailingSpaceUnits = if (segmentAllSpaces) lineTrailingSpaceUnits + segmentUnits else segmentTrailingSpaceUnits
         lineEnd = segmentEnd
         lineEmpty = false
+        if (reportBreaks) addBreak()
 
         segmentStart = segmentEnd
         segmentUnits = 0L
@@ -143,10 +237,25 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
         segmentEndsWithSpace = false
     }
 
+    /**
+     * The break at the end of the segment being closed. Spaces never start a line, so a segment of
+     * only spaces moves the break before it (if any in this paragraph) to its end.
+     */
+    private fun addBreak() {
+        val units = paragraphUnits + segmentUnits
+        val trailing = if (segmentAllSpaces) paragraphTrailingSpaceUnits + segmentUnits else segmentTrailingSpaceUnits
+        if (segmentAllSpaces && pending.size > paragraphFirstBreak) pending.removeAt(pending.size - 1)
+        pending.add(PendingBreak(segmentEnd, units - trailing, trailing, false))
+        paragraphUnits = units
+        paragraphTrailingSpaceUnits = trailing
+    }
+
     private fun closeLine() {
         val index = lines.size
         val baseline = index.toDouble() * 1.25 * size + 0.8 * size
-        lines.add(Line(lineStart, lineEnd, width(lineUnits - lineTrailingSpaceUnits), 0.8 * size, 0.2 * size, baseline))
+        lines.add(
+            Line(lineStart, lineEnd, width(lineUnits - lineTrailingSpaceUnits), 0.8 * size, 0.2 * size, baseline, paragraphRtl),
+        )
         lineStart = lineEnd
         lineUnits = 0L
         lineTrailingSpaceUnits = 0L

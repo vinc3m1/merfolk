@@ -6,11 +6,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/a-simple-state-diagram-classic-look-default-theme.mmd (frontmatter removed)",

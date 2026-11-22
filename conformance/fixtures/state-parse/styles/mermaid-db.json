@@ -1,0 +1,110 @@
+{
+  "classDefs": [
+    {
+      "id": "bad",
+      "styles": [
+        "fill:#f00",
+        "color:white",
+        "font-weight:bold"
+      ],
+      "textStyles": [
+        "fill:white"
+      ]
+    },
+    {
+      "id": "good",
+      "styles": [
+        "fill:#0f0"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge0",
+      "label": "",
+      "start": "A"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "bad",
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "good",
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "stroke:blue"
+      ],
+      "id": "B",
+      "label": "B",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "good",
+        "statediagram-state"
+      ],
+      "id": "C",
+      "label": "C",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "bad",
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Group",
+      "isGroup": true,
+      "label": "Group",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "x",
+      "label": "x",
+      "parentId": "Group",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Plain",
+      "isGroup": true,
+      "label": "Plain",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "y",
+      "label": "y",
+      "parentId": "Plain",
+      "shape": "rect"
+    }
+  ]
+}

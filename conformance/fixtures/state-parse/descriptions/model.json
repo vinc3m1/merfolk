@@ -1,0 +1,231 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "descriptions": [
+          "first",
+          "second"
+        ],
+        "elementId": "node:LN",
+        "id": "LN",
+        "label": "Long name",
+        "parent": null,
+        "range": {
+          "end": 43,
+          "endColumn": 28,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "rectWithTitle"
+      },
+      {
+        "elementId": "node:S",
+        "id": "S",
+        "label": "only one",
+        "parent": null,
+        "range": {
+          "end": 80,
+          "endColumn": 6,
+          "endLine": 5,
+          "start": 79,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "shape": "rect"
+      },
+      {
+        "descriptions": [
+          "extra"
+        ],
+        "elementId": "node:E",
+        "id": "E",
+        "label": "a b",
+        "parent": null,
+        "range": {
+          "end": 118,
+          "endColumn": 27,
+          "endLine": 6,
+          "start": 96,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "shape": "rectWithTitle"
+      },
+      {
+        "colorIndex": 0,
+        "direction": "TB",
+        "elementId": "cluster:T",
+        "id": "T",
+        "isGroup": true,
+        "label": "Titled",
+        "parent": null,
+        "range": {
+          "end": 144,
+          "endColumn": 26,
+          "endLine": 7,
+          "start": 123,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "shape": "roundedWithTitle"
+      },
+      {
+        "elementId": "node:t",
+        "id": "t",
+        "label": "t",
+        "parent": "T",
+        "range": {
+          "end": 154,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 153,
+          "startColumn": 9,
+          "startLine": 8
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": ":double",
+        "parent": null,
+        "range": {
+          "end": 166,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 165,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "shape": "rect"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 48,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 63,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 79,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 96,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 123,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 155,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 153,
+        "startColumn": 9,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 161,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 159,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 175,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 165,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

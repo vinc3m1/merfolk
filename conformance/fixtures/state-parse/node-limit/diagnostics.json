@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 states",
+      "range": {
+        "end": 51,
+        "endColumn": 12,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 11,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 states",
+      "range": {
+        "end": 51,
+        "endColumn": 12,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 11,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

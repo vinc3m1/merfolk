@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "Composite state 'A' is not closed with '}' before the end of the input",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "Composite state 'A' is not closed with '}' before the end of the input",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

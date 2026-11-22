@@ -19,6 +19,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T02:11-08:00 (edge data is read with the shape data reader, so `MF2004` for edge data covers what that reader does not read, and numbers merfolk cannot write back as JavaScript does)
 - **Revised**: 2026-11-22T02:15-08:00 (edge data on a vertex that is not its statement's first is applied; `MF2003` only for a link to or from the id)
 - **Revised**: 2026-11-22T03:20-08:00 (diagram families: `MF1001` names a diagram type merfolk does not parse yet; new `MF3009` and `MF3010` for the sequence, class and ER limits; ranges reserved for each family's own codes; `MF2008` for a directive's `config` that Mermaid moves to a key that is not a config key)
+- **Revised**: 2026-11-22T04:30-08:00 (state diagrams: `MF1201` and `MF1202`, and the shared codes the state parser reports; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -92,3 +93,12 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
+
+### State diagrams
+
+Added 2026-11-22T04:30-08:00 with the state diagram family (`StateFamily.kt`, `StateFamily.swift`). The state parser also reports these shared codes, with messages of its own: `MF1003` for a token the grammar does not allow (`Unexpected '<text>'; expected <what>`, or a header that is not `stateDiagram` or `stateDiagram-v2`), `MF1004` for text no rule of Mermaid's state lexer matches in its current condition (`scale 100` without `width`, a stray `-`), `MF1005` for a composite state the input ends inside (`Composite state '<id>' is not closed with '}' before the end of the input`; lenient mode closes it, outermost first, and keeps what is inside) and for a multi-line note with no `end note` (`A note is not closed with 'end note' before the end of the input`; the note runs to the end of the input and is left out), `MF3002` at `Limits.maxNodes` (`More than <n> states`; states, start and end states, notes and their groups and regions count, `[*]` once per mention), `MF3003` at `Limits.maxEdges` (`More than <n> transitions`; note lines count), `MF3007` at `Limits.maxSubgraphDepth` (`Composite state '<id>' would be nested more than <n> deep`; a composite state with regions counts one level more) and `MF3008` at `Limits.maxSubgraphs` (`More than <n> composite states and regions`), and `MF4002` for a `classDef` or `style` declaration it cannot draw.
+
+| Code | Kotlin constant | Meaning | Range |
+|---|---|---|---|
+| `MF1201` | `StateFamily.STATE_NAME_NOT_ONE_WORD` | Mermaid's state lexer throws on `state` followed by a word, white space (newlines too), another word and a `{` later on that line (`state Two Words {`, and also a bare `state A` whose next line holds `B {`). Message: `State name must be a single word. Found: '<text>'`. | the matched text |
+| `MF1202` | `StateFamily.GROUP_DESCRIPTION` | A composite state with more than one description (`A : one`, `A : two`, `state A { … }`): Mermaid's StateDB throws when it extracts the diagram. Lenient mode keeps the first as the composite's title. Message: `Group nodes can only have label. Remove the additional description for node [<id>]`, Mermaid's. | the statement that first named the state |

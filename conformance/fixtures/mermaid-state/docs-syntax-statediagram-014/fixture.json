@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
+    "kotlin": "html-label",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/stateDiagram.md block 14",

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1202",
+      "message": "Group nodes can only have label. Remove the additional description for node [A]",
+      "range": {
+        "end": 21,
+        "endColumn": 6,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1202",
+      "message": "Group nodes can only have label. Remove the additional description for node [A]",
+      "range": {
+        "end": 21,
+        "endColumn": 6,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

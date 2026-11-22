@@ -1,0 +1,14 @@
+{
+  "description": "Mermaid's state lexer is case-insensitive: NOTE, LEFT OF, STATE, <<FORK>> and direction; a position written in capitals is not 'left of', so the note line runs to the right.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

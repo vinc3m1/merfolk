@@ -1,0 +1,17 @@
+{
+  "description": "The statement that would add a fourth state past maxNodes 3 is not applied.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "a host limit; Mermaid has none for states",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

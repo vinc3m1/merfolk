@@ -1,0 +1,150 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B;#0",
+        "from": "A",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 50,
+          "endColumn": 13,
+          "endLine": 3,
+          "start": 42,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "to": "B;"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "id": "edge1",
+        "label": "x#59;y",
+        "range": {
+          "end": 169,
+          "endColumn": 21,
+          "endLine": 6,
+          "start": 153,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "to": "C"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "parent": null,
+        "range": {
+          "end": 43,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 42,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:B;",
+        "id": "B;",
+        "label": "B;",
+        "parent": null,
+        "range": {
+          "end": 50,
+          "endColumn": 13,
+          "endLine": 3,
+          "start": 48,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "say #quot;hi#quot; # not a comment inside",
+        "parent": null,
+        "range": {
+          "end": 83,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 82,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "parent": null,
+        "range": {
+          "end": 160,
+          "endColumn": 12,
+          "endLine": 6,
+          "start": 159,
+          "startColumn": 11,
+          "startLine": 6
+        },
+        "shape": "rect"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 170,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 153,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

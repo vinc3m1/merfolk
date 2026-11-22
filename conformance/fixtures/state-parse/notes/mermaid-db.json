@@ -1,0 +1,168 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "Early",
+      "id": "Early----note-0-Early",
+      "label": null,
+      "pattern": "dashed",
+      "start": "Early----note-0"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State1",
+      "id": "edge1",
+      "label": "",
+      "start": "Early"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "State1----note-2",
+      "id": "State1-State1----note-2",
+      "label": null,
+      "pattern": "dashed",
+      "start": "State1"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "State1",
+      "id": "State1----note-3-State1",
+      "label": null,
+      "pattern": "dashed",
+      "start": "State1----note-3"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "root_start",
+      "id": "root_start----note-4-root_start",
+      "label": null,
+      "pattern": "dashed",
+      "start": "root_start----note-4"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Early----parent",
+      "isGroup": true,
+      "label": "named by a note first",
+      "position": "left of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "Early----note-0",
+      "label": "named by a note first",
+      "parentId": "Early----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Early",
+      "label": "Early",
+      "shape": null
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "State1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1----parent",
+      "isGroup": true,
+      "label": "ight",
+      "position": "left of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "State1----note-2",
+      "label": "Important information!\n        You can write notes.",
+      "parentId": "State1----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "State1----note-3",
+      "label": "ight",
+      "parentId": "State1----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start----parent",
+      "isGroup": true,
+      "label": "on a start",
+      "position": "left of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "root_start----note-4",
+      "label": "on a start",
+      "parentId": "root_start----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": null
+    }
+  ]
+}

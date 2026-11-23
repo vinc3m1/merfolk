@@ -256,7 +256,7 @@ struct RenderPipelineTests {
         #expect(estimate == Merfolk().estimatedSize(source))
         #expect(pending.estimatedHeight(width: 100.0) == Merfolk().estimatedSize(source, width: 100.0).height)
         // Once something is drawn, a pending render keeps it on screen.
-        let ready = MermaidState.ready(try #require(ready(source)))
+        let ready = MermaidState.ready(try #require(self.ready(source)))
         #expect(MermaidRendering.pending(r, current: ready) == ready)
         // For a width class, the estimate is the one for that width: a chain too wide for 284 points
         // is guessed running down, as the planner will draw it.

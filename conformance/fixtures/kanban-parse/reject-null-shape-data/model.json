@@ -1,0 +1,87 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "b",
+            "level": 4,
+            "range": {
+              "end": 44,
+              "endColumn": 6,
+              "endLine": 6,
+              "start": 43,
+              "startColumn": 5,
+              "startLine": 6
+            }
+          }
+        ],
+        "elementId": "column:todo",
+        "id": "todo",
+        "label": "todo",
+        "level": 2,
+        "range": {
+          "end": 13,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 39,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

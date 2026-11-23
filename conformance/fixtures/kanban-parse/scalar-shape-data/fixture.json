@@ -1,0 +1,12 @@
+{
+  "description": "Block shape data holding one scalar, not a mapping (plain text, a quoted string with a comment, a number), loads as that scalar; Mermaid's database reads no shape, label or ticket off it, so each card keeps its own text.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

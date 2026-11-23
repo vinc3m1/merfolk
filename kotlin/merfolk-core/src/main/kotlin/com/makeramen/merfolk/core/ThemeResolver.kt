@@ -64,7 +64,8 @@ public class ResolvedColors(public val entries: List<PaletteEntry>, public val d
         val p = palette(base)
         val derived = SequenceScene.derived(this, dark) + PieScene.derived(this, base) + GanttScene.derived(this) +
             TimelineScene.derived(this, dark) + GitGraphScene.derived(this, dark) + QuadrantScene.derived(this) +
-            RadarScene.derived(this, base) + SankeyScene.derived(this, base) + PacketScene.derived(this, dark)
+            RadarScene.derived(this, base) + SankeyScene.derived(this, base) + PacketScene.derived(this, dark) +
+            KanbanScene.derived(this)
         val out = ArrayList<PaletteEntry>(p.entries.size)
         for (entry in p.entries) {
             var c = entry.color

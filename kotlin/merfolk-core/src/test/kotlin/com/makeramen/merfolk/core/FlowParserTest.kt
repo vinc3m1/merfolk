@@ -42,7 +42,7 @@ class FlowParserTest {
     fun headerErrors() {
         assertEquals(listOf("MF1001"), codes(strict("")))
         assertEquals(listOf("MF1001"), codes(lenient("   \n")))
-        assertNull(lenient("requirementDiagram").model)
+        assertNull(lenient("info").model)
         assertEquals(listOf("MF1001"), codes(strict("graphs TD")))
         assertEquals(listOf("MF1002"), codes(strict("graph td\nA")))
         assertEquals(listOf("MF1003"), codes(strict("graph TD A-->B")))

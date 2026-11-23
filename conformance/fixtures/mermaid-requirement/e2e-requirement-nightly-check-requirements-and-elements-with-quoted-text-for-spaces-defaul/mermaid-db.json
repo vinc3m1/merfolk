@@ -1,0 +1,29 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "test entity name that is extra long with spaces",
+      "type": ""
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test req name with spaces",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the test text that is long and takes up a lot of space.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

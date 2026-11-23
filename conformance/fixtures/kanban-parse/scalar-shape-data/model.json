@@ -1,0 +1,127 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:a",
+            "id": "a",
+            "label": "a",
+            "level": 4,
+            "range": {
+              "end": 19,
+              "endColumn": 6,
+              "endLine": 3,
+              "start": 18,
+              "startColumn": 5,
+              "startLine": 3
+            }
+          },
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "Kept",
+            "level": 4,
+            "range": {
+              "end": 51,
+              "endColumn": 12,
+              "endLine": 6,
+              "start": 44,
+              "startColumn": 5,
+              "startLine": 6
+            }
+          },
+          {
+            "elementId": "card:c",
+            "id": "c",
+            "label": "c",
+            "level": 4,
+            "range": {
+              "end": 92,
+              "endColumn": 6,
+              "endLine": 9,
+              "start": 91,
+              "startColumn": 5,
+              "startLine": 9
+            }
+          }
+        ],
+        "elementId": "column:todo",
+        "id": "todo",
+        "label": "todo",
+        "level": 2,
+        "range": {
+          "end": 13,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 40,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 87,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    }
+  ]
+}

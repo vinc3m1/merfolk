@@ -1,0 +1,90 @@
+{
+  "model": {
+    "accDescr": "A diagram\nof requirements",
+    "accTitle": "Requirements",
+    "direction": "LR",
+    "elements": [],
+    "relationships": [],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:a",
+        "name": "a",
+        "range": {
+          "end": 112,
+          "endColumn": 15,
+          "endLine": 8,
+          "start": 98,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "type": "Requirement"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 41,
+        "endColumn": 23,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 84,
+        "endColumn": 2,
+        "endLine": 6,
+        "start": 42,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 97,
+        "endColumn": 13,
+        "endLine": 7,
+        "start": 85,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 2,
+        "endLine": 9,
+        "start": 98,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

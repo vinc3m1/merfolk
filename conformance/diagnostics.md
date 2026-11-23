@@ -34,6 +34,8 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T14:16-08:00 (Sankey review: `linkColor` and `nodeColors` text that is not a colour is kept and drawn as SVG draws it, CSS names khroma lacks are colours; the layout's sorts are charged to the work budget)
 - **Revised**: 2026-11-22T13:00-08:00 (block diagrams: their section below, range `MFx700` to `MFx719` (`MFx640` to `MFx659` on the branch); new `MF1701` and `MF2701` (written `MF1641` and `MF2641` on the branch), for a `style` statement Mermaid's block database throws on and for what Mermaid parses but cannot draw; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T15:48-08:00 (architecture and packet diagrams: their sections below, ranges `MFx720` to `MFx739` (architecture) and `MFx740` to `MFx759` (packet), new `MF1721` to `MF1723` and `MF1741` (written `MFx740`, `MFx760`, `MF1741` to `MF1743` and `MF1761` on their branch); Kotlin first, then Swift)
+- **Revised**: 2026-11-22T12:55-08:00 (kanban boards: range `MFx760` to `MFx779` (`MFx640` to `MFx659` on the branch), new `MF1761` and `MF1762` (written `MF1641` and `MF1642` on the branch); the shape data codes `MF1006`, `MF1007` and `MF2004` for a card's metadata; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:18-08:00 (requirement diagrams: range `MFx780` to `MFx799` (`MFx660` to `MFx679` on the branch); the family reports shared codes only; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -118,6 +120,8 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | block diagram | `MF1700` to `MF1719` | `MF2700` to `MF2719` | `MF3700` to `MF3719` | `MF4700` to `MF4719` |
 | architecture diagram | `MF1720` to `MF1739` | `MF2720` to `MF2739` | `MF3720` to `MF3739` | `MF4720` to `MF4739` |
 | packet diagram | `MF1740` to `MF1759` | `MF2740` to `MF2759` | `MF3740` to `MF3759` | `MF4740` to `MF4759` |
+| kanban board | `MF1760` to `MF1779` | `MF2760` to `MF2779` | `MF3760` to `MF3779` | `MF4760` to `MF4779` |
+| requirement diagram | `MF1780` to `MF1799` | `MF2780` to `MF2799` | `MF3780` to `MF3799` | `MF4780` to `MF4799` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -309,3 +313,26 @@ The packet parser (`PacketParser.kt`, `PacketParser.swift`, on Mermaid 12.2.0's 
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1741` | `PacketParser.INVALID_FIELD` | A field Mermaid's populate throws on, with Mermaid's message: its end before its start (`Packet block 25 - 20 is invalid. End must be greater than start.`), its start not right after the last bit (`Packet block 18 - 20 is not contiguous. It should start from 17.`), or no bits (`Packet block 0 is invalid. Cannot have a zero bit field.`). Lenient mode leaves the field out. | the field's statement |
+
+### Kanban boards
+
+The kanban parser (`KanbanParser.kt`, `KanbanParser.swift`, on Mermaid 12.2.0's `kanban.jison` and its kanban database; the tokens are the mindmap lexer's kanban mode) reports the shared codes for the grammar as the mindmap parser does: `MF1003` for a token the grammar does not allow (`Expected a line break after the shape data, found …`, `Mermaid does not allow a blank line right after 'kanban'`, a header that is not `kanban`), `MF1004` for a character Mermaid's lexer has no rule for (a `@` that starts no `@{`, a `^` in shape data outside quotes), `MF1005` when the input ends inside brackets, a string, an icon or shape data; for a card's shape data the flowchart's codes: `MF1006` for a `shape` that is not all lower case without `_` (`No such shape: kanbanItem. Shape names should be lowercase.`), `MF1007` for YAML js-yaml rejects (and block shape data with nothing in it, whose null Mermaid's database reads), `MF2004` for YAML merfolk's reader does not read and values it cannot write as JavaScript does (`0x10`); `MF2008` for `kanban:` settings merfolk does not use (all but `sectionWidth` and `ticketBaseUrl`) and values it cannot use (a `sectionWidth` that is not a positive number); `MF3002` for nodes past `maxNodes`. Lenient mode skips the line with the problem and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1761` | `KanbanFamily.CARD_WITHOUT_COLUMN` | A node after a card indented less than the first column: Mermaid's database makes such a card one of the last column's, then throws on every node after it (`Items without section detected, found section ("<text>")`). Lenient mode warns once, at the first node after it, and goes on. Message: `'<text>' is indented less than the first column, so Mermaid rejects the nodes after it`. | the node after it |
+| `MF1762` | `KanbanFamily.DECORATION_WITHOUT_NODE` | `::icon(…)` or `:::class` before any node: Mermaid's decorateNode reads the missing last node and throws a TypeError. Lenient mode leaves it out. Message: `An icon needs a node before it` (or `A class …`). | the decoration |
+
+### Requirement diagrams
+
+The requirement parser (`RequirementLexer.kt`, `RequirementParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `requirementDiagram.jison` and `RequirementDB`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (all 81 `mermaid-requirement` fixtures); lenient mode skips the bad statement through its line break (a requirement or element whose header fails, through its `}`; a bad field, its line only) and goes on.
+
+| Code | When, in a requirement diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected 'requirementDiagram', found 'requirement'` (Mermaid's detector takes `requirement`, its grammar does not), `Expected the requirement's name, found 'test'` (a name that starts with a keyword word), `Expected a line break after '{', found 'id'`, `Expected 'low', 'medium' or 'high', found 'urgent'`, `Expected a relationship (contains, copies, …), found …`, `Mermaid's requirement diagrams have no 'title' statement` (its lexer has a title token that no rule takes), `Expected a line break, found the end of the input` (a style statement that white space carried to the end). |
+| `MF1004` | `Unrecognized text '*'`: a character no rule of the lexer's state reads (a field that starts with `*`, a `.` or a tab in a style, a lone `%`). |
+| `MF1005` | `The element 'b' is not closed with '}'`, `A quoted text is not closed with '"'`, `An accessibility description is not closed with '}'`. |
+| `MF2008` | A key under `requirement:` (Mermaid's renderer reads none of them). |
+| `MF3002` | Requirements and elements past `maxNodes` (`More than <limit> requirements and elements`). |
+| `MF3003` | Relationships past `maxEdges`. |
+| `MF3004` | Style copies past the work budget (a class on many nodes copies its styles to each). |

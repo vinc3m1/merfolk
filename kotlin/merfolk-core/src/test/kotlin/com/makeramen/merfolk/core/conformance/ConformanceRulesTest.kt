@@ -8,6 +8,7 @@ import com.makeramen.merfolk.core.ErFamily
 import com.makeramen.merfolk.core.GanttFamily
 import com.makeramen.merfolk.core.GitGraphFamily
 import com.makeramen.merfolk.core.JourneyFamily
+import com.makeramen.merfolk.core.KanbanFamily
 import com.makeramen.merfolk.core.MindmapFamily
 import com.makeramen.merfolk.core.PieFamily
 import com.makeramen.merfolk.core.PacketFamily
@@ -15,6 +16,7 @@ import com.makeramen.merfolk.core.QuadrantFamily
 import com.makeramen.merfolk.core.RadarFamily
 import com.makeramen.merfolk.core.XyChartFamily
 import com.makeramen.merfolk.core.SankeyFamily
+import com.makeramen.merfolk.core.RequirementFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
 import com.makeramen.merfolk.core.TimelineFamily
@@ -150,6 +152,8 @@ class ConformanceRulesTest {
             Triple(BlockFamily.CODES, 700, 20),
             Triple(ArchitectureFamily.CODES, 720, 20),
             Triple(PacketFamily.CODES, 740, 20),
+            Triple(KanbanFamily.CODES, 760, 20),
+            Triple(RequirementFamily.CODES, 780, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

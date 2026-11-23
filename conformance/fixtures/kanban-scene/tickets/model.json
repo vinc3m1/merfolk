@@ -1,0 +1,133 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:a",
+            "id": "a",
+            "label": "Write the docs",
+            "level": 4,
+            "priority": "Low",
+            "range": {
+              "end": 124,
+              "endColumn": 22,
+              "endLine": 8,
+              "start": 107,
+              "startColumn": 5,
+              "startLine": 8
+            },
+            "ticket": "MC-1"
+          },
+          {
+            "assigned": "someone with a long name",
+            "elementId": "card:b",
+            "id": "b",
+            "label": "A card with a long ticket",
+            "level": 4,
+            "range": {
+              "end": 191,
+              "endColumn": 33,
+              "endLine": 9,
+              "start": 163,
+              "startColumn": 5,
+              "startLine": 9
+            },
+            "ticket": "a very long ticket name that wraps"
+          },
+          {
+            "elementId": "card:c",
+            "id": "c",
+            "label": "Medium",
+            "level": 4,
+            "priority": "Medium",
+            "range": {
+              "end": 292,
+              "endColumn": 14,
+              "endLine": 10,
+              "start": 283,
+              "startColumn": 5,
+              "startLine": 10
+            }
+          }
+        ],
+        "elementId": "column:todo",
+        "id": "todo",
+        "label": "Todo",
+        "level": 2,
+        "range": {
+          "end": 102,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 92,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "ticketBaseUrl": "https://example.com/browse/#TICKET#",
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 90,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 159,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 103,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 279,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 159,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 314,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 279,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ]
+}

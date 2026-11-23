@@ -1,0 +1,12 @@
+{
+  "description": "::icon and ::: change the node added last, on their own line; on a node's line ::: is part of its id; a comment line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

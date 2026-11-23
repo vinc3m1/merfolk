@@ -1,0 +1,80 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "element:b",
+        "name": "b",
+        "range": {
+          "end": 47,
+          "endColumn": 11,
+          "endLine": 4,
+          "start": 37,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      }
+    ],
+    "relationships": [],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:a",
+        "name": "a",
+        "range": {
+          "end": 33,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 19,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "type": "Requirement"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 50,
+        "endColumn": 2,
+        "endLine": 5,
+        "start": 37,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

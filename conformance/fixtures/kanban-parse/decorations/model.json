@@ -1,0 +1,153 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "class": "urgent",
+            "elementId": "card:b",
+            "id": "b",
+            "label": "Card",
+            "level": 4,
+            "range": {
+              "end": 49,
+              "endColumn": 12,
+              "endLine": 4,
+              "start": 42,
+              "startColumn": 5,
+              "startLine": 4
+            }
+          },
+          {
+            "elementId": "card:c:::not-a-class",
+            "id": "c:::not-a-class",
+            "label": "c:::not-a-class",
+            "level": 4,
+            "range": {
+              "end": 83,
+              "endColumn": 20,
+              "endLine": 6,
+              "start": 68,
+              "startColumn": 5,
+              "startLine": 6
+            }
+          },
+          {
+            "elementId": "card:d",
+            "id": "d",
+            "label": "d",
+            "level": 4,
+            "range": {
+              "end": 104,
+              "endColumn": 6,
+              "endLine": 8,
+              "start": 103,
+              "startColumn": 5,
+              "startLine": 8
+            }
+          }
+        ],
+        "elementId": "column:a",
+        "icon": "fa fa-list",
+        "id": "a",
+        "label": "Todo",
+        "level": 2,
+        "range": {
+          "end": 16,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 17,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 38,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 50,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 99,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

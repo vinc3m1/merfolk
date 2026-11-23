@@ -1,0 +1,129 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "A *card* with **Markdown**",
+            "level": 4,
+            "range": {
+              "end": 130,
+              "endColumn": 38,
+              "endLine": 3,
+              "start": 97,
+              "startColumn": 5,
+              "startLine": 3
+            },
+            "spans": [
+              {
+                "end": 6,
+                "italic": true,
+                "role": "body",
+                "start": 2,
+                "weight": 400
+              },
+              {
+                "end": 20,
+                "italic": false,
+                "role": "body",
+                "start": 12,
+                "weight": 700
+              }
+            ],
+            "text": "A card with Markdown"
+          }
+        ],
+        "elementId": "column:a",
+        "id": "a",
+        "label": "**Bold** column with a title long enough to wrap twice at two hundred points",
+        "level": 2,
+        "range": {
+          "end": 92,
+          "endColumn": 86,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "spans": [
+          {
+            "end": 4,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "text": "Bold column with a title long enough to wrap twice at two hundred points"
+      },
+      {
+        "cards": [],
+        "elementId": "column:c",
+        "id": "c",
+        "label": "Short",
+        "level": 2,
+        "range": {
+          "end": 141,
+          "endColumn": 11,
+          "endLine": 4,
+          "start": 133,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 131,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

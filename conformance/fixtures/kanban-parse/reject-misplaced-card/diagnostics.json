@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1761",
+      "message": "'b' is indented less than the first column, so Mermaid rejects the nodes after it",
+      "range": {
+        "end": 17,
+        "endColumn": 4,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1761",
+      "message": "'b' is indented less than the first column, so Mermaid rejects the nodes after it",
+      "range": {
+        "end": 17,
+        "endColumn": 4,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

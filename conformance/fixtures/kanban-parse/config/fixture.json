@@ -1,0 +1,12 @@
+{
+  "description": "kanban.sectionWidth and kanban.ticketBaseUrl are read; kanban.padding is MF2008 (Mermaid's renderer reads mindmap.padding).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

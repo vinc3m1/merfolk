@@ -1,0 +1,106 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "Backlog",
+      "isGroup": true,
+      "label": "Backlog",
+      "level": 2
+    },
+    {
+      "id": "task1",
+      "isGroup": false,
+      "label": "📝 Define project requirements",
+      "level": 4,
+      "parentId": "Backlog",
+      "ticket": "a101"
+    },
+    {
+      "id": "To Do",
+      "isGroup": true,
+      "label": "To Do",
+      "level": 2
+    },
+    {
+      "id": "task2",
+      "isGroup": false,
+      "label": "🔍 Research technologies",
+      "level": 4,
+      "parentId": "To Do",
+      "ticket": "a102"
+    },
+    {
+      "id": "Review",
+      "isGroup": true,
+      "label": "Review",
+      "level": 2
+    },
+    {
+      "id": "task4",
+      "isGroup": false,
+      "label": "🔍 Code review for login feature",
+      "level": 4,
+      "parentId": "Review",
+      "ticket": "a104"
+    },
+    {
+      "id": "Done",
+      "isGroup": true,
+      "label": "Done",
+      "level": 2
+    },
+    {
+      "id": "task5",
+      "isGroup": false,
+      "label": "✅ Deploy initial version",
+      "level": 4,
+      "parentId": "Done",
+      "ticket": "a105"
+    },
+    {
+      "id": "In Progress",
+      "isGroup": true,
+      "label": "In Progress",
+      "level": 2
+    },
+    {
+      "id": "task3",
+      "isGroup": false,
+      "label": "💻 Develop login feature",
+      "level": 4,
+      "parentId": "In Progress",
+      "ticket": "103"
+    }
+  ],
+  "sections": [
+    {
+      "id": "Backlog",
+      "label": "Backlog",
+      "level": 2
+    },
+    {
+      "id": "To Do",
+      "label": "To Do",
+      "level": 2
+    },
+    {
+      "id": "Review",
+      "label": "Review",
+      "level": 2
+    },
+    {
+      "id": "Done",
+      "label": "Done",
+      "level": 2
+    },
+    {
+      "id": "In Progress",
+      "label": "In Progress",
+      "level": 2
+    }
+  ]
+}

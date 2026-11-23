@@ -1,0 +1,9 @@
+{
+  "description": "Single kanban item combining all three metadata keys at once - priority ('Very Low'), ticket (MC-2037), and assigned ('knsv') - verifying they render together correctly on one card rather than each metadata kind being tested in isolation.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/kanban/pr-check/8-should-handle-assignments-prioritization-and-tickets-ids-in-the-same-item.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:a",
+            "id": "a",
+            "label": "Open me",
+            "level": 4,
+            "range": {
+              "end": 105,
+              "endColumn": 15,
+              "endLine": 8,
+              "start": 95,
+              "startColumn": 5,
+              "startLine": 8
+            },
+            "ticket": "MC-1"
+          }
+        ],
+        "elementId": "column:todo",
+        "id": "todo",
+        "label": "todo",
+        "level": 2,
+        "range": {
+          "end": 90,
+          "endColumn": 7,
+          "endLine": 7,
+          "start": 86,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "ticketBaseUrl": "javascript:alert(1)//#TICKET#",
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 77,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 91,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 91,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

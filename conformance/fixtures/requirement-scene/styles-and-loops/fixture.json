@@ -1,0 +1,12 @@
+{
+  "description": "A node's own fill, outline and text colour; Markdown fields; a self-relationship; a relationship to a missing name is not drawn; LR.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

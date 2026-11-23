@@ -1,0 +1,179 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_0",
+      "type": "system"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_1",
+      "type": "system"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_2",
+      "type": "system"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_3",
+      "type": "system"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_4",
+      "type": "system"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_5",
+      "type": "system"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "elem_6",
+      "type": "system"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "req_0",
+      "src": "elem_0",
+      "type": "contains"
+    },
+    {
+      "dst": "req_1",
+      "src": "elem_1",
+      "type": "copies"
+    },
+    {
+      "dst": "req_2",
+      "src": "elem_2",
+      "type": "derives"
+    },
+    {
+      "dst": "req_3",
+      "src": "elem_3",
+      "type": "satisfies"
+    },
+    {
+      "dst": "req_4",
+      "src": "elem_4",
+      "type": "verifies"
+    },
+    {
+      "dst": "req_5",
+      "src": "elem_5",
+      "type": "refines"
+    },
+    {
+      "dst": "req_6",
+      "src": "elem_6",
+      "type": "traces"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_0",
+      "requirementId": "0",
+      "risk": "Low",
+      "text": "req 0.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_1",
+      "requirementId": "1",
+      "risk": "Low",
+      "text": "req 1.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_2",
+      "requirementId": "2",
+      "risk": "Low",
+      "text": "req 2.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_3",
+      "requirementId": "3",
+      "risk": "Low",
+      "text": "req 3.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_4",
+      "requirementId": "4",
+      "risk": "Low",
+      "text": "req 4.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_5",
+      "requirementId": "5",
+      "risk": "Low",
+      "text": "req 5.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_6",
+      "requirementId": "6",
+      "risk": "Low",
+      "text": "req 6.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

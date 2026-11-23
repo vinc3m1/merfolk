@@ -1,0 +1,22 @@
+requirementDiagram
+direction LR
+requirement upload {
+id: "REQ-1"
+text: "A signed-in user can upload a photo of up to twenty megabytes from the camera roll"
+risk: medium
+verifymethod: test
+}
+functionalRequirement resize {
+id: "REQ-2"
+text: "Uploaded photos are resized to three widths before they are stored"
+}
+element uploader {
+type: "iOS and Android module"
+docRef: docs/uploader.md
+}
+element pipeline {
+type: service
+}
+uploader - satisfies -> upload
+pipeline - satisfies -> resize
+upload - derives -> resize

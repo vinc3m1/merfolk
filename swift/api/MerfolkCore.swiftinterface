@@ -554,6 +554,8 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case block(MerfolkCore::BlockModel)
   @_spi(Preview) case packet(MerfolkCore::PacketModel)
   @_spi(Preview) case architecture(MerfolkCore::ArchitectureModel)
+  @_spi(Preview) case kanban(MerfolkCore::KanbanModel)
+  @_spi(Preview) case requirement(MerfolkCore::RequirementModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -1031,6 +1033,62 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct KanbanItem : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let text: Swift::String
+  @_spi(Preview) public let spans: [MerfolkCore::TextSpan]
+  @_spi(Preview) public let level: Swift::Int
+  @_spi(Preview) public let ticket: Swift::String?
+  @_spi(Preview) public let priority: Swift::String?
+  @_spi(Preview) public let assigned: Swift::String?
+  @_spi(Preview) public let icon: Swift::String?
+  @_spi(Preview) public let cssClass: Swift::String?
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::KanbanItem, b: MerfolkCore::KanbanItem) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct KanbanColumn : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let item: MerfolkCore::KanbanItem
+  @_spi(Preview) public let cards: [MerfolkCore::KanbanItem]
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::KanbanColumn, b: MerfolkCore::KanbanColumn) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct KanbanModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let columns: [MerfolkCore::KanbanColumn]
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public let sectionWidth: Swift::Double
+  @_spi(Preview) public let ticketBaseUrl: Swift::String
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public func ticketLink(_ card: MerfolkCore::KanbanItem) -> Swift::String?
+  @_spi(Preview) public static func == (a: MerfolkCore::KanbanModel, b: MerfolkCore::KanbanModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 public struct Merfolk : Swift::Sendable {
   public let limits: MerfolkCore::Limits
   public init(limits: MerfolkCore::Limits = Limits())
@@ -1479,6 +1537,93 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct Requirement : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let type: Swift::String
+  @_spi(Preview) public let requirementId: Swift::String
+  @_spi(Preview) public let text: Swift::String
+  @_spi(Preview) public let risk: Swift::String
+  @_spi(Preview) public let verifyMethod: Swift::String
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::Requirement, b: MerfolkCore::Requirement) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RequirementElement : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let type: Swift::String
+  @_spi(Preview) public let docRef: Swift::String
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::RequirementElement, b: MerfolkCore::RequirementElement) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RequirementRelationship : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let type: Swift::String
+  @_spi(Preview) public let source: Swift::String
+  @_spi(Preview) public let target: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::RequirementRelationship, b: MerfolkCore::RequirementRelationship) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RequirementClassDef : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let textStyles: [Swift::String]
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::RequirementClassDef, b: MerfolkCore::RequirementClassDef) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RequirementModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let direction: MerfolkCore::FlowDirection
+  @_spi(Preview) public let requirements: [MerfolkCore::Requirement]
+  @_spi(Preview) public let elements: [MerfolkCore::RequirementElement]
+  @_spi(Preview) public let relationships: [MerfolkCore::RequirementRelationship]
+  @_spi(Preview) public let classDefs: [MerfolkCore::RequirementClassDef]
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::RequirementModel, b: MerfolkCore::RequirementModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get
   }

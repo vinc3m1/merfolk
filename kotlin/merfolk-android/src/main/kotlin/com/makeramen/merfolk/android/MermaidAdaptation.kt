@@ -76,6 +76,8 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** An architecture diagram's grid turned across its diagonal, so a row of services runs down. */
     TurnGrid("turnGrid"),
+    /** A kanban board's columns folded into rows as wide as the view: on a phone, one column after another. */
+    StackColumns("stackColumns"),
     ;
 
     public companion object {

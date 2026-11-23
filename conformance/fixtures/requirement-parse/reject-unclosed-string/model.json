@@ -1,0 +1,35 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [],
+    "relationships": [],
+    "requirements": [],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

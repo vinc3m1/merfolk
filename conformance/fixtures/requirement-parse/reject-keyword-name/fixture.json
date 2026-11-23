@@ -1,0 +1,12 @@
+{
+  "description": "A name that starts with a keyword word ('test') is that keyword, as in Mermaid's lexer: MF1003; lenient mode skips the block.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

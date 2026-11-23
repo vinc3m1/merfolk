@@ -959,7 +959,7 @@ enum SceneEr {
     }
 
     /// `ops` (a marker's) with their outlines `width` wide, as Mermaid's neo markers are as wide as the line.
-    private static func widened(_ ops: [DrawOp], _ width: Double) -> [DrawOp] {
+    static func widened(_ ops: [DrawOp], _ width: Double) -> [DrawOp] {
         var out: [DrawOp] = []
         out.reserveCapacity(ops.count)
         for op in ops {
@@ -1018,7 +1018,7 @@ enum SceneEr {
     }
 
     /// The points of `commands` for a hit shape: each curve as `curvePieces` straight pieces.
-    private static func piecesOf(_ commands: [PathCommand], _ hit: inout [Point]) {
+    static func piecesOf(_ commands: [PathCommand], _ hit: inout [Point]) {
         var atX = 0.0
         var atY = 0.0
         for c in commands {
@@ -1052,7 +1052,7 @@ enum SceneEr {
     }
 
     /// `path` as scene commands, the points of its hit shape added to `hit` (SceneBuilder's, for Pele's paths).
-    private static func commandsOf(_ path: EdgePath, _ hit: inout [Point]) -> [PathCommand] {
+    static func commandsOf(_ path: EdgePath, _ hit: inout [Point]) -> [PathCommand] {
         var out: [PathCommand] = []
         out.reserveCapacity(path.ops.count)
         let args = path.args
@@ -1106,7 +1106,7 @@ enum SceneEr {
         return out
     }
 
-    private static func boundsOf(_ points: [Point]) -> Box {
+    static func boundsOf(_ points: [Point]) -> Box {
         guard let firstPoint = points.first else { return Box(0.0, 0.0, 0.0, 0.0) }
         var minX = firstPoint.x
         var minY = firstPoint.y

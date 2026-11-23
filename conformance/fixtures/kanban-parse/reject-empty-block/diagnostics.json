@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read shape data with nothing in it",
+      "range": {
+        "end": 24,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read shape data with nothing in it",
+      "range": {
+        "end": 24,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

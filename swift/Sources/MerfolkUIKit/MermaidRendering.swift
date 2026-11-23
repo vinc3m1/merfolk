@@ -88,6 +88,8 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     case splitRows
     /// An architecture diagram's grid turned across its diagonal, so a row of services runs down.
     case turnGrid
+    /// A kanban board's columns folded into rows as wide as the view: on a phone, one column after another.
+    case stackColumns
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's

@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-simple-requirement-diagram-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-simple-requirement-diagram-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-simple-requirement-diagram-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-simple-requirement-diagram-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-simple-requirement-diagram-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Minimal requirementDiagram: one requirement, one element, one satisfies relationship.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-simple-requirement-diagram-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

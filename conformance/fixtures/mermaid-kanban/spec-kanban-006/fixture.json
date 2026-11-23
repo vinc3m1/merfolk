@@ -1,0 +1,10 @@
+{
+  "description": "Kanban board example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Items without section detected, found section (\"fakeRoot\")",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/kanban/kanban.spec.ts parse call 6",
+  "stages": [
+    "mermaidDb"
+  ]
+}

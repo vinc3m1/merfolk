@@ -1,0 +1,12 @@
+{
+  "description": "An icon before any node: MF1762; lenient mode leaves it out.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

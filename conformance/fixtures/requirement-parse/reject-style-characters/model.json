@@ -1,0 +1,104 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [],
+    "relationships": [],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:a",
+        "name": "a",
+        "range": {
+          "end": 33,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 19,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "styles": [
+          "stroke-width:1",
+          "fill:50"
+        ],
+        "type": "Requirement"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "style",
+      "range": {
+        "end": 59,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 37,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": false,
+      "kind": "style",
+      "range": {
+        "end": 79,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    }
+  ]
+}

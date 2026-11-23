@@ -1,0 +1,460 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:Create Documentation",
+            "id": "Create Documentation",
+            "label": "Create Documentation",
+            "level": 4,
+            "range": {
+              "end": 40,
+              "endColumn": 27,
+              "endLine": 3,
+              "start": 18,
+              "startColumn": 5,
+              "startLine": 3
+            }
+          },
+          {
+            "elementId": "card:docs",
+            "id": "docs",
+            "label": "Create Blog about the new diagram",
+            "level": 4,
+            "range": {
+              "end": 84,
+              "endColumn": 44,
+              "endLine": 4,
+              "start": 45,
+              "startColumn": 5,
+              "startLine": 4
+            }
+          }
+        ],
+        "elementId": "column:Todo",
+        "id": "Todo",
+        "label": "Todo",
+        "level": 2,
+        "range": {
+          "end": 13,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "cards": [
+          {
+            "elementId": "card:id6",
+            "id": "id6",
+            "label": "Create renderer so that it works in all cases. We also add some extra text here for testing purposes. And some more just for the extra flare.",
+            "level": 4,
+            "range": {
+              "end": 251,
+              "endColumn": 151,
+              "endLine": 6,
+              "start": 105,
+              "startColumn": 5,
+              "startLine": 6
+            }
+          }
+        ],
+        "elementId": "column:In progress",
+        "id": "In progress",
+        "label": "In progress",
+        "level": 2,
+        "range": {
+          "end": 100,
+          "endColumn": 16,
+          "endLine": 5,
+          "start": 87,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "cards": [
+          {
+            "assigned": "knsv",
+            "elementId": "card:id8",
+            "id": "id8",
+            "label": "Design grammar",
+            "level": 4,
+            "range": {
+              "end": 299,
+              "endColumn": 24,
+              "endLine": 8,
+              "start": 280,
+              "startColumn": 5,
+              "startLine": 8
+            }
+          }
+        ],
+        "elementId": "column:id9",
+        "id": "id9",
+        "label": "Ready for deploy",
+        "level": 2,
+        "range": {
+          "end": 275,
+          "endColumn": 24,
+          "endLine": 7,
+          "start": 254,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      },
+      {
+        "cards": [
+          {
+            "assigned": "K.Sveidqvist",
+            "elementId": "card:id4",
+            "id": "id4",
+            "label": "Create parsing tests",
+            "level": 4,
+            "priority": "High",
+            "range": {
+              "end": 373,
+              "endColumn": 30,
+              "endLine": 10,
+              "start": 348,
+              "startColumn": 5,
+              "startLine": 10
+            },
+            "ticket": "MC-2038"
+          },
+          {
+            "assigned": "knsv",
+            "elementId": "card:id66",
+            "id": "id66",
+            "label": "last item",
+            "level": 4,
+            "priority": "Very Low",
+            "range": {
+              "end": 457,
+              "endColumn": 20,
+              "endLine": 11,
+              "start": 442,
+              "startColumn": 5,
+              "startLine": 11
+            }
+          }
+        ],
+        "elementId": "column:id10",
+        "id": "id10",
+        "label": "Ready for test",
+        "level": 2,
+        "range": {
+          "end": 343,
+          "endColumn": 23,
+          "endLine": 9,
+          "start": 323,
+          "startColumn": 3,
+          "startLine": 9
+        }
+      },
+      {
+        "cards": [
+          {
+            "elementId": "card:id5",
+            "id": "id5",
+            "label": "define getData",
+            "level": 4,
+            "range": {
+              "end": 537,
+              "endColumn": 24,
+              "endLine": 13,
+              "start": 518,
+              "startColumn": 5,
+              "startLine": 13
+            }
+          },
+          {
+            "elementId": "card:id2",
+            "id": "id2",
+            "label": "Title of diagram is more than 100 chars when user duplicates diagram with 100 char",
+            "level": 4,
+            "priority": "Very High",
+            "range": {
+              "end": 629,
+              "endColumn": 92,
+              "endLine": 14,
+              "start": 542,
+              "startColumn": 5,
+              "startLine": 14
+            },
+            "ticket": "MC-2036"
+          },
+          {
+            "assigned": "knsv",
+            "elementId": "card:id3",
+            "id": "id3",
+            "label": "Update DB function",
+            "level": 4,
+            "priority": "High",
+            "range": {
+              "end": 699,
+              "endColumn": 28,
+              "endLine": 15,
+              "start": 676,
+              "startColumn": 5,
+              "startLine": 15
+            },
+            "ticket": "MC-2037"
+          }
+        ],
+        "elementId": "column:id11",
+        "id": "id11",
+        "label": "Done",
+        "level": 2,
+        "range": {
+          "end": 513,
+          "endColumn": 13,
+          "endLine": 12,
+          "start": 503,
+          "startColumn": 3,
+          "startLine": 12
+        }
+      },
+      {
+        "cards": [
+          {
+            "elementId": "card:id3#2",
+            "id": "id3",
+            "label": "Weird flickering in Firefox",
+            "level": 4,
+            "range": {
+              "end": 814,
+              "endColumn": 37,
+              "endLine": 17,
+              "start": 782,
+              "startColumn": 5,
+              "startLine": 17
+            }
+          }
+        ],
+        "elementId": "column:id12",
+        "id": "id12",
+        "label": "Can't reproduce",
+        "level": 2,
+        "range": {
+          "end": 777,
+          "endColumn": 24,
+          "endLine": 16,
+          "start": 756,
+          "startColumn": 3,
+          "startLine": 16
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 41,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 85,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 101,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 276,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 252,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 321,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 276,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 344,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 321,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 438,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 344,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 501,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 438,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 514,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 501,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 538,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 514,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 672,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 538,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 754,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 672,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 778,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 754,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 815,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 778,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    }
+  ]
+}

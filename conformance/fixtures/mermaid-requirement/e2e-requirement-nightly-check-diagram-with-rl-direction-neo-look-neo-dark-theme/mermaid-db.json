@@ -1,0 +1,37 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "RL",
+  "elements": [],
+  "relations": [
+    {
+      "dst": "req_b",
+      "src": "req_a",
+      "type": "derives"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_a",
+      "requirementId": "1",
+      "risk": "Low",
+      "text": "req A.",
+      "type": "Requirement",
+      "verifyMethod": "Analysis"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req_b",
+      "requirementId": "2",
+      "risk": "Medium",
+      "text": "req B.",
+      "type": "Requirement",
+      "verifyMethod": "Inspection"
+    }
+  ]
+}

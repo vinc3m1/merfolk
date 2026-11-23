@@ -1,0 +1,36 @@
+{
+  "classDefs": [
+    {
+      "id": "myClass",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default",
+        "myClass"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "name": "myReq",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: a card is drawn once its line (and its shape data) ends, and the ::icon line after it decorates that card with no diagnostic; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

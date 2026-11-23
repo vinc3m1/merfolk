@@ -505,7 +505,7 @@ enum Samples {
     static let ganttNow = Date(timeIntervalSince1970: 1_795_003_200)
 
     /// A source with an error, for the failed state.
-    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }")
+    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "info\n  showInfo")
 
     /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
     /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in
@@ -559,7 +559,6 @@ enum Samples {
         ),
     ]
 
-    /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     /// A user journey (Mermaid's row of tasks; stacked as cards on a phone), a quadrant chart (fitted to a
     /// phone's width), two XY charts, a radar chart, an architecture diagram (its grid tightened on a
     /// phone) and a packet diagram (its rows split to fewer bits on a phone), as in the Android demo.
@@ -806,9 +805,66 @@ enum Samples {
         ),
     ]
 
+    /// A kanban board (Mermaid's row of columns; one column after another on a phone) and a requirement
+    /// diagram (Pele's layout of Mermaid's requirement boxes), as in the Android demo. Shown after
+    /// `charts`; not in `all`, which the long list's rows and the UI tests index.
+    static let boards: [Sample] = [
+        Sample(
+            id: "kanban", title: "Kanban board: columns, tickets, assignees and priorities",
+            source: """
+                kanban
+                  todo[Todo]
+                    docs[Create documentation]
+                    blog[Write the blog post about the new diagram]@{ assigned: 'knsv' }
+                  doing[In progress]
+                    renderer[Draw the board on phones]@{ ticket: MC-2038, assigned: 'K.Sveidqvist', priority: 'High' }
+                  review[Ready for review]
+                    grammar[Design grammar]@{ priority: 'Very Low', assigned: 'knsv' }
+                  done[Done]
+                    db[Update DB function]@{ ticket: MC-2037, assigned: knsv, priority: 'Very High' }
+                    tests[Create parsing tests]
+                """
+        ),
+        Sample(
+            id: "requirement", title: "Requirement diagram: requirements, elements and relationships",
+            source: """
+                requirementDiagram
+
+                  requirement test_req {
+                  id: 1
+                  text: the test text.
+                  risk: high
+                  verifymethod: test
+                  }
+
+                  functionalRequirement test_req2 {
+                  id: 1.1
+                  text: the second test text.
+                  risk: low
+                  verifymethod: inspection
+                  }
+
+                  element test_entity {
+                  type: simulation
+                  }
+
+                  element test_entity2 {
+                  type: word doc
+                  docRef: reqs/test_entity
+                  }
+
+                  test_entity - satisfies -> test_req2
+                  test_req - traces -> test_req2
+                  test_req - contains -> test_entity2
+                  test_req <- copies - test_entity2
+                """
+        ),
+    ]
+
+    /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
-            + blocks + [broken]
+            + blocks + boards + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

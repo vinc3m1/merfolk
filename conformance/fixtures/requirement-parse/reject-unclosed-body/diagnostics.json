@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "The element 'b' is not closed with '}'",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "The element 'b' is not closed with '}'",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

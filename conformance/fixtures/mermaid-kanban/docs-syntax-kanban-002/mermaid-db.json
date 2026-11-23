@@ -1,0 +1,32 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "todo",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 0
+    },
+    {
+      "assigned": "knsv",
+      "id": "id3",
+      "isGroup": false,
+      "label": "Update Database Function",
+      "level": 2,
+      "parentId": "todo",
+      "priority": "High",
+      "ticket": "MC-2037"
+    }
+  ],
+  "sections": [
+    {
+      "id": "todo",
+      "label": "Todo",
+      "level": 0
+    }
+  ]
+}

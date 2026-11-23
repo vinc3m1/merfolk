@@ -1,0 +1,74 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "test_entity",
+      "type": "simulation"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "reqs/test_entity",
+      "name": "test_entity2",
+      "type": "word doc"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "test_req2",
+      "src": "test_entity",
+      "type": "satisfies"
+    },
+    {
+      "dst": "test_req2",
+      "src": "test_req",
+      "type": "traces"
+    },
+    {
+      "dst": "test_req2",
+      "src": "test_req",
+      "type": "contains"
+    },
+    {
+      "dst": "test_req",
+      "src": "test_entity2",
+      "type": "verifies"
+    },
+    {
+      "dst": "test_req",
+      "src": "test_entity2",
+      "type": "copies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the test text.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req2",
+      "requirementId": "1.1",
+      "risk": "Low",
+      "text": "the second test text.",
+      "type": "Functional Requirement",
+      "verifyMethod": "Inspection"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected 'low', 'medium' or 'high', found 'urgent'",
+      "range": {
+        "end": 53,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 47,
+        "startColumn": 7,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected 'low', 'medium' or 'high', found 'urgent'",
+      "range": {
+        "end": 53,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 47,
+        "startColumn": 7,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

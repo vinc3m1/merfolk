@@ -1,0 +1,78 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "b",
+            "level": 4,
+            "range": {
+              "end": 136,
+              "endColumn": 6,
+              "endLine": 10,
+              "start": 135,
+              "startColumn": 5,
+              "startLine": 10
+            },
+            "ticket": "MC-1"
+          }
+        ],
+        "elementId": "column:a",
+        "id": "a",
+        "label": "a",
+        "level": 2,
+        "range": {
+          "end": 130,
+          "endColumn": 4,
+          "endLine": 9,
+          "start": 129,
+          "startColumn": 3,
+          "startLine": 9
+        }
+      }
+    ],
+    "sectionWidth": 300.000,
+    "ticketBaseUrl": "https://example.com/browse/#TICKET#",
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 127,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 120,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 127,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 154,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 131,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ]
+}

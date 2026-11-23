@@ -1,0 +1,9 @@
+{
+  "description": "Kanban fixture exercising the `assigned` metadata key (@{ assigned: 'knsv' }) on one item, alongside three plain unassigned items, verifying assignee rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/kanban/pr-check/6-should-handle-assignments.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [],
+  "relations": [
+    {
+      "dst": "ghost",
+      "src": "a",
+      "type": "satisfies"
+    },
+    {
+      "dst": "a",
+      "src": "a",
+      "type": "traces"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "a",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

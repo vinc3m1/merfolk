@@ -97,7 +97,7 @@ class RenderPipelineTest {
 
     @Test
     fun anErrorFails() {
-        val result = render("requirementDiagram\n")
+        val result = render("info\n")
         result as RenderResult.Failed
         assertEquals(DiagnosticCode.NOT_A_FLOWCHART, result.diagnostics.first().code)
     }
@@ -106,12 +106,12 @@ class RenderPipelineTest {
     fun aFailureKeepsTheLastGoodDiagram() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val ready = MermaidRendering.next(RenderResult.Ready(good), true, MermaidState.Placeholder())
-        val failed = MermaidRendering.next(render("requirementDiagram\n"), true, ready)
+        val failed = MermaidRendering.next(render("info\n"), true, ready)
         failed as MermaidState.Failed
         assertSame(good, failed.lastGood)
         assertTrue(failed.message.startsWith("MF1001"))
         // Failing again keeps the same last good diagram.
-        val again = MermaidRendering.next(render("requirementDiagram\n"), true, failed) as MermaidState.Failed
+        val again = MermaidRendering.next(render("info\n"), true, failed) as MermaidState.Failed
         assertSame(good, again.lastGood)
     }
 
@@ -119,7 +119,7 @@ class RenderPipelineTest {
     fun errorsAreHeldBackWhileStreaming() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val ready = MermaidState.Ready(good)
-        assertSame(ready, MermaidRendering.next(render("requirementDiagram\n"), false, ready))
+        assertSame(ready, MermaidRendering.next(render("info\n"), false, ready))
     }
 
     @Test

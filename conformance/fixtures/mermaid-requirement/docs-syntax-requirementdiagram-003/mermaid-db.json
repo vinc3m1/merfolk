@@ -1,0 +1,51 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "checkout_service",
+      "type": "service"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "payment_req",
+      "src": "checkout_req",
+      "type": "contains"
+    },
+    {
+      "dst": "payment_req",
+      "src": "checkout_service",
+      "type": "satisfies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "checkout_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "Orders must be payable online.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "payment_req",
+      "requirementId": "1.1",
+      "risk": "High",
+      "text": "Card payments must be authorised.",
+      "type": "Functional Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

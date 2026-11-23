@@ -2,10 +2,10 @@
   "lenient": [
     {
       "code": "MF1001",
-      "message": "Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')",
+      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
       "range": {
-        "end": 18,
-        "endColumn": 19,
+        "end": 4,
+        "endColumn": 5,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,
@@ -17,10 +17,10 @@
   "strict": [
     {
       "code": "MF1001",
-      "message": "Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')",
+      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
       "range": {
-        "end": 18,
-        "endColumn": 19,
+        "end": 4,
+        "endColumn": 5,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,

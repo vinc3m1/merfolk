@@ -68,6 +68,7 @@ package struct ResolvedColors: Hashable, Sendable {
         let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base) + GanttScene.derived(self)
             + TimelineScene.derived(self, dark) + GitGraphScene.derived(self, dark) + QuadrantScene.derived(self)
             + RadarScene.derived(self, base) + SankeyScene.derived(self, base) + PacketScene.derived(self, dark)
+            + KanbanScene.derived(self)
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {

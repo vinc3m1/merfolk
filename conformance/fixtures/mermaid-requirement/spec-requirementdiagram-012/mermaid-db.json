@@ -1,0 +1,17 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "__proto__",
+      "type": "simulation"
+    }
+  ],
+  "relations": [],
+  "requirements": []
+}

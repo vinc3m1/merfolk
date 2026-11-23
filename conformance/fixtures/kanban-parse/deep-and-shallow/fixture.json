@@ -1,0 +1,12 @@
+{
+  "description": "A card indented deeper is still the column's; one indented less than the columns, last, is a card Mermaid accepts.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid's requirement diagrams have no 'title' statement",
+      "range": {
+        "end": 40,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid's requirement diagrams have no 'title' statement",
+      "range": {
+        "end": 40,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

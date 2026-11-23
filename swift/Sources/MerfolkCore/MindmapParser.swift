@@ -19,6 +19,11 @@
 // - `mindmap` is a keyword anywhere a token starts, ASCII letters in any case, then `\b`.
 // - Each statement needs a line break (or the end) after it, and a decoration (`::icon(…)`,
 //   `:::class`) changes the node added last, wherever it is in the tree.
+//
+// Mermaid's kanban.jison is this grammar with `kanban` for `mindmap` and shape data: `@{` where a
+// token starts (its first rule) opens the shapeData state (`[^}^"]+` runs, `"` opening shapeDataStr,
+// `}` closing it without a token), and a node id also stops at `@`. The lexer takes `kanban` for it;
+// KanbanParser.swift parses its tokens.
 
 /// The mindmap's tokens, as Mermaid's lexer names them.
 enum MindmapTok {
@@ -37,6 +42,14 @@ enum MindmapTok {
     static let error = 11
     /// Past the last token: Jison's end of input after the `EOF` token.
     static let end = 12
+    /// Kanban only: `@{`, the shape data's first SHAPE_DATA token (Jison's text for it is empty).
+    static let shapeDataStart = 13
+    /// Kanban only: a SHAPE_DATA token of the block, a run outside quotes or a `"`, as written.
+    static let shapeData = 14
+    /// Kanban only: a SHAPE_DATA token inside quotes, which Mermaid joins with each line break and the white space after it as `<br/>`.
+    static let shapeDataStr = 15
+    /// Kanban only: the `}` that closes the block. Jison gives it no token; merfolk keeps it for spans.
+    static let shapeDataEnd = 16
 }
 
 /// The tokens of one text: `types`, `starts` and `ends` in parallel. `endState` is the lexer's state at
@@ -57,16 +70,22 @@ struct MindmapLexer {
     static let nstr2 = 3
     static let cssClass = 4
     static let icon = 5
+    static let shapeData = 6
+    static let shapeDataStr = 7
 
     private let text: [UInt16]
     private let n: Int
+    private let kanban: Bool
+    private let keyword: String
     private var types: [Int] = []
     private var starts: [Int] = []
     private var ends: [Int] = []
 
-    init(_ text: [UInt16]) {
+    init(_ text: [UInt16], kanban: Bool = false) {
         self.text = text
         n = text.count
+        self.kanban = kanban
+        keyword = kanban ? "kanban" : "mindmap"
     }
 
     private mutating func put(_ type: Int, _ start: Int, _ end: Int) {
@@ -128,15 +147,21 @@ struct MindmapLexer {
             case MindmapLexer.initial:
                 var w = p
                 while w < n && CharClasses.isJsSpace(text[w]) { w += 1 }
-                if at(w) == Int(ch("%")) && at(w + 1) == Int(ch("%")) {
+                let kw = keyword.utf16.count
+                if kanban && c == ch("@") && d == Int(ch("{")) {
+                    // `\@\{`, kanban.jison's first rule.
+                    put(MindmapTok.shapeDataStart, p, p + 2)
+                    p += 2
+                    state = MindmapLexer.shapeData
+                } else if at(w) == Int(ch("%")) && at(w + 1) == Int(ch("%")) {
                     // `\s*%%.*`
                     var e = w
                     while e < n && !CharClasses.isDotLineEnd(text[e]) { e += 1 }
                     put(MindmapTok.spaceline, p, e)
                     p = e
-                } else if letters(p, "mindmap") && (p + 7 >= n || !CharClasses.isWord(text[p + 7])) {
-                    put(MindmapTok.mindmap, p, p + 7)
-                    p += 7
+                } else if letters(p, keyword) && (p + kw >= n || !CharClasses.isWord(text[p + kw])) {
+                    put(MindmapTok.mindmap, p, p + kw)
+                    p += kw
                 } else if c == ch(":") && d == colon && at(p + 2) == colon {
                     p += 3
                     state = MindmapLexer.cssClass
@@ -175,10 +200,10 @@ struct MindmapLexer {
                     put(MindmapTok.nodeDstart, p, p + 1)
                     p += 1
                     state = MindmapLexer.node
-                } else if c != ch("{") && c != ch("}") {
-                    // `[^\(\[\n\)\{\}]+`
+                } else if c != ch("{") && c != ch("}") && !(kanban && c == ch("@")) {
+                    // `[^\(\[\n\)\{\}]+` (kanban: `[^\(\[\n\)\{\}@]+`)
                     var e = p
-                    while e < n && !MindmapLexer.isIdStop(text[e]) { e += 1 }
+                    while e < n && !MindmapLexer.isIdStop(text[e]) && !(kanban && text[e] == ch("@")) { e += 1 }
                     put(MindmapTok.nodeId, p, e)
                     p = e
                 } else {
@@ -257,6 +282,35 @@ struct MindmapLexer {
                 } else {
                     p = error(p)
                     state = MindmapLexer.initial
+                }
+            case MindmapLexer.shapeData:
+                if c == ch("\"") {
+                    put(MindmapTok.shapeData, p, p + 1)
+                    p += 1
+                    state = MindmapLexer.shapeDataStr
+                } else if c == ch("}") {
+                    put(MindmapTok.shapeDataEnd, p, p + 1)
+                    p += 1
+                    state = MindmapLexer.initial
+                } else if c != ch("^") {
+                    // `[^}^"]+`
+                    var e = p
+                    while e < n && text[e] != ch("}") && text[e] != ch("^") && text[e] != ch("\"") { e += 1 }
+                    put(MindmapTok.shapeData, p, e)
+                    p = e
+                } else {
+                    p = error(p)
+                    state = MindmapLexer.initial
+                }
+            case MindmapLexer.shapeDataStr:
+                if c == ch("\"") {
+                    put(MindmapTok.shapeData, p, p + 1)
+                    p += 1
+                    state = MindmapLexer.shapeData
+                } else {
+                    let e = upTo(ch("\""), p)
+                    put(MindmapTok.shapeDataStr, p, e)
+                    p = e
                 }
             default: // ICON
                 if c == ch(")") {

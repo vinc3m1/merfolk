@@ -1,0 +1,368 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Column: One, 1 card",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 72.500,
+        "width": 150.000,
+        "x": 10.000,
+        "y": 10.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 72.500,
+          "width": 150.000,
+          "x": 10.000,
+          "y": 10.000
+        },
+        "cornerRadius": 5.000,
+        "type": "roundedRect"
+      },
+      "id": "column:a",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 129,
+        "endColumn": 9,
+        "endLine": 10,
+        "start": 123,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "Card",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 37.500,
+        "width": 135.000,
+        "x": 17.500,
+        "y": 35.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.500,
+          "width": 135.000,
+          "x": 17.500,
+          "y": 35.000
+        },
+        "cornerRadius": 5.000,
+        "type": "roundedRect"
+      },
+      "id": "card:b",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "column:a",
+      "sourceRange": {
+        "end": 141,
+        "endColumn": 12,
+        "endLine": 11,
+        "start": 134,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "accessibilityLabel": "Column: Two, 0 cards",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 50.000,
+        "width": 150.000,
+        "x": 165.000,
+        "y": 10.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 50.000,
+          "width": 150.000,
+          "x": 165.000,
+          "y": 10.000
+        },
+        "cornerRadius": 5.000,
+        "type": "roundedRect"
+      },
+      "id": "column:c",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 150,
+        "endColumn": 9,
+        "endLine": 12,
+        "start": 144,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    }
+  ],
+  "height": 92.500,
+  "ops": [
+    {
+      "element": "column:a",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 5.000,
+          "fill": {
+            "token": "kanbanSectionFill0"
+          },
+          "height": 72.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 10.000,
+          "y": 10.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 72.400,
+            "y": 10.000
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 21.200,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 72.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "One",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "column:c",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 5.000,
+          "fill": {
+            "token": "kanbanSectionFill1"
+          },
+          "height": 50.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 165.000,
+          "y": 10.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 227.400,
+            "y": 10.000
+          },
+          "color": {
+            "token": "cScaleLabel3"
+          },
+          "lines": [
+            {
+              "baseline": 21.200,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 227.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Two",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "card:b",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 5.000,
+          "fill": {
+            "token": "background"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 135.000,
+          "x": 17.500,
+          "y": 35.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 27.500,
+            "y": 45.000
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 56.200,
+              "end": 4,
+              "start": 0,
+              "width": 33.600,
+              "x": 27.500
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Card",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScaleLabel10": "#000000ff",
+      "cScaleLabel11": "#220004ff",
+      "cScaleLabel2": "#000000ff",
+      "cScaleLabel3": "#1a0032ff",
+      "cScaleLabel4": "#000000ff",
+      "cScaleLabel5": "#0b0035ff",
+      "cScaleLabel6": "#230000ff",
+      "cScaleLabel7": "#000000ff",
+      "cScaleLabel8": "#000623ff",
+      "cScaleLabel9": "#000000ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "kanbanSectionFill0": "#ffa033ff",
+      "kanbanSectionFill1": "#f3e5ffff",
+      "kanbanSectionFill2": "#a9f6c6ff",
+      "kanbanSectionFill3": "#ece7ffff",
+      "kanbanSectionFill4": "#ffd5d5ff",
+      "kanbanSectionFill5": "#ffe653ff",
+      "kanbanSectionFill6": "#d6ddffff",
+      "kanbanSectionFill7": "#cef781ff",
+      "kanbanSectionFill8": "#a7e4ffff",
+      "kanbanSectionFill9": "#ffd4d9ff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "textColor": "#123456ff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScaleLabel10": "#28253dff",
+      "cScaleLabel11": "#28253dff",
+      "cScaleLabel2": "#28253dff",
+      "cScaleLabel3": "#28253dff",
+      "cScaleLabel4": "#28253dff",
+      "cScaleLabel5": "#28253dff",
+      "cScaleLabel6": "#28253dff",
+      "cScaleLabel7": "#28253dff",
+      "cScaleLabel8": "#28253dff",
+      "cScaleLabel9": "#28253dff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "kanbanSectionFill0": "#ffa033ff",
+      "kanbanSectionFill1": "#f3e5ffff",
+      "kanbanSectionFill2": "#a9f6c6ff",
+      "kanbanSectionFill3": "#ece7ffff",
+      "kanbanSectionFill4": "#ffd5d5ff",
+      "kanbanSectionFill5": "#ffe653ff",
+      "kanbanSectionFill6": "#d6ddffff",
+      "kanbanSectionFill7": "#cef781ff",
+      "kanbanSectionFill8": "#a7e4ffff",
+      "kanbanSectionFill9": "#ffd4d9ff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "textColor": "#123456ff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 325.000
+}

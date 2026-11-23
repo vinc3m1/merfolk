@@ -1,0 +1,12 @@
+{
+  "description": "Shape data: ticket, assigned and priority, a label that replaces the text (a quoted line break as <br/>), numbers and booleans as JavaScript writes them, block YAML, a lower-case shape that is not drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

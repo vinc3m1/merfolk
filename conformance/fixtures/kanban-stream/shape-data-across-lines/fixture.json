@@ -1,0 +1,9 @@
+{
+  "description": "Block shape data over lines is held until its closing brace and line break arrive.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

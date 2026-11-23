@@ -1,0 +1,158 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "Todo",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "Create Documentation",
+      "isGroup": false,
+      "label": "Create Documentation",
+      "level": 4,
+      "parentId": "Todo"
+    },
+    {
+      "id": "docs",
+      "isGroup": false,
+      "label": "Create Blog about the new diagram",
+      "level": 4,
+      "parentId": "Todo"
+    },
+    {
+      "id": "id7",
+      "isGroup": true,
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "id6",
+      "isGroup": false,
+      "label": "Create renderer so that it works in all cases. We also add some extra text here for testing purposes. And some more just for the extra flare.",
+      "level": 4,
+      "parentId": "id7"
+    },
+    {
+      "id": "id9",
+      "isGroup": true,
+      "label": "Ready for deploy",
+      "level": 2
+    },
+    {
+      "assigned": "knsv",
+      "id": "id8",
+      "isGroup": false,
+      "label": "Design grammar",
+      "level": 4,
+      "parentId": "id9"
+    },
+    {
+      "id": "id10",
+      "isGroup": true,
+      "label": "Ready for test",
+      "level": 2
+    },
+    {
+      "assigned": "K.Sveidqvist",
+      "id": "id4",
+      "isGroup": false,
+      "label": "Create parsing tests",
+      "level": 4,
+      "parentId": "id10",
+      "priority": "High",
+      "ticket": "MC-2038"
+    },
+    {
+      "assigned": "knsv",
+      "id": "id66",
+      "isGroup": false,
+      "label": "last item",
+      "level": 4,
+      "parentId": "id10",
+      "priority": "Very Low"
+    },
+    {
+      "id": "id11",
+      "isGroup": true,
+      "label": "Done",
+      "level": 2
+    },
+    {
+      "id": "id5",
+      "isGroup": false,
+      "label": "define getData",
+      "level": 4,
+      "parentId": "id11"
+    },
+    {
+      "id": "id2",
+      "isGroup": false,
+      "label": "Title of diagram is more than 100 chars when user duplicates diagram with 100 char",
+      "level": 4,
+      "parentId": "id11",
+      "priority": "Very High",
+      "ticket": "MC-2036"
+    },
+    {
+      "assigned": "knsv",
+      "id": "id3",
+      "isGroup": false,
+      "label": "Update DB function",
+      "level": 4,
+      "parentId": "id11",
+      "priority": "High",
+      "ticket": "MC-2037"
+    },
+    {
+      "id": "id12",
+      "isGroup": true,
+      "label": "Can't reproduce",
+      "level": 2
+    },
+    {
+      "id": "id3",
+      "isGroup": false,
+      "label": "Weird flickering in Firefox",
+      "level": 4,
+      "parentId": "id12"
+    }
+  ],
+  "sections": [
+    {
+      "id": "Todo",
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "id7",
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "id9",
+      "label": "Ready for deploy",
+      "level": 2
+    },
+    {
+      "id": "id10",
+      "label": "Ready for test",
+      "level": 2
+    },
+    {
+      "id": "id11",
+      "label": "Done",
+      "level": 2
+    },
+    {
+      "id": "id12",
+      "label": "Can't reproduce",
+      "level": 2
+    }
+  ]
+}

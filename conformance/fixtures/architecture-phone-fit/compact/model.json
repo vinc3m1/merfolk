@@ -1,0 +1,244 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:db-server",
+        "lhsId": "db",
+        "lhsSide": "L",
+        "range": {
+          "end": 230,
+          "endColumn": 21,
+          "endLine": 9,
+          "start": 214,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "rhsId": "server",
+        "rhsSide": "R"
+      },
+      {
+        "elementId": "edge:disk1-server",
+        "lhsId": "disk1",
+        "lhsSide": "T",
+        "range": {
+          "end": 254,
+          "endColumn": 24,
+          "endLine": 10,
+          "start": 235,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "rhsId": "server",
+        "rhsSide": "B"
+      },
+      {
+        "elementId": "edge:disk2-db",
+        "lhsId": "disk2",
+        "lhsSide": "T",
+        "range": {
+          "end": 274,
+          "endColumn": 20,
+          "endLine": 11,
+          "start": 259,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "rhsId": "db",
+        "rhsSide": "B"
+      }
+    ],
+    "groups": [
+      {
+        "elementId": "cluster:api",
+        "icon": "cloud",
+        "id": "api",
+        "range": {
+          "end": 43,
+          "endColumn": 26,
+          "endLine": 2,
+          "start": 22,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "title": "API"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:db",
+        "icon": "database",
+        "id": "db",
+        "kind": "service",
+        "parent": "api",
+        "range": {
+          "end": 86,
+          "endColumn": 42,
+          "endLine": 4,
+          "start": 49,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "title": "Database"
+      },
+      {
+        "elementId": "node:disk1",
+        "icon": "disk",
+        "id": "disk1",
+        "kind": "service",
+        "parent": "api",
+        "range": {
+          "end": 126,
+          "endColumn": 40,
+          "endLine": 5,
+          "start": 91,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "title": "Storage"
+      },
+      {
+        "elementId": "node:disk2",
+        "icon": "disk",
+        "id": "disk2",
+        "kind": "service",
+        "parent": "api",
+        "range": {
+          "end": 166,
+          "endColumn": 40,
+          "endLine": 6,
+          "start": 131,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "title": "Storage"
+      },
+      {
+        "elementId": "node:server",
+        "icon": "server",
+        "id": "server",
+        "kind": "service",
+        "parent": "api",
+        "range": {
+          "end": 208,
+          "endColumn": 42,
+          "endLine": 7,
+          "start": 171,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "title": "Server"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 127,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 91,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 167,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 131,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 209,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 171,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 231,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 214,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 255,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 235,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 275,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 259,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "An x-axis range where the start and end are identical (0 --> 0), with a line plot (\"dirac\") — an edge case where the axis has zero width, producing a zero-width vertical line rather than a normal sloped one.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/x-axis-range-same-value.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

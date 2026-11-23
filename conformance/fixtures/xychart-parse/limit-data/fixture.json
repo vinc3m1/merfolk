@@ -1,0 +1,15 @@
+{
+  "description": "Data points past maxNodes: MF3002, a documented difference (Mermaid has no limit).",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 4
+  },
+  "mermaid": "accept",
+  "mermaidException": "merfolk limits data points to maxNodes",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

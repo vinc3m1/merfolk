@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A",
+        "B"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "classes": [
+        "blue"
+      ],
+      "id": "A",
+      "label": "My text here",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B",
+      "label": "B",
+      "styles": [
+        "fill:#f9F",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [
+    {
+      "id": "blue",
+      "styles": [
+        "fill:#66f",
+        "stroke:#333",
+        "stroke-width:2px",
+        "color:#ff6"
+      ],
+      "textStyles": [
+        "fill:#ff6"
+      ]
+    }
+  ],
+  "diagramType": "block",
+  "edges": []
+}

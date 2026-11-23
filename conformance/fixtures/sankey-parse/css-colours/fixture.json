@@ -1,0 +1,11 @@
+{
+  "description": "CSS colour names khroma's table lacks (steelblue, tomato, cyan) as linkColor and nodeColors: a browser paints them, so they are kept and drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "model": {
+    "plots": [],
+    "type": "xychart",
+    "xAxis": {
+      "categories": [],
+      "kind": "band",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "-Infinity",
+      "min": "Infinity",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

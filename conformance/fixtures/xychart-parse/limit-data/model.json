@@ -1,0 +1,72 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 28,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": ""
+      }
+    ],
+    "type": "xychart",
+    "xAxis": {
+      "kind": "linear",
+      "max": "3",
+      "min": "1",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "3",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "model": {
+    "database": [
+      0
+    ],
+    "edges": [],
+    "nodes": [
+      {
+        "columns": "-1",
+        "elementId": "block:root",
+        "id": "root",
+        "label": null,
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        },
+        "type": "composite"
+      }
+    ],
+    "type": "block"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 11,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 24,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

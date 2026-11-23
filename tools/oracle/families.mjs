@@ -595,6 +595,218 @@ function projectQuadrant(db, diagramType) {
   };
 }
 
+// ---- XY chart and radar chart ----
+
+/**
+ * The XY chart DB (`getXYChartData()`): the x-axis (`band`: its categories; `linear`: min and max)
+ * and the y-axis (min and max, Infinity and -Infinity before any data), each with its title; the
+ * plots in source order: `type` (`bar`, `line`), `title`, `data` as the database's `[x, value]` pairs
+ * (a value the series lacks is null), a line's `pointLabels`; and `orientation`, the chart config's
+ * `chartOrientation` as the renderer reads it (`horizontal`, else `vertical`). Numbers that JSON cannot
+ * hold are their String().
+ */
+function projectXyChart(db, diagramType) {
+  const data = db.getXYChartData();
+  const axis = (a) =>
+    a.type === 'band'
+      ? { categories: strList(a.categories), max: null, min: null, title: str(a.title), type: 'band' }
+      : { categories: [], max: plain(a.max), min: plain(a.min), title: str(a.title), type: 'linear' };
+  const plots = data.plots.map((p) => ({
+    data: p.data.map(([x, v]) => [str(x), v === undefined ? null : plain(v)]),
+    pointLabels: Array.isArray(p.pointLabels) ? strList(p.pointLabels) : null,
+    title: str(p.title),
+    type: p.type,
+  }));
+  const orientation = db.getChartConfig().chartOrientation === 'horizontal' ? 'horizontal' : 'vertical';
+  return { ...common(db), diagramType, orientation, plots, xAxis: axis(data.xAxis), yAxis: axis(data.yAxis) };
+}
+
+/**
+ * The radar DB: `axes` (`name`, `label`), `curves` (`name`, `label`, `entries`, in axis order for
+ * entries written with axis names) and `options` (`showLegend`, `ticks` (at most 32), `max` (null
+ * when unset), `min`, `graticule`).
+ */
+function projectRadar(db, diagramType) {
+  const axes = db.getAxes().map((a) => ({ label: str(a.label), name: str(a.name) }));
+  const curves = db.getCurves().map((c) => ({ entries: c.entries.map(plain), label: str(c.label), name: str(c.name) }));
+  const o = db.getOptions();
+  const options = { graticule: str(o.graticule), max: plain(o.max), min: plain(o.min), showLegend: o.showLegend === true, ticks: plain(o.ticks) };
+  return { ...common(db), axes, curves, diagramType, options };
+}
+// ---- Sankey ----
+
+/**
+ * The sankey DB (sankeyDB.ts): `nodes` in first-mention order (each `id`, after Mermaid's
+ * sanitizeText), `links` in source order (`source`, `target`, and `value`, JavaScript's `parseFloat` of
+ * the third field as `String()` writes it: `NaN`, `Infinity`, `-0` is `0`), and `config`, the sankey
+ * settings the renderer reads (`getConfig().sankey`, after the source's frontmatter and directives:
+ * `width`, `height`, `linkColor`, `nodeAlignment`, `showValues`, `prefix`, `suffix`, `nodeWidth`,
+ * `nodePadding`, `labelStyle`, `nodeColors`, `useMaxWidth`), each as Mermaid holds it.
+ */
+function projectSankey(db, diagramType) {
+  const graph = db.getGraph();
+  const cfg = db.getConfig?.() ?? {};
+  const config = {};
+  for (const k of SANKEY_SETTINGS) config[k] = cfg[k] === undefined ? null : plain(cfg[k]);
+  return {
+    ...common(db),
+    config,
+    diagramType,
+    links: graph.links.map((l) => ({ source: str(l.source), target: str(l.target), value: String(l.value) })),
+    nodes: graph.nodes.map((n) => ({ id: str(n.id) })),
+  };
+}
+
+/**
+ * What Mermaid's sankey renderer drew, read off its SVG (rendered under jsdom: d3-sankey's layout
+ * needs no text measurement, so every number but the view box is Mermaid's own): `nodes` in the
+ * database's order (`x`, `y` from the group's `translate`, `width`, `height`, `fill`), `links` in
+ * order (`d`, `stroke` (a gradient as `gradient:<from>><to>` from its two stops), `strokeWidth`, and
+ * the gradient's `x1` and `x2`), and `labels` (`x`, `y`, `dy`, `anchor`, `class`, `text`). Numbers are
+ * as the attributes hold them: JavaScript's `String()` of the doubles.
+ */
+export function drawnSankey(svg) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const nodes = [...doc.querySelectorAll('g.nodes > g.node')].map((g) => {
+    const m = /^translate\(([^,]*),([^)]*)\)$/.exec(g.getAttribute('transform') ?? '');
+    const r = g.querySelector('rect');
+    return { fill: r?.getAttribute('fill') ?? null, height: r?.getAttribute('height') ?? null, width: r?.getAttribute('width') ?? null, x: m ? m[1] : null, y: m ? m[2] : null };
+  });
+  const links = [...doc.querySelectorAll('g.links > g.link')].map((g) => {
+    const p = g.querySelector('path');
+    const grad = g.querySelector('linearGradient');
+    let stroke = p?.getAttribute('stroke') ?? null;
+    const out = { d: p?.getAttribute('d') ?? null, strokeWidth: p?.getAttribute('stroke-width') ?? null };
+    if (grad) {
+      const stops = [...grad.querySelectorAll('stop')].map((s) => s.getAttribute('stop-color'));
+      stroke = `gradient:${stops[0]}>${stops[1]}`;
+      out.x1 = grad.getAttribute('x1');
+      out.x2 = grad.getAttribute('x2');
+    }
+    out.stroke = stroke;
+    return out;
+  });
+  const labels = [...doc.querySelectorAll('g.node-labels > text')].map((t) => ({
+    anchor: t.getAttribute('text-anchor'),
+    class: t.getAttribute('class'),
+    dy: t.getAttribute('dy'),
+    text: unencodeEntities(t.textContent),
+    x: t.getAttribute('x'),
+    y: t.getAttribute('y'),
+  }));
+  return { labels, links, nodes };
+}
+
+const SANKEY_SETTINGS = ['width', 'height', 'linkColor', 'nodeAlignment', 'showValues', 'prefix', 'suffix', 'nodeWidth', 'nodePadding', 'labelStyle', 'nodeColors', 'useMaxWidth'];
+
+// ---- Block diagram ----
+
+/**
+ * The block DB: every block in `getBlocksFlat()` order (the database's map, root first, a space block
+ * and each of its copies `<id>-<k>`, blocks a `class` statement made), each with `id`, `type`, `label`,
+ * `widthInColumns`, `columns`, `width` (a space's count), `directions` (a block arrow's, as lexed),
+ * `classes`, `styles`, `colorIndex` (a composite's palette slot) and `children` (the ids of the blocks
+ * the hierarchy holds under it, null for a block whose id is undefined); `edges` (`getEdges()`: `id`
+ * (`<count>-<start>-<end>`), `start`, `end`, `label`, `arrowTypeStart`, `arrowTypeEnd`, `thickness`,
+ * `pattern`, `directions`); `classDefs` (`getClasses()`: `id`, `styles`, `textStyles`). Mermaid's
+ * made-up ids (`generateId`'s `id-<random>-<count>`, for space blocks and composites without an id)
+ * become `generated-<k>` in the order their blocks appear, wherever they appear (labels too).
+ */
+function projectBlock(db, diagramType) {
+  const flat = db.getBlocksFlat();
+  const names = new Map();
+  for (const b of flat) {
+    const m = typeof b?.id === 'string' ? /^id-[0-9a-z]{1,12}-\d+/.exec(b.id) : null;
+    if (m && !names.has(m[0])) names.set(m[0], 'generated-' + (names.size + 1));
+  }
+  const rename = (v) =>
+    v === undefined || v === null ? null : unencodeEntities(String(v)).replace(/id-[0-9a-z]{1,12}-\d+/g, (g) => names.get(g) ?? g);
+  const blocks = flat.map((b) => ({
+    children: Array.isArray(b.children) ? b.children.map((c) => rename(c?.id)) : [],
+    classes: strList(b.classes),
+    colorIndex: plain(b.colorIndex),
+    columns: plain(b.columns),
+    directions: strList(b.directions),
+    id: rename(b.id),
+    label: rename(b.label),
+    styles: strList(b.styles),
+    type: str(b.type),
+    width: plain(b.width),
+    widthInColumns: plain(b.widthInColumns),
+  }));
+  const edges = db.getEdges().map((e) => ({
+    arrowTypeEnd: str(e.arrowTypeEnd),
+    arrowTypeStart: str(e.arrowTypeStart),
+    directions: strList(e.directions),
+    end: rename(e.end),
+    id: rename(e.id),
+    label: rename(e.label),
+    pattern: str(e.pattern),
+    start: rename(e.start),
+    thickness: str(e.thickness),
+  }));
+  const classDefs = [...db.getClasses().values()].map((c) => ({ id: str(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) }));
+  return { ...common(db), blocks, classDefs, diagramType, edges };
+}
+
+// ---- Architecture ----
+
+/**
+ * The architecture DB: `groups`, `nodes` (services, then junctions, as populateDb adds them: each
+ * `id`, `type`, `icon`, `iconText`, `title`, `in`), `edges` (each end's id, side, arrow (`lhsInto`,
+ * `rhsInto`) and `{group}` modifier, and the label `title`), the `align` hints (`layoutHints`), and
+ * the settings the renderer reads (`config`: `padding`, `iconSize`, `fontSize`).
+ */
+function projectArchitecture(db, diagramType) {
+  const groups = db.getGroups().map((g) => ({ icon: str(g.icon), id: str(g.id), in: str(g.in), title: str(g.title) }));
+  const nodes = db.getNodes().map((n) => ({
+    icon: str(n.icon),
+    iconText: str(n.iconText),
+    id: str(n.id),
+    in: str(n.in),
+    title: str(n.title),
+    type: str(n.type),
+  }));
+  const edges = db.getEdges().map((e) => ({
+    lhsDir: str(e.lhsDir),
+    lhsGroup: bool(e.lhsGroup),
+    lhsId: str(e.lhsId),
+    lhsInto: bool(e.lhsInto),
+    rhsDir: str(e.rhsDir),
+    rhsGroup: bool(e.rhsGroup),
+    rhsId: str(e.rhsId),
+    rhsInto: bool(e.rhsInto),
+    title: str(e.title),
+  }));
+  const layoutHints = db.getLayoutHints().map((h) => ({ direction: str(h.direction), members: strList(h.members) }));
+  const config = db.getConfig();
+  return {
+    ...common(db),
+    config: { fontSize: plain(config.fontSize), iconSize: plain(config.iconSize), padding: plain(config.padding) },
+    diagramType,
+    edges,
+    groups,
+    layoutHints,
+    nodes,
+  };
+}
+
+// ---- Packet ----
+
+/**
+ * The packet DB: its rows (`words`, as populate packs the blocks into rows of `bitsPerRow` bits, a
+ * block across a row's end split, each piece `start`, `end`, `bits` (one less than its width for a
+ * split piece, as Mermaid counts it) and `label`), and the settings the renderer reads (`config`, as
+ * getConfig() gives it: `paddingY` already 10 more with `showBits`).
+ */
+function projectPacket(db, diagramType) {
+  const words = db.getPacket().map((w) => w.map((b) => ({ bits: plain(b.bits), end: plain(b.end), label: str(b.label), start: plain(b.start) })));
+  const c = db.getConfig();
+  const config = {};
+  for (const k of ['bitOrder', 'bitWidth', 'bitsPerRow', 'paddingX', 'paddingY', 'rowHeight', 'showBits']) config[k] = plain(c[k]);
+  return { ...common(db), config, diagramType, words };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -696,6 +908,63 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
     specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
+  },
+  xychart: {
+    diagramTypes: ['xychart'],
+    detectorIds: ['xychart'],
+    project: projectXyChart,
+    // Every axis keeps its type, title and categories; every plot its type, title and data.
+    compact: (p) => strip(p, keep(['orientation', 'plots', 'xAxis', 'yAxis', 'type', 'title', 'categories', 'data'])),
+    specs: ['packages/mermaid/src/diagrams/xychart'],
+  },
+  radar: {
+    diagramTypes: ['radar'],
+    detectorIds: ['radar'],
+    project: projectRadar,
+    // Every axis and curve keeps its name and label, every curve its entries; the options all of theirs but an unset max.
+    compact: (p) => strip(p, keep(['axes', 'curves', 'options', 'name', 'label', 'entries', 'graticule', 'min', 'showLegend', 'ticks']), ['min']),
+    specs: ['packages/mermaid/src/diagrams/radar'],
+    // The Langium grammar's own tests, which call the parser package's `radarParse` helper.
+    tests: ['packages/parser/tests/radar.test.ts'],
+    recordCalls: ['radarParse'],
+  },
+  sankey: {
+    diagramTypes: ['sankey'],
+    detectorIds: ['sankey'],
+    project: projectSankey,
+    // Every node keeps its id; every link its ends and value; the settings all of theirs but nodeColors.
+    compact: (p) => strip(p, keep(['nodes', 'links', 'config', 'id', 'source', 'target', 'value', ...SANKEY_SETTINGS.filter((k) => k !== 'nodeColors')])),
+    specs: ['packages/mermaid/src/diagrams/sankey'],
+    // The spec prepares its texts with the diagram's own helper before it calls the grammar directly.
+    passThrough: ['prepareTextForParsing'],
+    // Its e2e fixtures set what they test (alignment, colours, widths) in the frontmatter's config.
+    e2eConfig: true,
+    // What the renderer drew is recorded too (`drawn`): the layout is d3-sankey's, without text.
+    drawn: drawnSankey,
+  },
+  block: {
+    diagramTypes: ['block'],
+    detectorIds: ['block'],
+    project: projectBlock,
+    // Every block keeps its id, type, label and children; an edge its id, start, end and arrow types.
+    compact: (p) =>
+      strip(p, keep(['blocks', 'edges', 'classDefs', 'id', 'type', 'label', 'children', 'start', 'end', 'arrowTypeStart', 'arrowTypeEnd'])),
+    specs: ['packages/mermaid/src/diagrams/block'],
+  },
+  architecture: {
+    diagramTypes: ['architecture'],
+    detectorIds: ['architecture'],
+    project: projectArchitecture,
+    compact: (p) => strip(p, keep(['groups', 'nodes', 'edges', 'id', 'type', 'lhsId', 'rhsId', 'lhsDir', 'rhsDir', 'direction', 'members'])),
+    // The Langium grammar's own tests call the parser package's `architectureParse` helper.
+    specs: ['packages/mermaid/src/diagrams/architecture', 'packages/parser/tests/architecture.test.ts'],
+  },
+  packet: {
+    diagramTypes: ['packet'],
+    detectorIds: ['packet'],
+    project: projectPacket,
+    compact: (p) => strip(p, keep(['words', 'start', 'end', 'bits', 'label', 'showBits'])),
+    specs: ['packages/mermaid/src/diagrams/packet', 'packages/parser/tests/packet.test.ts'],
   },
 };
 

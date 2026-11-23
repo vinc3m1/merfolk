@@ -1,0 +1,301 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 25,
+          "endColumn": 19,
+          "endLine": 2,
+          "start": 7,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "source": "Salary",
+        "target": "Budget",
+        "value": "4000"
+      },
+      {
+        "elementId": "link:1",
+        "range": {
+          "end": 47,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 26,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "source": "Freelance",
+        "target": "Budget",
+        "value": "1200"
+      },
+      {
+        "elementId": "link:2",
+        "range": {
+          "end": 67,
+          "endColumn": 20,
+          "endLine": 4,
+          "start": 48,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "source": "Budget",
+        "target": "Housing",
+        "value": "1500"
+      },
+      {
+        "elementId": "link:3",
+        "range": {
+          "end": 83,
+          "endColumn": 16,
+          "endLine": 5,
+          "start": 68,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "source": "Budget",
+        "target": "Food",
+        "value": "600"
+      },
+      {
+        "elementId": "link:4",
+        "range": {
+          "end": 104,
+          "endColumn": 21,
+          "endLine": 6,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "source": "Budget",
+        "target": "Transport",
+        "value": "300"
+      },
+      {
+        "elementId": "link:5",
+        "range": {
+          "end": 124,
+          "endColumn": 20,
+          "endLine": 7,
+          "start": 105,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "source": "Budget",
+        "target": "Savings",
+        "value": "1800"
+      },
+      {
+        "elementId": "link:6",
+        "range": {
+          "end": 150,
+          "endColumn": 26,
+          "endLine": 8,
+          "start": 125,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "source": "Budget",
+        "target": "Fun and games",
+        "value": "1000"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:Salary",
+        "id": "Salary",
+        "range": {
+          "end": 13,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 7,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "node:Budget",
+        "id": "Budget",
+        "range": {
+          "end": 20,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "node:Freelance",
+        "id": "Freelance",
+        "range": {
+          "end": 35,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 26,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "node:Housing",
+        "id": "Housing",
+        "range": {
+          "end": 62,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 55,
+          "startColumn": 8,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "node:Food",
+        "id": "Food",
+        "range": {
+          "end": 79,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 75,
+          "startColumn": 8,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "node:Transport",
+        "id": "Transport",
+        "range": {
+          "end": 100,
+          "endColumn": 17,
+          "endLine": 6,
+          "start": 91,
+          "startColumn": 8,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "node:Savings",
+        "id": "Savings",
+        "range": {
+          "end": 119,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 112,
+          "startColumn": 8,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "node:Fun and games",
+        "id": "Fun and games",
+        "range": {
+          "end": 145,
+          "endColumn": 21,
+          "endLine": 8,
+          "start": 132,
+          "startColumn": 8,
+          "startLine": 8
+        }
+      }
+    ],
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 26,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 68,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 105,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 125,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "config": {
+    "bitOrder": "descending",
+    "bitWidth": 32,
+    "bitsPerRow": 16,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 8,
+        "end": 7,
+        "label": "DATA",
+        "start": 0
+      },
+      {
+        "bits": 4,
+        "end": 11,
+        "label": "TYPE",
+        "start": 8
+      },
+      {
+        "bits": 1,
+        "end": 12,
+        "label": "EN",
+        "start": 12
+      },
+      {
+        "bits": 3,
+        "end": 15,
+        "label": "RESERVED",
+        "start": 13
+      }
+    ]
+  ]
+}

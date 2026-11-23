@@ -140,7 +140,8 @@ package enum Adaptations {
     package static let hideFooter = "hideFooter"
 
     /// A pie chart's legend drawn below the pie (Mermaid's `legendPosition: bottom`) where it was
-    /// authored beside it, so the chart is about as wide as the pie alone.
+    /// authored beside it, so the chart is about as wide as the pie alone; a fitted radar chart's legend
+    /// below the chart instead of at its top right.
     package static let legendBelow = "legendBelow"
 
     /// A Gantt chart drawn for a phone: the task names in a column at the left that the view keeps in
@@ -151,6 +152,18 @@ package enum Adaptations {
     /// A user journey's tasks stacked as cards down the width, each with its face and people, instead of Mermaid's row.
     package static let stackTasks = "stackTasks"
 
-    /// A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept.
+    /// A chart drawn as wide as the width class, its text sizes kept: a quadrant chart instead of Mermaid's
+    /// 500 points, an XY chart instead of its 700 (crowded x-axis labels turned), a radar chart instead of
+    /// its 700 (the radius as large as its labels leave room for), a Sankey diagram instead of its 600 (its
+    /// labels wrapped between the columns and the chart taller to hold them).
     package static let fitChart = "fitChart"
+
+    /// A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width.
+    package static let reflowColumns = "reflowColumns"
+    /// A packet diagram's fields packed into rows of fewer bits (a whole fraction of `bitsPerRow`), so the rows fit the width.
+    package static let splitRows = "splitRows"
+
+    /// An architecture diagram's grid turned across its diagonal, so a row of services runs down: each
+    /// edge keeps the sides it joins, turned with the grid (left and top swap, right and bottom).
+    package static let turnGrid = "turnGrid"
 }

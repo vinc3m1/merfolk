@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/knsv2.html block 1"
+  ],
+  "description": "Block diagram documentation example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/block.md block 6",
+  "stages": [
+    "mermaidDb"
+  ]
+}

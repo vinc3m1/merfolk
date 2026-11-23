@@ -1,0 +1,81 @@
+import Testing
+@_spi(Preview) @testable import MerfolkCore
+
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../BlockSceneTest.kt.
+// The block diagram scene, where a fixture alone would not say what is wrong.
+struct BlockSceneTests {
+    private struct Failure: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    private func scene(_ source: String, _ width: Double?) throws -> Scene {
+        guard let model = Merfolk().parse(source).model else { throw Failure(description: "no model") }
+        let viewport = width.map { Viewport(WidthClass.of($0)) } ?? Viewport.unbounded
+        guard let scene = Merfolk().scene(model, TestTextMeasurer(), viewport: viewport, policy: .adaptive).scene else {
+            throw Failure(description: "no scene")
+        }
+        return scene
+    }
+
+    private func centre(_ b: Box) -> Point { Point(b.x + b.width / 2.0, b.y + b.height / 2.0) }
+
+    /// Every link's last piece runs towards its target, from outside the target's box: the arrowhead
+    /// points into the block it ends at, never back out of it.
+    private func expectLinksPointIn(_ source: String, _ s: Scene, _ label: String) throws {
+        guard case .block(let model) = Merfolk().parse(source).model else { throw Failure(description: "\(label): no block model") }
+        var byId: [String: SceneElement] = [:]
+        for e in s.elements { byId[e.id] = e }
+        var links = 0
+        for link in model.edges {
+            guard let e = byId[link.elementId] else { throw Failure(description: "\(label): no \(link.elementId)") }
+            guard let from = byId["block:" + (link.start ?? "")]?.bounds, let to = byId["block:" + (link.end ?? "")]?.bounds else {
+                throw Failure(description: "\(label): \(e.id) has no ends")
+            }
+            guard case .polyline(let line) = e.hitShape, line.points.count >= 2 else { throw Failure(description: "\(label): \(e.id) is no line") }
+            let tip = line.points[line.points.count - 1]
+            let before = line.points[line.points.count - 2]
+            let a = centre(from)
+            let b = centre(to)
+            let dot = (tip.x - before.x) * (b.x - a.x) + (tip.y - before.y) * (b.y - a.y)
+            #expect(dot > 0.0, "\(label): \(e.id) ends from \(before) to \(tip), away from its target")
+            let inside = before.x > to.x + 0.5 && before.x < to.x + to.width - 0.5 && before.y > to.y + 0.5 && before.y < to.y + to.height - 0.5
+            #expect(!inside, "\(label): \(e.id)'s last piece starts at \(before), inside its target \(to)")
+            links += 1
+        }
+        #expect(links > 0, "\(label)")
+    }
+
+    @Test func reflowedLinksPointIntoTheirTargets() throws {
+        // A short stadium reflowed right above a taller hexagon: the point halfway between their
+        // centres is inside the hexagon, where Mermaid's cut would turn the arrowhead back.
+        let source = "block-beta\n  columns 3\n  Frontend[\"Web app\"]:2 Mobile([\"Mobile app\"])\n  space:3\n"
+            + "  block:services:3\n    columns 3\n    Gateway{{\"API gateway\"}} Auth[\"Auth\"] Billing[\"Billing\"]\n  end\n"
+            + "  Users[(\"Users\")] Orders[(\"Orders\")] Invoices[(\"Invoices\")]\n"
+            + "  Frontend --> Gateway\n  Mobile --> Gateway\n  Gateway --> Auth\n  Billing --> Invoices\n"
+        for width in [240.0, 320.0, 390.0] {
+            let s = try scene(source, width)
+            #expect(s.report.adaptations == [Adaptations.reflowColumns], "\(width)")
+            try expectLinksPointIn(source, s, "\(width)")
+        }
+    }
+
+    @Test func aWhiteSpaceLabelTakesNoRoom() throws {
+        // Mermaid's HTML label collapses `<p> </p>` to 0 × 0: its arrow down is the polygon
+        // `12,0 0,-4 8,-4 8,-12 16,-12 16,-4 24,-4`, 24 by 12, with no text drawn.
+        let s = try scene("block-beta\n  a<[\" \"]>(down)\n  b[\" \"] -- \" \" --> c\n", nil)
+        guard let a = s.elements.first(where: { $0.id == "block:a" })?.bounds else { throw Failure(description: "no block:a") }
+        #expect(abs(a.width - 24.0) < 1e-9, "\(a.width)")
+        #expect(abs(a.height - 12.0) < 1e-9, "\(a.height)")
+        var texts: [String] = []
+        var stack = Array(s.ops.reversed())
+        while let op = stack.popLast() {
+            switch op {
+            case .group(let g): stack.append(contentsOf: g.ops.reversed())
+            case .text(let t): texts.append(t.text)
+            default: break
+            }
+        }
+        #expect(texts == ["c"])
+        #expect(s.elements.first(where: { $0.kind == .edge })?.labelBounds == nil)
+    }
+}

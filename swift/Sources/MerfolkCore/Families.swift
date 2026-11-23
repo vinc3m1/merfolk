@@ -1,12 +1,9 @@
 // The one place that knows every diagram family: internal. Port changes line by line to Families.kt.
 //
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
-// scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift, ErFamily.swift,
-// PieFamily.swift, GanttFamily.swift, MindmapFamily.swift, TimelineFamily.swift, GitGraphFamily.swift,
-// JourneyFamily.swift and QuadrantFamily.swift for the others), and its model in its own file
-// (FlowchartModel.swift, SequenceModel.swift, StateModel.swift, ClassModel.swift, ErModel.swift,
-// PieModel.swift, GanttModel.swift, MindmapModel.swift, TimelineModel.swift, GitGraphModel.swift,
-// JourneyModel.swift, QuadrantModel.swift). Everything is wired here and in DiagramModel, so a family adds
+// scene for flowcharts; one <Name>Family.swift for each other family, such as SequenceFamily.swift or
+// PieFamily.swift), and its model in its own file (FlowchartModel.swift, then one <Name>Model.swift for
+// each other family). Everything is wired here and in DiagramModel, so a family adds
 // code to its own files and a line here.
 
 enum Families {
@@ -60,6 +57,24 @@ enum Families {
         case .quadrant:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = QuadrantFamily.parse(context)
+        case .xyChart:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = XyChartFamily.parse(context)
+        case .radar:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = RadarFamily.parse(context)
+        case .sankey:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = SankeyFamily.parse(context)
+        case .block:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = BlockFamily.parse(context)
+        case .packet:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = PacketFamily.parse(context)
+        case .architecture:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = ArchitectureFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -94,6 +109,13 @@ enum Families {
         case .gitGraph(let m): GitGraphFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .journey(let m): JourneyFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .quadrant(let m): QuadrantFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .xyChart(let m): XyChartFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .radar(let m): RadarFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .sankey(let m): SankeyFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .block(let m): BlockFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .packet(let m): PacketFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .architecture(let m):
+            ArchitectureFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -112,6 +134,12 @@ enum Families {
         case .gitGraph(let m): GitGraphFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .journey(let m): JourneyFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .quadrant(let m): QuadrantFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .xyChart(let m): XyChartFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .radar(let m): RadarFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .sankey(let m): SankeyFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .block(let m): BlockFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .packet(let m): PacketFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .architecture(let m): ArchitectureFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -138,9 +166,18 @@ enum Families {
         case .mindmap(let m): .mindmap(MindmapFamily.withDirection(m, direction))
         case .timeline(let m): .timeline(TimelineFamily.withDirection(m, direction))
         case .gitGraph(let m): .gitGraph(GitGraphFamily.withDirection(m, direction))
-        // Nor do user journeys and quadrant charts.
+        // Nor do user journeys, quadrant charts, XY charts and radar charts.
         case .journey: model
         case .quadrant: model
+        case .xyChart: model
+        case .radar: model
+        // Nor does a Sankey diagram: it always flows left to right.
+        case .sankey: model
+        // Nor do block diagrams.
+        case .block: model
+        // Nor do packet and architecture diagrams.
+        case .packet: model
+        case .architecture: model
         }
     }
 
@@ -159,6 +196,12 @@ enum Families {
         case .gitGraph: GitGraphFamily.supported
         case .journey: JourneyFamily.supported
         case .quadrant: QuadrantFamily.supported
+        case .xyChart: XyChartFamily.supported
+        case .radar: RadarFamily.supported
+        case .sankey: SankeyFamily.supported
+        case .block: BlockFamily.supported
+        case .packet: PacketFamily.supported
+        case .architecture: ArchitectureFamily.supported
         }
     }
 
@@ -166,7 +209,8 @@ enum Families {
     static var familyCodes: [DiagnosticCode] {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
             + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes + JourneyFamily.codes
-            + QuadrantFamily.codes
+            + QuadrantFamily.codes + XyChartFamily.codes + RadarFamily.codes + SankeyFamily.codes + BlockFamily.codes
+            + PacketFamily.codes + ArchitectureFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

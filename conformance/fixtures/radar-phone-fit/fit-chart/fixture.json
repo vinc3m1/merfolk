@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the chart is as wide as the width class, the radius as large as the side labels leave room for, the title above and the legend below (fitChart, legendBelow); as authored and wide, Mermaid's 700.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

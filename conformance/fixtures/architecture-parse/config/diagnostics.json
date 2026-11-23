@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'architecture.seed' is ignored: merfolk does not use it",
+      "range": {
+        "end": 86,
+        "endColumn": 9,
+        "endLine": 7,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 7
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'architecture.randomize' is ignored: merfolk does not use it",
+      "range": {
+        "end": 103,
+        "endColumn": 14,
+        "endLine": 8,
+        "start": 94,
+        "startColumn": 5,
+        "startLine": 8
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'architecture.idealEdgeLengthMultiplier' is ignored: merfolk does not use it",
+      "range": {
+        "end": 139,
+        "endColumn": 30,
+        "endLine": 9,
+        "start": 114,
+        "startColumn": 5,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'architecture.seed' is ignored: merfolk does not use it",
+      "range": {
+        "end": 86,
+        "endColumn": 9,
+        "endLine": 7,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 7
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'architecture.randomize' is ignored: merfolk does not use it",
+      "range": {
+        "end": 103,
+        "endColumn": 14,
+        "endLine": 8,
+        "start": 94,
+        "startColumn": 5,
+        "startLine": 8
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'architecture.idealEdgeLengthMultiplier' is ignored: merfolk does not use it",
+      "range": {
+        "end": 139,
+        "endColumn": 30,
+        "endLine": 9,
+        "start": 114,
+        "startColumn": 5,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ]
+}

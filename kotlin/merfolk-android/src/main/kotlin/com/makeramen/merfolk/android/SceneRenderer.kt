@@ -2,10 +2,12 @@ package com.makeramen.merfolk.android
 
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathEffect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -187,7 +189,28 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                             drawShape(canvas, op, fill)
                         }
                     }
-                    if (op.stroke != null) {
+                    val gradient = op.stroke?.gradient
+                    if (op.stroke != null && gradient != null && op.stroke.width > 0.0) {
+                        // A gradient stroke (a Sankey diagram's link): each end colour held past its
+                        // end, as SVG's gradient is. The paint's own colour is opaque so it does not
+                        // fade the shader.
+                        val from = color(gradient.from, palette, colors)
+                        val to = color(gradient.to, palette, colors)
+                        val shader = op.shader?.takeIf { op.shaderFrom == from && op.shaderTo == to } ?: LinearGradient(
+                            gradient.x1.toFloat(), gradient.y1.toFloat(), gradient.x2.toFloat(), gradient.y2.toFloat(), from, to,
+                            Shader.TileMode.CLAMP,
+                        ).also {
+                            op.shader = it
+                            op.shaderFrom = from
+                            op.shaderTo = to
+                        }
+                        stroke.color = android.graphics.Color.BLACK
+                        stroke.shader = shader
+                        stroke.strokeWidth = op.stroke.width.toFloat()
+                        stroke.pathEffect = op.dash
+                        drawShape(canvas, op, stroke)
+                        stroke.shader = null
+                    } else if (op.stroke != null) {
                         val c = color(op.stroke.color, palette, colors)
                         if (alpha(c) != 0 && op.stroke.width > 0.0) {
                             stroke.color = c
@@ -364,6 +387,11 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             val stroke: Stroke?,
             val dash: PathEffect?,
         ) : Prepared() {
+            /** A gradient stroke's shader, made on first draw and again when its colours change. */
+            var shader: LinearGradient? = null
+            var shaderFrom: Int = 0
+            var shaderTo: Int = 0
+
             companion object {
                 const val PATH = 0
                 const val RECT = 1

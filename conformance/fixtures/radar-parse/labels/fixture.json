@@ -1,0 +1,12 @@
+{
+  "description": "Labels in double or single quotes with Langium's escapes, an empty label, a name that starts with a keyword (maxi).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

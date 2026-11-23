@@ -1,0 +1,9 @@
+{
+  "description": "A two-link sankey chain (a->b->c) with sankey.nodeColors explicitly set for both a and b.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/custom-node-colors.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

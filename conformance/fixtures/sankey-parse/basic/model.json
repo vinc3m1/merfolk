@@ -1,0 +1,149 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 65,
+          "endColumn": 35,
+          "endLine": 4,
+          "start": 31,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "source": "Bio, conversion",
+        "target": "Liquid",
+        "value": "0.597"
+      },
+      {
+        "elementId": "link:1",
+        "range": {
+          "end": 94,
+          "endColumn": 27,
+          "endLine": 7,
+          "start": 68,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "source": "Liquid",
+        "target": "Say \"hi\"",
+        "value": "12"
+      },
+      {
+        "elementId": "link:2",
+        "range": {
+          "end": 124,
+          "endColumn": 30,
+          "endLine": 8,
+          "start": 95,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "source": "Liquid",
+        "target": "Gas",
+        "value": "1"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:Bio, conversion",
+        "id": "Bio, conversion",
+        "range": {
+          "end": 48,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 31,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "node:Liquid",
+        "id": "Liquid",
+        "range": {
+          "end": 59,
+          "endColumn": 29,
+          "endLine": 4,
+          "start": 49,
+          "startColumn": 19,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "node:Say \"hi\"",
+        "id": "Say \"hi\"",
+        "range": {
+          "end": 88,
+          "endColumn": 21,
+          "endLine": 7,
+          "start": 76,
+          "startColumn": 9,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "node:Gas",
+        "id": "Gas",
+        "range": {
+          "end": 105,
+          "endColumn": 11,
+          "endLine": 8,
+          "start": 102,
+          "startColumn": 8,
+          "startLine": 8
+        }
+      }
+    ],
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 31,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 68,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 95,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

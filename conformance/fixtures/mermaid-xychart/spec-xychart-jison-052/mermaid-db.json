@@ -1,0 +1,95 @@
+{
+  "diagramType": "xychart",
+  "orientation": "horizontal",
+  "plots": [
+    {
+      "data": [
+        [
+          "category1",
+          23
+        ],
+        [
+          "category 2",
+          45
+        ],
+        [
+          "category3",
+          56.6
+        ]
+      ],
+      "title": "barTitle1",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "category1",
+          11
+        ],
+        [
+          "category 2",
+          45.5
+        ],
+        [
+          "category3",
+          67
+        ]
+      ],
+      "title": "lineTitle1",
+      "type": "line"
+    },
+    {
+      "data": [
+        [
+          "category1",
+          13
+        ],
+        [
+          "category 2",
+          42
+        ],
+        [
+          "category3",
+          56.89
+        ]
+      ],
+      "title": "barTitle2",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "category1",
+          45
+        ],
+        [
+          "category 2",
+          99
+        ],
+        [
+          "category3",
+          12
+        ]
+      ],
+      "title": "lineTitle2",
+      "type": "line"
+    }
+  ],
+  "title": "Basic xychart",
+  "xAxis": {
+    "categories": [
+      "category1",
+      "category 2",
+      "category3"
+    ],
+    "title": "this is x axis",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 150,
+    "min": 10,
+    "title": "yaxisText",
+    "type": "linear"
+  }
+}

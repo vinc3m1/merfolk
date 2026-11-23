@@ -1,0 +1,156 @@
+{
+  "model": {
+    "accDescr": "Two services\nand an edge",
+    "accTitle": "The system",
+    "edges": [
+      {
+        "elementId": "edge:first-second",
+        "lhsId": "first",
+        "lhsSide": "R",
+        "range": {
+          "end": 243,
+          "endColumn": 22,
+          "endLine": 11,
+          "start": 224,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "rhsId": "second",
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:first",
+        "icon": "server",
+        "id": "first",
+        "kind": "service",
+        "range": {
+          "end": 46,
+          "endColumn": 47,
+          "endLine": 1,
+          "start": 18,
+          "startColumn": 19,
+          "startLine": 1
+        },
+        "title": "First"
+      },
+      {
+        "elementId": "node:second",
+        "icon": "server",
+        "id": "second",
+        "kind": "service",
+        "range": {
+          "end": 200,
+          "endColumn": 33,
+          "endLine": 10,
+          "start": 170,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "title": "Second"
+      }
+    ],
+    "title": "System",
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 17,
+        "endColumn": 18,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 19,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 80,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 116,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 168,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 118,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 222,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 170,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 244,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 224,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    }
+  ]
+}

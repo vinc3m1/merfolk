@@ -1,0 +1,40 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "generated-1",
+        "A"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "D"
+      ],
+      "colorIndex": 0,
+      "id": "generated-1",
+      "label": "",
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "D",
+      "label": "D",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "A",
+      "label": "A: I am a wide one",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

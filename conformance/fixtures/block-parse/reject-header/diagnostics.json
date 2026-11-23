@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected 'block-beta' or 'block', found 'blockade'",
+      "range": {
+        "end": 8,
+        "endColumn": 9,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected 'block-beta' or 'block', found 'blockade'",
+      "range": {
+        "end": 8,
+        "endColumn": 9,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "axes": [
+    {
+      "label": "Agility",
+      "name": "Agility"
+    },
+    {
+      "label": "Speed",
+      "name": "Speed"
+    },
+    {
+      "label": "Strength",
+      "name": "Strength"
+    },
+    {
+      "label": "Stamina",
+      "name": "Stam"
+    },
+    {
+      "label": "Intelligence",
+      "name": "Intel"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        2,
+        2,
+        3,
+        5,
+        0
+      ],
+      "label": "Naruto Uzumaki",
+      "name": "Ninja1"
+    },
+    {
+      "entries": [
+        2,
+        3,
+        4,
+        1,
+        5
+      ],
+      "label": "Sasuke",
+      "name": "Ninja2"
+    },
+    {
+      "entries": [
+        3,
+        2,
+        1,
+        5,
+        4
+      ],
+      "label": "Ninja3",
+      "name": "Ninja3"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "polygon",
+    "max": 8,
+    "min": 0,
+    "showLegend": true,
+    "ticks": 3
+  },
+  "title": "My favorite ninjas"
+}

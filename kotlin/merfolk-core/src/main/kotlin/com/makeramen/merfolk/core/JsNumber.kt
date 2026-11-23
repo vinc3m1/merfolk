@@ -93,6 +93,65 @@ internal object JsNumber {
     }
 
     /**
+     * JavaScript's `parseFloat(s)`: white space at the start is skipped, then the longest prefix that
+     * is `Infinity` or a decimal (an optional sign, digits with an optional point, `.` and digits, an
+     * optional exponent) is read as [parse] reads it, and the rest ignored: `12abc` is 12, `1e` is 1,
+     * `1.5.5` is 1.5, `0x10` is 0. NaN when no prefix is a number (`abc`, `.`, `-`, empty).
+     */
+    fun parseFloat(s: String): Double {
+        val n = s.length
+        var i = 0
+        while (i < n && CharClasses.isJsSpace(s[i])) i++
+        var negative = false
+        if (i < n && (s[i] == '+' || s[i] == '-')) {
+            negative = s[i] == '-'
+            i++
+        }
+        if (s.regionMatches(i, "Infinity", 0, 8)) return if (negative) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+        val intStart = i
+        while (i < n && CharClasses.isDigit(s[i])) i++
+        val intEnd = i
+        var fracStart = i
+        var fracEnd = i
+        if (i < n && s[i] == '.') {
+            var j = i + 1
+            while (j < n && CharClasses.isDigit(s[j])) j++
+            // `1.` is a decimal; `.` alone is not.
+            if (j > i + 1 || intEnd > intStart) {
+                fracStart = i + 1
+                fracEnd = j
+                i = j
+            }
+        }
+        if (intEnd == intStart && fracEnd == fracStart) return Double.NaN
+        var exponent = 0
+        if (i < n && (s[i] == 'e' || s[i] == 'E')) {
+            var j = i + 1
+            var expNegative = false
+            if (j < n && (s[j] == '+' || s[j] == '-')) {
+                expNegative = s[j] == '-'
+                j++
+            }
+            val d = j
+            var e = 0
+            while (j < n && CharClasses.isDigit(s[j])) {
+                if (e < 99999) e = e * 10 + (s[j] - '0')
+                if (e > 99999) e = 99999
+                j++
+            }
+            // An exponent with no digits is not part of the number.
+            if (j > d) exponent = if (expNegative) -e else e
+        }
+        val fixed = StringBuilder(n + 12)
+        if (intEnd > intStart) fixed.append(s, intStart, intEnd) else fixed.append('0')
+        fixed.append('.')
+        if (fracEnd > fracStart) fixed.append(s, fracStart, fracEnd) else fixed.append('0')
+        fixed.append('e').append(exponent)
+        val v = fixed.toString().toDouble()
+        return if (negative) -v else v
+    }
+
+    /**
      * The digits of [s] from [start] to [end] in [radix] (2, 8 or 16) as a double, rounded once to
      * the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
      */

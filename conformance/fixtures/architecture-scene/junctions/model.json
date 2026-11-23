@@ -1,0 +1,371 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:left_disk-junctionCenter",
+        "lhsId": "left_disk",
+        "lhsSide": "R",
+        "range": {
+          "end": 301,
+          "endColumn": 36,
+          "endLine": 10,
+          "start": 270,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "rhsId": "junctionCenter",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:top_disk-junctionCenter",
+        "lhsId": "top_disk",
+        "lhsSide": "B",
+        "range": {
+          "end": 336,
+          "endColumn": 35,
+          "endLine": 11,
+          "start": 306,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "rhsId": "junctionCenter",
+        "rhsSide": "T"
+      },
+      {
+        "elementId": "edge:bottom_disk-junctionCenter",
+        "lhsId": "bottom_disk",
+        "lhsSide": "T",
+        "range": {
+          "end": 374,
+          "endColumn": 38,
+          "endLine": 12,
+          "start": 341,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "rhsId": "junctionCenter",
+        "rhsSide": "B"
+      },
+      {
+        "elementId": "edge:junctionCenter-junctionRight",
+        "lhsId": "junctionCenter",
+        "lhsSide": "R",
+        "range": {
+          "end": 414,
+          "endColumn": 40,
+          "endLine": 13,
+          "start": 379,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "rhsId": "junctionRight",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:top_gateway-junctionRight",
+        "lhsId": "top_gateway",
+        "lhsSide": "B",
+        "range": {
+          "end": 451,
+          "endColumn": 37,
+          "endLine": 14,
+          "start": 419,
+          "startColumn": 5,
+          "startLine": 14
+        },
+        "rhsId": "junctionRight",
+        "rhsSide": "T"
+      },
+      {
+        "elementId": "edge:bottom_gateway-junctionRight",
+        "lhsId": "bottom_gateway",
+        "lhsSide": "T",
+        "range": {
+          "end": 491,
+          "endColumn": 40,
+          "endLine": 15,
+          "start": 456,
+          "startColumn": 5,
+          "startLine": 15
+        },
+        "rhsId": "junctionRight",
+        "rhsSide": "B"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:left_disk",
+        "icon": "disk",
+        "id": "left_disk",
+        "kind": "service",
+        "range": {
+          "end": 51,
+          "endColumn": 34,
+          "endLine": 2,
+          "start": 22,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "title": "Disk"
+      },
+      {
+        "elementId": "node:top_disk",
+        "icon": "disk",
+        "id": "top_disk",
+        "kind": "service",
+        "range": {
+          "end": 84,
+          "endColumn": 33,
+          "endLine": 3,
+          "start": 56,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "title": "Disk"
+      },
+      {
+        "elementId": "node:bottom_disk",
+        "icon": "disk",
+        "id": "bottom_disk",
+        "kind": "service",
+        "range": {
+          "end": 120,
+          "endColumn": 36,
+          "endLine": 4,
+          "start": 89,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "title": "Disk"
+      },
+      {
+        "elementId": "node:top_gateway",
+        "icon": "internet",
+        "id": "top_gateway",
+        "kind": "service",
+        "range": {
+          "end": 163,
+          "endColumn": 43,
+          "endLine": 5,
+          "start": 125,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "title": "Gateway"
+      },
+      {
+        "elementId": "node:bottom_gateway",
+        "icon": "internet",
+        "id": "bottom_gateway",
+        "kind": "service",
+        "range": {
+          "end": 209,
+          "endColumn": 46,
+          "endLine": 6,
+          "start": 168,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "title": "Gateway"
+      },
+      {
+        "elementId": "node:junctionCenter",
+        "id": "junctionCenter",
+        "kind": "junction",
+        "range": {
+          "end": 237,
+          "endColumn": 28,
+          "endLine": 7,
+          "start": 214,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "node:junctionRight",
+        "id": "junctionRight",
+        "kind": "junction",
+        "range": {
+          "end": 264,
+          "endColumn": 27,
+          "endLine": 8,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 125,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 210,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 168,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 214,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 265,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 242,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 302,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 270,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 337,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 306,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 375,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 341,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 415,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 379,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 452,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 419,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 492,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 456,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Radar diagram with a title and two overlapping curves (c1, c2) plotted against the same three axes, testing multi-series rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/radar/pr-check/should-render-a-radar-diagram-with-multiple-curves.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,881 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Axis: a",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 15.000,
+        "width": 7.200,
+        "x": 356.400,
+        "y": 31.400
+      },
+      "hitShape": {
+        "box": {
+          "height": 15.000,
+          "width": 7.200,
+          "x": 356.400,
+          "y": 31.400
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 19,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 8,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Axis: b",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 15.000,
+        "width": 7.200,
+        "x": 663.387,
+        "y": 251.824
+      },
+      "hitShape": {
+        "box": {
+          "height": 15.000,
+          "width": 7.200,
+          "x": 663.387,
+          "y": 251.824
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 22,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 21,
+        "startColumn": 11,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Axis: c",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 15.000,
+        "width": 7.200,
+        "x": 547.503,
+        "y": 618.076
+      },
+      "hitShape": {
+        "box": {
+          "height": 15.000,
+          "width": 7.200,
+          "x": 547.503,
+          "y": 618.076
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 25,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 24,
+        "startColumn": 14,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Axis: d",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 15.000,
+        "width": 7.200,
+        "x": 165.297,
+        "y": 618.076
+      },
+      "hitShape": {
+        "box": {
+          "height": 15.000,
+          "width": 7.200,
+          "x": 165.297,
+          "y": 618.076
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 28,
+        "endColumn": 18,
+        "endLine": 2,
+        "start": 27,
+        "startColumn": 17,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Axis: e",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 15.000,
+        "width": 7.200,
+        "x": 49.413,
+        "y": 251.824
+      },
+      "hitShape": {
+        "box": {
+          "height": 15.000,
+          "width": 7.200,
+          "x": 49.413,
+          "y": 251.824
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:4",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 31,
+        "endColumn": 21,
+        "endLine": 2,
+        "start": 30,
+        "startColumn": 20,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "full: a 1, b 8, c 3, d 12, e 0",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 316.869,
+        "width": 404.589,
+        "x": 183.664,
+        "y": 285.836
+      },
+      "hitShape": {
+        "points": [
+          {
+            "x": 360.000,
+            "y": 330.000
+          },
+          {
+            "x": 588.254,
+            "y": 285.836
+          },
+          {
+            "x": 412.901,
+            "y": 432.812
+          },
+          {
+            "x": 183.664,
+            "y": 602.705
+          },
+          {
+            "x": 360.000,
+            "y": 360.000
+          }
+        ],
+        "type": "polygon"
+      },
+      "id": "curve:0",
+      "kind": "node",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 44.800,
+        "x": 622.500,
+        "y": 97.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 60,
+        "endColumn": 29,
+        "endLine": 3,
+        "start": 40,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "short: 1, 2",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 15.000,
+        "width": 52.000,
+        "x": 622.500,
+        "y": 117.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 15.000,
+          "width": 52.000,
+          "x": 622.500,
+          "y": 117.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "curve:1",
+      "kind": "node",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 52.000,
+        "x": 622.500,
+        "y": 117.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 80,
+        "endColumn": 20,
+        "endLine": 4,
+        "start": 69,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    }
+  ],
+  "height": 720.000,
+  "ops": [
+    {
+      "centerX": 360.000,
+      "centerY": 360.000,
+      "fill": {
+        "token": "radarGraticuleFill"
+      },
+      "op": "ellipse",
+      "radiusX": 120.000,
+      "radiusY": 120.000,
+      "stroke": {
+        "color": {
+          "token": "radar.graticuleColor"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "centerX": 360.000,
+      "centerY": 360.000,
+      "fill": {
+        "token": "radarGraticuleFill"
+      },
+      "op": "ellipse",
+      "radiusX": 240.000,
+      "radiusY": 240.000,
+      "stroke": {
+        "color": {
+          "token": "radar.graticuleColor"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "centerX": 360.000,
+      "centerY": 360.000,
+      "fill": {
+        "token": "radarGraticuleFill"
+      },
+      "op": "ellipse",
+      "radiusX": 360.000,
+      "radiusY": 360.000,
+      "stroke": {
+        "color": {
+          "token": "radar.graticuleColor"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "element": "axis:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 360.000,
+              "y": 360.000
+            },
+            {
+              "cmd": "L",
+              "x": 360.000,
+              "y": 60.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "radar.axisColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 7.200,
+            "x": 356.400,
+            "y": 31.400
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 41.000,
+              "end": 1,
+              "start": 0,
+              "width": 7.200,
+              "x": 356.400
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "a",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 360.000,
+              "y": 360.000
+            },
+            {
+              "cmd": "L",
+              "x": 645.317,
+              "y": 267.295
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "radar.axisColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 7.200,
+            "x": 663.387,
+            "y": 251.824
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 261.424,
+              "end": 1,
+              "start": 0,
+              "width": 7.200,
+              "x": 663.387
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "b",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 360.000,
+              "y": 360.000
+            },
+            {
+              "cmd": "L",
+              "x": 536.336,
+              "y": 602.705
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "radar.axisColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 7.200,
+            "x": 547.503,
+            "y": 618.076
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 627.676,
+              "end": 1,
+              "start": 0,
+              "width": 7.200,
+              "x": 547.503
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "c",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:3",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 360.000,
+              "y": 360.000
+            },
+            {
+              "cmd": "L",
+              "x": 183.664,
+              "y": 602.705
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "radar.axisColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 7.200,
+            "x": 165.297,
+            "y": 618.076
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 627.676,
+              "end": 1,
+              "start": 0,
+              "width": 7.200,
+              "x": 165.297
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "d",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:4",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 360.000,
+              "y": 360.000
+            },
+            {
+              "cmd": "L",
+              "x": 74.683,
+              "y": 267.295
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "radar.axisColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 7.200,
+            "x": 49.413,
+            "y": 251.824
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 261.424,
+              "end": 1,
+              "start": 0,
+              "width": 7.200,
+              "x": 49.413
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "e",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "curve:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 360.000,
+              "y": 330.000
+            },
+            {
+              "cmd": "C",
+              "x": 588.254,
+              "x1": 398.803,
+              "x2": 579.260,
+              "y": 285.836,
+              "y1": 317.392,
+              "y2": 268.358
+            },
+            {
+              "cmd": "C",
+              "x": 412.901,
+              "x1": 597.247,
+              "x2": 481.681,
+              "y": 432.812,
+              "y1": 303.314,
+              "y2": 378.944
+            },
+            {
+              "cmd": "C",
+              "x": 183.664,
+              "x1": 344.121,
+              "x2": 192.658,
+              "y": 602.705,
+              "y1": 486.679,
+              "y2": 615.083
+            },
+            {
+              "cmd": "C",
+              "x": 360.000,
+              "x1": 174.671,
+              "x2": 330.023,
+              "y": 360.000,
+              "y1": 590.327,
+              "y2": 406.360
+            },
+            {
+              "cmd": "C",
+              "x": 360.000,
+              "x1": 389.977,
+              "x2": 321.197,
+              "y": 330.000,
+              "y1": 313.640,
+              "y2": 342.608
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "radarCurveFill[0]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "curve:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "radarCurveFill[0]"
+          },
+          "height": 12.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 12.000,
+          "x": 622.500,
+          "y": 97.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 638.500,
+            "y": 97.500
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 107.100,
+              "end": 4,
+              "start": 0,
+              "width": 28.800,
+              "x": 638.500
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "full",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "curve:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "radarCurveFill[1]"
+          },
+          "height": 12.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale1"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 12.000,
+          "x": 622.500,
+          "y": 117.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 36.000,
+            "x": 638.500,
+            "y": 117.500
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 127.100,
+              "end": 5,
+              "start": 0,
+              "width": 36.000,
+              "x": 638.500
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "short",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "radar.axisColor": "#ccccccff",
+      "radar.graticuleColor": "#dededeff",
+      "radarCurveFill[0]": "#f4a8ff80",
+      "radarCurveFill[10]": "#74d4ff80",
+      "radarCurveFill[11]": "#ffa1ad80",
+      "radarCurveFill[1]": "#46ecd580",
+      "radarCurveFill[2]": "#ffb86a80",
+      "radarCurveFill[3]": "#dab2ff80",
+      "radarCurveFill[4]": "#7bf1a880",
+      "radarCurveFill[5]": "#c4b4ff80",
+      "radarCurveFill[6]": "#ffa2a280",
+      "radarCurveFill[7]": "#ffdf2080",
+      "radarCurveFill[8]": "#a3b3ff80",
+      "radarCurveFill[9]": "#bbf45180",
+      "radarCurveOpacity": "#00000080",
+      "radarGraticuleFill": "#dedede4d",
+      "radarGraticuleOpacity": "#0000004d",
+      "shadowColor": "#0000003d",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "radar.axisColor": "#333333ff",
+      "radar.graticuleColor": "#dededeff",
+      "radarCurveFill[0]": "#f4a8ff80",
+      "radarCurveFill[10]": "#74d4ff80",
+      "radarCurveFill[11]": "#ffa1ad80",
+      "radarCurveFill[1]": "#46ecd580",
+      "radarCurveFill[2]": "#ffb86a80",
+      "radarCurveFill[3]": "#dab2ff80",
+      "radarCurveFill[4]": "#7bf1a880",
+      "radarCurveFill[5]": "#c4b4ff80",
+      "radarCurveFill[6]": "#ffa2a280",
+      "radarCurveFill[7]": "#ffdf2080",
+      "radarCurveFill[8]": "#a3b3ff80",
+      "radarCurveFill[9]": "#bbf45180",
+      "radarCurveOpacity": "#00000080",
+      "radarGraticuleFill": "#dedede4d",
+      "radarGraticuleOpacity": "#0000004d",
+      "shadowColor": "#0000000f",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 720.000
+}

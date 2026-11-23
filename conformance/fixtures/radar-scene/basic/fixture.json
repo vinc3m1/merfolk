@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's radar: circle rings for 5 ticks, six axes with their labels anchored away from the centre, round curves at 0.5 opacity, the legend at the top right, the title at the top.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

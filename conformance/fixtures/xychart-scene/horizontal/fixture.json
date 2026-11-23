@@ -1,0 +1,13 @@
+{
+  "description": "Horizontal: the x-axis at the left with its title turned, the y-axis at the top, bars running right from the plot's left edge.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

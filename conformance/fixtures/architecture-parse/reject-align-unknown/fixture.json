@@ -1,0 +1,11 @@
+{
+  "description": "An align member that is not a service or junction (MF1723).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,12 @@
+architecture-beta
+    service web(internet)[Web]
+    service gateway(cloud)[Gateway]
+    service api(server)[API]
+    service queue(disk)[Queue]
+    service worker(server)[Worker]
+    service store(database)[Store]
+    web:R --> L:gateway
+    gateway:R --> L:api
+    api:R -[jobs]-> L:queue
+    queue:R --> L:worker
+    worker:R --> L:store

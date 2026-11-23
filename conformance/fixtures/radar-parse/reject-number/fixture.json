@@ -1,0 +1,11 @@
+{
+  "description": "'1.' is no number: '1' and a '.' no token takes, a lexer error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

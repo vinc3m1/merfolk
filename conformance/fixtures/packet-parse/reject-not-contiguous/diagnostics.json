@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1741",
+      "message": "Packet block 17 - 20 is not contiguous. It should start from 16.",
+      "range": {
+        "end": 27,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1741",
+      "message": "Packet block 17 - 20 is not contiguous. It should start from 16.",
+      "range": {
+        "end": 27,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

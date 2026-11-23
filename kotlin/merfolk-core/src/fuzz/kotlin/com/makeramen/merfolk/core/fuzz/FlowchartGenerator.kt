@@ -24,6 +24,9 @@ internal object FlowchartGenerator {
         "%%{init: {'themeVariables': {'lineColor': 'tomato'}, 'markdownAutoWrap': false}}%%\n", "%%{init: {bad json}}%%\n",
         "%%{init: {\"flowchart\": {\"wrappingWidth\": 40, \"rankSpacing\": 200}}}%%\n",
         "---\nconfig:\n  pie:\n    donutHole: 0.4\n    legendPosition: left\n    highlightSlice: Dogs\n  themeVariables:\n    pieOpacity: \"0.5\"\n---\n",
+        // XY charts millions of millions wide or tall with their bar values: no endless size search.
+        "---\nconfig:\n  xyChart:\n    width: 100000000000000000000\n    showDataLabel: true\n---\n",
+        "%%{init: {\"xyChart\": {\"height\": 1e300, \"showDataLabel\": true, \"showDataLabelOutsideBar\": true}}}%%\n",
     )
     private val headers = listOf("flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", "")
     private val directions = listOf("TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;")
@@ -140,6 +143,38 @@ internal object FlowchartGenerator {
         "quadrantChart",
         "journeyX",
         "quadrantChart title T",
+        "xychart-beta",
+        "xychart",
+        "xychart-beta horizontal",
+        "xychart vertical",
+        "xychart-betaX",
+        "radar-beta",
+        "radar-beta:",
+        "radar-beta :",
+        "radar-betaX",
+        "sankey",
+        "sankey-beta",
+        "sankey",
+        "sankey-BETA",
+        "sankeyX",
+        "sankey-beta ",
+        "block-beta",
+        "block",
+        "block-beta",
+        "block-beta columns 3",
+        "blockX",
+        "block-beta\n  a",
+        "architecture-beta",
+        "architecture-beta",
+        "architecture",
+        "architecture-betax",
+        "architecture-beta service a(server)[A]",
+        "packet",
+        "packet-beta",
+        "packet",
+        "packetx",
+        "packet-beta0: \"a\"",
+        "packet title T",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -413,6 +448,247 @@ internal object FlowchartGenerator {
         "\"open: [0.1, 0.1]",
         "quadrant-2 the x-axis label",
         "a+b=c*d.e_f!g\$h'i?j/k: [1, 1]",
+        "A,B,10",
+        "B,C,5",
+        "C,A,2",
+        "A,A,1",
+        "Bio-conversion,Liquid,0.597",
+        "\"Name, with comma\",B,3",
+        "\"Say \"\"hi\"\"\",C,4",
+        " spaced , names , 7 ",
+        "A,B,12abc",
+        "A,B,abc",
+        "A,B,1e400",
+        "A,B,-3",
+        "A,B,0",
+        "A,B,\"1,5\"",
+        "A,B,1,2",
+        "A,B",
+        ",B,1",
+        "\"\",B,1",
+        "\"open,B,1",
+        "Caf\u00e9,B,1",
+        "A\t,B,1",
+        "A #amp; B,C,1",
+        "\"Line one\nline two\",B,2",
+        "   ",
+        "constructor,__proto__,1",
+        "columns 3",
+        "columns auto",
+        "columns 0",
+        "columns 1000000000000000000000",
+        "a b c",
+        "a[\"Square\"] b(\"Round\") c((\"Circle\"))",
+        "d{\"Diamond\"} e{{\"Hex\"}} f([\"Stadium\"])",
+        "g[[\"Sub\"]] h[(\"Cyl\")] i(((\"Dbl\")))",
+        "j[/\"LeanR\"/] l[/\"Trap\"/] n>\"Odd\"]",
+        "o<[\"Arrow\"]>(right, down) p<[\"x\"]>(x) q<[\"y\"]>( up ) r<[\"all\"]>(right,left,up,down)",
+        "a:2 b:0 c:3",
+        "w:1000000",
+        "space",
+        "space:3",
+        "space:0",
+        "space:200000",
+        "block:g1:2",
+        "block:g2[\"Title\"]",
+        "block",
+        "block-beta",
+        "block:a-->b",
+        "end",
+        "end end",
+        "a --> b",
+        "a --- b",
+        "a ==> b",
+        "a -.-> b",
+        "a --x b",
+        "a --o b",
+        "a <--> b",
+        "x--xy",
+        "a -- \"label\" --> b",
+        "a == \"thick\" ==> b",
+        "a -. \"dot\" .-> b",
+        "a --> b --> c",
+        "a --> a",
+        "root --> a",
+        "classDef red fill:#f99,stroke:#900,color:#300",
+        "classDef c stroke-width:4px;",
+        "classDef DEFAULT fill:#fff",
+        "class a,b red",
+        "class a, b red",
+        "class q red",
+        "style a fill:#9f9,stroke-dasharray:4 2",
+        "style zz fill:#f00",
+        "style a,b fill:#f00",
+        "style c stroke:none,font-size:20px",
+        "a[ \"x\" ]",
+        "a[\"`md`\"]",
+        "a[\"\"]",
+        "a[\"open",
+        "accTitle: t",
+        "accDescr {}",
+        "accDescr { x }",
+        "a ~~~ b",
+        "a; b",
+        "a[\"#quot;q#quot;\"]",
+        "a[\"one<br>two\"]",
+        "a((\"x\"] b{\"y\")",
+        "default",
+        "linkStyle 0",
+        "a:",
+        "->",
+        "block:g\n a\n end\n g --> a",
+        "",
+    )
+
+    // An XY chart's statements: titles of words and strings, band and linear axes, series with point
+    // labels, keywords inside texts, the comment rule that takes a bracket, unclosed strings and blocks.
+    private val xyStatements = listOf(
+        "title \"Sales Revenue\"",
+        "title Sales Revenue 2024",
+        "title bar chart",
+        "x-axis [jan, feb, mar, apr]",
+        "x-axis \"Month\" [a, b, \"c d\"]",
+        "x-axis Month 1 --> 12",
+        "x-axis 0.2 --> 0.3",
+        "x-axis []",
+        "y-axis \"Revenue (in $)\" 4000 --> 11000",
+        "y-axis Amount",
+        "y-axis 1 -> 5",
+        "y-axis [a, b]",
+        "bar [5000, 6000, 7500, 8200]",
+        "bar \"Sales\" [1, -2.5, +.5, 3]",
+        "line [1, 2 \"two\", 3]",
+        "line \"Trend\" [10, 20, 30, 40, 50, 60]",
+        "bar [1, 2]%% comment",
+        "line [99999999999999999999999, 1]",
+        "bar [1,\n2]",
+        "line \"\" [3]",
+        "accTitle: Chart",
+        "accDescr: About the chart",
+        "accDescr {\n  multi\n  line\n}",
+        "accDescr { open",
+        "horizontal",
+        "vertical bar [1]",
+        "xychart-beta",
+        "title \"a#amp;b\"",
+        "title a#amp;b",
+        "BAR [1]",
+        "x-axis  \n[a, b]",
+        ";",
+        "",
+    )
+
+    // A radar chart's statements: axes with labels, curves of numbers and of axis names, every option,
+    // names a keyword or a value starts, Langium's number rule, titles and accessibility.
+    private val radarStatements = listOf(
+        "axis m[\"Math\"], s[\"Science\"], e[\"English\"]",
+        "axis a, b, c, d, e",
+        "axis maxi, mini",
+        "axis circles",
+        "axis title",
+        "curve a[\"Alice\"]{85, 90, 80}",
+        "curve b{1, 2, 3, 4, 5}",
+        "curve c{m: 1, s 2, e: 3}",
+        "curve d{\n1,\n2, 3\n}",
+        "curve x{b: 1}",
+        "curve y{1.}",
+        "curve z{01, 2}",
+        "curve w{-1}",
+        "max 100",
+        "min 0, max 10",
+        "ticks 3.5",
+        "ticks 40",
+        "ticks 0",
+        "graticule polygon",
+        "graticule circle, showLegend false",
+        "showLegend truex",
+        "title Skills",
+        "title",
+        "accTitle: Radar",
+        "accDescr { a\n b }",
+        "radar-beta",
+        "axis a[\"#amp; x\"]",
+        "curve q['single']{1}",
+        "%%{init: {}}%%",
+        "",
+    )
+
+    // An architecture diagram's statements: groups, services (icons, text, quoted titles), junctions, edges of every form, align hints, and Mermaid's rejects (ids that start with a side letter, keywords, `title` prefixes, letters outside ASCII).
+    private val architectureStatements = listOf(
+        "group api(cloud)[API]",
+        "group inner(server)[Inner] in api",
+        "group g",
+        "group q['quoted']",
+        "service db(database)[Database] in api",
+        "service s1(server)[Server 1]",
+        "service s2 \"Text icon\"[With text]",
+        "service s3(logos:aws-s3)[\"The \\\"Main\\\" API\"] in inner",
+        "service bare",
+        "service Box(server)[B]",
+        "service in(server)[I]",
+        "service titles(server)[T]",
+        "service café(server)[C]",
+        "junction j1",
+        "junction j2 in api",
+        "db:L -- R:s1",
+        "s1:R --> L:s2",
+        "s2:B <-[label]-> T:j1",
+        "j1:L <-- R:db",
+        "db{group}:B --> T:s1{group}",
+        "s1:T -- T:s2",
+        "s1:R-[no space]-L:db",
+        "ghost:L -- R:s1",
+        "api:R -- L:s1",
+        "db:X -- R:s1",
+        "align row s1 s2 db",
+        "align column s1 j1",
+        "align row s1",
+        "align column s1 s1",
+        "title System",
+        "title",
+        "titlex",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n  b\n}",
+        "accDescr",
+        "[label only]",
+        "(icon)",
+        "{group}",
+        "---\nhidden\n---",
+        "%%{ \nservice x\n}%%",
+        "%% c",
+        "architecture-beta",
+        "service s4(server)[Four] %% after",
+        "",
+    )
+
+    // A packet diagram's statements: fields of every form, numbers Mermaid's INT rejects, labels, titles, accessibility, hidden blocks and Mermaid's rejects.
+    private val packetStatements = listOf(
+        "0-15: \"Source Port\"",
+        "16-31: \"Destination Port\"",
+        "0: \"bit\"",
+        "+8: \"byte\"",
+        "+16: \"word\"",
+        "+0: \"none\"",
+        "5-3: \"backwards\"",
+        "0-99999999999999999999: \"huge\"",
+        "0.5: \"half\"",
+        "01: \"octal\"",
+        "0-7:",
+        "0-7: label",
+        "0-7: \"unclosed",
+        "+4: 'single'",
+        "+1: \"esc\\\"aped\"",
+        "1 - 2 : \"spaced\"",
+        "title TCP",
+        "title",
+        "accTitle: t",
+        "accDescr {\n  a\n}",
+        "packet",
+        "packet-beta",
+        "---\nhidden\n---",
+        "%% c",
+        "+2: \"c\" %% after",
         "",
     )
 
@@ -639,6 +915,10 @@ internal object FlowchartGenerator {
         val sequence = header == "sequenceDiagram"
         val pie = header.startsWith("pie")
         val git = header.startsWith("gitGraph")
+        val xy = header.startsWith("xychart")
+        val radar = header.startsWith("radar")
+        val arch = header.startsWith("architecture")
+        val packet = header.startsWith("packet")
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -651,8 +931,20 @@ internal object FlowchartGenerator {
                     val line = if (git) c.pick(gitStatements) else c.pick(familyStatements)
                     val times = c.pick(smallRepeatCounts)
                     // A pie chart's sections, each its own label, towards the slice limit.
-                    if (pie) for (k in 0 until times) sb.append("\"s").append(k).append("\" : ").append(k).append('\n')
-                    else for (k in 0 until times) sb.append(line).append(k).append('\n')
+                    if (pie) {
+                        for (k in 0 until times) sb.append("\"s").append(k).append("\" : ").append(k).append('\n')
+                    } else if (packet) {
+                        // Packet fields one after another, towards the field limit.
+                        for (k in 0 until times) sb.append(k).append(": \"f").append(k).append("\"\n")
+                    } else if (arch) {
+                        // A chain of services, towards the node and edge limits.
+                        for (k in 0 until times) {
+                            sb.append("service s").append(k).append("(server)[S").append(k).append("]\n")
+                            if (k > 0) sb.append("s").append(k - 1).append(":R --> L:s").append(k).append('\n')
+                        }
+                    } else {
+                        for (k in 0 until times) sb.append(line).append(k).append('\n')
+                    }
                 }
                 3 -> if (sequence) sequenceBlock(c, sb, 0) else if (header == "mindmap") deepMindmap(c, sb) else deepStates(c, sb)
                 else -> sb.append(
@@ -662,6 +954,14 @@ internal object FlowchartGenerator {
                         c.pick(pieStatements)
                     } else if (git && c.int(4) != 0) {
                         c.pick(gitStatements)
+                    } else if (xy && c.int(4) != 0) {
+                        c.pick(xyStatements)
+                    } else if (radar && c.int(4) != 0) {
+                        c.pick(radarStatements)
+                    } else if (arch && c.int(4) != 0) {
+                        c.pick(architectureStatements)
+                    } else if (packet && c.int(4) != 0) {
+                        c.pick(packetStatements)
                     } else {
                         c.pick(familyStatements)
                     },

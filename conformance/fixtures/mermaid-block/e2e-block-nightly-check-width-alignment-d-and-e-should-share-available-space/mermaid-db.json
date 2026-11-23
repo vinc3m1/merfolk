@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "generated-1",
+        "db"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "D",
+        "E"
+      ],
+      "colorIndex": 0,
+      "id": "generated-1",
+      "label": "",
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "D",
+      "label": "D",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "E",
+      "label": "E",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "db",
+      "label": "This is the text in the box",
+      "type": "round",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

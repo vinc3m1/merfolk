@@ -1,0 +1,93 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 51,
+          "endColumn": 13,
+          "endLine": 3,
+          "start": 41,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": ""
+      }
+    ],
+    "title": "Monthly",
+    "type": "xychart",
+    "xAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 28,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 29,
+        "startColumn": 17,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

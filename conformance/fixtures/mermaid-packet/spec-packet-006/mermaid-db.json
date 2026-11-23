@@ -1,0 +1,44 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 11,
+        "end": 10,
+        "label": "test",
+        "start": 0
+      },
+      {
+        "bits": 20,
+        "end": 31,
+        "label": "multiple",
+        "start": 11
+      }
+    ],
+    [
+      {
+        "bits": 31,
+        "end": 63,
+        "label": "multiple",
+        "start": 32
+      }
+    ],
+    [
+      {
+        "bits": 26,
+        "end": 90,
+        "label": "multiple",
+        "start": 64
+      }
+    ]
+  ]
+}

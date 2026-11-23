@@ -1,0 +1,132 @@
+{
+  "model": {
+    "database": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "edges": [],
+    "nodes": [
+      {
+        "children": [
+          1
+        ],
+        "columns": "-1",
+        "elementId": "block:root",
+        "id": "root",
+        "label": null,
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        },
+        "type": "composite"
+      },
+      {
+        "children": [
+          2,
+          3
+        ],
+        "colorIndex": 0,
+        "elementId": "block:g",
+        "id": "g",
+        "label": "",
+        "range": {
+          "end": 20,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "composite",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:a",
+        "id": "a",
+        "label": "a",
+        "range": {
+          "end": 26,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "na",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:b",
+        "id": "b",
+        "label": "b",
+        "range": {
+          "end": 28,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 7,
+          "startLine": 3
+        },
+        "type": "na",
+        "widthInColumns": "1"
+      }
+    ],
+    "type": "block"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 11,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 20,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 26,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": false,
+      "kind": "graph",
+      "range": {
+        "end": 28,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 7,
+        "startLine": 3
+      }
+    }
+  ]
+}

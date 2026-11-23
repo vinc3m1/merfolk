@@ -1,0 +1,185 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "x",
+        "y"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "a",
+      "type": "na"
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "b",
+      "type": "na"
+    },
+    {
+      "children": [],
+      "id": "c",
+      "label": "c",
+      "type": "na"
+    },
+    {
+      "children": [],
+      "id": "d",
+      "label": "d",
+      "type": "na"
+    },
+    {
+      "children": [],
+      "id": "e",
+      "label": "e",
+      "type": "na"
+    },
+    {
+      "children": [],
+      "id": "x",
+      "label": "x",
+      "type": "na"
+    },
+    {
+      "children": [],
+      "id": "y",
+      "label": "y",
+      "type": "na"
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "b",
+      "id": "1-a-b",
+      "label": "",
+      "pattern": "solid",
+      "start": "a",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "",
+      "arrowTypeStart": "arrow_open",
+      "end": "c",
+      "id": "1-a-c",
+      "label": "",
+      "pattern": "solid",
+      "start": "a",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "c",
+      "id": "1-b-c",
+      "label": "",
+      "pattern": "solid",
+      "start": "b",
+      "thickness": "thick"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "d",
+      "id": "1-c-d",
+      "label": "",
+      "pattern": "dotted",
+      "start": "c",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_cross",
+      "arrowTypeStart": "arrow_open",
+      "end": "e",
+      "id": "1-d-e",
+      "label": "",
+      "pattern": "solid",
+      "start": "d",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_circle",
+      "arrowTypeStart": "arrow_open",
+      "end": "a",
+      "id": "1-e-a",
+      "label": "",
+      "pattern": "solid",
+      "start": "e",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_point",
+      "end": "d",
+      "id": "1-a-d",
+      "label": "",
+      "pattern": "solid",
+      "start": "a",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_cross",
+      "arrowTypeStart": "arrow_open",
+      "end": "y",
+      "id": "1-x-y",
+      "label": "",
+      "pattern": "solid",
+      "start": "x",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "e",
+      "id": "1-b-e",
+      "label": "label",
+      "pattern": "solid",
+      "start": "b",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "e",
+      "id": "1-c-e",
+      "label": "thick",
+      "pattern": "solid",
+      "start": "c",
+      "thickness": "thick"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "a",
+      "id": "1-d-a",
+      "label": "dot",
+      "pattern": "dotted",
+      "start": "d",
+      "thickness": "normal"
+    },
+    {
+      "arrowTypeEnd": "arrow_point",
+      "arrowTypeStart": "arrow_open",
+      "end": "b",
+      "id": "2-a-b",
+      "label": "",
+      "pattern": "solid",
+      "start": "a",
+      "thickness": "normal"
+    }
+  ]
+}

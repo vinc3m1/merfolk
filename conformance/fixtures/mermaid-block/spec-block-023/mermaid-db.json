@@ -1,0 +1,28 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "B"
+      ],
+      "columns": 1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "B",
+      "label": "A wide one in the middle",
+      "styles": [
+        "fill:#f9F",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

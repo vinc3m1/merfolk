@@ -1,0 +1,124 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 109,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 104,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "source": "A",
+        "target": "B",
+        "value": "1"
+      },
+      {
+        "elementId": "link:1",
+        "range": {
+          "end": 115,
+          "endColumn": 6,
+          "endLine": 11,
+          "start": 110,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "source": "B",
+        "target": "C",
+        "value": "2"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "range": {
+          "end": 105,
+          "endColumn": 2,
+          "endLine": 10,
+          "start": 104,
+          "startColumn": 1,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "range": {
+          "end": 107,
+          "endColumn": 4,
+          "endLine": 10,
+          "start": 106,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "range": {
+          "end": 113,
+          "endColumn": 4,
+          "endLine": 11,
+          "start": 112,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      }
+    ],
+    "settings": {
+      "linkColor": "tomato",
+      "nodeColors": [
+        {
+          "color": "steelblue",
+          "id": "A"
+        },
+        {
+          "color": "cyan",
+          "id": "C"
+        }
+      ]
+    },
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 97,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 104,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 116,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 110,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "More links than the fixture's maxEdges: Mermaid's maxEdges is a flowchart setting.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxEdges": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid's maxEdges is not checked for sankey diagrams",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

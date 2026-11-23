@@ -1,0 +1,37 @@
+{
+  "accDescr": "This is a description",
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Q1",
+          1
+        ],
+        [
+          "Q2",
+          2
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [
+      "Q1",
+      "Q2"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 2,
+    "min": 1,
+    "title": "",
+    "type": "linear"
+  }
+}

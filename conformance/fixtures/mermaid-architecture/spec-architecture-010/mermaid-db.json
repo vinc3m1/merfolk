@@ -1,0 +1,44 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "a",
+      "rhsDir": "L",
+      "rhsId": "b"
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "__proto__",
+      "title": "P"
+    },
+    {
+      "icon": "cloud",
+      "id": "myPrototypePollutionKey",
+      "title": "Real"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "a",
+      "in": "__proto__",
+      "title": "A",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "b",
+      "in": "myPrototypePollutionKey",
+      "title": "B",
+      "type": "service"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [],
+  "groups": [],
+  "nodes": [
+    {
+      "icon": "iconnamedoesntexist",
+      "id": "unknown",
+      "title": "Unknown Icon",
+      "type": "service"
+    }
+  ]
+}

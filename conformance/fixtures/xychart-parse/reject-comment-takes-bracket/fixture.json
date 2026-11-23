@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's comment rule [^\\}]%%[^\\n]* takes the character before %%, here the closing bracket.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

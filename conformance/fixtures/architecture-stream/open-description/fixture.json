@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix through an 'accDescr {' block: until its '}' arrives, nothing after the '{' is drawn, so a line inside that reads as a service on its own never appears and then goes; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

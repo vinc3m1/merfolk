@@ -1,0 +1,132 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Bio-conversion\n388.33",
+        "x": "16",
+        "y": "208.26059613878954"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Losses\n26.86",
+        "x": "584",
+        "y": "11.967012422488077"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Solid\n280.32",
+        "x": "584",
+        "y": "175.81738633320276"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Gas\n81.14",
+        "x": "584",
+        "y": "363.8503739107146"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,47.22760856127771C300,47.22760856127771,300,11.96701242248808,590,11.96701242248808",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "23.93402484497641",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,184.07798247199236C300,184.07798247199236,300,175.8173863332027,590,175.8173863332027",
+        "stroke": "gradient:#4e79a7>#e15759",
+        "strokeWidth": "249.76672297645288",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,345.11097004950415C300,345.11097004950415,300,363.85037391071455,590,363.85037391071455",
+        "stroke": "gradient:#4e79a7>#76b7b2",
+        "strokeWidth": "72.2992521785707",
+        "x1": "10",
+        "x2": "590"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "346",
+        "width": "10",
+        "x": "0",
+        "y": "35.26059613878951"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "23.934024844976403",
+        "width": "10",
+        "x": "590",
+        "y": "-1.2434497875801753e-13"
+      },
+      {
+        "fill": "#e15759",
+        "height": "249.76672297645294",
+        "width": "10",
+        "x": "590",
+        "y": "50.93402484497628"
+      },
+      {
+        "fill": "#76b7b2",
+        "height": "72.29925217857078",
+        "width": "10",
+        "x": "590",
+        "y": "327.7007478214292"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "Bio-conversion",
+      "target": "Losses",
+      "value": "26.862"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Solid",
+      "value": "280.322"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Gas",
+      "value": "81.144"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Bio-conversion"
+    },
+    {
+      "id": "Losses"
+    },
+    {
+      "id": "Solid"
+    },
+    {
+      "id": "Gas"
+    }
+  ]
+}

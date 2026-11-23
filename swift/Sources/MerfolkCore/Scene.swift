@@ -5,15 +5,40 @@
 // Kotlin class's name (`DrawOp.Rect`, `HitShape.Polyline`).
 
 /// A stroke. An empty `dash` is solid; otherwise dash and gap lengths, repeating from the path start.
+/// With a `gradient` the line is painted with it instead of `color`, which stays the colour a renderer
+/// without gradients draws (a Sankey diagram's links).
 package struct Stroke: Hashable, Sendable {
     package let color: ColorRef
     package let width: Double
     package let dash: [Double]
+    package let gradient: StrokeGradient?
 
-    package init(_ color: ColorRef, _ width: Double, _ dash: [Double]) {
+    package init(_ color: ColorRef, _ width: Double, _ dash: [Double], _ gradient: StrokeGradient? = nil) {
         self.color = color
         self.width = width
         self.dash = dash
+        self.gradient = gradient
+    }
+}
+
+/// A linear gradient across a stroke, in diagram points: `from` at (`x1`, `y1`) to `to` at (`x2`, `y2`),
+/// each held past its end, as SVG's `linearGradient` with `gradientUnits="userSpaceOnUse"` and stops at
+/// 0% and 100% paints it.
+package struct StrokeGradient: Hashable, Sendable {
+    package let x1: Double
+    package let y1: Double
+    package let x2: Double
+    package let y2: Double
+    package let from: ColorRef
+    package let to: ColorRef
+
+    package init(_ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double, _ from: ColorRef, _ to: ColorRef) {
+        self.x1 = x1
+        self.y1 = y1
+        self.x2 = x2
+        self.y2 = y2
+        self.from = from
+        self.to = to
     }
 }
 

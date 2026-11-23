@@ -29,6 +29,11 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T10:30-08:00 (git graphs: the range `MFx580` to `MFx599`, new `MF1581` and `MF2581` (written `MFx5xx`, `MF1501` and `MF2501` on the branch); Kotlin first, then Swift)
 - **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
 - **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:40-08:00 (XY charts and radar charts: their sections below, ranges `MFx640` to `MFx659` (XY chart, no codes of its own) and `MFx660` to `MFx679` (radar chart); new `MF1661` and `MF1662` for what Mermaid's radar database throws on; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:05-08:00 (Sankey diagrams: their section below, the range `MFx680` to `MFx699` (`MFx740` to `MFx759` on the branch), new `MF2681` (written `MF2741` on the branch) for a link that would close a loop; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T14:16-08:00 (Sankey review: `linkColor` and `nodeColors` text that is not a colour is kept and drawn as SVG draws it, CSS names khroma lacks are colours; the layout's sorts are charged to the work budget)
+- **Revised**: 2026-11-22T13:00-08:00 (block diagrams: their section below, range `MFx700` to `MFx719` (`MFx640` to `MFx659` on the branch); new `MF1701` and `MF2701` (written `MF1641` and `MF2641` on the branch), for a `style` statement Mermaid's block database throws on and for what Mermaid parses but cannot draw; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T15:48-08:00 (architecture and packet diagrams: their sections below, ranges `MFx720` to `MFx739` (architecture) and `MFx740` to `MFx759` (packet), new `MF1721` to `MF1723` and `MF1741` (written `MFx740`, `MFx760`, `MF1741` to `MF1743` and `MF1761` on their branch); Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -107,6 +112,12 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
+| XY chart | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
+| radar chart | `MF1660` to `MF1679` | `MF2660` to `MF2679` | `MF3660` to `MF3679` | `MF4660` to `MF4679` |
+| Sankey diagram | `MF1680` to `MF1699` | `MF2680` to `MF2699` | `MF3680` to `MF3699` | `MF4680` to `MF4699` |
+| block diagram | `MF1700` to `MF1719` | `MF2700` to `MF2719` | `MF3700` to `MF3719` | `MF4700` to `MF4719` |
+| architecture diagram | `MF1720` to `MF1739` | `MF2720` to `MF2739` | `MF3720` to `MF3739` | `MF4720` to `MF4739` |
+| packet diagram | `MF1740` to `MF1759` | `MF2740` to `MF2759` | `MF3740` to `MF3759` | `MF4740` to `MF4759` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -235,3 +246,66 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### XY charts
+
+The XY chart parser (`XyChartLexer.kt`, `XyChartParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `xychart.jison` and `xychartDb.ts`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 120 `mermaid-xychart` fixtures and on generated sources); lenient mode skips the bad statement through its line break or `;` and goes on.
+
+| Code | When, in an XY chart |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected '[' and the values, found …` (`bar` with no values, or a keyword such as `bar` inside a title, which cuts the title short), `Expected a text, found …` (`title ""`: an empty quoted text is no token), `Expected ',' or ']' after a value, found …` (a `%%` comment straight after `]`, whose rule also takes the `]`), `'horizontal' may only follow the 'xychart-beta' header`, `Expected 'xychart-beta' or 'xychart', found …`. |
+| `MF1004` | A character no lexer rule of the current state reads: an entity code outside quotes (`#amp;`, which Mermaid's encodeEntities makes a placeholder no rule reads), `(`, `{`, `!`, a letter outside ASCII. |
+| `MF1005` | `A quoted text is not closed with '"'`. (An `accDescr {` that is never closed is accepted, as in Mermaid.) |
+| `MF2008` | A key under `xyChart:` merfolk does not read (`useMaxWidth`, an unknown key), a value of the wrong kind, and a directive's top-level `config`, which Mermaid moves to `xychart`, not a config key. |
+| `MF3002` | Categories or data points past `maxNodes` (`More than <limit> categories`, `More than <limit> data points`). |
+
+### Radar charts
+
+The radar parser (`RadarParser.kt`, `RadarParser.swift`, on Mermaid 12.2.0's Langium grammar `radar.langium` and its database `diagrams/radar/db.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected an axis name, found 'circle'`: GRATICULE and BOOLEAN do not give way to a longer name; `Expected an axis name, found 'title'`: TITLE comes before ID), `MF1004` for a lexer error (`1.`, `-1`, a character no token reads), `MF1005` for a quoted label or an accessibility block the input ends inside, `MF2008` for keys under `radar:` merfolk does not read (`useMaxWidth`), and `MF3002` for axes or curves past `maxNodes`. Strict mode agrees with Mermaid on all 103 `mermaid-radar` fixtures and on generated sources; lenient mode skips the bad statement through its line break.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1661` | `RadarParser.MISSING_ENTRY` | A curve written with axis names lacks an entry for an axis: Mermaid's database throws `Missing entry for axis <label>`. Lenient mode leaves the curve out. | the curve |
+| `MF1662` | `RadarParser.NO_AXES` | A curve written with axis names when there are no axes at all: Mermaid's database throws `Axes must be populated before curves for reference entries`. Lenient mode leaves the curve out. | the curve |
+### Sankey diagrams
+
+The Sankey parser (`SankeyParser.kt`, `SankeyParser.swift`, on Mermaid 12.2.0's `sankey.jison`, `sankeyUtils.ts` and `sankeyDB.ts`) reports the shared codes for syntax, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 35 `mermaid-sankey` fixtures and on generated sources); lenient mode skips a bad record through its line break and goes on. Mermaid's `parse` accepts links that run in a loop, which its renderer (d3-sankey) then cannot lay out: strict mode accepts them too, and the scene reports `MF2681`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF2681` | `SankeyScene.CIRCULAR_LINK` | From `Merfolk.scene`, a warning with the scene: a link that would close a loop (to its own source, or to a node that already reaches its source through the links before it). d3-sankey throws `circular link` on such a diagram, so Mermaid draws its error picture; merfolk leaves the link out, as it is met in record order, and draws the rest. Message: `The link from '<source>' to '<target>' closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out` (`… from '<source>' to itself …` for a self-link). | the record |
+
+| Code | When, in a Sankey diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected a line break and a link such as 'A,B,10' after 'sankey', found the end of the input` (a header alone: Mermaid's grammar needs a record), `Expected a line break after 'sankey-beta', found …`, `Expected a source node, found ','` (an empty field, a blank row of spaces between records reads as a field with no comma after it), `Expected ',' and the target after the source, found a line break`, `Expected ',' and the value after the target, …`, `Expected a line break after the value, found ','` (a fourth field), `A quoted field needs text between its quotes` (`""`). |
+| `MF1004` | A character no rule of Mermaid's sankey lexer reads, where Jison's empty text token fails the parse: `Unrecognized text a tab: a Sankey field holds printable ASCII only` (any character outside printable ASCII, in a field or between quotes: `é`, a tab, a no-break space), and an entity code Mermaid encodes into such characters: `Unrecognized text '#amp;': Mermaid encodes an entity code as characters a Sankey field cannot hold`. |
+| `MF1005` | `A quoted field is not closed with '"'`. |
+| `MF2008` | A `sankey:` setting merfolk does not draw with: `useMaxWidth` (the views fit the diagram to their width), any other key, or a value of the wrong kind or out of range: `width` or `height` outside 1 to 10,000, `nodeWidth` or `nodePadding` outside 0 to 1,000, a `nodeAlignment` other than `justify`, `left`, `right` or `center` (Mermaid's renderer then fails), a `labelStyle` other than `legacy` or `outlined` (Mermaid draws it as legacy, and so does merfolk), a `linkColor` or `nodeColors` entry that is not text, `showValues` that is not true or false, a `prefix` or `suffix` that is not text. The setting keeps its default. A `linkColor` text that is not `gradient`, `source`, `target` or a colour (`…, so the links have no stroke, as in Mermaid`) and a `nodeColors` text that is not a colour (`…, so the node is drawn in the text colour, as in Mermaid`) are `MF2008` too but kept, as Mermaid keeps them, and drawn as SVG draws an invalid paint. A colour is what khroma's parser or the CSS colour names it lacks read (`steelblue`, `tomato`, `cyan` are colours). |
+| `MF3004` | The relaxation's sorts are charged too (the length of each list sorted, plus one), so a diagram with high-degree nodes under raised limits stops at `Control.workBudget`. |
+| `MF3002` | Nodes past `maxNodes` (`More than <limit> nodes`). |
+| `MF3003` | Links past `maxEdges` (`More than <limit> links`). |
+### Block diagrams
+
+The block parser (`BlockLexer.kt`, `BlockParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `block.jison` and `blockDB.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected a block, found 'accTitle', which block diagrams do not take`, `Expected a quoted label after '[', …`, `Expected a closing bracket right after the label, …`, `Expected a block after the link, …`, `'end' does not close a block`, `Expected a block before 'end'`, `Expected 'block-beta' or 'block', …`), `MF1004` for a character no lexer rule of the current state reads (a space inside brackets before or after the label, `->`, a lone `:`), `MF1005` for a quoted text, a statement or a `block` the input ends inside, `MF2008` for keys under `block:` other than `padding`, `MF3002` for blocks past `maxNodes` (`More than <limit> blocks`; a `space:n` counts its n cells), `MF3003` for edges past `maxEdges`, `MF3007` for blocks nested past `maxSubgraphDepth` and `MF3008` for composite blocks past `maxSubgraphs`. Strict mode agrees with Mermaid on all `mermaid-block` fixtures and on generated sources; lenient mode skips the bad statement through the end of its line and lexes again from the next line.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1701` | `BlockFamily.STYLE_UNKNOWN_BLOCK` | A `style` statement for a block Mermaid's database does not hold when it runs (declared later, never, or a list of ids, which Mermaid looks up as one id): Mermaid's `addStyle2Node` throws a TypeError, so Mermaid rejects the source. Message: `There is no block '<id>' to style yet`. Lenient mode skips the statement. | the statement |
+| `MF2701` | `BlockFamily.NOT_DRAWN_BY_MERMAID` | A warning in both modes for what Mermaid parses but its renderer throws on, which merfolk draws its own way: `columns 0` (laid out as `columns auto`) and a link to or from a diamond block (Mermaid's diamond has no edge clipping for block diagrams; merfolk clips the link at the diamond). | the statement |
+### Architecture diagrams
+
+The architecture parser (`ArchitectureParser.kt`, `ArchitectureParser.swift`, on Mermaid 12.2.0's Langium grammar `architecture.langium` and `arch.langium` and the checks of `architectureDb.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected an id after 'service', found 'align'` for a keyword used as an id, `Expected a statement, found 'B' (an id may not start with L, R, T or B, which Mermaid reads as a side)`, `Expected '--' or '-[label]-', …`, `Expected 'architecture-beta', found 'architecture'`: Mermaid's detector takes `architecture` but its grammar only `architecture-beta`), `MF1004` for text no lexer rule reads (a character outside ASCII outside a label or a string, `{` that does not start `{group}`), `MF1005` for a quoted text or an accessibility block the input ends inside, `MF2008` for `architecture:` settings merfolk does not use (`randomize`, `seed`, `nodeSeparation`, `idealEdgeLengthMultiplier`, `edgeElasticity`, `numIter`: Mermaid's force-directed layout's, which merfolk does not run; `useMaxWidth`), `MF3002` for services and junctions past `maxNodes`, `MF3003` for edges past `maxEdges`, `MF3007` and `MF3008` for groups nested past `maxSubgraphDepth` or past `maxSubgraphs` (Mermaid has none of these limits). The architecture range was picked on its branch while other families were being added, so it may move when they merge.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1721` | `ArchitectureParser.INVALID_ID` | An id or a parent Mermaid's database throws on, with Mermaid's message: an id used twice (`The service id [a] is already in use by another node`), a parent that is the statement itself, not defined before it (groups are added in source order, then services, then junctions, so a service may name a group written after it but a group may not), or not a group. Lenient mode leaves a repeated id's statement out and draws a statement with a bad parent at the top level. | the statement |
+| `MF1722` | `ArchitectureParser.INVALID_EDGE` | An edge Mermaid's database throws on: an end it does not have (`The left-hand id [x] does not yet exist. …`), an end that is a group (Mermaid fails with a TypeError reading the group's parent), or a `{group}` on an edge between two nodes of the same group (`… is modified to traverse the group boundary, but the edge does not pass through two groups.`). Lenient mode leaves the edge out. | the edge |
+| `MF1723` | `ArchitectureParser.INVALID_ALIGNMENT` | An `align` hint Mermaid's database throws on: a member that is not a service or junction (`align row references [ghost], which is not a service or junction`) or one named twice (`align row lists [a] more than once`). Lenient mode leaves the hint out. | the hint |
+
+### Packet diagrams
+
+The packet parser (`PacketParser.kt`, `PacketParser.swift`, on Mermaid 12.2.0's Langium grammar `packet.langium` and the populate step of `diagrams/packet/parser.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected ':' after the bits, …`, `Expected a quoted label after ':', …`, `Expected a line break after the field, …`, `Expected 'packet' or 'packet-beta', …`), `MF1004` for text no lexer rule reads (`Unrecognized text '.5'`: a bit number is `0` or digits not starting with `0`), `MF1005` for a quoted label or an accessibility block the input ends inside, `MF2008` for `packet:` settings merfolk does not use or cannot read (`useMaxWidth`, a `bitsPerRow` that is not a whole number from 1 to 4096), and `MF3002` for fields and their pieces past `maxNodes` (`More than <limit> packet fields and pieces`; Mermaid has no limit but its 10,000 rows). The packet range was picked on its branch while other families were being added, so it may move when they merge.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1741` | `PacketParser.INVALID_FIELD` | A field Mermaid's populate throws on, with Mermaid's message: its end before its start (`Packet block 25 - 20 is invalid. End must be greater than start.`), its start not right after the last bit (`Packet block 18 - 20 is not contiguous. It should start from 17.`), or no bits (`Packet block 0 is invalid. Cannot have a zero bit field.`). Lenient mode leaves the field out. | the field's statement |

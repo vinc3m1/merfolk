@@ -1,0 +1,58 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Apr 2022",
+          540
+        ],
+        [
+          "Feb 2023",
+          65
+        ],
+        [
+          "Jul 2023",
+          34
+        ],
+        [
+          "Sep 2023",
+          7
+        ],
+        [
+          "Apr 2024",
+          3.8
+        ]
+      ],
+      "pointLabels": [
+        "PaLM",
+        "LLaMA-65B",
+        "Llama 2 34B",
+        "Mistral 7B",
+        "Phi-3-mini"
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": "Smallest AI models scoring above 60% on MMLU",
+  "xAxis": {
+    "categories": [
+      "Apr 2022",
+      "Feb 2023",
+      "Jul 2023",
+      "Sep 2023",
+      "Apr 2024"
+    ],
+    "title": "Date",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 600,
+    "min": 0,
+    "title": "Parameters (B)",
+    "type": "linear"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "A line's point labels 10 above its points, and the bars' values at one size inside their tops (showDataLabel).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

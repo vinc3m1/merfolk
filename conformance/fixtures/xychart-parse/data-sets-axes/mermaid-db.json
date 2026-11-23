@@ -1,0 +1,53 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "1",
+          3
+        ],
+        [
+          "2",
+          1
+        ],
+        [
+          "3",
+          4
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    },
+    {
+      "data": [
+        [
+          "1",
+          10
+        ],
+        [
+          "3",
+          -5
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [],
+    "max": 3,
+    "min": 1,
+    "title": "",
+    "type": "linear"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 10,
+    "min": -5,
+    "title": "",
+    "type": "linear"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A1",
+      "label": "A1",
+      "type": "na",
+      "widthInColumns": 3
+    },
+    {
+      "children": [],
+      "id": "A2",
+      "label": "A2",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "A3",
+      "label": "A3",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

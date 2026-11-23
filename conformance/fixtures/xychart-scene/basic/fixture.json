@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's chart builder: the title band, the x-axis at the bottom with its ticks, the y-axis at the left with d3's ticks, bars on the plot's bottom, the line, the legend at the right.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

@@ -21,7 +21,8 @@ if (!FAMILIES[family]) {
   process.exit(2);
 }
 // The families merfolk does not parse yet: their new fixtures start pending in both languages.
-const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant'];
+const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'sankey'];
+const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'architecture', 'packet'];
 await setup(opt.modules);
 const FAMILY = 'mermaid-' + family;
 const NOUN = {
@@ -37,6 +38,12 @@ const NOUN = {
   gitgraph: 'Git graph',
   journey: 'User journey',
   quadrant: 'Quadrant chart',
+  xychart: 'XY chart',
+  radar: 'Radar chart',
+  sankey: 'Sankey diagram',
+  block: 'Block diagram',
+  architecture: 'Architecture diagram',
+  packet: 'Packet diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });
@@ -109,6 +116,7 @@ function originText(o) {
   if (o.block) t += ` block ${o.block}`;
   if (o.call) t += ` parse call ${o.call}`;
   if (o.frontmatterRemoved) t += ' (frontmatter removed)';
+  if (o.configKept) t += " (frontmatter's config kept, its test metadata removed)";
   return t;
 }
 

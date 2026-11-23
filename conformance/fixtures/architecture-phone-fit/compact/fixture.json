@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's documentation example on a narrow width: tight spacing is enough (compactSpacing).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

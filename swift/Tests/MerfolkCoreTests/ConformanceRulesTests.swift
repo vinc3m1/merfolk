@@ -96,9 +96,8 @@ struct ConformanceRulesTests {
 
     /// Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
     /// range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
-    /// pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
-    /// `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
-    /// journey `MFx620` to `MFx639`).
+    /// pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, and so on in merge order, each family's
+    /// first code in `families` below).
     @Test func everyCodeIsRegistered() throws {
         let doc = try String(contentsOf: ConformanceTests.conformanceDir().appendingPathComponent("diagnostics.md"), encoding: .utf8)
         var seen = Set<String>()
@@ -119,6 +118,12 @@ struct ConformanceRulesTests {
             (GitGraphFamily.codes, 580, 20),
             (QuadrantFamily.codes, 600, 20),
             (JourneyFamily.codes, 620, 20),
+            (XyChartFamily.codes, 640, 20),
+            (RadarFamily.codes, 660, 20),
+            (SankeyFamily.codes, 680, 20),
+            (BlockFamily.codes, 700, 20),
+            (ArchitectureFamily.codes, 720, 20),
+            (PacketFamily.codes, 740, 20),
         ]
         for (codes, first, size) in families {
             for code in codes {

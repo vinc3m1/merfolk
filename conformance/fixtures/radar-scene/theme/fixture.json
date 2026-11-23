@@ -1,0 +1,13 @@
+{
+  "description": "The radar theme variables: axis and ring colours, the curve opacity and stroke, the label, legend and title sizes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

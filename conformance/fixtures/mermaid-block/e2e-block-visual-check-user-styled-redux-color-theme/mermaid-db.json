@@ -1,0 +1,55 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "palette",
+        "mine"
+      ],
+      "columns": 1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "a"
+      ],
+      "colorIndex": 0,
+      "id": "palette",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "Palette",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "b"
+      ],
+      "colorIndex": 1,
+      "id": "mine",
+      "label": "",
+      "styles": [
+        "fill:#00ff00",
+        "stroke:#0000ff"
+      ],
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "Mine",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

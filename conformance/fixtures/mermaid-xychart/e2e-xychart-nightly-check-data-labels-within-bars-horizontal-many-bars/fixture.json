@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/data-labels-within-bars-vertical-many-bars.mmd (frontmatter removed)"
+  ],
+  "description": "The same 20-category bar chart as data-labels-within-bars-vertical-many-bars.mmd, rendered with chartOrientation: horizontal instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/data-labels-within-bars-horizontal-many-bars.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

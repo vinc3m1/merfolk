@@ -1,0 +1,11 @@
+{
+  "description": "An id is ASCII word characters and hyphens; other letters are text no rule reads.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

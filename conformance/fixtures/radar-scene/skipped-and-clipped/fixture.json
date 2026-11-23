@@ -1,0 +1,13 @@
+{
+  "description": "A curve without an entry for each axis is not drawn (its legend row stays); entries are clipped to min and max; 2.5 ticks draw three rings, the last past the radius.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

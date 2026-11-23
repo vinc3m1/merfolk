@@ -1,0 +1,10 @@
+{
+  "description": "Architecture diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "align row lists [a] more than once",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/architecture/architecture.spec.ts parse call 15",
+  "stages": [
+    "mermaidDb"
+  ]
+}

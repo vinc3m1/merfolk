@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'xyChart.yAxis.colour' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 269,
+        "endColumn": 13,
+        "endLine": 15,
+        "start": 263,
+        "startColumn": 7,
+        "startLine": 15
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'xyChart.useMaxWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 157,
+        "endColumn": 16,
+        "endLine": 9,
+        "start": 146,
+        "startColumn": 5,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'xyChart.yAxis.colour' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 269,
+        "endColumn": 13,
+        "endLine": 15,
+        "start": 263,
+        "startColumn": 7,
+        "startLine": 15
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'xyChart.useMaxWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 157,
+        "endColumn": 16,
+        "endLine": 9,
+        "start": 146,
+        "startColumn": 5,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ]
+}

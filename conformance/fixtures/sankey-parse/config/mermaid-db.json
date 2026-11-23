@@ -1,0 +1,131 @@
+{
+  "config": {
+    "height": 300,
+    "labelStyle": "outlined",
+    "linkColor": "source",
+    "nodeAlignment": "center",
+    "nodeColors": {
+      "A": "#ff0000",
+      "B": "red",
+      "C": "#00ff00"
+    },
+    "nodePadding": 30,
+    "nodeWidth": 20,
+    "prefix": "$",
+    "showValues": false,
+    "suffix": " TWh",
+    "useMaxWidth": true,
+    "width": 800
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0.35em",
+        "text": "A",
+        "x": "26",
+        "y": "150"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0.35em",
+        "text": "B",
+        "x": "416",
+        "y": "150"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0.35em",
+        "text": "C",
+        "x": "806",
+        "y": "75.00032483412241"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0.35em",
+        "text": "A",
+        "x": "26",
+        "y": "150"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0.35em",
+        "text": "B",
+        "x": "416",
+        "y": "150"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0.35em",
+        "text": "C",
+        "x": "806",
+        "y": "75.00032483412241"
+      }
+    ],
+    "links": [
+      {
+        "d": "M20,150.00000000000003C205,150.00000000000003,205,150.00000000000003,390,150.00000000000003",
+        "stroke": "#ff0000",
+        "strokeWidth": "300"
+      },
+      {
+        "d": "M410,75.00000000000001C595,75.00000000000001,595,75.00032483412241,780,75.00032483412241",
+        "stroke": "red",
+        "strokeWidth": "150"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#ff0000",
+        "height": "300",
+        "width": "20",
+        "x": "0",
+        "y": "1.921726666687107e-14"
+      },
+      {
+        "fill": "red",
+        "height": "300",
+        "width": "20",
+        "x": "390",
+        "y": "1.926815036540153e-14"
+      },
+      {
+        "fill": "#00ff00",
+        "height": "150",
+        "width": "20",
+        "x": "780",
+        "y": "0.0003248341224091787"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "A",
+      "target": "B",
+      "value": "10"
+    },
+    {
+      "source": "B",
+      "target": "C",
+      "value": "5"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A"
+    },
+    {
+      "id": "B"
+    },
+    {
+      "id": "C"
+    }
+  ]
+}

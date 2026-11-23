@@ -1,0 +1,9 @@
+{
+  "description": "Two named line plots (\"avg\", \"p50\") and one named bar plot (\"p95\") on the same chart, checking that a legend is drawn listing all three plot names with the correct marker types (line vs.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/legends-for-named-plots.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

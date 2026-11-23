@@ -1,0 +1,13 @@
+{
+  "description": "Every built-in icon, a service's text in place of an icon (cut to the lines that fit), a pack icon drawn as a placeholder labelled with its name, and a service with neither as Mermaid's dashed outline.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

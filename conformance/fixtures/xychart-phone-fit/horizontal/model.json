@@ -1,0 +1,167 @@
+{
+  "model": {
+    "orientation": "horizontal",
+    "plots": [
+      {
+        "data": [
+          [
+            "Android",
+            "82"
+          ],
+          [
+            "iOS",
+            "64"
+          ],
+          [
+            "Web",
+            "40"
+          ],
+          [
+            "Desktop",
+            "18"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 154,
+          "endColumn": 30,
+          "endLine": 5,
+          "start": 127,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "2025"
+      },
+      {
+        "data": [
+          [
+            "Android",
+            "70"
+          ],
+          [
+            "iOS",
+            "55"
+          ],
+          [
+            "Web",
+            "46"
+          ],
+          [
+            "Desktop",
+            "20"
+          ]
+        ],
+        "elementId": "plot:1",
+        "kind": "line",
+        "pointLabels": [
+          "70k",
+          "55k",
+          "46k",
+          "20k"
+        ],
+        "range": {
+          "end": 209,
+          "endColumn": 55,
+          "endLine": 6,
+          "start": 157,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "title": "2024"
+      }
+    ],
+    "title": "Downloads by platform",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "Android",
+        "iOS",
+        "Web",
+        "Desktop"
+      ],
+      "kind": "band",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "100",
+      "min": "0",
+      "title": "Thousands"
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 26,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 58,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 96,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 155,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 127,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 210,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 157,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

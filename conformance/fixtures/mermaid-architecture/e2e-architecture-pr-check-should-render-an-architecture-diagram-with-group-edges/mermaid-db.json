@@ -1,0 +1,110 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsGroup": true,
+      "lhsId": "left_disk",
+      "rhsDir": "L",
+      "rhsGroup": true,
+      "rhsId": "center_disk",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "L",
+      "lhsGroup": true,
+      "lhsId": "right_disk",
+      "rhsDir": "R",
+      "rhsGroup": true,
+      "rhsId": "center_disk",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsGroup": true,
+      "lhsId": "top_disk",
+      "rhsDir": "T",
+      "rhsGroup": true,
+      "rhsId": "center_disk",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "T",
+      "lhsGroup": true,
+      "lhsId": "bottom_disk",
+      "rhsDir": "B",
+      "rhsGroup": true,
+      "rhsId": "center_disk",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "left_group",
+      "title": "Left"
+    },
+    {
+      "icon": "cloud",
+      "id": "right_group",
+      "title": "Right"
+    },
+    {
+      "icon": "cloud",
+      "id": "top_group",
+      "title": "Top"
+    },
+    {
+      "icon": "cloud",
+      "id": "bottom_group",
+      "title": "Bottom"
+    },
+    {
+      "icon": "cloud",
+      "id": "center_group",
+      "title": "Center"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "disk",
+      "id": "left_disk",
+      "in": "left_group",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "right_disk",
+      "in": "right_group",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "top_disk",
+      "in": "top_group",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "bottom_disk",
+      "in": "bottom_group",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "center_disk",
+      "in": "center_group",
+      "title": "Disk",
+      "type": "service"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/label-rotation-clamped-below-limit.mmd (frontmatter removed)"
+  ],
+  "description": "A 3-item bar chart with labelRotation set to 120 — above the allowed range, checking that the renderer clamps back to a normal (0°) rotation instead of applying the out-of-range value.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/label-rotation-clamped-above-limit.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

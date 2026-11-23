@@ -1,0 +1,543 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Agricultural 'waste'\n124.73",
+        "x": "16",
+        "y": "44.79241232251208"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Bio-conversion\n388.93",
+        "x": "311",
+        "y": "68.92674232987916"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Liquid\n35.6",
+        "x": "584",
+        "y": "3.2525022027764834"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Losses\n26.86",
+        "x": "584",
+        "y": "35.95938860003515"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Solid\n390.89",
+        "x": "584",
+        "y": "101.12971356339983"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Gas\n81.14",
+        "x": "584",
+        "y": "171.25979144333368"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Biofuel imports\n35",
+        "x": "16",
+        "y": "3.1979542404465855"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Biomass imports\n35",
+        "x": "16",
+        "y": "91.41389352219757"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Coal imports\n11.61",
+        "x": "16",
+        "y": "122.67228938877622"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Coal\n75.57",
+        "x": "311",
+        "y": "150.9229186525561"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Coal reserves\n63.97",
+        "x": "16",
+        "y": "156.57722081462734"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "District heating\n79.33",
+        "x": "16",
+        "y": "308.91271930235246"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Industry\n10.64",
+        "x": "584",
+        "y": "206.64601527335964"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Heating and cooling - homes\n22.51",
+        "x": "584",
+        "y": "236.67438656894143"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Heating and cooling - commercial\n46.18",
+        "x": "584",
+        "y": "316.03827535113487"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Electricity grid\n245.32",
+        "x": "16",
+        "y": "365.57575502515994"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Over generation / exports\n104.45",
+        "x": "584",
+        "y": "275.27455441061625"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Lighting & appliances - commercial\n113.73",
+        "x": "584",
+        "y": "357.64927142512954"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Lighting & appliances - homes\n27.14",
+        "x": "584",
+        "y": "397.5202149118366"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,44.792412322512085C152.5,44.792412322512085,152.5,44.787121801049864,295,44.787121801049864",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "22.793007683237832",
+        "x1": "10",
+        "x2": "295"
+      },
+      {
+        "d": "M305,33.445165921760854C447.5,33.445165921760854,447.5,6.450456443223072,590,6.450456443223072",
+        "stroke": "gradient:#f28e2c>#e15759",
+        "strokeWidth": "1",
+        "x1": "305",
+        "x2": "590"
+      },
+      {
+        "d": "M305,35.954098078572926C447.5,35.954098078572926,447.5,35.95938860003514,590,35.95938860003514",
+        "stroke": "gradient:#f28e2c>#76b7b2",
+        "strokeWidth": "4.908768388964352",
+        "x1": "305",
+        "x2": "590"
+      },
+      {
+        "d": "M305,64.0215373756399C447.5,64.0215373756399,447.5,91.02682789710211,590,91.02682789710211",
+        "stroke": "gradient:#f28e2c>#59a14f",
+        "strokeWidth": "51.22611020516957",
+        "x1": "305",
+        "x2": "590"
+      },
+      {
+        "d": "M305,97.04872958927604C447.5,97.04872958927604,447.5,171.25979144333368,590,171.25979144333368",
+        "stroke": "gradient:#f28e2c>#edc949",
+        "strokeWidth": "14.828274222102724",
+        "x1": "305",
+        "x2": "590"
+      },
+      {
+        "d": "M10,3.1979542404465846C300,3.1979542404465846,300,3.1979542404465846,590,3.1979542404465846",
+        "stroke": "gradient:#af7aa1>#e15759",
+        "strokeWidth": "6.395908480893169",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,91.41389352219758C300,91.41389352219758,300,119.8378372401335,590,119.8378372401335",
+        "stroke": "gradient:#ff9da7>#59a14f",
+        "strokeWidth": "6.395908480893169",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,122.67228938877624C152.5,122.67228938877624,152.5,145.07842885283705,295,145.07842885283705",
+        "stroke": "gradient:#9c755f>#bab0ab",
+        "strokeWidth": "2.120883252264175",
+        "x1": "10",
+        "x2": "295"
+      },
+      {
+        "d": "M10,156.5772208146273C152.5,156.5772208146273,152.5,151.98336027868817,295,151.98336027868817",
+        "stroke": "gradient:#4e79a7>#bab0ab",
+        "strokeWidth": "11.688979599438046",
+        "x1": "10",
+        "x2": "295"
+      },
+      {
+        "d": "M305,150.9229186525561C447.5,150.9229186525561,447.5,129.94072290643118,590,129.94072290643118",
+        "stroke": "gradient:#bab0ab>#59a14f",
+        "strokeWidth": "13.809862851702219",
+        "x1": "305",
+        "x2": "590"
+      },
+      {
+        "d": "M10,302.6365970502943C300,302.6365970502943,300,206.64601527335964,590,206.64601527335964",
+        "stroke": "gradient:#f28e2c>#e15759",
+        "strokeWidth": "1.944173437949212",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,305.66496834587605C300,305.66496834587605,300,236.67438656894137,590,236.67438656894137",
+        "stroke": "gradient:#f28e2c>#76b7b2",
+        "strokeWidth": "4.112569153214308",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,311.9410905979342C300,311.9410905979342,300,316.03827535113487,590,316.03827535113487",
+        "stroke": "gradient:#f28e2c>#59a14f",
+        "strokeWidth": "8.439675350902002",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,352.7048115384528C300,352.7048115384528,300,275.27455441061625,590,275.27455441061625",
+        "stroke": "gradient:#edc949>#af7aa1",
+        "strokeWidth": "19.087766530135262",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,372.6398532020641C300,372.6398532020641,300,357.64927142512954,590,357.64927142512954",
+        "stroke": "gradient:#edc949>#ff9da7",
+        "strokeWidth": "20.78231679708733",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,385.5107966887712C300,385.5107966887712,300,397.52021491183666,590,397.52021491183666",
+        "stroke": "gradient:#edc949>#9c755f",
+        "strokeWidth": "4.959570176326874",
+        "x1": "10",
+        "x2": "590"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "22.793007683237825",
+        "width": "10",
+        "x": "0",
+        "y": "33.39590848089317"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "71.07224874089644",
+        "width": "10",
+        "x": "295",
+        "y": "33.39061795943095"
+      },
+      {
+        "fill": "#e15759",
+        "height": "6.505004405552967",
+        "width": "10",
+        "x": "590",
+        "y": "0"
+      },
+      {
+        "fill": "#76b7b2",
+        "height": "4.908768388964361",
+        "width": "10",
+        "x": "590",
+        "y": "33.50500440555297"
+      },
+      {
+        "fill": "#59a14f",
+        "height": "71.431881537765",
+        "width": "10",
+        "x": "590",
+        "y": "65.41377279451733"
+      },
+      {
+        "fill": "#edc949",
+        "height": "14.82827422210272",
+        "width": "10",
+        "x": "590",
+        "y": "163.84565433228232"
+      },
+      {
+        "fill": "#af7aa1",
+        "height": "6.395908480893171",
+        "width": "10",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#ff9da7",
+        "height": "6.395908480893155",
+        "width": "10",
+        "x": "0",
+        "y": "88.21593928175099"
+      },
+      {
+        "fill": "#9c755f",
+        "height": "2.12088325226415",
+        "width": "10",
+        "x": "0",
+        "y": "121.61184776264415"
+      },
+      {
+        "fill": "#bab0ab",
+        "height": "13.809862851702235",
+        "width": "10",
+        "x": "295",
+        "y": "144.01798722670497"
+      },
+      {
+        "fill": "#4e79a7",
+        "height": "11.688979599438085",
+        "width": "10",
+        "x": "0",
+        "y": "150.7327310149083"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "14.496417942065477",
+        "width": "10",
+        "x": "0",
+        "y": "301.6645103313197"
+      },
+      {
+        "fill": "#e15759",
+        "height": "1.944173437949189",
+        "width": "10",
+        "x": "590",
+        "y": "205.67392855438504"
+      },
+      {
+        "fill": "#76b7b2",
+        "height": "4.112569153214395",
+        "width": "10",
+        "x": "590",
+        "y": "234.61810199233423"
+      },
+      {
+        "fill": "#59a14f",
+        "height": "8.439675350902007",
+        "width": "10",
+        "x": "590",
+        "y": "311.81843767568387"
+      },
+      {
+        "fill": "#edc949",
+        "height": "44.82965350354948",
+        "width": "10",
+        "x": "0",
+        "y": "343.1609282733852"
+      },
+      {
+        "fill": "#af7aa1",
+        "height": "19.08776653013524",
+        "width": "10",
+        "x": "590",
+        "y": "265.7306711455486"
+      },
+      {
+        "fill": "#ff9da7",
+        "height": "20.782316797087333",
+        "width": "10",
+        "x": "590",
+        "y": "347.2581130265859"
+      },
+      {
+        "fill": "#9c755f",
+        "height": "4.9595701763267925",
+        "width": "10",
+        "x": "590",
+        "y": "395.0404298236732"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "Agricultural 'waste'",
+      "target": "Bio-conversion",
+      "value": "124.729"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Liquid",
+      "value": "0.597"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Losses",
+      "value": "26.862"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Solid",
+      "value": "280.322"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Gas",
+      "value": "81.144"
+    },
+    {
+      "source": "Biofuel imports",
+      "target": "Liquid",
+      "value": "35"
+    },
+    {
+      "source": "Biomass imports",
+      "target": "Solid",
+      "value": "35"
+    },
+    {
+      "source": "Coal imports",
+      "target": "Coal",
+      "value": "11.606"
+    },
+    {
+      "source": "Coal reserves",
+      "target": "Coal",
+      "value": "63.965"
+    },
+    {
+      "source": "Coal",
+      "target": "Solid",
+      "value": "75.571"
+    },
+    {
+      "source": "District heating",
+      "target": "Industry",
+      "value": "10.639"
+    },
+    {
+      "source": "District heating",
+      "target": "Heating and cooling - homes",
+      "value": "22.505"
+    },
+    {
+      "source": "District heating",
+      "target": "Heating and cooling - commercial",
+      "value": "46.184"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Over generation / exports",
+      "value": "104.453"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Lighting & appliances - commercial",
+      "value": "113.726"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Lighting & appliances - homes",
+      "value": "27.14"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Agricultural 'waste'"
+    },
+    {
+      "id": "Bio-conversion"
+    },
+    {
+      "id": "Liquid"
+    },
+    {
+      "id": "Losses"
+    },
+    {
+      "id": "Solid"
+    },
+    {
+      "id": "Gas"
+    },
+    {
+      "id": "Biofuel imports"
+    },
+    {
+      "id": "Biomass imports"
+    },
+    {
+      "id": "Coal imports"
+    },
+    {
+      "id": "Coal"
+    },
+    {
+      "id": "Coal reserves"
+    },
+    {
+      "id": "District heating"
+    },
+    {
+      "id": "Industry"
+    },
+    {
+      "id": "Heating and cooling - homes"
+    },
+    {
+      "id": "Heating and cooling - commercial"
+    },
+    {
+      "id": "Electricity grid"
+    },
+    {
+      "id": "Over generation / exports"
+    },
+    {
+      "id": "Lighting & appliances - commercial"
+    },
+    {
+      "id": "Lighting & appliances - homes"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "A quoted name across lines holds the record until its closing quote and line break.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "B",
+      "lhsId": "app",
+      "rhsDir": "T",
+      "rhsId": "mid"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "mid",
+      "rhsDir": "L",
+      "rhsId": "db"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "mid",
+      "rhsDir": "T",
+      "rhsId": "api"
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "app_env",
+      "title": "App Env"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "app",
+      "in": "app_env",
+      "title": "Web App",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db",
+      "in": "app_env",
+      "title": "DB",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "api",
+      "in": "app_env",
+      "title": "API",
+      "type": "service"
+    },
+    {
+      "id": "mid",
+      "in": "app_env",
+      "type": "junction"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "model": {
+    "edges": [],
+    "groups": [
+      {
+        "elementId": "cluster:g",
+        "icon": "logos:aws",
+        "id": "g",
+        "range": {
+          "end": 153,
+          "endColumn": 21,
+          "endLine": 6,
+          "start": 135,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "iconText": "Text icon",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 51,
+          "endColumn": 34,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Spaced"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "logos:aws-s3",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 97,
+          "endColumn": 46,
+          "endLine": 3,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "The \"Main\" API"
+      },
+      {
+        "elementId": "node:c",
+        "id": "c",
+        "kind": "service",
+        "range": {
+          "end": 120,
+          "endColumn": 23,
+          "endLine": 4,
+          "start": 100,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "John's"
+      },
+      {
+        "elementId": "node:d",
+        "id": "d",
+        "kind": "service",
+        "range": {
+          "end": 132,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 123,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 100,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 123,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 154,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 135,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

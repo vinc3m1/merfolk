@@ -3,6 +3,262 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 import os
+@_spi(Preview) public enum ArchitectureSide : Swift::String, Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case left
+  @_spi(Preview) case right
+  @_spi(Preview) case top
+  @_spi(Preview) case bottom
+  @_spi(Preview) public var letter: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum ArchitectureNodeKind : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case service
+  @_spi(Preview) case junction
+  @_spi(Preview) public static func == (a: MerfolkCore::ArchitectureNodeKind, b: MerfolkCore::ArchitectureNodeKind) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ArchitectureGroup : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let icon: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let parent: Swift::String?
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::ArchitectureGroup, b: MerfolkCore::ArchitectureGroup) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ArchitectureNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let kind: MerfolkCore::ArchitectureNodeKind
+  @_spi(Preview) public let icon: Swift::String?
+  @_spi(Preview) public let iconText: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let parent: Swift::String?
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::ArchitectureNode, b: MerfolkCore::ArchitectureNode) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ArchitectureEdge : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let lhsId: Swift::String
+  @_spi(Preview) public let lhsSide: MerfolkCore::ArchitectureSide
+  @_spi(Preview) public let lhsInto: Swift::Bool
+  @_spi(Preview) public let lhsGroup: Swift::Bool
+  @_spi(Preview) public let rhsId: Swift::String
+  @_spi(Preview) public let rhsSide: MerfolkCore::ArchitectureSide
+  @_spi(Preview) public let rhsInto: Swift::Bool
+  @_spi(Preview) public let rhsGroup: Swift::Bool
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::ArchitectureEdge, b: MerfolkCore::ArchitectureEdge) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ArchitectureAlignment : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let row: Swift::Bool
+  @_spi(Preview) public let members: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::ArchitectureAlignment, b: MerfolkCore::ArchitectureAlignment) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ArchitectureModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let groups: [MerfolkCore::ArchitectureGroup]
+  @_spi(Preview) public let nodes: [MerfolkCore::ArchitectureNode]
+  @_spi(Preview) public let edges: [MerfolkCore::ArchitectureEdge]
+  @_spi(Preview) public let alignments: [MerfolkCore::ArchitectureAlignment]
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let iconSize: Swift::Double
+  @_spi(Preview) public let padding: Swift::Double
+  @_spi(Preview) public let fontSize: Swift::Double
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ArchitectureModel, b: MerfolkCore::ArchitectureModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum BlockType : Swift::String, Swift::Hashable, Swift::Sendable, Swift::CaseIterable {
+  @_spi(Preview) case na
+  @_spi(Preview) case square
+  @_spi(Preview) case round
+  @_spi(Preview) case circle
+  @_spi(Preview) case odd
+  @_spi(Preview) case diamond
+  @_spi(Preview) case hexagon
+  @_spi(Preview) case stadium
+  @_spi(Preview) case subroutine
+  @_spi(Preview) case cylinder
+  @_spi(Preview) case doubleCircle
+  @_spi(Preview) case leanRight
+  @_spi(Preview) case leanLeft
+  @_spi(Preview) case trapezoid
+  @_spi(Preview) case invTrapezoid
+  @_spi(Preview) case blockArrow
+  @_spi(Preview) case space
+  @_spi(Preview) case composite
+  @_spi(Preview) public var mermaidName: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias AllCases = [MerfolkCore::BlockType]
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) nonisolated public static var allCases: [MerfolkCore::BlockType] {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct BlockNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String?
+  @_spi(Preview) public let type: MerfolkCore::BlockType?
+  @_spi(Preview) public let label: Swift::String?
+  @_spi(Preview) public let widthInColumns: Swift::Double?
+  @_spi(Preview) public let columns: Swift::Double?
+  @_spi(Preview) public let spaceCount: Swift::Double?
+  @_spi(Preview) public let directions: [Swift::String]?
+  @_spi(Preview) public let classes: [Swift::String]?
+  @_spi(Preview) public let styles: [Swift::String]?
+  @_spi(Preview) public let colorIndex: Swift::Int?
+  @_spi(Preview) public let children: [Swift::Int]
+  @_spi(Preview) public let generated: Swift::Bool
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::BlockNode, b: MerfolkCore::BlockNode) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum BlockArrow : Swift::String, Swift::Hashable, Swift::Sendable, Swift::CaseIterable {
+  @_spi(Preview) case none
+  @_spi(Preview) case open
+  @_spi(Preview) case point
+  @_spi(Preview) case cross
+  @_spi(Preview) case circle
+  @_spi(Preview) public var mermaidName: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias AllCases = [MerfolkCore::BlockArrow]
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) nonisolated public static var allCases: [MerfolkCore::BlockArrow] {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct BlockEdge : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let start: Swift::String?
+  @_spi(Preview) public let end: Swift::String?
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let arrowStart: MerfolkCore::BlockArrow
+  @_spi(Preview) public let arrowEnd: MerfolkCore::BlockArrow
+  @_spi(Preview) public let thick: Swift::Bool
+  @_spi(Preview) public let dotted: Swift::Bool
+  @_spi(Preview) public let directions: [Swift::String]?
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::BlockEdge, b: MerfolkCore::BlockEdge) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct BlockClassDef : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let textStyles: [Swift::String]
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::BlockClassDef, b: MerfolkCore::BlockClassDef) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct BlockModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let nodes: [MerfolkCore::BlockNode]
+  @_spi(Preview) public let database: [Swift::Int]
+  @_spi(Preview) public let edges: [MerfolkCore::BlockEdge]
+  @_spi(Preview) public let classDefs: [MerfolkCore::BlockClassDef]
+  @_spi(Preview) public let padding: Swift::Double?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var root: MerfolkCore::BlockNode {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public func indexOf(_ id: Swift::String?) -> Swift::Int
+  @_spi(Preview) public func classDef(_ id: Swift::String) -> MerfolkCore::BlockClassDef?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::BlockModel, b: MerfolkCore::BlockModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct ClassModel : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
@@ -292,6 +548,12 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case gitGraph(MerfolkCore::GitGraphModel)
   @_spi(Preview) case journey(MerfolkCore::JourneyModel)
   @_spi(Preview) case quadrant(MerfolkCore::QuadrantModel)
+  @_spi(Preview) case xyChart(MerfolkCore::XyChartModel)
+  @_spi(Preview) case radar(MerfolkCore::RadarModel)
+  @_spi(Preview) case sankey(MerfolkCore::SankeyModel)
+  @_spi(Preview) case block(MerfolkCore::BlockModel)
+  @_spi(Preview) case packet(MerfolkCore::PacketModel)
+  @_spi(Preview) case architecture(MerfolkCore::ArchitectureModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -848,6 +1110,69 @@ public struct Merfolk : Swift::Sendable {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct PacketField : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let start: Swift::Double
+  @_spi(Preview) public let end: Swift::Double
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::PacketField, b: MerfolkCore::PacketField) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct PacketBlock : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let start: Swift::Double
+  @_spi(Preview) public let end: Swift::Double
+  @_spi(Preview) public let bits: Swift::Double
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let field: Swift::Int
+  @_spi(Preview) public static func == (a: MerfolkCore::PacketBlock, b: MerfolkCore::PacketBlock) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct PacketModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let fields: [MerfolkCore::PacketField]
+  @_spi(Preview) public let rows: [[MerfolkCore::PacketBlock]]
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let bitsPerRow: Swift::Int
+  @_spi(Preview) public let bitWidth: Swift::Double
+  @_spi(Preview) public let rowHeight: Swift::Double
+  @_spi(Preview) public let paddingX: Swift::Double
+  @_spi(Preview) public let paddingY: Swift::Double
+  @_spi(Preview) public let showBits: Swift::Bool
+  @_spi(Preview) public let descending: Swift::Bool
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::PacketModel, b: MerfolkCore::PacketModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 public enum ParseMode : Swift::Hashable, Swift::Sendable {
   case strict
   case lenient
@@ -1064,6 +1389,198 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
   @_spi(Preview) public static func == (a: MerfolkCore::QuadrantModel, b: MerfolkCore::QuadrantModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum RadarGraticule : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case circle
+  @_spi(Preview) case polygon
+  @_spi(Preview) public static func == (a: MerfolkCore::RadarGraticule, b: MerfolkCore::RadarGraticule) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RadarAxis : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::RadarAxis, b: MerfolkCore::RadarAxis) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RadarCurve : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let entries: [Swift::Double]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::RadarCurve, b: MerfolkCore::RadarCurve) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RadarSettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let width: Swift::Double?
+  @_spi(Preview) public let height: Swift::Double?
+  @_spi(Preview) public let marginTop: Swift::Double?
+  @_spi(Preview) public let marginRight: Swift::Double?
+  @_spi(Preview) public let marginBottom: Swift::Double?
+  @_spi(Preview) public let marginLeft: Swift::Double?
+  @_spi(Preview) public let axisScaleFactor: Swift::Double?
+  @_spi(Preview) public let axisLabelFactor: Swift::Double?
+  @_spi(Preview) public let curveTension: Swift::Double?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::RadarSettings, b: MerfolkCore::RadarSettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct RadarModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let axes: [MerfolkCore::RadarAxis]
+  @_spi(Preview) public let curves: [MerfolkCore::RadarCurve]
+  @_spi(Preview) public let showLegend: Swift::Bool
+  @_spi(Preview) public let ticks: Swift::Double
+  @_spi(Preview) public let max: Swift::Double?
+  @_spi(Preview) public let min: Swift::Double
+  @_spi(Preview) public let graticule: MerfolkCore::RadarGraticule
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let settings: MerfolkCore::RadarSettings
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::RadarModel, b: MerfolkCore::RadarModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum SankeyAlignment : Swift::String, Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case justify
+  @_spi(Preview) case left
+  @_spi(Preview) case right
+  @_spi(Preview) case center
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum SankeyLabelStyle : Swift::String, Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case legacy
+  @_spi(Preview) case outlined
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyNodeColor : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let color: Swift::String
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyNodeColor, b: MerfolkCore::SankeyNodeColor) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeySettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let width: Swift::Double
+  @_spi(Preview) public let height: Swift::Double
+  @_spi(Preview) public let nodeWidth: Swift::Double
+  @_spi(Preview) public let nodePadding: Swift::Double
+  @_spi(Preview) public let alignment: MerfolkCore::SankeyAlignment
+  @_spi(Preview) public let showValues: Swift::Bool
+  @_spi(Preview) public let prefix: Swift::String
+  @_spi(Preview) public let suffix: Swift::String
+  @_spi(Preview) public let labelStyle: MerfolkCore::SankeyLabelStyle
+  @_spi(Preview) public let linkColor: Swift::String
+  @_spi(Preview) public let nodeColors: [MerfolkCore::SankeyNodeColor]
+  @_spi(Preview) public func colorOf(_ id: Swift::String) -> Swift::String?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeySettings, b: MerfolkCore::SankeySettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyNode, b: MerfolkCore::SankeyNode) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyLink : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let source: Swift::Int
+  @_spi(Preview) public let target: Swift::Int
+  @_spi(Preview) public let value: Swift::Double
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyLink, b: MerfolkCore::SankeyLink) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let nodes: [MerfolkCore::SankeyNode]
+  @_spi(Preview) public let links: [MerfolkCore::SankeyLink]
+  @_spi(Preview) public let settings: MerfolkCore::SankeySettings
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyModel, b: MerfolkCore::SankeyModel) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get
@@ -1524,10 +2041,163 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public enum XyChartOrientation : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case vertical
+  @_spi(Preview) case horizontal
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartOrientation, b: MerfolkCore::XyChartOrientation) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum XyChartAxisKind : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case band
+  @_spi(Preview) case linear
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartAxisKind, b: MerfolkCore::XyChartAxisKind) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct XyChartAxis : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let kind: MerfolkCore::XyChartAxisKind
+  @_spi(Preview) public let title: Swift::String
+  @_spi(Preview) public let categories: [Swift::String]
+  @_spi(Preview) public let min: Swift::Double
+  @_spi(Preview) public let max: Swift::Double
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartAxis, b: MerfolkCore::XyChartAxis) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum XyChartPlotKind : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case bar
+  @_spi(Preview) case line
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartPlotKind, b: MerfolkCore::XyChartPlotKind) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct XyChartDatum : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let x: Swift::String
+  @_spi(Preview) public let value: Swift::Double?
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartDatum, b: MerfolkCore::XyChartDatum) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct XyChartPlot : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let kind: MerfolkCore::XyChartPlotKind
+  @_spi(Preview) public let title: Swift::String
+  @_spi(Preview) public let data: [MerfolkCore::XyChartDatum]
+  @_spi(Preview) public let pointLabels: [Swift::String]?
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartPlot, b: MerfolkCore::XyChartPlot) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct XyChartSettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let width: Swift::Double?
+  @_spi(Preview) public let height: Swift::Double?
+  @_spi(Preview) public let titleFontSize: Swift::Double?
+  @_spi(Preview) public let titlePadding: Swift::Double?
+  @_spi(Preview) public let showTitle: Swift::Bool?
+  @_spi(Preview) public let showLegend: Swift::Bool?
+  @_spi(Preview) public let legendFontSize: Swift::Double?
+  @_spi(Preview) public let legendPadding: Swift::Double?
+  @_spi(Preview) public let showDataLabel: Swift::Bool?
+  @_spi(Preview) public let showDataLabelOutsideBar: Swift::Bool?
+  @_spi(Preview) public let chartOrientation: MerfolkCore::XyChartOrientation?
+  @_spi(Preview) public let plotReservedSpacePercent: Swift::Double?
+  @_spi(Preview) public let xAxis: MerfolkCore::XyChartAxisSettings
+  @_spi(Preview) public let yAxis: MerfolkCore::XyChartAxisSettings
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartSettings, b: MerfolkCore::XyChartSettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct XyChartAxisSettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let showLabel: Swift::Bool?
+  @_spi(Preview) public let labelFontSize: Swift::Double?
+  @_spi(Preview) public let labelPadding: Swift::Double?
+  @_spi(Preview) public let showTitle: Swift::Bool?
+  @_spi(Preview) public let titleFontSize: Swift::Double?
+  @_spi(Preview) public let titlePadding: Swift::Double?
+  @_spi(Preview) public let showTick: Swift::Bool?
+  @_spi(Preview) public let tickLength: Swift::Double?
+  @_spi(Preview) public let tickWidth: Swift::Double?
+  @_spi(Preview) public let showAxisLine: Swift::Bool?
+  @_spi(Preview) public let axisLineWidth: Swift::Double?
+  @_spi(Preview) public let labelRotation: Swift::Double?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartAxisSettings, b: MerfolkCore::XyChartAxisSettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct XyChartModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let orientation: MerfolkCore::XyChartOrientation?
+  @_spi(Preview) public let xAxis: MerfolkCore::XyChartAxis
+  @_spi(Preview) public let yAxis: MerfolkCore::XyChartAxis
+  @_spi(Preview) public let plots: [MerfolkCore::XyChartPlot]
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let settings: MerfolkCore::XyChartSettings
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnOrientation: MerfolkCore::XyChartOrientation {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::XyChartModel, b: MerfolkCore::XyChartModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) extension MerfolkCore::ArchitectureSide : Swift::RawRepresentable {}
+@_spi(Preview) extension MerfolkCore::BlockType : Swift::RawRepresentable {}
+@_spi(Preview) extension MerfolkCore::BlockArrow : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::ErCardinality : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::FlowDirection : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::NodeShape : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::GitCommitType : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::MindmapShape : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::PieLegendPosition : Swift::RawRepresentable {}
+@_spi(Preview) extension MerfolkCore::SankeyAlignment : Swift::RawRepresentable {}
+@_spi(Preview) extension MerfolkCore::SankeyLabelStyle : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::SequenceEventKind : Swift::RawRepresentable {}

@@ -1,0 +1,31 @@
+{
+  "accDescr": "Two fields\nof a header",
+  "accTitle": "The header",
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "title": "Second",
+  "words": [
+    [
+      {
+        "bits": 8,
+        "end": 7,
+        "label": "a",
+        "start": 0
+      },
+      {
+        "bits": 8,
+        "end": 15,
+        "label": "b",
+        "start": 8
+      }
+    ]
+  ]
+}

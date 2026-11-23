@@ -1,0 +1,107 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "1",
+            "3"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "4"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "line",
+        "range": {
+          "end": 29,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": ""
+      },
+      {
+        "data": [
+          [
+            "1",
+            "10"
+          ],
+          [
+            "3",
+            "-5"
+          ]
+        ],
+        "elementId": "plot:1",
+        "kind": "bar",
+        "range": {
+          "end": 44,
+          "endColumn": 15,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": ""
+      }
+    ],
+    "type": "xychart",
+    "xAxis": {
+      "kind": "linear",
+      "max": "3",
+      "min": "1",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "10",
+      "min": "-5",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

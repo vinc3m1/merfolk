@@ -59,12 +59,15 @@ package struct ResolvedColors: Hashable, Sendable {
     /// colours a family derives from others in it derived again from this table: a sequence diagram's
     /// participant and activation fills and its `rect` fill, a pie chart's slice fills and outline at
     /// its opacity, a Gantt chart's section bands and grid, a timeline's fills, a git graph's branch
-    /// label fills. So host colours reach them, and a view that drops the source's `themeVariables`
-    /// drops them there too. A palette without them is `palette`'s.
+    /// label fills, a quadrant chart's point fill and outline, a radar chart's curve and ring fills, a
+    /// Sankey diagram's link colours, a packet diagram's colours. So host colours reach them, and a view
+    /// that drops the source's `themeVariables` drops them there too. A palette without them is
+    /// `palette`'s.
     package func scenePalette(_ base: Palette, dark: Bool) -> Palette {
         let p = palette(base)
         let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base) + GanttScene.derived(self)
             + TimelineScene.derived(self, dark) + GitGraphScene.derived(self, dark) + QuadrantScene.derived(self)
+            + RadarScene.derived(self, base) + SankeyScene.derived(self, base) + PacketScene.derived(self, dark)
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {
@@ -112,6 +115,9 @@ package enum ThemeResolver {
         "useGradient", "dropShadow", "nodeShadow", "noteFontWeight", "archEdgeWidth", "archGroupBorderWidth",
         "pieTitleTextSize", "pieSectionTextSize", "pieLegendTextSize", "pieStrokeWidth", "pieOuterStrokeWidth",
         "pieOpacity", "requirementBorderSize", "tagLabelFontSize", "commitLabelFontSize", "xyChart.plotColorPalette",
+        "radar.axisStrokeWidth", "radar.axisLabelFontSize", "radar.curveOpacity", "radar.curveStrokeWidth", "radar.graticuleOpacity",
+        "radar.graticuleStrokeWidth", "radar.legendBoxSize", "radar.legendFontSize",
+        "packet.byteFontSize", "packet.labelFontSize", "packet.titleFontSize", "packet.blockStrokeWidth",
     ]
 
     /// Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades

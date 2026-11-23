@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1722",
+      "message": "The right-hand id [g] is a group; Mermaid's database fails reading its parent (Cannot read properties of undefined (reading 'in'))",
+      "range": {
+        "end": 66,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1722",
+      "message": "The right-hand id [g] is a group; Mermaid's database fails reading its parent (Cannot read properties of undefined (reading 'in'))",
+      "range": {
+        "end": 66,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

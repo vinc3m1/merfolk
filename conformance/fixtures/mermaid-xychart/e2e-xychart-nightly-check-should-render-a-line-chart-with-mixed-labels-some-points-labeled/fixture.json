@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 demos/xychart.html block 21"
+  ],
+  "description": "Single line series where only the first and last points carry an explicit label (\"Launch\", \"Target Hit\") and the two middle points are unlabeled, verifying per-point labels can be sparsely applied within one series.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-a-line-chart-with-mixed-labels-some-points-labeled-some-not.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

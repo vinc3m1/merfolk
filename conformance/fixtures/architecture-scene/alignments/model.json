@@ -1,0 +1,246 @@
+{
+  "model": {
+    "alignments": [
+      {
+        "direction": "row",
+        "members": [
+          "src1",
+          "src2",
+          "src3"
+        ],
+        "range": {
+          "end": 253,
+          "endColumn": 29,
+          "endLine": 9,
+          "start": 229,
+          "startColumn": 5,
+          "startLine": 9
+        }
+      }
+    ],
+    "edges": [
+      {
+        "elementId": "edge:src1-proc",
+        "lhsId": "src1",
+        "lhsSide": "B",
+        "range": {
+          "end": 180,
+          "endColumn": 22,
+          "endLine": 6,
+          "start": 163,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "rhsId": "proc",
+        "rhsInto": true,
+        "rhsSide": "T"
+      },
+      {
+        "elementId": "edge:src2-proc",
+        "lhsId": "src2",
+        "lhsSide": "B",
+        "range": {
+          "end": 202,
+          "endColumn": 22,
+          "endLine": 7,
+          "start": 185,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "rhsId": "proc",
+        "rhsInto": true,
+        "rhsSide": "T"
+      },
+      {
+        "elementId": "edge:src3-proc",
+        "lhsId": "src3",
+        "lhsSide": "B",
+        "range": {
+          "end": 224,
+          "endColumn": 22,
+          "endLine": 8,
+          "start": 207,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "rhsId": "proc",
+        "rhsInto": true,
+        "rhsSide": "T"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:src1",
+        "icon": "server",
+        "id": "src1",
+        "kind": "service",
+        "range": {
+          "end": 52,
+          "endColumn": 35,
+          "endLine": 2,
+          "start": 22,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "title": "Source 1"
+      },
+      {
+        "elementId": "node:src2",
+        "icon": "server",
+        "id": "src2",
+        "kind": "service",
+        "range": {
+          "end": 87,
+          "endColumn": 35,
+          "endLine": 3,
+          "start": 57,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "title": "Source 2"
+      },
+      {
+        "elementId": "node:src3",
+        "icon": "server",
+        "id": "src3",
+        "kind": "service",
+        "range": {
+          "end": 122,
+          "endColumn": 35,
+          "endLine": 4,
+          "start": 92,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "title": "Source 3"
+      },
+      {
+        "elementId": "node:proc",
+        "icon": "server",
+        "id": "proc",
+        "kind": "service",
+        "range": {
+          "end": 158,
+          "endColumn": 36,
+          "endLine": 5,
+          "start": 127,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "title": "Processor"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 57,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 92,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 159,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 127,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 163,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 203,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 185,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 225,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 207,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 254,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 229,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    }
+  ]
+}

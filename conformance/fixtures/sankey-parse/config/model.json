@@ -1,0 +1,137 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 366,
+          "endColumn": 7,
+          "endLine": 20,
+          "start": 360,
+          "startColumn": 1,
+          "startLine": 20
+        },
+        "source": "A",
+        "target": "B",
+        "value": "10"
+      },
+      {
+        "elementId": "link:1",
+        "range": {
+          "end": 372,
+          "endColumn": 6,
+          "endLine": 21,
+          "start": 367,
+          "startColumn": 1,
+          "startLine": 21
+        },
+        "source": "B",
+        "target": "C",
+        "value": "5"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "range": {
+          "end": 361,
+          "endColumn": 2,
+          "endLine": 20,
+          "start": 360,
+          "startColumn": 1,
+          "startLine": 20
+        }
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "range": {
+          "end": 363,
+          "endColumn": 4,
+          "endLine": 20,
+          "start": 362,
+          "startColumn": 3,
+          "startLine": 20
+        }
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "range": {
+          "end": 370,
+          "endColumn": 4,
+          "endLine": 21,
+          "start": 369,
+          "startColumn": 3,
+          "startLine": 21
+        }
+      }
+    ],
+    "settings": {
+      "height": "300",
+      "labelStyle": "outlined",
+      "linkColor": "source",
+      "nodeAlignment": "center",
+      "nodeColors": [
+        {
+          "color": "#ff0000",
+          "id": "A"
+        },
+        {
+          "color": "red",
+          "id": "B"
+        },
+        {
+          "color": "#00ff00",
+          "id": "C"
+        }
+      ],
+      "nodePadding": "30",
+      "nodeWidth": "20",
+      "prefix": "$",
+      "showValues": false,
+      "suffix": " TWh",
+      "width": "800"
+    },
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 360,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 353,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 367,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 360,
+        "startColumn": 1,
+        "startLine": 20
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 373,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 367,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    }
+  ]
+}

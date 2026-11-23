@@ -1,0 +1,14 @@
+---
+config:
+  architecture:
+    iconSize: 60
+    padding: 20
+    fontSize: 12
+    seed: 3
+    randomize: true
+    idealEdgeLengthMultiplier: 2
+---
+architecture-beta
+  service a(server)[A]
+  service b(server)[B]
+  a:R -- L:b

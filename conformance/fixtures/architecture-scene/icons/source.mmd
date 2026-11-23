@@ -1,0 +1,16 @@
+architecture-beta
+  service a(database)[Database]
+  service b(server)[Server]
+  service c(disk)[Disk]
+  service d(internet)[Internet]
+  service e(cloud)[Cloud]
+  service f "A text in place of an icon that is too long to fit in its square at all"[Text]
+  service g(logos:aws-lambda)[Lambda]
+  service h[Nothing]
+  a:R -- L:b
+  b:R -- L:c
+  c:R -- L:d
+  e:R -- L:f
+  f:R -- L:g
+  g:R -- L:h
+  a:B -- T:e

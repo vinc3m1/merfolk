@@ -1,0 +1,69 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "first",
+        "second",
+        "third"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "a"
+      ],
+      "colorIndex": 0,
+      "id": "first",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "a",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "b"
+      ],
+      "colorIndex": 1,
+      "id": "second",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "b",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "c"
+      ],
+      "colorIndex": 2,
+      "id": "third",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "c",
+      "label": "c",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

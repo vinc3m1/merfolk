@@ -1,0 +1,21 @@
+---
+config:
+  sankey:
+    width: 800
+    height: 300
+    nodeWidth: 20
+    nodePadding: 30
+    nodeAlignment: left
+    showValues: false
+    prefix: $
+    suffix: " TWh"
+    labelStyle: outlined
+    linkColor: source
+    nodeColors:
+      A: "#ff0000"
+      B: red
+---
+%%{init: {"sankey": {"nodeAlignment": "center", "nodeColors": {"C": "#00ff00"}}}}%%
+sankey
+A,B,10
+B,C,5

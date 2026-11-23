@@ -1,0 +1,136 @@
+{
+  "model": {
+    "accDescr": "Two curves\nover three axes",
+    "accTitle": "Skills radar",
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "a",
+        "name": "a",
+        "range": {
+          "end": 99,
+          "endColumn": 9,
+          "endLine": 7,
+          "start": 98,
+          "startColumn": 8,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "b",
+        "name": "b",
+        "range": {
+          "end": 102,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 101,
+          "startColumn": 11,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "c",
+        "name": "c",
+        "range": {
+          "end": 105,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 104,
+          "startColumn": 14,
+          "startLine": 7
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "1",
+          "2",
+          "3"
+        ],
+        "label": "x",
+        "name": "x",
+        "range": {
+          "end": 124,
+          "endColumn": 19,
+          "endLine": 8,
+          "start": 114,
+          "startColumn": 9,
+          "startLine": 8
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 91,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 106,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 93,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 108,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "outer",
+        "sibling"
+      ],
+      "columns": 1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "inner1",
+        "inner2"
+      ],
+      "colorIndex": 0,
+      "columns": 1,
+      "id": "outer",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "a",
+        "b"
+      ],
+      "colorIndex": 1,
+      "id": "inner1",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "one",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "two",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "c"
+      ],
+      "colorIndex": 2,
+      "id": "inner2",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "c",
+      "label": "three",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "d"
+      ],
+      "colorIndex": 3,
+      "id": "sibling",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "d",
+      "label": "four",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

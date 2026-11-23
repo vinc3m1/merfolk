@@ -1,0 +1,78 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "db1",
+      "rhsDir": "L",
+      "rhsId": "mcp",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "db2",
+      "rhsDir": "L",
+      "rhsId": "mcp",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "db3",
+      "rhsDir": "L",
+      "rhsId": "mcp",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "api",
+      "title": "API"
+    }
+  ],
+  "layoutHints": [
+    {
+      "direction": "column",
+      "members": [
+        "db1",
+        "db2",
+        "db3"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "database",
+      "id": "db1",
+      "in": "api",
+      "title": "DB1",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db2",
+      "in": "api",
+      "title": "DB2",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db3",
+      "in": "api",
+      "title": "DB3",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "mcp",
+      "in": "api",
+      "title": "MCP",
+      "type": "service"
+    }
+  ]
+}

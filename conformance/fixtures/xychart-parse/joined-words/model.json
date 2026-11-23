@@ -1,0 +1,107 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "jan",
+            "1"
+          ],
+          [
+            "feb",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 116,
+          "endColumn": 24,
+          "endLine": 5,
+          "start": 95,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "SeriesOne"
+      }
+    ],
+    "title": "SalesRevenue2024",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "jan",
+        "feb"
+      ],
+      "kind": "band",
+      "title": "MonthName"
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": "TotalAmount"
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

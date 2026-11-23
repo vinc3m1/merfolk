@@ -1,0 +1,23 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "id1"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "id1",
+      "label": "This is the text in the box",
+      "type": "stadium",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

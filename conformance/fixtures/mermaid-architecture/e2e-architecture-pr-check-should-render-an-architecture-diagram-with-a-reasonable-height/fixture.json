@@ -1,0 +1,9 @@
+{
+  "description": "A hub with six databases fanned out symmetrically via a chain of junctions (three to the left, three to the right of a central junction) beneath a federated environment, checking that the computed diagram height stays reasonable rather than growing unbounded as junction chains get long.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-an-architecture-diagram-with-a-reasonable-height.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

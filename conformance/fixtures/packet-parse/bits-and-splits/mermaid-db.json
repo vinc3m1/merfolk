@@ -1,0 +1,76 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 8,
+        "end": 7,
+        "label": "Version",
+        "start": 0
+      },
+      {
+        "bits": 16,
+        "end": 23,
+        "label": "Length",
+        "start": 8
+      },
+      {
+        "bits": 7,
+        "end": 31,
+        "label": "Across",
+        "start": 24
+      }
+    ],
+    [
+      {
+        "bits": 7,
+        "end": 39,
+        "label": "Across",
+        "start": 32
+      },
+      {
+        "bits": 1,
+        "end": 40,
+        "label": "Flag",
+        "start": 40
+      },
+      {
+        "bits": 22,
+        "end": 63,
+        "label": "Long",
+        "start": 41
+      }
+    ],
+    [
+      {
+        "bits": 31,
+        "end": 95,
+        "label": "Long",
+        "start": 64
+      }
+    ],
+    [
+      {
+        "bits": 24,
+        "end": 120,
+        "label": "Long",
+        "start": 96
+      },
+      {
+        "bits": 1,
+        "end": 121,
+        "label": "Last",
+        "start": 121
+      }
+    ]
+  ]
+}

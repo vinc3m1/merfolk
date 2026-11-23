@@ -1,0 +1,182 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "B",
+      "lhsId": "src_a",
+      "rhsDir": "T",
+      "rhsId": "db_one",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "src_b",
+      "rhsDir": "T",
+      "rhsId": "db_two",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "src_c",
+      "rhsDir": "T",
+      "rhsId": "db_three",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "db_two",
+      "rhsDir": "T",
+      "rhsId": "brief",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "brief",
+      "rhsDir": "L",
+      "rhsId": "analyst",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "analyst",
+      "rhsDir": "L",
+      "rhsId": "delivery",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "sources",
+      "title": "Sources"
+    },
+    {
+      "icon": "database",
+      "id": "storage",
+      "title": "Storage"
+    },
+    {
+      "icon": "disk",
+      "id": "output",
+      "title": "Output"
+    }
+  ],
+  "layoutHints": [
+    {
+      "direction": "row",
+      "members": [
+        "src_a",
+        "src_b",
+        "src_c"
+      ]
+    },
+    {
+      "direction": "row",
+      "members": [
+        "db_one",
+        "db_two",
+        "db_three"
+      ]
+    },
+    {
+      "direction": "row",
+      "members": [
+        "brief",
+        "analyst",
+        "delivery"
+      ]
+    },
+    {
+      "direction": "column",
+      "members": [
+        "src_a",
+        "db_one"
+      ]
+    },
+    {
+      "direction": "column",
+      "members": [
+        "src_b",
+        "db_two",
+        "brief"
+      ]
+    },
+    {
+      "direction": "column",
+      "members": [
+        "src_c",
+        "db_three"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "src_a",
+      "in": "sources",
+      "title": "Source A",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "src_b",
+      "in": "sources",
+      "title": "Source B",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "src_c",
+      "in": "sources",
+      "title": "Source C",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db_one",
+      "in": "storage",
+      "title": "DB One",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db_two",
+      "in": "storage",
+      "title": "DB Two",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db_three",
+      "in": "storage",
+      "title": "DB Three",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "brief",
+      "in": "output",
+      "title": "Brief",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "analyst",
+      "in": "output",
+      "title": "Analyst",
+      "type": "service"
+    },
+    {
+      "icon": "cloud",
+      "id": "delivery",
+      "in": "output",
+      "title": "Delivery",
+      "type": "service"
+    }
+  ]
+}

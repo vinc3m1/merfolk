@@ -1,0 +1,11 @@
+{
+  "description": "A quoted name across lines: Mermaid's preprocessing makes a run of line breaks one, inside quotes too.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "api",
+      "title": "API"
+    }
+  ],
+  "layoutHints": [
+    {
+      "direction": "row",
+      "members": [
+        "db1",
+        "db2",
+        "db3"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "database",
+      "id": "db1",
+      "in": "api",
+      "title": "DB1",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db2",
+      "in": "api",
+      "title": "DB2",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db3",
+      "in": "api",
+      "title": "DB3",
+      "type": "service"
+    }
+  ]
+}

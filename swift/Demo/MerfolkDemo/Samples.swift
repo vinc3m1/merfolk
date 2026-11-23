@@ -560,8 +560,10 @@ enum Samples {
     ]
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
-    /// A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
-    /// to a phone's width), as in the Android demo. Shown after `er`; not in `all`, which the long list's
+    /// A user journey (Mermaid's row of tasks; stacked as cards on a phone), a quadrant chart (fitted to a
+    /// phone's width), two XY charts, a radar chart, an architecture diagram (its grid tightened on a
+    /// phone) and a packet diagram (its rows split to fewer bits on a phone), as in the Android demo.
+    /// Shown after `er`; not in `all`, which the long list's
     /// rows and the UI tests index.
     static let charts: [Sample] = [
         Sample(
@@ -599,10 +601,214 @@ enum Samples {
                   classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
                 """
         ),
+        Sample(
+            id: "xychart", title: "XY chart: monthly sales, bars and a trend line",
+            source: """
+                xychart-beta
+                  title "Sales Revenue"
+                  x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]
+                  y-axis "Revenue (in $)" 4000 --> 11000
+                  bar "Sales" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+                  line "Trend" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+                """
+        ),
+        Sample(
+            id: "xychart-horizontal", title: "XY chart: horizontal bars with point labels",
+            source: """
+                xychart-beta horizontal
+                  title "Downloads by platform"
+                  x-axis [Android, iOS, Web, Desktop]
+                  y-axis "Thousands" 0 --> 100
+                  bar "2025" [82, 64, 40, 18]
+                  line "2024" [70 "70k", 55 "55k", 46 "46k", 20 "20k"]
+                """
+        ),
+        Sample(
+            id: "radar", title: "Radar chart: two curves over five skills",
+            source: """
+                radar-beta
+                  title Team skills
+                  axis d["Design"], c["Code"], t["Testing"], o["Ops"], w["Writing"]
+                  curve a["Alice"]{4, 5, 3, 2, 4}
+                  curve b["Bob"]{d: 2, c: 3, t: 5, o: 4, w: 3}
+                  max 5
+                  ticks 5
+                """
+        ),
+        Sample(
+            id: "architecture", title: "Architecture: groups, services, junctions and arrows",
+            source: """
+                architecture-beta
+                  group api(cloud)[API]
+                  service db(database)[Database] in api
+                  service disk1(disk)[Storage] in api
+                  service disk2(disk)[Storage] in api
+                  service server(server)[Server] in api
+                  service gateway(internet)[Gateway]
+                  junction hub
+                  db:L -- R:server
+                  disk1:T -- B:server
+                  disk2:T -- B:db
+                  server{group}:L <-[requests]- R:hub
+                  hub:L -- R:gateway
+                """
+        ),
+        Sample(
+            id: "packet", title: "Packet: a TCP header in rows of bits",
+            source: """
+                packet
+                  title TCP Packet
+                  0-15: "Source Port"
+                  16-31: "Destination Port"
+                  32-63: "Sequence Number"
+                  64-95: "Acknowledgment Number"
+                  96-99: "Data Offset"
+                  100-105: "Reserved"
+                  106: "URG"
+                  107: "ACK"
+                  108: "PSH"
+                  109: "RST"
+                  110: "SYN"
+                  111: "FIN"
+                  112-127: "Window"
+                  128-143: "Checksum"
+                  144-159: "Urgent Pointer"
+                """
+        ),
+    ]
+
+    /// Sankey diagrams, as in the Android demo: a household budget (three columns; on a phone drawn as
+    /// wide as the screen with its labels wrapped) and Mermaid's docs energy flow in part, with outlined
+    /// labels and a suffix (five columns; on a phone kept as authored, to pan and zoom), then `nodeColors`
+    /// colours (a CSS name khroma lacks among them) with gradient links and with links in their target's
+    /// colour. Shown after `charts`.
+    static let sankey: [Sample] = [
+        Sample(
+            id: "sankey", title: "Sankey: a monthly budget",
+            source: """
+                sankey
+                  Salary,Budget,4000
+                  Freelance,Budget,1200
+                  Budget,Housing,1500
+                  Budget,Food,600
+                  Budget,Transport,300
+                  Budget,Savings,1800
+                  Budget,Fun and games,1000
+                """
+        ),
+        Sample(
+            id: "sankey-energy", title: "Sankey: energy flows, outlined labels",
+            source: """
+                ---
+                config:
+                  sankey:
+                    labelStyle: outlined
+                    suffix: " TWh"
+                ---
+                sankey-beta
+                  Agricultural 'waste',Bio-conversion,124.729
+                  Bio-conversion,Liquid,0.597
+                  Bio-conversion,Losses,26.862
+                  Bio-conversion,Solid,280.322
+                  Bio-conversion,Gas,81.144
+                  Biofuel imports,Liquid,35
+                  Biomass imports,Solid,35
+                  Coal imports,Coal,11.606
+                  Coal reserves,Coal,63.965
+                  Coal,Solid,75.571
+                  District heating,Industry,10.639
+                  District heating,Heating and cooling - commercial,22.505
+                  District heating,Heating and cooling - homes,46.184
+                  Electricity grid,Over generation / exports,104.453
+                  Electricity grid,Heating and cooling - homes,113.726
+                  Electricity grid,H2 conversion,27.14
+                  Gas,Electricity grid,40
+                """
+        ),
+        Sample(
+            id: "sankey-node-colors", title: "Sankey: node colours, gradient links",
+            source: """
+                ---
+                config:
+                  sankey:
+                    nodeColors:
+                      Salary: "#2e7d32"
+                      Budget: steelblue
+                      Savings: tomato
+                ---
+                sankey
+                  Salary,Budget,4000
+                  Freelance,Budget,1200
+                  Budget,Housing,1500
+                  Budget,Food,600
+                  Budget,Savings,1800
+                """
+        ),
+        Sample(
+            id: "sankey-link-target", title: "Sankey: links in their target's colour",
+            source: """
+                ---
+                config:
+                  sankey:
+                    linkColor: target
+                    nodeColors:
+                      Housing: "#6a1b9a"
+                      Savings: tomato
+                ---
+                sankey
+                  Salary,Budget,4000
+                  Freelance,Budget,1200
+                  Budget,Housing,1500
+                  Budget,Food,600
+                  Budget,Savings,1800
+                """
+        ),
+    ]
+
+    /// Block diagrams, as in the Android demo: a service map with spans, a space row, a composite, a
+    /// block arrow and links; and the block shapes with every link kind. Shown after `charts`; not in `all`.
+    static let blocks: [Sample] = [
+        Sample(
+            id: "block", title: "Block diagram: columns, spans, a composite and links",
+            source: """
+                block-beta
+                  columns 3
+                  Frontend["Web app"]:2 Mobile(["Mobile app"])
+                  space:3
+                  block:services:3
+                    columns 3
+                    Gateway{{"API gateway"}} Auth["Auth"] Billing["Billing"]
+                  end
+                  space arrow<[" "]>(down) space
+                  Users[("Users")] Orders[("Orders")] Invoices[("Invoices")]
+                  Frontend --> Gateway
+                  Mobile --> Gateway
+                  Gateway --> Auth
+                  Billing -- "charges" --> Invoices
+                  classDef store fill:#ecfeff,stroke:#0891b2
+                  class Users,Orders,Invoices store
+                """
+        ),
+        Sample(
+            id: "block-shapes", title: "Block diagram: shapes, arrows and link kinds",
+            source: """
+                block-beta
+                  columns 4
+                  a["Square"] b("Round") c(("Circle")) d>"Flag"]
+                  e[/"Lean"/] f{"Choice"} g[["Subroutine"]] h(["Stadium"])
+                  i<["Next"]>(right) j<["Both"]>(x) space k((("Done")))
+                  a --> b
+                  b -.-> c
+                  c ==> d
+                  g --x h
+                  style k fill:#dcfce7,stroke:#16a34a
+                """
+        ),
     ]
 
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
+            + blocks + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

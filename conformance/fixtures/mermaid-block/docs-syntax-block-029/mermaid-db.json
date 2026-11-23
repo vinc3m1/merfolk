@@ -1,0 +1,26 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A",
+      "label": "A",
+      "styles": [
+        "fill#969;"
+      ],
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

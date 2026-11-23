@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "PA",
+        "DEF",
+        "CA",
+        "SPO"
+      ],
+      "columns": 5,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "PA",
+      "label": "Paid proceeds (actual) $613",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "DEF",
+      "label": "Deficit $5,155",
+      "type": "square",
+      "widthInColumns": 4
+    },
+    {
+      "children": [],
+      "id": "CA",
+      "label": "Cash back (actual) $128",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "SPO",
+      "label": "Spoilage (35 unsold) $5,640",
+      "type": "square",
+      "widthInColumns": 4
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

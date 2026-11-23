@@ -1,0 +1,209 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "a",
+        "name": "a",
+        "range": {
+          "end": 259,
+          "endColumn": 9,
+          "endLine": 15,
+          "start": 258,
+          "startColumn": 8,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "b",
+        "name": "b",
+        "range": {
+          "end": 262,
+          "endColumn": 12,
+          "endLine": 15,
+          "start": 261,
+          "startColumn": 11,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "c",
+        "name": "c",
+        "range": {
+          "end": 265,
+          "endColumn": 15,
+          "endLine": 15,
+          "start": 264,
+          "startColumn": 14,
+          "startLine": 15
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "3",
+          "2",
+          "1"
+        ],
+        "label": "x",
+        "name": "x",
+        "range": {
+          "end": 284,
+          "endColumn": 19,
+          "endLine": 16,
+          "start": 274,
+          "startColumn": 9,
+          "startLine": 16
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "themeVariables": [
+      {
+        "name": "fontSize",
+        "range": {
+          "end": 48,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 15,
+          "startLine": 4
+        },
+        "value": "20px"
+      },
+      {
+        "name": "radar.axisColor",
+        "range": {
+          "end": 86,
+          "endColumn": 27,
+          "endLine": 6,
+          "start": 77,
+          "startColumn": 18,
+          "startLine": 6
+        },
+        "value": "#2563eb"
+      },
+      {
+        "name": "radar.graticuleColor",
+        "range": {
+          "end": 118,
+          "endColumn": 32,
+          "endLine": 7,
+          "start": 109,
+          "startColumn": 23,
+          "startLine": 7
+        },
+        "value": "#fde68a"
+      },
+      {
+        "name": "radar.curveOpacity",
+        "range": {
+          "end": 142,
+          "endColumn": 24,
+          "endLine": 8,
+          "start": 139,
+          "startColumn": 21,
+          "startLine": 8
+        },
+        "value": "0.2"
+      },
+      {
+        "name": "radar.axisLabelFontSize",
+        "range": {
+          "end": 170,
+          "endColumn": 28,
+          "endLine": 9,
+          "start": 168,
+          "startColumn": 26,
+          "startLine": 9
+        },
+        "value": "16"
+      },
+      {
+        "name": "radar.legendFontSize",
+        "range": {
+          "end": 195,
+          "endColumn": 25,
+          "endLine": 10,
+          "start": 193,
+          "startColumn": 23,
+          "startLine": 10
+        },
+        "value": "14"
+      },
+      {
+        "name": "radar.curveStrokeWidth",
+        "range": {
+          "end": 221,
+          "endColumn": 26,
+          "endLine": 11,
+          "start": 220,
+          "startColumn": 25,
+          "startLine": 11
+        },
+        "value": "4"
+      }
+    ],
+    "title": "Theme",
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 237,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 226,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 251,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 237,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 266,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 253,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 285,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 268,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    }
+  ]
+}

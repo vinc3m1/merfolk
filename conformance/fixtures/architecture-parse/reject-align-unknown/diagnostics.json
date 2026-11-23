@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1723",
+      "message": "align column references [g], which is not a service or junction",
+      "range": {
+        "end": 72,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1723",
+      "message": "align column references [g], which is not a service or junction",
+      "range": {
+        "end": 72,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

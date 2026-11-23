@@ -1,0 +1,140 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "jan",
+          5000
+        ],
+        [
+          "feb",
+          6000
+        ],
+        [
+          "mar",
+          7500
+        ],
+        [
+          "apr",
+          8200
+        ],
+        [
+          "may",
+          9500
+        ],
+        [
+          "jun",
+          10500
+        ],
+        [
+          "jul",
+          11000
+        ],
+        [
+          "aug",
+          10200
+        ],
+        [
+          "sep",
+          9200
+        ],
+        [
+          "oct",
+          8500
+        ],
+        [
+          "nov",
+          7000
+        ],
+        [
+          "dec",
+          6000
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "jan",
+          5000
+        ],
+        [
+          "feb",
+          6000
+        ],
+        [
+          "mar",
+          7500
+        ],
+        [
+          "apr",
+          8200
+        ],
+        [
+          "may",
+          9500
+        ],
+        [
+          "jun",
+          10500
+        ],
+        [
+          "jul",
+          11000
+        ],
+        [
+          "aug",
+          10200
+        ],
+        [
+          "sep",
+          9200
+        ],
+        [
+          "oct",
+          8500
+        ],
+        [
+          "nov",
+          7000
+        ],
+        [
+          "dec",
+          6000
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [
+      "jan",
+      "feb",
+      "mar",
+      "apr",
+      "may",
+      "jun",
+      "jul",
+      "aug",
+      "sep",
+      "oct",
+      "nov",
+      "dec"
+    ],
+    "title": "Months",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 11000,
+    "min": 4000,
+    "title": "Revenue (in $)",
+    "type": "linear"
+  }
+}

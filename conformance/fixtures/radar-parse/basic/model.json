@@ -1,0 +1,235 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "Math",
+        "name": "m",
+        "range": {
+          "end": 42,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 33,
+          "startColumn": 8,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "Science",
+        "name": "s",
+        "range": {
+          "end": 56,
+          "endColumn": 31,
+          "endLine": 3,
+          "start": 44,
+          "startColumn": 19,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "English",
+        "name": "e",
+        "range": {
+          "end": 70,
+          "endColumn": 45,
+          "endLine": 3,
+          "start": 58,
+          "startColumn": 33,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "axis:3",
+        "label": "History",
+        "name": "h",
+        "range": {
+          "end": 90,
+          "endColumn": 20,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 8,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "axis:4",
+        "label": "Geography",
+        "name": "g",
+        "range": {
+          "end": 106,
+          "endColumn": 36,
+          "endLine": 4,
+          "start": 92,
+          "startColumn": 22,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "axis:5",
+        "label": "Art",
+        "name": "a",
+        "range": {
+          "end": 116,
+          "endColumn": 46,
+          "endLine": 4,
+          "start": 108,
+          "startColumn": 38,
+          "startLine": 4
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "85",
+          "90",
+          "80",
+          "70",
+          "75",
+          "90"
+        ],
+        "label": "Alice",
+        "name": "a",
+        "range": {
+          "end": 159,
+          "endColumn": 43,
+          "endLine": 5,
+          "start": 125,
+          "startColumn": 9,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "curve:1",
+        "entries": [
+          "70",
+          "75",
+          "85",
+          "80",
+          "90",
+          "85"
+        ],
+        "label": "Bob",
+        "name": "b",
+        "range": {
+          "end": 200,
+          "endColumn": 41,
+          "endLine": 6,
+          "start": 168,
+          "startColumn": 9,
+          "startLine": 6
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "max": "100",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "title": "Grades",
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 119,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 201,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 162,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 211,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 203,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 219,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 213,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

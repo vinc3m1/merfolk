@@ -1,0 +1,9 @@
+{
+  "description": "Minimal smoke test using the `xychart-beta` diagram keyword (the original diagram type name) with just a single unlabeled line series and no title or axes, verifying the base syntax still parses and renders.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-the-simplest-possible-xy-beta-chart.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.core.conformance
 
+import com.makeramen.merfolk.core.BlockFamily
+import com.makeramen.merfolk.core.ArchitectureFamily
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
@@ -8,7 +10,11 @@ import com.makeramen.merfolk.core.GitGraphFamily
 import com.makeramen.merfolk.core.JourneyFamily
 import com.makeramen.merfolk.core.MindmapFamily
 import com.makeramen.merfolk.core.PieFamily
+import com.makeramen.merfolk.core.PacketFamily
 import com.makeramen.merfolk.core.QuadrantFamily
+import com.makeramen.merfolk.core.RadarFamily
+import com.makeramen.merfolk.core.XyChartFamily
+import com.makeramen.merfolk.core.SankeyFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
 import com.makeramen.merfolk.core.TimelineFamily
@@ -113,9 +119,8 @@ class ConformanceRulesTest {
     /**
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
      * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
-     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
-     * `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
-     * journey `MFx620` to `MFx639`).
+     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, and so on in merge order, each family's
+     * first code in `families` below).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -139,6 +144,12 @@ class ConformanceRulesTest {
             Triple(GitGraphFamily.CODES, 580, 20),
             Triple(QuadrantFamily.CODES, 600, 20),
             Triple(JourneyFamily.CODES, 620, 20),
+            Triple(XyChartFamily.CODES, 640, 20),
+            Triple(RadarFamily.CODES, 660, 20),
+            Triple(SankeyFamily.CODES, 680, 20),
+            Triple(BlockFamily.CODES, 700, 20),
+            Triple(ArchitectureFamily.CODES, 720, 20),
+            Triple(PacketFamily.CODES, 740, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

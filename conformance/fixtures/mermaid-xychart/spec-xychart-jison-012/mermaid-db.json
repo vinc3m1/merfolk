@@ -1,0 +1,20 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [],
+  "title": null,
+  "xAxis": {
+    "categories": [],
+    "max": 33,
+    "min": 45.5,
+    "title": "xAxisName",
+    "type": "linear"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": "-Infinity",
+    "min": "Infinity",
+    "title": "",
+    "type": "linear"
+  }
+}

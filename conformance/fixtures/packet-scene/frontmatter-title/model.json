@@ -1,0 +1,84 @@
+{
+  "model": {
+    "accDescr": "Described",
+    "accTitle": "Accessible",
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "7",
+        "label": "a",
+        "range": {
+          "end": 92,
+          "endColumn": 9,
+          "endLine": 7,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "start": "0"
+      }
+    ],
+    "frontmatterTitle": "From the frontmatter",
+    "rows": [
+      [
+        {
+          "bits": "8",
+          "end": "7",
+          "field": 0,
+          "start": "0"
+        }
+      ]
+    ],
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

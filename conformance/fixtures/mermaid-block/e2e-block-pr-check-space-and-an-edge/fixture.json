@@ -1,0 +1,9 @@
+{
+  "description": "Two blocks, A and B, separated by an explicit `space` block in a 5-column row, connected by an edge with a cross/x arrowhead (`A --x B`) — verifying edge routing works correctly across an intervening space block.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/space-and-an-edge.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

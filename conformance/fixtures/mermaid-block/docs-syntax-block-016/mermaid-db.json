@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "id1",
+        "id2",
+        "A",
+        "B"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "id1",
+      "label": "This is the text in the box",
+      "type": "lean_right",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "id2",
+      "label": "This is the text in the box",
+      "type": "lean_left",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "A",
+      "label": "Christmas",
+      "type": "trapezoid",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B",
+      "label": "Go shopping",
+      "type": "inv_trapezoid",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

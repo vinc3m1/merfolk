@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/packet/pr-check/should-render-a-complex-packet-diagram.mmd (frontmatter removed)"
+  ],
+  "description": "Complex packet diagram modeling a TCP-like header (source/destination port, sequence/ack numbers, flag bits, window, checksum, options, data) with `showBits: false` in config, so per-bit position numbers are hidden — the same field layout as the sibling fixture without this override.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/packet/pr-check/should-render-a-complex-packet-diagram-with-showbits-false.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

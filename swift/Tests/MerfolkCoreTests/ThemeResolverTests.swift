@@ -130,6 +130,26 @@ struct ThemeResolverTests {
         #expect(r.color(Tokens.shadowColor)?.hex() == "#00000000")
     }
 
+    @Test func hostOverridesReachThePacketTokens() {
+        // Mermaid's sanitize drops startByteColor, endByteColor, blockFillColor and blockStrokeColor
+        // from a source (packet-scene/theme), so a host's colours are the only way to set them.
+        let keys = ["blockFillColor", "blockStrokeColor", "labelColor", "startByteColor", "endByteColor", "titleColor"]
+        let tokens = [
+            PacketScene.blockFill, PacketScene.blockStroke, PacketScene.labelToken,
+            PacketScene.startByte, PacketScene.endByte, PacketScene.titleToken,
+        ]
+        let host = keys.enumerated().map { i, key in ThemeOverride("packet.\(key)", "#10203" + String(i)) }
+        for dark in [false, true] {
+            let base = PacketScene.palette(Theme.neoLite, dark, [])
+            let fill = dark ? ThemeResolver.resolve(true, []).color("background")?.hex() : "#efefefff"
+            #expect(base.color(PacketScene.blockFill)?.hex() == fill, "\(dark)")
+            let r = ThemeResolver.resolve(dark, host)
+            #expect(r.diagnostics.isEmpty, "\(dark)")
+            let p = r.scenePalette(base, dark: dark)
+            for i in tokens.indices { #expect(p.color(tokens[i])?.hex() == "#10203\(i)ff", "\(dark) \(tokens[i])") }
+        }
+    }
+
     @Test func jsRoundMatchesJavaScript() {
         // Math.round: halves toward +∞, and the largest double below 0.5 rounds to 0.
         #expect(ThemeColor.jsRound(2.5) == 3.0)

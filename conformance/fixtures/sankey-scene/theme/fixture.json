@@ -1,0 +1,8 @@
+{
+  "description": "The source's themeVariables: text colour, the background behind outlined labels.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

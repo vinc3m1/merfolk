@@ -1,0 +1,147 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "a",
+            "5"
+          ],
+          [
+            "b",
+            "-1"
+          ],
+          [
+            "c",
+            "12"
+          ],
+          [
+            "d",
+            null
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 70,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": ""
+      },
+      {
+        "data": [
+          [
+            "a",
+            "2"
+          ],
+          [
+            "b",
+            "4"
+          ],
+          [
+            "c",
+            null
+          ],
+          [
+            "d",
+            null
+          ]
+        ],
+        "elementId": "plot:1",
+        "kind": "line",
+        "range": {
+          "end": 84,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 73,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": ""
+      }
+    ],
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "kind": "band",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "10",
+      "min": "0",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

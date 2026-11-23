@@ -1,7 +1,8 @@
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.kt.
 
 /// A parsed diagram of any family: flowchart, sequence, state, class, entity relationship, pie, Gantt,
-/// mindmap, timeline, git graph, user journey or quadrant chart.
+/// mindmap, timeline, git graph, user journey, quadrant chart, XY chart, radar chart, Sankey diagram,
+/// block diagram, packet diagram or architecture diagram.
 @_spi(Preview)
 public enum DiagramModel: Hashable, Sendable {
     case flowchart(FlowchartModel)
@@ -16,9 +17,16 @@ public enum DiagramModel: Hashable, Sendable {
     case gitGraph(GitGraphModel)
     case journey(JourneyModel)
     case quadrant(QuadrantModel)
+    case xyChart(XyChartModel)
+    case radar(RadarModel)
+    case sankey(SankeyModel)
+    case block(BlockModel)
+    case packet(PacketModel)
+    case architecture(ArchitectureModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
-    /// family that has none (sequence diagrams, user journeys, quadrant charts). Views key their scene cache on it, and the streaming
+    /// family that has none (sequence diagrams, user journeys, quadrant charts, Sankey, block, packet and
+    /// architecture diagrams). Views key their scene cache on it, and the streaming
     /// session holds the first one until the final update.
     public var direction: FlowDirection? {
         switch self {
@@ -34,6 +42,12 @@ public enum DiagramModel: Hashable, Sendable {
         case .gitGraph(let m): m.direction
         case .journey(let m): m.direction
         case .quadrant(let m): m.direction
+        case .xyChart(let m): m.direction
+        case .radar(let m): m.direction
+        case .sankey(let m): m.direction
+        case .block(let m): m.direction
+        case .packet(let m): m.direction
+        case .architecture(let m): m.direction
         }
     }
 
@@ -52,6 +66,12 @@ public enum DiagramModel: Hashable, Sendable {
         case .gitGraph(let m): m.isEmpty
         case .journey(let m): m.isEmpty
         case .quadrant(let m): m.isEmpty
+        case .xyChart(let m): m.isEmpty
+        case .radar(let m): m.isEmpty
+        case .sankey(let m): m.isEmpty
+        case .block(let m): m.isEmpty
+        case .packet(let m): m.isEmpty
+        case .architecture(let m): m.isEmpty
         }
     }
 }

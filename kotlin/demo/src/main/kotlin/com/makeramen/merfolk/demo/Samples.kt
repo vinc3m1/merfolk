@@ -431,8 +431,11 @@ object Samples {
     )
 
     /**
-     * A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
-     * to a phone's width). Shown after [er]; not in [all], which the list screen's rows and the tests index.
+     * A user journey (Mermaid's row of tasks; stacked as cards on a phone), a quadrant chart (fitted to a
+     * phone's width), two XY charts (laid out at a phone's width, crowded labels turned), a radar chart
+     * (its legend below on a phone), an architecture diagram (its grid tightened on a phone) and a packet
+     * diagram (its rows split to fewer bits on a phone). Shown after [er]; not in [all], which the list
+     * screen's rows and the tests index.
      */
     val charts: List<Sample> = listOf(
         Sample(
@@ -468,6 +471,214 @@ object Samples {
               Campaign F: [0.35, 0.78]
               Launch:::big: [0.85, 0.85]
               classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+            """.trimIndent(),
+        ),
+        Sample(
+            "xychart", "XY chart: monthly sales, bars and a trend line",
+            """
+            xychart-beta
+              title "Sales Revenue"
+              x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]
+              y-axis "Revenue (in $)" 4000 --> 11000
+              bar "Sales" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+              line "Trend" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+            """.trimIndent(),
+        ),
+        Sample(
+            "xychart-horizontal", "XY chart: horizontal bars with point labels",
+            """
+            xychart-beta horizontal
+              title "Downloads by platform"
+              x-axis [Android, iOS, Web, Desktop]
+              y-axis "Thousands" 0 --> 100
+              bar "2025" [82, 64, 40, 18]
+              line "2024" [70 "70k", 55 "55k", 46 "46k", 20 "20k"]
+            """.trimIndent(),
+        ),
+        Sample(
+            "radar", "Radar chart: two curves over five skills",
+            """
+            radar-beta
+              title Team skills
+              axis d["Design"], c["Code"], t["Testing"], o["Ops"], w["Writing"]
+              curve a["Alice"]{4, 5, 3, 2, 4}
+              curve b["Bob"]{d: 2, c: 3, t: 5, o: 4, w: 3}
+              max 5
+              ticks 5
+            """.trimIndent(),
+        ),
+        Sample(
+            "architecture", "Architecture: groups, services, junctions and arrows",
+            """
+            architecture-beta
+              group api(cloud)[API]
+              service db(database)[Database] in api
+              service disk1(disk)[Storage] in api
+              service disk2(disk)[Storage] in api
+              service server(server)[Server] in api
+              service gateway(internet)[Gateway]
+              junction hub
+              db:L -- R:server
+              disk1:T -- B:server
+              disk2:T -- B:db
+              server{group}:L <-[requests]- R:hub
+              hub:L -- R:gateway
+            """.trimIndent(),
+        ),
+        Sample(
+            "packet", "Packet: a TCP header in rows of bits",
+            """
+            packet
+              title TCP Packet
+              0-15: "Source Port"
+              16-31: "Destination Port"
+              32-63: "Sequence Number"
+              64-95: "Acknowledgment Number"
+              96-99: "Data Offset"
+              100-105: "Reserved"
+              106: "URG"
+              107: "ACK"
+              108: "PSH"
+              109: "RST"
+              110: "SYN"
+              111: "FIN"
+              112-127: "Window"
+              128-143: "Checksum"
+              144-159: "Urgent Pointer"
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * Sankey diagrams: a household budget (three columns; on a phone drawn as wide as the screen with
+     * its labels wrapped) and Mermaid's docs energy flow in part, with outlined labels and a suffix
+     * (five columns; on a phone kept as authored, to pan and zoom), then `nodeColors` colours (a CSS
+     * name khroma lacks among them) with gradient links and with links in their target's colour. Shown
+     * after [charts].
+     */
+    val sankey: List<Sample> = listOf(
+        Sample(
+            "sankey", "Sankey: a monthly budget",
+            """
+            sankey
+              Salary,Budget,4000
+              Freelance,Budget,1200
+              Budget,Housing,1500
+              Budget,Food,600
+              Budget,Transport,300
+              Budget,Savings,1800
+              Budget,Fun and games,1000
+            """.trimIndent(),
+        ),
+        Sample(
+            "sankey-energy", "Sankey: energy flows, outlined labels",
+            """
+            ---
+            config:
+              sankey:
+                labelStyle: outlined
+                suffix: " TWh"
+            ---
+            sankey-beta
+              Agricultural 'waste',Bio-conversion,124.729
+              Bio-conversion,Liquid,0.597
+              Bio-conversion,Losses,26.862
+              Bio-conversion,Solid,280.322
+              Bio-conversion,Gas,81.144
+              Biofuel imports,Liquid,35
+              Biomass imports,Solid,35
+              Coal imports,Coal,11.606
+              Coal reserves,Coal,63.965
+              Coal,Solid,75.571
+              District heating,Industry,10.639
+              District heating,Heating and cooling - commercial,22.505
+              District heating,Heating and cooling - homes,46.184
+              Electricity grid,Over generation / exports,104.453
+              Electricity grid,Heating and cooling - homes,113.726
+              Electricity grid,H2 conversion,27.14
+              Gas,Electricity grid,40
+            """.trimIndent(),
+        ),
+        Sample(
+            "sankey-node-colors", "Sankey: node colours, gradient links",
+            """
+            ---
+            config:
+              sankey:
+                nodeColors:
+                  Salary: "#2e7d32"
+                  Budget: steelblue
+                  Savings: tomato
+            ---
+            sankey
+              Salary,Budget,4000
+              Freelance,Budget,1200
+              Budget,Housing,1500
+              Budget,Food,600
+              Budget,Savings,1800
+            """.trimIndent(),
+        ),
+        Sample(
+            "sankey-link-target", "Sankey: links in their target's colour",
+            """
+            ---
+            config:
+              sankey:
+                linkColor: target
+                nodeColors:
+                  Housing: "#6a1b9a"
+                  Savings: tomato
+            ---
+            sankey
+              Salary,Budget,4000
+              Freelance,Budget,1200
+              Budget,Housing,1500
+              Budget,Food,600
+              Budget,Savings,1800
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * Block diagrams: a service map with spans, a space row, a composite, a block arrow and links;
+     * and the block shapes with every link kind. Mermaid's grid as written; on a phone the grids are
+     * reflowed to fewer columns. Shown after [charts]; not in [all].
+     */
+    val blocks: List<Sample> = listOf(
+        Sample(
+            "block", "Block diagram: columns, spans, a composite and links",
+            """
+            block-beta
+              columns 3
+              Frontend["Web app"]:2 Mobile(["Mobile app"])
+              space:3
+              block:services:3
+                columns 3
+                Gateway{{"API gateway"}} Auth["Auth"] Billing["Billing"]
+              end
+              space arrow<[" "]>(down) space
+              Users[("Users")] Orders[("Orders")] Invoices[("Invoices")]
+              Frontend --> Gateway
+              Mobile --> Gateway
+              Gateway --> Auth
+              Billing -- "charges" --> Invoices
+              classDef store fill:#ecfeff,stroke:#0891b2
+              class Users,Orders,Invoices store
+            """.trimIndent(),
+        ),
+        Sample(
+            "block-shapes", "Block diagram: shapes, arrows and link kinds",
+            """
+            block-beta
+              columns 4
+              a["Square"] b("Round") c(("Circle")) d>"Flag"]
+              e[/"Lean"/] f{"Choice"} g[["Subroutine"]] h(["Stadium"])
+              i<["Next"]>(right) j<["Both"]>(x) space k((("Done")))
+              a --> b
+              b -.-> c
+              c ==> d
+              g --x h
+              style k fill:#dcfce7,stroke:#16a34a
             """.trimIndent(),
         ),
     )

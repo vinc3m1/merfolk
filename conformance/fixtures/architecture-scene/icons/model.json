@@ -1,0 +1,428 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 323,
+          "endColumn": 13,
+          "endLine": 10,
+          "start": 313,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "rhsId": "b",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:b-c",
+        "lhsId": "b",
+        "lhsSide": "R",
+        "range": {
+          "end": 336,
+          "endColumn": 13,
+          "endLine": 11,
+          "start": 326,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "rhsId": "c",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:c-d",
+        "lhsId": "c",
+        "lhsSide": "R",
+        "range": {
+          "end": 349,
+          "endColumn": 13,
+          "endLine": 12,
+          "start": 339,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "rhsId": "d",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:e-f",
+        "lhsId": "e",
+        "lhsSide": "R",
+        "range": {
+          "end": 362,
+          "endColumn": 13,
+          "endLine": 13,
+          "start": 352,
+          "startColumn": 3,
+          "startLine": 13
+        },
+        "rhsId": "f",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:f-g",
+        "lhsId": "f",
+        "lhsSide": "R",
+        "range": {
+          "end": 375,
+          "endColumn": 13,
+          "endLine": 14,
+          "start": 365,
+          "startColumn": 3,
+          "startLine": 14
+        },
+        "rhsId": "g",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:g-h",
+        "lhsId": "g",
+        "lhsSide": "R",
+        "range": {
+          "end": 388,
+          "endColumn": 13,
+          "endLine": 15,
+          "start": 378,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "rhsId": "h",
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:a-e",
+        "lhsId": "a",
+        "lhsSide": "B",
+        "range": {
+          "end": 401,
+          "endColumn": 13,
+          "endLine": 16,
+          "start": 391,
+          "startColumn": 3,
+          "startLine": 16
+        },
+        "rhsId": "e",
+        "rhsSide": "T"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "database",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 49,
+          "endColumn": 32,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Database"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 77,
+          "endColumn": 28,
+          "endLine": 3,
+          "start": 52,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "Server"
+      },
+      {
+        "elementId": "node:c",
+        "icon": "disk",
+        "id": "c",
+        "kind": "service",
+        "range": {
+          "end": 101,
+          "endColumn": 24,
+          "endLine": 4,
+          "start": 80,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "Disk"
+      },
+      {
+        "elementId": "node:d",
+        "icon": "internet",
+        "id": "d",
+        "kind": "service",
+        "range": {
+          "end": 133,
+          "endColumn": 32,
+          "endLine": 5,
+          "start": 104,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "Internet"
+      },
+      {
+        "elementId": "node:e",
+        "icon": "cloud",
+        "id": "e",
+        "kind": "service",
+        "range": {
+          "end": 159,
+          "endColumn": 26,
+          "endLine": 6,
+          "start": 136,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "title": "Cloud"
+      },
+      {
+        "elementId": "node:f",
+        "iconText": "A text in place of an icon that is too long to fit in its square at all",
+        "id": "f",
+        "kind": "service",
+        "range": {
+          "end": 251,
+          "endColumn": 92,
+          "endLine": 7,
+          "start": 162,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "title": "Text"
+      },
+      {
+        "elementId": "node:g",
+        "icon": "logos:aws-lambda",
+        "id": "g",
+        "kind": "service",
+        "range": {
+          "end": 289,
+          "endColumn": 38,
+          "endLine": 8,
+          "start": 254,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "title": "Lambda"
+      },
+      {
+        "elementId": "node:h",
+        "id": "h",
+        "kind": "service",
+        "range": {
+          "end": 310,
+          "endColumn": 21,
+          "endLine": 9,
+          "start": 292,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "title": "Nothing"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 80,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 104,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 136,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 162,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 290,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 254,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 311,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 292,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 324,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 313,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 337,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 326,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 350,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 339,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 363,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 352,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 376,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 365,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 389,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 378,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 402,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 391,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    }
+  ]
+}

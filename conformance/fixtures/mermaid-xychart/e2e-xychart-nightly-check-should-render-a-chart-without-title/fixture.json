@@ -1,0 +1,9 @@
+{
+  "description": "Bar+line chart with fully specified x-axis and y-axis but no `title` statement, verifying the chart layout renders correctly (without reserving space for a title) when the optional title is omitted.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-a-chart-without-title.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

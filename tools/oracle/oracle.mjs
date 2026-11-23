@@ -174,6 +174,15 @@ export async function record(source, { maxEdges = 500 } = {}) {
   } else if (family) {
     db = await project(source, maxEdges, family, diagramType);
   }
+  // A family whose drawing the oracle records as well (sankey): rendered under jsdom, then read back.
+  const drawn = family ? FAMILIES[family].drawn : null;
+  if (drawn) {
+    try {
+      db.drawn = drawn(await renderSvg(source, 'oracle-drawn'));
+    } catch (e) {
+      db.drawn = { error: firstLine(e) };
+    }
+  }
   return { verdict: 'accept', diagramType, family, error: null, db };
 }
 

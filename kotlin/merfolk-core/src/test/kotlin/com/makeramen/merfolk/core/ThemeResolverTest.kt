@@ -146,6 +146,27 @@ class ThemeResolverTest {
     }
 
     @Test
+    fun hostOverridesReachThePacketTokens() {
+        // Mermaid's sanitize drops startByteColor, endByteColor, blockFillColor and blockStrokeColor
+        // from a source (packet-scene/theme), so a host's colours are the only way to set them.
+        val keys = listOf("blockFillColor", "blockStrokeColor", "labelColor", "startByteColor", "endByteColor", "titleColor")
+        val tokens = listOf(
+            PacketScene.BLOCK_FILL, PacketScene.BLOCK_STROKE, PacketScene.LABEL,
+            PacketScene.START_BYTE, PacketScene.END_BYTE, PacketScene.TITLE,
+        )
+        val host = keys.mapIndexed { i, key -> ThemeOverride("packet.$key", "#10203" + i) }
+        for (dark in listOf(false, true)) {
+            val base = PacketScene.palette(Theme.NEO_LITE, dark, emptyList())
+            val fill = if (dark) ThemeResolver.resolve(true, emptyList()).color("background")?.hex() else "#efefefff"
+            assertEquals(fill, base.color(PacketScene.BLOCK_FILL)?.hex(), "$dark")
+            val r = ThemeResolver.resolve(dark, host)
+            assertTrue(r.diagnostics.isEmpty(), "$dark")
+            val p = r.scenePalette(base, dark)
+            for (i in tokens.indices) assertEquals("#10203${i}ff", p.color(tokens[i])?.hex(), "$dark ${tokens[i]}")
+        }
+    }
+
+    @Test
     fun jsRoundMatchesJavaScript() {
         // Math.round: halves toward +∞, and the largest double below 0.5 rounds to 0.
         assertEquals(3.0, ThemeColor.jsRound(2.5))

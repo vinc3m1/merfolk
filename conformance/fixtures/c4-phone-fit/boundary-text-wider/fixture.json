@@ -1,0 +1,12 @@
+{
+  "description": "A boundary whose texts are wider than what is in it: on a phone its box widens to hold them; as authored, the centred name reaches past the left edge and the canvas grows to hold it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt"
+  ]
+}

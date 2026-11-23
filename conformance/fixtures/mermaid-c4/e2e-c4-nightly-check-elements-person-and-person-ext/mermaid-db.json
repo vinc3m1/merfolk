@@ -1,0 +1,63 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "pe",
+      "label": {
+        "text": "Contacts"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "p",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "p",
+      "descr": {
+        "text": "An authenticated user"
+      },
+      "label": {
+        "text": "Internal Person"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "pe",
+      "descr": {
+        "text": "An anonymous visitor"
+      },
+      "label": {
+        "text": "External Person"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_person"
+      }
+    }
+  ],
+  "title": "Person elements"
+}

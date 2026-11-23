@@ -1,0 +1,33 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "c",
+      "label": {
+        "text": "C"
+      },
+      "link": "https://x.test",
+      "parentBoundary": "global",
+      "sprite": "browser",
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ]
+}

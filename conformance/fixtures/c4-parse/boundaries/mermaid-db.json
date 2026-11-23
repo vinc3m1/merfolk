@@ -1,0 +1,148 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "e",
+      "label": {
+        "text": "Enterprise"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    },
+    {
+      "alias": "sb",
+      "label": {
+        "text": "SYSTEM"
+      },
+      "parentBoundary": "e",
+      "type": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "b",
+      "label": {
+        "text": "Plain"
+      },
+      "parentBoundary": "e",
+      "type": {
+        "text": "custom type"
+      }
+    },
+    {
+      "alias": "cb",
+      "label": {
+        "text": "Containers"
+      },
+      "parentBoundary": "b",
+      "type": {
+        "text": "CONTAINER"
+      }
+    },
+    {
+      "alias": "n",
+      "descr": {
+        "text": "A server"
+      },
+      "label": {
+        "text": "Node"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "Ubuntu"
+      }
+    },
+    {
+      "alias": "nl",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Left"
+      },
+      "nodeType": "nodeL",
+      "parentBoundary": "n",
+      "type": {
+        "text": "node"
+      }
+    },
+    {
+      "alias": "nr",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Right"
+      },
+      "nodeType": "nodeR",
+      "parentBoundary": "nl",
+      "type": {
+        "text": "node"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Deployment",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "sb",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "c",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "C"
+      },
+      "parentBoundary": "cb",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "d",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Db"
+      },
+      "parentBoundary": "nr",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    }
+  ]
+}

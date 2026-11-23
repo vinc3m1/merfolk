@@ -1,0 +1,15 @@
+---
+config:
+  c4:
+    person_bg_color: "#ff0000"
+    person_border_color: darkred
+    system_bg_color: "#00aa00"
+    external_system_border_color: notacolor
+    container_bg_color: 12
+---
+C4Context
+Person(a, "Customer")
+System(b, "Shop")
+System(c, "Styled", "its own colours")
+System_Ext(d, "Mail")
+UpdateElementStyle(c, $bgColor="#123456", $borderColor="yellow")

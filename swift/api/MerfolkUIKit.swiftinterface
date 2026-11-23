@@ -282,6 +282,7 @@ public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Senda
   case splitRows
   case turnGrid
   case stackColumns
+  case wrapRows
   public init?(rawValue: Swift::String)
   public typealias AllCases = [MerfolkUIKit::MermaidAdaptationKind]
   public typealias RawValue = Swift::String

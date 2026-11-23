@@ -1,0 +1,413 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:b0",
+        "fields": {
+          "alias": "b0",
+          "label": {
+            "text": "Bank"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "ENTERPRISE"
+          }
+        },
+        "range": {
+          "end": 103,
+          "endColumn": 35,
+          "endLine": 3,
+          "start": 71,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:customer",
+        "fields": {
+          "alias": "customer",
+          "descr": {
+            "text": "A customer of the bank, with personal bank accounts."
+          },
+          "label": {
+            "text": "Banking Customer"
+          },
+          "parentBoundary": "b0",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 201,
+          "endColumn": 97,
+          "endLine": 4,
+          "start": 109,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:banking",
+        "fields": {
+          "alias": "banking",
+          "descr": {
+            "text": "Allows customers to view their accounts and make payments."
+          },
+          "label": {
+            "text": "Internet Banking System"
+          },
+          "parentBoundary": "b0",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 310,
+          "endColumn": 109,
+          "endLine": 5,
+          "start": 206,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "element:mainframe",
+        "fields": {
+          "alias": "mainframe",
+          "descr": {
+            "text": "Stores the core banking information."
+          },
+          "label": {
+            "text": "Mainframe Banking System"
+          },
+          "parentBoundary": "b0",
+          "typeC4Shape": {
+            "text": "external_system_db"
+          }
+        },
+        "range": {
+          "end": 406,
+          "endColumn": 96,
+          "endLine": 6,
+          "start": 315,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "element:mail",
+        "fields": {
+          "alias": "mail",
+          "descr": {
+            "text": "The internal Microsoft Exchange e-mail system."
+          },
+          "label": {
+            "text": "E-mail system"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system"
+          }
+        },
+        "range": {
+          "end": 496,
+          "endColumn": 86,
+          "endLine": 8,
+          "start": 413,
+          "startColumn": 3,
+          "startLine": 8
+        }
+      }
+    ],
+    "rels": [
+      {
+        "elementId": "rel:0",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "customer",
+          "label": {
+            "text": "Uses"
+          },
+          "lineColor": "blue",
+          "techn": {
+            "text": ""
+          },
+          "textColor": "blue",
+          "to": "banking",
+          "type": "rel"
+        },
+        "range": {
+          "end": 529,
+          "endColumn": 33,
+          "endLine": 9,
+          "start": 499,
+          "startColumn": 3,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "rel:1",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "banking",
+          "label": {
+            "text": "Reads and writes"
+          },
+          "techn": {
+            "text": "XML/HTTPS"
+          },
+          "to": "mainframe",
+          "type": "rel"
+        },
+        "range": {
+          "end": 588,
+          "endColumn": 59,
+          "endLine": 10,
+          "start": 532,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "rel:2",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "banking",
+          "label": {
+            "text": "Sends e-mails"
+          },
+          "techn": {
+            "text": "SMTP"
+          },
+          "to": "mail",
+          "type": "rel"
+        },
+        "range": {
+          "end": 634,
+          "endColumn": 46,
+          "endLine": 11,
+          "start": 591,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "rel:3",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "customer",
+          "label": {
+            "text": "Sends e-mails to"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "mail",
+          "type": "rel_b"
+        },
+        "range": {
+          "end": 681,
+          "endColumn": 47,
+          "endLine": 12,
+          "start": 637,
+          "startColumn": 3,
+          "startLine": 12
+        }
+      }
+    ],
+    "shapeInRow": "4",
+    "title": "System Context diagram for Internet Banking System",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 202,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 109,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 311,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 206,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 407,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 315,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 411,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 409,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 497,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 413,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 530,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 499,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 589,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 532,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 635,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 591,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 682,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 637,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 756,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 684,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    }
+  ]
+}

@@ -56,7 +56,7 @@ struct DiagramDetectorTests {
 
     @Test func mermaidsQuirks() {
         // C4's pattern anchors only its first word: C4Container anywhere makes a C4 diagram.
-        #expect(detect("flowchart TD\n  A[C4Container]") == "c4 - flowchart")
+        #expect(detect("flowchart TD\n  A[C4Container]") == "c4 c4 flowchart")
         // stripAnyComments runs first, so one in a comment does not count.
         #expect(detect("flowchart TD\n %% C4Container\n A") == "flowchart-v2 flowchart flowchart")
         // `error` alone, any case, trimmed, is Mermaid's error diagram.

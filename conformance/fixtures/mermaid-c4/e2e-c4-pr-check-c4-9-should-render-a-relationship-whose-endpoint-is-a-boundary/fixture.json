@@ -1,0 +1,9 @@
+{
+  "description": "C4Context diagram where a Rel's source endpoint is a Container_Boundary itself (banking) rather than an element inside it, checking that relationships can attach directly to boundary containers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/c4-9-should-render-a-relationship-whose-endpoint-is-a-boundary.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

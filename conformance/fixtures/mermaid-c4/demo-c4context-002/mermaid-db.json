@@ -1,0 +1,303 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "c1",
+      "label": {
+        "text": "Internet Banking"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "customer",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetX": "90",
+      "offsetY": "60",
+      "techn": {
+        "text": "HTTPS"
+      },
+      "to": "web_app",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "customer",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "HTTPS"
+      },
+      "to": "spa",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "customer",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetY": "-30",
+      "techn": {
+        "text": ""
+      },
+      "to": "mobile_app",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "web_app",
+      "label": {
+        "text": "Delivers"
+      },
+      "offsetX": "130",
+      "techn": {
+        "text": ""
+      },
+      "to": "spa",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "spa",
+      "label": {
+        "text": "Uses"
+      },
+      "techn": {
+        "text": "async, JSON/HTTPS"
+      },
+      "to": "backend_api",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "mobile_app",
+      "label": {
+        "text": "Uses"
+      },
+      "techn": {
+        "text": "async, JSON/HTTPS"
+      },
+      "to": "backend_api",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "database",
+      "label": {
+        "text": "Reads from and writes to"
+      },
+      "techn": {
+        "text": "sync, JDBC"
+      },
+      "to": "backend_api",
+      "type": "rel_b"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "email_system",
+      "label": {
+        "text": "Sends e-mails to"
+      },
+      "offsetX": "-45",
+      "techn": {
+        "text": ""
+      },
+      "to": "customer",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "backend_api",
+      "label": {
+        "text": "Sends e-mails using"
+      },
+      "offsetY": "-60",
+      "techn": {
+        "text": "sync, SMTP"
+      },
+      "to": "email_system",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "backend_api",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetX": "-140",
+      "offsetY": "-50",
+      "techn": {
+        "text": "sync/async, XML/HTTPS"
+      },
+      "to": "banking_system",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "email_system",
+      "descr": {
+        "text": "The internal Microsoft Exchange system"
+      },
+      "label": {
+        "text": "E-Mail System"
+      },
+      "parentBoundary": "global",
+      "tags": "v1.0",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    },
+    {
+      "alias": "customer",
+      "descr": {
+        "text": "A customer of the bank, with personal bank accounts"
+      },
+      "label": {
+        "text": "Customer"
+      },
+      "parentBoundary": "global",
+      "tags": "v1.0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "spa",
+      "descr": {
+        "text": "Provides all the Internet banking functionality to customers via their web browser"
+      },
+      "label": {
+        "text": "Single-Page App"
+      },
+      "parentBoundary": "c1",
+      "techn": {
+        "text": "JavaScript, Angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "mobile_app",
+      "descr": {
+        "text": "Provides a limited subset of the Internet banking functionality to customers via their mobile device"
+      },
+      "label": {
+        "text": "Mobile App"
+      },
+      "parentBoundary": "c1",
+      "techn": {
+        "text": "C#, Xamarin"
+      },
+      "typeC4Shape": {
+        "text": "external_container"
+      }
+    },
+    {
+      "alias": "web_app",
+      "descr": {
+        "text": "Delivers the static content and the Internet banking SPA"
+      },
+      "label": {
+        "text": "Web Application"
+      },
+      "parentBoundary": "c1",
+      "techn": {
+        "text": "Java, Spring MVC"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "database",
+      "descr": {
+        "text": "Stores user registration information, hashed auth credentials, access logs, etc."
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "c1",
+      "techn": {
+        "text": "SQL Database"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "backend_api",
+      "descr": {
+        "text": "Provides Internet banking functionality via API"
+      },
+      "label": {
+        "text": "API Application"
+      },
+      "parentBoundary": "c1",
+      "techn": {
+        "text": "Java, Docker Container"
+      },
+      "typeC4Shape": {
+        "text": "external_container_db"
+      }
+    },
+    {
+      "alias": "banking_system",
+      "descr": {
+        "text": "Stores all of the core banking information about customers, accounts, transactions, etc."
+      },
+      "label": {
+        "text": "Mainframe Banking System"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    }
+  ],
+  "title": "Container diagram for Internet Banking System"
+}

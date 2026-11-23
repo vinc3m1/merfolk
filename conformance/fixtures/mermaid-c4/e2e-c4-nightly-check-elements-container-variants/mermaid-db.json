@@ -1,0 +1,118 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "c",
+      "descr": {
+        "text": "A container"
+      },
+      "label": {
+        "text": "Container"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "ce",
+      "descr": {
+        "text": "An external container"
+      },
+      "label": {
+        "text": "Container_Ext"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "external_container"
+      }
+    },
+    {
+      "alias": "cdb",
+      "descr": {
+        "text": "A database container"
+      },
+      "label": {
+        "text": "ContainerDb"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "cdbe",
+      "descr": {
+        "text": "An external database container"
+      },
+      "label": {
+        "text": "ContainerDb_Ext"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "external_container_db"
+      }
+    },
+    {
+      "alias": "cq",
+      "descr": {
+        "text": "A queue container"
+      },
+      "label": {
+        "text": "ContainerQueue"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container_queue"
+      }
+    },
+    {
+      "alias": "cqe",
+      "descr": {
+        "text": "An external queue container"
+      },
+      "label": {
+        "text": "ContainerQueue_Ext"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "external_container_queue"
+      }
+    }
+  ],
+  "title": "Container variants"
+}

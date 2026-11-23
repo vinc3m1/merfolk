@@ -78,6 +78,8 @@ public enum class MermaidAdaptationKind(public val id: String) {
     TurnGrid("turnGrid"),
     /** A kanban board's columns folded into rows as wide as the view: on a phone, one column after another. */
     StackColumns("stackColumns"),
+    /** A C4 diagram's elements wrapped into rows as wide as the view, its boundaries one to a row with tighter margins. */
+    WrapRows("wrapRows"),
     ;
 
     public companion object {

@@ -1,0 +1,9 @@
+{
+  "description": "C4Deployment diagram with a Deployment_Node (Data Center) containing two sibling nested Deployment_Nodes (App Server, DB Server), each wrapping a Container/ContainerDb respectively, connected by a single Rel — exercises sibling nesting rather than the linear deep-nesting chain used elsewhere.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/diagram-types/deployment-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

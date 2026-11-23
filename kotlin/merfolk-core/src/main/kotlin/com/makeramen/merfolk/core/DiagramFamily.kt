@@ -33,6 +33,7 @@ internal enum class DiagramFamily(val modelType: String, val mermaidIds: List<St
     ARCHITECTURE("architecture", listOf("architecture")),
     KANBAN("kanban", listOf("kanban")),
     REQUIREMENT("requirement", listOf("requirement")),
+    C4("c4", listOf("c4")),
     ;
 
     companion object {

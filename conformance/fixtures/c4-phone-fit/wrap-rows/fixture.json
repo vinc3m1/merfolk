@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the elements wrap into rows that fit the width class, boundaries one to a row with tighter margins (wrapRows); as authored, Mermaid's grid.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

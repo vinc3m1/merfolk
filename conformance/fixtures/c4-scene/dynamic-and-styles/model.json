@@ -1,0 +1,353 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:b",
+        "fields": {
+          "alias": "b",
+          "label": {
+            "text": "API"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "CONTAINER"
+          }
+        },
+        "range": {
+          "end": 39,
+          "endColumn": 30,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Dynamic",
+    "elements": [
+      {
+        "elementId": "element:c1",
+        "fields": {
+          "alias": "c1",
+          "bgColor": "#ffcc00",
+          "borderColor": "#996600",
+          "descr": {
+            "text": ""
+          },
+          "fontColor": "black",
+          "label": {
+            "text": "Controller"
+          },
+          "parentBoundary": "b",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "component"
+          }
+        },
+        "range": {
+          "end": 70,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "element:c2",
+        "fields": {
+          "alias": "c2",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Service"
+          },
+          "parentBoundary": "b",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "component"
+          }
+        },
+        "range": {
+          "end": 97,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 73,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:db",
+        "fields": {
+          "alias": "db",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Database"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "container_db"
+          }
+        },
+        "range": {
+          "end": 127,
+          "endColumn": 28,
+          "endLine": 6,
+          "start": 100,
+          "startColumn": 1,
+          "startLine": 6
+        }
+      }
+    ],
+    "rels": [
+      {
+        "elementId": "rel:0",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "c1",
+          "label": {
+            "text": "Calls"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "c2",
+          "type": "rel"
+        },
+        "range": {
+          "end": 148,
+          "endColumn": 21,
+          "endLine": 7,
+          "start": 128,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "rel:1",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "c2",
+          "label": {
+            "text": "Reads"
+          },
+          "lineColor": "red",
+          "offsetX": 10,
+          "offsetY": -20,
+          "techn": {
+            "text": "JDBC"
+          },
+          "textColor": "red",
+          "to": "db",
+          "type": "rel"
+        },
+        "range": {
+          "end": 177,
+          "endColumn": 29,
+          "endLine": 8,
+          "start": 149,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "rel:2",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "db",
+          "label": {
+            "text": "Notifies"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "b",
+          "type": "rel"
+        },
+        "range": {
+          "end": 200,
+          "endColumn": 23,
+          "endLine": 9,
+          "start": 178,
+          "startColumn": 1,
+          "startLine": 9
+        }
+      }
+    ],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 98,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 100,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 149,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 128,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 178,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 149,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 201,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 178,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 288,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 201,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 378,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 288,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

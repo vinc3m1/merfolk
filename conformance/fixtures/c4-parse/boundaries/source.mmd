@@ -1,0 +1,19 @@
+C4Deployment
+Enterprise_Boundary(e, "Enterprise") {
+  System_Boundary("sb") {
+    System(a, "A")
+  }
+  Boundary(b, "Plain", "custom type")
+  {
+    Container_Boundary(cb, "Containers")
+    {Container(c, "C")
+    }
+  }
+}
+Deployment_Node(n, "Node", "Ubuntu", "A server") {
+  Node_L(nl, "Left") {
+    Node_R(nr, "Right") {
+      ContainerDb(d, "Db")
+    }
+  }
+}

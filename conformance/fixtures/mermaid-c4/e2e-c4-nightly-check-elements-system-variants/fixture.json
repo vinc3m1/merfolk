@@ -1,0 +1,9 @@
+{
+  "description": "Smoke test covering all six C4Context system element variants in one diagram: System, System_Ext, SystemDb, SystemDb_Ext, SystemQueue and SystemQueue_Ext.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/elements/system-variants.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

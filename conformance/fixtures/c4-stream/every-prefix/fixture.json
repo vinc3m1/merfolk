@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: a statement is drawn once its line ends; a boundary's contents as they complete; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

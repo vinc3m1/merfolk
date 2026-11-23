@@ -81,6 +81,9 @@ enum Families {
         case .requirement:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = RequirementFamily.parse(context)
+        case .c4:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = C4Family.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -125,6 +128,7 @@ enum Families {
         case .kanban(let m): KanbanFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .requirement(let m):
             RequirementFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .c4(let m): C4Family.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -151,6 +155,7 @@ enum Families {
         case .architecture(let m): ArchitectureFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .kanban(let m): KanbanFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .requirement(let m): RequirementFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .c4(let m): C4Family.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -192,6 +197,8 @@ enum Families {
         // Nor do kanban boards.
         case .kanban: model
         case .requirement(let m): .requirement(RequirementFamily.withDirection(m, direction))
+        // Nor do C4 diagrams.
+        case .c4: model
         }
     }
 
@@ -218,6 +225,7 @@ enum Families {
         case .architecture: ArchitectureFamily.supported
         case .kanban: KanbanFamily.supported
         case .requirement: RequirementFamily.supported
+        case .c4: C4Family.supported
         }
     }
 
@@ -226,7 +234,7 @@ enum Families {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
             + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes + JourneyFamily.codes
             + QuadrantFamily.codes + XyChartFamily.codes + RadarFamily.codes + SankeyFamily.codes + BlockFamily.codes
-            + PacketFamily.codes + ArchitectureFamily.codes + KanbanFamily.codes + RequirementFamily.codes
+            + PacketFamily.codes + ArchitectureFamily.codes + KanbanFamily.codes + RequirementFamily.codes + C4Family.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

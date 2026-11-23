@@ -1,0 +1,76 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "banking",
+      "label": {
+        "text": "Internet Banking"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "banking",
+      "label": {
+        "text": "Forwards alerts"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "email",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "spa",
+      "descr": {
+        "text": "Front-end"
+      },
+      "label": {
+        "text": "SPA"
+      },
+      "parentBoundary": "banking",
+      "techn": {
+        "text": "JavaScript"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "email",
+      "descr": {
+        "text": "External mail"
+      },
+      "label": {
+        "text": "Email System"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    }
+  ],
+  "title": "Relationship to a boundary"
+}

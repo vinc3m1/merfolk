@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'C'",
+      "range": {
+        "end": 116,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 115,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "A boundary needs an element, a relationship or another boundary first, found '}'",
+      "range": {
+        "end": 140,
+        "endColumn": 4,
+        "endLine": 5,
+        "start": 139,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'C'",
+      "range": {
+        "end": 116,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 115,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

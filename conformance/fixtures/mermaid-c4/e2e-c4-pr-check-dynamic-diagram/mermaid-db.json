@@ -1,0 +1,113 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Dynamic",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "spa",
+      "label": {
+        "text": "1. Submits credentials"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "api",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "api",
+      "label": {
+        "text": "2. Validates against"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "db",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "api",
+      "label": {
+        "text": "3. Returns token"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "spa",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "db",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "SQL"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "api",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "API"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Java"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "spa",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "SPA"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ],
+  "title": "Dynamic diagram"
+}

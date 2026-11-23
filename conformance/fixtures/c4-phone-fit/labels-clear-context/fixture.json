@@ -1,0 +1,12 @@
+{
+  "description": "The demo's context sample on a phone: no relationship label covers an element's or the boundary's text.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt"
+  ]
+}

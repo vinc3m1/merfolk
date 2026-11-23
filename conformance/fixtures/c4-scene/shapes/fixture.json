@@ -1,0 +1,12 @@
+{
+  "description": "Each shape: a person, rounded boxes, a cylinder for databases, a cylinder on its side for queues, a framed box for $shape=\"component\", and a $tags keyword; the cylinders' own edge intersections.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

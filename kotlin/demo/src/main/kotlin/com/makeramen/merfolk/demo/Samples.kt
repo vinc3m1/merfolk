@@ -741,6 +741,52 @@ object Samples {
         ),
     )
 
+    /**
+     * C4 diagrams: a system context and a container diagram, in Mermaid's rows (wrapped to a phone's
+     * width). Shown after [boards]; not in [all].
+     */
+    val c4: List<Sample> = listOf(
+        Sample(
+            "c4-context", "C4 context: people, systems, a boundary and relationships",
+            """
+            C4Context
+              title System Context diagram for Internet Banking System
+              Enterprise_Boundary(b0, "Bank") {
+                Person(customer, "Banking Customer", "A customer of the bank, with personal bank accounts.")
+                System(banking, "Internet Banking System", "Allows customers to view their accounts and make payments.")
+                SystemDb_Ext(mainframe, "Mainframe Banking System", "Stores the core banking information.")
+              }
+              System_Ext(mail, "E-mail system", "The internal Microsoft Exchange e-mail system.")
+              Rel(customer, banking, "Uses")
+              Rel(banking, mainframe, "Reads and writes", "XML/HTTPS")
+              Rel(banking, mail, "Sends e-mails", "SMTP")
+              Rel_Back(customer, mail, "Sends e-mails to")
+              UpdateRelStyle(customer, banking, ${"$"}textColor="blue", ${"$"}lineColor="blue")
+            """.trimIndent(),
+        ),
+        Sample(
+            "c4-container", "C4 containers: a database, a queue and technologies",
+            """
+            C4Container
+              title Containers of the Internet Banking System
+              Person(customer, "Customer", "A customer of the bank")
+              Container_Boundary(c1, "Internet Banking") {
+                Container(spa, "Single-Page App", "JavaScript, Angular", "The banking functions in the browser")
+                Container(api, "API Application", "Java, Spring MVC", "Banking functions over a JSON API")
+                ContainerDb(db, "Database", "SQL Database", "Users, hashed credentials, access logs")
+                ContainerQueue(events, "Events", "Kafka", "Account events")
+              }
+              System_Ext(bank, "Mainframe Banking System", "The core banking information")
+              Rel(customer, spa, "Uses", "HTTPS")
+              BiRel(spa, api, "Calls", "JSON/HTTPS")
+              Rel(api, db, "Reads from and writes to", "JDBC")
+              Rel(api, events, "Publishes to")
+              Rel(api, bank, "Uses", "XML/HTTPS")
+              UpdateLayoutConfig(${"$"}c4ShapeInRow="2", ${"$"}c4BoundaryInRow="1")
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

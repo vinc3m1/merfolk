@@ -1,0 +1,321 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "p",
+      "descr": {
+        "text": "A person"
+      },
+      "label": {
+        "text": "Person again"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "pe",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "External person"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_person"
+      }
+    },
+    {
+      "alias": "s",
+      "descr": {
+        "text": "desc"
+      },
+      "label": {
+        "text": "System"
+      },
+      "link": "https://x.test",
+      "parentBoundary": "global",
+      "sprite": "sprite",
+      "tags": "tag",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "sd",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Db"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system_db"
+      }
+    },
+    {
+      "alias": "sq",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Queue"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system_queue"
+      }
+    },
+    {
+      "alias": "se",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    },
+    {
+      "alias": "sde",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext db"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system_db"
+      }
+    },
+    {
+      "alias": "sqe",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext queue"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system_queue"
+      }
+    },
+    {
+      "alias": "c",
+      "descr": {
+        "text": "Runs things"
+      },
+      "label": {
+        "text": "Container"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Kotlin"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "cd",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Container db"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Postgres"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "cq",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Container queue"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Kafka"
+      },
+      "typeC4Shape": {
+        "text": "container_queue"
+      }
+    },
+    {
+      "alias": "ce",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext container"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_container"
+      }
+    },
+    {
+      "alias": "cde",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext container db"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_container_db"
+      }
+    },
+    {
+      "alias": "cqe",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext container queue"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_container_queue"
+      }
+    },
+    {
+      "alias": "k",
+      "descr": {
+        "text": "A part"
+      },
+      "label": {
+        "text": "Component"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Swift"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    },
+    {
+      "alias": "kd",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Component db"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "component_db"
+      }
+    },
+    {
+      "alias": "kq",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Component queue"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "component_queue"
+      }
+    },
+    {
+      "alias": "ke",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext component"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_component"
+      }
+    },
+    {
+      "alias": "kde",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext component db"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_component_db"
+      }
+    },
+    {
+      "alias": "kqe",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Ext component queue"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_component_queue"
+      }
+    }
+  ],
+  "title": "Elements"
+}

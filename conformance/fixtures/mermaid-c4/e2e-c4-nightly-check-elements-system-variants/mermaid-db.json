@@ -1,0 +1,100 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "s",
+      "descr": {
+        "text": "A software system"
+      },
+      "label": {
+        "text": "System"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "se",
+      "descr": {
+        "text": "An external software system"
+      },
+      "label": {
+        "text": "System_Ext"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    },
+    {
+      "alias": "sdb",
+      "descr": {
+        "text": "A data store"
+      },
+      "label": {
+        "text": "SystemDb"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system_db"
+      }
+    },
+    {
+      "alias": "sdbe",
+      "descr": {
+        "text": "An external data store"
+      },
+      "label": {
+        "text": "SystemDb_Ext"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system_db"
+      }
+    },
+    {
+      "alias": "sq",
+      "descr": {
+        "text": "A message queue"
+      },
+      "label": {
+        "text": "SystemQueue"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system_queue"
+      }
+    },
+    {
+      "alias": "sqe",
+      "descr": {
+        "text": "An external message queue"
+      },
+      "label": {
+        "text": "SystemQueue_Ext"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system_queue"
+      }
+    }
+  ],
+  "title": "System variants"
+}

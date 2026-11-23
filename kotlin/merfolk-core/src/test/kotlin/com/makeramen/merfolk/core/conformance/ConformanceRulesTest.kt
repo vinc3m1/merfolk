@@ -2,6 +2,7 @@ package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.BlockFamily
 import com.makeramen.merfolk.core.ArchitectureFamily
+import com.makeramen.merfolk.core.C4Family
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
@@ -154,6 +155,7 @@ class ConformanceRulesTest {
             Triple(PacketFamily.CODES, 740, 20),
             Triple(KanbanFamily.CODES, 760, 20),
             Triple(RequirementFamily.CODES, 780, 20),
+            Triple(C4Family.CODES, 800, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

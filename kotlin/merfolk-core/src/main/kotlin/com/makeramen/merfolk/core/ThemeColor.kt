@@ -269,6 +269,10 @@ internal class ThemeColor private constructor(
             return if (c > 0.03928) pow24((n + 0.055) / 1.055) else n / 12.92
         }
 
+        /** khroma's `luminance` of [c]'s channels (its alpha left out). */
+        fun luminance(c: Rgba): Double =
+            0.2126 * toLinear(c.red.toDouble()) + 0.7152 * toLinear(c.green.toDouble()) + 0.0722 * toLinear(c.blue.toDouble())
+
         // khroma's methods. Each takes and returns the parse of khroma's string.
 
         /** `isDark(color)`: luminance, rounded to 10 decimals, below 0.5. */

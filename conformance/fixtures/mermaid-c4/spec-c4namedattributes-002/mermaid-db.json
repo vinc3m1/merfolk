@@ -1,0 +1,35 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "s",
+      "descr": {
+        "text": "desc"
+      },
+      "label": {
+        "text": "S"
+      },
+      "parentBoundary": "global",
+      "tags": "cylinder",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ]
+}

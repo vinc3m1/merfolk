@@ -1,0 +1,147 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b",
+      "label": {
+        "text": "API Application"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Dynamic",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "c1",
+      "label": {
+        "text": "Submits credentials to"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "JSON/HTTPS"
+      },
+      "textColor": "red",
+      "to": "c2",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "c2",
+      "label": {
+        "text": "Calls isAuthenticated() on"
+      },
+      "offsetX": "-40",
+      "offsetY": 60,
+      "techn": {
+        "text": ""
+      },
+      "textColor": "red",
+      "to": "c3",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "c3",
+      "label": {
+        "text": "select * from users where username = ?"
+      },
+      "offsetX": 10,
+      "offsetY": "-40",
+      "techn": {
+        "text": "JDBC"
+      },
+      "textColor": "red",
+      "to": "c4",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "c4",
+      "descr": {
+        "text": "Stores user registration information, hashed authentication credentials, access logs, etc."
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Relational Database Schema"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "c1",
+      "descr": {
+        "text": "Provides all of the Internet banking functionality to customers via their web browser."
+      },
+      "label": {
+        "text": "Single-Page Application"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "JavaScript and Angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "c3",
+      "descr": {
+        "text": "Provides functionality Related to signing in, changing passwords, etc."
+      },
+      "label": {
+        "text": "Security Component"
+      },
+      "parentBoundary": "b",
+      "techn": {
+        "text": "Spring Bean"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    },
+    {
+      "alias": "c2",
+      "descr": {
+        "text": "Allows users to sign in to the Internet Banking System."
+      },
+      "label": {
+        "text": "Sign In Controller"
+      },
+      "parentBoundary": "b",
+      "techn": {
+        "text": "Spring MVC Rest Controller"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    }
+  ],
+  "title": "Dynamic diagram for Internet Banking System - API Application"
+}

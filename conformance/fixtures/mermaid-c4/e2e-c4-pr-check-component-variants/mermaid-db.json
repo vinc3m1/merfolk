@@ -1,0 +1,118 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Component",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "c",
+      "descr": {
+        "text": "A component"
+      },
+      "label": {
+        "text": "Component"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    },
+    {
+      "alias": "ce",
+      "descr": {
+        "text": "An external component"
+      },
+      "label": {
+        "text": "Component_Ext"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "external_component"
+      }
+    },
+    {
+      "alias": "cdb",
+      "descr": {
+        "text": "A database component"
+      },
+      "label": {
+        "text": "ComponentDb"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "component_db"
+      }
+    },
+    {
+      "alias": "cdbe",
+      "descr": {
+        "text": "An external database component"
+      },
+      "label": {
+        "text": "ComponentDb_Ext"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "external_component_db"
+      }
+    },
+    {
+      "alias": "cq",
+      "descr": {
+        "text": "A queue component"
+      },
+      "label": {
+        "text": "ComponentQueue"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "component_queue"
+      }
+    },
+    {
+      "alias": "cqe",
+      "descr": {
+        "text": "An external queue component"
+      },
+      "label": {
+        "text": "ComponentQueue_Ext"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "external_component_queue"
+      }
+    }
+  ],
+  "title": "Component variants"
+}

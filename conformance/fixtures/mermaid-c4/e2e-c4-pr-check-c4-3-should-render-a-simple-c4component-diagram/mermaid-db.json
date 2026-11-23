@@ -1,0 +1,80 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "api",
+      "label": {
+        "text": "API Application"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Component",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "spa",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "JSON/HTTPS"
+      },
+      "to": "sign",
+      "type": "rel_b"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "spa",
+      "descr": {
+        "text": "Provides all the internet banking functionality to customers via their web browser."
+      },
+      "label": {
+        "text": "Single Page Application"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "javascript and angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "sign",
+      "descr": {
+        "text": "Allows users to sign in to the internet banking system"
+      },
+      "label": {
+        "text": "Sign In Controller"
+      },
+      "parentBoundary": "api",
+      "techn": {
+        "text": "MVC Rest Controller"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    }
+  ],
+  "title": "Component diagram for Internet Banking System - API Application"
+}

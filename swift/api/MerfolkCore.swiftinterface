@@ -259,6 +259,170 @@ import os
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public enum C4ValueForm : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case string
+  @_spi(Preview) case text
+  @_spi(Preview) case object
+  @_spi(Preview) case textObject
+  @_spi(Preview) case number
+  @_spi(Preview) case boolean
+  @_spi(Preview) public static func == (a: MerfolkCore::C4ValueForm, b: MerfolkCore::C4ValueForm) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Value : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let form: MerfolkCore::C4ValueForm
+  @_spi(Preview) public let text: Swift::String
+  @_spi(Preview) public let key: Swift::String
+  @_spi(Preview) public let number: Swift::Double
+  @_spi(Preview) public var string: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var plainText: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Value, b: MerfolkCore::C4Value) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Field : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let value: MerfolkCore::C4Value
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Field, b: MerfolkCore::C4Field) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public protocol C4Record {
+  @_spi(Preview) var fields: [MerfolkCore::C4Field] { get }
+}
+@_spi(Preview) extension MerfolkCore::C4Record {
+  @_spi(Preview) public func field(_ name: Swift::String) -> MerfolkCore::C4Value?
+  @_spi(Preview) public func string(_ name: Swift::String) -> Swift::String?
+  @_spi(Preview) public func text(_ name: Swift::String) -> Swift::String?
+  @_spi(Preview) public var alias: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var label: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var descr: Swift::String? {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Element : MerfolkCore::C4Record, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let fields: [MerfolkCore::C4Field]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var kind: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var techn: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Element, b: MerfolkCore::C4Element) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Boundary : MerfolkCore::C4Record, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let fields: [MerfolkCore::C4Field]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var type: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var nodeType: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Boundary, b: MerfolkCore::C4Boundary) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Rel : MerfolkCore::C4Record, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let fields: [MerfolkCore::C4Field]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var type: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var techn: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Rel, b: MerfolkCore::C4Rel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Settings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let diagramMarginX: Swift::Double
+  @_spi(Preview) public let diagramMarginY: Swift::Double
+  @_spi(Preview) public let shapeMargin: Swift::Double
+  @_spi(Preview) public let shapePadding: Swift::Double
+  @_spi(Preview) public let width: Swift::Double
+  @_spi(Preview) public let height: Swift::Double
+  @_spi(Preview) public let nextLinePaddingX: Swift::Double
+  @_spi(Preview) public let wrap: Swift::Bool
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Settings, b: MerfolkCore::C4Settings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct C4Model : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let c4Type: Swift::String
+  @_spi(Preview) public let elements: [MerfolkCore::C4Element]
+  @_spi(Preview) public let boundaries: [MerfolkCore::C4Boundary]
+  @_spi(Preview) public let rels: [MerfolkCore::C4Rel]
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let shapeInRow: Swift::Double
+  @_spi(Preview) public let boundaryInRow: Swift::Double
+  @_spi(Preview) public let settings: MerfolkCore::C4Settings
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::C4Model, b: MerfolkCore::C4Model) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct ClassModel : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
@@ -556,6 +720,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case architecture(MerfolkCore::ArchitectureModel)
   @_spi(Preview) case kanban(MerfolkCore::KanbanModel)
   @_spi(Preview) case requirement(MerfolkCore::RequirementModel)
+  @_spi(Preview) case c4(MerfolkCore::C4Model)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }

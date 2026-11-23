@@ -874,6 +874,38 @@ function projectRequirement(db, diagramType) {
   return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), elements, relations, requirements };
 }
 
+// ---- C4 ----
+
+/**
+ * The C4 DB as the renderer reads it: `shapes` (getC4ShapeArray(): every element, in the order its
+ * alias first appeared), `boundaries` (getBoundaries(): the unnamed `global` one first, then each
+ * boundary and deployment node in the order its alias first appeared), `rels` (getRels(), in the order
+ * each from/to pair first appeared), each with every key the DB set on it, as it holds it: text fields
+ * as `{text}`, a `$key="value"` argument where the DB stored it (under its own key, or as a whole
+ * `{key: value}` object where a positional slot took it as is), `wrap` (undefined unless the root
+ * `wrap` setting is on), offsets after parseInt (NaN as "NaN"). `c4Type` (the header keyword),
+ * `title` (getTitle(): a `title` or `accTitle` statement, after sanitizeText), `accDescr`,
+ * `c4ShapeInRow` and `c4BoundaryInRow` (after UpdateLayoutConfig).
+ */
+function projectC4(db, diagramType) {
+  const element = (e) => {
+    const out = {};
+    for (const k of Object.keys(e)) out[k] = plain(e[k]);
+    return out;
+  };
+  return {
+    accDescr: str(db.getAccDescription?.() || null),
+    boundaries: db.getBoundaries().map(element),
+    c4BoundaryInRow: plain(db.getC4BoundaryInRow()),
+    c4ShapeInRow: plain(db.getC4ShapeInRow()),
+    c4Type: str(db.getC4Type()),
+    diagramType,
+    rels: db.getRels().map(element),
+    shapes: db.getC4ShapeArray().map(element),
+    title: str(db.getTitle() || null),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -1049,6 +1081,19 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['requirements', 'elements', 'relations', 'classDefs', 'direction', 'name', 'type', 'requirementId', 'text', 'risk', 'verifyMethod', 'docRef', 'classes', 'src', 'dst', 'id', 'styles', 'textStyles'])),
     specs: ['packages/mermaid/src/diagrams/requirement'],
+  },
+  c4: {
+    diagramTypes: ['c4'],
+    detectorIds: ['c4'],
+    project: projectC4,
+    // Every element keeps its alias, label and kind; a relationship its ends, type and label; the
+    // settings stay. `wrap: false` and empty texts are dropped as defaults.
+    compact: (p) =>
+      strip(p, keep(['shapes', 'boundaries', 'rels', 'c4Type', 'c4ShapeInRow', 'c4BoundaryInRow', 'alias', 'label', 'typeC4Shape', 'parentBoundary', 'from', 'to', 'type', 'text'])),
+    specs: ['packages/mermaid/src/diagrams/c4'],
+    // c4Db's clear() leaves commonDb's accDescription alone, so one diagram's `accDescr` would show in
+    // every later one: each source is recorded in a fresh process.
+    isolated: true,
   },
 };
 

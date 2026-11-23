@@ -1,0 +1,12 @@
+{
+  "description": "An argument without quotes runs to the next comma, past ')' and the line break: here the label takes the next line up to its comma, and the source still parses.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -41,6 +41,7 @@ internal object Families {
             DiagramFamily.ARCHITECTURE -> ArchitectureFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.KANBAN -> KanbanFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.REQUIREMENT -> RequirementFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.C4 -> C4Family.parse(ParseContext(source, mode, limits, control, src, detected))
             null -> {
                 // The type's own config key, if it has one, is where its settings would be.
                 val id = detected.mermaidId
@@ -80,6 +81,7 @@ internal object Families {
         is ArchitectureModel -> ArchitectureFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is KanbanModel -> KanbanFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is RequirementModel -> RequirementFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is C4Model -> C4Family.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
     }
 
     /** The size guess for [model] laid out for [viewport] under [policy], before it is fitted to a width. */
@@ -104,6 +106,7 @@ internal object Families {
         is ArchitectureModel -> ArchitectureFamily.estimate(model, viewport, noTranscript(policy))
         is KanbanModel -> KanbanFamily.estimate(model, viewport, noTranscript(policy))
         is RequirementModel -> RequirementFamily.estimate(model, viewport, noTranscript(policy))
+        is C4Model -> C4Family.estimate(model, viewport, noTranscript(policy))
     }
 
     /** Only sequence diagrams have a transcript: the other families draw [LayoutPolicy.TRANSCRIPT] as [LayoutPolicy.ADAPTIVE]. */
@@ -143,6 +146,8 @@ internal object Families {
         // Nor do kanban boards.
         is KanbanModel -> model
         is RequirementModel -> RequirementFamily.withDirection(model, direction)
+        // Nor do C4 diagrams.
+        is C4Model -> model
     }
 
     /** Whether [family] parses its diagrams yet (each stub family's `SUPPORTED`; flowcharts always). */
@@ -167,6 +172,7 @@ internal object Families {
         DiagramFamily.ARCHITECTURE -> ArchitectureFamily.SUPPORTED
         DiagramFamily.KANBAN -> KanbanFamily.SUPPORTED
         DiagramFamily.REQUIREMENT -> RequirementFamily.SUPPORTED
+        DiagramFamily.C4 -> C4Family.SUPPORTED
     }
 
     /** Every family's own diagnostic codes, in registry order (the shared ones are in [DiagnosticCode.ALL] first). */
@@ -174,7 +180,7 @@ internal object Families {
         get() = SequenceFamily.CODES + StateFamily.CODES + ClassFamily.CODES + ErFamily.CODES + PieFamily.CODES +
             GanttFamily.CODES + MindmapFamily.CODES + TimelineFamily.CODES + GitGraphFamily.CODES + JourneyFamily.CODES +
             QuadrantFamily.CODES + XyChartFamily.CODES + RadarFamily.CODES + SankeyFamily.CODES + BlockFamily.CODES +
-            PacketFamily.CODES + ArchitectureFamily.CODES + KanbanFamily.CODES + RequirementFamily.CODES
+            PacketFamily.CODES + ArchitectureFamily.CODES + KanbanFamily.CODES + RequirementFamily.CODES + C4Family.CODES
 
     /** The flowchart's stages 3 to 5: the planner, then the scene builder. */
     private fun flowchartScene(

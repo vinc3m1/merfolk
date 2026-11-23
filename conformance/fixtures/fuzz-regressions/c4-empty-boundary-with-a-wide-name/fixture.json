@@ -1,0 +1,13 @@
+{
+  "description": "A boundary whose only statement is skipped has a box of no size (as in Mermaid) and a name wider than it: the boundary it is in holds that name too (fuzzing found an element outside its cluster's bounds).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "adapt"
+  ]
+}

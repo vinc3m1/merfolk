@@ -1,0 +1,11 @@
+C4Dynamic
+Container_Boundary(b, "API") {
+  Component(c1, "Controller")
+  Component(c2, "Service")
+}
+ContainerDb(db, "Database")
+Rel(c1, c2, "Calls")
+Rel(c2, db, "Reads", "JDBC")
+Rel(db, b, "Notifies")
+UpdateElementStyle(c1, $bgColor="#ffcc00", $fontColor="black", $borderColor="#996600")
+UpdateRelStyle(c2, db, $textColor="red", $lineColor="red", $offsetX="10", $offsetY="-20")

@@ -1,0 +1,158 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Rel (default)"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "b",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Rel_U"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "c",
+      "type": "rel_u"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Rel_D"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "d",
+      "type": "rel_d"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Rel_L"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "e",
+      "type": "rel_l"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "b",
+      "label": {
+        "text": "Rel_R"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "c",
+      "type": "rel_r"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "B"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "c",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "C"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "d",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "D"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "e",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "E"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "Relationship directions"
+}

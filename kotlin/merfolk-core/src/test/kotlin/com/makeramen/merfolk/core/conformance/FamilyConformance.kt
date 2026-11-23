@@ -2,6 +2,7 @@ package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.BlockModel
 import com.makeramen.merfolk.core.ArchitectureModel
+import com.makeramen.merfolk.core.C4Model
 import com.makeramen.merfolk.core.ClassModel
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.ErModel
@@ -30,7 +31,7 @@ import com.makeramen.merfolk.core.XyChartModel
 
 /** One family's conformance hooks. */
 internal interface FamilyConformance {
-    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`). */
+    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`). */
     fun modelJson(model: DiagramModel): JsonValue
 
     /** The model's element ids in `stream.json`, in the scene's element-table order. */
@@ -66,6 +67,7 @@ internal interface FamilyConformance {
             is ArchitectureModel -> ArchitectureConformance
             is KanbanModel -> KanbanConformance
             is RequirementModel -> RequirementConformance
+            is C4Model -> C4Conformance
         }
     }
 }

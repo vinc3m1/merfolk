@@ -36,6 +36,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T15:48-08:00 (architecture and packet diagrams: their sections below, ranges `MFx720` to `MFx739` (architecture) and `MFx740` to `MFx759` (packet), new `MF1721` to `MF1723` and `MF1741` (written `MFx740`, `MFx760`, `MF1741` to `MF1743` and `MF1761` on their branch); Kotlin first, then Swift)
 - **Revised**: 2026-11-22T12:55-08:00 (kanban boards: range `MFx760` to `MFx779` (`MFx640` to `MFx659` on the branch), new `MF1761` and `MF1762` (written `MF1641` and `MF1642` on the branch); the shape data codes `MF1006`, `MF1007` and `MF2004` for a card's metadata; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T13:18-08:00 (requirement diagrams: range `MFx780` to `MFx799` (`MFx660` to `MFx679` on the branch); the family reports shared codes only; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams: their section below, the range `MFx800` to `MFx819` (`MFx640` to `MFx659` on the branch), new `MF1801` (written `MF1641` on the branch) for a direction line; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -63,7 +64,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 
 | Code | Kotlin constant | Meaning | Range |
 |---|---|---|---|
-| `MF1001` | `NOT_A_FLOWCHART` | The source is not a diagram merfolk parses. Two messages. No Mermaid detector matches (Mermaid's `UnknownDiagramError`; after comments, frontmatter and directives are removed, as detectType does), the empty source included: `Expected a 'flowchart' or 'graph' header; found '<first line>'` (or `; the source is empty`), as the flowchart parser has always said. Mermaid detects a diagram type merfolk has no parser for yet, other types (`gantt`, Mermaid's `error` diagram, a C4 diagram, which `C4Container` anywhere in the text makes; `pie` until 2026-11-22) and the families still stubbed (sequence, state, class and ER until each landed): `<Type name> are not supported yet (Mermaid diagram type '<id>')`, such as `Gantt charts are not supported yet (Mermaid diagram type 'gantt')`; the frontmatter and directives are read first, so their own problems come before it. The constant's name is from when flowcharts were the only family. | the first line |
+| `MF1001` | `NOT_A_FLOWCHART` | The source is not a diagram merfolk parses. Two messages. No Mermaid detector matches (Mermaid's `UnknownDiagramError`; after comments, frontmatter and directives are removed, as detectType does), the empty source included: `Expected a 'flowchart' or 'graph' header; found '<first line>'` (or `; the source is empty`), as the flowchart parser has always said. Mermaid detects a diagram type merfolk has no parser for yet, other types (`gantt`, Mermaid's `error` diagram, a C4 diagram, which `C4Container` anywhere in the text makes, until 2026-11-22; `pie` until 2026-11-22) and the families still stubbed (sequence, state, class and ER until each landed): `<Type name> are not supported yet (Mermaid diagram type '<id>')`, such as `Gantt charts are not supported yet (Mermaid diagram type 'gantt')`; the frontmatter and directives are read first, so their own problems come before it. The constant's name is from when flowcharts were the only family. | the first line |
 | `MF1002` | `INVALID_DIRECTION` | The header's direction is not one Mermaid knows, such as `graph td` or `graph ;`. Lenient mode uses TB and skips the rest of the header line. | the direction |
 | `MF1003` | `UNEXPECTED_TOKEN` | A token where the grammar does not allow it: an empty label `A[]`, a space before a shape `A [x]`, a keyword as an id (`end`, `style`, `graph`), a missing separator after the header, text after a statement, a node list without a space on each side of `&` (`A &B`, `A[a]& B`), an edge id not followed by a link (`A e1@ B`). | the token |
 | `MF1004` | `UNRECOGNIZED_TEXT` | Text no lexer rule matches: a stray `)`, an emoji in an id, an entity code such as `#quot;` outside a label. | the text |
@@ -122,6 +123,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | packet diagram | `MF1740` to `MF1759` | `MF2740` to `MF2759` | `MF3740` to `MF3759` | `MF4740` to `MF4759` |
 | kanban board | `MF1760` to `MF1779` | `MF2760` to `MF2779` | `MF3760` to `MF3779` | `MF4760` to `MF4779` |
 | requirement diagram | `MF1780` to `MF1799` | `MF2780` to `MF2799` | `MF3780` to `MF3799` | `MF4780` to `MF4799` |
+| C4 | `MF1800` to `MF1819` | `MF2800` to `MF2819` | `MF3800` to `MF3819` | `MF4800` to `MF4819` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -336,3 +338,11 @@ The requirement parser (`RequirementLexer.kt`, `RequirementParser.kt` and the Sw
 | `MF3002` | Requirements and elements past `maxNodes` (`More than <limit> requirements and elements`). |
 | `MF3003` | Relationships past `maxEdges`. |
 | `MF3004` | Style copies past the work budget (a class on many nodes copies its styles to each). |
+
+### C4 diagrams
+
+The C4 parser (`C4Lexer.kt`, `C4Parser.kt`, `C4Db.kt` and the Swift files of the same names, on Mermaid 12.2.0's `c4Diagram.jison` and `c4Db.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected a line break after 'C4Context', …`, `Expected a line break before 'Person'`, `Expected '{' after 'Boundary( … )', …`, `A boundary needs an element, a relationship or another boundary first, …`, `Expected '}' to close 'Boundary', …`), `MF1004` for a character no lexer rule of the current state reads (`Person (` with a space, `;`, `#`), `MF1005` for an argument list, a string or a multi-line accessibility description the input ends inside, `MF2008` for `c4:` keys merfolk does not use (fonts, the per-type colours), `MF3002` for elements and boundaries past `maxNodes`, `MF3003` for relationships past `maxEdges`, `MF3007` and `MF3008` for boundaries nested past `maxSubgraphDepth` and past `maxSubgraphs`. Lenient mode skips the bad statement through its line break.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1801` | `C4Family.DIRECTION_STATEMENT` | `direction TB` (or `BT`, `RL`, `LR`) in a line where a statement could start: Mermaid's C4 lexer reads the rest of the line as a direction token, which no statement takes and its database cannot set, so Mermaid rejects the source. Lenient mode skips the line. | the direction token |

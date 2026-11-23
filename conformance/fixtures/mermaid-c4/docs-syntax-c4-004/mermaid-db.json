@@ -1,0 +1,282 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "api",
+      "label": {
+        "text": "API Application"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Component",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "sign",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetX": "-160",
+      "offsetY": "10",
+      "techn": {
+        "text": ""
+      },
+      "to": "security",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "accounts",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetX": "140",
+      "offsetY": "10",
+      "techn": {
+        "text": ""
+      },
+      "to": "mbsfacade",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "security",
+      "label": {
+        "text": "Read & write to"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "JDBC"
+      },
+      "to": "db",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "mbsfacade",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "XML/HTTPS"
+      },
+      "to": "mbs",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "spa",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "JSON/HTTPS"
+      },
+      "to": "sign",
+      "type": "rel_b"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "spa",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetX": "40",
+      "offsetY": "40",
+      "techn": {
+        "text": "JSON/HTTPS"
+      },
+      "to": "accounts",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "ma",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetX": "-90",
+      "offsetY": "40",
+      "techn": {
+        "text": "JSON/HTTPS"
+      },
+      "to": "sign",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "ma",
+      "label": {
+        "text": "Uses"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "JSON/HTTPS"
+      },
+      "to": "accounts",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "spa",
+      "descr": {
+        "text": "Provides all the internet banking functionality to customers via their web browser."
+      },
+      "label": {
+        "text": "Single Page Application"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "javascript and angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "ma",
+      "descr": {
+        "text": "Provides a limited subset to the internet banking functionality to customers via their mobile device."
+      },
+      "label": {
+        "text": "Mobile App"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Xamarin"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "db",
+      "descr": {
+        "text": "Stores user registration information, hashed authentication credentials, access logs, etc."
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Relational Database Schema"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "mbs",
+      "descr": {
+        "text": "Stores all of the core banking information about customers, accounts, transactions, etc."
+      },
+      "label": {
+        "text": "Mainframe Banking System"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    },
+    {
+      "alias": "sign",
+      "descr": {
+        "text": "Allows users to sign in to the internet banking system"
+      },
+      "label": {
+        "text": "Sign In Controller"
+      },
+      "parentBoundary": "api",
+      "techn": {
+        "text": "MVC Rest Controller"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    },
+    {
+      "alias": "accounts",
+      "descr": {
+        "text": "Provides customers with a summary of their bank accounts"
+      },
+      "label": {
+        "text": "Accounts Summary Controller"
+      },
+      "parentBoundary": "api",
+      "techn": {
+        "text": "MVC Rest Controller"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    },
+    {
+      "alias": "security",
+      "descr": {
+        "text": "Provides functionality related to singing in, changing passwords, etc."
+      },
+      "label": {
+        "text": "Security Component"
+      },
+      "parentBoundary": "api",
+      "techn": {
+        "text": "Spring Bean"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    },
+    {
+      "alias": "mbsfacade",
+      "descr": {
+        "text": "A facade onto the mainframe banking system."
+      },
+      "label": {
+        "text": "Mainframe Banking System Facade"
+      },
+      "parentBoundary": "api",
+      "techn": {
+        "text": "Spring Bean"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    }
+  ],
+  "title": "Component diagram for Internet Banking System - API Application"
+}

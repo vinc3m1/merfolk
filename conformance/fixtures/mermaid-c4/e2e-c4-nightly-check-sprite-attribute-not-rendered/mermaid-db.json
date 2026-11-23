@@ -1,0 +1,56 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": "single-page app"
+      },
+      "label": {
+        "text": "Browser"
+      },
+      "parentBoundary": "global",
+      "sprite": "browser",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": "server-side app"
+      },
+      "label": {
+        "text": "Terminal"
+      },
+      "parentBoundary": "global",
+      "sprite": "terminal",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ],
+  "title": "Sprite attribute (not shown by current renderer)"
+}

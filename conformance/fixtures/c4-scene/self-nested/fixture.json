@@ -1,0 +1,12 @@
+{
+  "description": "A boundary given again inside itself (c4Db finds it by its alias) becomes its own parent, so Mermaid's renderer never reaches it from the top and draws an empty diagram, without hanging; merfolk draws nothing either.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

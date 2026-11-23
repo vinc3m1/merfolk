@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after '{', found 'Person'",
+      "range": {
+        "end": 34,
+        "endColumn": 25,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 19,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Unexpected '}': no boundary is open",
+      "range": {
+        "end": 44,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a C4 statement, found the end of the input",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after '{', found 'Person'",
+      "range": {
+        "end": 34,
+        "endColumn": 25,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 19,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1801",
+      "message": "A C4 diagram has no direction: Mermaid's C4 grammar reads 'direction' here and then fails",
+      "range": {
+        "end": 22,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1801",
+      "message": "A C4 diagram has no direction: Mermaid's C4 grammar reads 'direction' here and then fails",
+      "range": {
+        "end": 22,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

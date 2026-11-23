@@ -1,0 +1,221 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Customer"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 219,
+          "endColumn": 22,
+          "endLine": 11,
+          "start": 198,
+          "startColumn": 1,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "element:b",
+        "fields": {
+          "alias": "b",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Shop"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 237,
+          "endColumn": 18,
+          "endLine": 12,
+          "start": 220,
+          "startColumn": 1,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "element:c",
+        "fields": {
+          "alias": "c",
+          "bgColor": "#123456",
+          "borderColor": "yellow",
+          "descr": {
+            "text": "its own colours"
+          },
+          "label": {
+            "text": "Styled"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 276,
+          "endColumn": 39,
+          "endLine": 13,
+          "start": 238,
+          "startColumn": 1,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "element:d",
+        "fields": {
+          "alias": "d",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Mail"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system"
+          }
+        },
+        "range": {
+          "end": 298,
+          "endColumn": 22,
+          "endLine": 14,
+          "start": 277,
+          "startColumn": 1,
+          "startLine": 14
+        }
+      }
+    ],
+    "rels": [],
+    "settings": {
+      "colors": {
+        "person_bg_color": "#ff0000ff",
+        "person_border_color": "#8b0000ff",
+        "system_bg_color": "#00aa00ff"
+      },
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "60",
+      "nextLinePaddingX": "0",
+      "shapeMargin": "50",
+      "shapePadding": "20",
+      "width": "216",
+      "wrap": true
+    },
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 198,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 188,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 220,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 198,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 220,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 277,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 238,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 299,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 277,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 364,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 299,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ]
+}

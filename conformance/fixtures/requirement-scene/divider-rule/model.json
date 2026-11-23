@@ -1,0 +1,139 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "docRef": "x",
+        "elementId": "element:e",
+        "name": "e",
+        "range": {
+          "end": 94,
+          "endColumn": 11,
+          "endLine": 8,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      },
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "element:f",
+        "name": "f",
+        "range": {
+          "end": 118,
+          "endColumn": 11,
+          "endLine": 11,
+          "start": 108,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "type": "sim"
+      }
+    ],
+    "relationships": [],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:a",
+        "name": "a",
+        "range": {
+          "end": 33,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 19,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "type": "Requirement",
+        "verifyMethod": "Test"
+      },
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:b",
+        "name": "b",
+        "range": {
+          "end": 70,
+          "endColumn": 15,
+          "endLine": 5,
+          "start": 56,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "risk": "Low",
+        "type": "Requirement"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 55,
+        "endColumn": 2,
+        "endLine": 4,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 83,
+        "endColumn": 2,
+        "endLine": 7,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 107,
+        "endColumn": 2,
+        "endLine": 10,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 2,
+        "endLine": 13,
+        "start": 108,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

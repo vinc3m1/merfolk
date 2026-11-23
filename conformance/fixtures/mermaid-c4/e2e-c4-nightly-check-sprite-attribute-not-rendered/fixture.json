@@ -1,0 +1,9 @@
+{
+  "description": "Two containers each carrying a $sprite attribute (\"browser\", \"terminal\") — the current renderer accepts the attribute without erroring but does not render an image or nested icon for it, falling back to the plain container shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/sprite-attribute-not-rendered.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "github.com/org/tests",
+      "name": "test_suite",
+      "type": "test suite"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "perf_req",
+      "src": "test_suite",
+      "type": "verifies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "perf_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "latency under 100ms.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

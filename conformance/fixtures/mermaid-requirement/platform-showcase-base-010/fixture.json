@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_base_dark.html block 10",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_dark.html block 10",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_default.html block 10",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_forest.html block 10",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_neutral.html block 10"
+  ],
+  "description": "Requirement diagram end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_base.html block 10",
+  "stages": [
+    "mermaidDb"
+  ]
+}

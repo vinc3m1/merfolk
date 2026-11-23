@@ -166,4 +166,9 @@ package enum Adaptations {
     /// An architecture diagram's grid turned across its diagonal, so a row of services runs down: each
     /// edge keeps the sides it joins, turned with the grid (left and top swap, right and bottom).
     package static let turnGrid = "turnGrid"
+    /// A kanban board's columns folded into rows of as many as fit the width, each as wide as its row allows, instead of Mermaid's one row.
+    package static let stackColumns = "stackColumns"
+    /// A C4 diagram laid out for the width class: Mermaid's rows of elements wrapped at its floor, one
+    /// boundary to a row, tighter margins, narrower elements where nesting needs it.
+    package static let wrapRows = "wrapRows"
 }

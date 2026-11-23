@@ -1,0 +1,12 @@
+{
+  "description": "Columns are the nodes as indented as the first; every other node is a card of the column before it; ids and labels as Mermaid's database keeps them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

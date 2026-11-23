@@ -1,0 +1,235 @@
+{
+  "model": {
+    "direction": "LR",
+    "elements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "docRef": "docs/uploader.md",
+        "elementId": "element:uploader",
+        "name": "uploader",
+        "range": {
+          "end": 327,
+          "endColumn": 18,
+          "endLine": 13,
+          "start": 310,
+          "startColumn": 1,
+          "startLine": 13
+        },
+        "type": "iOS and Android module"
+      },
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "element:pipeline",
+        "name": "pipeline",
+        "range": {
+          "end": 404,
+          "endColumn": 18,
+          "endLine": 17,
+          "start": 387,
+          "startColumn": 1,
+          "startLine": 17
+        },
+        "type": "service"
+      }
+    ],
+    "relationships": [
+      {
+        "elementId": "relationship:0",
+        "range": {
+          "end": 452,
+          "endColumn": 31,
+          "endLine": 20,
+          "start": 422,
+          "startColumn": 1,
+          "startLine": 20
+        },
+        "source": "uploader",
+        "target": "upload",
+        "type": "satisfies"
+      },
+      {
+        "elementId": "relationship:1",
+        "range": {
+          "end": 483,
+          "endColumn": 31,
+          "endLine": 21,
+          "start": 453,
+          "startColumn": 1,
+          "startLine": 21
+        },
+        "source": "pipeline",
+        "target": "resize",
+        "type": "satisfies"
+      },
+      {
+        "elementId": "relationship:2",
+        "range": {
+          "end": 510,
+          "endColumn": 27,
+          "endLine": 22,
+          "start": 484,
+          "startColumn": 1,
+          "startLine": 22
+        },
+        "source": "upload",
+        "target": "resize",
+        "type": "derives"
+      }
+    ],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:upload",
+        "name": "upload",
+        "range": {
+          "end": 51,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "requirementId": "REQ-1",
+        "risk": "Medium",
+        "text": "A signed-in user can upload a photo of up to twenty megabytes from the camera roll",
+        "type": "Requirement",
+        "verifyMethod": "Test"
+      },
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:resize",
+        "name": "resize",
+        "range": {
+          "end": 219,
+          "endColumn": 30,
+          "endLine": 9,
+          "start": 190,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "requirementId": "REQ-2",
+        "text": "Uploaded photos are resized to three widths before they are stored",
+        "type": "Functional Requirement"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 31,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 189,
+        "endColumn": 2,
+        "endLine": 8,
+        "start": 32,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 309,
+        "endColumn": 2,
+        "endLine": 12,
+        "start": 190,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 386,
+        "endColumn": 2,
+        "endLine": 16,
+        "start": 310,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 421,
+        "endColumn": 2,
+        "endLine": 19,
+        "start": 387,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 452,
+        "endColumn": 31,
+        "endLine": 20,
+        "start": 422,
+        "startColumn": 1,
+        "startLine": 20
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 483,
+        "endColumn": 31,
+        "endLine": 21,
+        "start": 453,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 510,
+        "endColumn": 27,
+        "endLine": 22,
+        "start": 484,
+        "startColumn": 1,
+        "startLine": 22
+      }
+    }
+  ]
+}

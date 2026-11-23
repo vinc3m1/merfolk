@@ -1,0 +1,326 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:b0",
+        "fields": {
+          "alias": "b0",
+          "label": {
+            "text": "Bank"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "ENTERPRISE"
+          }
+        },
+        "range": {
+          "end": 63,
+          "endColumn": 33,
+          "endLine": 3,
+          "start": 31,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:customer",
+        "fields": {
+          "alias": "customer",
+          "descr": {
+            "text": "A customer of the bank"
+          },
+          "label": {
+            "text": "Customer"
+          },
+          "parentBoundary": "b0",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 121,
+          "endColumn": 57,
+          "endLine": 4,
+          "start": 67,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:bank",
+        "fields": {
+          "alias": "bank",
+          "descr": {
+            "text": "Lets customers pay"
+          },
+          "label": {
+            "text": "Internet Banking"
+          },
+          "parentBoundary": "b0",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 178,
+          "endColumn": 57,
+          "endLine": 5,
+          "start": 124,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "element:mail",
+        "fields": {
+          "alias": "mail",
+          "descr": {
+            "text": "Microsoft Exchange"
+          },
+          "label": {
+            "text": "E-mail system"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system"
+          }
+        },
+        "range": {
+          "end": 236,
+          "endColumn": 56,
+          "endLine": 7,
+          "start": 181,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      }
+    ],
+    "rels": [
+      {
+        "elementId": "rel:0",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "customer",
+          "label": {
+            "text": "Uses"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "bank",
+          "type": "rel"
+        },
+        "range": {
+          "end": 264,
+          "endColumn": 28,
+          "endLine": 8,
+          "start": 237,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "rel:1",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "bank",
+          "label": {
+            "text": "Sends e-mails"
+          },
+          "techn": {
+            "text": "SMTP"
+          },
+          "to": "mail",
+          "type": "birel"
+        },
+        "range": {
+          "end": 307,
+          "endColumn": 43,
+          "endLine": 9,
+          "start": 265,
+          "startColumn": 1,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "rel:2",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "mail",
+          "label": {
+            "text": "Notifies"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "customer",
+          "type": "rel_b"
+        },
+        "range": {
+          "end": 344,
+          "endColumn": 37,
+          "endLine": 10,
+          "start": 308,
+          "startColumn": 1,
+          "startLine": 10
+        }
+      }
+    ],
+    "shapeInRow": "4",
+    "title": "System Context",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 122,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 67,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 179,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 124,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 179,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 237,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 181,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 265,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 237,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 308,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 265,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 345,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 308,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ]
+}

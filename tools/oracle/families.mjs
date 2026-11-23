@@ -807,6 +807,105 @@ function projectPacket(db, diagramType) {
   return { ...common(db), config, diagramType, words };
 }
 
+// ---- Kanban ----
+
+/**
+ * The kanban DB: what getData() hands the renderer, node by node: each column (`isGroup`) followed by
+ * the cards whose `parentId` is its id (so a column id given twice lists the cards of both under each),
+ * with `id`, `label` (after sanitizeText, twice), `level` (the indentation), `parentId`, and the card
+ * metadata `ticket`, `priority` (as the YAML gave it: a number stays a number), `assigned` and `icon`.
+ * `sections` are getSections(): the columns as the parser added them, with their own `icon` and
+ * `cssClasses` (getData() leaves both out). `config` is the `kanban:` settings the renderer reads.
+ */
+function projectKanban(db, diagramType) {
+  const data = db.getData();
+  const nodes = data.nodes.map((n) => ({
+    assigned: str(n.assigned),
+    icon: str(n.icon),
+    id: str(n.id),
+    isGroup: bool(n.isGroup),
+    label: str(n.label),
+    level: num(n.level),
+    parentId: str(n.parentId),
+    priority: plain(n.priority),
+    ticket: str(n.ticket),
+  }));
+  const sections = db.getSections().map((s) => ({
+    cssClasses: str(s.cssClasses),
+    icon: str(s.icon),
+    id: str(s.id),
+    label: str(s.label),
+    level: num(s.level),
+  }));
+  const k = data.config?.kanban ?? {};
+  const config = { sectionWidth: plain(k.sectionWidth), ticketBaseUrl: plain(k.ticketBaseUrl) };
+  return { config, diagramType, nodes, sections };
+}
+
+// ---- Requirement diagram ----
+
+/**
+ * The requirement DB: requirements and elements in insertion order (a name given again keeps the
+ * first), each with its fields as written (`requirementId`, `text`, `risk` and `verifyMethod` as the
+ * DB's names, `Low`, `Test`, …; an element's `type` and `docRef`), `classes` (always starting with
+ * `default`) and `cssStyles`; relationships (`type`, `src`, `dst`) in order; the classDefs (getClasses():
+ * `id`, `styles`, `textStyles`); and the direction.
+ */
+function projectRequirement(db, diagramType) {
+  const requirements = [...db.getRequirements().values()].map((r) => ({
+    classes: strList(r.classes),
+    cssStyles: strList(r.cssStyles),
+    name: str(r.name),
+    requirementId: str(r.requirementId),
+    risk: str(r.risk),
+    text: str(r.text),
+    type: str(r.type),
+    verifyMethod: str(r.verifyMethod),
+  }));
+  const elements = [...db.getElements().values()].map((e) => ({
+    classes: strList(e.classes),
+    cssStyles: strList(e.cssStyles),
+    docRef: str(e.docRef),
+    name: str(e.name),
+    type: str(e.type),
+  }));
+  const relations = db.getRelationships().map((r) => ({ dst: str(r.dst), src: str(r.src), type: str(r.type) }));
+  const classDefs = [...db.getClasses().values()].map((c) => ({ id: str(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) }));
+  return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), elements, relations, requirements };
+}
+
+// ---- C4 ----
+
+/**
+ * The C4 DB as the renderer reads it: `shapes` (getC4ShapeArray(): every element, in the order its
+ * alias first appeared), `boundaries` (getBoundaries(): the unnamed `global` one first, then each
+ * boundary and deployment node in the order its alias first appeared), `rels` (getRels(), in the order
+ * each from/to pair first appeared), each with every key the DB set on it, as it holds it: text fields
+ * as `{text}`, a `$key="value"` argument where the DB stored it (under its own key, or as a whole
+ * `{key: value}` object where a positional slot took it as is), `wrap` (undefined unless the root
+ * `wrap` setting is on), offsets after parseInt (NaN as "NaN"). `c4Type` (the header keyword),
+ * `title` (getTitle(): a `title` or `accTitle` statement, after sanitizeText), `accDescr`,
+ * `c4ShapeInRow` and `c4BoundaryInRow` (after UpdateLayoutConfig).
+ */
+function projectC4(db, diagramType) {
+  const element = (e) => {
+    const out = {};
+    for (const k of Object.keys(e)) out[k] = plain(e[k]);
+    return out;
+  };
+  return {
+    accDescr: str(db.getAccDescription?.() || null),
+    boundaries: db.getBoundaries().map(element),
+    c4BoundaryInRow: plain(db.getC4BoundaryInRow()),
+    c4ShapeInRow: plain(db.getC4ShapeInRow()),
+    c4Type: str(db.getC4Type()),
+    diagramType,
+    rels: db.getRels().map(element),
+    shapes: db.getC4ShapeArray().map(element),
+    title: str(db.getTitle() || null),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -965,6 +1064,36 @@ export const FAMILIES = {
     project: projectPacket,
     compact: (p) => strip(p, keep(['words', 'start', 'end', 'bits', 'label', 'showBits'])),
     specs: ['packages/mermaid/src/diagrams/packet', 'packages/parser/tests/packet.test.ts'],
+  },
+  kanban: {
+    diagramTypes: ['kanban'],
+    detectorIds: ['kanban'],
+    project: projectKanban,
+    // Every node keeps its id, label, level and isGroup; the settings stay.
+    compact: (p) => strip(p, keep(['nodes', 'sections', 'config', 'id', 'label', 'level', 'isGroup'])),
+    specs: ['packages/mermaid/src/diagrams/kanban'],
+  },
+  requirement: {
+    diagramTypes: ['requirement'],
+    detectorIds: ['requirement'],
+    project: projectRequirement,
+    // Every requirement and element keeps all of its fields; a relationship its three.
+    compact: (p) =>
+      strip(p, keep(['requirements', 'elements', 'relations', 'classDefs', 'direction', 'name', 'type', 'requirementId', 'text', 'risk', 'verifyMethod', 'docRef', 'classes', 'src', 'dst', 'id', 'styles', 'textStyles'])),
+    specs: ['packages/mermaid/src/diagrams/requirement'],
+  },
+  c4: {
+    diagramTypes: ['c4'],
+    detectorIds: ['c4'],
+    project: projectC4,
+    // Every element keeps its alias, label and kind; a relationship its ends, type and label; the
+    // settings stay. `wrap: false` and empty texts are dropped as defaults.
+    compact: (p) =>
+      strip(p, keep(['shapes', 'boundaries', 'rels', 'c4Type', 'c4ShapeInRow', 'c4BoundaryInRow', 'alias', 'label', 'typeC4Shape', 'parentBoundary', 'from', 'to', 'type', 'text'])),
+    specs: ['packages/mermaid/src/diagrams/c4'],
+    // c4Db's clear() leaves commonDb's accDescription alone, so one diagram's `accDescr` would show in
+    // every later one: each source is recorded in a fresh process.
+    isolated: true,
   },
 };
 

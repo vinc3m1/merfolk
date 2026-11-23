@@ -103,6 +103,36 @@ struct RenderPipelineTests {
         #expect(main.palette(dark: true, diagram: plain).color(activation) == Rgba(0x12, 0x34, 0x56, 0xff))
     }
 
+    @Test func theSceneCacheEvictsByWeightAndKeepsNoSceneHeavierThanItsCap() throws {
+        let scenes = try (0..<4).map { i in
+            let source = "flowchart TD\n" + (0..<10).map { k in "  w\(i)x\(k) --> w\(i)y\(k)" }.joined(separator: "\n")
+            return try #require(ready(source)).scene
+        }
+        let w = SceneCache.weight(scenes[0])
+        #expect(w > 40)
+        // Room for two by weight, ten by count: the third evicts the least recently used.
+        let cache = SceneCache(capacity: 10, maxWeight: 2 * w + w / 2)
+        let keys = scenes.indices.map { RenderKey(source: "k\($0)", direction: nil, fingerprint: "f", fontSize: 14) }
+        cache[keys[0]] = scenes[0]
+        cache[keys[1]] = scenes[1]
+        #expect(cache[keys[0]] == scenes[0])
+        cache[keys[2]] = scenes[2]
+        #expect(cache[keys[1]] == nil)
+        #expect(cache[keys[0]] == scenes[0])
+        #expect(cache[keys[2]] == scenes[2])
+        #expect(cache.weight == 2 * w)
+        // Replacing a key counts it once.
+        cache[keys[2]] = scenes[3]
+        #expect(cache.weight == 2 * w)
+        // A scene heavier than the whole cap is not kept, and evicts nothing.
+        let small = SceneCache(capacity: 10, maxWeight: w - 1)
+        small[keys[0]] = scenes[0]
+        #expect(small[keys[0]] == nil)
+        #expect(small.weight == 0)
+        cache.removeAll()
+        #expect(cache.weight == 0)
+    }
+
     @Test func aFlowchartIsReadyWithItsElementsInReadingOrder() throws {
         let d = try #require(ready("flowchart LR\n  A[One] -->|go| B(Two)\n"))
         #expect(d.width > 0.0 && d.height > 0.0)
@@ -185,7 +215,7 @@ struct RenderPipelineTests {
     }
 
     @Test func anErrorFails() {
-        guard case .failed(let diagnostics) = render("requirementDiagram\n") else {
+        guard case .failed(let diagnostics) = render("info\n") else {
             Issue.record("not failed")
             return
         }
@@ -195,7 +225,7 @@ struct RenderPipelineTests {
     @Test func aFailureKeepsTheLastGoodDiagram() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidRendering.next(.ready(good), isComplete: true, current: .placeholder(estimate: .zero))
-        let broken = render("requirementDiagram\n")
+        let broken = render("info\n")
         let failed = MermaidRendering.next(broken, isComplete: true, current: readyState)
         guard case .failed(_, let lastGood) = failed else {
             Issue.record("not failed")
@@ -211,7 +241,7 @@ struct RenderPipelineTests {
     @Test func errorsAreHeldBackWhileStreaming() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidState.ready(good)
-        let broken = render("requirementDiagram\n")
+        let broken = render("info\n")
         #expect(MermaidRendering.next(broken, isComplete: false, current: readyState) == readyState)
     }
 

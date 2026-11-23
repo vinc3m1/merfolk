@@ -1,0 +1,105 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "c1",
+      "label": {
+        "text": "Internet Banking"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "customer",
+      "label": {
+        "text": "Uses"
+      },
+      "techn": {
+        "text": "HTTPS"
+      },
+      "to": "spa",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "email_system",
+      "label": {
+        "text": "Sends e-mails to"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "customer",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "email_system",
+      "descr": {
+        "text": "The internal Microsoft Exchange system"
+      },
+      "label": {
+        "text": "E-Mail System"
+      },
+      "parentBoundary": "global",
+      "tags": "v1.0",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    },
+    {
+      "alias": "customer",
+      "descr": {
+        "text": "A customer of the bank, with personal bank accounts"
+      },
+      "label": {
+        "text": "Customer"
+      },
+      "parentBoundary": "global",
+      "tags": "v1.0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "spa",
+      "descr": {
+        "text": "Provides all the Internet banking functionality to customers via their web browser"
+      },
+      "label": {
+        "text": "Single-Page App"
+      },
+      "parentBoundary": "c1",
+      "techn": {
+        "text": "JavaScript, Angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ],
+  "title": "Container diagram for Internet Banking System"
+}

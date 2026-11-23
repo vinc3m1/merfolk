@@ -463,6 +463,48 @@ enum ShapeDataYaml {
         return out
     }
 
+    /// The scalar a block (text with a line break) loads as when it holds no mapping but one scalar on
+    /// one line: a plain scalar (resolved as js-yaml's JSON schema does) or a quoted string, with at most
+    /// a comment after it; nil when it holds anything else (a mapping, more lines, what merfolk cannot
+    /// read). js-yaml then returns that scalar as the document, not a mapping.
+    static func scalarDocument(_ metadata: [UInt16]) -> YamlScalar? {
+        if !metadata.contains(ch("\n")) { return nil }
+        for i in 0..<metadata.count where metadata[i] == 0x0D || nonPrintable(metadata, i) { return nil }
+        var only: [UInt16]?
+        for line in lines(metadata) {
+            if isEmptyLine(line) { continue }
+            if only != nil { return nil }
+            only = line
+        }
+        guard let line = only else { return nil }
+        var start = 0
+        while start < line.count && line[start] == ch(" ") { start += 1 }
+        if start >= line.count || line[start] == ch("\t") { return nil }
+        // `---` and `...` at the line start are document markers.
+        if start == 0 && (MermaidSource.startsWith(line, "---", 0) || MermaidSource.startsWith(line, "...", 0)) { return nil }
+        let c = Cursor(line)
+        c.i = start
+        if line[start] == ch("\"") || line[start] == ch("'") {
+            let q = quoted(c, true)
+            guard let text = q.text else { return nil }
+            let after = c.i
+            while c.i < line.count && isBlank(c.cur) { c.i += 1 }
+            if c.i < line.count && (c.cur != ch("#") || c.i == after) { return nil }
+            return .text(text)
+        }
+        if !plainStart(line, start, false) { return nil }
+        var end = start
+        while c.i < line.count {
+            let ch0 = c.cur
+            // `: ` (or a `:` ending the line) would make it a mapping.
+            if ch0 == ch(":") && (c.i + 1 >= line.count || isBlank(at(line, c.i + 1))) { return nil }
+            if ch0 == ch("#") && c.i > start && isBlank(at(line, c.i - 1)) { break }
+            c.i += 1
+            if !isBlank(ch0) { end = c.i }
+        }
+        return resolve(Array(line[start..<end]))
+    }
+
     private static func block(_ metadata: [UInt16]) -> Outcome {
         let lines = lines(metadata + [ch("\n")])
         var values = YamlMapping()

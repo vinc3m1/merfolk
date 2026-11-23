@@ -1,0 +1,20 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "__test_req__",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "*italicized text* **bold text**",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

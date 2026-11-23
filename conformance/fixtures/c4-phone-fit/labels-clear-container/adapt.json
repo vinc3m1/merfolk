@@ -1,0 +1,6932 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:customer",
+      "element:bank",
+      "boundary:c1",
+      "element:spa",
+      "element:api",
+      "element:db",
+      "element:events",
+      "rel:0",
+      "rel:1",
+      "rel:2",
+      "rel:3",
+      "rel:4"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 13.310,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Containers of the Internet Banking System"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Person: Customer. A customer of the bank",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 176.921,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 100.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 176.921,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 100.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:customer",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 137.760,
+            "x": 75.120,
+            "y": 205.946
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 57,
+            "endLine": 3,
+            "start": 64,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "External Software System: Mainframe Banking System. The core banking information",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 122.825,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 300.921
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.825,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 300.921
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:bank",
+          "kind": "node",
+          "labelBounds": {
+            "height": 82.825,
+            "width": 152.460,
+            "x": 67.770,
+            "y": 320.921
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 598,
+            "endColumn": 79,
+            "endLine": 10,
+            "start": 522,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Single-Page App [JavaScript, Angular]. The banking functions in the browser",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 118.450,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 510.246
+          },
+          "hitShape": {
+            "box": {
+              "height": 118.450,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 510.246
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:spa",
+          "kind": "node",
+          "labelBounds": {
+            "height": 78.450,
+            "width": 154.980,
+            "x": 78.510,
+            "y": 530.246
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 266,
+            "endColumn": 101,
+            "endLine": 5,
+            "start": 170,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Container: API Application [Java, Spring MVC]. Banking functions over a JSON API",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 105.325,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 652.696
+          },
+          "hitShape": {
+            "box": {
+              "height": 105.325,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 652.696
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:api",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 173.250,
+            "x": 69.375,
+            "y": 672.696
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 361,
+            "endColumn": 95,
+            "endLine": 6,
+            "start": 271,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Database [SQL Database]. Users, hashed credentials, access logs",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 147.182,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 782.021
+          },
+          "hitShape": {
+            "box": {
+              "height": 147.182,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 782.021
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:db",
+          "kind": "node",
+          "labelBounds": {
+            "height": 79.675,
+            "width": 151.200,
+            "x": 80.400,
+            "y": 829.108
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 451,
+            "endColumn": 90,
+            "endLine": 7,
+            "start": 366,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Events [Kafka]. Account events",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 60.975,
+            "width": 240.590,
+            "x": 48.000,
+            "y": 953.204
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.975,
+              "width": 240.590,
+              "x": 48.000,
+              "y": 953.204
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:events",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 110.250,
+            "x": 104.973,
+            "y": 958.204
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 515,
+            "endColumn": 64,
+            "endLine": 8,
+            "start": 456,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Internet Banking [CONTAINER]",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 578.432,
+            "width": 264.590,
+            "x": 36.000,
+            "y": 447.746
+          },
+          "hitShape": {
+            "box": {
+              "height": 578.432,
+              "width": 264.590,
+              "x": 36.000,
+              "y": 447.746
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:c1",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 163.680,
+            "x": 86.455,
+            "y": 455.746
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 164,
+            "endColumn": 46,
+            "endLine": 4,
+            "start": 121,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Single-Page App: Uses [HTTPS]",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 243.325,
+            "width": 50.400,
+            "x": 125.835,
+            "y": 271.921
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 146.786,
+                "y": 276.921
+              },
+              {
+                "x": 154.135,
+                "y": 510.246
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 50.400,
+            "x": 125.835,
+            "y": 404.312
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 636,
+            "endColumn": 38,
+            "endLine": 11,
+            "start": 601,
+            "startColumn": 3,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Single-Page App and API Application: Calls [JSON/HTTPS]",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 39.500,
+            "width": 86.400,
+            "x": 112.800,
+            "y": 623.696
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 628.696
+              },
+              {
+                "x": 156.000,
+                "y": 631.696
+              },
+              {
+                "x": 156.000,
+                "y": 634.696
+              },
+              {
+                "x": 156.000,
+                "y": 637.696
+              },
+              {
+                "x": 156.000,
+                "y": 640.696
+              },
+              {
+                "x": 156.000,
+                "y": 643.696
+              },
+              {
+                "x": 156.000,
+                "y": 646.696
+              },
+              {
+                "x": 156.000,
+                "y": 649.696
+              },
+              {
+                "x": 156.000,
+                "y": 652.696
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 86.400,
+            "x": 112.800,
+            "y": 633.196
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 677,
+            "endColumn": 41,
+            "endLine": 12,
+            "start": 639,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Database: Reads from and writes to [JDBC]",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 47.000,
+            "width": 140.400,
+            "x": 85.800,
+            "y": 753.021
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 758.021
+              },
+              {
+                "x": 156.000,
+                "y": 761.021
+              },
+              {
+                "x": 156.000,
+                "y": 764.021
+              },
+              {
+                "x": 156.000,
+                "y": 767.021
+              },
+              {
+                "x": 156.000,
+                "y": 770.021
+              },
+              {
+                "x": 156.000,
+                "y": 773.021
+              },
+              {
+                "x": 156.000,
+                "y": 776.021
+              },
+              {
+                "x": 156.000,
+                "y": 779.021
+              },
+              {
+                "x": 156.000,
+                "y": 782.021
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 45.000,
+            "width": 140.400,
+            "x": 85.800,
+            "y": 755.021
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 728,
+            "endColumn": 51,
+            "endLine": 13,
+            "start": 680,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Events: Publishes to",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 205.182,
+            "width": 82.800,
+            "x": 120.375,
+            "y": 753.021
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 158.326,
+                "y": 758.021
+              },
+              {
+                "x": 159.509,
+                "y": 782.419
+              },
+              {
+                "x": 160.954,
+                "y": 806.817
+              },
+              {
+                "x": 162.662,
+                "y": 831.215
+              },
+              {
+                "x": 164.633,
+                "y": 855.613
+              },
+              {
+                "x": 166.867,
+                "y": 880.010
+              },
+              {
+                "x": 169.364,
+                "y": 904.408
+              },
+              {
+                "x": 172.123,
+                "y": 928.806
+              },
+              {
+                "x": 175.145,
+                "y": 953.204
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:3",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 82.800,
+            "x": 120.375,
+            "y": 811.516
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 763,
+            "endColumn": 35,
+            "endLine": 14,
+            "start": 731,
+            "startColumn": 3,
+            "startLine": 14
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Mainframe Banking System: Uses [XML/HTTPS]",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 238.950,
+            "width": 79.200,
+            "x": 110.349,
+            "y": 418.746
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 154.158,
+                "y": 652.696
+              },
+              {
+                "x": 153.595,
+                "y": 624.078
+              },
+              {
+                "x": 152.906,
+                "y": 595.459
+              },
+              {
+                "x": 152.093,
+                "y": 566.840
+              },
+              {
+                "x": 151.154,
+                "y": 538.221
+              },
+              {
+                "x": 150.090,
+                "y": 509.603
+              },
+              {
+                "x": 148.902,
+                "y": 480.984
+              },
+              {
+                "x": 147.588,
+                "y": 452.365
+              },
+              {
+                "x": 146.148,
+                "y": 423.746
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:4",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 79.200,
+            "x": 110.349,
+            "y": 498.525
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 801,
+            "endColumn": 38,
+            "endLine": 15,
+            "start": 766,
+            "startColumn": 3,
+            "startLine": 15
+          }
+        }
+      ],
+      "height": 1050.179,
+      "ops": [
+        {
+          "element": "boundary:c1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 578.432,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 264.590,
+              "x": 36.000,
+              "y": 447.746
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 163.680,
+                "x": 86.455,
+                "y": 455.746
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 468.546,
+                  "end": 16,
+                  "start": 0,
+                  "width": 163.680,
+                  "x": 86.455
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Internet Banking",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 122.095,
+                "y": 480.746
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 491.946,
+                  "end": 11,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 122.095
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[CONTAINER]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 185.946
+            },
+            {
+              "centerX": 144.000,
+              "centerY": 149.680,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 107.040,
+                "y": 205.946
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 217.146,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 107.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 118.800,
+                "y": 226.446
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 234.846,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 118.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 137.760,
+                "x": 75.120,
+                "y": 242.571
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 251.755,
+                  "end": 22,
+                  "start": 0,
+                  "width": 137.760,
+                  "x": 75.120
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "A customer of the bank",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:bank",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 122.825,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 300.921
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 152.460,
+                "x": 67.770,
+                "y": 320.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 332.121,
+                  "end": 18,
+                  "start": 0,
+                  "width": 152.460,
+                  "x": 67.770
+                },
+                {
+                  "baseline": 349.621,
+                  "end": 24,
+                  "start": 18,
+                  "width": 55.440,
+                  "x": 116.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mainframe Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 92.025,
+                "y": 358.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 367.321,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 92.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 103.320,
+                "x": 92.340,
+                "y": 375.046
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 384.230,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.320,
+                  "x": 92.340
+                },
+                {
+                  "baseline": 398.580,
+                  "end": 28,
+                  "start": 17,
+                  "width": 75.768,
+                  "x": 106.116
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The core banking information",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:spa",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "height": 118.450,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 510.246
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 133.980,
+                "x": 89.010,
+                "y": 530.246
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 541.446,
+                  "end": 15,
+                  "start": 0,
+                  "width": 133.980,
+                  "x": 89.010
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Single-Page App",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 26.250,
+                "width": 141.750,
+                "x": 85.125,
+                "y": 550.746
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 559.146,
+                  "end": 24,
+                  "start": 0,
+                  "width": 141.750,
+                  "x": 85.125
+                },
+                {
+                  "baseline": 572.271,
+                  "end": 32,
+                  "start": 24,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: JavaScript, Angular]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 579.996
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 589.180,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 603.530,
+                  "end": 36,
+                  "start": 25,
+                  "width": 72.324,
+                  "x": 119.838
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The banking functions in the browser",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:api",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 652.696
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 133.980,
+                "x": 89.010,
+                "y": 672.696
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 683.896,
+                  "end": 15,
+                  "start": 0,
+                  "width": 133.980,
+                  "x": 89.010
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "API Application",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 173.250,
+                "x": 69.375,
+                "y": 693.196
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 701.596,
+                  "end": 29,
+                  "start": 0,
+                  "width": 173.250,
+                  "x": 69.375
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: Java, Spring MVC]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 709.321
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 718.505,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 732.855,
+                  "end": 33,
+                  "start": 25,
+                  "width": 51.660,
+                  "x": 130.170
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Banking functions over a JSON API",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:db",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 797.857
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 782.021,
+                  "y1": 789.111,
+                  "y2": 782.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 797.857,
+                  "y1": 782.021,
+                  "y2": 789.111
+                },
+                {
+                  "cmd": "L",
+                  "x": 264.000,
+                  "y": 913.368
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 264.000,
+                  "x2": 215.647,
+                  "y": 929.204,
+                  "y1": 922.114,
+                  "y2": 929.204
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 96.353,
+                  "x2": 48.000,
+                  "y": 913.368,
+                  "y1": 929.204,
+                  "y2": 922.114
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 797.857
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 813.693,
+                  "y1": 806.603,
+                  "y2": 813.693
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 797.857,
+                  "y1": 813.693,
+                  "y2": 806.603
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 119.040,
+                "y": 829.108
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 840.308,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 119.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Database",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 151.200,
+                "x": 80.400,
+                "y": 849.608
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 858.008,
+                  "end": 25,
+                  "start": 0,
+                  "width": 151.200,
+                  "x": 80.400
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: SQL Database]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 43.050,
+                "width": 127.428,
+                "x": 92.286,
+                "y": 865.733
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 874.917,
+                  "end": 14,
+                  "start": 0,
+                  "width": 86.100,
+                  "x": 112.950
+                },
+                {
+                  "baseline": 889.267,
+                  "end": 34,
+                  "start": 14,
+                  "width": 127.428,
+                  "x": 92.286
+                },
+                {
+                  "baseline": 903.617,
+                  "end": 38,
+                  "start": 34,
+                  "width": 27.552,
+                  "x": 142.224
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Users, hashed credentials, access logs",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:events",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 56.197,
+                  "y": 1014.179
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 51.670,
+                  "x2": 48.000,
+                  "y": 983.691,
+                  "y1": 1014.179,
+                  "y2": 1000.529
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.197,
+                  "x1": 48.000,
+                  "x2": 51.670,
+                  "y": 953.204,
+                  "y1": 966.853,
+                  "y2": 953.204
+                },
+                {
+                  "cmd": "L",
+                  "x": 280.393,
+                  "y": 953.204
+                },
+                {
+                  "cmd": "C",
+                  "x": 288.590,
+                  "x1": 284.920,
+                  "x2": 288.590,
+                  "y": 983.691,
+                  "y1": 953.204,
+                  "y2": 966.853
+                },
+                {
+                  "cmd": "C",
+                  "x": 280.393,
+                  "x1": 288.590,
+                  "x2": 284.920,
+                  "y": 1014.179,
+                  "y1": 1000.529,
+                  "y2": 1014.179
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 280.393,
+                  "y": 953.204
+                },
+                {
+                  "cmd": "C",
+                  "x": 272.197,
+                  "x1": 275.866,
+                  "x2": 272.197,
+                  "y": 983.691,
+                  "y1": 953.204,
+                  "y2": 966.853
+                },
+                {
+                  "cmd": "C",
+                  "x": 280.393,
+                  "x1": 272.197,
+                  "x2": 275.866,
+                  "y": 1014.179,
+                  "y1": 1000.529,
+                  "y2": 1014.179
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 132.378,
+                "y": 958.204
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 969.404,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 132.378
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 110.250,
+                "x": 104.973,
+                "y": 978.704
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 987.104,
+                  "end": 18,
+                  "start": 0,
+                  "width": 110.250,
+                  "x": 104.973
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: Kafka]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 92.988,
+                "x": 113.604,
+                "y": 994.829
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 1004.013,
+                  "end": 14,
+                  "start": 0,
+                  "width": 92.988,
+                  "x": 113.604
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Account events",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 146.786,
+                  "y": 276.921
+                },
+                {
+                  "cmd": "L",
+                  "x": 154.135,
+                  "y": 510.246
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 148.854,
+                  "y": 501.408
+                },
+                {
+                  "cmd": "L",
+                  "x": 154.166,
+                  "y": 511.246
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.849,
+                  "y": 501.093
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 134.635,
+              "y": 404.312
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 136.635,
+                "y": 404.312
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 413.912,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 136.635
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 54.400,
+              "x": 123.835,
+              "y": 419.312
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 50.400,
+                "x": 125.835,
+                "y": 419.312
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 428.912,
+                  "end": 7,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 125.835
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 7,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 628.696
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 156.000,
+                  "x2": 156.000,
+                  "y": 652.696,
+                  "y1": 636.696,
+                  "y2": 644.696
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 643.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 653.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 643.696
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 161.000,
+                  "y": 637.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 627.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 151.000,
+                  "y": 637.696
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 40.000,
+              "x": 136.000,
+              "y": 633.196
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 36.000,
+                "x": 138.000,
+                "y": 633.196
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 642.796,
+                  "end": 5,
+                  "start": 0,
+                  "width": 36.000,
+                  "x": 138.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Calls",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 90.400,
+              "x": 110.800,
+              "y": 648.196
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 86.400,
+                "x": 112.800,
+                "y": 648.196
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 657.796,
+                  "end": 12,
+                  "start": 0,
+                  "width": 86.400,
+                  "x": 112.800
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 12,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[JSON/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 758.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 156.000,
+                  "x2": 156.000,
+                  "y": 782.021,
+                  "y1": 766.021,
+                  "y2": 774.021
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 773.021
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 783.021
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 773.021
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 30.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 144.400,
+              "x": 83.800,
+              "y": 755.021
+            },
+            {
+              "box": {
+                "height": 30.000,
+                "width": 140.400,
+                "x": 85.800,
+                "y": 755.021
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 764.621,
+                  "end": 22,
+                  "start": 0,
+                  "width": 140.400,
+                  "x": 85.800
+                },
+                {
+                  "baseline": 779.621,
+                  "end": 24,
+                  "start": 22,
+                  "width": 14.400,
+                  "x": 148.800
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Reads from and writes to",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 132.400,
+              "y": 785.021
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 134.400,
+                "y": 785.021
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 794.621,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 134.400
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[JDBC]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 158.326,
+                  "y": 758.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 175.145,
+                  "x1": 161.129,
+                  "x2": 166.736,
+                  "y": 953.204,
+                  "y1": 823.082,
+                  "y2": 888.143
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 169.032,
+                  "y": 944.919
+                },
+                {
+                  "cmd": "L",
+                  "x": 175.273,
+                  "y": 954.195
+                },
+                {
+                  "cmd": "L",
+                  "x": 178.950,
+                  "y": 943.637
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.800,
+              "x": 118.375,
+              "y": 811.516
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 82.800,
+                "x": 120.375,
+                "y": 811.516
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 821.116,
+                  "end": 12,
+                  "start": 0,
+                  "width": 82.800,
+                  "x": 120.375
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Publishes to",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:4",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 154.158,
+                  "y": 652.696
+                },
+                {
+                  "cmd": "C",
+                  "x": 146.148,
+                  "x1": 152.823,
+                  "x2": 150.153,
+                  "y": 423.746,
+                  "y1": 576.380,
+                  "y2": 500.063
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.613,
+                  "y": 432.472
+                },
+                {
+                  "cmd": "L",
+                  "x": 146.096,
+                  "y": 422.748
+                },
+                {
+                  "cmd": "L",
+                  "x": 141.627,
+                  "y": 432.996
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 133.549,
+              "y": 498.525
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 135.549,
+                "y": 498.525
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 508.125,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 135.549
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 83.200,
+              "x": 108.349,
+              "y": 513.525
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 79.200,
+                "x": 110.349,
+                "y": 513.525
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 523.125,
+                  "end": 11,
+                  "start": 0,
+                  "width": 79.200,
+                  "x": 110.349
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 11,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[XML/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 40.000,
+            "width": 235.200,
+            "x": 50.695,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 27,
+              "start": 0,
+              "width": 235.200,
+              "x": 50.695
+            },
+            {
+              "baseline": 44.800,
+              "end": 41,
+              "start": 27,
+              "width": 129.600,
+              "x": 103.495
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Containers of the Internet Banking System",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 336.590
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:customer",
+      "element:bank",
+      "boundary:c1",
+      "element:spa",
+      "element:api",
+      "element:db",
+      "element:events",
+      "rel:0",
+      "rel:1",
+      "rel:2",
+      "rel:3",
+      "rel:4"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Containers of the Internet Banking System"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Person: Customer. A customer of the bank",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 176.921,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 100.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 176.921,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 100.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:customer",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 137.760,
+            "x": 75.120,
+            "y": 205.946
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 57,
+            "endLine": 3,
+            "start": 64,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "External Software System: Mainframe Banking System. The core banking information",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 122.825,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 300.921
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.825,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 300.921
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:bank",
+          "kind": "node",
+          "labelBounds": {
+            "height": 82.825,
+            "width": 152.460,
+            "x": 67.770,
+            "y": 320.921
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 598,
+            "endColumn": 79,
+            "endLine": 10,
+            "start": 522,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Single-Page App [JavaScript, Angular]. The banking functions in the browser",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 118.450,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 510.246
+          },
+          "hitShape": {
+            "box": {
+              "height": 118.450,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 510.246
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:spa",
+          "kind": "node",
+          "labelBounds": {
+            "height": 78.450,
+            "width": 154.980,
+            "x": 78.510,
+            "y": 530.246
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 266,
+            "endColumn": 101,
+            "endLine": 5,
+            "start": 170,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Container: API Application [Java, Spring MVC]. Banking functions over a JSON API",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 105.325,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 652.696
+          },
+          "hitShape": {
+            "box": {
+              "height": 105.325,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 652.696
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:api",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 173.250,
+            "x": 69.375,
+            "y": 672.696
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 361,
+            "endColumn": 95,
+            "endLine": 6,
+            "start": 271,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Database [SQL Database]. Users, hashed credentials, access logs",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 147.182,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 782.021
+          },
+          "hitShape": {
+            "box": {
+              "height": 147.182,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 782.021
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:db",
+          "kind": "node",
+          "labelBounds": {
+            "height": 79.675,
+            "width": 151.200,
+            "x": 80.400,
+            "y": 829.108
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 451,
+            "endColumn": 90,
+            "endLine": 7,
+            "start": 366,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Events [Kafka]. Account events",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 60.975,
+            "width": 240.590,
+            "x": 48.000,
+            "y": 953.204
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.975,
+              "width": 240.590,
+              "x": 48.000,
+              "y": 953.204
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:events",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 110.250,
+            "x": 104.973,
+            "y": 958.204
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 515,
+            "endColumn": 64,
+            "endLine": 8,
+            "start": 456,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Internet Banking [CONTAINER]",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 578.432,
+            "width": 264.590,
+            "x": 36.000,
+            "y": 447.746
+          },
+          "hitShape": {
+            "box": {
+              "height": 578.432,
+              "width": 264.590,
+              "x": 36.000,
+              "y": 447.746
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:c1",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 163.680,
+            "x": 86.455,
+            "y": 455.746
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 164,
+            "endColumn": 46,
+            "endLine": 4,
+            "start": 121,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Single-Page App: Uses [HTTPS]",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 243.325,
+            "width": 50.400,
+            "x": 125.835,
+            "y": 271.921
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 146.786,
+                "y": 276.921
+              },
+              {
+                "x": 154.135,
+                "y": 510.246
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 50.400,
+            "x": 125.835,
+            "y": 404.312
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 636,
+            "endColumn": 38,
+            "endLine": 11,
+            "start": 601,
+            "startColumn": 3,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Single-Page App and API Application: Calls [JSON/HTTPS]",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 39.500,
+            "width": 86.400,
+            "x": 112.800,
+            "y": 623.696
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 628.696
+              },
+              {
+                "x": 156.000,
+                "y": 631.696
+              },
+              {
+                "x": 156.000,
+                "y": 634.696
+              },
+              {
+                "x": 156.000,
+                "y": 637.696
+              },
+              {
+                "x": 156.000,
+                "y": 640.696
+              },
+              {
+                "x": 156.000,
+                "y": 643.696
+              },
+              {
+                "x": 156.000,
+                "y": 646.696
+              },
+              {
+                "x": 156.000,
+                "y": 649.696
+              },
+              {
+                "x": 156.000,
+                "y": 652.696
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 86.400,
+            "x": 112.800,
+            "y": 633.196
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 677,
+            "endColumn": 41,
+            "endLine": 12,
+            "start": 639,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Database: Reads from and writes to [JDBC]",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 39.500,
+            "width": 158.400,
+            "x": 76.800,
+            "y": 753.021
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 758.021
+              },
+              {
+                "x": 156.000,
+                "y": 761.021
+              },
+              {
+                "x": 156.000,
+                "y": 764.021
+              },
+              {
+                "x": 156.000,
+                "y": 767.021
+              },
+              {
+                "x": 156.000,
+                "y": 770.021
+              },
+              {
+                "x": 156.000,
+                "y": 773.021
+              },
+              {
+                "x": 156.000,
+                "y": 776.021
+              },
+              {
+                "x": 156.000,
+                "y": 779.021
+              },
+              {
+                "x": 156.000,
+                "y": 782.021
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 158.400,
+            "x": 76.800,
+            "y": 762.521
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 728,
+            "endColumn": 51,
+            "endLine": 13,
+            "start": 680,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Events: Publishes to",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 205.182,
+            "width": 82.800,
+            "x": 120.375,
+            "y": 753.021
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 158.326,
+                "y": 758.021
+              },
+              {
+                "x": 159.509,
+                "y": 782.419
+              },
+              {
+                "x": 160.954,
+                "y": 806.817
+              },
+              {
+                "x": 162.662,
+                "y": 831.215
+              },
+              {
+                "x": 164.633,
+                "y": 855.613
+              },
+              {
+                "x": 166.867,
+                "y": 880.010
+              },
+              {
+                "x": 169.364,
+                "y": 904.408
+              },
+              {
+                "x": 172.123,
+                "y": 928.806
+              },
+              {
+                "x": 175.145,
+                "y": 953.204
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:3",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 82.800,
+            "x": 120.375,
+            "y": 811.516
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 763,
+            "endColumn": 35,
+            "endLine": 14,
+            "start": 731,
+            "startColumn": 3,
+            "startLine": 14
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Mainframe Banking System: Uses [XML/HTTPS]",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 238.950,
+            "width": 79.200,
+            "x": 110.349,
+            "y": 418.746
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 154.158,
+                "y": 652.696
+              },
+              {
+                "x": 153.595,
+                "y": 624.078
+              },
+              {
+                "x": 152.906,
+                "y": 595.459
+              },
+              {
+                "x": 152.093,
+                "y": 566.840
+              },
+              {
+                "x": 151.154,
+                "y": 538.221
+              },
+              {
+                "x": 150.090,
+                "y": 509.603
+              },
+              {
+                "x": 148.902,
+                "y": 480.984
+              },
+              {
+                "x": 147.588,
+                "y": 452.365
+              },
+              {
+                "x": 146.148,
+                "y": 423.746
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:4",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 79.200,
+            "x": 110.349,
+            "y": 498.525
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 801,
+            "endColumn": 38,
+            "endLine": 15,
+            "start": 766,
+            "startColumn": 3,
+            "startLine": 15
+          }
+        }
+      ],
+      "height": 1050.179,
+      "ops": [
+        {
+          "element": "boundary:c1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 578.432,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 264.590,
+              "x": 36.000,
+              "y": 447.746
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 163.680,
+                "x": 86.455,
+                "y": 455.746
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 468.546,
+                  "end": 16,
+                  "start": 0,
+                  "width": 163.680,
+                  "x": 86.455
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Internet Banking",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 122.095,
+                "y": 480.746
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 491.946,
+                  "end": 11,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 122.095
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[CONTAINER]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 185.946
+            },
+            {
+              "centerX": 144.000,
+              "centerY": 149.680,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 107.040,
+                "y": 205.946
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 217.146,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 107.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 118.800,
+                "y": 226.446
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 234.846,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 118.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 137.760,
+                "x": 75.120,
+                "y": 242.571
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 251.755,
+                  "end": 22,
+                  "start": 0,
+                  "width": 137.760,
+                  "x": 75.120
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "A customer of the bank",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:bank",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 122.825,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 300.921
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 152.460,
+                "x": 67.770,
+                "y": 320.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 332.121,
+                  "end": 18,
+                  "start": 0,
+                  "width": 152.460,
+                  "x": 67.770
+                },
+                {
+                  "baseline": 349.621,
+                  "end": 24,
+                  "start": 18,
+                  "width": 55.440,
+                  "x": 116.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mainframe Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 92.025,
+                "y": 358.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 367.321,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 92.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 103.320,
+                "x": 92.340,
+                "y": 375.046
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 384.230,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.320,
+                  "x": 92.340
+                },
+                {
+                  "baseline": 398.580,
+                  "end": 28,
+                  "start": 17,
+                  "width": 75.768,
+                  "x": 106.116
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The core banking information",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:spa",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "height": 118.450,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 510.246
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 133.980,
+                "x": 89.010,
+                "y": 530.246
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 541.446,
+                  "end": 15,
+                  "start": 0,
+                  "width": 133.980,
+                  "x": 89.010
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Single-Page App",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 26.250,
+                "width": 141.750,
+                "x": 85.125,
+                "y": 550.746
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 559.146,
+                  "end": 24,
+                  "start": 0,
+                  "width": 141.750,
+                  "x": 85.125
+                },
+                {
+                  "baseline": 572.271,
+                  "end": 32,
+                  "start": 24,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: JavaScript, Angular]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 579.996
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 589.180,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 603.530,
+                  "end": 36,
+                  "start": 25,
+                  "width": 72.324,
+                  "x": 119.838
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The banking functions in the browser",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:api",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 652.696
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 133.980,
+                "x": 89.010,
+                "y": 672.696
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 683.896,
+                  "end": 15,
+                  "start": 0,
+                  "width": 133.980,
+                  "x": 89.010
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "API Application",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 173.250,
+                "x": 69.375,
+                "y": 693.196
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 701.596,
+                  "end": 29,
+                  "start": 0,
+                  "width": 173.250,
+                  "x": 69.375
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: Java, Spring MVC]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 709.321
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 718.505,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 732.855,
+                  "end": 33,
+                  "start": 25,
+                  "width": 51.660,
+                  "x": 130.170
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Banking functions over a JSON API",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:db",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 797.857
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 782.021,
+                  "y1": 789.111,
+                  "y2": 782.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 797.857,
+                  "y1": 782.021,
+                  "y2": 789.111
+                },
+                {
+                  "cmd": "L",
+                  "x": 264.000,
+                  "y": 913.368
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 264.000,
+                  "x2": 215.647,
+                  "y": 929.204,
+                  "y1": 922.114,
+                  "y2": 929.204
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 96.353,
+                  "x2": 48.000,
+                  "y": 913.368,
+                  "y1": 929.204,
+                  "y2": 922.114
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 797.857
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 813.693,
+                  "y1": 806.603,
+                  "y2": 813.693
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 797.857,
+                  "y1": 813.693,
+                  "y2": 806.603
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 119.040,
+                "y": 829.108
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 840.308,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 119.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Database",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 151.200,
+                "x": 80.400,
+                "y": 849.608
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 858.008,
+                  "end": 25,
+                  "start": 0,
+                  "width": 151.200,
+                  "x": 80.400
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: SQL Database]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 43.050,
+                "width": 127.428,
+                "x": 92.286,
+                "y": 865.733
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 874.917,
+                  "end": 14,
+                  "start": 0,
+                  "width": 86.100,
+                  "x": 112.950
+                },
+                {
+                  "baseline": 889.267,
+                  "end": 34,
+                  "start": 14,
+                  "width": 127.428,
+                  "x": 92.286
+                },
+                {
+                  "baseline": 903.617,
+                  "end": 38,
+                  "start": 34,
+                  "width": 27.552,
+                  "x": 142.224
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Users, hashed credentials, access logs",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:events",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 56.197,
+                  "y": 1014.179
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 51.670,
+                  "x2": 48.000,
+                  "y": 983.691,
+                  "y1": 1014.179,
+                  "y2": 1000.529
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.197,
+                  "x1": 48.000,
+                  "x2": 51.670,
+                  "y": 953.204,
+                  "y1": 966.853,
+                  "y2": 953.204
+                },
+                {
+                  "cmd": "L",
+                  "x": 280.393,
+                  "y": 953.204
+                },
+                {
+                  "cmd": "C",
+                  "x": 288.590,
+                  "x1": 284.920,
+                  "x2": 288.590,
+                  "y": 983.691,
+                  "y1": 953.204,
+                  "y2": 966.853
+                },
+                {
+                  "cmd": "C",
+                  "x": 280.393,
+                  "x1": 288.590,
+                  "x2": 284.920,
+                  "y": 1014.179,
+                  "y1": 1000.529,
+                  "y2": 1014.179
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 280.393,
+                  "y": 953.204
+                },
+                {
+                  "cmd": "C",
+                  "x": 272.197,
+                  "x1": 275.866,
+                  "x2": 272.197,
+                  "y": 983.691,
+                  "y1": 953.204,
+                  "y2": 966.853
+                },
+                {
+                  "cmd": "C",
+                  "x": 280.393,
+                  "x1": 272.197,
+                  "x2": 275.866,
+                  "y": 1014.179,
+                  "y1": 1000.529,
+                  "y2": 1014.179
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 132.378,
+                "y": 958.204
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 969.404,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 132.378
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 110.250,
+                "x": 104.973,
+                "y": 978.704
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 987.104,
+                  "end": 18,
+                  "start": 0,
+                  "width": 110.250,
+                  "x": 104.973
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: Kafka]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 92.988,
+                "x": 113.604,
+                "y": 994.829
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 1004.013,
+                  "end": 14,
+                  "start": 0,
+                  "width": 92.988,
+                  "x": 113.604
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Account events",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 146.786,
+                  "y": 276.921
+                },
+                {
+                  "cmd": "L",
+                  "x": 154.135,
+                  "y": 510.246
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 148.854,
+                  "y": 501.408
+                },
+                {
+                  "cmd": "L",
+                  "x": 154.166,
+                  "y": 511.246
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.849,
+                  "y": 501.093
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 134.635,
+              "y": 404.312
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 136.635,
+                "y": 404.312
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 413.912,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 136.635
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 54.400,
+              "x": 123.835,
+              "y": 419.312
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 50.400,
+                "x": 125.835,
+                "y": 419.312
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 428.912,
+                  "end": 7,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 125.835
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 7,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 628.696
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 156.000,
+                  "x2": 156.000,
+                  "y": 652.696,
+                  "y1": 636.696,
+                  "y2": 644.696
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 643.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 653.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 643.696
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 161.000,
+                  "y": 637.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 627.696
+                },
+                {
+                  "cmd": "L",
+                  "x": 151.000,
+                  "y": 637.696
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 40.000,
+              "x": 136.000,
+              "y": 633.196
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 36.000,
+                "x": 138.000,
+                "y": 633.196
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 642.796,
+                  "end": 5,
+                  "start": 0,
+                  "width": 36.000,
+                  "x": 138.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Calls",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 90.400,
+              "x": 110.800,
+              "y": 648.196
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 86.400,
+                "x": 112.800,
+                "y": 648.196
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 657.796,
+                  "end": 12,
+                  "start": 0,
+                  "width": 86.400,
+                  "x": 112.800
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 12,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[JSON/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 758.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 156.000,
+                  "x2": 156.000,
+                  "y": 782.021,
+                  "y1": 766.021,
+                  "y2": 774.021
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 773.021
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 783.021
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 773.021
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 162.400,
+              "x": 74.800,
+              "y": 762.521
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 158.400,
+                "x": 76.800,
+                "y": 762.521
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 772.121,
+                  "end": 24,
+                  "start": 0,
+                  "width": 158.400,
+                  "x": 76.800
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Reads from and writes to",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 132.400,
+              "y": 777.521
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 134.400,
+                "y": 777.521
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 787.121,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 134.400
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[JDBC]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 158.326,
+                  "y": 758.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 175.145,
+                  "x1": 161.129,
+                  "x2": 166.736,
+                  "y": 953.204,
+                  "y1": 823.082,
+                  "y2": 888.143
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 169.032,
+                  "y": 944.919
+                },
+                {
+                  "cmd": "L",
+                  "x": 175.273,
+                  "y": 954.195
+                },
+                {
+                  "cmd": "L",
+                  "x": 178.950,
+                  "y": 943.637
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.800,
+              "x": 118.375,
+              "y": 811.516
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 82.800,
+                "x": 120.375,
+                "y": 811.516
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 821.116,
+                  "end": 12,
+                  "start": 0,
+                  "width": 82.800,
+                  "x": 120.375
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Publishes to",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:4",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 154.158,
+                  "y": 652.696
+                },
+                {
+                  "cmd": "C",
+                  "x": 146.148,
+                  "x1": 152.823,
+                  "x2": 150.153,
+                  "y": 423.746,
+                  "y1": 576.380,
+                  "y2": 500.063
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.613,
+                  "y": 432.472
+                },
+                {
+                  "cmd": "L",
+                  "x": 146.096,
+                  "y": 422.748
+                },
+                {
+                  "cmd": "L",
+                  "x": 141.627,
+                  "y": 432.996
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 133.549,
+              "y": 498.525
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 135.549,
+                "y": 498.525
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 508.125,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 135.549
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 83.200,
+              "x": 108.349,
+              "y": 513.525
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 79.200,
+                "x": 110.349,
+                "y": 513.525
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 523.125,
+                  "end": 11,
+                  "start": 0,
+                  "width": 79.200,
+                  "x": 110.349
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 11,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[XML/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 40.000,
+            "width": 307.200,
+            "x": 14.695,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 35,
+              "start": 0,
+              "width": 307.200,
+              "x": 14.695
+            },
+            {
+              "baseline": 44.800,
+              "end": 41,
+              "start": 35,
+              "width": 57.600,
+              "x": 139.495
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Containers of the Internet Banking System",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 336.590
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:customer",
+      "element:bank",
+      "boundary:c1",
+      "element:spa",
+      "element:api",
+      "element:db",
+      "element:events",
+      "rel:0",
+      "rel:1",
+      "rel:2",
+      "rel:3",
+      "rel:4"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Containers of the Internet Banking System"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Person: Customer. A customer of the bank",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 176.921,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 80.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 176.921,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 80.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:customer",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 137.760,
+            "x": 75.120,
+            "y": 185.946
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 57,
+            "endLine": 3,
+            "start": 64,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "External Software System: Mainframe Banking System. The core banking information",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 122.825,
+            "width": 216.000,
+            "x": 276.000,
+            "y": 80.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.825,
+              "width": 216.000,
+              "x": 276.000,
+              "y": 80.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:bank",
+          "kind": "node",
+          "labelBounds": {
+            "height": 82.825,
+            "width": 152.460,
+            "x": 307.770,
+            "y": 100.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 598,
+            "endColumn": 79,
+            "endLine": 10,
+            "start": 522,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Single-Page App [JavaScript, Angular]. The banking functions in the browser",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 118.450,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 343.421
+          },
+          "hitShape": {
+            "box": {
+              "height": 118.450,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 343.421
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:spa",
+          "kind": "node",
+          "labelBounds": {
+            "height": 78.450,
+            "width": 154.980,
+            "x": 78.510,
+            "y": 363.421
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 266,
+            "endColumn": 101,
+            "endLine": 5,
+            "start": 170,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Container: API Application [Java, Spring MVC]. Banking functions over a JSON API",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 105.325,
+            "width": 216.000,
+            "x": 288.000,
+            "y": 343.421
+          },
+          "hitShape": {
+            "box": {
+              "height": 105.325,
+              "width": 216.000,
+              "x": 288.000,
+              "y": 343.421
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:api",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 173.250,
+            "x": 309.375,
+            "y": 363.421
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 361,
+            "endColumn": 95,
+            "endLine": 6,
+            "start": 271,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Database [SQL Database]. Users, hashed credentials, access logs",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 147.182,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 485.871
+          },
+          "hitShape": {
+            "box": {
+              "height": 147.182,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 485.871
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:db",
+          "kind": "node",
+          "labelBounds": {
+            "height": 79.675,
+            "width": 151.200,
+            "x": 80.400,
+            "y": 532.958
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 451,
+            "endColumn": 90,
+            "endLine": 7,
+            "start": 366,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Container: Events [Kafka]. Account events",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 60.975,
+            "width": 240.590,
+            "x": 288.000,
+            "y": 485.871
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.975,
+              "width": 240.590,
+              "x": 288.000,
+              "y": 485.871
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:events",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 110.250,
+            "x": 344.973,
+            "y": 490.871
+          },
+          "parent": "boundary:c1",
+          "sourceRange": {
+            "end": 515,
+            "endColumn": 64,
+            "endLine": 8,
+            "start": 456,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Internet Banking [CONTAINER]",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 364.132,
+            "width": 504.590,
+            "x": 36.000,
+            "y": 280.921
+          },
+          "hitShape": {
+            "box": {
+              "height": 364.132,
+              "width": 504.590,
+              "x": 36.000,
+              "y": 280.921
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:c1",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 163.680,
+            "x": 206.455,
+            "y": 288.921
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 164,
+            "endColumn": 46,
+            "endLine": 4,
+            "start": 121,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Single-Page App: Uses [HTTPS]",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 96.500,
+            "width": 50.400,
+            "x": 125.549,
+            "y": 251.921
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 148.533,
+                "y": 256.921
+              },
+              {
+                "x": 152.965,
+                "y": 343.421
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 50.400,
+            "x": 125.549,
+            "y": 292.671
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 636,
+            "endColumn": 38,
+            "endLine": 11,
+            "start": 601,
+            "startColumn": 3,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Single-Page App and API Application: Calls [JSON/HTTPS]",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 67.828,
+            "width": 86.400,
+            "x": 229.800,
+            "y": 394.037
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 264.000,
+                "y": 399.693
+              },
+              {
+                "x": 265.688,
+                "y": 399.611
+              },
+              {
+                "x": 267.750,
+                "y": 399.529
+              },
+              {
+                "x": 270.188,
+                "y": 399.447
+              },
+              {
+                "x": 273.000,
+                "y": 399.365
+              },
+              {
+                "x": 276.188,
+                "y": 399.283
+              },
+              {
+                "x": 279.750,
+                "y": 399.201
+              },
+              {
+                "x": 283.688,
+                "y": 399.119
+              },
+              {
+                "x": 288.000,
+                "y": 399.037
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 86.400,
+            "x": 229.800,
+            "y": 431.865
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 677,
+            "endColumn": 41,
+            "endLine": 12,
+            "start": 639,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Database: Reads from and writes to [JDBC]",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 63.032,
+            "width": 158.400,
+            "x": 218.950,
+            "y": 443.746
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 318.640,
+                "y": 448.746
+              },
+              {
+                "x": 314.798,
+                "y": 455.375
+              },
+              {
+                "x": 310.102,
+                "y": 462.004
+              },
+              {
+                "x": 304.553,
+                "y": 468.633
+              },
+              {
+                "x": 298.150,
+                "y": 475.262
+              },
+              {
+                "x": 290.893,
+                "y": 481.891
+              },
+              {
+                "x": 282.782,
+                "y": 488.520
+              },
+              {
+                "x": 273.818,
+                "y": 495.149
+              },
+              {
+                "x": 264.000,
+                "y": 501.778
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 158.400,
+            "x": 218.950,
+            "y": 467.762
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 728,
+            "endColumn": 51,
+            "endLine": 13,
+            "start": 680,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Events: Publishes to",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 47.125,
+            "width": 82.800,
+            "x": 360.714,
+            "y": 443.746
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 401.383,
+                "y": 448.746
+              },
+              {
+                "x": 401.650,
+                "y": 453.387
+              },
+              {
+                "x": 401.976,
+                "y": 458.028
+              },
+              {
+                "x": 402.362,
+                "y": 462.668
+              },
+              {
+                "x": 402.807,
+                "y": 467.309
+              },
+              {
+                "x": 403.311,
+                "y": 471.950
+              },
+              {
+                "x": 403.874,
+                "y": 476.590
+              },
+              {
+                "x": 404.497,
+                "y": 481.231
+              },
+              {
+                "x": 405.178,
+                "y": 485.871
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:3",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 82.800,
+            "x": 360.714,
+            "y": 452.268
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 763,
+            "endColumn": 35,
+            "endLine": 14,
+            "start": 731,
+            "startColumn": 3,
+            "startLine": 14
+          }
+        },
+        {
+          "accessibilityLabel": "API Application to Mainframe Banking System: Uses [XML/HTTPS]",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 150.596,
+            "width": 79.200,
+            "x": 351.007,
+            "y": 197.825
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 393.519,
+                "y": 343.421
+              },
+              {
+                "x": 393.053,
+                "y": 325.847
+              },
+              {
+                "x": 392.483,
+                "y": 308.272
+              },
+              {
+                "x": 391.811,
+                "y": 290.698
+              },
+              {
+                "x": 391.034,
+                "y": 273.123
+              },
+              {
+                "x": 390.154,
+                "y": 255.549
+              },
+              {
+                "x": 389.171,
+                "y": 237.974
+              },
+              {
+                "x": 388.084,
+                "y": 220.400
+              },
+              {
+                "x": 386.894,
+                "y": 202.825
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:4",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 79.200,
+            "x": 351.007,
+            "y": 256.836
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 801,
+            "endColumn": 38,
+            "endLine": 15,
+            "start": 766,
+            "startColumn": 3,
+            "startLine": 15
+          }
+        }
+      ],
+      "height": 669.054,
+      "ops": [
+        {
+          "element": "boundary:c1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 364.132,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 504.590,
+              "x": 36.000,
+              "y": 280.921
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 163.680,
+                "x": 206.455,
+                "y": 288.921
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 301.721,
+                  "end": 16,
+                  "start": 0,
+                  "width": 163.680,
+                  "x": 206.455
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Internet Banking",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 242.095,
+                "y": 313.921
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 325.121,
+                  "end": 11,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 242.095
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[CONTAINER]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 165.946
+            },
+            {
+              "centerX": 144.000,
+              "centerY": 129.680,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 107.040,
+                "y": 185.946
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 197.146,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 107.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 118.800,
+                "y": 206.446
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 214.846,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 118.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 137.760,
+                "x": 75.120,
+                "y": 222.571
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 231.755,
+                  "end": 22,
+                  "start": 0,
+                  "width": 137.760,
+                  "x": 75.120
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "A customer of the bank",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:bank",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 122.825,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 276.000,
+              "y": 80.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 152.460,
+                "x": 307.770,
+                "y": 100.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 111.200,
+                  "end": 18,
+                  "start": 0,
+                  "width": 152.460,
+                  "x": 307.770
+                },
+                {
+                  "baseline": 128.700,
+                  "end": 24,
+                  "start": 18,
+                  "width": 55.440,
+                  "x": 356.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mainframe Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 332.025,
+                "y": 138.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 146.400,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 332.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 103.320,
+                "x": 332.340,
+                "y": 154.125
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 163.309,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.320,
+                  "x": 332.340
+                },
+                {
+                  "baseline": 177.659,
+                  "end": 28,
+                  "start": 17,
+                  "width": 75.768,
+                  "x": 346.116
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The core banking information",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:spa",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "height": 118.450,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 343.421
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 133.980,
+                "x": 89.010,
+                "y": 363.421
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 374.621,
+                  "end": 15,
+                  "start": 0,
+                  "width": 133.980,
+                  "x": 89.010
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Single-Page App",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 26.250,
+                "width": 141.750,
+                "x": 85.125,
+                "y": 383.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 392.321,
+                  "end": 24,
+                  "start": 0,
+                  "width": 141.750,
+                  "x": 85.125
+                },
+                {
+                  "baseline": 405.446,
+                  "end": 32,
+                  "start": 24,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: JavaScript, Angular]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 413.171
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 422.355,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 436.705,
+                  "end": 36,
+                  "start": 25,
+                  "width": 72.324,
+                  "x": 119.838
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The banking functions in the browser",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:api",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 288.000,
+              "y": 343.421
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 133.980,
+                "x": 329.010,
+                "y": 363.421
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 374.621,
+                  "end": 15,
+                  "start": 0,
+                  "width": 133.980,
+                  "x": 329.010
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "API Application",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 173.250,
+                "x": 309.375,
+                "y": 383.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 392.321,
+                  "end": 29,
+                  "start": 0,
+                  "width": 173.250,
+                  "x": 309.375
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: Java, Spring MVC]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 154.980,
+                "x": 318.510,
+                "y": 400.046
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 409.230,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 318.510
+                },
+                {
+                  "baseline": 423.580,
+                  "end": 33,
+                  "start": 25,
+                  "width": 51.660,
+                  "x": 370.170
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Banking functions over a JSON API",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:db",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 501.707
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 485.871,
+                  "y1": 492.961,
+                  "y2": 485.871
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 501.707,
+                  "y1": 485.871,
+                  "y2": 492.961
+                },
+                {
+                  "cmd": "L",
+                  "x": 264.000,
+                  "y": 617.218
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 264.000,
+                  "x2": 215.647,
+                  "y": 633.054,
+                  "y1": 625.964,
+                  "y2": 633.054
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 96.353,
+                  "x2": 48.000,
+                  "y": 617.218,
+                  "y1": 633.054,
+                  "y2": 625.964
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 501.707
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 517.543,
+                  "y1": 510.453,
+                  "y2": 517.543
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 501.707,
+                  "y1": 517.543,
+                  "y2": 510.453
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 119.040,
+                "y": 532.958
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 544.158,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 119.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Database",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 151.200,
+                "x": 80.400,
+                "y": 553.458
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 561.858,
+                  "end": 25,
+                  "start": 0,
+                  "width": 151.200,
+                  "x": 80.400
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: SQL Database]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 43.050,
+                "width": 127.428,
+                "x": 92.286,
+                "y": 569.583
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 578.767,
+                  "end": 14,
+                  "start": 0,
+                  "width": 86.100,
+                  "x": 112.950
+                },
+                {
+                  "baseline": 593.117,
+                  "end": 34,
+                  "start": 14,
+                  "width": 127.428,
+                  "x": 92.286
+                },
+                {
+                  "baseline": 607.467,
+                  "end": 38,
+                  "start": 34,
+                  "width": 27.552,
+                  "x": 142.224
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Users, hashed credentials, access logs",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:events",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 296.197,
+                  "y": 546.846
+                },
+                {
+                  "cmd": "C",
+                  "x": 288.000,
+                  "x1": 291.670,
+                  "x2": 288.000,
+                  "y": 516.359,
+                  "y1": 546.846,
+                  "y2": 533.197
+                },
+                {
+                  "cmd": "C",
+                  "x": 296.197,
+                  "x1": 288.000,
+                  "x2": 291.670,
+                  "y": 485.871,
+                  "y1": 499.521,
+                  "y2": 485.871
+                },
+                {
+                  "cmd": "L",
+                  "x": 520.393,
+                  "y": 485.871
+                },
+                {
+                  "cmd": "C",
+                  "x": 528.590,
+                  "x1": 524.920,
+                  "x2": 528.590,
+                  "y": 516.359,
+                  "y1": 485.871,
+                  "y2": 499.521
+                },
+                {
+                  "cmd": "C",
+                  "x": 520.393,
+                  "x1": 528.590,
+                  "x2": 524.920,
+                  "y": 546.846,
+                  "y1": 533.197,
+                  "y2": 546.846
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#438dd5ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 520.393,
+                  "y": 485.871
+                },
+                {
+                  "cmd": "C",
+                  "x": 512.197,
+                  "x1": 515.866,
+                  "x2": 512.197,
+                  "y": 516.359,
+                  "y1": 485.871,
+                  "y2": 499.521
+                },
+                {
+                  "cmd": "C",
+                  "x": 520.393,
+                  "x1": 512.197,
+                  "x2": 515.866,
+                  "y": 546.846,
+                  "y1": 533.197,
+                  "y2": 546.846
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 372.378,
+                "y": 490.871
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 502.071,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 372.378
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 110.250,
+                "x": 344.973,
+                "y": 511.371
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 519.771,
+                  "end": 18,
+                  "start": 0,
+                  "width": 110.250,
+                  "x": 344.973
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Container: Kafka]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 92.988,
+                "x": 353.604,
+                "y": 527.496
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 536.680,
+                  "end": 14,
+                  "start": 0,
+                  "width": 92.988,
+                  "x": 353.604
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Account events",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 148.533,
+                  "y": 256.921
+                },
+                {
+                  "cmd": "L",
+                  "x": 152.965,
+                  "y": 343.421
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 147.511,
+                  "y": 334.689
+                },
+                {
+                  "cmd": "L",
+                  "x": 153.016,
+                  "y": 344.420
+                },
+                {
+                  "cmd": "L",
+                  "x": 157.498,
+                  "y": 334.177
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 134.349,
+              "y": 292.671
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 136.349,
+                "y": 292.671
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 302.271,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 136.349
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 54.400,
+              "x": 123.549,
+              "y": 307.671
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 50.400,
+                "x": 125.549,
+                "y": 307.671
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 317.271,
+                  "end": 7,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 125.549
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 7,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 264.000,
+                  "y": 399.693
+                },
+                {
+                  "cmd": "C",
+                  "x": 288.000,
+                  "x1": 268.000,
+                  "x2": 276.000,
+                  "y": 399.037,
+                  "y1": 399.475,
+                  "y2": 399.256
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 279.093,
+                  "y": 404.200
+                },
+                {
+                  "cmd": "L",
+                  "x": 289.000,
+                  "y": 399.019
+                },
+                {
+                  "cmd": "L",
+                  "x": 278.910,
+                  "y": 394.202
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 272.714,
+                  "y": 394.209
+                },
+                {
+                  "cmd": "L",
+                  "x": 263.001,
+                  "y": 399.748
+                },
+                {
+                  "cmd": "L",
+                  "x": 273.260,
+                  "y": 404.194
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 40.000,
+              "x": 253.000,
+              "y": 431.865
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 36.000,
+                "x": 255.000,
+                "y": 431.865
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 441.465,
+                  "end": 5,
+                  "start": 0,
+                  "width": 36.000,
+                  "x": 255.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Calls",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 90.400,
+              "x": 227.800,
+              "y": 446.865
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 86.400,
+                "x": 229.800,
+                "y": 446.865
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 456.465,
+                  "end": 12,
+                  "start": 0,
+                  "width": 86.400,
+                  "x": 229.800
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 12,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[JSON/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 318.640,
+                  "y": 448.746
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 309.533,
+                  "x2": 291.320,
+                  "y": 501.778,
+                  "y1": 466.424,
+                  "y2": 484.101
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 268.840,
+                  "y": 492.691
+                },
+                {
+                  "cmd": "L",
+                  "x": 263.160,
+                  "y": 502.321
+                },
+                {
+                  "cmd": "L",
+                  "x": 274.272,
+                  "y": 501.087
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 162.400,
+              "x": 216.950,
+              "y": 467.762
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 158.400,
+                "x": 218.950,
+                "y": 467.762
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 477.362,
+                  "end": 24,
+                  "start": 0,
+                  "width": 158.400,
+                  "x": 218.950
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Reads from and writes to",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 274.550,
+              "y": 482.762
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 276.550,
+                "y": 482.762
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 492.362,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 276.550
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[JDBC]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 401.383,
+                  "y": 448.746
+                },
+                {
+                  "cmd": "C",
+                  "x": 405.178,
+                  "x1": 402.016,
+                  "x2": 403.281,
+                  "y": 485.871,
+                  "y1": 461.121,
+                  "y2": 473.496
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 398.872,
+                  "y": 477.733
+                },
+                {
+                  "cmd": "L",
+                  "x": 405.330,
+                  "y": 486.860
+                },
+                {
+                  "cmd": "L",
+                  "x": 408.757,
+                  "y": 476.218
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.800,
+              "x": 358.714,
+              "y": 452.268
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 82.800,
+                "x": 360.714,
+                "y": 452.268
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 461.868,
+                  "end": 12,
+                  "start": 0,
+                  "width": 82.800,
+                  "x": 360.714
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Publishes to",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:4",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 393.519,
+                  "y": 343.421
+                },
+                {
+                  "cmd": "C",
+                  "x": 386.894,
+                  "x1": 392.414,
+                  "x2": 390.206,
+                  "y": 202.825,
+                  "y1": 296.556,
+                  "y2": 249.690
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 392.516,
+                  "y": 211.450
+                },
+                {
+                  "cmd": "L",
+                  "x": 386.823,
+                  "y": 201.827
+                },
+                {
+                  "cmd": "L",
+                  "x": 382.541,
+                  "y": 212.155
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 374.207,
+              "y": 256.836
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 376.207,
+                "y": 256.836
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 266.436,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 376.207
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 83.200,
+              "x": 349.007,
+              "y": 271.836
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 79.200,
+                "x": 351.007,
+                "y": 271.836
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 281.436,
+                  "end": 11,
+                  "start": 0,
+                  "width": 79.200,
+                  "x": 351.007
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 11,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[XML/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 369.600,
+            "x": 103.495,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 41,
+              "start": 0,
+              "width": 369.600,
+              "x": 103.495
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Containers of the Internet Banking System",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 576.590
+    },
+    "streaming": false,
+    "widthClass": "w600"
+  }
+]

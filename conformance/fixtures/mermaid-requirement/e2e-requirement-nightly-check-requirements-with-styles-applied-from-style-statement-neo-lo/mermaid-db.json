@@ -1,0 +1,45 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:#bbf",
+        "stroke:green"
+      ],
+      "docRef": "",
+      "name": "styled_entity",
+      "type": "component"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "styled_req",
+      "src": "styled_entity",
+      "type": "satisfies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:blue",
+        "color:grey",
+        "font-weight:bold"
+      ],
+      "name": "styled_req",
+      "requirementId": "1",
+      "risk": "Medium",
+      "text": "a styled requirement.",
+      "type": "Requirement",
+      "verifyMethod": "Inspection"
+    }
+  ]
+}

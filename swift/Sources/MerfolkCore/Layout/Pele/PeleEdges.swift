@@ -174,7 +174,7 @@ package func routePath(
         out[0] = dx / len
         out[1] = dy / len
     }
-    var u = [Double](repeating: 0.0, count: 2)
+    var u = [Double].filled(0.0, 2)
     unit(0, 1, axes[1], &u)
     let sdx = u[0]
     let sdy = u[1]
@@ -235,7 +235,7 @@ package func routePath(
         atX = x
         atY = y
     }
-    var v = [Double](repeating: 0.0, count: 2)
+    var v = [Double].filled(0.0, 2)
     // Swift: a stride, since `1...last` traps where Kotlin's `1..last` would be empty.
     for i in stride(from: 1, through: last, by: 1) {
         let x = xs[i]
@@ -330,7 +330,7 @@ package func loopPath(_ c: CNode, _ w: Double, _ h: Double, _ k: Int, _ sideways
     let reach = base + Double(k) * 8
     let len = Js.or(Js.hypotOf(reach, spread), 1.0)
     // Local frame: `out` points away from the node, `along` runs along its side.
-    var args = [Double](repeating: 0.0, count: 8)
+    var args = [Double].filled(0.0, 8)
     func at(_ i: Int, _ out: Double, _ along: Double) {
         args[i] = sideways ? c.x + along : c.x + w / 2 + out
         args[i + 1] = sideways ? c.y + h / 2 + out : c.y + along

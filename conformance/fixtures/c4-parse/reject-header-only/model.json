@@ -1,0 +1,47 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [],
+    "rels": [],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

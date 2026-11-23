@@ -1,0 +1,13 @@
+{
+  "description": "A mindmap node whose id starts with U+FE0F: its link's element id keeps the variation selector, as Kotlin's does (the Swift fuzzer found Swift's link id dropping it along with `node:`, so two links were both `edge:a`).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

@@ -1,26 +1,52 @@
 {
   "lenient": [
     {
-      "code": "MF1001",
-      "message": "C4 diagrams are not supported yet (Mermaid diagram type 'c4')",
+      "code": "MF1004",
+      "message": "Unrecognized text 'f'",
       "range": {
-        "end": 12,
-        "endColumn": 13,
+        "end": 1,
+        "endColumn": 2,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,
         "startLine": 1
       },
-      "severity": "error"
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'A'",
+      "range": {
+        "end": 16,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a C4 statement, found the end of the input",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
     }
   ],
   "strict": [
     {
-      "code": "MF1001",
-      "message": "C4 diagrams are not supported yet (Mermaid diagram type 'c4')",
+      "code": "MF1004",
+      "message": "Unrecognized text 'f'",
       "range": {
-        "end": 12,
-        "endColumn": 13,
+        "end": 1,
+        "endColumn": 2,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,

@@ -327,6 +327,7 @@ enum PipelineCheck {
                 throw finding("scene: \(el.id) is outside its cluster \(parent)", source)
             }
         }
+        if case .c4 = model { try checkC4Texts(source, scene) }
         // Every top-level op is an element's group; outside flowcharts a text, an ellipse or a path may
         // stand alone (decoration with no element: a sequence diagram's, pie chart's title, a pie chart's
         // outer circle, a journey's timeline arrow, a quadrant chart's borders), and a Gantt chart's grid,
@@ -357,6 +358,31 @@ enum PipelineCheck {
         out.hits.append(scene.hitTest(1.0, 1.0, Double.nan))
         out.hits.append(scene.hitTest(Double.infinity, -Double.infinity, Double.infinity))
         return scene
+    }
+
+    /// A C4 diagram's texts: every one on the canvas (which grows on every side to hold them); with rows
+    /// wrapped for a phone, each boundary's texts inside its box.
+    private static func checkC4Texts(_ source: String, _ scene: Scene) throws {
+        let eps = 1e-6
+        func inside(_ b: Box, _ x: Double, _ y: Double, _ w: Double, _ h: Double) -> Bool {
+            b.x >= x - eps && b.y >= y - eps && b.x + b.width <= x + w + eps && b.y + b.height <= y + h + eps
+        }
+        for op in scene.ops {
+            var inner: [DrawOp] = [op]
+            if case .group(let g) = op { inner = g.ops }
+            for o in inner {
+                if case .text(let t) = o, !inside(t.box, 0.0, 0.0, scene.width, scene.height) {
+                    throw finding("scene: C4 text '\(t.text)' \(t.box) is off the \(scene.width) × \(scene.height) canvas", source)
+                }
+            }
+        }
+        if !scene.report.adaptations.contains(Adaptations.wrapRows) { return }
+        for el in scene.elements where el.kind == .cluster {
+            guard let label = el.labelBounds, case .roundedRect(let r) = el.hitShape else { continue }
+            if !inside(label, r.box.x, r.box.y, r.box.width, r.box.height) {
+                throw finding("scene: the texts of \(el.id) \(label) reach out of its box \(r.box)", source)
+            }
+        }
     }
 
     static func finding(_ message: String, _ source: String) -> FuzzFinding {

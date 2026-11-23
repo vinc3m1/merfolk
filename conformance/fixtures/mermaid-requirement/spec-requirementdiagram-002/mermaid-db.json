@@ -1,0 +1,17 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "test_ref",
+      "name": "test_el",
+      "type": "test_type"
+    }
+  ],
+  "relations": [],
+  "requirements": []
+}

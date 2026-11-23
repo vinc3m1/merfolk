@@ -1,0 +1,9 @@
+{
+  "description": "Basic C4Component diagram: a standalone Container, a Container_Boundary wrapping a single Component, a Rel_Back relationship (reversed-arrow relation) between them, and an UpdateRelStyle offsetY tweak.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/c4-3-should-render-a-simple-c4component-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

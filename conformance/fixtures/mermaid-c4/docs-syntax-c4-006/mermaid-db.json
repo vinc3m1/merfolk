@@ -1,0 +1,378 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "mob",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Customer's mobile device"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "Apple IOS or Android"
+      }
+    },
+    {
+      "alias": "comp",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Customer's computer"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "Microsoft Windows or Apple macOS"
+      }
+    },
+    {
+      "alias": "browser",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Web Browser"
+      },
+      "nodeType": "node",
+      "parentBoundary": "comp",
+      "type": {
+        "text": "Google Chrome, Mozilla Firefox,<br/> Apple Safari or Microsoft Edge"
+      }
+    },
+    {
+      "alias": "plc",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Big Bank plc"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "Big Bank plc data center"
+      }
+    },
+    {
+      "alias": "dn",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "bigbank-api*** x8"
+      },
+      "nodeType": "node",
+      "parentBoundary": "plc",
+      "type": {
+        "text": "Ubuntu 16.04 LTS"
+      }
+    },
+    {
+      "alias": "apache",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Apache Tomcat"
+      },
+      "nodeType": "node",
+      "parentBoundary": "dn",
+      "type": {
+        "text": "Apache Tomcat 8.x"
+      }
+    },
+    {
+      "alias": "bb2",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "bigbank-web*** x4"
+      },
+      "nodeType": "node",
+      "parentBoundary": "plc",
+      "type": {
+        "text": "Ubuntu 16.04 LTS"
+      }
+    },
+    {
+      "alias": "apache2",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Apache Tomcat"
+      },
+      "nodeType": "node",
+      "parentBoundary": "bb2",
+      "type": {
+        "text": "Apache Tomcat 8.x"
+      }
+    },
+    {
+      "alias": "bigbankdb01",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "bigbank-db01"
+      },
+      "nodeType": "node",
+      "parentBoundary": "plc",
+      "type": {
+        "text": "Ubuntu 16.04 LTS"
+      }
+    },
+    {
+      "alias": "oracle",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Oracle - Primary"
+      },
+      "nodeType": "node",
+      "parentBoundary": "bigbankdb01",
+      "type": {
+        "text": "Oracle 12c"
+      }
+    },
+    {
+      "alias": "bigbankdb02",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "bigbank-db02"
+      },
+      "nodeType": "node",
+      "parentBoundary": "plc",
+      "type": {
+        "text": "Ubuntu 16.04 LTS"
+      }
+    },
+    {
+      "alias": "oracle2",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Oracle - Secondary"
+      },
+      "nodeType": "node",
+      "parentBoundary": "bigbankdb02",
+      "type": {
+        "text": "Oracle 12c"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Deployment",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "mobile",
+      "label": {
+        "text": "Makes API calls to"
+      },
+      "techn": {
+        "text": "json/HTTPS"
+      },
+      "to": "api",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "spa",
+      "label": {
+        "text": "Makes API calls to"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": "json/HTTPS"
+      },
+      "to": "api",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "web",
+      "label": {
+        "text": "Delivers to the customer's web browser"
+      },
+      "offsetY": "-40",
+      "techn": {
+        "text": ""
+      },
+      "to": "spa",
+      "type": "rel_u"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "api",
+      "label": {
+        "text": "Reads from and writes to"
+      },
+      "offsetX": "5",
+      "offsetY": "-20",
+      "techn": {
+        "text": "JDBC"
+      },
+      "to": "db",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "api",
+      "label": {
+        "text": "Reads from and writes to"
+      },
+      "offsetX": "-40",
+      "offsetY": "-20",
+      "techn": {
+        "text": "JDBC"
+      },
+      "to": "db2",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "db",
+      "label": {
+        "text": "Replicates data to"
+      },
+      "offsetY": "-10",
+      "techn": {
+        "text": ""
+      },
+      "to": "db2",
+      "type": "rel_r"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "mobile",
+      "descr": {
+        "text": "Provides a limited subset of the Internet Banking functionality to customers via their mobile device."
+      },
+      "label": {
+        "text": "Mobile App"
+      },
+      "parentBoundary": "mob",
+      "techn": {
+        "text": "Xamarin"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "spa",
+      "descr": {
+        "text": "Provides all of the Internet Banking functionality to customers via their web browser."
+      },
+      "label": {
+        "text": "Single Page Application"
+      },
+      "parentBoundary": "browser",
+      "techn": {
+        "text": "JavaScript and Angular"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "api",
+      "descr": {
+        "text": "Provides Internet Banking functionality via a JSON/HTTPS API."
+      },
+      "label": {
+        "text": "API Application"
+      },
+      "parentBoundary": "apache",
+      "techn": {
+        "text": "Java and Spring MVC"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "web",
+      "descr": {
+        "text": "Delivers the static content and the Internet Banking single page application."
+      },
+      "label": {
+        "text": "Web Application"
+      },
+      "parentBoundary": "apache2",
+      "techn": {
+        "text": "Java and Spring MVC"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "db",
+      "descr": {
+        "text": "Stores user registration information, hashed authentication credentials, access logs, etc."
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "oracle",
+      "techn": {
+        "text": "Relational Database Schema"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    },
+    {
+      "alias": "db2",
+      "descr": {
+        "text": "Stores user registration information, hashed authentication credentials, access logs, etc."
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "oracle2",
+      "techn": {
+        "text": "Relational Database Schema"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    }
+  ],
+  "title": "Deployment Diagram for Internet Banking System - Live"
+}

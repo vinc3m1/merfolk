@@ -1,0 +1,85 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "specs/hw_spec.pdf",
+      "name": "hw_element",
+      "type": "hardware"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "github.com/org/repo",
+      "name": "sw_element",
+      "type": "software"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "sys_req",
+      "src": "hw_element",
+      "type": "satisfies"
+    },
+    {
+      "dst": "func_req",
+      "src": "sw_element",
+      "type": "verifies"
+    },
+    {
+      "dst": "func_req",
+      "src": "sys_req",
+      "type": "contains"
+    },
+    {
+      "dst": "perf_req",
+      "src": "sys_req",
+      "type": "contains"
+    },
+    {
+      "dst": "perf_req",
+      "src": "func_req",
+      "type": "traces"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "sys_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the system shall perform the action.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "func_req",
+      "requirementId": "1.1",
+      "risk": "Medium",
+      "text": "the system shall respond within 100ms.",
+      "type": "Functional Requirement",
+      "verifyMethod": "Demonstration"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "perf_req",
+      "requirementId": "1.2",
+      "risk": "High",
+      "text": "throughput must exceed 1000 requests per second.",
+      "type": "Performance Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

@@ -21,6 +21,11 @@ package com.makeramen.merfolk.core
 // - `mindmap` is a keyword anywhere a token starts, ASCII letters in any case, then `\b`.
 // - Each statement needs a line break (or the end) after it, and a decoration (`::icon(…)`,
 //   `:::class`) changes the node added last, wherever it is in the tree.
+//
+// Mermaid's kanban.jison is this grammar with `kanban` for `mindmap` and shape data: `@{` where a
+// token starts (its first rule) opens the shapeData state (`[^}^"]+` runs, `"` opening shapeDataStr,
+// `}` closing it without a token), and a node id also stops at `@`. The lexer takes [kanban] for it;
+// KanbanParser.kt parses its tokens.
 
 /** The mindmap's tokens, as Mermaid's lexer names them. */
 internal object MindmapTok {
@@ -41,6 +46,18 @@ internal object MindmapTok {
 
     /** Past the last token: Jison's end of input after the `EOF` token. */
     const val END = 12
+
+    /** Kanban only: `@{`, the shape data's first SHAPE_DATA token (Jison's text for it is empty). */
+    const val SHAPE_DATA_START = 13
+
+    /** Kanban only: a SHAPE_DATA token of the block, a run outside quotes or a `"`, as written. */
+    const val SHAPE_DATA = 14
+
+    /** Kanban only: a SHAPE_DATA token inside quotes, which Mermaid joins with each line break and the white space after it as `<br/>`. */
+    const val SHAPE_DATA_STR = 15
+
+    /** Kanban only: the `}` that closes the block. Jison gives it no token; merfolk keeps it for spans. */
+    const val SHAPE_DATA_END = 16
 }
 
 /**
@@ -49,8 +66,9 @@ internal object MindmapTok {
  */
 internal class MindmapTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int, val endState: Int)
 
-internal class MindmapLexer(private val text: String) {
+internal class MindmapLexer(private val text: String, private val kanban: Boolean = false) {
     private val n = text.length
+    private val keyword = if (kanban) "kanban" else "mindmap"
     private var types = IntArray(64)
     private var starts = IntArray(64)
     private var ends = IntArray(64)
@@ -113,15 +131,20 @@ internal class MindmapLexer(private val text: String) {
                 INITIAL -> {
                     var w = p
                     while (w < n && CharClasses.isJsSpace(text[w])) w++
-                    if (at(w) == '%'.code && at(w + 1) == '%'.code) {
+                    if (kanban && c == '@' && d == '{'.code) {
+                        // `\@\{`, kanban.jison's first rule.
+                        put(MindmapTok.SHAPE_DATA_START, p, p + 2)
+                        p += 2
+                        state = SHAPE_DATA
+                    } else if (at(w) == '%'.code && at(w + 1) == '%'.code) {
                         // `\s*%%.*`
                         var e = w
                         while (e < n && !CharClasses.isDotLineEnd(text[e])) e++
                         put(MindmapTok.SPACELINE, p, e)
                         p = e
-                    } else if (letters(p, "mindmap") && (p + 7 >= n || !CharClasses.isWord(text[p + 7]))) {
-                        put(MindmapTok.MINDMAP, p, p + 7)
-                        p += 7
+                    } else if (letters(p, keyword) && (p + keyword.length >= n || !CharClasses.isWord(text[p + keyword.length]))) {
+                        put(MindmapTok.MINDMAP, p, p + keyword.length)
+                        p += keyword.length
                     } else if (c == ':' && d == ':'.code && at(p + 2) == ':'.code) {
                         p += 3
                         state = CLASS
@@ -160,10 +183,10 @@ internal class MindmapLexer(private val text: String) {
                         put(MindmapTok.NODE_DSTART, p, p + 1)
                         p++
                         state = NODE
-                    } else if (c != '{' && c != '}') {
-                        // `[^\(\[\n\)\{\}]+`
+                    } else if (c != '{' && c != '}' && !(kanban && c == '@')) {
+                        // `[^\(\[\n\)\{\}]+` (kanban: `[^\(\[\n\)\{\}@]+`)
                         var e = p
-                        while (e < n && !isIdStop(text[e])) e++
+                        while (e < n && !isIdStop(text[e]) && !(kanban && text[e] == '@')) e++
                         put(MindmapTok.NODE_ID, p, e)
                         p = e
                     } else {
@@ -248,6 +271,37 @@ internal class MindmapLexer(private val text: String) {
                         state = INITIAL
                     }
                 }
+                SHAPE_DATA -> {
+                    if (c == '"') {
+                        put(MindmapTok.SHAPE_DATA, p, p + 1)
+                        p++
+                        state = SHAPE_DATA_STR
+                    } else if (c == '}') {
+                        put(MindmapTok.SHAPE_DATA_END, p, p + 1)
+                        p++
+                        state = INITIAL
+                    } else if (c != '^') {
+                        // `[^}^"]+`
+                        var e = p
+                        while (e < n && text[e] != '}' && text[e] != '^' && text[e] != '"') e++
+                        put(MindmapTok.SHAPE_DATA, p, e)
+                        p = e
+                    } else {
+                        p = error(p)
+                        state = INITIAL
+                    }
+                }
+                SHAPE_DATA_STR -> {
+                    if (c == '"') {
+                        put(MindmapTok.SHAPE_DATA, p, p + 1)
+                        p++
+                        state = SHAPE_DATA
+                    } else {
+                        val e = upTo('"', p)
+                        put(MindmapTok.SHAPE_DATA_STR, p, e)
+                        p = e
+                    }
+                }
                 else -> { // ICON
                     if (c == ')') {
                         p++
@@ -273,6 +327,8 @@ internal class MindmapLexer(private val text: String) {
         const val NSTR2 = 3
         const val CLASS = 4
         const val ICON = 5
+        const val SHAPE_DATA = 6
+        const val SHAPE_DATA_STR = 7
 
         private fun isIdStop(c: Char): Boolean = c == '(' || c == '[' || c == '\n' || c == ')' || c == '{' || c == '}'
     }

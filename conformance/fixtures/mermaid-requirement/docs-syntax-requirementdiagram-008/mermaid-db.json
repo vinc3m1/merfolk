@@ -1,0 +1,47 @@
+{
+  "classDefs": [
+    {
+      "id": "important",
+      "styles": [
+        "fill:#f96",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "test",
+      "styles": [
+        "fill:#ffa",
+        "stroke:#000"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "test_entity",
+      "type": "simulation"
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req",
+      "requirementId": "1",
+      "risk": "Low",
+      "text": "class styling example",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

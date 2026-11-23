@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "BT",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "test_entity",
+      "type": "simulation"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "test_req",
+      "src": "test_entity",
+      "type": "satisfies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the test text.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

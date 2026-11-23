@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read shape data that is null",
+      "range": {
+        "end": 38,
+        "endColumn": 6,
+        "endLine": 5,
+        "start": 19,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1007",
+      "message": "Mermaid cannot read shape data that is null",
+      "range": {
+        "end": 38,
+        "endColumn": 6,
+        "endLine": 5,
+        "start": 19,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

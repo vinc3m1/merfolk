@@ -100,7 +100,9 @@ public struct MindmapEdge: Hashable, Sendable {
     }
 
     public var elementId: String {
-        "edge:" + String(to.elementId.dropFirst(5))
+        // `node:` is five code units; dropping five Characters would also take a combining mark or
+        // variation selector that starts the id, as Kotlin's substring(5) does not.
+        "edge:" + String(to.elementId.unicodeScalars.dropFirst(5))
     }
 }
 

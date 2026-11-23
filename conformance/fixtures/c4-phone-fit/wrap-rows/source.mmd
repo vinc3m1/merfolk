@@ -1,0 +1,14 @@
+C4Context
+title Phone
+Enterprise_Boundary(e, "Enterprise") {
+  Person(a, "Customer", "Buys things")
+  System(b, "Shop", "Sells things")
+  System_Boundary(s, "Back office") {
+    SystemDb(d, "Orders", "Stores orders")
+    SystemQueue(q, "Events")
+  }
+}
+System_Ext(m, "Mail", "Sends mail")
+Rel(a, b, "Uses")
+Rel(b, d, "Writes")
+Rel(b, m, "Sends e-mails using", "SMTP")

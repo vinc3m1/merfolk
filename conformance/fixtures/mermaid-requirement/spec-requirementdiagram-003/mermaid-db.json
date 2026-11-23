@@ -1,0 +1,19 @@
+{
+  "accDescr": "my chart description",
+  "accTitle": "test title",
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "test_ref",
+      "name": "test_name",
+      "type": "test_type"
+    }
+  ],
+  "relations": [],
+  "requirements": []
+}

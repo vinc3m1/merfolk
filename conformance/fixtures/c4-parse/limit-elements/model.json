@@ -1,0 +1,120 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "A"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 24,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "element:b",
+        "fields": {
+          "alias": "b",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "B"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 39,
+          "endColumn": 15,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      }
+    ],
+    "rels": [],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 25,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "accDescr": "A diagram\nof requirements",
+  "accTitle": "Requirements",
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "LR",
+  "elements": [],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "a",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

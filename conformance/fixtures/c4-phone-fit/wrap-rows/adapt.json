@@ -1,0 +1,5037 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:m",
+      "boundary:e",
+      "element:a",
+      "element:b",
+      "boundary:s",
+      "element:d",
+      "element:q",
+      "rel:0",
+      "rel:1",
+      "rel:2"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 13.200,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Phone"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "External Software System: Mail. Sends mail",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 90.975,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 80.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 90.975,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 80.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:m",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 92.025,
+            "y": 100.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 287,
+            "endColumn": 36,
+            "endLine": 11,
+            "start": 252,
+            "startColumn": 1,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Person: Customer. Buys things",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 176.921,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 257.475
+          },
+          "hitShape": {
+            "box": {
+              "height": 176.921,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 257.475
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:a",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 73.920,
+            "x": 119.040,
+            "y": 363.421
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 99,
+            "endColumn": 39,
+            "endLine": 4,
+            "start": 63,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Shop. Sells things",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 90.975,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 458.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 90.975,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 458.396
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:b",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 104.025,
+            "y": 478.396
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 135,
+            "endColumn": 36,
+            "endLine": 5,
+            "start": 102,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Orders. Stores orders",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 117.129,
+            "width": 200.000,
+            "x": 60.000,
+            "y": 635.871
+          },
+          "hitShape": {
+            "box": {
+              "height": 117.129,
+              "width": 200.000,
+              "x": 60.000,
+              "y": 635.871
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:d",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 108.025,
+            "y": 682.282
+          },
+          "parent": "boundary:s",
+          "sourceRange": {
+            "end": 216,
+            "endColumn": 43,
+            "endLine": 7,
+            "start": 178,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Events",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 43.625,
+            "width": 219.403,
+            "x": 60.000,
+            "y": 777.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 43.625,
+              "width": 219.403,
+              "x": 60.000,
+              "y": 777.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:q",
+          "kind": "node",
+          "labelBounds": {
+            "height": 33.625,
+            "width": 103.950,
+            "x": 111.259,
+            "y": 782.000
+          },
+          "parent": "boundary:s",
+          "sourceRange": {
+            "end": 245,
+            "endColumn": 29,
+            "endLine": 8,
+            "start": 221,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Enterprise [ENTERPRISE]",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 649.650,
+            "width": 267.403,
+            "x": 36.000,
+            "y": 194.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 649.650,
+              "width": 267.403,
+              "x": 36.000,
+              "y": 194.975
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:e",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 105.600,
+            "x": 116.902,
+            "y": 202.975
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 59,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 22,
+            "startColumn": 1,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Back office [SYSTEM]",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 259.254,
+            "width": 243.403,
+            "x": 48.000,
+            "y": 573.371
+          },
+          "hitShape": {
+            "box": {
+              "height": 259.254,
+              "width": 243.403,
+              "x": 48.000,
+              "y": 573.371
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:s",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 110.880,
+            "x": 114.262,
+            "y": 581.371
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 172,
+            "endColumn": 37,
+            "endLine": 6,
+            "start": 138,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Shop: Uses",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 34.000,
+            "width": 28.800,
+            "x": 141.600,
+            "y": 429.396
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 434.396
+              },
+              {
+                "x": 156.000,
+                "y": 458.396
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 141.600,
+            "y": 438.896
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 305,
+            "endColumn": 18,
+            "endLine": 12,
+            "start": 288,
+            "startColumn": 1,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Shop to Orders: Writes",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 96.501,
+            "width": 43.200,
+            "x": 135.682,
+            "y": 544.371
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.955,
+                "y": 549.371
+              },
+              {
+                "x": 157.083,
+                "y": 560.184
+              },
+              {
+                "x": 157.239,
+                "y": 570.997
+              },
+              {
+                "x": 157.423,
+                "y": 581.809
+              },
+              {
+                "x": 157.636,
+                "y": 592.622
+              },
+              {
+                "x": 157.877,
+                "y": 603.435
+              },
+              {
+                "x": 158.146,
+                "y": 614.247
+              },
+              {
+                "x": 158.444,
+                "y": 625.060
+              },
+              {
+                "x": 158.771,
+                "y": 635.873
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 43.200,
+            "x": 135.682,
+            "y": 566.200
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 325,
+            "endColumn": 20,
+            "endLine": 13,
+            "start": 306,
+            "startColumn": 1,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Shop to Mail: Sends e-mails using [SMTP]",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 297.421,
+            "width": 129.600,
+            "x": 86.339,
+            "y": 165.975
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 154.557,
+                "y": 458.396
+              },
+              {
+                "x": 153.917,
+                "y": 422.469
+              },
+              {
+                "x": 153.133,
+                "y": 386.541
+              },
+              {
+                "x": 152.208,
+                "y": 350.613
+              },
+              {
+                "x": 151.139,
+                "y": 314.686
+              },
+              {
+                "x": 149.929,
+                "y": 278.758
+              },
+              {
+                "x": 148.576,
+                "y": 242.830
+              },
+              {
+                "x": 147.080,
+                "y": 206.903
+              },
+              {
+                "x": 145.443,
+                "y": 170.975
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 129.600,
+            "x": 86.339,
+            "y": 307.186
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 366,
+            "endColumn": 41,
+            "endLine": 14,
+            "start": 326,
+            "startColumn": 1,
+            "startLine": 14
+          }
+        }
+      ],
+      "height": 868.625,
+      "ops": [
+        {
+          "element": "boundary:e",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 649.650,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 267.403,
+              "x": 36.000,
+              "y": 194.975
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 105.600,
+                "x": 116.902,
+                "y": 202.975
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 215.775,
+                  "end": 10,
+                  "start": 0,
+                  "width": 105.600,
+                  "x": 116.902
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Enterprise",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 119.302,
+                "y": 227.975
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 239.175,
+                  "end": 12,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 119.302
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[ENTERPRISE]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "boundary:s",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 259.254,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 243.403,
+              "x": 48.000,
+              "y": 573.371
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 110.880,
+                "x": 114.262,
+                "y": 581.371
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 594.171,
+                  "end": 11,
+                  "start": 0,
+                  "width": 110.880,
+                  "x": 114.262
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Back office",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 67.200,
+                "x": 136.102,
+                "y": 606.371
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 617.571,
+                  "end": 8,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 136.102
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[SYSTEM]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:m",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 80.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 125.520,
+                "y": 100.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 111.200,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 125.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mail",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 92.025,
+                "y": 120.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 128.900,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 92.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 65.436,
+                "x": 111.282,
+                "y": 136.625
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 145.809,
+                  "end": 10,
+                  "start": 0,
+                  "width": 65.436,
+                  "x": 111.282
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Sends mail",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:a",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 343.421
+            },
+            {
+              "centerX": 156.000,
+              "centerY": 307.155,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 119.040,
+                "y": 363.421
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 374.621,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 119.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 130.800,
+                "y": 383.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 392.321,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 72.324,
+                "x": 119.838,
+                "y": 400.046
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 409.230,
+                  "end": 11,
+                  "start": 0,
+                  "width": 72.324,
+                  "x": 119.838
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Buys things",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:b",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 458.396
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 137.520,
+                "y": 478.396
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 489.596,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 137.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Shop",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 104.025,
+                "y": 498.896
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 507.296,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 104.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 79.212,
+                "x": 116.394,
+                "y": 515.021
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 524.205,
+                  "end": 12,
+                  "start": 0,
+                  "width": 79.212,
+                  "x": 116.394
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Sells things",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:d",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 60.000,
+                  "y": 651.256
+                },
+                {
+                  "cmd": "C",
+                  "x": 160.000,
+                  "x1": 60.000,
+                  "x2": 104.772,
+                  "y": 635.871,
+                  "y1": 642.759,
+                  "y2": 635.871
+                },
+                {
+                  "cmd": "C",
+                  "x": 260.000,
+                  "x1": 215.228,
+                  "x2": 260.000,
+                  "y": 651.256,
+                  "y1": 635.871,
+                  "y2": 642.759
+                },
+                {
+                  "cmd": "L",
+                  "x": 260.000,
+                  "y": 737.616
+                },
+                {
+                  "cmd": "C",
+                  "x": 160.000,
+                  "x1": 260.000,
+                  "x2": 215.228,
+                  "y": 753.000,
+                  "y1": 746.112,
+                  "y2": 753.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 60.000,
+                  "x1": 104.772,
+                  "x2": 60.000,
+                  "y": 737.616,
+                  "y1": 753.000,
+                  "y2": 746.112
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 60.000,
+                  "y": 651.256
+                },
+                {
+                  "cmd": "C",
+                  "x": 160.000,
+                  "x1": 60.000,
+                  "x2": 104.772,
+                  "y": 666.641,
+                  "y1": 659.753,
+                  "y2": 666.641
+                },
+                {
+                  "cmd": "C",
+                  "x": 260.000,
+                  "x1": 215.228,
+                  "x2": 260.000,
+                  "y": 651.256,
+                  "y1": 666.641,
+                  "y2": 659.753
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 132.280,
+                "y": 682.282
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 693.482,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 132.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Orders",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 108.025,
+                "y": 702.782
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 711.182,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 108.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 86.100,
+                "x": 116.950,
+                "y": 718.907
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 728.091,
+                  "end": 13,
+                  "start": 0,
+                  "width": 86.100,
+                  "x": 116.950
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Stores orders",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:q",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 66.468,
+                  "y": 820.625
+                },
+                {
+                  "cmd": "C",
+                  "x": 60.000,
+                  "x1": 62.896,
+                  "x2": 60.000,
+                  "y": 798.813,
+                  "y1": 820.625,
+                  "y2": 810.859
+                },
+                {
+                  "cmd": "C",
+                  "x": 66.468,
+                  "x1": 60.000,
+                  "x2": 62.896,
+                  "y": 777.000,
+                  "y1": 786.766,
+                  "y2": 777.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 272.936,
+                  "y": 777.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 279.403,
+                  "x1": 276.508,
+                  "x2": 279.403,
+                  "y": 798.813,
+                  "y1": 777.000,
+                  "y2": 786.766
+                },
+                {
+                  "cmd": "C",
+                  "x": 272.936,
+                  "x1": 279.403,
+                  "x2": 276.508,
+                  "y": 820.625,
+                  "y1": 810.859,
+                  "y2": 820.625
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 272.936,
+                  "y": 777.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 266.468,
+                  "x1": 269.363,
+                  "x2": 266.468,
+                  "y": 798.813,
+                  "y1": 777.000,
+                  "y2": 786.766
+                },
+                {
+                  "cmd": "C",
+                  "x": 272.936,
+                  "x1": 266.468,
+                  "x2": 269.363,
+                  "y": 820.625,
+                  "y1": 810.859,
+                  "y2": 820.625
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 135.514,
+                "y": 782.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 793.200,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 135.514
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 111.259,
+                "y": 802.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 810.900,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 111.259
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 434.396
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 458.396
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 449.396
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 459.396
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 449.396
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 139.600,
+              "y": 438.896
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 141.600,
+                "y": 438.896
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 448.496,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 141.600
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.955,
+                  "y": 549.371
+                },
+                {
+                  "cmd": "C",
+                  "x": 158.771,
+                  "x1": 157.257,
+                  "x2": 157.863,
+                  "y": 635.873,
+                  "y1": 578.205,
+                  "y2": 607.039
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 153.490,
+                  "y": 627.034
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.802,
+                  "y": 636.872
+                },
+                {
+                  "cmd": "L",
+                  "x": 163.485,
+                  "y": 626.720
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 133.682,
+              "y": 566.200
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 135.682,
+                "y": 566.200
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 575.800,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 135.682
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Writes",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 154.557,
+                  "y": 458.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 145.443,
+                  "x1": 153.038,
+                  "x2": 150.000,
+                  "y": 170.975,
+                  "y1": 362.589,
+                  "y2": 266.782
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 150.865,
+                  "y": 179.727
+                },
+                {
+                  "cmd": "L",
+                  "x": 145.395,
+                  "y": 169.976
+                },
+                {
+                  "cmd": "L",
+                  "x": 140.876,
+                  "y": 180.202
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 133.600,
+              "x": 84.339,
+              "y": 307.186
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 129.600,
+                "x": 86.339,
+                "y": 307.186
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 316.786,
+                  "end": 19,
+                  "start": 0,
+                  "width": 129.600,
+                  "x": 86.339
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails using",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 127.539,
+              "y": 322.186
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 129.539,
+                "y": 322.186
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 331.786,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 129.539
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[SMTP]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 48.000,
+            "x": 145.702,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 5,
+              "start": 0,
+              "width": 48.000,
+              "x": 145.702
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Phone",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 339.403
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "asAuthored",
+    "prior": null,
+    "reading": [
+      "element:m",
+      "boundary:e",
+      "element:a",
+      "element:b",
+      "boundary:s",
+      "element:d",
+      "element:q",
+      "rel:0",
+      "rel:1",
+      "rel:2"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 4.261,
+      "fits": false,
+      "layouts": 1,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Phone"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "External Software System: Mail. Sends mail",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 90.975,
+            "width": 216.000,
+            "x": 150.000,
+            "y": 240.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 90.975,
+              "width": 216.000,
+              "x": 150.000,
+              "y": 240.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:m",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 206.025,
+            "y": 260.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 287,
+            "endColumn": 36,
+            "endLine": 11,
+            "start": 252,
+            "startColumn": 1,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Person: Customer. Buys things",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 176.921,
+            "width": 216.000,
+            "x": 200.000,
+            "y": 541.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 176.921,
+              "width": 216.000,
+              "x": 200.000,
+              "y": 541.975
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:a",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 73.920,
+            "x": 271.040,
+            "y": 647.921
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 99,
+            "endColumn": 39,
+            "endLine": 4,
+            "start": 63,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Shop. Sells things",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 90.975,
+            "width": 216.000,
+            "x": 516.000,
+            "y": 541.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 90.975,
+              "width": 216.000,
+              "x": 516.000,
+              "y": 541.975
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:b",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 572.025,
+            "y": 561.975
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 135,
+            "endColumn": 36,
+            "endLine": 5,
+            "start": 102,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Orders. Stores orders",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 118.482,
+            "width": 216.000,
+            "x": 250.000,
+            "y": 929.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 118.482,
+              "width": 216.000,
+              "x": 250.000,
+              "y": 929.396
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:d",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 306.025,
+            "y": 976.483
+          },
+          "parent": "boundary:s",
+          "sourceRange": {
+            "end": 216,
+            "endColumn": 43,
+            "endLine": 7,
+            "start": 178,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Events",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 43.625,
+            "width": 235.403,
+            "x": 566.000,
+            "y": 929.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 43.625,
+              "width": 235.403,
+              "x": 566.000,
+              "y": 929.396
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:q",
+          "kind": "node",
+          "labelBounds": {
+            "height": 33.625,
+            "width": 103.950,
+            "x": 625.259,
+            "y": 934.396
+          },
+          "parent": "boundary:s",
+          "sourceRange": {
+            "end": 245,
+            "endColumn": 29,
+            "endLine": 8,
+            "start": 221,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Enterprise [ENTERPRISE]",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 707.904,
+            "width": 751.403,
+            "x": 150.000,
+            "y": 439.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 705.904,
+              "width": 751.403,
+              "x": 150.000,
+              "y": 441.975
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:e",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 43.750,
+            "width": 105.600,
+            "x": 472.902,
+            "y": 439.975
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 59,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 22,
+            "startColumn": 1,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Back office [SYSTEM]",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 270.482,
+            "width": 651.403,
+            "x": 200.000,
+            "y": 827.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 268.482,
+              "width": 651.403,
+              "x": 200.000,
+              "y": 829.396
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:s",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 43.750,
+            "width": 110.880,
+            "x": 470.262,
+            "y": 827.396
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 172,
+            "endColumn": 37,
+            "endLine": 6,
+            "start": 138,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Shop: Uses",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 33.339,
+            "width": 181.622,
+            "x": 339.378,
+            "y": 597.150
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 344.378,
+                "y": 625.489
+              },
+              {
+                "x": 516.000,
+                "y": 602.150
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 430.189,
+            "y": 606.319
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 305,
+            "endColumn": 18,
+            "endLine": 12,
+            "start": 288,
+            "startColumn": 1,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Shop to Orders: Writes",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 307.531,
+            "width": 206.559,
+            "x": 392.280,
+            "y": 627.950
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 593.839,
+                "y": 632.950
+              },
+              {
+                "x": 580.019,
+                "y": 670.141
+              },
+              {
+                "x": 563.127,
+                "y": 707.333
+              },
+              {
+                "x": 543.164,
+                "y": 744.524
+              },
+              {
+                "x": 520.130,
+                "y": 781.715
+              },
+              {
+                "x": 494.024,
+                "y": 818.907
+              },
+              {
+                "x": 464.847,
+                "y": 856.098
+              },
+              {
+                "x": 432.599,
+                "y": 893.290
+              },
+              {
+                "x": 397.280,
+                "y": 930.481
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 43.200,
+            "x": 495.560,
+            "y": 774.215
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 325,
+            "endColumn": 20,
+            "endLine": 13,
+            "start": 306,
+            "startColumn": 1,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Shop to Mail: Sends e-mails using [SMTP]",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 220.500,
+            "width": 265.554,
+            "x": 308.223,
+            "y": 326.475
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 568.777,
+                "y": 541.975
+              },
+              {
+                "x": 550.808,
+                "y": 515.662
+              },
+              {
+                "x": 528.847,
+                "y": 489.350
+              },
+              {
+                "x": 502.892,
+                "y": 463.037
+              },
+              {
+                "x": 472.944,
+                "y": 436.725
+              },
+              {
+                "x": 439.003,
+                "y": 410.412
+              },
+              {
+                "x": 401.070,
+                "y": 384.100
+              },
+              {
+                "x": 359.143,
+                "y": 357.788
+              },
+              {
+                "x": 313.223,
+                "y": 331.475
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 32.000,
+            "width": 129.600,
+            "x": 441.000,
+            "y": 429.225
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 366,
+            "endColumn": 41,
+            "endLine": 14,
+            "start": 326,
+            "startColumn": 1,
+            "startLine": 14
+          }
+        }
+      ],
+      "height": 1247.879,
+      "ops": [
+        {
+          "element": "boundary:e",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 705.904,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 751.403,
+              "x": 150.000,
+              "y": 441.975
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 105.600,
+                "x": 472.902,
+                "y": 439.975
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 452.775,
+                  "end": 10,
+                  "start": 0,
+                  "width": 105.600,
+                  "x": 472.902
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Enterprise",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 475.302,
+                "y": 466.225
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 477.425,
+                  "end": 12,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 475.302
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[ENTERPRISE]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "boundary:s",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 268.482,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 651.403,
+              "x": 200.000,
+              "y": 829.396
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 110.880,
+                "x": 470.262,
+                "y": 827.396
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 840.196,
+                  "end": 11,
+                  "start": 0,
+                  "width": 110.880,
+                  "x": 470.262
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Back office",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 67.200,
+                "x": 492.102,
+                "y": 853.646
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 864.846,
+                  "end": 8,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 492.102
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[SYSTEM]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:m",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 150.000,
+              "y": 240.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 239.520,
+                "y": 260.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 271.700,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 239.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mail",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 206.025,
+                "y": 281.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 289.400,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 206.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 65.436,
+                "x": 225.282,
+                "y": 297.125
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 306.309,
+                  "end": 10,
+                  "start": 0,
+                  "width": 65.436,
+                  "x": 225.282
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Sends mail",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:a",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 200.000,
+              "y": 627.921
+            },
+            {
+              "centerX": 308.000,
+              "centerY": 591.655,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 271.040,
+                "y": 647.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 659.121,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 271.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 282.800,
+                "y": 668.421
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 676.821,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 282.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 72.324,
+                "x": 271.838,
+                "y": 684.546
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 693.730,
+                  "end": 11,
+                  "start": 0,
+                  "width": 72.324,
+                  "x": 271.838
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Buys things",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:b",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 516.000,
+              "y": 541.975
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 605.520,
+                "y": 561.975
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 573.175,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 605.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Shop",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 572.025,
+                "y": 582.475
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 590.875,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 572.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 79.212,
+                "x": 584.394,
+                "y": 598.600
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 607.784,
+                  "end": 12,
+                  "start": 0,
+                  "width": 79.212,
+                  "x": 584.394
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Sells things",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:d",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 250.000,
+                  "y": 945.232
+                },
+                {
+                  "cmd": "C",
+                  "x": 358.000,
+                  "x1": 250.000,
+                  "x2": 298.353,
+                  "y": 929.396,
+                  "y1": 936.486,
+                  "y2": 929.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 466.000,
+                  "x1": 417.647,
+                  "x2": 466.000,
+                  "y": 945.232,
+                  "y1": 929.396,
+                  "y2": 936.486
+                },
+                {
+                  "cmd": "L",
+                  "x": 466.000,
+                  "y": 1032.043
+                },
+                {
+                  "cmd": "C",
+                  "x": 358.000,
+                  "x1": 466.000,
+                  "x2": 417.647,
+                  "y": 1047.879,
+                  "y1": 1040.789,
+                  "y2": 1047.879
+                },
+                {
+                  "cmd": "C",
+                  "x": 250.000,
+                  "x1": 298.353,
+                  "x2": 250.000,
+                  "y": 1032.043,
+                  "y1": 1047.879,
+                  "y2": 1040.789
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 250.000,
+                  "y": 945.232
+                },
+                {
+                  "cmd": "C",
+                  "x": 358.000,
+                  "x1": 250.000,
+                  "x2": 298.353,
+                  "y": 961.068,
+                  "y1": 953.978,
+                  "y2": 961.068
+                },
+                {
+                  "cmd": "C",
+                  "x": 466.000,
+                  "x1": 417.647,
+                  "x2": 466.000,
+                  "y": 945.232,
+                  "y1": 961.068,
+                  "y2": 953.978
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 330.280,
+                "y": 976.483
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 987.683,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 330.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Orders",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 306.025,
+                "y": 996.983
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 1005.383,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 306.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 86.100,
+                "x": 314.950,
+                "y": 1013.108
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 1022.292,
+                  "end": 13,
+                  "start": 0,
+                  "width": 86.100,
+                  "x": 314.950
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Stores orders",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:q",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 572.468,
+                  "y": 973.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 566.000,
+                  "x1": 568.896,
+                  "x2": 566.000,
+                  "y": 951.209,
+                  "y1": 973.021,
+                  "y2": 963.256
+                },
+                {
+                  "cmd": "C",
+                  "x": 572.468,
+                  "x1": 566.000,
+                  "x2": 568.896,
+                  "y": 929.396,
+                  "y1": 939.162,
+                  "y2": 929.396
+                },
+                {
+                  "cmd": "L",
+                  "x": 794.936,
+                  "y": 929.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 801.403,
+                  "x1": 798.508,
+                  "x2": 801.403,
+                  "y": 951.209,
+                  "y1": 929.396,
+                  "y2": 939.162
+                },
+                {
+                  "cmd": "C",
+                  "x": 794.936,
+                  "x1": 801.403,
+                  "x2": 798.508,
+                  "y": 973.021,
+                  "y1": 963.256,
+                  "y2": 973.021
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 794.936,
+                  "y": 929.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 788.468,
+                  "x1": 791.363,
+                  "x2": 788.468,
+                  "y": 951.209,
+                  "y1": 929.396,
+                  "y2": 939.162
+                },
+                {
+                  "cmd": "C",
+                  "x": 794.936,
+                  "x1": 788.468,
+                  "x2": 791.363,
+                  "y": 973.021,
+                  "y1": 963.256,
+                  "y2": 973.021
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 649.514,
+                "y": 934.396
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 945.596,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 649.514
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 625.259,
+                "y": 954.896
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 963.296,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 625.259
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 344.378,
+                  "y": 625.489
+                },
+                {
+                  "cmd": "L",
+                  "x": 516.000,
+                  "y": 602.150
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 507.756,
+                  "y": 608.317
+                },
+                {
+                  "cmd": "L",
+                  "x": 516.991,
+                  "y": 602.015
+                },
+                {
+                  "cmd": "L",
+                  "x": 506.408,
+                  "y": 598.408
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 430.189,
+                "y": 606.319
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 615.919,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 430.189
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 593.839,
+                  "y": 632.950
+                },
+                {
+                  "cmd": "C",
+                  "x": 397.280,
+                  "x1": 561.080,
+                  "x2": 495.560,
+                  "y": 930.481,
+                  "y1": 732.127,
+                  "y2": 831.304
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 400.063,
+                  "y": 920.569
+                },
+                {
+                  "cmd": "L",
+                  "x": 396.576,
+                  "y": 931.191
+                },
+                {
+                  "cmd": "L",
+                  "x": 407.167,
+                  "y": 927.608
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 495.560,
+                "y": 774.215
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 783.815,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 495.560
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Writes",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 568.777,
+                  "y": 541.975
+                },
+                {
+                  "cmd": "C",
+                  "x": 313.223,
+                  "x1": 526.185,
+                  "x2": 441.000,
+                  "y": 331.475,
+                  "y1": 471.808,
+                  "y2": 401.642
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 323.519,
+                  "y": 331.424
+                },
+                {
+                  "cmd": "L",
+                  "x": 312.347,
+                  "y": 330.994
+                },
+                {
+                  "cmd": "L",
+                  "x": 318.705,
+                  "y": 340.190
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 129.600,
+                "x": 441.000,
+                "y": 429.225
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 438.825,
+                  "end": 19,
+                  "start": 0,
+                  "width": 129.600,
+                  "x": 441.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails using",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 484.200,
+                "y": 446.225
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 455.825,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 484.200
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[SMTP]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 48.000,
+            "x": 275.702,
+            "y": 77.200
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 90.000,
+              "end": 5,
+              "start": 0,
+              "width": 48.000,
+              "x": 275.702
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Phone",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 1051.403
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:m",
+      "boundary:e",
+      "element:a",
+      "element:b",
+      "boundary:s",
+      "element:d",
+      "element:q",
+      "rel:0",
+      "rel:1",
+      "rel:2"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Phone"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "External Software System: Mail. Sends mail",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 90.975,
+            "width": 216.000,
+            "x": 150.000,
+            "y": 240.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 90.975,
+              "width": 216.000,
+              "x": 150.000,
+              "y": 240.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:m",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 206.025,
+            "y": 260.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 287,
+            "endColumn": 36,
+            "endLine": 11,
+            "start": 252,
+            "startColumn": 1,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Person: Customer. Buys things",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 176.921,
+            "width": 216.000,
+            "x": 200.000,
+            "y": 541.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 176.921,
+              "width": 216.000,
+              "x": 200.000,
+              "y": 541.975
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:a",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 73.920,
+            "x": 271.040,
+            "y": 647.921
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 99,
+            "endColumn": 39,
+            "endLine": 4,
+            "start": 63,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Shop. Sells things",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 90.975,
+            "width": 216.000,
+            "x": 516.000,
+            "y": 541.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 90.975,
+              "width": 216.000,
+              "x": 516.000,
+              "y": 541.975
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:b",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 572.025,
+            "y": 561.975
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 135,
+            "endColumn": 36,
+            "endLine": 5,
+            "start": 102,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Orders. Stores orders",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 118.482,
+            "width": 216.000,
+            "x": 250.000,
+            "y": 929.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 118.482,
+              "width": 216.000,
+              "x": 250.000,
+              "y": 929.396
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:d",
+          "kind": "node",
+          "labelBounds": {
+            "height": 50.975,
+            "width": 103.950,
+            "x": 306.025,
+            "y": 976.483
+          },
+          "parent": "boundary:s",
+          "sourceRange": {
+            "end": 216,
+            "endColumn": 43,
+            "endLine": 7,
+            "start": 178,
+            "startColumn": 5,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Events",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 43.625,
+            "width": 235.403,
+            "x": 566.000,
+            "y": 929.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 43.625,
+              "width": 235.403,
+              "x": 566.000,
+              "y": 929.396
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:q",
+          "kind": "node",
+          "labelBounds": {
+            "height": 33.625,
+            "width": 103.950,
+            "x": 625.259,
+            "y": 934.396
+          },
+          "parent": "boundary:s",
+          "sourceRange": {
+            "end": 245,
+            "endColumn": 29,
+            "endLine": 8,
+            "start": 221,
+            "startColumn": 5,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Enterprise [ENTERPRISE]",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 707.904,
+            "width": 751.403,
+            "x": 150.000,
+            "y": 439.975
+          },
+          "hitShape": {
+            "box": {
+              "height": 705.904,
+              "width": 751.403,
+              "x": 150.000,
+              "y": 441.975
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:e",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 43.750,
+            "width": 105.600,
+            "x": 472.902,
+            "y": 439.975
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 59,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 22,
+            "startColumn": 1,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Back office [SYSTEM]",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 270.482,
+            "width": 651.403,
+            "x": 200.000,
+            "y": 827.396
+          },
+          "hitShape": {
+            "box": {
+              "height": 268.482,
+              "width": 651.403,
+              "x": 200.000,
+              "y": 829.396
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:s",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 43.750,
+            "width": 110.880,
+            "x": 470.262,
+            "y": 827.396
+          },
+          "parent": "boundary:e",
+          "sourceRange": {
+            "end": 172,
+            "endColumn": 37,
+            "endLine": 6,
+            "start": 138,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Shop: Uses",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 33.339,
+            "width": 181.622,
+            "x": 339.378,
+            "y": 597.150
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 344.378,
+                "y": 625.489
+              },
+              {
+                "x": 516.000,
+                "y": 602.150
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 430.189,
+            "y": 606.319
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 305,
+            "endColumn": 18,
+            "endLine": 12,
+            "start": 288,
+            "startColumn": 1,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Shop to Orders: Writes",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 307.531,
+            "width": 206.559,
+            "x": 392.280,
+            "y": 627.950
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 593.839,
+                "y": 632.950
+              },
+              {
+                "x": 580.019,
+                "y": 670.141
+              },
+              {
+                "x": 563.127,
+                "y": 707.333
+              },
+              {
+                "x": 543.164,
+                "y": 744.524
+              },
+              {
+                "x": 520.130,
+                "y": 781.715
+              },
+              {
+                "x": 494.024,
+                "y": 818.907
+              },
+              {
+                "x": 464.847,
+                "y": 856.098
+              },
+              {
+                "x": 432.599,
+                "y": 893.290
+              },
+              {
+                "x": 397.280,
+                "y": 930.481
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 43.200,
+            "x": 495.560,
+            "y": 774.215
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 325,
+            "endColumn": 20,
+            "endLine": 13,
+            "start": 306,
+            "startColumn": 1,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Shop to Mail: Sends e-mails using [SMTP]",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 220.500,
+            "width": 265.554,
+            "x": 308.223,
+            "y": 326.475
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 568.777,
+                "y": 541.975
+              },
+              {
+                "x": 550.808,
+                "y": 515.662
+              },
+              {
+                "x": 528.847,
+                "y": 489.350
+              },
+              {
+                "x": 502.892,
+                "y": 463.037
+              },
+              {
+                "x": 472.944,
+                "y": 436.725
+              },
+              {
+                "x": 439.003,
+                "y": 410.412
+              },
+              {
+                "x": 401.070,
+                "y": 384.100
+              },
+              {
+                "x": 359.143,
+                "y": 357.788
+              },
+              {
+                "x": 313.223,
+                "y": 331.475
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 32.000,
+            "width": 129.600,
+            "x": 441.000,
+            "y": 429.225
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 366,
+            "endColumn": 41,
+            "endLine": 14,
+            "start": 326,
+            "startColumn": 1,
+            "startLine": 14
+          }
+        }
+      ],
+      "height": 1247.879,
+      "ops": [
+        {
+          "element": "boundary:e",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 705.904,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 751.403,
+              "x": 150.000,
+              "y": 441.975
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 105.600,
+                "x": 472.902,
+                "y": 439.975
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 452.775,
+                  "end": 10,
+                  "start": 0,
+                  "width": 105.600,
+                  "x": 472.902
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Enterprise",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 475.302,
+                "y": 466.225
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 477.425,
+                  "end": 12,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 475.302
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[ENTERPRISE]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "boundary:s",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 268.482,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 651.403,
+              "x": 200.000,
+              "y": 829.396
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 110.880,
+                "x": 470.262,
+                "y": 827.396
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 840.196,
+                  "end": 11,
+                  "start": 0,
+                  "width": 110.880,
+                  "x": 470.262
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Back office",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 67.200,
+                "x": 492.102,
+                "y": 853.646
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 864.846,
+                  "end": 8,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 492.102
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[SYSTEM]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:m",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 150.000,
+              "y": 240.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 239.520,
+                "y": 260.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 271.700,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 239.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mail",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 206.025,
+                "y": 281.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 289.400,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 206.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 65.436,
+                "x": 225.282,
+                "y": 297.125
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 306.309,
+                  "end": 10,
+                  "start": 0,
+                  "width": 65.436,
+                  "x": 225.282
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Sends mail",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:a",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 200.000,
+              "y": 627.921
+            },
+            {
+              "centerX": 308.000,
+              "centerY": 591.655,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 271.040,
+                "y": 647.921
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 659.121,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 271.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 282.800,
+                "y": 668.421
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 676.821,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 282.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 72.324,
+                "x": 271.838,
+                "y": 684.546
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 693.730,
+                  "end": 11,
+                  "start": 0,
+                  "width": 72.324,
+                  "x": 271.838
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Buys things",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:b",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "height": 90.975,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 516.000,
+              "y": 541.975
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 36.960,
+                "x": 605.520,
+                "y": 561.975
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 573.175,
+                  "end": 4,
+                  "start": 0,
+                  "width": 36.960,
+                  "x": 605.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Shop",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 572.025,
+                "y": 582.475
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 590.875,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 572.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 79.212,
+                "x": 584.394,
+                "y": 598.600
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 607.784,
+                  "end": 12,
+                  "start": 0,
+                  "width": 79.212,
+                  "x": 584.394
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Sells things",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:d",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 250.000,
+                  "y": 945.232
+                },
+                {
+                  "cmd": "C",
+                  "x": 358.000,
+                  "x1": 250.000,
+                  "x2": 298.353,
+                  "y": 929.396,
+                  "y1": 936.486,
+                  "y2": 929.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 466.000,
+                  "x1": 417.647,
+                  "x2": 466.000,
+                  "y": 945.232,
+                  "y1": 929.396,
+                  "y2": 936.486
+                },
+                {
+                  "cmd": "L",
+                  "x": 466.000,
+                  "y": 1032.043
+                },
+                {
+                  "cmd": "C",
+                  "x": 358.000,
+                  "x1": 466.000,
+                  "x2": 417.647,
+                  "y": 1047.879,
+                  "y1": 1040.789,
+                  "y2": 1047.879
+                },
+                {
+                  "cmd": "C",
+                  "x": 250.000,
+                  "x1": 298.353,
+                  "x2": 250.000,
+                  "y": 1032.043,
+                  "y1": 1047.879,
+                  "y2": 1040.789
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 250.000,
+                  "y": 945.232
+                },
+                {
+                  "cmd": "C",
+                  "x": 358.000,
+                  "x1": 250.000,
+                  "x2": 298.353,
+                  "y": 961.068,
+                  "y1": 953.978,
+                  "y2": 961.068
+                },
+                {
+                  "cmd": "C",
+                  "x": 466.000,
+                  "x1": 417.647,
+                  "x2": 466.000,
+                  "y": 945.232,
+                  "y1": 961.068,
+                  "y2": 953.978
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 330.280,
+                "y": 976.483
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 987.683,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 330.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Orders",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 306.025,
+                "y": 996.983
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 1005.383,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 306.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 14.350,
+                "width": 86.100,
+                "x": 314.950,
+                "y": 1013.108
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 1022.292,
+                  "end": 13,
+                  "start": 0,
+                  "width": 86.100,
+                  "x": 314.950
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Stores orders",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:q",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 572.468,
+                  "y": 973.021
+                },
+                {
+                  "cmd": "C",
+                  "x": 566.000,
+                  "x1": 568.896,
+                  "x2": 566.000,
+                  "y": 951.209,
+                  "y1": 973.021,
+                  "y2": 963.256
+                },
+                {
+                  "cmd": "C",
+                  "x": 572.468,
+                  "x1": 566.000,
+                  "x2": 568.896,
+                  "y": 929.396,
+                  "y1": 939.162,
+                  "y2": 929.396
+                },
+                {
+                  "cmd": "L",
+                  "x": 794.936,
+                  "y": 929.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 801.403,
+                  "x1": 798.508,
+                  "x2": 801.403,
+                  "y": 951.209,
+                  "y1": 929.396,
+                  "y2": 939.162
+                },
+                {
+                  "cmd": "C",
+                  "x": 794.936,
+                  "x1": 801.403,
+                  "x2": 798.508,
+                  "y": 973.021,
+                  "y1": 963.256,
+                  "y2": 973.021
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 794.936,
+                  "y": 929.396
+                },
+                {
+                  "cmd": "C",
+                  "x": 788.468,
+                  "x1": 791.363,
+                  "x2": 788.468,
+                  "y": 951.209,
+                  "y1": 929.396,
+                  "y2": 939.162
+                },
+                {
+                  "cmd": "C",
+                  "x": 794.936,
+                  "x1": 788.468,
+                  "x2": 791.363,
+                  "y": 973.021,
+                  "y1": 963.256,
+                  "y2": 973.021
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 649.514,
+                "y": 934.396
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 945.596,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 649.514
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 625.259,
+                "y": 954.896
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 963.296,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 625.259
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 344.378,
+                  "y": 625.489
+                },
+                {
+                  "cmd": "L",
+                  "x": 516.000,
+                  "y": 602.150
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 507.756,
+                  "y": 608.317
+                },
+                {
+                  "cmd": "L",
+                  "x": 516.991,
+                  "y": 602.015
+                },
+                {
+                  "cmd": "L",
+                  "x": 506.408,
+                  "y": 598.408
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 430.189,
+                "y": 606.319
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 615.919,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 430.189
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 593.839,
+                  "y": 632.950
+                },
+                {
+                  "cmd": "C",
+                  "x": 397.280,
+                  "x1": 561.080,
+                  "x2": 495.560,
+                  "y": 930.481,
+                  "y1": 732.127,
+                  "y2": 831.304
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 400.063,
+                  "y": 920.569
+                },
+                {
+                  "cmd": "L",
+                  "x": 396.576,
+                  "y": 931.191
+                },
+                {
+                  "cmd": "L",
+                  "x": 407.167,
+                  "y": 927.608
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 495.560,
+                "y": 774.215
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 783.815,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 495.560
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Writes",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 568.777,
+                  "y": 541.975
+                },
+                {
+                  "cmd": "C",
+                  "x": 313.223,
+                  "x1": 526.185,
+                  "x2": 441.000,
+                  "y": 331.475,
+                  "y1": 471.808,
+                  "y2": 401.642
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 323.519,
+                  "y": 331.424
+                },
+                {
+                  "cmd": "L",
+                  "x": 312.347,
+                  "y": 330.994
+                },
+                {
+                  "cmd": "L",
+                  "x": 318.705,
+                  "y": 340.190
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 129.600,
+                "x": 441.000,
+                "y": 429.225
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 438.825,
+                  "end": 19,
+                  "start": 0,
+                  "width": 129.600,
+                  "x": 441.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails using",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 484.200,
+                "y": 446.225
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 455.825,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 484.200
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[SMTP]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 48.000,
+            "x": 275.702,
+            "y": 77.200
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 90.000,
+              "end": 5,
+              "start": 0,
+              "width": 48.000,
+              "x": 275.702
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Phone",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 1051.403
+    },
+    "streaming": false,
+    "widthClass": "w1600"
+  }
+]

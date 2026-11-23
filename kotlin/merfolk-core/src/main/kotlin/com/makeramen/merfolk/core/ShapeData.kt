@@ -391,6 +391,52 @@ internal object ShapeDataYaml {
         return k == line.length || line[k] == '#'
     }
 
+    /**
+     * The scalar a block (text with a line break) loads as when it holds no mapping but one scalar on
+     * one line: a plain scalar (resolved as js-yaml's JSON schema does) or a quoted string, with at most
+     * a comment after it; null when it holds anything else (a mapping, more lines, what merfolk cannot
+     * read). js-yaml then returns that scalar as the document, not a mapping.
+     */
+    fun scalarDocument(metadata: String): YamlScalar? {
+        if (metadata.indexOf('\n') < 0) return null
+        for (i in metadata.indices) {
+            if (metadata[i].code == 0x0D || nonPrintable(metadata, i)) return null
+        }
+        var only: String? = null
+        for (line in metadata.split('\n')) {
+            if (isEmptyLine(line)) continue
+            if (only != null) return null
+            only = line
+        }
+        val line = only ?: return null
+        var start = 0
+        while (start < line.length && line[start] == ' ') start++
+        if (start >= line.length || line[start] == '\t') return null
+        // `---` and `...` at the line start are document markers.
+        if (start == 0 && (line.startsWith("---") || line.startsWith("..."))) return null
+        val c = Cursor(line)
+        c.i = start
+        if (line[start] == '"' || line[start] == '\'') {
+            val q = quoted(c, true)
+            val text = q.text ?: return null
+            val after = c.i
+            while (c.i < line.length && isBlank(line[c.i])) c.i++
+            if (c.i < line.length && (line[c.i] != '#' || c.i == after)) return null
+            return YamlScalar.Text(text)
+        }
+        if (!plainStart(line, start, false)) return null
+        var end = start
+        while (c.i < line.length) {
+            val ch = line[c.i]
+            // `: ` (or a `:` ending the line) would make it a mapping.
+            if (ch == ':' && (c.i + 1 >= line.length || isBlank(line[c.i + 1]))) return null
+            if (ch == '#' && c.i > start && isBlank(line[c.i - 1])) break
+            c.i++
+            if (!isBlank(ch)) end = c.i
+        }
+        return resolve(line.substring(start, end))
+    }
+
     private fun block(metadata: String): Outcome {
         val lines = (metadata + "\n").split('\n')
         val values = LinkedHashMap<String, YamlScalar>()

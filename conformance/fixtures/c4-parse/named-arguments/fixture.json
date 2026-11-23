@@ -1,0 +1,12 @@
+{
+  "description": "$key=\"value\" arguments as c4Db stores them: under their own key in a later slot, wrapped as {text} for label, descr, techn and type; an alias or label written as one is kept whole, so the element can never be found again; empty arguments.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Block shape data with nothing in it loads as null, which Mermaid's database reads: MF1007.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

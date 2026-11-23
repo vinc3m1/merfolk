@@ -152,6 +152,37 @@ internal object JsNumber {
     }
 
     /**
+     * JavaScript's `parseInt(s)` with no radix (ECMAScript's parseInt): white space before it is
+     * dropped, then an optional sign, then `0x` or `0X` for hexadecimal, then the longest run of digits
+     * (anything after is ignored); NaN when there is none. `-0` is negative zero.
+     */
+    fun parseInt(s: String): Double {
+        var i = 0
+        val n = s.length
+        while (i < n && CharClasses.isJsSpace(s[i])) i++
+        var negative = false
+        if (i < n && (s[i] == '+' || s[i] == '-')) {
+            negative = s[i] == '-'
+            i++
+        }
+        var radix = 10
+        if (i + 1 < n && s[i] == '0' && (s[i + 1] == 'x' || s[i + 1] == 'X')) {
+            radix = 16
+            i += 2
+        }
+        val start = i
+        while (i < n) {
+            val c = s[i]
+            val ok = if (radix == 10) CharClasses.isDigit(c) else CharClasses.isDigit(c) || c in 'a'..'f' || c in 'A'..'F'
+            if (!ok) break
+            i++
+        }
+        if (i == start) return Double.NaN
+        val v = if (radix == 10) parse(s.substring(start, i)) else radixInteger(s, start, i, 16)
+        return if (negative) -v else v
+    }
+
+    /**
      * The digits of [s] from [start] to [end] in [radix] (2, 8 or 16) as a double, rounded once to
      * the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
      */

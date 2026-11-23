@@ -1,0 +1,72 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "Todo",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "Create Documentation",
+      "isGroup": false,
+      "label": "Create Documentation",
+      "level": 4,
+      "parentId": "Todo"
+    },
+    {
+      "id": "docs",
+      "isGroup": false,
+      "label": "Create Blog about the new diagram",
+      "level": 4,
+      "parentId": "Todo"
+    },
+    {
+      "id": "In progress",
+      "isGroup": true,
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "id6",
+      "isGroup": false,
+      "label": "Create renderer so that it works in all cases.",
+      "level": 4,
+      "parentId": "In progress"
+    },
+    {
+      "id": "id9",
+      "isGroup": true,
+      "label": "Ready for deploy",
+      "level": 2
+    },
+    {
+      "id": "id8",
+      "isGroup": false,
+      "label": "Design grammar",
+      "level": 4,
+      "parentId": "id9"
+    }
+  ],
+  "sections": [
+    {
+      "id": "Todo",
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "In progress",
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "id9",
+      "label": "Ready for deploy",
+      "level": 2
+    }
+  ]
+}

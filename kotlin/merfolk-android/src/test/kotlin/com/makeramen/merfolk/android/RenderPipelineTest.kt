@@ -97,7 +97,7 @@ class RenderPipelineTest {
 
     @Test
     fun anErrorFails() {
-        val result = render("requirementDiagram\n")
+        val result = render("info\n")
         result as RenderResult.Failed
         assertEquals(DiagnosticCode.NOT_A_FLOWCHART, result.diagnostics.first().code)
     }
@@ -106,12 +106,12 @@ class RenderPipelineTest {
     fun aFailureKeepsTheLastGoodDiagram() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val ready = MermaidRendering.next(RenderResult.Ready(good), true, MermaidState.Placeholder())
-        val failed = MermaidRendering.next(render("requirementDiagram\n"), true, ready)
+        val failed = MermaidRendering.next(render("info\n"), true, ready)
         failed as MermaidState.Failed
         assertSame(good, failed.lastGood)
         assertTrue(failed.message.startsWith("MF1001"))
         // Failing again keeps the same last good diagram.
-        val again = MermaidRendering.next(render("requirementDiagram\n"), true, failed) as MermaidState.Failed
+        val again = MermaidRendering.next(render("info\n"), true, failed) as MermaidState.Failed
         assertSame(good, again.lastGood)
     }
 
@@ -119,7 +119,7 @@ class RenderPipelineTest {
     fun errorsAreHeldBackWhileStreaming() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val ready = MermaidState.Ready(good)
-        assertSame(ready, MermaidRendering.next(render("requirementDiagram\n"), false, ready))
+        assertSame(ready, MermaidRendering.next(render("info\n"), false, ready))
     }
 
     @Test
@@ -311,6 +311,37 @@ class RenderPipelineTest {
         assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), host.palette(true, plain).color(actor))
         val main = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(0xff123456.toInt())))
         assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), main.palette(true, plain).color(activation))
+    }
+
+    @Test
+    fun theSceneCacheEvictsByWeightAndKeepsNoSceneHeavierThanItsCap() {
+        val scenes = (0 until 4).map { i ->
+            val source = "flowchart TD\n" + (0 until 10).joinToString("\n") { k -> "  w${i}x$k --> w${i}y$k" }
+            (render(source) as RenderResult.Ready).diagram.scene
+        }
+        val w = SceneCache.weight(scenes[0])
+        assertTrue(w > 40)
+        // Room for two by weight, ten by count: the third evicts the least recently used.
+        val cache = SceneCache(10, 2L * w + w / 2)
+        val keys = scenes.indices.map { RenderKey("k$it", null, "f", 14.0) }
+        cache[keys[0]] = scenes[0]
+        cache[keys[1]] = scenes[1]
+        assertSame(scenes[0], cache[keys[0]])
+        cache[keys[2]] = scenes[2]
+        assertNull(cache[keys[1]])
+        assertSame(scenes[0], cache[keys[0]])
+        assertSame(scenes[2], cache[keys[2]])
+        assertEquals(2L * w, cache.weight())
+        // Replacing a key counts it once.
+        cache[keys[2]] = scenes[3]
+        assertEquals(2L * w, cache.weight())
+        // A scene heavier than the whole cap is not kept, and evicts nothing.
+        val small = SceneCache(10, w.toLong() - 1)
+        small[keys[0]] = scenes[0]
+        assertNull(small[keys[0]])
+        assertEquals(0L, small.weight())
+        cache.clear()
+        assertEquals(0L, cache.weight())
     }
 
     @Test

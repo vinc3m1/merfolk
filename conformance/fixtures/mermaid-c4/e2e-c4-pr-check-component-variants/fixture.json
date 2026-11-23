@@ -1,0 +1,9 @@
+{
+  "description": "Smoke test covering all six C4Component element variants in one diagram: Component, Component_Ext, ComponentDb, ComponentDb_Ext, ComponentQueue and ComponentQueue_Ext.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/component-variants.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

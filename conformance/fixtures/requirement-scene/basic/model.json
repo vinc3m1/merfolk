@@ -1,0 +1,251 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "element:test_entity",
+        "name": "test_entity",
+        "range": {
+          "end": 283,
+          "endColumn": 25,
+          "endLine": 17,
+          "start": 263,
+          "startColumn": 5,
+          "startLine": 17
+        },
+        "type": "simulation"
+      },
+      {
+        "classes": [
+          "default"
+        ],
+        "docRef": "reqs/test_entity",
+        "elementId": "element:test_entity2",
+        "name": "test_entity2",
+        "range": {
+          "end": 338,
+          "endColumn": 26,
+          "endLine": 21,
+          "start": 317,
+          "startColumn": 5,
+          "startLine": 21
+        },
+        "type": "word doc"
+      }
+    ],
+    "relationships": [
+      {
+        "elementId": "relationship:0",
+        "range": {
+          "end": 435,
+          "endColumn": 41,
+          "endLine": 26,
+          "start": 399,
+          "startColumn": 5,
+          "startLine": 26
+        },
+        "source": "test_entity",
+        "target": "test_req2",
+        "type": "satisfies"
+      },
+      {
+        "elementId": "relationship:1",
+        "range": {
+          "end": 470,
+          "endColumn": 35,
+          "endLine": 27,
+          "start": 440,
+          "startColumn": 5,
+          "startLine": 27
+        },
+        "source": "test_req",
+        "target": "test_req2",
+        "type": "traces"
+      },
+      {
+        "elementId": "relationship:2",
+        "range": {
+          "end": 510,
+          "endColumn": 40,
+          "endLine": 28,
+          "start": 475,
+          "startColumn": 5,
+          "startLine": 28
+        },
+        "source": "test_req",
+        "target": "test_entity2",
+        "type": "contains"
+      },
+      {
+        "elementId": "relationship:3",
+        "range": {
+          "end": 548,
+          "endColumn": 38,
+          "endLine": 29,
+          "start": 515,
+          "startColumn": 5,
+          "startLine": 29
+        },
+        "source": "test_entity2",
+        "target": "test_req",
+        "type": "copies"
+      }
+    ],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:test_req",
+        "name": "test_req",
+        "range": {
+          "end": 45,
+          "endColumn": 26,
+          "endLine": 3,
+          "start": 24,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "requirementId": "1",
+        "risk": "High",
+        "text": "the test text.",
+        "type": "Requirement",
+        "verifyMethod": "Test"
+      },
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:test_req2",
+        "name": "test_req2",
+        "range": {
+          "end": 163,
+          "endColumn": 37,
+          "endLine": 10,
+          "start": 131,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "requirementId": "1.1",
+        "risk": "Low",
+        "text": "the second test text.",
+        "type": "Functional Requirement",
+        "verifyMethod": "Inspection"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 125,
+        "endColumn": 6,
+        "endLine": 8,
+        "start": 24,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 257,
+        "endColumn": 6,
+        "endLine": 15,
+        "start": 131,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 311,
+        "endColumn": 6,
+        "endLine": 19,
+        "start": 263,
+        "startColumn": 5,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 393,
+        "endColumn": 6,
+        "endLine": 24,
+        "start": 317,
+        "startColumn": 5,
+        "startLine": 21
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 435,
+        "endColumn": 41,
+        "endLine": 26,
+        "start": 399,
+        "startColumn": 5,
+        "startLine": 26
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 470,
+        "endColumn": 35,
+        "endLine": 27,
+        "start": 440,
+        "startColumn": 5,
+        "startLine": 27
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 510,
+        "endColumn": 40,
+        "endLine": 28,
+        "start": 475,
+        "startColumn": 5,
+        "startLine": 28
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 548,
+        "endColumn": 38,
+        "endLine": 29,
+        "start": 515,
+        "startColumn": 5,
+        "startLine": 29
+      }
+    }
+  ]
+}

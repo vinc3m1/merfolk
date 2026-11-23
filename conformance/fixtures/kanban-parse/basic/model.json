@@ -1,0 +1,209 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:Create Documentation",
+            "id": "Create Documentation",
+            "label": "Create Documentation",
+            "level": 4,
+            "range": {
+              "end": 40,
+              "endColumn": 27,
+              "endLine": 3,
+              "start": 18,
+              "startColumn": 5,
+              "startLine": 3
+            }
+          },
+          {
+            "elementId": "card:docs",
+            "id": "docs",
+            "label": "Create Blog about the new diagram",
+            "level": 4,
+            "range": {
+              "end": 84,
+              "endColumn": 44,
+              "endLine": 4,
+              "start": 45,
+              "startColumn": 5,
+              "startLine": 4
+            }
+          }
+        ],
+        "elementId": "column:Todo",
+        "id": "Todo",
+        "label": "Todo",
+        "level": 2,
+        "range": {
+          "end": 13,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "cards": [
+          {
+            "elementId": "card:id6",
+            "id": "id6",
+            "label": "Create renderer so that it works in all cases.",
+            "level": 4,
+            "range": {
+              "end": 156,
+              "endColumn": 56,
+              "endLine": 6,
+              "start": 105,
+              "startColumn": 5,
+              "startLine": 6
+            }
+          }
+        ],
+        "elementId": "column:In progress",
+        "id": "In progress",
+        "label": "In progress",
+        "level": 2,
+        "range": {
+          "end": 100,
+          "endColumn": 16,
+          "endLine": 5,
+          "start": 87,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "cards": [
+          {
+            "elementId": "card:id8",
+            "id": "id8",
+            "label": "Design grammar",
+            "level": 4,
+            "range": {
+              "end": 204,
+              "endColumn": 24,
+              "endLine": 8,
+              "start": 185,
+              "startColumn": 5,
+              "startLine": 8
+            }
+          }
+        ],
+        "elementId": "column:id9",
+        "id": "id9",
+        "label": "Ready for deploy",
+        "level": 2,
+        "range": {
+          "end": 180,
+          "endColumn": 24,
+          "endLine": 7,
+          "start": 159,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 41,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 85,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 101,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 157,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 205,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 181,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

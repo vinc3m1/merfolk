@@ -1,0 +1,49 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "x",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "L"
+      },
+      "link": "V",
+      "nodeType": "node",
+      "parentBoundary": "global"
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Deployment",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "i",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "I"
+      },
+      "parentBoundary": "x",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ]
+}

@@ -912,7 +912,7 @@ internal object SceneEr {
     private fun ceilOf(v: Double): Double = ceil(v)
 
     /** [ops] (a marker's) with their outlines [width] wide, as Mermaid's neo markers are as wide as the line. */
-    private fun widened(ops: List<DrawOp>, width: Double): List<DrawOp> {
+    fun widened(ops: List<DrawOp>, width: Double): List<DrawOp> {
         val out = ArrayList<DrawOp>(ops.size)
         for (op in ops) {
             out.add(
@@ -964,7 +964,7 @@ internal object SceneEr {
     }
 
     /** The points of [commands] for a hit shape: each curve as [CURVE_PIECES] straight pieces. */
-    private fun piecesOf(commands: List<PathCommand>, hit: MutableList<Point>) {
+    fun piecesOf(commands: List<PathCommand>, hit: MutableList<Point>) {
         var atX = 0.0
         var atY = 0.0
         for (c in commands) {
@@ -1002,7 +1002,7 @@ internal object SceneEr {
     }
 
     /** [path] as scene commands, the points of its hit shape added to [hit] (SceneBuilder's, for Pele's paths). */
-    private fun commands(path: EdgePath, hit: MutableList<Point>): List<PathCommand> {
+    fun commands(path: EdgePath, hit: MutableList<Point>): List<PathCommand> {
         val out = ArrayList<PathCommand>(path.ops.size)
         var a = 0
         var atX = 0.0
@@ -1054,7 +1054,7 @@ internal object SceneEr {
         return out
     }
 
-    private fun boundsOf(points: List<Point>): Box {
+    fun boundsOf(points: List<Point>): Box {
         if (points.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)
         var minX = points[0].x
         var minY = points[0].y

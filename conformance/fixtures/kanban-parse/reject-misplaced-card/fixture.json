@@ -1,0 +1,12 @@
+{
+  "description": "A node after a card indented less than the first column: MF1761; lenient mode warns once and goes on.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

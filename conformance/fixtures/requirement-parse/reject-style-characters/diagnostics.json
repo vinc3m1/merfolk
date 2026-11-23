@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '.'",
+      "range": {
+        "end": 60,
+        "endColumn": 24,
+        "endLine": 4,
+        "start": 59,
+        "startColumn": 23,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after the styles, found '%'",
+      "range": {
+        "end": 80,
+        "endColumn": 17,
+        "endLine": 5,
+        "start": 79,
+        "startColumn": 16,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '.'",
+      "range": {
+        "end": 60,
+        "endColumn": 24,
+        "endLine": 4,
+        "start": 59,
+        "startColumn": 23,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

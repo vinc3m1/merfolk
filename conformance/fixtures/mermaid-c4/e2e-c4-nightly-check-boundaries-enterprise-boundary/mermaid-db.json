@@ -1,0 +1,45 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b",
+      "label": {
+        "text": "Enterprise"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "s",
+      "descr": {
+        "text": "inside the enterprise boundary"
+      },
+      "label": {
+        "text": "System"
+      },
+      "parentBoundary": "b",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "Enterprise boundary"
+}

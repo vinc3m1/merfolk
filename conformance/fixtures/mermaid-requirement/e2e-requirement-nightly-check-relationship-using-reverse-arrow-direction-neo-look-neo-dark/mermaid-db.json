@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "docs/design.md",
+      "name": "design_doc",
+      "type": "document"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "sys_req",
+      "src": "design_doc",
+      "type": "copies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "sys_req",
+      "requirementId": "10",
+      "risk": "High",
+      "text": "system level requirement.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

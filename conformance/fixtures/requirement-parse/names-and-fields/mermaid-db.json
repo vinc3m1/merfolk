@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "https://example.com/x",
+      "name": "word doc",
+      "type": "test suite"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "word doc",
+      "src": "An Example",
+      "type": "traces"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "An Example",
+      "requirementId": "1.2.3",
+      "risk": "",
+      "text": "quoted: text, with **Markdown**",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

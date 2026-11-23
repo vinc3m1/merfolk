@@ -1,0 +1,532 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:c1",
+        "fields": {
+          "alias": "c1",
+          "label": {
+            "text": "Internet Banking"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "CONTAINER"
+          }
+        },
+        "range": {
+          "end": 164,
+          "endColumn": 46,
+          "endLine": 4,
+          "start": 121,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      }
+    ],
+    "boundaryInRow": "1",
+    "c4Type": "C4Container",
+    "elements": [
+      {
+        "elementId": "element:customer",
+        "fields": {
+          "alias": "customer",
+          "descr": {
+            "text": "A customer of the bank"
+          },
+          "label": {
+            "text": "Customer"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 118,
+          "endColumn": 57,
+          "endLine": 3,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "element:spa",
+        "fields": {
+          "alias": "spa",
+          "descr": {
+            "text": "The banking functions in the browser"
+          },
+          "label": {
+            "text": "Single-Page App"
+          },
+          "parentBoundary": "c1",
+          "techn": {
+            "text": "JavaScript, Angular"
+          },
+          "typeC4Shape": {
+            "text": "container"
+          }
+        },
+        "range": {
+          "end": 266,
+          "endColumn": 101,
+          "endLine": 5,
+          "start": 170,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "element:api",
+        "fields": {
+          "alias": "api",
+          "descr": {
+            "text": "Banking functions over a JSON API"
+          },
+          "label": {
+            "text": "API Application"
+          },
+          "parentBoundary": "c1",
+          "techn": {
+            "text": "Java, Spring MVC"
+          },
+          "typeC4Shape": {
+            "text": "container"
+          }
+        },
+        "range": {
+          "end": 361,
+          "endColumn": 95,
+          "endLine": 6,
+          "start": 271,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "element:db",
+        "fields": {
+          "alias": "db",
+          "descr": {
+            "text": "Users, hashed credentials, access logs"
+          },
+          "label": {
+            "text": "Database"
+          },
+          "parentBoundary": "c1",
+          "techn": {
+            "text": "SQL Database"
+          },
+          "typeC4Shape": {
+            "text": "container_db"
+          }
+        },
+        "range": {
+          "end": 451,
+          "endColumn": 90,
+          "endLine": 7,
+          "start": 366,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "element:events",
+        "fields": {
+          "alias": "events",
+          "descr": {
+            "text": "Account events"
+          },
+          "label": {
+            "text": "Events"
+          },
+          "parentBoundary": "c1",
+          "techn": {
+            "text": "Kafka"
+          },
+          "typeC4Shape": {
+            "text": "container_queue"
+          }
+        },
+        "range": {
+          "end": 515,
+          "endColumn": 64,
+          "endLine": 8,
+          "start": 456,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "element:bank",
+        "fields": {
+          "alias": "bank",
+          "descr": {
+            "text": "The core banking information"
+          },
+          "label": {
+            "text": "Mainframe Banking System"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system"
+          }
+        },
+        "range": {
+          "end": 598,
+          "endColumn": 79,
+          "endLine": 10,
+          "start": 522,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      }
+    ],
+    "rels": [
+      {
+        "elementId": "rel:0",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "customer",
+          "label": {
+            "text": "Uses"
+          },
+          "techn": {
+            "text": "HTTPS"
+          },
+          "to": "spa",
+          "type": "rel"
+        },
+        "range": {
+          "end": 636,
+          "endColumn": 38,
+          "endLine": 11,
+          "start": 601,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "rel:1",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "spa",
+          "label": {
+            "text": "Calls"
+          },
+          "techn": {
+            "text": "JSON/HTTPS"
+          },
+          "to": "api",
+          "type": "birel"
+        },
+        "range": {
+          "end": 677,
+          "endColumn": 41,
+          "endLine": 12,
+          "start": 639,
+          "startColumn": 3,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "rel:2",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "api",
+          "label": {
+            "text": "Reads from and writes to"
+          },
+          "techn": {
+            "text": "JDBC"
+          },
+          "to": "db",
+          "type": "rel"
+        },
+        "range": {
+          "end": 728,
+          "endColumn": 51,
+          "endLine": 13,
+          "start": 680,
+          "startColumn": 3,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "rel:3",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "api",
+          "label": {
+            "text": "Publishes to"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "events",
+          "type": "rel"
+        },
+        "range": {
+          "end": 763,
+          "endColumn": 35,
+          "endLine": 14,
+          "start": 731,
+          "startColumn": 3,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "rel:4",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "api",
+          "label": {
+            "text": "Uses"
+          },
+          "techn": {
+            "text": "XML/HTTPS"
+          },
+          "to": "bank",
+          "type": "rel"
+        },
+        "range": {
+          "end": 801,
+          "endColumn": 38,
+          "endLine": 15,
+          "start": 766,
+          "startColumn": 3,
+          "startLine": 15
+        }
+      }
+    ],
+    "shapeInRow": "2",
+    "title": "Containers of the Internet Banking System",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 166,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 267,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 170,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 362,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 271,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 452,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 366,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 516,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 456,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 520,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 518,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 599,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 522,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 637,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 601,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 678,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 639,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 729,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 680,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 764,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 731,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 802,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 766,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 864,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 804,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    }
+  ]
+}

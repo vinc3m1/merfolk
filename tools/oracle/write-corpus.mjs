@@ -21,8 +21,7 @@ if (!FAMILIES[family]) {
   process.exit(2);
 }
 // The families merfolk does not parse yet: their new fixtures start pending in both languages.
-const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'sankey'];
-const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'architecture', 'packet'];
+const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'sankey', 'architecture', 'packet', 'kanban', 'requirement', 'c4'];
 await setup(opt.modules);
 const FAMILY = 'mermaid-' + family;
 const NOUN = {
@@ -44,6 +43,9 @@ const NOUN = {
   block: 'Block diagram',
   architecture: 'Architecture diagram',
   packet: 'Packet diagram',
+  kanban: 'Kanban board',
+  requirement: 'Requirement diagram',
+  c4: 'C4 diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

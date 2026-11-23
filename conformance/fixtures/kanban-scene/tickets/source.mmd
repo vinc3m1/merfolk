@@ -1,0 +1,10 @@
+---
+config:
+  kanban:
+    ticketBaseUrl: 'https://example.com/browse/#TICKET#'
+---
+kanban
+  todo[Todo]
+    a[Write the docs]@{ ticket: MC-1, priority: 'Low' }
+    b[A card with a long ticket]@{ ticket: 'a very long ticket name that wraps', assigned: 'someone with a long name' }
+    c[Medium]@{ priority: Medium }

@@ -1,0 +1,12 @@
+{
+  "description": "UpdateElementStyle on an element and a boundary, UpdateRelStyle with offsets read by parseInt (a $key in a colour slot keeps its text), UpdateLayoutConfig by parseInt, kept only when at least 1.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

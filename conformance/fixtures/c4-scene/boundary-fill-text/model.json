@@ -1,0 +1,317 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:light",
+        "fields": {
+          "alias": "light",
+          "bgColor": "#ffeecc",
+          "label": {
+            "text": "Light fill"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 40,
+          "endColumn": 31,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "boundary:dark",
+        "fields": {
+          "alias": "dark",
+          "bgColor": "#202040",
+          "label": {
+            "text": "Dark fill"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 93,
+          "endColumn": 29,
+          "endLine": 5,
+          "start": 65,
+          "startColumn": 1,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "boundary:plain",
+        "fields": {
+          "alias": "plain",
+          "label": {
+            "text": "No fill"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 146,
+          "endColumn": 28,
+          "endLine": 8,
+          "start": 119,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:e",
+        "fields": {
+          "alias": "e",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Clerk"
+          },
+          "parentBoundary": "light",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 62,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 44,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "element:f",
+        "fields": {
+          "alias": "f",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ledger"
+          },
+          "parentBoundary": "dark",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 116,
+          "endColumn": 22,
+          "endLine": 6,
+          "start": 97,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "element:g",
+        "fields": {
+          "alias": "g",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Archive"
+          },
+          "parentBoundary": "plain",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 170,
+          "endColumn": 23,
+          "endLine": 9,
+          "start": 150,
+          "startColumn": 3,
+          "startLine": 9
+        }
+      }
+    ],
+    "rels": [],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 63,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 65,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 117,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 148,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 119,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 171,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 150,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 173,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 171,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 219,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 173,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 264,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 219,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

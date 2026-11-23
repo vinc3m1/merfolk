@@ -1,0 +1,12 @@
+{
+  "description": "Deployment nodes drawn solid, nested, two to a row as c4BoundaryInRow says; an empty one is a box of no size.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "A Person and a System each carrying a long description, with wrap enabled — verifies the description text actually wraps across multiple SVG tspan lines rather than overflowing on one line.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/description-wrapping.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

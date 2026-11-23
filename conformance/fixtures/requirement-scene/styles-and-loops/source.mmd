@@ -1,0 +1,14 @@
+requirementDiagram
+direction LR
+requirement a {
+id: 1
+text: "**bold** and *italic* text"
+}
+element b {
+}
+a - satisfies -> ghost
+a - traces -> a
+b - contains -> a
+style a fill:#f9f,stroke:#333,stroke-width:4px
+classDef green color:green
+class b green

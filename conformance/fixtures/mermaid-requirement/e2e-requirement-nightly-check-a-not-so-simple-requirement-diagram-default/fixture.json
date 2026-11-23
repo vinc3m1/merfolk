@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-not-so-simple-requirement-diagram-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-not-so-simple-requirement-diagram-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-not-so-simple-requirement-diagram-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-not-so-simple-requirement-diagram-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-not-so-simple-requirement-diagram-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "All 6 requirement kinds (requirement/functionalRequirement/performanceRequirement/interfaceRequirement/physicalRequirement/designConstraint), 3 elements, and 7 relationships of different types, in one diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-not-so-simple-requirement-diagram-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after '{', found 'id'",
+      "range": {
+        "end": 37,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 35,
+        "startColumn": 17,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after '{', found 'id'",
+      "range": {
+        "end": 37,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 35,
+        "startColumn": 17,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

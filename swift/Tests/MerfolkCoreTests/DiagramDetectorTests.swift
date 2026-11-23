@@ -30,7 +30,7 @@ struct DiagramDetectorTests {
         #expect(detect("stateDiagramFoo\ns1 --> s2") == "stateDiagram state stateDiagramFoo")
         #expect(detect("information") == "info - information")
         #expect(detect("piex") == "pie pie piex")
-        #expect(detect("requirementDiagram") == "requirement - requirementDiagram")
+        #expect(detect("requirementDiagram") == "requirement requirement requirementDiagram")
         // `\b` after the word, and case-insensitive patterns.
         #expect(detect("swimlane-beta2") == "none")
         #expect(detect("swimlane-beta") == "swimlane - swimlane-beta")
@@ -56,7 +56,7 @@ struct DiagramDetectorTests {
 
     @Test func mermaidsQuirks() {
         // C4's pattern anchors only its first word: C4Container anywhere makes a C4 diagram.
-        #expect(detect("flowchart TD\n  A[C4Container]") == "c4 - flowchart")
+        #expect(detect("flowchart TD\n  A[C4Container]") == "c4 c4 flowchart")
         // stripAnyComments runs first, so one in a comment does not count.
         #expect(detect("flowchart TD\n %% C4Container\n A") == "flowchart-v2 flowchart flowchart")
         // `error` alone, any case, trimmed, is Mermaid's error diagram.
@@ -65,15 +65,15 @@ struct DiagramDetectorTests {
     }
 
     @Test func unsupportedFamiliesAreNamed() throws {
-        let result = Merfolk().parse("requirementDiagram\n", mode: .lenient)
+        let result = Merfolk().parse("info\n", mode: .lenient)
         #expect(result.model == nil)
         #expect(result.diagnostics.count == 1)
         let d = try #require(result.diagnostics.first)
         #expect(d.code == .notAFlowchart)
         #expect(d.severity == .error)
-        #expect(d.message == "Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')")
+        #expect(d.message == "Info diagrams are not supported yet (Mermaid diagram type 'info')")
         #expect(d.range.start == 0)
-        #expect(d.range.end == 18)
+        #expect(d.range.end == 4)
         // No detector: the flowchart parser's message, as before families.
         #expect(Merfolk().parse("flow TD\nA").diagnostics.first?.message == "Expected a 'flowchart' or 'graph' header; found 'flow TD'")
     }

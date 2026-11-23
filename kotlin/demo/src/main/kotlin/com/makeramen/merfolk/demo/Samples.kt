@@ -683,6 +683,110 @@ object Samples {
         ),
     )
 
+    /**
+     * A kanban board (Mermaid's row of columns; one column after another on a phone) and a requirement
+     * diagram (Pele's layout of Mermaid's requirement boxes). Shown after [charts]; not in [all], which
+     * the list screen's rows and the tests index.
+     */
+    val boards: List<Sample> = listOf(
+        Sample(
+            "kanban", "Kanban board: columns, tickets, assignees and priorities",
+            """
+            kanban
+              todo[Todo]
+                docs[Create documentation]
+                blog[Write the blog post about the new diagram]@{ assigned: 'knsv' }
+              doing[In progress]
+                renderer[Draw the board on phones]@{ ticket: MC-2038, assigned: 'K.Sveidqvist', priority: 'High' }
+              review[Ready for review]
+                grammar[Design grammar]@{ priority: 'Very Low', assigned: 'knsv' }
+              done[Done]
+                db[Update DB function]@{ ticket: MC-2037, assigned: knsv, priority: 'Very High' }
+                tests[Create parsing tests]
+            """.trimIndent(),
+        ),
+        Sample(
+            "requirement", "Requirement diagram: requirements, elements and relationships",
+            """
+            requirementDiagram
+
+              requirement test_req {
+              id: 1
+              text: the test text.
+              risk: high
+              verifymethod: test
+              }
+
+              functionalRequirement test_req2 {
+              id: 1.1
+              text: the second test text.
+              risk: low
+              verifymethod: inspection
+              }
+
+              element test_entity {
+              type: simulation
+              }
+
+              element test_entity2 {
+              type: word doc
+              docRef: reqs/test_entity
+              }
+
+              test_entity - satisfies -> test_req2
+              test_req - traces -> test_req2
+              test_req - contains -> test_entity2
+              test_req <- copies - test_entity2
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * C4 diagrams: a system context and a container diagram, in Mermaid's rows (wrapped to a phone's
+     * width). Shown after [boards]; not in [all].
+     */
+    val c4: List<Sample> = listOf(
+        Sample(
+            "c4-context", "C4 context: people, systems, a boundary and relationships",
+            """
+            C4Context
+              title System Context diagram for Internet Banking System
+              Enterprise_Boundary(b0, "Bank") {
+                Person(customer, "Banking Customer", "A customer of the bank, with personal bank accounts.")
+                System(banking, "Internet Banking System", "Allows customers to view their accounts and make payments.")
+                SystemDb_Ext(mainframe, "Mainframe Banking System", "Stores the core banking information.")
+              }
+              System_Ext(mail, "E-mail system", "The internal Microsoft Exchange e-mail system.")
+              Rel(customer, banking, "Uses")
+              Rel(banking, mainframe, "Reads and writes", "XML/HTTPS")
+              Rel(banking, mail, "Sends e-mails", "SMTP")
+              Rel_Back(customer, mail, "Sends e-mails to")
+              UpdateRelStyle(customer, banking, ${"$"}textColor="blue", ${"$"}lineColor="blue")
+            """.trimIndent(),
+        ),
+        Sample(
+            "c4-container", "C4 containers: a database, a queue and technologies",
+            """
+            C4Container
+              title Containers of the Internet Banking System
+              Person(customer, "Customer", "A customer of the bank")
+              Container_Boundary(c1, "Internet Banking") {
+                Container(spa, "Single-Page App", "JavaScript, Angular", "The banking functions in the browser")
+                Container(api, "API Application", "Java, Spring MVC", "Banking functions over a JSON API")
+                ContainerDb(db, "Database", "SQL Database", "Users, hashed credentials, access logs")
+                ContainerQueue(events, "Events", "Kafka", "Account events")
+              }
+              System_Ext(bank, "Mainframe Banking System", "The core banking information")
+              Rel(customer, spa, "Uses", "HTTPS")
+              BiRel(spa, api, "Calls", "JSON/HTTPS")
+              Rel(api, db, "Reads from and writes to", "JDBC")
+              Rel(api, events, "Publishes to")
+              Rel(api, bank, "Uses", "XML/HTTPS")
+              UpdateLayoutConfig(${"$"}c4ShapeInRow="2", ${"$"}c4BoundaryInRow="1")
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",
@@ -809,7 +913,7 @@ object Samples {
     const val ganttNow: Long = 1_795_003_200_000L
 
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "info\n  showInfo")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

@@ -1,0 +1,12 @@
+{
+  "description": "A shape with upper case: MF1006, as Mermaid's database throws (kanbanItem too); lenient mode skips the card.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

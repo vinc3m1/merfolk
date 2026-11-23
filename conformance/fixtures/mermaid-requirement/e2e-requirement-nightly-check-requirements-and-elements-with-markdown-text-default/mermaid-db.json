@@ -1,0 +1,29 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "*Italicized* __Bolded__",
+      "name": "*my italicized name*",
+      "type": "**Bolded type** _italicized type_"
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "__my bolded name__",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "**Bolded text** _italicized text_",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

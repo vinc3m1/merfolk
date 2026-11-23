@@ -1,0 +1,170 @@
+{
+  "model": {
+    "accDescr": "Two\nlines",
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "A"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 115,
+          "endColumn": 16,
+          "endLine": 8,
+          "start": 101,
+          "startColumn": 2,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "element:b",
+        "fields": {
+          "alias": "b",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "B"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 148,
+          "endColumn": 15,
+          "endLine": 10,
+          "start": 134,
+          "startColumn": 1,
+          "startLine": 10
+        }
+      }
+    ],
+    "rels": [],
+    "shapeInRow": "4",
+    "title": "Accessible title",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 54,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 101,
+        "endColumn": 2,
+        "endLine": 8,
+        "start": 88,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 116,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 101,
+        "startColumn": 2,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 149,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 134,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ]
+}

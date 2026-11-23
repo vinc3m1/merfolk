@@ -1,0 +1,489 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:e",
+        "fields": {
+          "alias": "e",
+          "label": {
+            "text": "Enterprise"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "ENTERPRISE"
+          }
+        },
+        "range": {
+          "end": 50,
+          "endColumn": 38,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "boundary:sb",
+        "fields": {
+          "alias": "sb",
+          "label": {
+            "text": "SYSTEM"
+          },
+          "parentBoundary": "e",
+          "type": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 76,
+          "endColumn": 25,
+          "endLine": 3,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "boundary:b",
+        "fields": {
+          "alias": "b",
+          "label": {
+            "text": "Plain"
+          },
+          "parentBoundary": "e",
+          "type": {
+            "text": "custom type"
+          }
+        },
+        "range": {
+          "end": 138,
+          "endColumn": 38,
+          "endLine": 6,
+          "start": 103,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "boundary:cb",
+        "fields": {
+          "alias": "cb",
+          "label": {
+            "text": "Containers"
+          },
+          "parentBoundary": "b",
+          "type": {
+            "text": "CONTAINER"
+          }
+        },
+        "range": {
+          "end": 183,
+          "endColumn": 41,
+          "endLine": 8,
+          "start": 147,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "boundary:n",
+        "fields": {
+          "alias": "n",
+          "descr": {
+            "text": "A server"
+          },
+          "label": {
+            "text": "Node"
+          },
+          "nodeType": "node",
+          "parentBoundary": "global",
+          "type": {
+            "text": "Ubuntu"
+          }
+        },
+        "range": {
+          "end": 268,
+          "endColumn": 50,
+          "endLine": 13,
+          "start": 219,
+          "startColumn": 1,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "boundary:nl",
+        "fields": {
+          "alias": "nl",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Left"
+          },
+          "nodeType": "nodeL",
+          "parentBoundary": "n",
+          "type": {
+            "text": "node"
+          }
+        },
+        "range": {
+          "end": 291,
+          "endColumn": 22,
+          "endLine": 14,
+          "start": 272,
+          "startColumn": 3,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "boundary:nr",
+        "fields": {
+          "alias": "nr",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Right"
+          },
+          "nodeType": "nodeR",
+          "parentBoundary": "nl",
+          "type": {
+            "text": "node"
+          }
+        },
+        "range": {
+          "end": 317,
+          "endColumn": 25,
+          "endLine": 15,
+          "start": 297,
+          "startColumn": 5,
+          "startLine": 15
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Deployment",
+    "elements": [
+      {
+        "elementId": "element:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "A"
+          },
+          "parentBoundary": "sb",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 96,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 82,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:c",
+        "fields": {
+          "alias": "c",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "C"
+          },
+          "parentBoundary": "cb",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "container"
+          }
+        },
+        "range": {
+          "end": 206,
+          "endColumn": 23,
+          "endLine": 9,
+          "start": 189,
+          "startColumn": 6,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "element:d",
+        "fields": {
+          "alias": "d",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Db"
+          },
+          "parentBoundary": "nr",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "container_db"
+          }
+        },
+        "range": {
+          "end": 345,
+          "endColumn": 27,
+          "endLine": 16,
+          "start": 325,
+          "startColumn": 7,
+          "startLine": 16
+        }
+      }
+    ],
+    "rels": [],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 99,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 103,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 189,
+        "endColumn": 6,
+        "endLine": 9,
+        "start": 147,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 207,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 189,
+        "startColumn": 6,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 213,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 211,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 215,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 219,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 217,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 270,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 219,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 293,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 272,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 319,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 297,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 346,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 325,
+        "startColumn": 7,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 352,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 350,
+        "startColumn": 5,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 356,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 354,
+        "startColumn": 3,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 358,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 356,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    }
+  ]
+}

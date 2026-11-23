@@ -35,7 +35,7 @@ class DiagramDetectorTest {
         assertEquals("stateDiagram state stateDiagramFoo", detect("stateDiagramFoo\ns1 --> s2"))
         assertEquals("info - information", detect("information"))
         assertEquals("pie pie piex", detect("piex"))
-        assertEquals("requirement - requirementDiagram", detect("requirementDiagram"))
+        assertEquals("requirement requirement requirementDiagram", detect("requirementDiagram"))
         // `\b` after the word, and case-insensitive patterns.
         assertEquals("none", detect("swimlane-beta2"))
         assertEquals("swimlane - swimlane-beta", detect("swimlane-beta"))
@@ -63,7 +63,7 @@ class DiagramDetectorTest {
     @Test
     fun mermaidsQuirks() {
         // C4's pattern anchors only its first word: C4Container anywhere makes a C4 diagram.
-        assertEquals("c4 - flowchart", detect("flowchart TD\n  A[C4Container]"))
+        assertEquals("c4 c4 flowchart", detect("flowchart TD\n  A[C4Container]"))
         // stripAnyComments runs first, so one in a comment does not count.
         assertEquals("flowchart-v2 flowchart flowchart", detect("flowchart TD\n %% C4Container\n A"))
         // `error` alone, any case, trimmed, is Mermaid's error diagram.
@@ -73,15 +73,15 @@ class DiagramDetectorTest {
 
     @Test
     fun unsupportedFamiliesAreNamed() {
-        val result = Merfolk().parse("requirementDiagram\n", ParseMode.LENIENT)
+        val result = Merfolk().parse("info\n", ParseMode.LENIENT)
         assertNull(result.model)
         assertEquals(1, result.diagnostics.size)
         val d = result.diagnostics[0]
         assertEquals(DiagnosticCode.NOT_A_FLOWCHART, d.code)
         assertEquals(Severity.ERROR, d.severity)
-        assertEquals("Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')", d.message)
+        assertEquals("Info diagrams are not supported yet (Mermaid diagram type 'info')", d.message)
         assertEquals(0, d.range.start)
-        assertEquals(18, d.range.end)
+        assertEquals(4, d.range.end)
         // No detector: the flowchart parser's message, as before families.
         assertEquals("Expected a 'flowchart' or 'graph' header; found 'flow TD'", Merfolk().parse("flow TD\nA").diagnostics[0].message)
     }

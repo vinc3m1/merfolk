@@ -1,0 +1,10 @@
+{
+  "description": "Requirement diagram parser unit test input, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 6:",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/requirement/parser/requirementDiagram.spec.js parse call 8",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "a",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "b",
+      "isGroup": false,
+      "label": "Card",
+      "level": 4,
+      "parentId": "a"
+    },
+    {
+      "id": "c:::not-a-class",
+      "isGroup": false,
+      "label": "c:::not-a-class",
+      "level": 4,
+      "parentId": "a"
+    },
+    {
+      "id": "d",
+      "isGroup": false,
+      "label": "d",
+      "level": 4,
+      "parentId": "a"
+    }
+  ],
+  "sections": [
+    {
+      "icon": "fa fa-list",
+      "id": "a",
+      "label": "Todo",
+      "level": 2
+    }
+  ]
+}

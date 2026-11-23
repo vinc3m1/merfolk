@@ -1,0 +1,13 @@
+C4Deployment
+Deployment_Node(cloud, "Cloud", "AWS") {
+  Node(a, "Server A") {
+    Container(api, "API")
+  }
+  Node(b, "Server B", "Linux", "Backup") {
+    ContainerDb(db, "DB")
+  }
+  Node(c, "Server C") {
+    Container(w, "Worker")
+  }
+}
+Rel(api, db, "SQL")

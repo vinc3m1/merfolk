@@ -27,6 +27,9 @@ enum DiagramFamily: String, CaseIterable {
     case block = "block"
     case packet = "packet"
     case architecture = "architecture"
+    case kanban = "kanban"
+    case requirement = "requirement"
+    case c4 = "c4"
 
     var modelType: String { rawValue }
 
@@ -50,6 +53,9 @@ enum DiagramFamily: String, CaseIterable {
         case .block: ["block"]
         case .packet: ["packet"]
         case .architecture: ["architecture"]
+        case .kanban: ["kanban"]
+        case .requirement: ["requirement"]
+        case .c4: ["c4"]
         }
     }
 

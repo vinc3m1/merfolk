@@ -1,0 +1,52 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [],
+    "relationships": [],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:a",
+        "name": "a",
+        "range": {
+          "end": 26,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 12,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "type": "Requirement"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 29,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

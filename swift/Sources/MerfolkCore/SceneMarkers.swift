@@ -51,6 +51,12 @@ package enum MarkerKind: CaseIterable, Sendable {
     case sequenceStickTop
     /// svgDraw.js `stickBottomArrowHead`: one stroke below the line (`-//`).
     case sequenceStickBottom
+    /// markers.js `requirement_contains_neo`: a circle with a cross, 20 long, its reference point on the
+    /// line's start. Mermaid orients it along the line, away from the node it touches: placed with the
+    /// line's direction there, not pointing into the node.
+    case requirementContains
+    /// markers.js `requirement_arrow_neo`: an open arrowhead, its 25 × 20 viewBox drawn 20 wide (scale 0.8).
+    case requirementArrow
 }
 
 /// A placed marker: its `ops` (in draw order, after the line), the `points` its extent covers (for
@@ -162,6 +168,15 @@ package enum SceneMarkers {
             return MarkerSpec(parts: [.shape(.stroke, [m, 0, 0, l, 7, 7])], refX: 7.5, refY: 7, scale: 1, offset: 0, strokeWidth: 1.5)
         case .sequenceStickBottom:
             return MarkerSpec(parts: [.shape(.stroke, [m, 0, 7, l, 7, 0])], refX: 7.5, refY: 0, scale: 1, offset: 0, strokeWidth: 1.5)
+        case .requirementContains:
+            // circle (10, 10) r 9 unfilled, lines (1, 10)-(19, 10) and (10, 1)-(10, 19); refX 0 refY 10.
+            return MarkerSpec(
+                parts: [.circle(.stroke, 10, 10, 9), .shape(.stroke, [m, 1, 10, l, 19, 10, m, 10, 1, l, 10, 19])],
+                refX: 0, refY: 10, scale: 1, offset: 0, strokeWidth: 1
+            )
+        case .requirementArrow:
+            // 'M0,0 L20,10 M20,10 L0,20', refX 20 refY 10, viewBox 0 0 25 20 in a 20 × 20 marker: scale 0.8.
+            return MarkerSpec(parts: [.shape(.stroke, [m, 0, 0, l, 20, 10, m, 20, 10, l, 0, 20])], refX: 20, refY: 10, scale: 0.8, offset: 0, strokeWidth: 1)
         }
     }
 

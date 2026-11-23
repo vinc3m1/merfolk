@@ -1,0 +1,12 @@
+{
+  "description": "Quoted and unquoted names with spaces, quoted fields with ':' and ','; a repeated field keeps its first value; a repeated name keeps its first declaration.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

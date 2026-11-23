@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
@@ -131,7 +132,10 @@ internal object RenderPipeline {
     /** One shared core instance with the default limits. */
     val merfolk: Merfolk = Merfolk()
 
-    /** Process-wide scene cache (section 9), by count. Failed and cancelled renders are never cached. */
+    /**
+     * Process-wide scene cache (section 9), by count and by weight. Failed and cancelled renders are
+     * never cached.
+     */
     private val cache = SceneCache(64)
 
     /**
@@ -198,23 +202,82 @@ internal object RenderPipeline {
     }
 }
 
-/** A small thread-safe LRU, by count. Plain Kotlin so the pipeline runs in JVM unit tests. */
-internal class SceneCache(private val capacity: Int) {
-    private val map = object : LinkedHashMap<RenderKey, Scene>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<RenderKey, Scene>?): Boolean = size > capacity
-    }
+/**
+ * A small thread-safe LRU, by count and by weight: at most [capacity] scenes and [maxWeight] units of
+ * [weight] in all. A scene heavier than [maxWeight] on its own is not kept. Plain Kotlin so the
+ * pipeline runs in JVM unit tests.
+ *
+ * Why a weight (performance note, docs/research/2026-11-22-performance.md): scenes range from a few
+ * kilobytes to about 4 MB on the JVM (a sequence diagram of 3,400 messages at the 50,000-character
+ * limit, 40,800 units), so 64 by count alone could hold a quarter of a gigabyte. A unit is 100 to
+ * 130 bytes on the JVM and 160 to 250 in Swift; the default cap keeps the cache near 12 MB here.
+ */
+internal class SceneCache(private val capacity: Int, private val maxWeight: Long = MAX_WEIGHT) {
+    private val map = LinkedHashMap<RenderKey, Scene>(16, 0.75f, true)
+    private val weights = HashMap<RenderKey, Int>()
+    private var total = 0L
 
     @Synchronized
     operator fun get(key: RenderKey): Scene? = map[key]
 
     @Synchronized
     operator fun set(key: RenderKey, value: Scene) {
+        remove(key)
+        val w = weight(value)
+        if (w > maxWeight) return
         map[key] = value
+        weights[key] = w
+        total += w
+        val eldest = map.keys.iterator()
+        while ((map.size > capacity || total > maxWeight) && eldest.hasNext()) {
+            val k = eldest.next()
+            total -= weights.remove(k) ?: 0
+            eldest.remove()
+        }
     }
+
+    /** Units held now, for tests. */
+    @Synchronized
+    fun weight(): Long = total
 
     @Synchronized
     fun clear() {
         map.clear()
+        weights.clear()
+        total = 0L
+    }
+
+    private fun remove(key: RenderKey) {
+        if (map.remove(key) != null) total -= weights.remove(key) ?: 0
+    }
+
+    companion object {
+        /** About 12 MB of scenes on the JVM, 20 MB in Swift. */
+        const val MAX_WEIGHT: Long = 100_000L
+
+        /** A scene's weight: its draw ops (each group, path command and text line counts) and elements. */
+        fun weight(scene: Scene): Int {
+            var n = scene.elements.size
+            val stack = ArrayList<List<DrawOp>>()
+            stack.add(scene.ops)
+            scene.stickyHeader?.let { stack.add(it.ops) }
+            scene.stickyColumn?.let {
+                stack.add(it.ops)
+                stack.add(it.corner)
+            }
+            while (stack.isNotEmpty()) {
+                for (op in stack.removeAt(stack.size - 1)) {
+                    n++
+                    when (op) {
+                        is DrawOp.Group -> stack.add(op.ops)
+                        is DrawOp.Path -> n += op.commands.size
+                        is DrawOp.Text -> n += op.lines.size
+                        else -> {}
+                    }
+                }
+            }
+            return n
+        }
     }
 }
 

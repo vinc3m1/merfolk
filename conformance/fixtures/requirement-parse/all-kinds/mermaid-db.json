@@ -1,0 +1,122 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [],
+  "relations": [
+    {
+      "dst": "b",
+      "src": "a",
+      "type": "contains"
+    },
+    {
+      "dst": "c",
+      "src": "b",
+      "type": "copies"
+    },
+    {
+      "dst": "d",
+      "src": "c",
+      "type": "derives"
+    },
+    {
+      "dst": "e",
+      "src": "d",
+      "type": "satisfies"
+    },
+    {
+      "dst": "f",
+      "src": "e",
+      "type": "verifies"
+    },
+    {
+      "dst": "g",
+      "src": "f",
+      "type": "refines"
+    },
+    {
+      "dst": "a",
+      "src": "g",
+      "type": "traces"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "a",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "b",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Functional Requirement",
+      "verifyMethod": ""
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "c",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Interface Requirement",
+      "verifyMethod": ""
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "d",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Performance Requirement",
+      "verifyMethod": ""
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "e",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Physical Requirement",
+      "verifyMethod": ""
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "f",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Design Constraint",
+      "verifyMethod": ""
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "g",
+      "requirementId": "",
+      "risk": "Medium",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": "Analysis"
+    }
+  ]
+}

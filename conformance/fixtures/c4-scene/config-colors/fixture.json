@@ -1,0 +1,12 @@
+{
+  "description": "The c4 config's per-type colours fill and stroke elements of that type (Mermaid's c4ShapeAdapter elementCssStyles), $bgColor and $borderColor over them, a colour merfolk cannot read ignored (MF2008).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

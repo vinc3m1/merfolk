@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected the requirement's name, found 'test'",
+      "range": {
+        "end": 35,
+        "endColumn": 17,
+        "endLine": 2,
+        "start": 31,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected the requirement's name, found 'test'",
+      "range": {
+        "end": 35,
+        "endColumn": 17,
+        "endLine": 2,
+        "start": 31,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

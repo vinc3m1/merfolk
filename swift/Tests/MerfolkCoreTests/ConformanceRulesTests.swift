@@ -124,6 +124,9 @@ struct ConformanceRulesTests {
             (BlockFamily.codes, 700, 20),
             (ArchitectureFamily.codes, 720, 20),
             (PacketFamily.codes, 740, 20),
+            (KanbanFamily.codes, 760, 20),
+            (RequirementFamily.codes, 780, 20),
+            (C4Family.codes, 800, 20),
         ]
         for (codes, first, size) in families {
             for code in codes {

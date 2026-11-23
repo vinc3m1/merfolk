@@ -1,0 +1,121 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "element:b",
+        "name": "b",
+        "range": {
+          "end": 152,
+          "endColumn": 11,
+          "endLine": 10,
+          "start": 142,
+          "startColumn": 1,
+          "startLine": 10
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "elementId": "relationship:0",
+        "range": {
+          "end": 174,
+          "endColumn": 19,
+          "endLine": 12,
+          "start": 156,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "source": "b",
+        "target": "a",
+        "type": "satisfies"
+      }
+    ],
+    "requirements": [
+      {
+        "classes": [
+          "default"
+        ],
+        "elementId": "requirement:a",
+        "name": "a",
+        "range": {
+          "end": 138,
+          "endColumn": 15,
+          "endLine": 8,
+          "start": 124,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "type": "Requirement"
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "lineColor",
+        "range": {
+          "end": 100,
+          "endColumn": 25,
+          "endLine": 5,
+          "start": 91,
+          "startColumn": 16,
+          "startLine": 5
+        },
+        "value": "#336699"
+      }
+    ],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 105,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 141,
+        "endColumn": 2,
+        "endLine": 9,
+        "start": 124,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 155,
+        "endColumn": 2,
+        "endLine": 11,
+        "start": 142,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 174,
+        "endColumn": 19,
+        "endLine": 12,
+        "start": 156,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

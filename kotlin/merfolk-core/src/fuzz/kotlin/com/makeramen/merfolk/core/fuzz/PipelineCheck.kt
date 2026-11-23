@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.fuzz
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Adaptations
 import com.makeramen.merfolk.core.Box
+import com.makeramen.merfolk.core.C4Model
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.Diagnostic
@@ -271,6 +272,7 @@ internal object PipelineCheck {
                 fail("scene: ${el.id} is outside its cluster $parent", source)
             }
         }
+        if (model is C4Model) checkC4Texts(source, scene)
         // Every top-level op is an element's group; outside flowcharts a text, an ellipse or a path may
         // stand alone (decoration with no element: a sequence diagram's, pie chart's title, a pie chart's
         // outer circle, a journey's timeline arrow, a quadrant chart's borders), and a Gantt chart's grid,
@@ -298,6 +300,31 @@ internal object PipelineCheck {
         out.append(scene.hitTest(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)).append('\n')
         out.append(scene.report.adaptations).append(' ').append(scene.report.decision).append('\n')
         return scene
+    }
+
+    /**
+     * A C4 diagram's texts: every one on the canvas (which grows on every side to hold them); with rows
+     * wrapped for a phone, each boundary's texts inside its box.
+     */
+    private fun checkC4Texts(source: String, scene: Scene) {
+        val eps = 1e-6
+        fun inside(b: Box, x: Double, y: Double, w: Double, h: Double): Boolean =
+            b.x >= x - eps && b.y >= y - eps && b.x + b.width <= x + w + eps && b.y + b.height <= y + h + eps
+        for (op in scene.ops) {
+            val inner = if (op is DrawOp.Group) op.ops else listOf(op)
+            for (o in inner) {
+                if (o is DrawOp.Text && !inside(o.box, 0.0, 0.0, scene.width, scene.height)) {
+                    fail("scene: C4 text '${o.text}' ${o.box} is off the ${scene.width} × ${scene.height} canvas", source)
+                }
+            }
+        }
+        if (Adaptations.WRAP_ROWS !in scene.report.adaptations) return
+        for (el in scene.elements) {
+            if (el.kind != ElementKind.CLUSTER) continue
+            val label = el.labelBounds ?: continue
+            val rect = (el.hitShape as? HitShape.RoundedRect)?.box ?: continue
+            if (!inside(label, rect.x, rect.y, rect.width, rect.height)) fail("scene: the texts of ${el.id} $label reach out of its box $rect", source)
+        }
     }
 
     fun fail(message: String, source: String): Nothing {

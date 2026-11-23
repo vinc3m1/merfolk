@@ -1,0 +1,12 @@
+{
+  "description": "Two columns with one id: Mermaid's getData lists the cards of both under each; merfolk keeps each card in its own column.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

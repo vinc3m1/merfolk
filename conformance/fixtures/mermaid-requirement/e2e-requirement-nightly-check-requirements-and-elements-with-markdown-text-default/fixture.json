@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-markdown-text-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-markdown-text-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-markdown-text-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-markdown-text-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Markdown bold/italic emphasis in a requirement's quoted name and text, and an element's quoted name/type/docref.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-markdown-text-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

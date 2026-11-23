@@ -1,0 +1,39 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "ContainerAA",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": {
+          "sprite": "users"
+        }
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": ""
+      },
+      "typeC4Shape": {
+        "text": "external_container"
+      }
+    }
+  ]
+}

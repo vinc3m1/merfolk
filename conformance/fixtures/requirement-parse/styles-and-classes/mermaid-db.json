@@ -1,0 +1,88 @@
+{
+  "classDefs": [
+    {
+      "id": "blue",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "color:blue"
+      ],
+      "textStyles": [
+        "color:blue"
+      ]
+    },
+    {
+      "id": "bold",
+      "styles": [
+        "font-weight:bold"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "default",
+      "styles": [
+        "fill:pink"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default",
+        "bold",
+        "blue"
+      ],
+      "cssStyles": [
+        "font-weight:bold",
+        "fill:#f9f",
+        "stroke:#333",
+        "color:blue",
+        "fill:pink"
+      ],
+      "docRef": "",
+      "name": "b",
+      "type": ""
+    },
+    {
+      "classes": [
+        "default",
+        "bold"
+      ],
+      "cssStyles": [
+        "font-weight:bold",
+        "fill:pink"
+      ],
+      "docRef": "",
+      "name": "c",
+      "type": ""
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default",
+        "blue",
+        "bold"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "color:blue",
+        "font-weight:bold",
+        "fill:#ccc",
+        "stroke-width:4px",
+        "fill:pink"
+      ],
+      "name": "a",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

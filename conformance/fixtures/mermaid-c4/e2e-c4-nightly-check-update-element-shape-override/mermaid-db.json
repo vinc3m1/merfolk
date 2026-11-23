@@ -1,0 +1,72 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": "no override"
+      },
+      "label": {
+        "text": "Default"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": "shape override"
+      },
+      "label": {
+        "text": "As Folder"
+      },
+      "parentBoundary": "global",
+      "shape": "folder",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "c",
+      "descr": {
+        "text": "shape override"
+      },
+      "label": {
+        "text": "As Cylinder"
+      },
+      "parentBoundary": "global",
+      "shape": "cylinder",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ],
+  "title": "UpdateElementStyle shape override (folder not yet supported)"
+}

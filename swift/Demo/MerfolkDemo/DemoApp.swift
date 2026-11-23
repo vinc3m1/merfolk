@@ -184,6 +184,8 @@ final class DemoModel: ObservableObject {
         case .reflowColumns: "fewer columns"
         case .splitRows: "rows split to fewer bits"
         case .turnGrid: "grid turned to run down"
+        case .stackColumns: "columns stacked"
+        case .wrapRows: "rows wrapped to the width"
         }
     }
 

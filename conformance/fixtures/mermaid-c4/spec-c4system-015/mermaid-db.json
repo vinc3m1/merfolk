@@ -1,0 +1,34 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "SystemAA",
+      "descr": {
+        "text": "Allows customers to view information about their bank accounts, and make payments."
+      },
+      "label": {
+        "text": ""
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system_queue"
+      }
+    }
+  ]
+}

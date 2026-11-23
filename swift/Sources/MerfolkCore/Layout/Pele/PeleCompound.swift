@@ -265,15 +265,15 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
     var size = 0
     for e in edges { if e.src != e.dst && e.route.count > 3 { size += (e.route.count / 3 - 1) * STEP_PIECES } }
     try work.charge(size + edges.count)
-    var ax = [Double](repeating: 0.0, count: size)
-    var ay = [Double](repeating: 0.0, count: size)
-    var bx = [Double](repeating: 0.0, count: size)
-    var by = [Double](repeating: 0.0, count: size)
-    var low = [Double](repeating: 0.0, count: size)
-    var high = [Double](repeating: 0.0, count: size)
-    var owner = [Int](repeating: 0, count: size)
+    var ax = [Double].filled(0.0, size)
+    var ay = [Double].filled(0.0, size)
+    var bx = [Double].filled(0.0, size)
+    var by = [Double].filled(0.0, size)
+    var low = [Double].filled(0.0, size)
+    var high = [Double].filled(0.0, size)
+    var owner = [Int].filled(0, size)
     // Endpoint flags: 1 for the first segment, 2 for the last.
-    var ends = [Int](repeating: 0, count: size)
+    var ends = [Int].filled(0, size)
     var count = 0
     var top = Double.infinity
     var bottom = -Double.infinity
@@ -409,8 +409,8 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
     let bands = bottom > top ? Int(Js.round(Double(count).squareRoot())) : 1
     let scale = bottom > top ? Double(bands) / (bottom - top) : 0.0
     func bandOf(_ y: Double) -> Int { kotlinToInt(Js.min(Double(bands - 1), ((y - top) * scale).rounded(.down))) }
-    var first = [Int](repeating: 0, count: count)
-    var bandStart = [Int](repeating: 0, count: bands + 1)
+    var first = [Int].filled(0, count)
+    var bandStart = [Int].filled(0, bands + 1)
     for p in 0..<count {
         first[p] = bandOf(low[p])
         let last = bandOf(high[p])
@@ -419,7 +419,7 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
     }
     for b in 0..<bands { bandStart[b + 1] += bandStart[b] }
     var fill = Array(bandStart[0..<bands])
-    var inBand = [Int](repeating: 0, count: bandStart[bands])
+    var inBand = [Int].filled(0, bandStart[bands])
     for p in 0..<count {
         let last = bandOf(high[p])
         for b in stride(from: first[p], through: last, by: 1) {
@@ -428,7 +428,7 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
         }
     }
     // Edges merging into a shared endpoint run do not count as crossings.
-    var runs = [Double](repeating: 0.0, count: edges.count * 8)
+    var runs = [Double].filled(0.0, edges.count * 8)
     func inLine(_ r: [Double], _ a: Int, _ b: Int, _ c: Int) -> Bool {
         ((r[a] - r[b]).magnitude < IN_LINE && (r[a] - r[c]).magnitude < IN_LINE) ||
             ((r[a + 1] - r[b + 1]).magnitude < IN_LINE && (r[a + 1] - r[c + 1]).magnitude < IN_LINE)
@@ -634,8 +634,8 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
     }
     root.items = rootItems
     order.append(root)
-    var depth = [Int](repeating: 0, count: n)
-    var placed = [Bool](repeating: false, count: n)
+    var depth = [Int].filled(0, n)
+    var placed = [Bool].filled(false, n)
     func descend(_ from: Int) {
         var q = from
         while q < order.count {
@@ -760,12 +760,12 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
         }
     }
 
-    var local = [Int](repeating: 0, count: n)
+    var local = [Int].filled(0, n)
     func endpointBelow(_ item: Int, _ e: CEdge, _ out: Bool) -> Bool { (out ? e.src : e.dst) != item }
 
     // Use a flat layout to coordinate node and port order across groups (filled in below; `build`
     // reads them).
-    var key = [Double](repeating: Double.nan, count: n)
+    var key = [Double].filled(Double.nan, n)
     var keyed = false
     var flatCrossings = 0
     var farHint: ((Level, PortEdge) -> Double)? = nil
@@ -804,7 +804,7 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
             }
             ledges.append(edge)
         }
-        var dummies = [Int](repeating: -1, count: level.ports.count)
+        var dummies = [Int].filled(-1, level.ports.count)
         for i in 0..<level.ports.count {
             let port = level.ports[i]
             if port.side == start || port.side == opposite(start) {
@@ -838,8 +838,8 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
     for level in order { if level.dir != rootDir { flat = false } }
     if flat {
         let vertical = rootDir == .TB || rootDir == .BT
-        var leaf = [Int](repeating: -1, count: n)
-        var group = [Int](repeating: -1, count: n)
+        var leaf = [Int].filled(-1, n)
+        var group = [Int].filled(-1, n)
         var flatNodes: [LNode] = []
         var of: [Int] = []
         var parent: [Int] = []
@@ -859,7 +859,7 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
             }
         }
         var flatEdges: [LEdge] = []
-        var ledgeOf = [Int](repeating: -1, count: edges.count)
+        var ledgeOf = [Int].filled(-1, edges.count)
         for ei in 0..<edges.count {
             let e = edges[ei]
             if e.src == e.dst || leaf[e.src] < 0 || leaf[e.dst] < 0 { continue }
@@ -868,10 +868,10 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
         }
         let flatLayout = try layered(flatNodes, flatEdges, opt.withGroups(LayeredGroups(of, parent), true), work)
         flatCrossings = Swift.min(flatLayout.crossings ?? 0, flatLayout.declared ?? 0)
-        var sum = [Double](repeating: 0.0, count: n)
-        var count = [Int](repeating: 0, count: n)
+        var sum = [Double].filled(0.0, n)
+        var count = [Int].filled(0, n)
         // Last rank occupied by each group.
-        var last = [Int](repeating: -1, count: n)
+        var last = [Int].filled(-1, n)
         for i in 0..<n {
             if leaf[i] < 0 { continue }
             key[i] = flatNodes[leaf[i]].x
@@ -1061,7 +1061,7 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
                         port.route = route
                     } else {
                         // `route.unshift(bx, by, axis)`.
-                        var withStart = [Double](repeating: 0.0, count: route.count + 3)
+                        var withStart = [Double].filled(0.0, route.count + 3)
                         withStart[0] = bx
                         withStart[1] = by
                         withStart[2] = axis

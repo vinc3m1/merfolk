@@ -1,0 +1,9 @@
+{
+  "description": "Full requirementDiagram covering all three requirement kinds (requirement, functionalRequirement, performanceRequirement), two element declarations, and four relationship types (satisfies, traces, contains, and a reverse-arrow copies) in one diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/pr-check/sample.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

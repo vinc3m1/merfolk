@@ -1,0 +1,47 @@
+{
+  "classDefs": [
+    {
+      "id": "class1",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "class2",
+      "styles": [
+        "color:blue"
+      ],
+      "textStyles": [
+        "color:blue"
+      ]
+    }
+  ],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default",
+        "class1",
+        "class2"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px",
+        "color:blue"
+      ],
+      "name": "myReq",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

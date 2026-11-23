@@ -1,0 +1,12 @@
+{
+  "description": "Boundaries and deployment nodes, nested, with '{' on the keyword's line or the next; System_Boundary(b) with one argument puts SYSTEM where the label goes, as Mermaid's splice does.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

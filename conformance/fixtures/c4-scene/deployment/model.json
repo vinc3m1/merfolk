@@ -1,0 +1,399 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:cloud",
+        "fields": {
+          "alias": "cloud",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Cloud"
+          },
+          "nodeType": "node",
+          "parentBoundary": "global",
+          "type": {
+            "text": "AWS"
+          }
+        },
+        "range": {
+          "end": 52,
+          "endColumn": 40,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "boundary:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Server A"
+          },
+          "nodeType": "node",
+          "parentBoundary": "cloud",
+          "type": {
+            "text": "node"
+          }
+        },
+        "range": {
+          "end": 76,
+          "endColumn": 23,
+          "endLine": 3,
+          "start": 56,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "boundary:b",
+        "fields": {
+          "alias": "b",
+          "descr": {
+            "text": "Backup"
+          },
+          "label": {
+            "text": "Server B"
+          },
+          "nodeType": "node",
+          "parentBoundary": "cloud",
+          "type": {
+            "text": "Linux"
+          }
+        },
+        "range": {
+          "end": 149,
+          "endColumn": 42,
+          "endLine": 6,
+          "start": 110,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "boundary:c",
+        "fields": {
+          "alias": "c",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Server C"
+          },
+          "nodeType": "node",
+          "parentBoundary": "cloud",
+          "type": {
+            "text": "node"
+          }
+        },
+        "range": {
+          "end": 203,
+          "endColumn": 23,
+          "endLine": 9,
+          "start": 183,
+          "startColumn": 3,
+          "startLine": 9
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Deployment",
+    "elements": [
+      {
+        "elementId": "element:api",
+        "fields": {
+          "alias": "api",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "API"
+          },
+          "parentBoundary": "a",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "container"
+          }
+        },
+        "range": {
+          "end": 103,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 82,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:db",
+        "fields": {
+          "alias": "db",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "DB"
+          },
+          "parentBoundary": "b",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "container_db"
+          }
+        },
+        "range": {
+          "end": 176,
+          "endColumn": 26,
+          "endLine": 7,
+          "start": 155,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "element:w",
+        "fields": {
+          "alias": "w",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Worker"
+          },
+          "parentBoundary": "c",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "container"
+          }
+        },
+        "range": {
+          "end": 231,
+          "endColumn": 27,
+          "endLine": 10,
+          "start": 209,
+          "startColumn": 5,
+          "startLine": 10
+        }
+      }
+    ],
+    "rels": [
+      {
+        "elementId": "rel:0",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "api",
+          "label": {
+            "text": "SQL"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "db",
+          "type": "rel"
+        },
+        "range": {
+          "end": 257,
+          "endColumn": 20,
+          "endLine": 13,
+          "start": 238,
+          "startColumn": 1,
+          "startLine": 13
+        }
+      }
+    ],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 106,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 110,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 177,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 155,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 179,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 205,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 183,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 232,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 209,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 236,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 234,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 236,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 258,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 238,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    }
+  ]
+}

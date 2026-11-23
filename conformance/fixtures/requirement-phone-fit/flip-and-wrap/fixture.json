@@ -1,0 +1,13 @@
+{
+  "description": "On a phone a diagram running across is drawn running down (flipDirection) and its long fields wrap (wrapLabels); as authored and wide, Mermaid's layout.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

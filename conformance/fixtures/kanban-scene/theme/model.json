@@ -1,0 +1,129 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "Card",
+            "level": 4,
+            "range": {
+              "end": 141,
+              "endColumn": 12,
+              "endLine": 11,
+              "start": 134,
+              "startColumn": 5,
+              "startLine": 11
+            }
+          }
+        ],
+        "elementId": "column:a",
+        "id": "a",
+        "label": "One",
+        "level": 2,
+        "range": {
+          "end": 129,
+          "endColumn": 9,
+          "endLine": 10,
+          "start": 123,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      },
+      {
+        "cards": [],
+        "elementId": "column:c",
+        "id": "c",
+        "label": "Two",
+        "level": 2,
+        "range": {
+          "end": 150,
+          "endColumn": 9,
+          "endLine": 12,
+          "start": 144,
+          "startColumn": 3,
+          "startLine": 12
+        }
+      }
+    ],
+    "sectionWidth": 150.000,
+    "themeVariables": [
+      {
+        "name": "cScale2",
+        "range": {
+          "end": 84,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 75,
+          "startColumn": 14,
+          "startLine": 6
+        },
+        "value": "#ff8800"
+      },
+      {
+        "name": "textColor",
+        "range": {
+          "end": 109,
+          "endColumn": 25,
+          "endLine": 7,
+          "start": 100,
+          "startColumn": 16,
+          "startLine": 7
+        },
+        "value": "#123456"
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 114,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 121,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 130,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 142,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

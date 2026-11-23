@@ -8,8 +8,8 @@ Native [Mermaid](https://mermaid.js.org) diagrams for iOS and Android apps: no W
 
 | | Minimum |
 |---|---|
-| Android | API 24 (Android 7.0). Apps compile with `compileSdk` 35 or newer and Android Gradle plugin 8.6 or newer (what androidx.core 1.16 and Compose 1.11, which merfolk uses, ask for), and Kotlin 2.1 or newer (merfolk is built with 2.4 at language and API version 2.1). Compose apps get Compose 1.11.4 (BOM 2026.06.01) or newer. |
-| iOS | iOS 16; Swift 6 toolchain (Xcode 16 or newer) |
+| Android | API 24 (Android 7.0). Apps compile with `compileSdk` 35 or newer and Android Gradle plugin 8.6 or newer (what androidx.core 1.16 and Compose 1.11, which merfolk uses, ask for), and Kotlin 2.1 or newer (merfolk is built with 2.4 at language and API version 2.1). Compose apps get Compose 1.11.4 (BOM 2026.06.01) or newer. An app at exactly these floors (AGP 8.6.0, Kotlin 2.1.0, `compileSdk` 35, R8 on) has been built and run on API 24 and API 36. |
+| iOS | iOS 16. The package's tools version is Swift 6.0; the oldest Xcode it is checked with is the one CI's macOS image has (Xcode 26.6 in November 2026), so Xcode 16 may work but is untested. Apps in either Swift 5 or Swift 6 language mode can use it. |
 
 ## Android
 

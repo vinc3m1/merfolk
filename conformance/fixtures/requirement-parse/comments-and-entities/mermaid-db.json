@@ -1,0 +1,29 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "b #35;",
+      "type": ""
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "a",
+      "requirementId": "",
+      "risk": "",
+      "text": "fish #amp; chips",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

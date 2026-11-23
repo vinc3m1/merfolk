@@ -25,18 +25,33 @@ package struct ResolvedColors: Hashable, Sendable {
     package let entries: [PaletteEntry]
     package let diagnostics: [Diagnostic]
 
+    // `color`'s index: each name's first entry, as the scan it replaces found (performance note,
+    // docs/research/2026-11-22-performance.md). Names by UTF-16 code units, as Kotlin compares them.
+    // Lookup only, never iterated; derived from `entries`, so equality and hashing leave it out.
+    // Swift: built here, where Kotlin builds it on first lookup (a struct has no lazy stored value; the
+    // derivation that comes before it costs far more).
+    private let index: [ThemeName: Rgba]
+
     package init(_ entries: [PaletteEntry], _ diagnostics: [Diagnostic]) {
         self.entries = entries
         self.diagnostics = diagnostics
+        var index: [ThemeName: Rgba] = [:]
+        index.reserveCapacity(entries.count)
+        for entry in entries where index[ThemeName(entry.name)] == nil { index[ThemeName(entry.name)] = entry.color }
+        self.index = index
+    }
+
+    package static func == (a: ResolvedColors, b: ResolvedColors) -> Bool {
+        a.entries == b.entries && a.diagnostics == b.diagnostics
+    }
+
+    package func hash(into hasher: inout Hasher) {
+        hasher.combine(entries)
+        hasher.combine(diagnostics)
     }
 
     /// The colour of `name`, or nil if the theme has none.
-    package func color(_ name: String) -> Rgba? {
-        for entry in entries {
-            if entry.name.utf16.elementsEqual(name.utf16) { return entry.color }
-        }
-        return nil
-    }
+    package func color(_ name: String) -> Rgba? { index[ThemeName(name)] }
 
     /// The tokens of `base`, in its order, with this table's colours (a token it lacks keeps `base`'s).
     /// The scene's cluster tokens are the palette slots `borderColorArray[k]` and `bkgColorArray[k]`
@@ -127,6 +142,18 @@ package enum ThemeResolver {
 
     /// Resolves every theme colour for the light (or `dark`) scheme.
     package static func resolve(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride] = []) -> ResolvedColors {
+        // Without overrides the result depends on the scheme only, and every scene of every family but
+        // the flowchart asks for it: derived once per scheme (performance note).
+        if host.isEmpty && source.isEmpty { return dark ? unoverriddenDark : unoverriddenLight }
+        return derive(dark, host, source)
+    }
+
+    /// `resolve` with no overrides, derived once per scheme on first use (a static let is lazy and
+    /// thread-safe, as Kotlin's object initialisation is).
+    private static let unoverriddenLight = derive(false, [], [])
+    private static let unoverriddenDark = derive(true, [], [])
+
+    private static func derive(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride]) -> ResolvedColors {
         var diagnostics: [Diagnostic] = []
         var accepted: [(ThemeOverride, ThemeColor)] = []
         read(host, &accepted, &diagnostics)

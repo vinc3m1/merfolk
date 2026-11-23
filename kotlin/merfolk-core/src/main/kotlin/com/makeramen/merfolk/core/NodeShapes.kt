@@ -801,6 +801,29 @@ public object NodeShapes {
                 b.outline(pen.points)
                 r = b.finish(0.0, 0.0, false, 0.0, 0.0)
             }
+            else -> return inputMore(node, labelWidth, labelHeight, theme, bw, bh, b)
+        }
+        return LayoutNodeInput(r.width, r.height, Boundary.POLYGON, 0.0, r.geometry)
+    }
+
+    /**
+     * [input] for the shapes from the documents on, with [input]'s widened label size [bw] by [bh] and
+     * its builder [b]. Split off because HotSpot never compiles a method of more than 8,000 bytes of
+     * bytecode, and the whole of [input] was 10,500 (performance note, docs/research/2026-11-22-performance.md).
+     */
+    private fun inputMore(
+        node: FlowNode,
+        labelWidth: Double,
+        labelHeight: Double,
+        theme: Theme,
+        bw: Double,
+        bh: Double,
+        b: ShapeBuilder,
+    ): LayoutNodeInput? {
+        val m = theme.metrics
+        val p = m.nodePadding
+        val r: ShapeResult
+        when (node.shape) {
             NodeShape.DOCUMENT, NodeShape.LINED_DOCUMENT -> {
                 // waveEdgedRectangle.ts / linedWaveEdgedRect.ts under neo: 16 and 12 each side, a
                 // bottom wave of a quarter of the height over 0.8 of a cycle; the lined one is 10%
@@ -1206,6 +1229,8 @@ public object NodeShapes {
                 return LayoutNodeInput(r.width, r.height, Boundary.ELLIPSE, 0.0, r.geometry)
             }
             NodeShape.ICON -> return assetShape(node, NodeAsset(), labelWidth, labelHeight, theme)
+            // The shapes before the documents: input's.
+            else -> return null
         }
         return LayoutNodeInput(r.width, r.height, Boundary.POLYGON, 0.0, r.geometry)
     }

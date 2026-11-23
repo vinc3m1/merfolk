@@ -314,6 +314,37 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun theSceneCacheEvictsByWeightAndKeepsNoSceneHeavierThanItsCap() {
+        val scenes = (0 until 4).map { i ->
+            val source = "flowchart TD\n" + (0 until 10).joinToString("\n") { k -> "  w${i}x$k --> w${i}y$k" }
+            (render(source) as RenderResult.Ready).diagram.scene
+        }
+        val w = SceneCache.weight(scenes[0])
+        assertTrue(w > 40)
+        // Room for two by weight, ten by count: the third evicts the least recently used.
+        val cache = SceneCache(10, 2L * w + w / 2)
+        val keys = scenes.indices.map { RenderKey("k$it", null, "f", 14.0) }
+        cache[keys[0]] = scenes[0]
+        cache[keys[1]] = scenes[1]
+        assertSame(scenes[0], cache[keys[0]])
+        cache[keys[2]] = scenes[2]
+        assertNull(cache[keys[1]])
+        assertSame(scenes[0], cache[keys[0]])
+        assertSame(scenes[2], cache[keys[2]])
+        assertEquals(2L * w, cache.weight())
+        // Replacing a key counts it once.
+        cache[keys[2]] = scenes[3]
+        assertEquals(2L * w, cache.weight())
+        // A scene heavier than the whole cap is not kept, and evicts nothing.
+        val small = SceneCache(10, w.toLong() - 1)
+        small[keys[0]] = scenes[0]
+        assertNull(small[keys[0]])
+        assertEquals(0L, small.weight())
+        cache.clear()
+        assertEquals(0L, cache.weight())
+    }
+
+    @Test
     fun coloursPackAsArgb() {
         assertEquals(0x0f000000, SceneRenderer.argb(com.makeramen.merfolk.core.Rgba(0, 0, 0, 0x0f)))
         assertEquals(0xff28253d.toInt(), SceneRenderer.argb(com.makeramen.merfolk.core.Rgba(0x28, 0x25, 0x3d, 0xff)))

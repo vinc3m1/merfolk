@@ -7,12 +7,24 @@
 // to `name[i]` and the `xyChart` object to `xyChart.key`. Neither theme sets `darkMode`, so both
 // derive as Mermaid's light branch does (dark-mode `git` colours are darkened, as in Mermaid).
 
-/// A theme variable's name, compared by UTF-16 code units as Kotlin's strings are.
+/// A theme variable's name, compared by UTF-16 code units as Kotlin's strings are. A Swift string is
+/// always valid Unicode, so its UTF-8 bytes are equal exactly when its UTF-16 code units are; they are
+/// compared and hashed in place, with no copy (performance note, docs/research/2026-11-22-performance.md).
 struct ThemeName: Hashable, Sendable {
-    let units: [UInt16]
+    let name: String
 
     init(_ name: String) {
-        units = Array(name.utf16)
+        self.name = name
+    }
+
+    static func == (a: ThemeName, b: ThemeName) -> Bool { a.name.utf8.elementsEqual(b.name.utf8) }
+
+    func hash(into hasher: inout Hasher) {
+        let hashed: Void? = name.utf8.withContiguousStorageIfAvailable { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
+        if hashed == nil {
+            // A bridged string: the same bytes, hashed the same way from a copy.
+            Array(name.utf8).withUnsafeBytes { hasher.combine(bytes: $0) }
+        }
     }
 }
 

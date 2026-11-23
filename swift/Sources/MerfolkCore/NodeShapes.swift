@@ -810,6 +810,21 @@ package enum NodeShapes {
             b.path(pen, bodyPaint)
             b.outline(pen.points)
             r = b.finish(0.0, 0.0, false, 0.0, 0.0)
+        default: return inputMore(node, labelWidth, labelHeight, theme, bw, bh, b)
+        }
+        return LayoutNodeInput(r.width, r.height, .polygon, 0.0, r.geometry)
+    }
+
+    /// `input` for the shapes from the documents on, with `input`'s widened label size `bw` by `bh` and
+    /// its builder `b`. Split off as in Kotlin, where HotSpot never compiles a method of more than 8,000
+    /// bytes of bytecode (performance note, docs/research/2026-11-22-performance.md).
+    private static func inputMore(
+        _ node: FlowNode, _ labelWidth: Double, _ labelHeight: Double, _ theme: Theme, _ bw: Double, _ bh: Double, _ b: ShapeBuilder
+    ) -> LayoutNodeInput? {
+        let m = theme.metrics
+        let p = m.nodePadding
+        let r: ShapeResult
+        switch node.shape {
         case .document, .linedDocument:
             // waveEdgedRectangle.ts / linedWaveEdgedRect.ts under neo: 16 and 12 each side, a
             // bottom wave of a quarter of the height over 0.8 of a cycle; the lined one is 10%
@@ -1193,6 +1208,8 @@ package enum NodeShapes {
             r = b.finish(0.0, 0.0, false, 0.0, 0.0)
             return LayoutNodeInput(r.width, r.height, .ellipse, 0.0, r.geometry)
         case .icon: return assetShape(node, NodeAsset(), labelWidth, labelHeight, theme)
+        // The shapes before the documents: input's.
+        default: return nil
         }
         return LayoutNodeInput(r.width, r.height, .polygon, 0.0, r.geometry)
     }

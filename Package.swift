@@ -35,7 +35,7 @@ let package = Package(
             dependencies: ["MerfolkCore"],
             path: "swift/Tests/MerfolkCoreTests"
         ),
-        // Runs on the iOS Simulator (xcodebuild test); empty on macOS.
+        // Runs on the iOS Simulator (xcodebuild test, in CI too); empty on macOS.
         .testTarget(
             name: "MerfolkUIKitTests",
             dependencies: ["MerfolkUIKit", "MerfolkSwiftUI"],
@@ -56,6 +56,12 @@ let package = Package(
             name: "MerfolkPeleDiff",
             dependencies: ["MerfolkCore"],
             path: "swift/PeleDiff"
+        ),
+        // The core's benchmark (docs/research/2026-11-22-performance.md). Not a product either.
+        .executableTarget(
+            name: "MerfolkBench",
+            dependencies: ["MerfolkCore"],
+            path: "swift/Bench"
         ),
     ],
     swiftLanguageModes: [.v6]

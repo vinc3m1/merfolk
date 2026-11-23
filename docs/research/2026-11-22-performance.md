@@ -2,6 +2,7 @@
 
 - **Date**: 2026-11-22T14:30-08:00
 - **Author**: hardening subagent
+- **Revised**: 2026-11-22T16:35-08:00 (re-checked after the merge over nine more families: "Re-checked after the merges" below; the demo's render perf test times every family's samples)
 - **Scope**: profile both cores and remove real hot spots without changing output; check the documented Android and iOS floors with throwaway consumer apps; measure and cut cold-start cost; measure scene size and cap the renderer caches. No new diagram types.
 
 Tags: **[M]** measured here. **[S]** read in source. **[I]** inference.
@@ -249,6 +250,53 @@ A unit (`SceneCache.weight`: each draw op, group, path command, text line and el
 - `swift build -c release` on macOS: MerfolkCore and the tool targets (fuzzer, bench, Pele runner) with the optimiser on. MerfolkUIKit and MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty on macOS, so this step does not cover them.
 - `xcodebuild build -configuration Release` for the iOS Simulator: the UIKit and SwiftUI code (measurer, renderer, views) with the optimiser on. 70 s here [M].
 - `xcodebuild test -only-testing:MerfolkUIKitTests` on the image's first available iPhone simulator, so the UIKit tests (the scene cache's weight cap among them) run in CI; until now they ran only by hand, since the target is empty under `swift test` on macOS. 131 tests in 10 suites, 22 s here on my own iOS 26.0 simulator [M].
+
+## Re-checked after the merges (2026-11-22T16:35-08:00)
+
+This branch was cut from `0b0c8d5e`, with 12 families. It was merged after the XY, radar, Sankey, block, architecture, packet, kanban, requirement and C4 families, 21 corpora and 4,931 sources in all. The cores were measured again the same way: "before" is the merge commit just before this branch (`ca73efee`, exported with `git archive`, with this branch's bench files copied in), "after" the merge of this branch; runs interleaved, on the same loaded M5 Pro (load averages 6 to 11) [M].
+
+Every corpus stayed byte-identical: both conformance runners at 6,133 fixtures, 6,108 passed, 25 pending, 0 failed, and both regenerators leave the tree clean [M].
+
+Swift, release, 3 interleaved runs per side, sum of per-fixture medians in µs (median per fixture in brackets):
+
+| Family | n | Parse | Scene | Adaptive scene |
+|---|---|---|---|---|
+| architecture | 78 | 1,487 → 1,383 | 33,161 → 1,962 (418.5 → 18.8) | 33,291 → 2,241 |
+| block | 118 | 1,496 → 1,470 | 1,766 → 1,751 (11.8 → 11.7) | 2,507 → 2,497 |
+| c4 | 196 | 4,591 → 4,299 | 88,815 → 5,504 (442.5 → 18.2) | 92,927 → 11,515 |
+| class | 602 | 12,946 → 12,119 | 18,233 → 16,628 (15.4 → 15.0) | 18,968 → 17,319 |
+| er | 671 | 4,819 → 4,732 | 16,210 → 15,965 (7.2 → 7.2) | 15,534 → 15,309 |
+| flowchart | 1,500 | 38,911 → 37,370 | 50,488 → 46,907 (18.0 → 16.9) | 85,223 → 80,006 |
+| gantt | 129 | 3,948 → 3,732 | 78,056 → 21,841 (477.5 → 39.0) | 77,707 → 21,662 |
+| gitgraph | 250 | 8,822 → 7,391 | 118,474 → 8,719 (474.3 → 24.0) | 109,736 → 8,635 |
+| journey | 28 | 553 → 516 | 12,707 → 708 (449.1 → 21.7) | 13,157 → 1,155 |
+| kanban | 46 | 805 → 738 | 21,071 → 685 (454.4 → 12.2) | 20,982 → 659 |
+| mindmap | 84 | 2,471 → 2,255 | 39,711 → 2,082 (465.5 → 13.8) | 40,083 → 2,549 |
+| packet | 29 | 215 → 185 | 12,381 → 267 (426.0 → 7.5) | 12,462 → 361 |
+| pie | 62 | 1,437 → 1,136 | 32,082 → 1,592 (520.3 → 13.2) | 30,541 → 1,550 |
+| quadrant | 50 | 2,479 → 2,117 | 23,142 → 1,514 (457.5 → 11.4) | 23,008 → 1,761 |
+| radar | 103 | 2,376 → 1,880 | 50,863 → 2,880 (494.3 → 17.6) | 48,578 → 2,814 |
+| requirement | 81 | 2,558 → 2,444 | 32,990 → 3,618 (406.7 → 37.3) | 33,429 → 4,253 |
+| sankey | 35 | 1,222 → 1,158 | 19,081 → 2,646 (502.7 → 36.6) | 19,771 → 3,381 |
+| sequence | 400 | 18,368 → 17,857 | 196,984 → 16,578 (483.9 → 31.6) | 209,948 → 29,850 |
+| state | 305 | 18,387 → 18,363 | 18,613 → 17,943 (46.4 → 44.9) | 17,897 → 17,323 |
+| timeline | 44 | 1,672 → 1,471 | 20,441 → 2,812 (462.0 → 52.0) | 22,049 → 4,573 |
+| xychart | 120 | 3,379 → 3,033 | 60,788 → 6,632 (508.5 → 52.8) | 64,373 → 9,882 |
+| **all** | 4,931 | 132,901 → 125,234 | 942,062 → 178,778 | 990,350 → 239,433 |
+
+The new families all call the theme resolver without overrides, as the eight did, so the once-per-scheme derivation takes the same 400 to 500 µs off each of their scenes; block diagrams (like flowcharts, class, ER and state) never asked for it and did not move.
+
+JVM (JDK 25, after warm-up), 6 interleaved processes per side (3 before first, 3 after first):
+
+| | Parse | Scene | Adaptive scene |
+|---|---|---|---|
+| **all** (4,931) | 57,866 → 69,989 | 141,302 → 74,190 (12.2 → 6.3 per fixture) | 159,485 → 92,318 |
+
+Every non-flowchart family's scene is 3 to 10 times faster, as in Swift. The JVM parse sums are about 20% higher after in all six pairs and in every family, although no parser changed: only `ThemeResolver.kt` and `NodeShapes.kt` differ in the Kotlin core, and the parser resolves themes only for a source's `themeVariables`. With only this branch's `ThemeResolver.kt` applied to "before", parse came out between the two (60 to 63 ms over 3 runs). It reads as the JIT compiling the shared code differently once the scenes stop spending their time in the derivation and `NodeShapes.input` compiles, the kind of shift the "JIT noise" note above describes; not chased further [I]. Swift parse, compiled ahead of time, is 6% faster.
+
+Cold mode (Swift, `MerfolkBench cold`, first scene of each family in a fresh process, µs, before → after): pie 525 → 37, kanban 502 → 22, packet 524 → 41, gitgraph 508 → 61, C4 991 → 537, architecture 1,010 → 655, requirement 820 → 434; flowchart 240 → 246 and block 300 → 311 unchanged.
+
+On a device (after only): `RenderPerfTest` over all 43 gallery samples on my own API 36 emulator (software GPU, debug build, 30 runs after 5) gives a median full render step of 0.65 to 3.2 ms per sample; the newer families sit with the rest: XY chart 1.47, radar 0.69, architecture 0.82, packet 0.92, Sankey 0.65 to 2.05, block 0.99 to 1.22, kanban 1.14, requirement 1.40, C4 1.72 to 1.83 [M].
 
 ## Rerunning
 

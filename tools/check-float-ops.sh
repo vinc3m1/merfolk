@@ -1,6 +1,6 @@
 #!/bin/sh
-# Fails if layout, scene, hit-testing or size-estimate code calls a transcendental maths function or
-# a fused multiply-add.
+# Fails if any code in either core (parsers, layout, scene, hit testing, size estimate) calls a
+# transcendental maths function or a fused multiply-add.
 #
 # Kotlin and Swift must produce the same layout and scene to the bit (native architecture doc,
 # section 6.3). + - * / and sqrt are correctly rounded in IEEE 754, so both languages agree; sin, cos,
@@ -9,43 +9,43 @@
 # it is banned too.
 # Allowed: sqrt (Swift: squareRoot()), abs, floor, ceil, min, max.
 #
-# Every base name below must match at least one file in each language, so a renamed or missing file
-# cannot drop out of the check unnoticed.
+# Every source file of both cores is scanned, so a new or renamed file cannot drop out of the check.
+# A file that genuinely needs one of these (none does today) goes in `optout` below, with a reason;
+# each entry must name an existing file, so the list cannot go stale.
 #
 # Usage: tools/check-float-ops.sh (from anywhere). Run by CI.
 set -eu
-# The names below are patterns for find, not for the shell: without this, `for name in $names` would
-# expand them against the current directory when run from somewhere other than the repo root.
+# Paths are never globbed.
 set -f
 root=$(cd "$(dirname "$0")/.." && pwd)
 
-# The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages
-# (`*Scene*` takes in each diagram family's scene file, such as ClassScene).
-names='Layout* Planner* *Scene* HitTest* Theme* EstimatedSize* Pele* NodeShapes* Sequence* StateLayout* StateFamily* Gantt* XyChart* Radar* Sankey* BlockLayout* BlockShapes*'
-names='Layout* Planner* *Scene* HitTest* Theme* EstimatedSize* Pele* NodeShapes* Sequence* StateLayout* StateFamily* Gantt* Architecture* Packet* LangiumTerminals*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 
+# Paths relative to the repo root, one per line, each followed by `#` and why.
+optout=''
+
 banned='(^|[^A-Za-z0-9_])(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|exp2|expm1|log|log2|log10|log1p|ln|ln1p|pow|hypot|cbrt|fma|addingProduct|formAddingProduct)[[:space:]]*\(|Math\.|StrictMath\.|Foundation\.(sin|cos|tan|exp|log|pow)'
 
-files=''
 status=0
-for name in $names; do
-    for pair in "kt:$kotlin_dir" "swift:$swift_dir"; do
-        ext=${pair%%:*}
-        dir=${pair#*:}
-        found=''
-        [ -d "$dir" ] && found=$(find "$dir" -type f -name "$name.$ext" | sort)
-        if [ -z "$found" ]; then
-            echo "error: no $name.$ext under ${dir#$root/}; update the names in tools/check-float-ops.sh" >&2
-            status=1
-        fi
-        files="$files $found"
-    done
+for dir in "$kotlin_dir" "$swift_dir"; do
+    if [ ! -d "$dir" ]; then
+        echo "error: no ${dir#$root/}; update tools/check-float-ops.sh" >&2
+        status=1
+    fi
 done
+excluded=$(printf '%s\n' "$optout" | sed 's/[[:space:]]*#.*$//' | sed '/^$/d' | tr '\n' ' ')
+for path in $excluded; do
+    if [ ! -f "$root/$path" ]; then
+        echo "error: opted-out file $path does not exist; update tools/check-float-ops.sh" >&2
+        status=1
+    fi
+done
+files=$( { find "$kotlin_dir" -type f -name '*.kt'; find "$swift_dir" -type f -name '*.swift'; } | sort)
 
 checked=0
 for file in $files; do
+    case " $excluded " in *" ${file#$root/} "*) continue ;; esac
     checked=$((checked + 1))
     if grep -nE "$banned" "$file" >/dev/null; then
         grep -nE "$banned" "$file" | sed "s|^|${file#$root/}:|"
@@ -54,7 +54,7 @@ for file in $files; do
 done
 
 if [ "$status" -ne 0 ]; then
-    echo "error: transcendental maths or a fused multiply-add in layout or scene code, or a file is missing (see above); use + - * / and sqrt only" >&2
+    echo "error: transcendental maths or a fused multiply-add in core code, or a listed path is missing (see above); use + - * / and sqrt only" >&2
     exit 1
 fi
 echo "check-float-ops: $checked files, no transcendental maths"

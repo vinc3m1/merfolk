@@ -4,6 +4,8 @@ import Testing
 /// Runs every fixture in the shared corpus (`conformance/` at the repo root) and honours `pendingIn`.
 /// With `MERFOLK_REGEN_FIXTURES=1` in the environment it rewrites the expected files of every fixture
 /// not pending in Swift instead of comparing them. `MERFOLK_CONFORMANCE_DIR` overrides the corpus location.
+/// `MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (Fixtures.select); the
+/// pendingIn rule holds for every fixture that runs.
 ///
 /// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ConformanceTest.kt.
 struct ConformanceTests {
@@ -23,7 +25,8 @@ struct ConformanceTests {
     @Test func corpus() throws {
         let conformanceDir = Self.conformanceDir()
         let regen = ProcessInfo.processInfo.environment["MERFOLK_REGEN_FIXTURES"] == "1"
-        let names = Fixtures.discover(conformanceDir)
+        let families = try Fixtures.selectedFamilies(ProcessInfo.processInfo.environment["MERFOLK_FAMILIES"])
+        let names = Fixtures.select(Fixtures.discover(conformanceDir), families)
         try #require(!names.isEmpty, "no fixtures found under \(conformanceDir.path)/fixtures")
 
         var maxDiff: Int64 = 0
@@ -90,7 +93,8 @@ struct ConformanceTests {
         }
 
         print(
-            "conformance (\(Fixtures.language)): \(names.count) fixtures, \(passed) passed, \(pendingCount) pending, "
+            "conformance (\(Fixtures.language)\(families.map { "; families \($0.sorted().joined(separator: ",")) and the shared fixtures" } ?? "")): "
+                + "\(names.count) fixtures, \(passed) passed, \(pendingCount) pending, "
                 + "\(failures.count) failed; largest decimal difference \(try Json.formatDecimal(Double(maxDiff) / 1000.0))"
                 + (regen ? "; regenerated \(regenerated) files" : "")
         )

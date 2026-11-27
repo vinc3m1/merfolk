@@ -135,4 +135,36 @@ struct ConformanceRulesTests {
             }
         }
     }
+
+    @Test func familyScope() throws {
+        #expect(Fixtures.diagramFamilies.count == 21)
+        #expect(Fixtures.familyOf("pie-scene/legend") == "pie")
+        #expect(Fixtures.familyOf("mermaid-pie/docs-pie-1") == "pie")
+        #expect(Fixtures.familyOf("class-diagram/generics") == "class")
+        #expect(Fixtures.familyOf("flowchart-phone-fit/wide") == "flowchart")
+        #expect(Fixtures.familyOf("xychart-parse/x") == "xychart")
+        #expect(Fixtures.familyOf("fuzz-regressions/radar-one-axis-curve") == nil)
+        #expect(Fixtures.familyOf("test-measurer/cjk-wrap") == nil)
+        #expect(Fixtures.familyOf("theme/dark") == nil)
+        #expect(Fixtures.familyOf("diagram-family/pie-after-frontmatter") == nil)
+        #expect(try Fixtures.selectedFamilies(nil) == nil)
+        #expect(try Fixtures.selectedFamilies("") == nil)
+        #expect(try Fixtures.selectedFamilies("all") == nil)
+        #expect(try Fixtures.selectedFamilies(" pie,gantt,,") == ["gantt", "pie"])
+        #expect(throws: (any Error).self) { try Fixtures.selectedFamilies("pie,pies") }
+        let names = ["gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"]
+        #expect(Fixtures.select(names, ["pie"]) == ["mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"])
+        #expect(Fixtures.select(names, nil) == names)
+        // Every corpus folder is a family's or one of the shared four, so a misnamed folder shows here (it would
+        // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
+        let dir = ConformanceTests.conformanceDir().appendingPathComponent("fixtures")
+        let shared = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { name in
+                var isDirectory: ObjCBool = false
+                return FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path, isDirectory: &isDirectory)
+                    && isDirectory.boolValue
+            }
+            .filter { Fixtures.familyOf($0 + "/x") == nil }.sorted()
+        #expect(shared == ["diagram-family", "fuzz-regressions", "test-measurer", "theme"])
+    }
 }

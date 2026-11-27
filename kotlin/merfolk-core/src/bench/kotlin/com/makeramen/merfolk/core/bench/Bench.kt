@@ -18,6 +18,7 @@ import kotlin.system.exitProcess
 //   ./gradlew :merfolk-core:bench -Pbench.args="time <out.tsv or -> [rounds] [warmups]"
 //   ./gradlew :merfolk-core:bench -Pbench.args="cold"
 //   ./gradlew :merfolk-core:bench -Pbench.args="memory [count] [files...]"
+//   ./gradlew :merfolk-core:perfGate [-Pperf.update]    (Gate.kt)
 //
 // Any other mode is refused with this usage, so a forgotten mode word cannot shift the arguments.
 //
@@ -27,7 +28,8 @@ import kotlin.system.exitProcess
 internal object Bench {
     private const val USAGE = "usage: -Pbench.args=\"time <out.tsv or -> [rounds] [warmups]\"\n" +
         "       -Pbench.args=\"cold\"\n" +
-        "       -Pbench.args=\"memory [count] [files...]\""
+        "       -Pbench.args=\"memory [count] [files...]\"\n" +
+        "       -Pbench.args=\"gate <baseline dir> [update] [rounds] [warmups]\" (or ./gradlew :merfolk-core:perfGate)"
 
     private class Case(val family: String, val name: String, val source: String)
 
@@ -50,6 +52,15 @@ internal object Bench {
             "cold" -> {
                 cold(dir)
                 return
+            }
+            "gate" -> {
+                val baseline = args.getOrNull(1)?.let(::File) ?: run {
+                    System.err.println(USAGE)
+                    exitProcess(2)
+                }
+                val update = args.getOrNull(2) == "update"
+                val rest = args.drop(if (update) 3 else 2)
+                exitProcess(Gate.run(dir, baseline, update, rest.getOrNull(0)?.toInt() ?: 5, rest.getOrNull(1)?.toInt() ?: 5))
             }
             else -> {
                 System.err.println(USAGE)

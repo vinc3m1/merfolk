@@ -1,0 +1,350 @@
+// The performance gate (docs/testing.md, "Performance, size, coverage and mutation gates"): the Swift
+// twin of Gate.kt in merfolk-core's bench source set. Port changes line by line.
+//
+// Two checks against baselines committed in tools/perf/:
+//
+//  - work units (work-units.tsv, shared with Kotlin): the units a Control is charged for parse, the
+//    as-authored scene and the adaptive scene at 390 points, per input. Deterministic and the same in
+//    both languages, so the check is exact and noise-free: any difference fails (like the API dumps),
+//    and growth past workFamilyMargin for a family or workCaseMargin for one input is called out as a
+//    regression.
+//  - wall time (time-swift.tsv): the fastest of a few rounds per input, summed per family, against a
+//    fixed calibration workload timed in the same process, so a faster or slower machine moves both.
+//    CI machines are noisy, so it only fails on a large regression (timeFamilyMargin).
+//
+//   swift run -c release MerfolkBench gate tools/perf            check
+//   swift run -c release MerfolkBench gate tools/perf update     rewrite work-units.tsv and time-swift.tsv
+
+#if os(macOS)
+import Foundation
+@_spi(Preview) import MerfolkCore
+
+enum Gate {
+    /// A family's units may grow by this fraction before the gate fails.
+    static let workFamilyMargin = 0.10
+    /// One input's units may grow by this fraction (and workCaseFloor units) before the gate fails.
+    static let workCaseMargin = 0.50
+    static let workCaseFloor = 1000
+    /// A family's calibrated time may grow by this factor (and timeFloorUs) before the gate fails.
+    static let timeFamilyMargin = 3.0
+    /// All inputs' calibrated time may grow by this factor before the gate fails.
+    static let timeTotalMargin = 2.0
+    static let timeFloorUs = 2000.0
+    static let language = "swift"
+
+    struct Input {
+        let family: String
+        let name: String
+        let source: String
+        var key: String { "\(family)/\(name)" }
+    }
+
+    static func run(_ baselineDir: URL, update: Bool, rounds: Int, warmups: Int) -> Int32 {
+        let inputs = self.inputs()
+        let units = inputs.map(self.units)
+        let (times, calibration) = time(inputs, rounds: rounds, warmups: warmups)
+        let workFile = baselineDir.appendingPathComponent("work-units.tsv")
+        let timeFile = baselineDir.appendingPathComponent("time-\(language).tsv")
+        let timeNow = familyTimes(inputs, times)
+        if update {
+            try? FileManager.default.createDirectory(at: baselineDir, withIntermediateDirectories: true)
+            do {
+                try workText(inputs, units).write(to: workFile, atomically: true, encoding: .utf8)
+                try timeText(timeNow, calibration).write(to: timeFile, atomically: true, encoding: .utf8)
+            } catch {
+                FileHandle.standardError.write(Data("perf gate (\(language)): \(error)\n".utf8))
+                return 1
+            }
+            print("perf gate (\(language)): wrote \(workFile.path) (\(inputs.count) inputs) and \(timeFile.path)")
+            return 0
+        }
+        // MERFOLK_PERF_OUT=<dir>: also write what this run measured there (CI uploads it), so a
+        // baseline can be taken from a CI machine.
+        if let out = ProcessInfo.processInfo.environment["MERFOLK_PERF_OUT"] {
+            let dir = URL(fileURLWithPath: out)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? workText(inputs, units).write(to: dir.appendingPathComponent("work-units.tsv"), atomically: true, encoding: .utf8)
+            try? timeText(timeNow, calibration).write(to: dir.appendingPathComponent("time-\(language).tsv"), atomically: true, encoding: .utf8)
+        }
+        var failures: [String] = []
+        var notes: [String] = []
+        checkWork(inputs, units, readWork(workFile), &failures, &notes)
+        checkTime(timeNow, calibration, readTime(timeFile), &failures, &notes)
+        for n in notes { print(n) }
+        if failures.isEmpty {
+            print("perf gate (\(language)): passed (\(inputs.count) inputs; calibration \(String(format: "%.0f", calibration)) us)")
+            return 0
+        }
+        var text = "perf gate (\(language)): \(failures.count) failure(s):\n"
+        for f in failures { text += "  \(f)\n" }
+        text += "If the change is intended, run swift run -c release MerfolkBench gate tools/perf update and commit tools/perf/ (docs/testing.md).\n"
+        FileHandle.standardError.write(Data(text.utf8))
+        return 1
+    }
+
+    static func inputs() -> [Input] {
+        var result = cases().map { Input(family: $0.family, name: $0.name, source: $0.source) }
+        for (name, source) in Scale.cases() { result.append(Input(family: "scale", name: name, source: source)) }
+        return result
+    }
+
+    /// Units charged for parse, the as-authored scene and the adaptive scene, each with its own Control.
+    static func units(_ c: Input) -> [Int] {
+        let parseControl = Control()
+        guard let model = merfolk.parse(c.source, control: parseControl).model else { return [parseControl.workUsed, 0, 0] }
+        let sceneControl = Control()
+        _ = merfolk.scene(model, measurer, control: sceneControl)
+        let adaptiveControl = Control()
+        _ = merfolk.scene(model, measurer, control: adaptiveControl, viewport: phone, policy: .adaptive)
+        return [parseControl.workUsed, sceneControl.workUsed, adaptiveControl.workUsed]
+    }
+
+    /// The fastest round per input, in microseconds (parse + scene + adaptive scene), and the fastest
+    /// calibration run: three runs before each round, so a machine that slows down part way through
+    /// slows both.
+    static func time(_ inputs: [Input], rounds: Int, warmups: Int) -> ([Double], Double) {
+        var best = [UInt64](repeating: .max, count: inputs.count)
+        var bestCalibration = UInt64.max
+        for round in -warmups..<rounds {
+            for _ in 0..<3 {
+                let t0 = now()
+                sink &+= calibrationWork()
+                let t = now() - t0
+                if round >= 0 && t < bestCalibration { bestCalibration = t }
+            }
+            for (i, c) in inputs.enumerated() {
+                let t0 = now()
+                if let model = merfolk.parse(c.source).model {
+                    sink &+= merfolk.scene(model, measurer).scene?.ops.count ?? 0
+                    sink &+= merfolk.scene(model, measurer, viewport: phone, policy: .adaptive).scene?.ops.count ?? 0
+                }
+                let t = now() - t0
+                if round >= 0 && t < best[i] { best[i] = t }
+            }
+        }
+        return (best.map { Double($0) / 1000 }, Double(bestCalibration) / 1000)
+    }
+
+    static func familyTimes(_ inputs: [Input], _ times: [Double]) -> [(String, Double)] {
+        var result: [String: Double] = [:]
+        for (i, c) in inputs.enumerated() { result[c.family, default: 0] += times[i] }
+        return result.keys.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }.map { ($0, result[$0] ?? 0) }
+    }
+
+    /// A fixed workload like the core's: string building, hashing, sorting and double maths.
+    static func calibrationWork() -> Int {
+        var map: [String: Int] = [:]
+        var values = [Double](repeating: 0, count: 20_000)
+        var x: Int64 = 12345
+        for i in 0..<20_000 {
+            x = (x &* 1_103_515_245 &+ 12345) & 0x7fff_ffff
+            let key = "node" + String(x % 4096) + "-" + String(i % 7)
+            map[key, default: 0] += 1
+            values[i] = Double(x % 100_000).squareRoot() * 1.5 + Double(i)
+        }
+        values.sort()
+        var sum = 0.0
+        for v in values { sum += v / (1.0 + v) }
+        return map.count + Int(sum)
+    }
+
+    // MARK: Work units
+
+    static let workHeader = "input\tparse\tscene\tadaptive"
+
+    static func workText(_ inputs: [Input], _ units: [[Int]]) -> String {
+        var text = "# Work units per input (tools/perf, docs/testing.md). Shared by Kotlin and Swift; rewritten by the perf gate's update.\n"
+        text += workHeader + "\n"
+        for (i, c) in inputs.enumerated() {
+            text += "\(c.key)\t\(units[i][0])\t\(units[i][1])\t\(units[i][2])\n"
+        }
+        return text
+    }
+
+    static func readWork(_ url: URL) -> [(String, [Int])] {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        var result: [(String, [Int])] = []
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+            if line.hasPrefix("#") || line == workHeader { continue }
+            let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
+            guard cols.count >= 4 else { continue }
+            result.append((String(cols[0]), [Int(cols[1]) ?? 0, Int(cols[2]) ?? 0, Int(cols[3]) ?? 0]))
+        }
+        return result
+    }
+
+    /// Units are exact, so any difference fails, like the API dumps: a change that is meant is committed
+    /// with the rewritten baseline, and the diff shows which inputs moved. Kotlin and Swift share the file,
+    /// so a change in one language only fails the other's gate. Growth past the margins is called out as
+    /// a regression.
+    static func checkWork(_ inputs: [Input], _ units: [[Int]], _ baselineRows: [(String, [Int])], _ failures: inout [String], _ notes: inout [String]) {
+        if baselineRows.isEmpty {
+            failures.append("work-units.tsv is missing or empty")
+            return
+        }
+        var baseline: [String: [Int]] = [:]
+        for (k, v) in baselineRows { baseline[k] = v }
+        var familyNow: [String: Int] = [:]
+        var familyBase: [String: Int] = [:]
+        var changes: [String] = []
+        var seen = Set<String>()
+        func joined(_ u: [Int]) -> String { u.map(String.init).joined(separator: "/") }
+        for (i, c) in inputs.enumerated() {
+            let u = units[i]
+            seen.insert(c.key)
+            familyNow[c.family, default: 0] += u.reduce(0, +)
+            guard let b = baseline[c.key] else {
+                changes.append("new input \(c.key) (\(joined(u)))")
+                continue
+            }
+            familyBase[c.family, default: 0] += b.reduce(0, +)
+            if u != b {
+                changes.append("\(c.key) \(joined(b)) -> \(joined(u)) (parse/scene/adaptive)")
+                let n = u.reduce(0, +)
+                let o = b.reduce(0, +)
+                if n - o > workCaseFloor && Double(n) > Double(o) * (1 + workCaseMargin) {
+                    failures.append("work: regression: \(c.key) grew from \(o) to \(n) units (more than \(pct(workCaseMargin)))")
+                }
+            }
+        }
+        for (k, _) in baselineRows where !seen.contains(k) { changes.append("input \(k) is gone") }
+        for family in familyNow.keys.sorted(by: { $0.utf16.lexicographicallyPrecedes($1.utf16) }) {
+            guard let b = familyBase[family], let n = familyNow[family] else { continue }
+            if b > 0 && Double(n) > Double(b) * (1 + workFamilyMargin) {
+                failures.append("work: regression: family \(family) grew from \(b) to \(n) units (more than \(pct(workFamilyMargin)))")
+            }
+        }
+        for c in changes.prefix(20) { notes.append("work: \(c)") }
+        if changes.count > 20 { notes.append("work: ... and \(changes.count - 20) more") }
+        if !changes.isEmpty { failures.append("work: \(changes.count) input(s) differ from work-units.tsv (listed above)") }
+        print("perf gate (\(language)): work units \(familyNow.values.reduce(0, +)) (baseline \(familyBase.values.reduce(0, +))), \(changes.count) difference(s)")
+    }
+
+    // MARK: Wall time
+
+    static func timeText(_ families: [(String, Double)], _ calibration: Double) -> String {
+        var text = "# Wall time per family (tools/perf, docs/testing.md): the fastest round per input, summed, in microseconds,\n"
+        text += "# and the calibration workload's time on the same machine. Recorded by the perf gate's update.\n"
+        text += "calibration\t" + String(format: "%.1f", calibration) + "\n"
+        for (family, us) in families { text += family + "\t" + String(format: "%.1f", us) + "\n" }
+        return text
+    }
+
+    static func readTime(_ url: URL) -> [String: Double] {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [:] }
+        var result: [String: Double] = [:]
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true) where !line.hasPrefix("#") {
+            let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
+            if cols.count >= 2, let v = Double(cols[1]) { result[String(cols[0])] = v }
+        }
+        return result
+    }
+
+    static func checkTime(_ families: [(String, Double)], _ calibration: Double, _ baseline: [String: Double], _ failures: inout [String], _ notes: inout [String]) {
+        guard let baseCalibration = baseline["calibration"] else {
+            failures.append("time-\(language).tsv is missing or has no calibration line")
+            return
+        }
+        // Baseline times scaled to this machine's speed.
+        let scale = calibration / baseCalibration
+        print("perf gate (\(language)): family    time us   expected us   ratio")
+        var total = 0.0
+        var totalExpected = 0.0
+        for (family, us) in families {
+            guard let b = baseline[family] else { continue }
+            let expected = b * scale
+            total += us
+            totalExpected += expected
+            let ratio = us / expected
+            print("perf gate (\(language)): " + pad(family, 12) + String(format: " %10.0f %12.0f %7.2f", us, expected, ratio))
+            if ratio > timeFamilyMargin && us - expected > timeFloorUs {
+                failures.append(String(format: "time: family %@ took %.0f us, %.1fx the baseline's %.0f us on this machine (limit %.1fx)", family, us, ratio, expected, timeFamilyMargin))
+            } else if ratio > 1.5 && us - expected > timeFloorUs {
+                notes.append(String(format: "time: family %@ is %.1fx the baseline (fails above %.1fx)", family, ratio, timeFamilyMargin))
+            }
+        }
+        let ratio = total / totalExpected
+        print("perf gate (\(language)): " + pad("ALL", 12) + String(format: " %10.0f %12.0f %7.2f", total, totalExpected, ratio))
+        if ratio > timeTotalMargin {
+            failures.append(String(format: "time: all inputs took %.0f us, %.1fx the baseline's %.0f us on this machine (limit %.1fx)", total, ratio, totalExpected, timeTotalMargin))
+        }
+    }
+
+    static func pct(_ f: Double) -> String { "\(Int(f * 100))%" }
+}
+
+/// Generated inputs a few times larger than the corpus's, so growth that is fine on small diagrams but
+/// faster than linear shows in the work units. The same strings as Scale in Gate.kt.
+enum Scale {
+    static func cases() -> [(String, String)] {
+        var result: [(String, String)] = []
+        for n in [40, 160] {
+            result.append(("flowchart-\(n)", flowchart(n)))
+            result.append(("sequence-\(n)", sequence(n)))
+            result.append(("class-\(n)", classDiagram(n)))
+            result.append(("state-\(n)", state(n)))
+            result.append(("er-\(n)", er(n)))
+            result.append(("gantt-\(n)", gantt(n)))
+            result.append(("mindmap-\(n)", mindmap(n)))
+        }
+        return result
+    }
+
+    static func flowchart(_ n: Int) -> String {
+        var s = "flowchart TD\n"
+        for i in 0..<n {
+            s += "  n\(i)[Node \(i)] --> n\((i + 1) % n)\n"
+            if i % 3 == 0 { s += "  n\(i) --> n\((i * 7 + 3) % n)\n" }
+        }
+        return s
+    }
+
+    static func sequence(_ n: Int) -> String {
+        var s = "sequenceDiagram\n"
+        for i in 0..<n { s += "  p\(i % 8)->>p\((i * 3 + 1) % 8): message \(i)\n" }
+        return s
+    }
+
+    static func classDiagram(_ n: Int) -> String {
+        var s = "classDiagram\n"
+        for i in 0..<n {
+            s += "  class C\(i) {\n    +int field\(i)\n    +method\(i)()\n  }\n"
+            s += "  C\(i) --> C\((i * 5 + 1) % n)\n"
+        }
+        return s
+    }
+
+    static func state(_ n: Int) -> String {
+        var s = "stateDiagram-v2\n"
+        for i in 0..<n { s += "  s\(i) --> s\((i * 3 + 1) % n): e\(i)\n" }
+        return s
+    }
+
+    static func er(_ n: Int) -> String {
+        var s = "erDiagram\n"
+        for i in 0..<n { s += "  E\(i) ||--o{ E\((i * 7 + 1) % n) : rel\(i)\n" }
+        return s
+    }
+
+    static func gantt(_ n: Int) -> String {
+        var s = "gantt\n  dateFormat YYYY-MM-DD\n  section Work\n"
+        for i in 0..<n {
+            if i == 0 {
+                s += "  Task 0 :t0, 2026-01-05, 3d\n"
+            } else {
+                s += "  Task \(i) :t\(i), after t\(i - 1), \(1 + i % 4)d\n"
+            }
+        }
+        return s
+    }
+
+    static func mindmap(_ n: Int) -> String {
+        var s = "mindmap\n  root((Root))\n"
+        for i in 0..<n {
+            s += "    Topic \(i)\n"
+            s += "      Detail \(i)\n"
+        }
+        return s
+    }
+}
+#endif

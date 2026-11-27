@@ -19,6 +19,7 @@ on:
       - "conformance/**"
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
+      - "tools/perf/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -28,6 +29,7 @@ on:
       - "conformance/**"
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
+      - "tools/perf/**"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -69,6 +71,22 @@ jobs:
       # modules. Also checks the public API dumps in kotlin/*/api/ (./gradlew updateKotlinAbi rewrites them).
       - name: Check
         run: ./gradlew check --console=plain
+
+      # Work units (exact, shared with Swift) and calibrated wall time against tools/perf/ (docs/testing.md,
+      # "Performance, size, coverage and mutation gates"). About 15 seconds. What it measured is uploaded,
+      # so a wall-time baseline can be taken from this machine.
+      - name: Performance gate
+        env:
+          MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
+        run: ./gradlew :merfolk-core:perfGate --console=plain
+
+      - name: Upload the performance measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-kotlin
+          path: ${{ runner.temp }}/perf/
+          if-no-files-found: ignore
 
       # Compiles the Jazzer fuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzers do not run here.
       - name: Compile the fuzz harness
@@ -116,6 +134,22 @@ jobs:
       # release build below compiles them with the optimiser.
       - name: Build the package (release, macOS)
         run: swift build -c release
+
+      # The Swift half of the performance gate, with the release build above: the same work units as
+      # Kotlin's (one shared tools/perf/work-units.tsv, so a change in one language only fails the other's
+      # gate) and calibrated wall time against tools/perf/time-swift.tsv. About 10 seconds.
+      - name: Performance gate
+        env:
+          MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
+        run: swift run -c release MerfolkBench gate tools/perf
+
+      - name: Upload the performance measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-swift
+          path: ${{ runner.temp }}/perf/
+          if-no-files-found: ignore
 
       # Runs MerfolkCore's unit and conformance tests on macOS.
       - name: Test

@@ -6,6 +6,7 @@
 //   swift run -c release MerfolkBench time <out.tsv or -> [rounds] [warmups]
 //   swift run -c release MerfolkBench cold
 //   swift run -c release MerfolkBench memory [count] [files...]
+//   swift run -c release MerfolkBench gate <baseline dir> [update] [rounds] [warmups]   (Gate.swift)
 //
 // Any other mode is refused with this usage, so a forgotten mode word cannot shift the arguments.
 //
@@ -202,6 +203,7 @@ let usage = """
     usage: MerfolkBench time <out.tsv or -> [rounds] [warmups]
            MerfolkBench cold
            MerfolkBench memory [count] [files...]
+           MerfolkBench gate <baseline dir> [update] [rounds] [warmups]
     """
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -209,6 +211,12 @@ switch args.first ?? "time" {
 case "time": time(Array(args.dropFirst()))
 case "memory": memory(args.count > 1 ? Int(args[1]) ?? 10 : 10, Array(args.dropFirst(2)))
 case "cold": cold()
+case "gate" where args.count > 1:
+    let update = args.count > 2 && args[2] == "update"
+    let rest = Array(args.dropFirst(update ? 3 : 2))
+    let rounds = rest.count > 0 ? Int(rest[0]) ?? 5 : 5
+    let warmups = rest.count > 1 ? Int(rest[1]) ?? 5 : 5
+    exit(Gate.run(URL(fileURLWithPath: args[1]), update: update, rounds: rounds, warmups: warmups))
 default:
     FileHandle.standardError.write(Data((usage + "\n").utf8))
     exit(2)

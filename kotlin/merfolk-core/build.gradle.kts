@@ -119,6 +119,19 @@ tasks.register<JavaExec>("bench") {
     args(providers.gradleProperty("bench.args").getOrElse("time").split(' ').filter { it.isNotEmpty() })
 }
 
+// The performance gate (docs/testing.md): work units and calibrated wall time against tools/perf/.
+// CI runs it on every push; -Pperf.update rewrites the baselines instead.
+tasks.register<JavaExec>("perfGate") {
+    description = "Checks work units and wall time against tools/perf/; -Pperf.update rewrites the baselines."
+    group = "verification"
+    classpath = bench.runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.bench.Bench")
+    jvmArgs("-Xss512k", "-Xmx2g")
+    systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    val baselineDir = rootDir.resolve("../tools/perf").normalize()
+    args(listOf("gate", baselineDir.absolutePath) + if (providers.gradleProperty("perf.update").isPresent) listOf("update") else emptyList())
+}
+
 // Fuzzing (tools/fuzz/README.md). A source set of its own, so Jazzer is never on the main or test
 // classpath and never in the published artifact.
 val fuzz: SourceSet by sourceSets.creating {

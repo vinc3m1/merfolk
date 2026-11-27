@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.dokka)
     id("merfolk.publishing")
+    // The scene.json reader for the renderer golden-image tests (src/testFixtures; docs/testing.md).
+    `java-test-fixtures`
 }
 
 description = "merfolk's pure Kotlin/JVM core: Mermaid parser, layout and scene, no dependencies beyond the Kotlin stdlib."
@@ -26,6 +28,12 @@ dokka {
             remoteUrl("https://github.com/vinc3m1/merfolk/tree/main/kotlin/merfolk-core/src/main/kotlin")
         }
     }
+}
+
+// The test fixtures (the scene.json reader) are for merfolk's own tests: never published.
+(components["java"] as AdhocComponentWithVariants).apply {
+    withVariantsFromConfiguration(configurations["testFixturesApiElements"]) { skip() }
+    withVariantsFromConfiguration(configurations["testFixturesRuntimeElements"]) { skip() }
 }
 
 tasks.named<Jar>("javadocJar") {

@@ -164,4 +164,32 @@ class ConformanceRulesTest {
             }
         }
     }
+
+    @Test
+    fun familyScope() {
+        assertEquals(21, Fixtures.DIAGRAM_FAMILIES.size)
+        assertEquals("pie", Fixtures.familyOf("pie-scene/legend"))
+        assertEquals("pie", Fixtures.familyOf("mermaid-pie/docs-pie-1"))
+        assertEquals("class", Fixtures.familyOf("class-diagram/generics"))
+        assertEquals("flowchart", Fixtures.familyOf("flowchart-phone-fit/wide"))
+        assertEquals("xychart", Fixtures.familyOf("xychart-parse/x"))
+        assertEquals(null, Fixtures.familyOf("fuzz-regressions/radar-one-axis-curve"))
+        assertEquals(null, Fixtures.familyOf("test-measurer/cjk-wrap"))
+        assertEquals(null, Fixtures.familyOf("theme/dark"))
+        assertEquals(null, Fixtures.familyOf("diagram-family/pie-after-frontmatter"))
+        assertEquals(null, Fixtures.selectedFamilies(null))
+        assertEquals(null, Fixtures.selectedFamilies(""))
+        assertEquals(null, Fixtures.selectedFamilies("all"))
+        assertEquals(setOf("gantt", "pie"), Fixtures.selectedFamilies(" pie,gantt,,"))
+        assertFailsWith<IllegalArgumentException> { Fixtures.selectedFamilies("pie,pies") }
+        val names = listOf("gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e")
+        assertEquals(listOf("mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"), Fixtures.select(names, setOf("pie")))
+        assertEquals(names, Fixtures.select(names, null))
+        // Every corpus folder is a family's or one of the shared four, so a misnamed folder shows here (it would
+        // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
+        val dir = File(System.getProperty("merfolk.conformanceDir") ?: return, "fixtures")
+        val shared = dir.listFiles().orEmpty().filter { it.isDirectory }.map { it.name }
+            .filter { Fixtures.familyOf("$it/x") == null }.sorted()
+        assertEquals(listOf("diagram-family", "fuzz-regressions", "test-measurer", "theme"), shared)
+    }
 }

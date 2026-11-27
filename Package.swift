@@ -30,9 +30,16 @@ let package = Package(
             dependencies: ["MerfolkCore", "MerfolkUIKit"],
             path: "swift/Sources/MerfolkSwiftUI"
         ),
+        // Test support for the renderer golden-image tests (docs/testing.md, "Golden images"): the
+        // scene.json reader and the image comparison. Not a product: never built for apps.
+        .target(
+            name: "MerfolkGoldenSupport",
+            dependencies: ["MerfolkCore"],
+            path: "swift/TestSupport/MerfolkGoldenSupport"
+        ),
         .testTarget(
             name: "MerfolkCoreTests",
-            dependencies: ["MerfolkCore"],
+            dependencies: ["MerfolkCore", "MerfolkGoldenSupport"],
             path: "swift/Tests/MerfolkCoreTests"
         ),
         // Runs on the iOS Simulator (xcodebuild test, in CI too); empty on macOS.

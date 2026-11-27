@@ -245,6 +245,8 @@ internal object LayoutFlowchart {
         }
 
         val edges = ArrayList<PositionedEdge>(model.edges.size)
+        // Edges between a cluster and something inside it, whose labels merfolk places (below).
+        val inner = BooleanArray(cedges.size)
         val loopSeen = IntArray(cnodes.size)
         for (e in cedges.indices) {
             val ce = cedges[e]
@@ -285,6 +287,7 @@ internal object LayoutFlowchart {
                 // along the part that shows.
                 ce.labelX = (route[0] + route[last]) / 2
                 ce.labelY = (route[1] + route[last + 1]) / 2
+                inner[e] = true
             }
             val points = ArrayList<Point>(route.size / 3)
             val axes = ArrayList<Int>(route.size / 3)
@@ -297,20 +300,53 @@ internal object LayoutFlowchart {
             edges.add(PositionedEdge(points, axes, labelBox(ce, label), startSide, endSide, -1, false))
         }
         // A self-loop on a cluster reaches out of its box, which the layout did not grow for it
-        // (Pele grows only nodes): the diagram grows to the right and down to hold it and its label.
+        // (Pele grows only nodes), and the label of a self-loop, or of an edge between a cluster and
+        // its own member (placed above), can be wider or taller than the room the layout made for it:
+        // the diagram grows to the right and down to hold them, and when one reaches past the left or
+        // top edge, everything moves right or down to hold it, with the diagram's padding.
         var right = width
         var bottom = height
-        for (edge in edges) {
-            if (edge.loop < 0) continue
-            for (p in edge.points) {
-                if (p.x + margin > right) right = ceil(p.x + margin)
-                if (p.y + margin > bottom) bottom = ceil(p.y + margin)
+        var minX = 0.0
+        var minY = 0.0
+        for (e in edges.indices) {
+            val edge = edges[e]
+            if (edge.loop < 0 && !inner[e]) continue
+            if (edge.loop >= 0) {
+                for (p in edge.points) {
+                    if (p.x + margin > right) right = ceil(p.x + margin)
+                    if (p.y + margin > bottom) bottom = ceil(p.y + margin)
+                    if (p.x < minX) minX = p.x
+                    if (p.y < minY) minY = p.y
+                }
             }
             val label = edge.label ?: continue
             if (label.x + label.width + margin > right) right = ceil(label.x + label.width + margin)
             if (label.y + label.height + margin > bottom) bottom = ceil(label.y + label.height + margin)
+            if (label.x < minX) minX = label.x
+            if (label.y < minY) minY = label.y
+        }
+        if (minX < 0.0 || minY < 0.0) {
+            val dx = if (minX < 0.0) ceil(margin - minX) else 0.0
+            val dy = if (minY < 0.0) ceil(margin - minY) else 0.0
+            return FlowLayoutOutcome(moved(PositionedLayout(right + dx, bottom + dy, nodes, clusters, edges), dx, dy), null)
         }
         return FlowLayoutOutcome(PositionedLayout(right, bottom, nodes, clusters, edges), null)
+    }
+
+    /** [layout] moved right by [dx] and down by [dy]; its size is already the moved one. */
+    private fun moved(layout: PositionedLayout, dx: Double, dy: Double): PositionedLayout {
+        fun box(b: Box): Box = Box(b.x + dx, b.y + dy, b.width, b.height)
+        val nodes = ArrayList<PositionedNode>(layout.nodes.size)
+        for (n in layout.nodes) nodes.add(PositionedNode(n.centerX + dx, n.centerY + dy, n.width, n.height))
+        val clusters = ArrayList<PositionedCluster>(layout.clusters.size)
+        for (c in layout.clusters) clusters.add(PositionedCluster(box(c.box), c.titleX + dx, c.titleY + dy, c.titleOverEdges, c.direction))
+        val edges = ArrayList<PositionedEdge>(layout.edges.size)
+        for (e in layout.edges) {
+            val points = ArrayList<Point>(e.points.size)
+            for (p in e.points) points.add(Point(p.x + dx, p.y + dy))
+            edges.add(PositionedEdge(points, e.axes, e.label?.let { box(it) }, e.startSide, e.endSide, e.loop, e.loopSideways))
+        }
+        return PositionedLayout(layout.width, layout.height, nodes, clusters, edges)
     }
 
     /** Whether the cluster [outer] holds [inner], directly or further down. */

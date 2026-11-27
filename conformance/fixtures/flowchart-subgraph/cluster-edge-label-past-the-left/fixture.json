@@ -1,0 +1,13 @@
+{
+  "description": "An edge from a subgraph to its own member, its label halfway along the part that shows and wider than the room left of it: the diagram moves right to hold it (found by the invariant tests).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "layout",
+    "scene"
+  ]
+}

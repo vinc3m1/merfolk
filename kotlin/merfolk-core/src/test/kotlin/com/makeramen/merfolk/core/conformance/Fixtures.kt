@@ -49,8 +49,12 @@ internal object Fixtures {
     const val LANGUAGE = "kotlin"
     val LANGUAGES = listOf("kotlin", "swift")
 
-    /** Geometry tolerance in thousandths: two steps of the three-decimal rounding. */
-    const val GEOMETRY_TOLERANCE = 2L
+    /**
+     * Geometry tolerance in thousandths: none. Both languages compute every coordinate with the same
+     * correctly rounded operations (tools/check-float-ops.sh), so they agree to the bit and so do their
+     * three-decimal files; any difference is drift, not noise (conformance/README.md, comparison rules).
+     */
+    const val GEOMETRY_TOLERANCE = 0L
 
     /** Tolerance per stage file, in thousandths. Stages not listed here are not supported yet. */
     private val STAGE_TOLERANCE = mapOf(

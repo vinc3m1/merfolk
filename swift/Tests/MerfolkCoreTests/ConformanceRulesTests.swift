@@ -49,21 +49,23 @@ struct ConformanceRulesTests {
         #expect(throws: JsonError.self) { try Json.parse("[1] x") }
     }
 
-    private func problems(_ expected: String, _ actual: String) throws -> [String] {
+    private func problems(_ expected: String, _ actual: String, tolerance: Int64 = Fixtures.geometryTolerance) throws -> [String] {
         var problems: [String] = []
         var maxDiff: Int64 = 0
         Fixtures.compare(
-            try Json.parse(expected), try Json.parse(actual), path: "$", tolerance: Fixtures.geometryTolerance,
+            try Json.parse(expected), try Json.parse(actual), path: "$", tolerance: tolerance,
             problems: &problems, maxDiff: &maxDiff
         )
         return problems
     }
 
     @Test func comparisonRules() throws {
-        // Decimals: within two thousandths passes, three fails.
-        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.002}"#) == [])
-        #expect(try problems(#"{"w": -1.000}"#, #"{"w": -0.998}"#) == [])
-        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.003}"#) == ["$.w: expected 1.000, got 1.003"])
+        // Geometry is exact: one thousandth off fails.
+        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.001}"#) == ["$.w: expected 1.000, got 1.001"])
+        // A tolerance, in thousandths, lets that many through and no more.
+        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.002}"#, tolerance: 2) == [])
+        #expect(try problems(#"{"w": -1.000}"#, #"{"w": -0.998}"#, tolerance: 2) == [])
+        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.003}"#, tolerance: 2) == ["$.w: expected 1.000, got 1.003"])
         #expect(try problems(#"{"w": 1.5}"#, #"{"w": 1.500}"#) == [])
         // Integers are exact, and an integer never matches a decimal.
         #expect(try problems(#"{"n": 3}"#, #"{"n": 4}"#) == ["$.n: expected 3, got 4"])
@@ -79,7 +81,7 @@ struct ConformanceRulesTests {
         var maxDiff: Int64 = 0
         Fixtures.compare(
             try Json.parse("[1.000, 2.000]"), try Json.parse("[1.001, 2.002]"), path: "$",
-            tolerance: Fixtures.geometryTolerance, problems: &ignored, maxDiff: &maxDiff
+            tolerance: 2, problems: &ignored, maxDiff: &maxDiff
         )
         #expect(maxDiff == 2)
     }

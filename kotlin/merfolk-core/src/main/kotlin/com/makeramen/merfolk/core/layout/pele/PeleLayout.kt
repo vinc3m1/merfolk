@@ -48,15 +48,15 @@ internal object PeleLayout {
      */
     fun validate(nodes: List<CNode>, edges: List<CEdge>, opt: LayeredOptions): String? {
         if (!isSize(opt.nodeSep) || !isSize(opt.edgeSep) || !isSize(opt.rankSep) || !isSize(opt.portSep) || !isSize(opt.headRoom)) {
-            return "spacing must be finite, at least 0 and at most 1e6"
+            return sizeProblem("spacing", doubleArrayOf(opt.nodeSep, opt.edgeSep, opt.rankSep, opt.portSep, opt.headRoom))
         }
         if (opt.groups != null || opt.orderOnly) return "groups and orderOnly are set by the compound layout, not the caller"
         val n = nodes.size
-        if (n.toLong() + edges.size.toLong() > MAX_ITEMS) return "too many nodes and edges to lay out (${n.toLong() + edges.size})"
+        if (n.toLong() + edges.size.toLong() > MAX_ITEMS) return LayoutValidation.TOO_LARGE + "too many nodes and edges (${n.toLong() + edges.size})"
         for (i in 0 until n) {
             val c = nodes[i]
             if (!isSize(c.w) || !isSize(c.h) || !isSize(c.padX) || !isSize(c.padTop) || !isSize(c.padBottom) || !isSize(c.minW)) {
-                return "node $i: sizes must be finite, at least 0 and at most 1e6"
+                return sizeProblem("node $i: sizes", doubleArrayOf(c.w, c.h, c.padX, c.padTop, c.padBottom, c.minW))
             }
             if (!(c.span == Double.POSITIVE_INFINITY || isSize(c.span))) return "node $i: span must be at least 0, and at most 1e6 or infinite"
             if (!c.seq.isFinite()) return "node $i: seq must be finite"
@@ -75,7 +75,7 @@ internal object PeleLayout {
             val e = edges[i]
             if (e.src < 0 || e.src >= n || e.dst < 0 || e.dst >= n) return "edge $i: end out of range"
             if (e.minlen < 1 || e.minlen > MAX_MINLEN) return "edge $i: minlen must be 1 to $MAX_MINLEN"
-            if (!isSize(e.labelW) || !isSize(e.labelH)) return "edge $i: label sizes must be finite, at least 0 and at most 1e6"
+            if (!isSize(e.labelW) || !isSize(e.labelH)) return sizeProblem("edge $i: label sizes", doubleArrayOf(e.labelW, e.labelH))
         }
         return null
     }
@@ -87,7 +87,7 @@ internal object PeleLayout {
      */
     fun layout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir, opt: LayeredOptions, control: Control): PeleOutcome {
         val invalid = validate(nodes, edges, opt)
-        if (invalid != null) return PeleOutcome(null, "invalid layout input: $invalid")
+        if (invalid != null) return PeleOutcome(null, if (LayoutValidation.isTooLarge(invalid)) invalid else "invalid layout input: $invalid")
         return try {
             PeleOutcome(compoundLayout(nodes, edges, rootDir, opt, Work(control)), null)
         } catch (e: Stopped) {
@@ -96,4 +96,16 @@ internal object PeleLayout {
     }
 
     private fun isSize(v: Double): Boolean = v.isFinite() && v >= 0.0 && v <= LayoutValidation.MAX_SIZE
+
+    /**
+     * Why [what] ([values], one or more not a size) cannot be laid out: too large when every value is
+     * finite and at least 0, so some are past 1e6 (a diagram larger than the layout takes, `MF3006`);
+     * else invalid (NaN, infinite or negative: a bug).
+     */
+    private fun sizeProblem(what: String, values: DoubleArray): String {
+        for (v in values) {
+            if (!v.isFinite() || v < 0.0) return "$what must be finite, at least 0 and at most 1e6"
+        }
+        return LayoutValidation.TOO_LARGE + "$what must be at most 1e6"
+    }
 }

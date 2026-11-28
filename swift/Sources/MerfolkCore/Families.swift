@@ -248,7 +248,7 @@ enum Families {
             if let tooLarge = outcome.tooLarge {
                 return SceneResult(nil, [Merfolk.tooLargeDiagnostic(flowchart, tooLarge)])
             }
-            return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")])
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(flowchart))])
         }
         let scene = SceneBuilder.build(planned, theme, c)
         if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }

@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.core.layout.pele
 
 import com.makeramen.merfolk.core.Control
+import com.makeramen.merfolk.core.LayoutValidation
 import com.makeramen.merfolk.core.StopReason
 import kotlin.math.abs
 import kotlin.random.Random
@@ -265,6 +266,23 @@ class PeleLayoutTest {
         assertTrue(rejected(nodes, listOf(CEdge(0, 1, labelW = Double.NaN))).contains("label sizes"))
         assertTrue(rejected(nodes, listOf(CEdge(0, 1)), LayeredOptions(Double.NaN, 16.0, 50.0, 20.0)).contains("spacing"))
         assertTrue(rejected(nodes, listOf(CEdge(0, 1)), LayeredOptions(50.0, 16.0, 50.0, 20.0, headRoom = -1.0)).contains("spacing"))
+    }
+
+    @Test
+    fun sizesPastTheCapAreTooLargeAndOthersInvalid() {
+        // Finite sizes past 1e6 are a diagram too large to lay out (MF3006); NaN, infinite or
+        // negative ones are a bug (MF9001).
+        val (nodes, _) = simple()
+        val wide = rejected(nodes, listOf(CEdge(0, 1, labelW = 2e6)))
+        assertTrue(LayoutValidation.isTooLarge(wide), wide)
+        val spaced = rejected(nodes, listOf(CEdge(0, 1)), LayeredOptions(50.0, 16.0, 2e6, 20.0))
+        assertTrue(LayoutValidation.isTooLarge(spaced), spaced)
+        val (big, edges) = simple()
+        big[0].w = 1e6 + 1.0
+        assertTrue(LayoutValidation.isTooLarge(rejected(big, edges)))
+        big[0].h = -1.0
+        assertFalse(LayoutValidation.isTooLarge(rejected(big, edges)))
+        assertFalse(LayoutValidation.isTooLarge(rejected(nodes, listOf(CEdge(0, 1, labelW = Double.POSITIVE_INFINITY)))))
     }
 
     @Test

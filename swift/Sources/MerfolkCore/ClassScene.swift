@@ -873,7 +873,7 @@ enum ClassScene {
         }
         guard let drawn = chosen else {
             if control.stopReason != nil || error == "stopped" { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-            return SceneResult(nil, [Merfolk.internalErrorDiagnostic(error ?? "layout failed")])
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error)])
         }
         var adaptations: [String] = []
         if drawn.tight { adaptations.append(Adaptations.compactSpacing) }

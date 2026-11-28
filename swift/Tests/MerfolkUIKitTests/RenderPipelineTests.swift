@@ -344,7 +344,7 @@ struct RenderPipelineTests {
 
     @Test func aDiagramThatCannotBeLaidOutFailsAndIsNeverCached() throws {
         // A label 999,999 wide is a valid measurement, but the node around it is wider than the
-        // layout takes (1e6): the scene is an internal error, and a failure is never cached.
+        // layout takes (1e6): the diagram is too large to lay out, and a failure is never cached.
         struct Huge: TextMeasurer {
             var fingerprint: String { "huge" }
             func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
@@ -364,7 +364,7 @@ struct RenderPipelineTests {
             Issue.record("not failed")
             return
         }
-        #expect(diagnostics.map(\.code) == [.internalError])
+        #expect(diagnostics.map(\.code) == [.tooLargeToLayOut])
         // A cache of this test's own: the counters are process-wide and other tests render in parallel.
         let r = try request(source).core
         #expect(RenderPipeline.quick(r, MermaidRendering.key(r, huge, MermaidStyle()), cache: cache) == nil)

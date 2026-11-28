@@ -266,7 +266,7 @@ internal object RequirementScene {
             val outcome = LayoutFlowchart.layout(d.flow, shapes, edgeLabels, emptyList(), lt, control, LayoutSpacing.of(lt.metrics), direction)
             layouts++
             if (control.stopReason != null) throw Failed(SceneResult(null, listOf(Merfolk.stopDiagnostic(control))))
-            val layout = outcome.layout ?: throw Failed(SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(outcome.error ?: "layout failed"))))
+            val layout = outcome.layout ?: throw Failed(SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(d.flow)))))
             return Attempt(d, requests, measured, placed, lineAt, layout, direction, wrap)
         }
         try {

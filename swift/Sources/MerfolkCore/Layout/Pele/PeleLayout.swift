@@ -57,15 +57,15 @@ package enum PeleLayout {
     /// ``maxNesting`` deep; every edge end a node; every edge length 1 to ``maxMinlen``.
     package static func validate(_ nodes: [CNode], _ edges: [CEdge], _ opt: LayeredOptions) -> String? {
         if !isSize(opt.nodeSep) || !isSize(opt.edgeSep) || !isSize(opt.rankSep) || !isSize(opt.portSep) || !isSize(opt.headRoom) {
-            return "spacing must be finite, at least 0 and at most 1e6"
+            return sizeProblem("spacing", [opt.nodeSep, opt.edgeSep, opt.rankSep, opt.portSep, opt.headRoom])
         }
         if opt.groups != nil || opt.orderOnly { return "groups and orderOnly are set by the compound layout, not the caller" }
         let n = nodes.count
-        if n + edges.count > maxItems { return "too many nodes and edges to lay out (\(n + edges.count))" }
+        if n + edges.count > maxItems { return LayoutValidation.tooLarge + "too many nodes and edges (\(n + edges.count))" }
         for i in 0..<n {
             let c = nodes[i]
             if !isSize(c.w) || !isSize(c.h) || !isSize(c.padX) || !isSize(c.padTop) || !isSize(c.padBottom) || !isSize(c.minW) {
-                return "node \(i): sizes must be finite, at least 0 and at most 1e6"
+                return sizeProblem("node \(i): sizes", [c.w, c.h, c.padX, c.padTop, c.padBottom, c.minW])
             }
             if !(c.span == Double.infinity || isSize(c.span)) { return "node \(i): span must be at least 0, and at most 1e6 or infinite" }
             if !c.seq.isFinite { return "node \(i): seq must be finite" }
@@ -84,7 +84,7 @@ package enum PeleLayout {
             let e = edges[i]
             if e.src < 0 || e.src >= n || e.dst < 0 || e.dst >= n { return "edge \(i): end out of range" }
             if e.minlen < 1 || e.minlen > maxMinlen { return "edge \(i): minlen must be 1 to \(maxMinlen)" }
-            if !isSize(e.labelW) || !isSize(e.labelH) { return "edge \(i): label sizes must be finite, at least 0 and at most 1e6" }
+            if !isSize(e.labelW) || !isSize(e.labelH) { return sizeProblem("edge \(i): label sizes", [e.labelW, e.labelH]) }
         }
         return nil
     }
@@ -93,7 +93,9 @@ package enum PeleLayout {
     /// centre and size and each edge's route and label position. Charges `control` at loop level; when
     /// it says stop, or the input is invalid, returns no result and leaves the outputs undefined.
     package static func layout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, _ opt: LayeredOptions, _ control: Control) -> PeleOutcome {
-        if let invalid = validate(nodes, edges, opt) { return PeleOutcome(nil, "invalid layout input: \(invalid)") }
+        if let invalid = validate(nodes, edges, opt) {
+            return PeleOutcome(nil, LayoutValidation.isTooLarge(invalid) ? invalid : "invalid layout input: \(invalid)")
+        }
         do {
             return PeleOutcome(try compoundLayout(nodes, edges, rootDir, opt, Work(control)), nil)
         } catch {
@@ -102,4 +104,14 @@ package enum PeleLayout {
     }
 
     private static func isSize(_ v: Double) -> Bool { v.isFinite && v >= 0.0 && v <= LayoutValidation.maxSize }
+
+    /// Why `what` (`values`, one or more not a size) cannot be laid out: too large when every value is
+    /// finite and at least 0, so some are past 1e6 (a diagram larger than the layout takes, `MF3006`);
+    /// else invalid (NaN, infinite or negative: a bug).
+    private static func sizeProblem(_ what: String, _ values: [Double]) -> String {
+        for v in values where !v.isFinite || v < 0.0 {
+            return "\(what) must be finite, at least 0 and at most 1e6"
+        }
+        return LayoutValidation.tooLarge + "\(what) must be at most 1e6"
+    }
 }

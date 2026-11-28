@@ -71,7 +71,7 @@ internal object BlockScene {
             } catch (e: TooDeep) {
                 return SceneResult(null, listOf(tooDeep()))
             } catch (e: MeasurerFailed) {
-                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+                return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic()))
             }
         }
         if (control.stopReason != null || built == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))

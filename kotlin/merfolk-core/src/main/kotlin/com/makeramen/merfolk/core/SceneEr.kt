@@ -481,7 +481,7 @@ internal object SceneEr {
         val lt = layoutTheme(theme)
         val outcome = LayoutFlowchart.layout(drawn.flow, shapes, edgeLabels, titles, lt, control, LayoutSpacing.of(lt.metrics), model.direction)
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-        val layout = outcome.layout ?: return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(outcome.error ?: "layout failed")))
+        val layout = outcome.layout ?: return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(drawn.flow))))
         val budget = viewport.budget(theme.metrics.fontSize)
         val floor = viewport.widthClass.floor
         val fitSize = if (!viewport.widthClass.isBounded || !(layout.width > floor)) theme.metrics.fontSize else theme.metrics.fontSize * (floor / layout.width)

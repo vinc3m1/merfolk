@@ -502,16 +502,16 @@ struct LayoutTests {
         }
     }
 
-    @Test func anInvalidLayoutInputIsAnInternalError() throws {
-        // The planner builds the layout's input, so a size the layout rejects is a bug. A measurer can
-        // still cause one: a label 999,999 wide is a valid measurement, but the node around it is
-        // wider than the layout takes (1e6).
+    @Test func aLabelTooWideToLayOutIsTooLarge() throws {
+        // A label 999,999 wide is a valid measurement, but the node around it is wider than the layout
+        // takes (1e6): the diagram is too large to lay out (MF3006), not a bug.
         let result = Merfolk().scene(.flowchart(try model("flowchart TD\n  A --> B")), HugeMeasurer())
         #expect(result.scene == nil)
         #expect(result.diagnostics.count == 1)
         let d = try #require(result.diagnostics.first)
-        #expect(d.code == .internalError)
-        #expect(d.message == "Internal error in merfolk: invalid layout input: node 0: sizes must be finite, at least 0 and at most 1e6")
+        #expect(d.code == .tooLargeToLayOut)
+        #expect(d.message == "The diagram is too large to lay out: a label or a size in it is more than 1,000,000 points")
+        #expect(d.range == SourceRange(start: 15, end: 22, startLine: 2, startColumn: 3, endLine: 2, endColumn: 10))
     }
 
     private func overlap(_ a: Box, _ b: Box) -> Bool {

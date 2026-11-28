@@ -171,6 +171,16 @@ package struct TooLarge: Hashable, Sendable {
 package enum LayoutValidation {
     /// Largest accepted size or spacing, in points (native architecture doc, section 10).
     package static let maxSize: Double = 1_000_000.0
+
+    /// How a layout's error starts when its input was valid but too large (a size past ``maxSize``, or
+    /// more items than the layout takes): an `MF3006` for the host, not a bug.
+    static let tooLarge = "too large to lay out: "
+
+    /// Whether a layout `error` says the input was only too large (``tooLarge``).
+    static func isTooLarge(_ error: String?) -> Bool {
+        guard let error else { return false }
+        return error.utf16HasPrefix(tooLarge)
+    }
 }
 
 /// Where outlines are. Arithmetic and sqrt only, so Kotlin and Swift agree to the bit.

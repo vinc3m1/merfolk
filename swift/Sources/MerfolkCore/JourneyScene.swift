@@ -115,7 +115,7 @@ enum JourneyScene {
             do {
                 built = try build(model, Measure(measurer: TestTextMeasurer(), control: control), theme, control, viewport, policy, true)
             } catch {
-                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
             }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

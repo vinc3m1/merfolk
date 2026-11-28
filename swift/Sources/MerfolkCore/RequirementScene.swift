@@ -283,7 +283,7 @@ enum RequirementScene {
             layouts += 1
             if control.stopReason != nil { throw Failed(result: SceneResult(nil, [Merfolk.stopDiagnostic(control)])) }
             guard let layout = outcome.layout else {
-                throw Failed(result: SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")]))
+                throw Failed(result: SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(d.flow))]))
             }
             return Attempt(drawn: d, requests: requests, measured: measured, placed: placed, lineAt: lineAt, layout: layout, direction: direction, wrap: wrap)
         }

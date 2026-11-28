@@ -859,7 +859,7 @@ internal object ClassScene {
         val drawn = chosen
         if (drawn == null) {
             if (control.stopReason != null || error[0] == "stopped") return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-            return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(error[0] ?: "layout failed")))
+            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(error[0])))
         }
         val adaptations = ArrayList<String>()
         if (drawn.tight) adaptations.add(Adaptations.COMPACT_SPACING)

@@ -106,7 +106,7 @@ internal object JourneyScene {
             built = try {
                 build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
             } catch (e: MeasurerFailed) {
-                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+                return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic()))
             }
         }
         if (control.stopReason != null || built == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))

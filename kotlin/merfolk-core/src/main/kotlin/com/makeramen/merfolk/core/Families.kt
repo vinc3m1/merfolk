@@ -198,7 +198,7 @@ internal object Families {
         if (planned == null) {
             val tooLarge = outcome.tooLarge
             if (tooLarge != null) return SceneResult(null, listOf(Merfolk.tooLargeDiagnostic(flowchart, tooLarge)))
-            return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(outcome.error ?: "layout failed")))
+            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(flowchart))))
         }
         val scene = SceneBuilder.build(planned, theme, c)
         if (c.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(c)))

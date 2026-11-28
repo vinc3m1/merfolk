@@ -502,10 +502,9 @@ class LayoutTest {
     }
 
     @Test
-    fun anInvalidLayoutInputIsAnInternalError() {
-        // The planner builds the layout's input, so a size the layout rejects is a bug. A measurer can
-        // still cause one: a label 999,999 wide is a valid measurement, but the node around it is
-        // wider than the layout takes (1e6).
+    fun aLabelTooWideToLayOutIsTooLarge() {
+        // A label 999,999 wide is a valid measurement, but the node around it is wider than the layout
+        // takes (1e6): the diagram is too large to lay out (MF3006), not a bug.
         val huge = object : TextMeasurer {
             override val fingerprint = "huge"
 
@@ -515,8 +514,9 @@ class LayoutTest {
         val result = Merfolk().scene(model("flowchart TD\n  A --> B"), huge)
         assertNull(result.scene)
         val d = result.diagnostics.single()
-        assertEquals(DiagnosticCode.INTERNAL_ERROR, d.code)
-        assertEquals("Internal error in merfolk: invalid layout input: node 0: sizes must be finite, at least 0 and at most 1e6", d.message)
+        assertEquals(DiagnosticCode.TOO_LARGE_TO_LAY_OUT, d.code)
+        assertEquals("The diagram is too large to lay out: a label or a size in it is more than 1,000,000 points", d.message)
+        assertEquals(SourceRange(15, 22, 2, 3, 2, 10), d.range)
     }
 
     /** Liang–Barsky: does the segment pass through the box's interior (shrunk by 1e-6)? */

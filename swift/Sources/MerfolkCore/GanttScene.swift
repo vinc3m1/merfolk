@@ -118,7 +118,7 @@ enum GanttScene {
             do {
                 geometry = try layout(model, schedule, GanttMeasure(measurer: TestTextMeasurer(), fallback: true), metrics, pinned, width, viewport, now)
             } catch {
-                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
             }
         }
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

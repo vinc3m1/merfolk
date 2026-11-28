@@ -500,7 +500,9 @@ enum SceneEr {
             drawn.flow, shapes, edgeLabels, titles, lt, control, spacing: LayoutSpacing.of(lt.metrics), direction: model.direction
         )
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-        guard let layout = outcome.layout else { return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")]) }
+        guard let layout = outcome.layout else {
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(drawn.flow))])
+        }
         let budget = viewport.budget(theme.metrics.fontSize)
         let floor = viewport.widthClass.floor
         let fitSize = !viewport.widthClass.isBounded || !(layout.width > floor) ? theme.metrics.fontSize : theme.metrics.fontSize * (floor / layout.width)

@@ -67,7 +67,7 @@ internal object StateFamily {
         var direction = model.direction
         val outcome = StateLayout.layout(model, measurer, theme, control, direction)
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-        var laidOut = outcome.laidOut ?: return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(outcome.error ?: "layout failed")))
+        var laidOut = outcome.laidOut ?: return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(outcome.error, diagramRange(model))))
         var layouts = 1
         val adaptations = ArrayList<String>()
         var decision = AdaptationDecision.NONE

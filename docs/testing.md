@@ -12,6 +12,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T23:40-08:00 (worst-case timing tests: a section of their own, per-case bounds, the best of three runs, the lexer timed alone past the label limit, and the gap from the release and debug target)
 - **Revised**: 2026-11-27T21:55-08:00 (the views' render loop: content identity, deadline and backing-store tests on Robolectric and the iOS Simulator)
 - **Revised**: 2026-11-27T22:30-08:00 (release readiness: the README family table check in the stage-map job, the staging repository check in the Android job, the release workflow, the Android size baseline with the notices)
+- **Revised**: 2026-11-28T03:15-08:00 (the family registry: the README family table check reads `Families.ALL`, and `FamilyRegistryTest`/`FamilyRegistryTests`, in the core jobs, check the hooks, the invariant generators, tools/oracle/families.mjs, conformance/diagnostics.md's table of families and the stage map's families against it)
 
 ## Overview
 
@@ -26,7 +27,7 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Scene digests (~4,900 harvested Mermaid diagrams) | real-diagram scenes of every family, phone width and unbounded | PR, main (core jobs) | in the core jobs | the regenerators rewrite `scene-digests.json` |
 | Mermaid oracle | every recorded verdict still what Mermaid 12.2.0 says | PR (`tools/oracle/**`), main, nightly | ~10 / 0 | `tools/oracle` (its README) |
 | Float-ops check and parity lint | no transcendental maths or FMA in either core; no Swift construct known to make the cores disagree | every run (stage-map job) | <0.5 / 0 | fix the code or annotate why it is safe |
-| README family table | README.md's table of diagram families lists exactly `DiagramFamily`'s families (Kotlin and Swift alike) with each Mermaid corpus's current agreement counts | every run (stage-map job) | <0.1 / 0 | `python3 tools/readme-families.py --write` (the words of each row are in the script) |
+| README family table | README.md's table of diagram families lists exactly the family registry's families (`Families.ALL`, Kotlin and Swift alike) with each Mermaid corpus's current agreement counts | every run (stage-map job) | <0.1 / 0 | `python3 tools/readme-families.py --write` (the words of each row are in the script) |
 | ABI and API dumps | the public API of every module, Kotlin and Swift | PR (core, Android, iOS code), main | in the core, Android and iOS jobs | `./gradlew updateKotlinAbi`, `tools/swift-api-dump.sh --write` |
 | Invariant tests (21 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
 | Kotlin-against-Swift differential | both cores agree on generated diagrams, every stage | PR and main (smoke: 1,000 inputs, the changed families); nightly (15 minutes, a new seed) | smoke ~3 plus ~0.5 in the Swift core job; nightly ~25 / 0 | none: they must agree; a divergence becomes a fixture and a fix |
@@ -109,7 +110,7 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 **Trying the map**: `ruby tools/ci/affected.rb --files kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/PieScene.kt` prints the table for those paths; `--base origin/main` for your branch.
 
-**Changing the map**: a new family adds its name and file patterns under `families:` (and its fixture folders follow the naming rule); a new shared file adds its name to `shared_stems`; when the guard reports a cross-family use, either move the helper to shared code or add the `uses:` entry. Run `--lint` after.
+**Changing the map**: a new family adds its name and file patterns under `families:`, at its place in the cores' family registry, which the registry tests check (and its fixture folders follow the naming rule; conformance/README.md, "Adding a diagram family", has the rest); a new shared file adds its name to `shared_stems`; when the guard reports a cross-family use, either move the helper to shared code or add the `uses:` entry. Run `--lint` after.
 
 ### The Swift core on Linux
 

@@ -45,6 +45,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-27T23:20-08:00 (`MF3006` in a class or block diagram covers the diagram, as in a flowchart, state, ER or requirement diagram; the families that report `0..0` named; both languages)
 - **Revised**: 2026-11-27T23:25-08:00 (`MF3011`: a Markdown label's drawn text and the accessibility label built from it are cut, not kept whole; only the source text is)
 - **Revised**: 2026-11-27T23:41-08:00 (`MF3012` for a render a view stopped at its deadline, written `MF3011` on its branch before the label cap took that number; the views' render deadline and work budget; Kotlin and Swift together)
+- **Revised**: 2026-11-28T03:15-08:00 (each family's block is reserved in its registry entry, `DiagramFamily.codeBlock`, and the registry tests check the table of families against the registry; no code changed)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -135,6 +136,8 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | kanban board | `MF1760` to `MF1779` | `MF2760` to `MF2779` | `MF3760` to `MF3779` | `MF4760` to `MF4779` |
 | requirement diagram | `MF1780` to `MF1799` | `MF2780` to `MF2799` | `MF3780` to `MF3799` | `MF4780` to `MF4799` |
 | C4 | `MF1800` to `MF1819` | `MF2800` to `MF2819` | `MF3800` to `MF3819` | `MF4800` to `MF4819` |
+
+Each family's block is also its registry entry's `codeBlock` (`<Name>Family.kt` and `.swift`); `FamilyRegistryTest` and `FamilyRegistryTests` fail when this table and the registry differ, or when a family's codes leave its block, and name the next free block. A new family takes that block, and adds its row here, before it adds a code (conformance/README.md, "Adding a diagram family").
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 

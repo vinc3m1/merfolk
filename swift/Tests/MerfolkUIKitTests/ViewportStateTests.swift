@@ -170,7 +170,7 @@ struct ViewportStateTests {
         window.rootViewController = controller
         window.isHidden = false
         var found: MermaidUIView?
-        let ok = await support.waitUntil(10) {
+        let ok = await support.waitUntil {
             controller.view.layoutIfNeeded()
             found = ZoomViewTests().findMermaidViews(in: controller.view).first
             guard let v = found, v.diagram != nil else { return false }
@@ -252,7 +252,7 @@ struct ViewportStateTests {
         window.rootViewController = controller
         window.isHidden = false
         var found: MermaidUIView?
-        #expect(await support.waitUntil(10) {
+        #expect(await support.waitUntil {
             controller.view.layoutIfNeeded()
             found = ZoomViewTests().findMermaidViews(in: controller.view).first
             return found?.diagram != nil

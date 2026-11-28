@@ -222,14 +222,7 @@ enum SankeyScene {
     }
 
     /// JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value).
-    static func valueText(_ value: Double) -> String { JsNumber.string(jsRound(value * 100.0) / 100.0) }
-
-    private static func jsRound(_ x: Double) -> Double {
-        if x.isNaN || x.isInfinite { return x }
-        let f = x.rounded(.down)
-        let r = x - f >= 0.5 ? f + 1.0 : f
-        return r == 0.0 && x < 0.0 ? -0.0 : r
-    }
+    static func valueText(_ value: Double) -> String { JsNumber.string(Js.round(value * 100.0) / 100.0) }
 
     private static func build(
         _ model: SankeyModel, _ kept: [Bool], _ measurer: any TextMeasurer, _ fallback: Bool, _ theme: Theme, _ control: Control,

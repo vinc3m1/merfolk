@@ -308,8 +308,8 @@ enum RadarScene {
         if model.max == nil {
             for c in model.curves {
                 var m = -Double.infinity
-                for e in c.entries { m = XyChartParser.jsMax(m, e) }
-                maxValue = XyChartParser.jsMax(maxValue, m)
+                for e in c.entries { m = Js.max(m, e) }
+                maxValue = Js.max(maxValue, m)
             }
         }
         let minValue = model.min
@@ -354,7 +354,7 @@ enum RadarScene {
             }
             var pts: [Point] = []
             for k in 0..<n {
-                let clipped = XyChartParser.jsMin(XyChartParser.jsMax(c.entries[k], minValue), maxValue)
+                let clipped = Js.min(Js.max(c.entries[k], minValue), maxValue)
                 let r = (radius * (clipped - minValue)) / (maxValue - minValue)
                 pts.append(Point(r * cosA[k], r * sinA[k]))
             }

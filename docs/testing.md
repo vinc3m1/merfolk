@@ -18,6 +18,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: a family is its folders in the stage map (`families/<family>/` in Kotlin, `Families/<Family>/` in Swift, for code, unit tests and conformance hooks), shared code is the shared folders (`shared_dirs`), and `shared_stems` is gone; the provenance manifest's check in the stage-map job)
 - **Revised**: 2026-11-28T04:36-08:00 (the family registry checks also hold `pitFamilies` in kotlin/merfolk-core/build.gradle.kts and tools/coverage/coverage-table.py's families to `Families.ALL`; the provenance manifest's check needs an entry for every core subfolder but layout's pele)
 - **Revised**: 2026-11-28T09:00-08:00 (after the first CI run on the public repository: the iOS view tests' waits as long as the serial render queue needs, the headless cancellation bounds from the render's own pace, the worst-case bounds of both cores scaled by a machine calibration, the Compose tests on the v2 test rule, the demo UI tests' dark switch and stream restart waiting as long as a slow machine needs, and the Android size baseline with the async render without a view)
+- **Revised**: 2026-11-28T15:50-08:00 (the demo's list test drags below the speed a list flings from and reads every row from one snapshot: about 3 minutes, from 4.5; the demo UI tests about 7 minutes locally)
 
 ## Overview
 
@@ -52,7 +53,7 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Code coverage (Kover, llvm-cov) | which families and files the tests reach; a report, never a failure | nightly (gates.yml), on demand | ~8 / ~10 to 15 (with the iOS size gate) | none |
 | Mutation testing (PIT, Kotlin) | whether the tests notice small bugs planted in a family's code; a score, never a failure | monthly (a third of the families each month), on demand | a few hours a month / 0 | none |
 
-Totals, estimated: a typical pull request on one family's core code is about 31 Linux and 0 macOS minutes; one on the iOS renderer about 1 Linux and 27 macOS; a full run (every push to main, the weekly CI run on Mondays, `full-ci`) about 69 Linux and 28 macOS; the nightly workflow about 130 Linux and 5 macOS. The gates workflow adds about 9 Linux minutes to a change its filters match and about 17 Linux and 10 to 15 macOS a night; mutation testing a few hours of Linux minutes a month. The section "What CI costs" has the breakdown.
+Totals, estimated: a typical pull request on one family's core code is about 31 Linux and 0 macOS minutes; one on the iOS renderer about 1 Linux and 25 macOS; a full run (every push to main, the weekly CI run on Mondays, `full-ci`) about 69 Linux and 26 macOS; the nightly workflow about 130 Linux and 5 macOS. The gates workflow adds about 9 Linux minutes to a change its filters match and about 17 Linux and 10 to 15 macOS a night; mutation testing a few hours of Linux minutes a month. The section "What CI costs" has the breakdown.
 
 ## CI and stage-aware selection
 
@@ -149,7 +150,7 @@ The views' render loop ([2026-11-27-view-render-loop.md](design/2026-11-27-view-
 
 The render without a view (`MermaidDiagram.render`, suspend on Android and `async` on iOS, and its blocking spellings) runs the same path and has tests of its own: `HeadlessRenderTest` (JVM), `MermaidDiagramRenderTest` (Robolectric) and `HeadlessRenderDeviceTest` (instrumented) in merfolk-android, `HeadlessRenderTests` in MerfolkUIKitTests (the one that reads the shared parse cache runs with `ParseCacheTests`, which empties it). A slow render is a sequence diagram drawn as a transcript with a measurer that works a few milliseconds a message: the transcript checks the render's control before each message, and the measurer holds the render at its tenth measure until the test has cancelled it (so a test run late on a busy machine still finds it part way through), so cancelling (the coroutine, the task, an interrupt) must stop it with no measure after the one held, sooner than the measures left would take on any machine (their own work alone, over a second), with nothing cached; iOS's task must even return while the measure is still held. They also check a diagram rendered before (or shown by a view) coming back with no parse, layout or measure, identical requests at once rendering once, a render cancelled while it waits for iOS's queue returning while another render still holds the queue, the deadline (`MF3012`) and budget (`MF3004`), and the blocking calls' main-thread warning. The headless golden tests draw the image off the main thread and compare it with `draw` on it.
 
-The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -scheme Merfolk-Package -only-testing:MerfolkUIKitTests -only-testing:MerfolkGoldenTests`, about 90 s locally) and the demo's UI tests (`xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo`, 12 tests, about 10 minutes locally, more than half of it `testAListOfDiagramsScrollsAndRowsPanWithoutFights`) on an iPhone simulator of the iOS version in `swift/Goldens/RUNTIME` (26.2); without goldens to check, any iPhone simulator will do. Result bundles and golden differences are uploaded when a step fails.
+The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -scheme Merfolk-Package -only-testing:MerfolkUIKitTests -only-testing:MerfolkGoldenTests`, about 90 s locally) and the demo's UI tests (`xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo`, 12 tests, about 7 minutes locally and 8 on GitHub's runners, about 3 of them `testAListOfDiagramsScrollsAndRowsPanWithoutFights`; its drags move at 300 pt/s, below the 500 pt/s a list flings on from, so each one moves the list as far as the finger moves, less the touch slop) on an iPhone simulator of the iOS version in `swift/Goldens/RUNTIME` (26.2); without goldens to check, any iPhone simulator will do. Result bundles and golden differences are uploaded when a step fails.
 
 ### Fuzz triage
 
@@ -186,14 +187,14 @@ Estimates from local timings and the runners' usual speed; the first real runs w
 | A pull request on shared core code | ~35 | 0 |
 | A pull request on fixtures only | ~22 (both core jobs, the fixture diff report) | 0 |
 | A pull request on the Android renderer | ~20 (Android modules with goldens ~13, instrumented tests ~6) | 0 |
-| A pull request on the iOS renderer or views | ~1 | ~27 (builds ~6, UIKit and golden tests ~4, API dump ~3 to 6, demo UI tests ~10) |
-| A full run: every push to main, the weekly CI run (Mondays), `full-ci` | ~63 | ~28 |
+| A pull request on the iOS renderer or views | ~1 | ~25 (builds ~6, UIKit and golden tests ~4, API dump ~3 to 6, demo UI tests ~8) |
+| A full run: every push to main, the weekly CI run (Mondays), `full-ci` | ~63 | ~26 |
 | The nightly workflow | ~130 | ~5 |
 | The gates workflow on a change its filters match (Kotlin, core Swift, `mermaid-*` fixtures, the gates' tools), beside ci.yml's jobs | ~9 (Kotlin performance and Android size ~5, Swift performance ~4, side by side) | 0 |
 | The gates workflow's nightly run | ~17 (the above, Kotlin coverage ~8) | ~10 to 15 (Swift coverage, iOS size gate) |
 | Mutation testing, the 1st of each month (a third of the families) | a few hours | 0 |
 
-The differential's nightly run and the deep Swift invariants run on Linux: on macOS they would have cost about 250 and 80 billed minutes a week more. A night is about 147 Linux and 15 to 20 macOS minutes (nightly.yml and the gates); the weekly full CI run adds about 69 Linux and 28 macOS, nearly all of those its iOS job.
+The differential's nightly run and the deep Swift invariants run on Linux: on macOS they would have cost about 250 and 80 billed minutes a week more. A night is about 147 Linux and 15 to 20 macOS minutes (nightly.yml and the gates); the weekly full CI run adds about 69 Linux and 26 macOS, nearly all of those its iOS job.
 
 ### Protecting main once the repository is public
 

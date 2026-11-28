@@ -89,7 +89,13 @@ internal object MermaidLexing {
     }
 
     /** JavaScript's `String.prototype.trim`. */
-    fun jsTrim(s: String): String = FlowParser.jsTrim(s)
+    fun jsTrim(s: String): String {
+        var start = 0
+        var end = s.length
+        while (start < end && CharClasses.isJsSpace(s[start])) start++
+        while (end > start && CharClasses.isJsSpace(s[end - 1])) end--
+        return s.substring(start, end)
+    }
 
     /** commonDb's setAccTitle, after the grammar's trim: leading white space removed (DOMPurify is not ported). */
     fun accTitle(value: String): String {
@@ -114,7 +120,27 @@ internal object MermaidLexing {
     }
 
     /** Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`, as the drawn labels of every family do. */
-    fun breakLines(s: String): String = FlowParser.breakLines(s)
+    fun breakLines(s: String): String {
+        if (s.indexOf('<') < 0) return s
+        val out = StringBuilder(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '<' && i + 2 < s.length && (s[i + 1] == 'b' || s[i + 1] == 'B') && (s[i + 2] == 'r' || s[i + 2] == 'R')) {
+                var j = i + 3
+                while (j < s.length && CharClasses.isJsSpace(s[j])) j++
+                if (j < s.length && s[j] == '/') j++
+                if (j < s.length && s[j] == '>') {
+                    out.append('\n')
+                    i = j + 1
+                    continue
+                }
+            }
+            out.append(c)
+            i++
+        }
+        return out.toString()
+    }
 }
 
 /**

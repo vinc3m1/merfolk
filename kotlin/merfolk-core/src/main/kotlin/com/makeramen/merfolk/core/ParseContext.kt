@@ -224,8 +224,31 @@ internal open class ParseContext(
         fun sourceTooLongDiagnostic(source: String, limit: Int): Diagnostic {
             var end = limit + 1
             if (end < source.length && Character.isHighSurrogate(source[limit]) && Character.isLowSurrogate(source[end])) end++
-            val range = FlowParser.plainRange(source, limit, end)
+            val range = plainRange(source, limit, end)
             return Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, "The source is longer than the limit of $limit characters", range)
+        }
+
+        /** A range of original offsets without building a [MermaidSource], for sources over the length limit. */
+        private fun plainRange(source: String, start: Int, end: Int): SourceRange {
+            var line = 1
+            var lineStart = 0
+            var startLine = 1
+            var startColumn = 1
+            var i = 0
+            while (true) {
+                if (i == start) {
+                    startLine = line
+                    startColumn = i - lineStart + 1
+                }
+                if (i == end || i >= source.length) break
+                val c = source[i]
+                if (c == '\n' || (c == '\r' && !(i + 1 < source.length && source[i + 1] == '\n'))) {
+                    line++
+                    lineStart = i + 1
+                }
+                i++
+            }
+            return SourceRange(start, end, startLine, startColumn, line, end - lineStart + 1)
         }
     }
 }

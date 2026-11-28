@@ -114,8 +114,8 @@ public object ElementStyles {
     private fun compile(model: FlowchartModel, name: String, out: MutableList<String>) {
         for (def in model.classDefs) {
             if (def.id != name) continue
-            for (s in def.styles) out.add(FlowParser.jsTrim(s))
-            for (s in def.textStyles) out.add(FlowParser.jsTrim(s))
+            for (s in def.styles) out.add(MermaidLexing.jsTrim(s))
+            for (s in def.textStyles) out.add(MermaidLexing.jsTrim(s))
             return
         }
     }
@@ -179,7 +179,7 @@ public object ElementStyles {
         for (d in declarations) {
             val at = d.indexOf(':')
             if (at <= 0) continue
-            val property = FlowParser.jsTrim(d.substring(0, at)).asciiLower()
+            val property = MermaidLexing.jsTrim(d.substring(0, at)).asciiLower()
             val value = cleanValue(d.substring(at + 1)) ?: continue
             when (property) {
                 "fill" -> paint(value)?.let { fill = it }
@@ -207,8 +207,8 @@ public object ElementStyles {
     internal fun problem(d: String): String? {
         val at = d.indexOf(':')
         if (at <= 0) return null
-        val property = FlowParser.jsTrim(d.substring(0, at)).asciiLower()
-        val raw = FlowParser.jsTrim(d.substring(at + 1))
+        val property = MermaidLexing.jsTrim(d.substring(0, at)).asciiLower()
+        val raw = MermaidLexing.jsTrim(d.substring(at + 1))
         val what = when (property) {
             "fill", "stroke", "color" -> "a colour"
             "stroke-width" -> "a width in px"
@@ -248,7 +248,7 @@ public object ElementStyles {
             if (i < 0) break
             v = v.substring(0, i) + v.substring(i + 10)
         }
-        v = FlowParser.jsTrim(v)
+        v = MermaidLexing.jsTrim(v)
         if (v.isEmpty()) return null
         val lower = v.asciiLower()
         if (lower.contains("url(") || lower.contains("url (") || lower.contains("expression(") || lower.contains("javascript:") ||
@@ -374,7 +374,7 @@ internal object LinkUrl {
 
     /** Mermaid's formatUrl: the trimmed link, sanitized; null when it is empty. */
     fun format(link: String): String? {
-        val url = FlowParser.jsTrim(link)
+        val url = MermaidLexing.jsTrim(link)
         if (url.isEmpty()) return null
         return sanitize(url)
     }
@@ -393,10 +393,10 @@ internal object LinkUrl {
 
     private fun sanitizeEncoded(url: String): String {
         if (url.isEmpty()) return BLANK
-        var decoded = decodeUri(FlowParser.jsTrim(url))
+        var decoded = decodeUri(MermaidLexing.jsTrim(url))
         var guard = 0
         while (true) {
-            decoded = FlowParser.jsTrim(removeWhitespaceEscapes(removeControl(removeCtrlEntities(decodeHtmlCharacters(decoded)))))
+            decoded = MermaidLexing.jsTrim(removeWhitespaceEscapes(removeControl(removeCtrlEntities(decodeHtmlCharacters(decoded)))))
             decoded = decodeUri(decoded)
             guard++
             if (guard > 32 || !needsDecoding(decoded)) break
@@ -405,7 +405,7 @@ internal object LinkUrl {
         if (decoded[0] == '.' || decoded[0] == '/') return decoded
         val trimmed = trimStart(decoded)
         val scheme = schemeOf(trimmed) ?: return decoded
-        val lower = FlowParser.jsTrim(scheme.asciiLower())
+        val lower = MermaidLexing.jsTrim(scheme.asciiLower())
         if (isInvalidProtocol(lower)) return BLANK
         val back = trimmed.replace('\\', '/')
         if (lower == "mailto:" || lower.contains("://")) return back
@@ -858,7 +858,7 @@ internal object CallbackArgs {
     }
 
     private fun item(raw: String): String {
-        val t = FlowParser.jsTrim(raw)
+        val t = MermaidLexing.jsTrim(raw)
         if (t.length >= 2 && t.startsWith("\"") && t.endsWith("\"")) return t.substring(1, t.length - 1)
         if (t == "\"") return ""
         return t

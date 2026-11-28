@@ -258,7 +258,7 @@ tasks.register<JavaExec>("xfuzzDump") {
     mustRunAfter(xfuzzGenerate)
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass.set("com.makeramen.merfolk.core.conformance.DifferentialDump")
-    jvmArgs("-Xss512k", "-Xmx2g")
+    jvmArgs("-Xss512k", "-Xmx4g")
     args(file(xfuzzDir).absolutePath)
     if (providers.gradleProperty("xfuzz.full").orNull == "true") args("--full")
 }

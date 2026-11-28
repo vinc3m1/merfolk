@@ -64,7 +64,8 @@ object DifferentialDump {
         }
         pool.shutdown()
         pool.awaitTermination(1, TimeUnit.DAYS)
-        if (!full) File(dir, "${Fixtures.LANGUAGE}.tsv").writeText(digests.joinToString(""), Charsets.UTF_8)
+        // An input whose worker died (out of memory) has a line that cannot match, so it shows as a divergence.
+        if (!full) File(dir, "${Fixtures.LANGUAGE}.tsv").writeText(ids.indices.joinToString("") { digests[it] ?: "${ids[it]}\tdump\tfailed\n" }, Charsets.UTF_8)
         val seconds = (System.nanoTime() - started) / 1e9
         println("xfuzz dump (${Fixtures.LANGUAGE}): ${ids.size} inputs in ${"%.1f".format(seconds)} s, ${failed.get()} with a stage error")
     }

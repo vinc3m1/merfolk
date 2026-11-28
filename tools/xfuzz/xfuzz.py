@@ -160,7 +160,9 @@ def keep_divergences(round_dir, ids, trapped, out, config):
                 p = os.path.join(work, lang, id_ + ext)
                 if os.path.exists(p):
                     shutil.copy(p, os.path.join(target, lang + ext))
-        diffs = describe(work, id_)
+        diffs = describe(work, id_) or [
+            "the full outputs agree: the digest run differed only because a dump failed there (see the round's log, "
+            "for example a Kotlin worker out of memory)"]
         with open(os.path.join(target, "diff.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(diffs) + "\n")
         meta = input_meta(target)

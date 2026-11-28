@@ -25,6 +25,8 @@ Usage:
         --summary FILE        also write a Markdown summary (the pull request comment)
         --json FILE           also write the list of changed fixtures as JSON
         --run-url URL         link the summary to this CI run
+        --head-label TEXT     name the head side TEXT in the report and summary (CI: the pull
+                              request's head commit, not the merge commit it compares)
         --max-pictures N      draw at most N fixtures (default 5000, more than the corpus has); the
                               rest get diffs only, and the report and summary say how many
         --max-diff-lines N    keep at most N lines of each file's diff (default 800)
@@ -106,12 +108,19 @@ export function buildDiffData(root, opts = {}) {
     fixturesDir: FIXTURES,
   });
   const label = (side) => (side ? `${side.rev} (${describe(root, side.sha)})` : 'working tree');
+  const headSide = head
+    ? { rev: head.rev, sha: head.sha, short: head.sha.slice(0, 10), label: label(head) }
+    : { rev: null, sha: null, short: 'working tree', label: 'working tree' };
+  if (opts.headLabel) {
+    // A commit the reviewer can find (CI compares the pull request's throwaway merge commit).
+    const named = String(opts.headLabel);
+    headSide.short = /^[0-9a-f]{40}$/i.test(named) ? named.slice(0, 10) : named;
+    headSide.label = head ? `${named} (compared as ${head.rev}, ${head.sha.slice(0, 10)})` : named;
+  }
   return {
     mode: 'diff',
     base: { rev: base.rev, sha: base.sha, short: base.sha.slice(0, 10), label: label(base) },
-    head: head
-      ? { rev: head.rev, sha: head.sha, short: head.sha.slice(0, 10), label: label(head) }
-      : { rev: null, sha: null, short: 'working tree', label: 'working tree' },
+    head: headSide,
     fixtures,
   };
 }

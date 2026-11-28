@@ -3,17 +3,19 @@
 # self-contained HTML page (tools/fixture-diff), uploads it as the `fixture-diff-report` artifact,
 # writes the list to the run summary and keeps one comment on the pull request up to date with it.
 #
-# Cost note: Linux only, no Gradle, Android SDK or Xcode (Node is on the runner image): about half a
-# minute of Ubuntu time per run, and it runs only when the paths below change.
+# It runs on every pull request, with no `paths` filter: GitHub matches paths against the whole pull
+# request, so once a later push took the last fixture change back out, a filtered workflow would stop
+# running and leave the comment saying fixtures changed. A first step checks whether the merge touches
+# the corpus or the tool, and when it does not, only the (instant) summary and the comment run.
+#
+# Cost note: Linux only, no Gradle, Android SDK or Xcode (Node is on the runner image). A pull request
+# that leaves the corpus alone pays for a checkout, about 10 seconds; one that changes it about half a
+# minute.
 
 name: Fixture diff
 
 on:
   pull_request:
-    paths:
-      - "conformance/fixtures/**"
-      - "tools/fixture-diff/**"
-      - ".github/workflows/fixture-diff.yml"
 
 concurrency:
   group: fixture-diff-${{ github.ref }}
@@ -36,15 +38,29 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Look for corpus or tool changes
+        id: changed
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- conformance/fixtures tools/fixture-diff .github/workflows/fixture-diff.yml; then
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Test fixture-diff
+        if: steps.changed.outputs.any == 'true'
         run: node --test tools/fixture-diff/test/fixture-diff.test.mjs
 
       # The merge commit against the base branch's tip: exactly what merging the pull request changes.
+      # Named after the pull request's head commit, which the reviewer can find. With nothing changed
+      # it takes a second and writes the "no expected output changed" summary the comment step uses.
       - name: Build the report
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           node tools/fixture-diff/fixture-diff.mjs --base HEAD^1 --head HEAD \
+            --head-label "$HEAD_SHA" \
             --out fixture-diff/fixture-diff.html \
             --summary fixture-diff/summary.md \
             --json fixture-diff/fixtures.json \
@@ -52,13 +68,15 @@ jobs:
           cat fixture-diff/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the report
+        if: steps.changed.outputs.any == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fixture-diff-report
           path: fixture-diff/
           retention-days: 30
 
-      # One comment per pull request, edited on each push. None is posted while no fixture has changed.
+      # One comment per pull request, edited on each push, including a push that takes the last fixture
+      # change out ("no expected output changed"). None is posted while no fixture has ever changed.
       # A fork's token cannot comment; its list is in the run summary and the artifact.
       - name: Comment on the pull request
         if: github.event.pull_request.head.repo.full_name == github.repository

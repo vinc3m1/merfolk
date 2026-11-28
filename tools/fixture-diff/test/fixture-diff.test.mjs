@@ -278,6 +278,10 @@ test('a report from a scratch repository: modified, added, removed and input-onl
     assert.deepEqual(capped.fixtures.filter((f) => f.picturesOmitted).map((f) => f.name), ['fam-a/one', 'fam-c/new']);
     assert.match(markdownSummary(capped), /\*\*2 fixtures shown without pictures\*\* \(the report's `--max-pictures` limit\)/);
 
+    const labelled = buildDiffData(root, { base: 'HEAD~1', head: 'HEAD', headLabel: 'a'.repeat(40) });
+    assert.equal(labelled.head.short, 'aaaaaaaaaa');
+    assert.match(markdownSummary(labelled), /→ head `aaaaaaaaaa`/);
+
     const none = buildDiffData(root, { base: 'HEAD', head: 'HEAD' });
     assert.match(markdownSummary(none), /no expected output changed/);
   } finally {

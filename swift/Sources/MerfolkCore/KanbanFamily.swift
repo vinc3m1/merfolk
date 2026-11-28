@@ -1,6 +1,6 @@
 // The kanban board family's entry points: internal. Port changes line by line to KanbanFamily.kt.
 //
-// The lexer is MindmapLexer's kanban mode (MindmapParser.swift), the parser KanbanParser.swift (Mermaid
+// The lexer is OutlineLexer's kanban mode (OutlineLexer.swift), the parser KanbanParser.swift (Mermaid
 // 12.2.0's kanban.jison and kanban database), the model KanbanModel.swift, the layout and scene
 // KanbanScene.swift (Mermaid's kanban renderer and its kanbanSection and kanbanItem shapes). `Families`
 // and `DiagramModel` call only what is below.

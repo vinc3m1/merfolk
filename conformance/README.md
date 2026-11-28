@@ -886,7 +886,7 @@ The two families (`Architecture*`, `Packet*` and `LangiumTerminals` files in eac
 
 ## Kanban boards and requirement diagrams
 
-The two families (`Kanban*` and `Requirement*` files in each language, the same line by line; the kanban tokens are `MindmapLexer`'s kanban mode) are described in [their design](../docs/design/2026-11-22-kanban-boards-and-requirement-diagrams.md). Their fixtures:
+The two families (`Kanban*` and `Requirement*` files in each language, the same line by line; the kanban tokens are `OutlineLexer`'s kanban mode, `OutlineLexer.kt` and `OutlineLexer.swift`) are described in [their design](../docs/design/2026-11-22-kanban-boards-and-requirement-diagrams.md). Their fixtures:
 
 - `mermaid-kanban/` (46, one rejected) and `mermaid-requirement/` (81, nine rejected), harvested from Mermaid's repository; all agree in both languages. A differential run of 20,000 generated sources through Mermaid 12.2.0 and strict mode agreed on every verdict and database but for YAML numbers merfolk's shape data reader does not read (`MF2004`) and accessibility texts DOMPurify rewrites (`html-label`);
 - `kanban-parse/` (22) and `requirement-parse/` (18): columns and cards by indentation, shape data (ticket, assigned, priority, label, numbers and booleans, block YAML, a block holding one scalar or null, a lower-case shape), decorations, a card shallower than the columns, two columns with one id, the `kanban:` settings; every requirement kind and relationship, quoted names and fields, repeated fields and names, styles and classes in every order, direction and accessibility, `#`, `%%` and `%` comments, entity codes, a relationship to a missing name; each kind of rejection with its lenient recovery, and a limit each (`mermaidException`);

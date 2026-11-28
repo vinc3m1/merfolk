@@ -973,7 +973,9 @@ extension MermaidUIView: MermaidRenderLoopHost {
     }
 
     func renderContentChanged() {
-        // A new diagram starts at rest, and a zoom waiting for one is dropped.
+        // A new diagram starts at rest, and a zoom waiting for one is dropped; a fresh view's first
+        // source is not new content for a zoom set before it.
+        if loop.source.isEmpty && loop.contentID == nil { return }
         zoom.forgetTransform(dropPending: true)
     }
 }

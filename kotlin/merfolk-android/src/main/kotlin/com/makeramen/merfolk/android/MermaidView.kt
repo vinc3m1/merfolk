@@ -170,7 +170,7 @@ public class MermaidView @JvmOverloads constructor(
     private var scope: CoroutineScope? = null
 
     /** Which source to show, its content, and the one render in flight. */
-    private val loop = MermaidRenderLoop(
+    private val loop: MermaidRenderLoop = MermaidRenderLoop(
         object : MermaidRenderLoop.Host {
             override val measurer: StaticLayoutTextMeasurer get() = this@MermaidView.measurer
             override val style: MermaidStyle get() = this@MermaidView.style
@@ -182,6 +182,8 @@ public class MermaidView @JvmOverloads constructor(
             override fun stateChanged(old: MermaidState) = this@MermaidView.stateChanged(old)
 
             override fun contentChanged() {
+                // A fresh view's first source is not new content for a zoom restored before it.
+                if (loop.source.isEmpty() && loop.contentId == null) return
                 pendingRestore = null
                 resetZoom()
             }

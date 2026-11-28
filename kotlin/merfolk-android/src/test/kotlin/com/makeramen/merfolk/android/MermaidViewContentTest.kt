@@ -331,6 +331,20 @@ class MermaidViewContentTest {
     }
 
     @Test
+    fun aNamedFontsKeyCannotReadAsAnotherFontsOrAsMoreOfTheFingerprint() {
+        val plain = MermaidFont.Named("Inter", android.graphics.Typeface.DEFAULT)
+        // A name that, spliced in as it was, would have forged the font scale of the fingerprint.
+        val forging = MermaidFont.Named("Inter;fontScale=2.0", android.graphics.Typeface.DEFAULT)
+        assertEquals("named:5:Inter", plain.key)
+        assertEquals("named:19:Inter;fontScale=2.0", forging.key)
+        val a = StaticLayoutTextMeasurer.create(activity, plain).fingerprint
+        val b = StaticLayoutTextMeasurer.create(activity, forging).fingerprint
+        assertTrue(a != b)
+        assertTrue(b.contains("font=named:19:Inter;fontScale=2.0;"))
+        assertEquals(plain, MermaidFont.Named("Inter", android.graphics.Typeface.MONOSPACE))
+    }
+
+    @Test
     fun theDefaultErrorStaysAFewLinesHoweverLongTheSourceLine() {
         val view = view()
         // One very long broken line: the error quotes it.

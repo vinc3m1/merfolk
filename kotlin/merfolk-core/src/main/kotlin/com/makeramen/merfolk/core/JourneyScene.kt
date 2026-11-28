@@ -242,6 +242,7 @@ internal object JourneyScene {
         val ops = ArrayList<DrawOp>()
         val text = ColorRef.Token(TEXT_COLOR)
         val actors = model.actors
+        val slots = actorSlots(actors)
         val nodeElements = ArrayList<SceneElement>()
         val actorBoxes = ArrayList<Box>()
         val clusterElements = ArrayList<SceneElement>()
@@ -336,7 +337,7 @@ internal object JourneyScene {
                 groupOps.add(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())))
                 var dotX = x + 14.0
                 for (p in t.people) {
-                    val a = actorIndex(actors, p)
+                    val a = slots[p] ?: 0
                     groupOps.add(DrawOp.Ellipse(dotX, box.y, 7.0, 7.0, ColorRef.Literal(ACTOR_COLOURS[a % ACTOR_COLOURS.size]), Stroke(BLACK, 1.0, emptyList())))
                     dotX += 10.0
                 }
@@ -356,11 +357,12 @@ internal object JourneyScene {
         }
         // The legend is read after the tasks, in its own order.
         val actorElements = ArrayList<SceneElement>(actors.size)
+        val ranges = actorRanges(model)
         for (slot in order.indices) {
             val a = order[slot]
             val box = actorBoxes[slot]
             actorElements.add(
-                SceneElement("actor:${actors[a]}", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, "Actor: ${actors[a]}", readingOrder++, null, actorRange(model, actors[a])),
+                SceneElement("actor:${actors[a]}", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, "Actor: ${actors[a]}", readingOrder++, null, ranges[actors[a]] ?: model.tasks[0].range),
             )
         }
 
@@ -403,10 +405,11 @@ internal object JourneyScene {
         return Built(right + MARGIN_Y, bottom + MARGIN_Y, ops, elements)
     }
 
-    /** The range of the first task that names [person]. */
-    private fun actorRange(model: JourneyModel, person: String): SourceRange {
-        for (t in model.tasks) for (p in t.people) if (p == person) return t.range
-        return model.tasks[0].range
+    /** Each person's range: the first task that names them. One pass, so thousands of actors cost no more than their names. */
+    private fun actorRanges(model: JourneyModel): HashMap<String, SourceRange> {
+        val out = HashMap<String, SourceRange>() // lookup only, never iterated
+        for (t in model.tasks) for (p in t.people) if (!out.containsKey(p)) out[p] = t.range
+        return out
     }
 
     /**
@@ -437,10 +440,11 @@ internal object JourneyScene {
         return if (v < 4294967295L) v else -1L
     }
 
-    /** [name]'s place in the sorted [actors]: its colour slot. */
-    private fun actorIndex(actors: List<String>, name: String): Int {
-        for (k in actors.indices) if (actors[k] == name) return k
-        return 0
+    /** Each name's place in the sorted [actors] (distinct names): its colour slot. */
+    private fun actorSlots(actors: List<String>): HashMap<String, Int> {
+        val out = HashMap<String, Int>() // lookup only, never iterated
+        for (k in actors.indices) out[actors[k]] = k
+        return out
     }
 
     /** A face's centre: Mermaid's 300 + (5 − score) × 30, the score kept to 0 to 5 (where the line runs). */
@@ -531,7 +535,7 @@ internal object JourneyScene {
         val nodeElements = ArrayList<SceneElement>()
         val clusterElements = ArrayList<SceneElement>()
         var readingOrder = 0
-        val actors = model.actors
+        val slots = actorSlots(model.actors)
         var y = PAD
         val title = shownTitle(model)
         if (title != null) {
@@ -585,7 +589,7 @@ internal object JourneyScene {
                     if (p.isEmpty()) continue
                     val m = people[k]
                     val ph = if (m.height > 16.0) m.height else 16.0
-                    val a = actorIndex(actors, p)
+                    val a = slots[p] ?: 0
                     groupOps.add(DrawOp.Ellipse(PAD + CARD_PAD_X + 7.0, py + ph / 2.0, 7.0, 7.0, ColorRef.Literal(ACTOR_COLOURS[a % ACTOR_COLOURS.size]), Stroke(BLACK, 1.0, emptyList())))
                     groupOps.add(SceneText.placed(names[k], m, PAD + CARD_PAD_X + 20.0, py + (ph - m.height) / 2.0, m.width, TextAlign.LEFT, text))
                     py += ph + 4.0

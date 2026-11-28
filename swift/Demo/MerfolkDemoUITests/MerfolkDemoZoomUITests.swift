@@ -53,59 +53,6 @@ final class MerfolkDemoZoomUITests: XCTestCase {
     }
 
     @MainActor
-    private func onScreen(_ element: XCUIElement, _ app: XCUIApplication) -> Bool {
-        guard element.exists else { return false }
-        let f = element.frame
-        let screen = app.frame
-        return f.midY > screen.height * 0.3 && f.midY < screen.height * 0.85 && f.width > 0
-    }
-
-    /// A diagram in the middle of the screen to start a drag on, looking from row `from` down
-    /// (each query is a snapshot of the app, so the search starts near the last row found).
-    @MainActor
-    private func visibleDiagram(_ app: XCUIApplication, _ variant: String, from: Int) -> (row: XCUIElement, index: Int)? {
-        for i in max(0, from)..<30 {
-            let row = diagram(app, "\(variant):row\(i)")
-            if row.exists && dragBand(row, app) != nil { return (row, i) }
-        }
-        return nil
-    }
-
-    /// The part of `element` between 30% and 85% of the screen's height, if at least 60 pt of it is
-    /// there: a row taller than that band (the subgraph sample) counts while it covers enough of it.
-    @MainActor
-    private func dragBand(_ element: XCUIElement, _ app: XCUIApplication) -> (top: CGFloat, bottom: CGFloat)? {
-        let f = element.frame
-        let h = app.frame.height
-        let top = max(f.minY, h * 0.3)
-        let bottom = min(f.maxY, h * 0.85)
-        return f.width > 0 && bottom - top > 60 ? (top, bottom) : nil
-    }
-
-    /// A vertical drag up by most of half the screen, starting at the middle of `element`.
-    @MainActor
-    private func dragUp(from element: XCUIElement, _ app: XCUIApplication) {
-        // From the middle of the element's part in the drag band (its own middle can be off screen).
-        let f = element.frame
-        let band = dragBand(element, app) ?? (f.minY, f.maxY)
-        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
-        let start = origin.withOffset(CGVector(dx: f.midX, dy: (band.top + band.bottom) / 2))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -app.frame.height * 0.45)), withVelocity: .default, thenHoldForDuration: 0.05)
-    }
-
-    /// Waits until `element` stops moving (the same top twice, a quarter of a second apart), up to 5 s.
-    @MainActor
-    private func settle(_ element: XCUIElement) {
-        var last = element.exists ? element.frame.minY : 0
-        for _ in 0..<20 {
-            usleep(250_000)
-            let now = element.exists ? element.frame.minY : 0
-            if now == last { return }
-            last = now
-        }
-    }
-
-    @MainActor
     private func diagram(_ app: XCUIApplication, _ key: String) -> XCUIElement {
         app.descendants(matching: .any)["diagram:\(key)"].firstMatch
     }
@@ -229,71 +176,234 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         }
     }
 
+    /// A list of 30 diagrams: vertical drags that start on a diagram scroll the list all the way down,
+    /// a horizontal drag on the wide row pans it without scrolling the list, a vertical drag on that
+    /// row scrolls the list, and coming back up lays nothing out again.
+    ///
+    /// Every drag is slow enough that the list stops where the finger lifts, with no fling (see
+    /// `drag`), and every check reads the list from one snapshot once it holds still, by frames rather
+    /// than hit tests.
     @MainActor
     func testAListOfDiagramsScrollsAndRowsPanWithoutFights() throws {
         for variant in ["uikit", "swiftui"] {
             let app = launch(["-variant", variant, "-screen", "list"])
-            let first = app.staticTexts["title:\(variant):row0"]
-            XCTAssertTrue(first.waitForExistence(timeout: 10), "\(variant): list shown")
-            sleep(1)
+            XCTAssertTrue(app.staticTexts["title:\(variant):row0"].waitForExistence(timeout: 10), "\(variant): list shown")
             shoot(app, "\(variant)-list-top")
 
-            // Row 6 is the wide sample (the list cycles through the 6 samples, then the wide one): a
-            // horizontal swipe pans it and leaves the list where it is.
-            let wideRow = diagram(app, "\(variant):row6")
-            var tries = 0
-            var hint = 0
-            while !onScreen(wideRow, app) && tries < 8 {
-                let found = visibleDiagram(app, variant, from: hint)
-                hint = found?.index ?? hint
-                dragUp(from: found?.row ?? first, app)
-                tries += 1
-            }
-            XCTAssertTrue(onScreen(wideRow, app), "\(variant): wide row reached")
-            let rowTop = wideRow.frame.minY
+            // Row 6 is the wide sample (the list cycles through the 6 samples, then the wide one),
+            // brought to the middle of the list by vertical drags on the diagrams above it.
+            var frames = try scrollDown(app, variant, toward: 6) { $0.shows($0.diagrams[6]) }
+            let wide = try XCTUnwrap(frames.diagrams[6])
+
+            // A horizontal drag on it pans it and leaves the list where it is.
+            drag(app, from: CGPoint(x: wide.maxX - 40, y: wide.midY), to: CGPoint(x: wide.minX + 40, y: wide.midY))
             let last = app.staticTexts["last-viewport"]
-            wideRow.swipeLeft()
             XCTAssertTrue(
                 wait(last, label: "label BEGINSWITH %@ AND NOT (label CONTAINS ' x 0 ')", ["\(variant):row6 ·"]), "\(variant): row did not pan: \(last.label)"
             )
-            XCTAssertGreaterThan(try XCTUnwrap(viewport(last.label)).x, 0)
-            XCTAssertEqual(wideRow.frame.minY, rowTop, accuracy: 2, "\(variant): a horizontal pan scrolled the list")
+            let pannedX = try XCTUnwrap(viewport(last.label)).x
+            XCTAssertGreaterThan(pannedX, 0)
+            frames = try settledFrames(app, variant)
+            let panned = try XCTUnwrap(frames.diagrams[6], "\(variant): the wide row left the list")
+            XCTAssertEqual(panned.minY, wide.minY, accuracy: 2, "\(variant): a horizontal pan scrolled the list")
             shoot(app, "\(variant)-list-row-panned")
-            sleep(1)
-            let before = try builds(app)
+            let before = try steadyBuilds(app)
+
+            // The reverse: a vertical drag on the row it panned scrolls the list (and, if the row is still
+            // the last to report its viewport, leaves it where it was panned to).
+            let length = panned.midY - (frames.list.minY + 20)
+            drag(app, from: CGPoint(x: panned.midX, y: panned.midY), to: CGPoint(x: panned.midX, y: frames.list.minY + 20))
+            let after = try settledFrames(app, variant)
+            let moved = panned.minY - (after.diagrams[6]?.minY ?? -.infinity)
+            XCTAssertGreaterThanOrEqual(moved, length / 2, "\(variant): a vertical drag of \(Int(length)) pt on the wide row moved the list \(moved) pt")
+            let report = last.label
+            if report.hasPrefix("\(variant):row6 ·") {
+                XCTAssertEqual(try XCTUnwrap(viewport(report)).x, pannedX, "\(variant): a vertical drag panned the wide row: \(report)")
+            }
 
             // Vertical drags that start on a diagram scroll the list, all the way down.
-            let end = app.staticTexts["title:\(variant):row29"]
-            tries = 0
-            while !(end.exists && end.isHittable) && tries < 40 {
-                let found = try XCTUnwrap(visibleDiagram(app, variant, from: hint - 1), "\(variant): some diagram is on screen")
-                hint = found.index
-                let top = found.row.frame.minY
-                dragUp(from: found.row, app)
-                // Where the list comes to rest: a drag leaves it gliding, and a slow machine's
-                // snapshot can come while it does. One that ends at the bottom moves the row less.
-                settle(found.row)
-                if found.row.exists && !(end.exists && end.isHittable) {
-                    XCTAssertLessThan(found.row.frame.minY, top - 50, "\(variant): a vertical drag on \(found.row.identifier) did not scroll the list")
-                }
-                tries += 1
-            }
-            XCTAssertTrue(end.exists && end.isHittable, "\(variant): reached the last row")
-            XCTAssertFalse(first.isHittable, "\(variant): the first row scrolled away")
+            frames = try scrollDown(app, variant) { $0.shows($0.diagrams[29]) && $0.shows($0.titles[29]) }
+            XCTAssertFalse(frames.titles[0].map { $0.maxY > frames.list.minY } ?? false, "\(variant): the first row scrolled away")
             shoot(app, "\(variant)-list-bottom")
+
             // At most one layout per row on the way down; back up, every row is a cache hit.
-            sleep(1)
-            let bottom = try builds(app)
+            let bottom = try steadyBuilds(app)
             XCTAssertLessThanOrEqual(bottom, before + 30, "\(variant): builds while scrolling down")
-            tries = 0
-            while !(first.exists && first.isHittable) && tries < 30 {
-                app.swipeDown()
-                tries += 1
-            }
-            XCTAssertTrue(first.exists && first.isHittable, "\(variant): back at the top")
-            sleep(1)
-            XCTAssertEqual(try builds(app), bottom, "\(variant): scrolling back up re-ran layout")
+            try scrollUp(app, variant)
+            XCTAssertEqual(try steadyBuilds(app), bottom, "\(variant): scrolling back up re-ran layout")
             app.terminate()
         }
+    }
+
+    /// The list screen as one snapshot of the app shows it: the screen, the list, and each row's title
+    /// and diagram by row index. One query for all of it: an element lookup per row is one query each.
+    private struct ListFrames: Equatable {
+        var screen: CGRect
+        var list: CGRect
+        var titles: [Int: CGRect] = [:]
+        var diagrams: [Int: CGRect] = [:]
+
+        /// Whether `frame` is all inside the list.
+        func shows(_ frame: CGRect?) -> Bool {
+            guard let f = frame, f.height > 0 else { return false }
+            return f.minY >= list.minY - 1 && f.maxY <= list.maxY + 1
+        }
+
+        /// The part of the list a touch can start in: clear of the home indicator at the bottom.
+        var reachableMaxY: CGFloat { min(list.maxY, screen.maxY - 60) - 20 }
+    }
+
+    @MainActor
+    private func listFrames(_ app: XCUIApplication, _ variant: String) throws -> ListFrames {
+        let root = try app.snapshot()
+        var list: CGRect?
+        var titles: [Int: CGRect] = [:]
+        var diagrams: [Int: CGRect] = [:]
+        let title = "title:\(variant):row"
+        let diagram = "diagram:\(variant):row"
+        var stack: [any XCUIElementSnapshot] = [root]
+        while let element = stack.popLast() {
+            let id = element.identifier
+            if id.hasPrefix(diagram), let row = Int(id.dropFirst(diagram.count)) {
+                diagrams[row] = element.frame  // not its nodes
+                continue
+            }
+            if id.hasPrefix(title), let row = Int(id.dropFirst(title.count)) {
+                titles[row] = element.frame
+                continue
+            }
+            if id == "list" && list == nil {
+                // The outermost one (an element comes before its descendants).
+                list = element.frame
+            }
+            stack.append(contentsOf: element.children)
+        }
+        let listFrame = try XCTUnwrap(list, "\(variant): no element \"list\" on screen")
+        return ListFrames(screen: root.frame, list: listFrame, titles: titles, diagrams: diagrams)
+    }
+
+    /// The list's frames once they hold still: the same in every snapshot for 0.3 s (about 18
+    /// frames), up to 10 s. After a slow drag, that is the first snapshots.
+    @MainActor
+    private func settledFrames(_ app: XCUIApplication, _ variant: String) throws -> ListFrames {
+        var last = try listFrames(app, variant)
+        var since = Date()
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline {
+            usleep(100_000)
+            let now = try listFrames(app, variant)
+            if now != last {
+                last = now
+                since = Date()
+            } else if Date().timeIntervalSince(since) >= 0.3 {
+                break
+            }
+        }
+        return last
+    }
+
+    /// A drag from `from` to `to` at an even 300 pt/s: what it moves follows the finger and stops
+    /// where it lifts. On iOS 26.2 a list flings on from a lift at 500 pt/s or more (a 300 pt drag
+    /// moved it 450 to 700 pt) whether or not the finger holds still first, and not at 400 or less
+    /// (290 pt: the drag less the touch slop). With `fling`, it moves at 10,000 pt/s and the list
+    /// glides on, as far as it will.
+    @MainActor
+    private func drag(_ app: XCUIApplication, from: CGPoint, to: CGPoint, fling: Bool = false) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: from.x, dy: from.y))
+        let end = origin.withOffset(CGVector(dx: to.x, dy: to.y))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: XCUIGestureVelocity(fling ? 10000 : 300), thenHoldForDuration: 0)
+    }
+
+    /// Where to start an upward drag on a diagram so that it can be long: the lowest point 20 pt
+    /// inside some diagram, below the top 30% of the list.
+    private func dragStart(_ frames: ListFrames) -> (row: Int, point: CGPoint)? {
+        let top = frames.list.minY + frames.list.height * 0.3
+        var best: (row: Int, point: CGPoint)?
+        for (row, f) in frames.diagrams {
+            let y = min(f.maxY - 20, frames.reachableMaxY)
+            if y >= max(f.minY + 20, top) && y > (best?.point.y ?? 0) {
+                best = (row, CGPoint(x: f.midX, y: y))
+            }
+        }
+        return best
+    }
+
+    /// Drags the list up from diagrams until `done`, each drag at most the list's height (so no row
+    /// passes by between two snapshots) and ending no higher than 100 pt below the top of the
+    /// screen. Toward a row, no further than brings the lowest row in the snapshot to the middle of
+    /// the list until the row is there, then as far as brings it to the middle. Each drag must move
+    /// the list by at least half its length, or half the way to the last row's end if that is less.
+    @MainActor
+    private func scrollDown(
+        _ app: XCUIApplication, _ variant: String, toward target: Int? = nil, until done: (ListFrames) -> Bool
+    ) throws -> ListFrames {
+        var frames = try settledFrames(app, variant)
+        var drags = 0
+        while !done(frames) && drags < 40 {
+            drags += 1
+            let start = try XCTUnwrap(dragStart(frames), "\(variant): no diagram to start a drag on: \(frames)")
+            var endY = max(frames.screen.minY + 100, start.point.y - frames.list.height)
+            if let target {
+                let toGo = frames.diagrams[target].map { $0.midY - frames.list.midY }
+                    ?? frames.diagrams.values.map { $0.maxY - frames.list.midY }.max() ?? 0
+                endY = max(endY, start.point.y - toGo)
+            }
+            endY = min(endY, start.point.y - 60)
+            drag(app, from: start.point, to: CGPoint(x: start.point.x, y: endY))
+            let after = try settledFrames(app, variant)
+            let before = frames.diagrams[start.row] ?? .zero
+            let moved = before.minY - (after.diagrams[start.row]?.minY ?? -.infinity)
+            let length = start.point.y - endY
+            let left = frames.diagrams[29].map { $0.maxY - frames.list.maxY } ?? .infinity
+            XCTAssertGreaterThanOrEqual(
+                moved, min(length, left) / 2,
+                "\(variant): a vertical drag of \(Int(length)) pt on row \(start.row)'s diagram moved the list \(moved) pt"
+                    + " (diagram \(before) -> \(String(describing: after.diagrams[start.row])),"
+                    + " next title \(String(describing: after.titles[start.row + 1])))"
+            )
+            if let target, after.diagrams[target] == nil, let first = after.diagrams.keys.min(), first > target {
+                XCTFail("\(variant): row \(target) went by between two snapshots: rows \(after.diagrams.keys.sorted())")
+            }
+            frames = after
+        }
+        XCTAssertTrue(done(frames), "\(variant): 40 drags and not there: \(frames)")
+        return frames
+    }
+
+    /// Flings the list down until its first row is all in view. How far each fling goes does not
+    /// matter: the way back up only has to show every row again.
+    @MainActor
+    private func scrollUp(_ app: XCUIApplication, _ variant: String) throws {
+        var frames = try settledFrames(app, variant)
+        var flings = 0
+        while !frames.shows(frames.titles[0]) && flings < 40 {
+            flings += 1
+            let x = frames.list.midX
+            drag(app, from: CGPoint(x: x, y: frames.list.minY + 20), to: CGPoint(x: x, y: frames.reachableMaxY), fling: true)
+            frames = try settledFrames(app, variant)
+        }
+        XCTAssertTrue(frames.shows(frames.titles[0]), "\(variant): back at the top: rows \(frames.diagrams.keys.sorted())")
+    }
+
+    /// The debug counters' builds once they hold still for 1.5 s, up to 20 s: the label updates every
+    /// 0.25 s, and a row's layout runs off the main thread after the row appears.
+    @MainActor
+    private func steadyBuilds(_ app: XCUIApplication) throws -> Int {
+        let counters = app.staticTexts["debug-counters"]
+        var last = try Counters(counters.label).builds
+        var since = Date()
+        let deadline = Date().addingTimeInterval(20)
+        while Date() < deadline {
+            usleep(250_000)
+            let now = try Counters(counters.label).builds
+            if now != last {
+                last = now
+                since = Date()
+            } else if Date().timeIntervalSince(since) >= 1.5 {
+                break
+            }
+        }
+        return last
     }
 }

@@ -123,7 +123,16 @@ public class MermaidDiagram internal constructor(
     public val isPartial: Boolean = false,
     /** The stream of the request it answers, for the next render's prior decision. */
     internal val stream: Long = 0L,
+    /** The content (its [MermaidStream]) it shows: a view keeps it behind an error only for the same content. */
+    internal val lineage: Long = 0L,
 ) {
+    /**
+     * The renderer's paths and text layouts for [scene], made off the main thread with it, by the
+     * measurer that measured it; null for a diagram a renderer prepares itself on first draw.
+     */
+    @Volatile
+    internal var prepared: PreparedScene? = null
+
     /** The diagram's natural size in dp. Views scale it down to fit, never up. */
     public val width: Double get() = scene.width
     public val height: Double get() = scene.height

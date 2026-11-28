@@ -33,6 +33,17 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
     }
 
     /**
+     * The element under content-box pixel ([x], [y]) as drawn, with a diagram's pinned header and
+     * column ([MermaidDiagram.hasStickyHeader], [MermaidDiagram.hasStickyColumn]) where
+     * [SceneRenderer.drawStickyHeader] and [SceneRenderer.drawStickyColumn] draw them for the same
+     * [visibleLeft] and [visibleTop]: a tap on a pinned label hits that label's element, and what a
+     * pinned band covers is never hit through it (the corner where the two meet hits nothing). Use it
+     * in a view that draws the pinned bands. [toleranceDp] as for the other [hitTest].
+     */
+    public fun hitTest(diagram: MermaidDiagram, x: Float, y: Float, toleranceDp: Float, visibleLeft: Float, visibleTop: Float): MermaidElement? =
+        StickyPin.hitTest(diagram, this, x, y, toleranceDp, visibleLeft, visibleTop)
+
+    /**
      * [element]'s box in content-box pixels as left, top, right, bottom, grown about its centre to at
      * least [minSizeDp] on screen on each axis (a straight edge has no width or height).
      */
@@ -131,5 +142,32 @@ internal object StickyPin {
         val most = (sceneHeight - bottom).toFloat()
         if (dy > most) dy = most
         return if (dy > 0f) dy else 0f
+    }
+
+    /** [DiagramFit.hitTest] with the pinned bands. */
+    @JvmStatic
+    fun hitTest(diagram: MermaidDiagram, fit: DiagramFit, x: Float, y: Float, toleranceDp: Float, visibleLeft: Float, visibleTop: Float): MermaidElement? {
+        val scene = diagram.scene
+        val header = scene.stickyHeader
+        val column = scene.stickyColumn
+        val dy = if (header == null) 0f else shift(header.top, header.bottom, scene.height, fit.offsetY, fit.scale, visibleTop)
+        val dx = if (column == null) 0f else shift(column.left, column.right, scene.width, fit.offsetX, fit.scale, visibleLeft)
+        if (dx <= 0f && dy <= 0f) return fit.hitTest(diagram, x, y, toleranceDp)
+        val px = fit.toDiagramX(x)
+        val py = fit.toDiagramY(y)
+        val z = if (fit.zoom > 0f) fit.zoom else 1f
+        val tolerance = (toleranceDp / z).toDouble()
+        val inHeader = header != null && dy > 0f && py >= header.top + dy && py <= header.bottom + dy
+        val inColumn = column != null && dx > 0f && px >= column.left + dx && px <= column.right + dx
+        if (inHeader && inColumn) return null
+        if (inHeader) {
+            val hit = diagram.hitTest(px, py - dy, tolerance) ?: return null
+            return hit.takeIf { it.top <= header.bottom && it.top + it.height >= header.top }
+        }
+        if (inColumn) {
+            val hit = diagram.hitTest(px - dx, py, tolerance) ?: return null
+            return hit.takeIf { it.left <= column.right && it.left + it.width >= column.left }
+        }
+        return diagram.hitTest(px, py, tolerance)
     }
 }

@@ -23,6 +23,7 @@ import com.makeramen.merfolk.core.TextStyle
 import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.Tokens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -173,13 +174,21 @@ class SceneRendererTest {
 
     @Test
     fun aSchemeSwitchReusesThePreparedPaths() {
+        // The render prepared the paths and text layouts with the scene, off the main thread: the
+        // renderer never builds them.
         val d = diagram("flowchart LR\n  A --> B\n  B -.-> C\n")
+        assertNotNull(d.prepared)
         val renderer = SceneRenderer(measurer)
         draw(d, false, renderer)
         draw(d, true, renderer)
         draw(d, false, renderer)
-        assertEquals(1, renderer.prepareCount)
+        assertEquals(0, renderer.prepareCount)
         assertEquals(3, renderer.drawCount)
+        // A diagram that came without them is prepared once, on its first draw.
+        val bare = diagram("flowchart LR\n  A --> B\n  B -.-> C\n%% bare\n").also { it.prepared = null }
+        draw(bare, false, renderer)
+        draw(bare, true, renderer)
+        assertEquals(1, renderer.prepareCount)
     }
 
     @Test
@@ -218,9 +227,9 @@ class SceneRendererTest {
             val border = SceneRenderer.argb((if (dark) Theme.NEO_LITE.dark else Theme.NEO_LITE.light).color("nodeBorder")!!)
             near(border, bitmap.getPixel(a.left.toInt() + 10, a.top.toInt()))
         }
-        // Default colours again: still the same prepared scene.
+        // Default colours again: still the same prepared scene, the one the render made.
         draw(d, false, renderer)
-        assertEquals(1, renderer.prepareCount)
+        assertEquals(0, renderer.prepareCount)
     }
 
     /** One text op measured by the platform measurer, its box at (10, 10), in nodeTextColor. */

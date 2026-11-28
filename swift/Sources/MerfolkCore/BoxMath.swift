@@ -1,10 +1,10 @@
-// Box arithmetic that the scenes share: the bounds of a set of points and of two boxes, for the
-// elements' bounds and hit areas. Internal. Port changes line by line to BoxMath.kt. Comparisons
-// and arithmetic only (tools/check-float-ops.sh).
+// Box arithmetic that the scenes share: the bounds of a set of points and of two boxes, and a box
+// moved, for the elements' bounds and hit areas. Internal. Port changes line by line to
+// BoxMath.kt. Comparisons and arithmetic only (tools/check-float-ops.sh).
 //
-// Both compare with `<` and `>`, keeping the first value on a tie or a NaN, as the scenes that share
-// them always have; the scenes that take min and max instead (their results differ for NaN and
-// signed zeros) keep their own.
+// The bounds compare with `<` and `>`, keeping the first value on a tie or a NaN, as the scenes that
+// share them always have; the scenes that take min and max instead (their results differ for NaN
+// and signed zeros) keep their own.
 
 enum BoxMath {
     /// The smallest box around `points`, from the first point on; an empty box at 0, 0 for none.
@@ -22,6 +22,9 @@ enum BoxMath {
         }
         return Box(minX, minY, maxX - minX, maxY - minY)
     }
+
+    /// `b` moved by `dx`, `dy`.
+    static func moved(_ b: Box, _ dx: Double, _ dy: Double) -> Box { Box(b.x + dx, b.y + dy, b.width, b.height) }
 
     /// The smallest box around `a` and `b`.
     static func union(_ a: Box, _ b: Box) -> Box {

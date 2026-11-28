@@ -507,10 +507,10 @@ enum PieScene {
         elements.reserveCapacity(n)
         for k in 0..<n {
             let section = model.sections[k]
-            let legend = movedBox(legendBoxes[k] ?? Box(0.0, 0.0, 0.0, 0.0), dx, dy)
+            let legend = BoxMath.moved(legendBoxes[k] ?? Box(0.0, 0.0, 0.0, 0.0), dx, dy)
             let sliceBox = sliceBoxes[k]
             let shape = sliceShapes[k]
-            let bounds = sliceBox.map { movedBox($0, dx, dy) } ?? legend
+            let bounds = sliceBox.map { BoxMath.moved($0, dx, dy) } ?? legend
             let hit = shape.map { movedShape($0, dx, dy) } ?? .roundedRect(HitShape.RoundedRect(legend, 0.0))
             let spoken = LabelText.displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
             elements.append(SceneElement(section.elementId, .node, bounds, hit, legend, spoken, k, nil, section.range))
@@ -626,13 +626,11 @@ enum PieScene {
         return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
-    private static func movedBox(_ b: Box, _ dx: Double, _ dy: Double) -> Box { Box(b.x + dx, b.y + dy, b.width, b.height) }
-
     private static func movedShape(_ s: HitShape, _ dx: Double, _ dy: Double) -> HitShape {
         switch s {
         case .ellipse(let e): .ellipse(HitShape.Ellipse(e.centerX + dx, e.centerY + dy, e.radiusX, e.radiusY))
         case .polygon(let p): .polygon(HitShape.Polygon(p.points.map { Point($0.x + dx, $0.y + dy) }))
-        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(movedBox(r.box, dx, dy), r.cornerRadius))
+        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(BoxMath.moved(r.box, dx, dy), r.cornerRadius))
         case .polyline(let p): .polyline(HitShape.Polyline(p.points.map { Point($0.x + dx, $0.y + dy) }, p.halfWidth))
         }
     }
@@ -659,7 +657,7 @@ enum PieScene {
         case .text(let t):
             return .text(
                 DrawOp.Text(
-                    t.text, t.size, t.weight, t.color, movedBox(t.box, dx, dy),
+                    t.text, t.size, t.weight, t.color, BoxMath.moved(t.box, dx, dy),
                     t.lines.map { TextLine($0.start, $0.end, $0.x + dx, $0.baseline + dy, $0.width, $0.rtl) }, t.spans, t.direction
                 )
             )

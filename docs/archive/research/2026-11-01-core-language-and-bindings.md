@@ -1,5 +1,7 @@
 # Core language, toolchain and platform bindings for merfolk
 
+> **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
+
 Date: 2026-11-01T17:50-08:00
 Author: research subagent
 Status: research notes for the coordinator to review. "(uncertain)" marks claims that rest on weak, secondary or anecdotal sources, and "(est.)" marks my own estimates.

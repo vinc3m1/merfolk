@@ -3,8 +3,8 @@
 - **Status**: Proposed
 - **Date**: 2026-11-16T00:58-08:00
 - **Decisions this builds on**: [two native implementations (ADR 0009)](../decisions/0009-two-native-implementations.md), [owner scope decisions (ADR 0008)](../decisions/0008-owner-scope-decisions-2026-11-15.md)
-- **Evidence**: [design review](2026-11-10-design-review.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
-- **Replaces**: the Rust-specific parts of the [2026-11-01 architecture](2026-11-01-architecture.md) and [platform strategy](2026-11-01-platform-strategy.md) docs (the C interface, JNI, FlatBuffers scene bytes, the resumable measurement job, crate layout, `.so` size budgets). Those docs will be edited separately.
+- **Evidence**: [design review](../archive/design/2026-11-10-design-review.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
+- **Replaces**: the Rust-specific parts of the [2026-11-01 architecture](../archive/design/2026-11-01-architecture.md) and [platform strategy](../archive/design/2026-11-01-platform-strategy.md) docs (the C interface, JNI, FlatBuffers scene bytes, the resumable measurement job, crate layout, `.so` size budgets). Those docs will be edited separately.
 
 "(est.)" marks an estimate. "(unverified)" marks a claim nobody has tested yet. An ADR is a short decision record in `docs/decisions/`.
 

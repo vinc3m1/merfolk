@@ -1,11 +1,13 @@
 # Platform strategy: core language, bindings and packaging
 
-- Date: 2026-11-01T17:57-08:00
-- Status: Superseded on 2026-11-16 by [ADR 0009](../decisions/0009-two-native-implementations.md) and the [native architecture doc](2026-11-16-native-architecture.md)
-- Authors: coordinator + writing subagent
-- ADR: [0003 — Core language and platform strategy](../decisions/0003-core-language-and-platform-strategy.md) (superseded by 0009)
+> **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
 
-> **Superseded (2026-11-16).** merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../decisions/0009-two-native-implementations.md)). The current design is the [native architecture doc](2026-11-16-native-architecture.md). This doc is kept as the record of the option analysis. Its recommendation of a Rust core, and the boundary, size, packaging and spike plans built on it, are not the plan.
+- Date: 2026-11-01T17:57-08:00
+- Status: Superseded on 2026-11-16 by [ADR 0009](../../decisions/0009-two-native-implementations.md) and the [native architecture doc](../../design/2026-11-16-native-architecture.md)
+- Authors: coordinator + writing subagent
+- ADR: [0003 — Core language and platform strategy](../../decisions/0003-core-language-and-platform-strategy.md) (superseded by 0009)
+
+> **Superseded (2026-11-16).** merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../../decisions/0009-two-native-implementations.md)). The current design is the [native architecture doc](../../design/2026-11-16-native-architecture.md). This doc is kept as the record of the option analysis. Its recommendation of a Rust core, and the boundary, size, packaging and spike plans built on it, are not the plan.
 
 **Sources.** Every number below is tagged with the research note it comes from. All notes are in `docs/research/`:
 
@@ -415,4 +417,4 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 - 2026-11-01T17:57-08:00 — Proposed.
 - 2026-11-01T18:05-08:00 — Owner set the primary audience to native iOS and Android, with KMP/CMP as a market signal (§11a). The recommendation is unchanged, S4 is promoted to recommended, and the KMP/CMP modules become a planned second wave.
 - 2026-11-01T18:08-08:00 — Added option (f), a KMP-compatible Kotlin implementation plus a native Swift implementation (§3.5), at the owner's suggestion. Verified that PowerSync shares its core logic as a Rust SQLite extension under native SDKs. (f) is designated the primary fallback if spikes S1/S3 fail.
-- 2026-11-16T01:05-08:00 — Superseded by [ADR 0009](../decisions/0009-two-native-implementations.md) (two native implementations, Kotlin and Swift) and the [native architecture doc](2026-11-16-native-architecture.md). Added the note at the top and marked the recommendation and the Rust-only plans (§1, §4–§8, §10, §11) as historical; their text is unchanged. Option (f), the closest to what was chosen, is §3.5. History entries put in time order.
+- 2026-11-16T01:05-08:00 — Superseded by [ADR 0009](../../decisions/0009-two-native-implementations.md) (two native implementations, Kotlin and Swift) and the [native architecture doc](../../design/2026-11-16-native-architecture.md). Added the note at the top and marked the recommendation and the Rust-only plans (§1, §4–§8, §10, §11) as historical; their text is unchanged. Option (f), the closest to what was chosen, is §3.5. History entries put in time order.

@@ -460,4 +460,4 @@ pele-rs's actual Rust port of the four layout files is **5,079 lines** (layered 
 - pele-rs (README, PORTING.md, NOTICE, Cargo.toml, `src/scene.rs`, `src/core.rs`, `src/layout/*.rs` line counts): https://github.com/hexuria/pele-rs
 - pele-go: https://github.com/Broderick-Westrope/pele-go
 - pele.mbt: https://github.com/Omochice/pele.mbt
-- merfolk context: `docs/design/2026-11-01-architecture.md` §3, §7, §8, §14; `docs/research/2026-11-01-layout-engines.md` §2.3 (c500 benchmarks); `docs/research/2026-11-01-prior-art.md`
+- merfolk context: `docs/archive/design/2026-11-01-architecture.md` §3, §7, §8, §14; `docs/research/2026-11-01-layout-engines.md` §2.3 (c500 benchmarks); `docs/research/2026-11-01-prior-art.md`

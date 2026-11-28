@@ -120,6 +120,10 @@ enum BlockLayout {
         var rowSum = 0.0
         var rowCount = 0
 
+        /// The block's children that are blocks, found on the first visit: the frame is visited again after
+        /// each child, and finding them every time cost a grid of thousands of blocks their square.
+        var children: [Int]?
+
         init(_ block: Int, _ siblingWidth: Double, _ siblingHeight: Double) {
             self.block = block
             self.siblingWidth = siblingWidth
@@ -139,7 +143,13 @@ enum BlockLayout {
                 stack.removeLast()
                 continue
             }
-            let children = model.nodes[b].children.filter { $0 >= 0 && $0 < model.nodes.count }
+            let children: [Int]
+            if let known = f.children {
+                children = known
+            } else {
+                children = model.nodes[b].children.filter { $0 >= 0 && $0 < model.nodes.count }
+                f.children = children
+            }
             switch f.phase {
             case 0:
                 passes += 1

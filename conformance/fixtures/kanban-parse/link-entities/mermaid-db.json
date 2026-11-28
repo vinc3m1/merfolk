@@ -1,0 +1,38 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": "https://example.com/#TICKET#"
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "todo",
+      "isGroup": true,
+      "label": "To do",
+      "level": 2
+    },
+    {
+      "id": "a",
+      "isGroup": false,
+      "label": "A",
+      "level": 4,
+      "parentId": "todo",
+      "ticket": "&#106;x"
+    },
+    {
+      "id": "b",
+      "isGroup": false,
+      "label": "B",
+      "level": 4,
+      "parentId": "todo",
+      "ticket": "q&#35;b"
+    }
+  ],
+  "sections": [
+    {
+      "id": "todo",
+      "label": "To do",
+      "level": 2
+    }
+  ]
+}

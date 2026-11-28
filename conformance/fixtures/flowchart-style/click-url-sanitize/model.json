@@ -1,0 +1,547 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "&#106;avascript:alert(1)"
+        },
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 16,
+          "endColumn": 4,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": ":alert(1)"
+        },
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 20,
+          "endColumn": 8,
+          "endLine": 2,
+          "start": 19,
+          "startColumn": 7,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "jav&#x61;script:alert(1)"
+        },
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 24,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 11,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:D",
+        "id": "D",
+        "label": "D",
+        "range": {
+          "end": 28,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 27,
+          "startColumn": 15,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:E",
+        "id": "E",
+        "label": "E",
+        "range": {
+          "end": 32,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 31,
+          "startColumn": 19,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:F",
+        "id": "F",
+        "label": "F",
+        "range": {
+          "end": 36,
+          "endColumn": 24,
+          "endLine": 2,
+          "start": 35,
+          "startColumn": 23,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:G",
+        "id": "G",
+        "label": "G",
+        "range": {
+          "end": 40,
+          "endColumn": 28,
+          "endLine": 2,
+          "start": 39,
+          "startColumn": 27,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:H",
+        "id": "H",
+        "label": "H",
+        "range": {
+          "end": 44,
+          "endColumn": 32,
+          "endLine": 2,
+          "start": 43,
+          "startColumn": 31,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:I",
+        "id": "I",
+        "label": "I",
+        "range": {
+          "end": 48,
+          "endColumn": 36,
+          "endLine": 2,
+          "start": 47,
+          "startColumn": 35,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "https://example.com/a%20b?q=%E2%82%AC"
+        },
+        "elementId": "node:J",
+        "id": "J",
+        "label": "J",
+        "range": {
+          "end": 52,
+          "endColumn": 40,
+          "endLine": 2,
+          "start": 51,
+          "startColumn": 39,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "https://example.com/%E2%82"
+        },
+        "elementId": "node:K",
+        "id": "K",
+        "label": "K",
+        "range": {
+          "end": 56,
+          "endColumn": 44,
+          "endLine": 2,
+          "start": 55,
+          "startColumn": 43,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "&#65601;x:y"
+        },
+        "elementId": "node:L",
+        "id": "L",
+        "label": "L",
+        "range": {
+          "end": 60,
+          "endColumn": 48,
+          "endLine": 2,
+          "start": 59,
+          "startColumn": 47,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:M",
+        "id": "M",
+        "label": "M",
+        "range": {
+          "end": 64,
+          "endColumn": 52,
+          "endLine": 2,
+          "start": 63,
+          "startColumn": 51,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "about:blank"
+        },
+        "elementId": "node:N",
+        "id": "N",
+        "label": "N",
+        "range": {
+          "end": 68,
+          "endColumn": 56,
+          "endLine": 2,
+          "start": 67,
+          "startColumn": 55,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "/relative/path"
+        },
+        "elementId": "node:O",
+        "id": "O",
+        "label": "O",
+        "range": {
+          "end": 72,
+          "endColumn": 60,
+          "endLine": 2,
+          "start": 71,
+          "startColumn": 59,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "#anchor"
+        },
+        "elementId": "node:P",
+        "id": "P",
+        "label": "P",
+        "range": {
+          "end": 76,
+          "endColumn": 64,
+          "endLine": 2,
+          "start": 75,
+          "startColumn": 63,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 79,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 202,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 162,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 248,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 204,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 290,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 250,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 329,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 292,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 370,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 331,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 413,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 372,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 454,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 415,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 509,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 456,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 553,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 511,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 582,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 555,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 619,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 584,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 652,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 621,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 684,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 654,
+        "startColumn": 3,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 709,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 686,
+        "startColumn": 3,
+        "startLine": 18
+      }
+    }
+  ]
+}

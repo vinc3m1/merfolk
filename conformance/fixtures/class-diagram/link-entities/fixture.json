@@ -1,0 +1,11 @@
+{
+  "description": "Class links with character references: Mermaid's encodeEntities turns each #name; into a placeholder before sanitize-url sees the link, so only a reference without its semicolon is decoded.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

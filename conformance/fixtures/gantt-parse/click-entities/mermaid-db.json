@@ -1,0 +1,76 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "links": [
+    {
+      "id": "a",
+      "url": "&#106;avascript:alert(1)"
+    },
+    {
+      "id": "b",
+      "url": "https://example.com/?q=a&%EF%AC%82%C2%B0%C2%B035%C2%B6%C3%9Fb"
+    },
+    {
+      "id": "c",
+      "url": "jav&#x61;script:x"
+    },
+    {
+      "id": "d",
+      "url": ":alert(1)"
+    }
+  ],
+  "sections": [],
+  "tasks": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1704153600000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "A "
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1704240000000,
+      "id": "b",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1704153600000,
+      "task": "B "
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1704326400000,
+      "id": "c",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1704240000000,
+      "task": "C "
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "endTime": 1704412800000,
+      "id": "d",
+      "order": 3,
+      "processed": true,
+      "section": "",
+      "startTime": 1704326400000,
+      "task": "D "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

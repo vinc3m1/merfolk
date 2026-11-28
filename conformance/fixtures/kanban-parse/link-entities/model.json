@@ -1,0 +1,104 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:a",
+            "id": "a",
+            "label": "A",
+            "level": 4,
+            "range": {
+              "end": 105,
+              "endColumn": 9,
+              "endLine": 8,
+              "start": 101,
+              "startColumn": 5,
+              "startLine": 8
+            },
+            "ticket": "&#106;x"
+          },
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "B",
+            "level": 4,
+            "range": {
+              "end": 136,
+              "endColumn": 9,
+              "endLine": 9,
+              "start": 132,
+              "startColumn": 5,
+              "startLine": 9
+            },
+            "ticket": "q&#35;b"
+          }
+        ],
+        "elementId": "column:todo",
+        "id": "todo",
+        "label": "To do",
+        "level": 2,
+        "range": {
+          "end": 96,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 85,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "ticketBaseUrl": "https://example.com/#TICKET#",
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 76,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 97,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 159,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 128,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    }
+  ]
+}

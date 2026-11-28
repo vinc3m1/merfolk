@@ -1,0 +1,230 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "&#106;avascript:alert(1)"
+        },
+        "elementId": "task:a",
+        "end": "1d",
+        "endTime": 1704153600000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 56,
+          "endColumn": 25,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "https://example.com/?q=a&%EF%AC%82%C2%B0%C2%B035%C2%B6%C3%9Fb"
+        },
+        "elementId": "task:b",
+        "end": "1d",
+        "endTime": 1704240000000,
+        "id": "b",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 78,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 61,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "after a",
+        "startTime": 1704153600000
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "jav&#x61;script:x"
+        },
+        "elementId": "task:c",
+        "end": "1d",
+        "endTime": 1704326400000,
+        "id": "c",
+        "label": "C ",
+        "order": 2,
+        "range": {
+          "end": 100,
+          "endColumn": 22,
+          "endLine": 5,
+          "start": 83,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "",
+        "start": "after b",
+        "startTime": 1704240000000
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": ":alert(1)"
+        },
+        "elementId": "task:d",
+        "end": "1d",
+        "endTime": 1704412800000,
+        "id": "d",
+        "label": "D ",
+        "order": 3,
+        "range": {
+          "end": 122,
+          "endColumn": 22,
+          "endLine": 6,
+          "start": 105,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "",
+        "start": "after c",
+        "startTime": 1704326400000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 61,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 83,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 105,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 167,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 127,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 171,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 254,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 221,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 297,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 258,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

@@ -169,8 +169,9 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// The source's accessibility description (`accDescr`), or nil. Views give it as the accessibility hint.
     public var accessibilityDescription: String? { scene.accessibilityDescription }
 
-    /// What VoiceOver says for the whole diagram: its `accessibilityTitle`, else the ``summary``'s text.
-    public var accessibilityLabel: String { scene.accessibilityTitle ?? summary.text }
+    /// What VoiceOver says for the whole diagram: its `accessibilityTitle`, else the ``summary`` in
+    /// ``MermaidConfiguration/strings`` (its English text by default).
+    public var accessibilityLabel: String { scene.accessibilityTitle ?? MermaidConfiguration.strings.summary(summary) }
 
     public static func == (lhs: MermaidDiagram, rhs: MermaidDiagram) -> Bool { lhs === rhs }
 
@@ -232,12 +233,14 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
         return estimate.fitted(width).height
     }
 
-    /// For `.failed`, the first error as one line; nil otherwise.
-    public var message: String? {
+    /// For `.failed`, why: the diagnostics, for an error view (the SwiftUI view's `error` slot gets it); nil otherwise.
+    public var failure: MermaidFailure? {
         guard case .failed(let diagnostics, _) = self else { return nil }
-        guard let first = diagnostics.first else { return "Could not draw the diagram" }
-        return "\(first.code): \(first.message) (line \(first.range.startLine))"
+        return MermaidFailure(diagnostics: diagnostics)
     }
+
+    /// For `.failed`, the first error as one line (``MermaidFailure/message``); nil otherwise.
+    public var message: String? { failure?.message }
 
     public var description: String {
         switch self {

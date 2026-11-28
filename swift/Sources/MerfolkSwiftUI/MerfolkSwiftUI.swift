@@ -31,7 +31,7 @@ import UIKit
 /// needed to be readable there. Pinch and double-tap zoom (`.mermaidZoom`), as in ``MermaidUIView``; vertical drags go
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
 /// the core's estimated height in points at the view's width; `error` when the source fails and
-/// there is no earlier diagram to keep.
+/// there is no earlier diagram to keep, given why (a ``MermaidFailure``).
 ///
 /// To read or set the zoom from code, pass a ``MermaidViewportState`` as `viewport`:
 ///
@@ -46,7 +46,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let source: String
     private let isComplete: Bool
     private let placeholder: ((Double) -> Placeholder)?
-    private let error: ((MermaidState) -> ErrorContent)?
+    private let error: ((MermaidFailure) -> ErrorContent)?
     private let viewportState: MermaidViewportState?
 
     @Environment(\.mermaidStyle) private var style
@@ -67,7 +67,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
         isComplete: Bool = true,
         viewport: MermaidViewportState? = nil,
         @ViewBuilder placeholder: @escaping (_ estimatedHeight: Double) -> Placeholder,
-        @ViewBuilder error: @escaping (_ failed: MermaidState) -> ErrorContent
+        @ViewBuilder error: @escaping (_ failure: MermaidFailure) -> ErrorContent
     ) {
         self.source = source
         self.isComplete = isComplete
@@ -131,7 +131,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
 
     @ViewBuilder
     private var errorOverlay: some View {
-        if case .failed(_, nil) = state, let error { error(state) }
+        if case .failed(let diagnostics, nil) = state, let error { error(MermaidFailure(diagnostics: diagnostics)) }
     }
 
     /// `.automatic` follows SwiftUI's colour scheme, so the hosted view need not rely on traits.

@@ -713,7 +713,7 @@ public final class MermaidUIView: UIView {
             accessibilityHint = d.accessibilityDescription
         case .failed(_, let lastGood):
             isAccessibilityElement = lastGood == nil
-            accessibilityLabel = "Diagram error. \(state.message ?? "")"
+            accessibilityLabel = state.failure.map { MermaidConfiguration.strings.failure($0) }
             accessibilityHint = nil
         case .placeholder:
             isAccessibilityElement = false
@@ -775,7 +775,7 @@ public final class MermaidUIView: UIView {
     public override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
         guard zoom.scrollPage(direction), let v = viewport, let d = diagram else { return false }
         let across = d.width > 0 ? Int((Double(v.visibleRect.maxX) / d.width * 100).rounded()) : 100
-        UIAccessibility.post(notification: .pageScrolled, argument: "Showing the diagram up to \(across)% across")
+        UIAccessibility.post(notification: .pageScrolled, argument: MermaidConfiguration.strings.scrolledAcross(across))
         return true
     }
 
@@ -793,11 +793,12 @@ public final class MermaidUIView: UIView {
     fileprivate func zoomActions(for child: MermaidAccessibilityElement) -> [UIAccessibilityCustomAction]? {
         guard isZoomEnabled, diagram != nil else { return nil }
         let step = MermaidZoomLevels.accessibilityZoomStep
+        let strings = MermaidConfiguration.strings
         return [
-            UIAccessibilityCustomAction(name: "Zoom in") { [weak self, weak child] _ in
+            UIAccessibilityCustomAction(name: strings.zoomIn) { [weak self, weak child] _ in
                 MainActor.assumeIsolated { self?.accessibilityZoom(by: step, keeping: child) ?? false }
             },
-            UIAccessibilityCustomAction(name: "Zoom out") { [weak self, weak child] _ in
+            UIAccessibilityCustomAction(name: strings.zoomOut) { [weak self, weak child] _ in
                 MainActor.assumeIsolated { self?.accessibilityZoom(by: 1 / step, keeping: child) ?? false }
             },
         ]

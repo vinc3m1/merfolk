@@ -47,6 +47,48 @@ public enum MermaidFit : Swift::Hashable, Swift::Sendable {
     get
   }
 }
+public struct MermaidFailure : Swift::Error, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let diagnostics: [MerfolkCore::Diagnostic]
+  public init(diagnostics: [MerfolkCore::Diagnostic])
+  public var message: Swift::String {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkUIKit::MermaidFailure, b: MerfolkUIKit::MermaidFailure) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidStrings : Swift::Sendable {
+  public var summary: @Sendable (MerfolkCore::DiagramSummary) -> Swift::String
+  public var failure: @Sendable (MerfolkUIKit::MermaidFailure) -> Swift::String
+  public var zoomIn: Swift::String
+  public var zoomOut: Swift::String
+  public var scrolledAcross: @Sendable (Swift::Int) -> Swift::String
+  public init()
+}
+public enum MermaidConfiguration {
+  public static var limits: MerfolkCore::Limits {
+    get
+    set
+  }
+  public static var cacheSize: Swift::Int {
+    get
+    set
+  }
+  public static func clearCache()
+  public static var workBudget: Swift::Int? {
+    get
+    set
+  }
+  public static var strings: MerfolkUIKit::MermaidStrings {
+    get
+    set
+  }
+}
 public struct MermaidElementKind : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable, Swift::CustomStringConvertible {
   public let rawValue: Swift::String
   public init(rawValue: Swift::String)
@@ -190,6 +232,9 @@ public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
   public func estimatedHeight(width: Swift::Double = .infinity) -> Swift::Double?
+  public var failure: MerfolkUIKit::MermaidFailure? {
+    get
+  }
   public var message: Swift::String? {
     get
   }

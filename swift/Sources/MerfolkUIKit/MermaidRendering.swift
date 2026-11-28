@@ -299,8 +299,16 @@ enum RenderResult: Sendable {
 /// Measure, layout and scene for one request: stages 3 to 5, on the caller's (background) thread.
 /// The parse is already done: the request carries it.
 enum RenderPipeline {
-    /// One shared core instance with the default limits.
-    static let merfolk = Merfolk()
+    /// One shared core instance, with ``MermaidConfiguration/limits`` (the default limits unless the host set them).
+    static var merfolk: Merfolk { shared.withLock { $0 } }
+
+    private static let shared = OSAllocatedUnfairLock(initialState: Merfolk())
+
+    /// New limits for the streams and renders that start from now on; the cache's scenes were made under the old ones.
+    static func configure(_ limits: Limits) {
+        shared.withLock { $0 = Merfolk(limits: limits) }
+        cache.removeAll()
+    }
 
     /// Process-wide scene cache (section 9), by count and by weight. Failed and cancelled renders are
     /// never cached.
@@ -339,7 +347,9 @@ enum RenderPipeline {
             now: key.target.now
         )
         guard let scene = result.scene else {
-            if control.stopReason != nil {
+            // Stopped by the host: the view keeps what it shows. Over the work budget
+            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics.
+            if control.stopReason == .cancelled {
                 MermaidDebug.counters.withLock { $0.cancelledRenders += 1 }
                 return .cancelled
             }
@@ -387,18 +397,39 @@ final class SceneCache: Sendable {
         /// Least recently used first.
         var order: [RenderKey] = []
         var total = 0
+        var capacity: Int
+
+        /// Drops the least recently used scenes until both bounds hold.
+        mutating func trim(_ maxWeight: Int) {
+            while order.count > capacity || total > maxWeight, !order.isEmpty {
+                let eldest = order.removeFirst()
+                if let old = map.removeValue(forKey: eldest) { total -= old.weight }
+            }
+        }
     }
 
     /// About 20 MB of scenes in Swift, 12 MB on the JVM.
     static let maxWeight = 100_000
 
-    private let capacity: Int
     private let maxWeight: Int
-    private let storage = OSAllocatedUnfairLock(initialState: Storage())
+    private let storage: OSAllocatedUnfairLock<Storage>
 
     init(capacity: Int, maxWeight: Int = SceneCache.maxWeight) {
-        self.capacity = capacity
         self.maxWeight = maxWeight
+        self.storage = OSAllocatedUnfairLock(initialState: Storage(capacity: capacity))
+    }
+
+    /// At most this many scenes ([MermaidConfiguration.cacheSize]); a smaller value evicts the least
+    /// recently used at once.
+    var capacity: Int {
+        get { storage.withLock { $0.capacity } }
+        set {
+            let maxWeight = self.maxWeight
+            storage.withLock { s in
+                s.capacity = newValue
+                s.trim(maxWeight)
+            }
+        }
     }
 
     /// Units held now, for tests.
@@ -438,7 +469,6 @@ final class SceneCache: Sendable {
         }
         set {
             let added = newValue.map { SceneCache.weight($0) } ?? 0
-            let capacity = self.capacity
             let maxWeight = self.maxWeight
             storage.withLock { s in
                 if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
@@ -447,10 +477,7 @@ final class SceneCache: Sendable {
                 s.map[key] = (newValue, added)
                 s.total += added
                 s.order.append(key)
-                while s.order.count > capacity || s.total > maxWeight, !s.order.isEmpty {
-                    let eldest = s.order.removeFirst()
-                    if let old = s.map.removeValue(forKey: eldest) { s.total -= old.weight }
-                }
+                s.trim(maxWeight)
             }
         }
     }
@@ -513,7 +540,7 @@ package enum MermaidRendering {
         let theme = style.theme()
         let work = Task.detached(priority: .userInitiated) { () -> RenderResult in
             // Runs on the render thread at every check: this detached task's cancellation.
-            let control = Control(isCancelled: { Task.isCancelled })
+            let control = Control(workBudget: MermaidConfiguration.workBudget ?? Control.unlimited, isCancelled: { Task.isCancelled })
             return RenderPipeline.render(request, key, measurer, theme, control, stream: stream)
         }
         let result = await withTaskCancellationHandler {

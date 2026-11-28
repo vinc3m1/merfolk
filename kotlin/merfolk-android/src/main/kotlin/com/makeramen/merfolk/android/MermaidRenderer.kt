@@ -186,6 +186,7 @@ public class MermaidStream {
             if (parsingComplete) RenderPipeline.share(source, mine)
             return mine
         }
+        RenderFaults.at(RenderFaults.PARSE)
         val c = control
         val result = RenderPipeline.parse(source, c, share = parsingComplete)
         if (c?.stopReason == null) remember(source, result)
@@ -217,6 +218,26 @@ public class MermaidStream {
 
         /** Parses a stream keeps: an update's streamed text and its cut. */
         const val RECENT = 2
+    }
+}
+
+/**
+ * Faults tests inject at the stages of a render, to check that running out of memory there fails the
+ * render instead of crashing the app: [PARSE] (inside the stream's parse), [LAYOUT] (inside measure,
+ * layout and scene) and [LOOP] (in the render loop, outside both: the views' exception handlers).
+ * Null, and never set, outside tests.
+ */
+internal object RenderFaults {
+    const val PARSE = "parse"
+    const val LAYOUT = "layout"
+    const val LOOP = "loop"
+
+    @Volatile
+    @JvmField
+    var inject: ((String) -> Unit)? = null
+
+    fun at(stage: String) {
+        inject?.invoke(stage)
     }
 }
 
@@ -408,6 +429,7 @@ internal object RenderPipeline {
         quick(request, key, stream, lineage)?.let { return it }
         val model = request.model ?: return RenderResult.Empty(EstimatedSize.ZERO)
         val started = System.nanoTime()
+        RenderFaults.at(RenderFaults.LAYOUT)
         MermaidDebug.sceneBuildCounter.incrementAndGet()
         val prior = if (key.priorFlipped) AdaptationDecision.FLIPPED else null
         val result = merfolk.scene(model, measurer, theme, control, key.target.viewport(key.hold), key.target.policy, prior, key.target.now)

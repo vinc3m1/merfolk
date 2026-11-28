@@ -8,10 +8,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import com.makeramen.merfolk.android.MermaidElementKind
 import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.core.DiagnosticCode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -129,5 +137,28 @@ class MermaidContentTest {
         assertTrue("${d.height} dp", d.height * 2 > (1 shl 18))
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("Tall").assertCountEquals(1)
+    }
+
+    @Test
+    fun runningOutOfMemoryOutsideTheRendersOwnGuardFailsItAndTheComposableGoesOn() {
+        // The render loop's fault point, outside the parse's and the layout's own guards: what reaches
+        // the holder's exception handler. Set by reflection: merfolk-android's internal test hook.
+        val faults = Class.forName("com.makeramen.merfolk.android.RenderFaults").getField("inject")
+        var source by mutableStateOf(unique(goodA))
+        val states = ArrayList<MermaidState>()
+        val fail: (String) -> Unit = { if (it == "loop") throw OutOfMemoryError("test") }
+        faults.set(null, fail)
+        try {
+            compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), onStateChange = { states.add(it) }) }
+            compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
+        } finally {
+            faults.set(null, null)
+        }
+        val failed = states.last() as MermaidState.Failed
+        assertEquals(DiagnosticCode.INTERNAL_ERROR, failed.diagnostics.single().code)
+        // The composition is alive: the next source draws.
+        compose.runOnIdle { source = unique(goodA) }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
     }
 }

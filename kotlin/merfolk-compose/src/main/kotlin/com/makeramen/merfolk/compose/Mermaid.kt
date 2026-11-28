@@ -62,8 +62,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
@@ -228,7 +230,17 @@ private class MermaidHolder(
 
     override fun target(): MermaidLayoutTarget = target
 
-    override fun launch(block: suspend () -> Unit): Job? = scope?.launch { block() }
+    override fun launch(block: suspend () -> Unit): Job? = scope?.launch(renderFailures) { block() }
+
+    /**
+     * What escapes a render: running out of memory fails that render, and the composable goes on (the
+     * renders catch it themselves; this is for what they cannot), as `MermaidView` does. Anything else
+     * is a bug, rethrown.
+     */
+    private val renderFailures = CoroutineExceptionHandler { _, e ->
+        if (e !is OutOfMemoryError) throw e
+        loop.renderFailed()
+    }
 
     override fun stateChanged(old: MermaidState) {
         state.value = loop.state
@@ -283,9 +295,13 @@ public fun rememberMermaidState(
     holder.style = style
     holder.target = target
     DisposableEffect(holder, scope) {
-        holder.scope = scope
+        // A supervisor of the renders, under the composition's job: a render that fails goes to the
+        // holder's handler (out of memory: that render fails), never up to the composition.
+        val renders = SupervisorJob(scope.coroutineContext[Job])
+        holder.scope = CoroutineScope(scope.coroutineContext + renders)
         onDispose {
             holder.loop.cancel()
+            renders.cancel()
             holder.scope = null
         }
     }

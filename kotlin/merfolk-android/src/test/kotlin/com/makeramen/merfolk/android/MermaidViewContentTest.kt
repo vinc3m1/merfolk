@@ -413,6 +413,26 @@ class MermaidViewContentTest {
     }
 
     @Test
+    fun runningOutOfMemoryAnywhereInARenderFailsItAndTheViewGoesOn() {
+        for (stage in listOf(RenderFaults.PARSE, RenderFaults.LAYOUT, RenderFaults.LOOP)) {
+            val view = view()
+            RenderFaults.inject = { if (it == stage) throw OutOfMemoryError("test") }
+            try {
+                view.setSource(unique(goodA))
+                idleUntil("failed at $stage") { view.state is MermaidState.Failed }
+            } finally {
+                RenderFaults.inject = null
+            }
+            val failed = view.state as MermaidState.Failed
+            assertEquals(stage, DiagnosticCode.INTERNAL_ERROR, failed.diagnostics.single().code)
+            assertEquals("Internal error in merfolk: out of memory", failed.diagnostics.single().message)
+            // The view goes on: the next source draws.
+            view.setSource(unique(goodA))
+            ready(view)
+        }
+    }
+
+    @Test
     fun lowMemoryEmptiesTheCachesButGoingToTheBackgroundDoesNot() {
         val source = unique(goodA)
         val view = view()

@@ -535,6 +535,20 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aMeasurerThatRunsOutOfMemoryFailsTheRenderWithMF9001() {
+        val request = assertNotNullAnd(MermaidStream().update("flowchart TD\n  oom1 --> oom2\n", true)).core
+        val exhausted = object : TextMeasurer {
+            override val fingerprint: String = "out-of-memory"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> = throw OutOfMemoryError("test")
+        }
+        val result = runBlocking { MermaidRendering.renderResult(request, exhausted, style) }
+        result as RenderResult.Failed
+        assertEquals(listOf(DiagnosticCode.INTERNAL_ERROR), result.diagnostics.map { it.code })
+        assertEquals("Internal error in merfolk: out of memory", result.diagnostics[0].message)
+    }
+
+    @Test
     fun cachesEmptyOnCriticalMemoryAndInTheBackgroundNotWhenTheUiIsHidden() {
         @Suppress("DEPRECATION")
         run {

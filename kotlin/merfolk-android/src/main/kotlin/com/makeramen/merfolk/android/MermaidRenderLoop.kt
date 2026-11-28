@@ -273,6 +273,7 @@ public class MermaidRenderLoop(private val host: Host) {
                     }
                 }
             }
+            RenderFaults.at(RenderFaults.LOOP)
             // With the parse done, the placeholder shows the estimate while the layout runs.
             if (showKnown()) {
                 val req = request

@@ -168,6 +168,14 @@ struct ContentIdentityTests {
             Issue.record("the previous diagram is kept: \(String(describing: states.last))")
             return
         }
+        // The same text going on into an error: the same content, so its diagram stays.
+        let good = unique(goodA)
+        model.source = good
+        #expect(await waitUntil { if case .ready = states.last { true } else { false } })
+        model.source = good + (0...500).map { "  e\($0) --> f\($0)\n" }.joined()
+        #expect(await waitUntil { if case .failed = states.last { true } else { false } })
+        guard case .failed(_, let kept) = states.last else { return }
+        #expect(kept?.elements.contains { $0.id == "node:A" } == true)
     }
 
     @Test func theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() async throws {

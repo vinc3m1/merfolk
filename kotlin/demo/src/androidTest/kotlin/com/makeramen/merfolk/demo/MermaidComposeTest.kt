@@ -25,6 +25,7 @@ import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -130,11 +131,24 @@ class MermaidComposeTest {
     }
 
     @Test
-    fun aBrokenSourceFailsAndKeepsTheLastGoodDiagram() {
+    fun anUnrelatedBrokenSourceFailsWithNothingOfThePreviousDiagram() {
+        setUp()
+        waitReady("shapes")
+        rule.runOnIdle { source = Samples.broken.source }
+        rule.waitUntil(10_000) { state is MermaidState.Failed }
+        val failed = state as MermaidState.Failed
+        assertNull(failed.lastGood)
+        // Another message's diagram: nothing of it on screen, in the semantics or under a tap.
+        rule.onNodeWithContentDescription("Rectangle").assertDoesNotExist()
+    }
+
+    @Test
+    fun anEditThatFailsKeepsTheLastGoodDiagram() {
         setUp()
         waitReady("shapes")
         val good = (state as MermaidState.Ready).diagram
-        rule.runOnIdle { source = Samples.broken.source }
+        // The same text going on past the edge limit: the same content, so its diagram stays.
+        rule.runOnIdle { source = source + "\n" + (0..500).joinToString("") { "  e$it --> f$it\n" } }
         rule.waitUntil(10_000) { state is MermaidState.Failed }
         val failed = state as MermaidState.Failed
         assertTrue(failed.lastGood === good)

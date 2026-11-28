@@ -5,6 +5,8 @@ import com.makeramen.merfolk.core.ArchitectureSide
 import com.makeramen.merfolk.core.BlockModel
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.C4Model
+import com.makeramen.merfolk.core.ClassModel
+import com.makeramen.merfolk.core.ClassRelationType
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.ErModel
@@ -23,6 +25,7 @@ import com.makeramen.merfolk.core.PieModel
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.QuadrantModel
 import com.makeramen.merfolk.core.RadarModel
+import com.makeramen.merfolk.core.RequirementModel
 import com.makeramen.merfolk.core.SankeyModel
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SceneElement
@@ -101,9 +104,10 @@ class FamilyInvariantsTest {
 
     /**
      * Each edge in [ends] (edge id to its two ends' ids) starts on its first end's outline and ends on
-     * its second's, within [tol]; self-loops are left out. With [inside], an end inside the shape counts.
+     * its second's, within [tol]; self-loops are left out. With [drawn], an end on an outline the end's
+     * draw group paints (a person's head, a cylinder's curved top) counts too.
      */
-    private fun edgeEnds(case: InvariantCase, f: Failures, scene: Scene, ends: List<Triple<String, String, String>>, tol: Double, inside: Boolean = false) {
+    private fun edgeEnds(case: InvariantCase, f: Failures, scene: Scene, ends: List<Triple<String, String, String>>, tol: Double, drawn: Boolean = false) {
         val els = byId(scene)
         for ((edgeId, from, to) in ends) {
             if (from == to) continue
@@ -115,9 +119,9 @@ class FamilyInvariantsTest {
                     f.add(case, "$edgeId ends at $endId, which is not in the scene")
                     continue
                 }
-                val d = InvariantChecks.outlineDistance(end, point)
-                val ok = d <= tol || (inside && HitTest.distance(end.hitShape, point.x, point.y) <= tol)
-                f.check(case, ok) { "$edgeId's end (${point.x}, ${point.y}) is $d from $endId's outline" }
+                var d = InvariantChecks.outlineDistance(end, point)
+                if (drawn && d > tol) d = minOf(d, InvariantChecks.drawnOutlineDistance(groupOps(scene, endId), point))
+                f.check(case, d <= tol) { "$edgeId's end (${point.x}, ${point.y}) is $d from $endId's outline" }
             }
         }
     }
@@ -208,8 +212,22 @@ class FamilyInvariantsTest {
     }
 
     private fun classDiagram(case: InvariantCase, scene: Scene, f: Failures) {
+        val model = case.model as ClassModel
         noOverlap(case, f, scene.elements.filter { it.kind == ElementKind.NODE }, "classes and notes")
-        edgeEndsOnSomeOutline(case, f, scene, 0.5)
+        // A relation runs between its classes (or, at a lollipop end with no other marker, the
+        // interface), as ClassScene's graph joins them; a note's link from the note to its class.
+        val classes = model.classes.associate { it.id to it.elementId }
+        val interfaces = model.interfaces.associate { it.id to it.elementId }
+        val ends = ArrayList<Triple<String, String, String>>()
+        for (n in model.notes) n.forClass?.let { c -> classes[c]?.let { ends.add(Triple("link:" + n.id, n.elementId, it)) } }
+        for (r in model.relations) {
+            val startIsInterface = r.type1 == ClassRelationType.LOLLIPOP && r.type2 == ClassRelationType.NONE
+            val endIsInterface = !startIsInterface && r.type2 == ClassRelationType.LOLLIPOP && r.type1 == ClassRelationType.NONE
+            val from = (if (startIsInterface) interfaces[r.id1] else classes[r.id1]) ?: r.id1
+            val to = (if (endIsInterface) interfaces[r.id2] else classes[r.id2]) ?: r.id2
+            ends.add(Triple(r.elementId, from, to))
+        }
+        edgeEnds(case, f, scene, ends, 0.5)
     }
 
     private fun er(case: InvariantCase, scene: Scene, f: Failures) {
@@ -220,8 +238,13 @@ class FamilyInvariantsTest {
     }
 
     private fun requirement(case: InvariantCase, scene: Scene, f: Failures) {
+        val model = case.model as RequirementModel
         noOverlap(case, f, scene.elements.filter { it.kind == ElementKind.NODE }, "requirements and elements")
-        edgeEndsOnSomeOutline(case, f, scene, 0.5)
+        // A relationship runs from its source's outline to its target's (names, a requirement's first).
+        val ids = HashMap<String, String>()
+        for (e in model.elements) ids[e.name] = e.elementId
+        for (r in model.requirements) ids[r.name] = r.elementId
+        edgeEnds(case, f, scene, model.relationships.map { Triple(it.elementId, ids[it.source] ?: it.source, ids[it.target] ?: it.target) }, 0.5)
     }
 
     private fun block(case: InvariantCase, scene: Scene, f: Failures) {
@@ -265,11 +288,12 @@ class FamilyInvariantsTest {
         val model = case.model as C4Model
         noOverlap(case, f, scene.elements.filter { it.kind == ElementKind.NODE }, "elements")
         // A relationship runs from where the line between the centres leaves one shape to where it
-        // enters the other: on or inside each box (a person's outline is inside its box).
+        // enters the other: on each one's outline, its box's or (a person's head and body, a cylinder's
+        // or a queue's curved end) one its group paints.
         val ids = HashMap<String, String>()
         for (el in model.elements) el.alias?.let { ids[it] = el.elementId }
         for (b in model.boundaries) b.alias?.let { ids[it] = b.elementId }
-        edgeEnds(case, f, scene, model.rels.map { Triple(it.elementId, ids[it.string("from") ?: ""] ?: "", ids[it.string("to") ?: ""] ?: "") }, 0.5, inside = true)
+        edgeEnds(case, f, scene, model.rels.map { Triple(it.elementId, ids[it.string("from") ?: ""] ?: "", ids[it.string("to") ?: ""] ?: "") }, 0.5, drawn = true)
     }
 
     private fun mindmap(case: InvariantCase, scene: Scene, f: Failures) {

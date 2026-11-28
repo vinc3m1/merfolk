@@ -300,6 +300,58 @@ enum InvariantChecks {
         return a < b ? a : b
     }
 
+    /// How far `p` is from the nearest outline among `ops`: a rect's, an ellipse's, a path's (its
+    /// curves flattened to 16 segments each); infinity when `ops` draw no shape.
+    static func drawnOutlineDistance(_ ops: [DrawOp], _ p: Point) -> Double {
+        var best = Double.infinity
+        for op in ops {
+            let d: Double
+            switch op {
+            case .rect(let r): d = abs(HitTest.distance(.roundedRect(HitShape.RoundedRect(Box(r.x, r.y, r.width, r.height), r.cornerRadius)), p.x, p.y))
+            case .ellipse(let e): d = abs(HitTest.distance(.ellipse(HitShape.Ellipse(e.centerX, e.centerY, e.radiusX, e.radiusY)), p.x, p.y))
+            case .path(let path): d = pathDistance(path.commands, p)
+            default: d = .infinity
+            }
+            if d < best { best = d }
+        }
+        return best
+    }
+
+    private static func pathDistance(_ commands: [PathCommand], _ p: Point) -> Double {
+        var best = Double.infinity
+        var line: [Point] = []
+        var start: Point? = nil
+        func flush() {
+            if line.count >= 2 { best = min(best, HitTest.distance(.polyline(HitShape.Polyline(line, 0.0)), p.x, p.y)) }
+            line.removeAll()
+        }
+        for c in commands {
+            switch c {
+            case .moveTo(let x, let y):
+                flush()
+                start = Point(x, y)
+                line.append(Point(x, y))
+            case .lineTo(let x, let y):
+                line.append(Point(x, y))
+            case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
+                let a = line.last ?? Point(x1, y1)
+                for i in 1...16 {
+                    let t = Double(i) / 16.0
+                    let u = 1.0 - t
+                    let px = u * u * u * a.x + 3.0 * u * u * t * x1 + 3.0 * u * t * t * x2 + t * t * t * x
+                    let py = u * u * u * a.y + 3.0 * u * u * t * y1 + 3.0 * u * t * t * y2 + t * t * t * y
+                    line.append(Point(px, py))
+                }
+            case .close:
+                if let s = start { line.append(s) }
+                flush()
+                if let s = start { line.append(s) }
+            }
+        }
+        flush()
+        return best
+    }
+
     /// Diagnostics that are errors.
     static func errors(_ result: ParseResult) -> [Diagnostic] { result.diagnostics.filter { $0.severity == .error } }
 }

@@ -315,6 +315,61 @@ internal object InvariantChecks {
         return if (a < b) a else b
     }
 
+    /**
+     * How far [p] is from the nearest outline among [ops]: a rect's, an ellipse's, a path's (its
+     * curves flattened to 16 segments each); infinity when [ops] draw no shape.
+     */
+    fun drawnOutlineDistance(ops: List<DrawOp>, p: Point): Double {
+        var best = Double.POSITIVE_INFINITY
+        for (op in ops) {
+            val d = when (op) {
+                is DrawOp.Rect -> kotlin.math.abs(HitTest.distance(HitShape.RoundedRect(Box(op.x, op.y, op.width, op.height), op.cornerRadius), p.x, p.y))
+                is DrawOp.Ellipse -> kotlin.math.abs(HitTest.distance(HitShape.Ellipse(op.centerX, op.centerY, op.radiusX, op.radiusY), p.x, p.y))
+                is DrawOp.Path -> pathDistance(op.commands, p)
+                else -> Double.POSITIVE_INFINITY
+            }
+            if (d < best) best = d
+        }
+        return best
+    }
+
+    private fun pathDistance(commands: List<PathCommand>, p: Point): Double {
+        var best = Double.POSITIVE_INFINITY
+        val line = ArrayList<Point>()
+        var start: Point? = null
+        fun flush() {
+            if (line.size >= 2) best = minOf(best, HitTest.distance(HitShape.Polyline(ArrayList(line), 0.0), p.x, p.y))
+            line.clear()
+        }
+        for (c in commands) {
+            when (c) {
+                is PathCommand.MoveTo -> {
+                    flush()
+                    start = Point(c.x, c.y)
+                    line.add(Point(c.x, c.y))
+                }
+                is PathCommand.LineTo -> line.add(Point(c.x, c.y))
+                is PathCommand.CubicTo -> {
+                    val a = line.lastOrNull() ?: Point(c.x1, c.y1)
+                    for (i in 1..16) {
+                        val t = i / 16.0
+                        val u = 1.0 - t
+                        val x = u * u * u * a.x + 3.0 * u * u * t * c.x1 + 3.0 * u * t * t * c.x2 + t * t * t * c.x
+                        val y = u * u * u * a.y + 3.0 * u * u * t * c.y1 + 3.0 * u * t * t * c.y2 + t * t * t * c.y
+                        line.add(Point(x, y))
+                    }
+                }
+                PathCommand.Close -> {
+                    start?.let { line.add(it) }
+                    flush()
+                    start?.let { line.add(it) }
+                }
+            }
+        }
+        flush()
+        return best
+    }
+
     /** Diagnostics that are errors. */
     fun errors(result: ParseResult) = result.diagnostics.filter { it.severity == Severity.ERROR }
 }

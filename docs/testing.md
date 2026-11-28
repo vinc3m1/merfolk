@@ -31,10 +31,10 @@ Each family also has its own checks (`FamilyInvariantsTest.kt`, `FamilyInvariant
 | Family | Checks |
 |---|---|
 | Flowchart, state, ER, mindmap | Nodes do not overlap; each edge ends on its two ends' outlines (within 0.5) |
-| Class, requirement | Boxes do not overlap; every edge end is on some box's outline |
+| Class, requirement | Boxes do not overlap; each relation (and a class note's link) ends on its two ends' outlines (within 0.5) |
 | Block | Siblings do not overlap; edges end on their blocks' outlines (within 1) |
 | Architecture | Services do not overlap; each edge leaves and enters at the side it names |
-| C4 | Elements do not overlap; each relationship's ends are on or inside its two boxes |
+| C4 | Elements do not overlap; each relationship ends on its two shapes' outlines (within 0.5): the box's, or one the shape paints (a person's head or body, a database's or a queue's curved end) |
 | Git graph | Commit dots do not overlap; commits run in order along the flow; each branch keeps one lane |
 | Sequence | Participants left to right; messages top to bottom, each between its lifelines; activations on their lifeline; notes left of, right of or over what they say; block frames hold their messages |
 | Pie | Slices of at least 1% sweep angles in proportion to their values and add up to the full turn; smaller ones have no slice; legend rows in order |

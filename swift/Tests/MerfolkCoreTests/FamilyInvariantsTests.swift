@@ -67,8 +67,9 @@ struct FamilyInvariantsTests {
     }
 
     /// Each edge in `ends` (edge id to its two ends' ids) starts on its first end's outline and ends on
-    /// its second's, within `tol`; self-loops are left out. With `inside`, an end inside the shape counts.
-    private static func edgeEnds(_ c: InvariantCase, _ f: Failures, _ scene: Scene, _ ends: [(String, String, String)], _ tol: Double, inside: Bool = false) {
+    /// its second's, within `tol`; self-loops are left out. With `drawn`, an end on an outline the end's
+    /// draw group paints (a person's head, a cylinder's curved top) counts too.
+    private static func edgeEnds(_ c: InvariantCase, _ f: Failures, _ scene: Scene, _ ends: [(String, String, String)], _ tol: Double, drawn: Bool = false) {
         let els = byId(scene)
         for (edgeId, from, to) in ends {
             if from == to { continue }
@@ -78,9 +79,9 @@ struct FamilyInvariantsTests {
                     f.add(c, "\(edgeId) ends at \(endId), which is not in the scene")
                     continue
                 }
-                let d = InvariantChecks.outlineDistance(end, point)
-                let ok = d <= tol || (inside && HitTest.distance(end.hitShape, point.x, point.y) <= tol)
-                f.check(c, ok, "\(edgeId)'s end (\(point.x), \(point.y)) is \(d) from \(endId)'s outline")
+                var d = InvariantChecks.outlineDistance(end, point)
+                if drawn && d > tol { d = min(d, InvariantChecks.drawnOutlineDistance(groupOps(scene, endId), point)) }
+                f.check(c, d <= tol, "\(edgeId)'s end (\(point.x), \(point.y)) is \(d) from \(endId)'s outline")
             }
         }
     }
@@ -178,8 +179,26 @@ struct FamilyInvariantsTests {
     }
 
     private static func classDiagram(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
+        guard case .classDiagram(let model) = c.model else { return }
         noOverlap(c, f, scene.elements.filter { $0.kind == .node }, "classes and notes")
-        edgeEndsOnSomeOutline(c, f, scene, 0.5)
+        // A relation runs between its classes (or, at a lollipop end with no other marker, the
+        // interface), as ClassScene's graph joins them; a note's link from the note to its class.
+        var classes: [String: String] = [:]
+        for k in model.classes where classes[k.id] == nil { classes[k.id] = k.elementId }
+        var interfaces: [String: String] = [:]
+        for i in model.interfaces where interfaces[i.id] == nil { interfaces[i.id] = i.elementId }
+        var ends: [(String, String, String)] = []
+        for n in model.notes {
+            if let k = n.forClass, let target = classes[k] { ends.append(("link:" + n.id, n.elementId, target)) }
+        }
+        for r in model.relations {
+            let startIsInterface = r.type1 == .lollipop && r.type2 == .none
+            let endIsInterface = !startIsInterface && r.type2 == .lollipop && r.type1 == .none
+            let from = (startIsInterface ? interfaces[r.id1] : classes[r.id1]) ?? r.id1
+            let to = (endIsInterface ? interfaces[r.id2] : classes[r.id2]) ?? r.id2
+            ends.append((r.elementId, from, to))
+        }
+        edgeEnds(c, f, scene, ends, 0.5)
     }
 
     private static func er(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -191,8 +210,13 @@ struct FamilyInvariantsTests {
     }
 
     private static func requirement(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
+        guard case .requirement(let model) = c.model else { return }
         noOverlap(c, f, scene.elements.filter { $0.kind == .node }, "requirements and elements")
-        edgeEndsOnSomeOutline(c, f, scene, 0.5)
+        // A relationship runs from its source's outline to its target's (names, a requirement's first).
+        var ids: [String: String] = [:]
+        for e in model.elements { ids[e.name] = e.elementId }
+        for r in model.requirements { ids[r.name] = r.elementId }
+        edgeEnds(c, f, scene, model.relationships.map { ($0.elementId, ids[$0.source] ?? $0.source, ids[$0.target] ?? $0.target) }, 0.5)
     }
 
     private static func block(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -243,11 +267,12 @@ struct FamilyInvariantsTests {
         guard case .c4(let model) = c.model else { return }
         noOverlap(c, f, scene.elements.filter { $0.kind == .node }, "elements")
         // A relationship runs from where the line between the centres leaves one shape to where it
-        // enters the other: on or inside each box (a person's outline is inside its box).
+        // enters the other: on each one's outline, its box's or (a person's head and body, a cylinder's
+        // or a queue's curved end) one its group paints.
         var ids: [String: String] = [:]
         for el in model.elements { if let a = el.alias { ids[a] = el.elementId } }
         for b in model.boundaries { if let a = b.alias { ids[a] = b.elementId } }
-        edgeEnds(c, f, scene, model.rels.map { ($0.elementId, ids[$0.string("from") ?? ""] ?? "", ids[$0.string("to") ?? ""] ?? "") }, 0.5, inside: true)
+        edgeEnds(c, f, scene, model.rels.map { ($0.elementId, ids[$0.string("from") ?? ""] ?? "", ids[$0.string("to") ?? ""] ?? "") }, 0.5, drawn: true)
     }
 
     private static func mindmap(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {

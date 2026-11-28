@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidDiagram
+import com.makeramen.merfolk.android.MermaidRenderLoop
 import com.makeramen.merfolk.android.MermaidZoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -143,6 +144,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      */
     private var restoredTo: Pending.Restore? = null
     private var lastSource: String? = null
+    private var lastContentId: Any? = null
 
     /**
      * Brings the transform up to date with [diagram], the size and the options. Called from measure
@@ -169,11 +171,16 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         refresh()
     }
 
-    /** Mermaid(source) saw [source]: one that does not continue the last resets the transform. */
-    internal fun onSource(source: String) {
+    /**
+     * Mermaid(source) saw [source] with [contentId]: new content ([MermaidRenderLoop.isNewContent]: a
+     * new id, or with none a source that does not continue the last) resets the transform.
+     */
+    internal fun onSource(source: String, contentId: Any?) {
         val last = lastSource
+        val lastId = lastContentId
         lastSource = source
-        if (last != null && !source.startsWith(last)) resetZoom()
+        lastContentId = contentId
+        if (last != null && MermaidRenderLoop.isNewContent(last, lastId, source, contentId)) resetZoom()
     }
 
     /**

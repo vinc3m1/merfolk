@@ -4,7 +4,34 @@ All notable changes to merfolk. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
-First milestone (walking skeleton): one streamed flowchart drawn end to end in all four views, identical in Kotlin and Swift. Then the start of the second: subgraphs, the Pele layout, and styles and metadata.
+The first release, 0.1.0: Mermaid diagrams drawn natively on Android and iOS, without a WebView or a JavaScript engine.
+
+### Highlights
+
+- **21 diagram families**: flowcharts, sequence, state, class and entity relationship diagrams, pie, Gantt, XY, radar, quadrant and Sankey charts, mindmaps, timelines, git graphs, user journeys, block, packet, architecture, kanban, requirement and C4 diagrams. Each is a port of Mermaid 12.2.0's own grammar and database, and agrees with Mermaid on at least 94% of the sources harvested from Mermaid's repository (all of them for 16 families); the README's table has the numbers and the known gaps.
+- **Four views**: `MermaidView` (Android Views) and `Mermaid()` (Jetpack Compose) in `com.makeramen:merfolk-android` and `merfolk-compose`; `MermaidUIView` (UIKit) and `MermaidView` (SwiftUI) in the Swift package's `MerfolkUIKit` and `MerfolkSwiftUI`. The parser, layout and scene are in `merfolk-core` and `MerfolkCore`, usable without a view.
+- **Streaming**: pass the whole text so far with `isComplete` false; only complete statements are drawn and errors wait for the end, so a diagram in a streamed chat reply grows without flicker.
+- **Made for phones**: diagrams are laid out for the view's width where they would not be readable as written (tighter spacing, narrower labels, a left-to-right chart turned to run down, pinned sequence participants and Gantt task names, stacked cards), never drawn below readable text, and pan and zoom inside a scrolling list without fighting it.
+- **Light and dark** in Mermaid's neo look, host colours through Mermaid's own theme derivation, the source's `themeVariables`, `classDef` and `style`.
+- **Taps and accessibility**: every element is an accessibility element for TalkBack and VoiceOver; taps report the element, and a `click` link or callback as data (merfolk never opens or calls it).
+- **Two implementations, one behaviour**: Kotlin and Swift produce byte-identical results on about 6,200 shared test cases, checked on every change along with golden images, fuzzing and a Kotlin-against-Swift differential.
+- **Packaging**: on Maven Central (signed, with sources and API docs) and as a Swift package. Every jar and AAR carries the licences and the third-party notices of the code merfolk ports, under `META-INF/merfolk/`.
+
+### Requirements
+
+Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugin 8.6 and Kotlin 2.1 or newer. iOS 16 or newer; Swift tools 6.0, Xcode 26.6 or newer. App size: about +0.85 MB on Android with R8, about +4.9 to 5.3 MB on iOS.
+
+### Known gaps
+
+The ELK layout (`flowchart-elk`), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and Mermaid's newest experimental diagram types. Accessibility strings are English only. See the README.
+
+### API
+
+Everything is new. The stable API is listed in `kotlin/*/api/*.api` and `swift/api/*.swiftinterface`; each family's model types are preview API (`@MerfolkPreview`, `@_spi(Preview)`) and may change in a minor release. Before 1.0 a minor release may break the stable API too, and lists each break here.
+
+## Development history before 0.1.0
+
+What landed, in detail, while 0.1.0 was being built. The first milestone (walking skeleton): one streamed flowchart drawn end to end in all four views, identical in Kotlin and Swift. Then subgraphs, the Pele layout, styles and metadata, and the other twenty families.
 
 ### Added
 

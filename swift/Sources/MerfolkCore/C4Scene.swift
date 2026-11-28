@@ -980,7 +980,11 @@ enum C4Scene {
         } catch {
             built = nil
             if control.stopReason == nil {
-                built = try? build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
+                do {
+                    built = try build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
+                } catch {
+                    return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                }
             }
         }
         guard control.stopReason == nil, let built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

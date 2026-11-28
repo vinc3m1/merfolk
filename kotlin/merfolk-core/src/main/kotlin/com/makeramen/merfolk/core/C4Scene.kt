@@ -961,7 +961,11 @@ internal object C4Scene {
             built = null
         }
         if (fallback && control.stopReason == null) {
-            built = build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
+            built = try {
+                build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
+            } catch (e: MeasurerFailed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+            }
         }
         if (control.stopReason != null || built == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         return SceneResult(built, emptyList())

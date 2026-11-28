@@ -80,7 +80,7 @@ enum BlockScene {
             } catch Failure.tooDeep {
                 return SceneResult(nil, [tooDeep()])
             } catch {
-                built = nil
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
             }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

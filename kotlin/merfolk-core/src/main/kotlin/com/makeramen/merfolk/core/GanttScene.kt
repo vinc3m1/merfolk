@@ -128,7 +128,11 @@ internal object GanttScene {
         try {
             geometry = layout(model, schedule, GanttMeasure(measurer, false), metrics, pinned, width, viewport, now)
         } catch (e: GanttMeasure.Failed) {
-            geometry = layout(model, schedule, GanttMeasure(TestTextMeasurer(), true), metrics, pinned, width, viewport, now)
+            geometry = try {
+                layout(model, schedule, GanttMeasure(TestTextMeasurer(), true), metrics, pinned, width, viewport, now)
+            } catch (e: GanttMeasure.Failed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+            }
         }
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val budget = viewport.budget(theme.metrics.fontSize)

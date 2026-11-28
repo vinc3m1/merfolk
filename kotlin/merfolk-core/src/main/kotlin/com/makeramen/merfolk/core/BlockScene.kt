@@ -70,6 +70,8 @@ internal object BlockScene {
                 built = build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
             } catch (e: TooDeep) {
                 return SceneResult(null, listOf(tooDeep()))
+            } catch (e: MeasurerFailed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
             }
         }
         if (control.stopReason != null || built == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))

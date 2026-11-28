@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "code": "MF9001",
+      "message": "Internal error in merfolk: the test measurer failed",
+      "range": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ],
+  "scene": false
+}

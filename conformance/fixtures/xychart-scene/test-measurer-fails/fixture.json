@@ -1,0 +1,11 @@
+{
+  "description": "A title a billion points tall: even the test measurer's measures are past what a layout takes, so there is no scene and the diagnostic says the test measurer failed, in both languages (Kotlin reported the exception's class, Swift 'Cancelled by the host').",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

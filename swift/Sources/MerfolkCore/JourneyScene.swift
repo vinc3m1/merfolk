@@ -112,7 +112,11 @@ enum JourneyScene {
             built = nil
         }
         if fallback && control.stopReason == nil {
-            built = try? build(model, Measure(measurer: TestTextMeasurer(), control: control), theme, control, viewport, policy, true)
+            do {
+                built = try build(model, Measure(measurer: TestTextMeasurer(), control: control), theme, control, viewport, policy, true)
+            } catch {
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+            }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         return SceneResult(scene, [])

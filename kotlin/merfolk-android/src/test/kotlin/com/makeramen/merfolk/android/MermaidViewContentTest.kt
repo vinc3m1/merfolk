@@ -192,15 +192,15 @@ class MermaidViewContentTest {
     fun theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() {
         val source = unique(goodA)
         val first = view()
-        val parses = MermaidDebug.parseCounter.get()
         first.setSource(source)
-        // setSource returned without parsing: the render parses, off the main thread.
-        assertEquals(parses, MermaidDebug.parseCounter.get())
+        // setSource returned without parsing: the render parses, off the main thread. (Not the
+        // process-wide parse counter: a render an earlier test cancelled may still be finishing its
+        // parse, off the main thread, until its next check.)
+        assertFalse(RenderPipeline.hasParse(source))
         assertTrue(first.state is MermaidState.Placeholder)
         val drawn = ready(first)
         assertEquals(1, first.renderCount)
         // A second row with the same source: from the parse and scene caches, no render at all.
-        val builds = MermaidDebug.sceneBuilds
         val second = MermaidView(activity)
         val frame = FrameLayout(activity)
         frame.addView(second, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -209,7 +209,8 @@ class MermaidViewContentTest {
         second.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         assertTrue("ready in the measure pass: ${second.state}", second.state is MermaidState.Ready)
         assertEquals(0, second.renderCount)
-        assertEquals(builds, MermaidDebug.sceneBuilds)
+        // The first row's scene itself, from the scene cache: none was built.
+        assertSame(drawn.scene, second.diagram!!.scene)
         assertEquals(drawn.elements.map { it.id }, second.diagram!!.elements.map { it.id })
     }
 

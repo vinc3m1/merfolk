@@ -30,6 +30,8 @@ for arg in "$@"; do
     esac
 done
 cd "$root"
+# A trapping child (the self-test traps on purpose) must not leave a core file in the checkout.
+ulimit -c 0 2> /dev/null || true
 out="$root/.build/fuzz-ci"
 
 # The plain release build: the fuzzer without --coverage, and the --repro triage always (Address

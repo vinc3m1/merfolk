@@ -59,7 +59,7 @@ class ComposeGoldenTest {
     private fun options() = RoborazziOptions(
         compareOptions = RoborazziOptions.CompareOptions(
             imageComparator = SimpleImageComparator(maxDistance = 0.007f),
-            resultValidator = ThresholdValidator(0.0001f),
+            resultValidator = ThresholdValidator(0.0003f),
         ),
         recordOptions = RoborazziOptions.RecordOptions(resizeScale = 1.0),
     )

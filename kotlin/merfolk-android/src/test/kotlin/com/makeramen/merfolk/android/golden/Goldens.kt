@@ -15,13 +15,14 @@ import java.io.File
  *
  * A pixel differs when its colour is further than [MAX_DISTANCE] from the golden's (Roborazzi's
  * perceptual distance, 0 to 1); an image fails when more than [CHANGED_PIXELS] of its pixels differ,
- * or its size changed. Robolectric's native canvas draws the same pixels on macOS arm64 and Linux
- * x86-64 (checked when the goldens were first recorded: no pixel differed), so the budget is small:
- * a few stray pixels, never a moved line, a changed colour or a missing glyph.
+ * or its size changed. Robolectric's native canvas draws almost the same pixels on macOS arm64 and
+ * Linux x86-64: when the goldens were recorded on a Mac, Linux differed in at most 0.012% of an image's
+ * pixels (edge pixels of gradients and anti-aliased curves). The budget, 0.03%, absorbs that and no
+ * more: a moved line, a changed colour or a missing marker changes far more pixels.
  */
 internal object Goldens {
     const val MAX_DISTANCE = 0.007f
-    const val CHANGED_PIXELS = 0.0001f
+    const val CHANGED_PIXELS = 0.0003f
 
     val renderDir: File by lazy { dir("merfolk.renderDir") }
     val goldenDir: File by lazy { dir("merfolk.goldenDir") }

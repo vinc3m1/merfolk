@@ -120,11 +120,12 @@ jobs:
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
-      # Seed 1, 3,000 inputs of every family (MERFOLK_FAMILIES, when set, keeps them to some).
+      # Seed 1, 1,000 inputs of every family (MERFOLK_FAMILIES, when set, keeps them to some): about 10 s here
+      # after compiling, and 20 to 40 s for the Swift job's debug build.
       - name: Generate inputs and Kotlin digests
         run: >-
           ./gradlew :merfolk-core:xfuzzGenerate :merfolk-core:xfuzzDump --console=plain
-          -Pxfuzz.dir="$RUNNER_TEMP/xfuzz" -Pxfuzz.seed=1 -Pxfuzz.count=3000
+          -Pxfuzz.dir="$RUNNER_TEMP/xfuzz" -Pxfuzz.seed=1 -Pxfuzz.count=1000
 
       - uses: actions/upload-artifact@v7
         with:

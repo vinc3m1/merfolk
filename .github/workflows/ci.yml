@@ -300,6 +300,13 @@ jobs:
           ./gradlew :merfolk-android:check :merfolk-compose:check :demo:check
           publishAllPublicationsToStagingRepository --console=plain
 
+      # Every module's POM, module metadata, archives and checksums are there, the POMs have what the
+      # Maven Central Portal asks for, and every jar and AAR carries the licences and the third-party
+      # notices under META-INF/merfolk/ (docs/RELEASING.md).
+      - name: Check the staging repository
+        if: needs.changes.outputs.android == 'true'
+        run: python3 ../tools/release/check-bundle.py
+
       # The golden images only: the renderer's (conformance/render/) and the views' (MermaidView and
       # Mermaid(), through the core).
       - name: Golden images

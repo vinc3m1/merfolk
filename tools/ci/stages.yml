@@ -314,6 +314,12 @@ rules:
     jobs: [core_kotlin, core_swift]
     families: none
 
+  # The release tools: the staging repository check runs in the Android modules job after its
+  # publishing dry run; the release workflow (.github/workflows/release.yml) runs only on tags.
+  - name: release tools
+    paths: ["tools/release/**"]
+    jobs: [android]
+
   # Run in the always-on stage-map job.
   - name: float-ops check and parity lint
     paths: ["tools/check-float-ops.sh", "tools/check-parity.py"]

@@ -6,7 +6,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // The C4 diagram scene, where a fixture alone would not say what is wrong. Same cases, in the same
-// order, as swift/Tests/MerfolkCoreTests/C4SceneTests.swift.
+// order, as swift/Tests/MerfolkCoreTests/Families/C4/C4SceneTests.swift.
 class C4SceneTest {
     private fun scene(source: String, width: Double?, policy: LayoutPolicy = LayoutPolicy.ADAPTIVE): Scene {
         val model = assertNotNull(Merfolk().parse(source).model)

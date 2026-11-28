@@ -11,7 +11,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The Gantt family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's ganttDb as tools/oracle/families.mjs records it
 // (the settings, sections, links, and the tasks as getTasks() schedules them, under the oracle's
-// clock). Port changes line by line to swift/Tests/MerfolkCoreTests/GanttConformance.swift.
+// clock). Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Gantt/GanttConformance.swift.
 
 internal object GanttConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = GanttFamily

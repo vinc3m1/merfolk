@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 // Subgraphs in the parser: Mermaid 12.2.0's FlowDB.addSubGraph rules. The conformance fixtures in
 // flowchart-subgraph/ pin the same rules against Mermaid's own database; these cover the corners.
-// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/SubgraphParserTests.swift.
+// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Families/Flowchart/SubgraphParserTests.swift.
 class SubgraphParserTest {
     private fun lenient(source: String, limits: Limits = Limits()) = Merfolk(limits).parse(source, ParseMode.LENIENT)
 

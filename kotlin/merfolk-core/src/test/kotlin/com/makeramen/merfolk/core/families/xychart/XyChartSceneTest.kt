@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 // The XY chart scene, where a fixture alone would not say what is wrong (or, for a chart too large for
 // scene.json, cannot be written). Same cases, in the same order, as
-// swift/Tests/MerfolkCoreTests/XyChartSceneTests.swift.
+// swift/Tests/MerfolkCoreTests/Families/XyChart/XyChartSceneTests.swift.
 class XyChartSceneTest {
     private fun scene(source: String, width: Double): Scene {
         val model = assertNotNull(Merfolk().parse(source).model)

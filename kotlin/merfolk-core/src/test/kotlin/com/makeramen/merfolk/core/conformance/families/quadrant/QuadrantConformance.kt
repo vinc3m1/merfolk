@@ -10,7 +10,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The quadrant chart family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's quadrant database as tools/oracle/families.mjs records
 // it (title, quadrant and axis labels, points with their class, coordinates and styles, classDefs).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/QuadrantConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Quadrant/QuadrantConformance.swift.
 
 internal object QuadrantConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = QuadrantFamily

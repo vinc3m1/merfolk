@@ -11,7 +11,7 @@ import com.makeramen.merfolk.core.SequenceModel
 import com.makeramen.merfolk.core.conformance.FamilyConformance
 
 // Where a family keeps a universal invariant in its own way, in one place, each with its reason.
-// Port changes line by line to swift/Tests/MerfolkCoreTests/InvariantExceptions.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Invariants/InvariantExceptions.swift.
 internal object InvariantExceptions {
     /**
      * The model's element ids ([FamilyConformance.elementIds]) that the scene draws. All of them, but

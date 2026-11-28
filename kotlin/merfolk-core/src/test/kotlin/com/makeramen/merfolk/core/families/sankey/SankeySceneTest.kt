@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // The Sankey diagram scene, where a fixture alone would not say what is wrong. Same cases, in the
-// same order, as swift/Tests/MerfolkCoreTests/SankeySceneTests.swift.
+// same order, as swift/Tests/MerfolkCoreTests/Families/Sankey/SankeySceneTests.swift.
 class SankeySceneTest {
     private fun result(source: String, width: Double): SceneResult {
         val model = assertNotNull(Merfolk().parse(source).model)

@@ -10,7 +10,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The kanban board family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's kanban database as tools/oracle/families.mjs records
 // it: getData()'s nodes (each column, then every card whose column has its id), getSections() and the
-// `kanban:` settings. Port changes line by line to swift/Tests/MerfolkCoreTests/KanbanConformance.swift.
+// `kanban:` settings. Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Kanban/KanbanConformance.swift.
 
 internal object KanbanConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = KanbanFamily

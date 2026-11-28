@@ -5,7 +5,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // Gantt charts that cost the most to schedule and draw. Same cases, in the same order, as
-// swift/Tests/MerfolkCoreTests/GanttSceneTests.swift.
+// swift/Tests/MerfolkCoreTests/Families/Gantt/GanttSceneTests.swift.
 class GanttSceneTest {
     private fun render(source: String) {
         val merfolk = Merfolk()

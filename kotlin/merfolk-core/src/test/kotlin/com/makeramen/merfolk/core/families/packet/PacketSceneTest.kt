@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 // The packet scene, where a fixture alone would not say what is wrong (or would be too large to
-// keep). Same cases, in the same order, as swift/Tests/MerfolkCoreTests/PacketSceneTests.swift.
+// keep). Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Families/Packet/PacketSceneTests.swift.
 class PacketSceneTest {
     private fun scene(source: String, width: Double, policy: LayoutPolicy, merfolk: Merfolk = Merfolk()): Scene {
         val model = assertNotNull(merfolk.parse(source).model)

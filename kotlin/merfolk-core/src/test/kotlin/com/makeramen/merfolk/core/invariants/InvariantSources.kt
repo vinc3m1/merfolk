@@ -3,7 +3,7 @@ package com.makeramen.merfolk.core.invariants
 import kotlin.random.Random
 
 // Seeded random sources for the invariant tests, one generator per diagram family. Port changes
-// line by line to swift/Tests/MerfolkCoreTests/InvariantSources.swift: the Swift twin draws from
+// line by line to swift/Tests/MerfolkCoreTests/Invariants/InvariantSources.swift: the Swift twin draws from
 // KotlinRandom (Kotlin's Random ported), so both languages test the same sources, and
 // InvariantSourcesTest pins every family's total length and hash in both.
 //

@@ -46,7 +46,7 @@ import org.junit.jupiter.api.TestFactory
 
 // Each diagram family's own invariants, on its seeded random sources (InvariantSources.kt): what its
 // layout promises beyond the universal checks (UniversalInvariantsTest.kt). The Swift twin is
-// swift/Tests/MerfolkCoreTests/FamilyInvariantsTests.swift, with the same checks in the same order.
+// swift/Tests/MerfolkCoreTests/Invariants/FamilyInvariantsTests.swift, with the same checks in the same order.
 // Tolerances are in diagram points; where one is above 1e-6 its comment says why.
 class FamilyInvariantsTest {
     @TestFactory

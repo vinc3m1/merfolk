@@ -8,7 +8,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 import com.makeramen.merfolk.core.ClassFamily
 
 // The class family's conformance hooks (see FamilyConformance.kt).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/ClassConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Class/ClassConformance.swift.
 //
 // `model.json` writes the model in Mermaid's field order. The `mermaidDb` comparison builds, from the
 // model, the projection tools/oracle/families.mjs records from Mermaid's ClassDB (`projectClass`, then

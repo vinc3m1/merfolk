@@ -42,7 +42,7 @@ import java.io.File
 import kotlin.math.abs
 
 // Loads, runs and compares conformance fixtures, following conformance/README.md.
-// Port changes line by line to swift/Tests/MerfolkCoreTests/Fixtures.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Fixtures.swift.
 
 internal object Fixtures {
     /** This implementation's name in `pendingIn`. */

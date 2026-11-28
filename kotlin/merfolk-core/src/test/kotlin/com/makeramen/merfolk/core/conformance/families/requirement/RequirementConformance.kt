@@ -8,7 +8,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The requirement diagram family's conformance hooks (see FamilyConformance.kt): its `model.json`
 // model, its element ids, and the comparison with Mermaid's RequirementDB as tools/oracle/families.mjs
 // records it (requirements, elements, relationships, classDefs, direction, accessibility). Port
-// changes line by line to swift/Tests/MerfolkCoreTests/RequirementConformance.swift.
+// changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Requirement/RequirementConformance.swift.
 
 internal object RequirementConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = RequirementFamily

@@ -14,7 +14,7 @@ import com.makeramen.merfolk.core.SequenceFamily
 
 // The sequence family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's database (tools/oracle/families.mjs, projectSequence).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/SequenceConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Sequence/SequenceConformance.swift.
 
 internal object SequenceConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = SequenceFamily

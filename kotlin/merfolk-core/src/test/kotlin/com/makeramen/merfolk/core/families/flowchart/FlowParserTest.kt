@@ -9,7 +9,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/FlowParserTests.swift.
+// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Families/Flowchart/FlowParserTests.swift.
 class FlowParserTest {
     private fun lenient(source: String, limits: Limits = Limits()) = Merfolk(limits).parse(source, ParseMode.LENIENT)
 

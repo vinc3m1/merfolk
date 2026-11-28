@@ -6,7 +6,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // The sequence diagram scene, where a fixture alone would not say what is wrong. Same cases, in the
-// same order, as swift/Tests/MerfolkCoreTests/SequenceSceneTests.swift.
+// same order, as swift/Tests/MerfolkCoreTests/Families/Sequence/SequenceSceneTests.swift.
 class SequenceSceneTest {
     private fun scene(source: String, policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED): Scene {
         val model = assertNotNull(Merfolk().parse(source).model)

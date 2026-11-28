@@ -14,6 +14,7 @@ struct PhoneFitReportTests {
             return URL(fileURLWithPath: override)
         }
         return URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent() // Conformance
             .deletingLastPathComponent() // MerfolkCoreTests
             .deletingLastPathComponent() // Tests
             .deletingLastPathComponent() // swift

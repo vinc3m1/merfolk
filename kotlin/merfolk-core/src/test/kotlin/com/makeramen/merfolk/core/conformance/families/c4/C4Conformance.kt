@@ -12,7 +12,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The C4 diagram family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's C4 database as tools/oracle/families.mjs records it
 // (every element, boundary and relationship key by key, the title, accDescr, the C4 type and the row
-// counts). Port changes line by line to swift/Tests/MerfolkCoreTests/C4Conformance.swift.
+// counts). Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/C4/C4Conformance.swift.
 
 internal object C4Conformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = C4Family

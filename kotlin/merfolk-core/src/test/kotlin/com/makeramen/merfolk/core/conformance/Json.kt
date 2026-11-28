@@ -5,7 +5,7 @@ import kotlin.math.floor
 
 // A small JSON reader and the canonical writer from conformance/README.md ("Serialisation").
 // Numbers keep the token as written, so integers (exact) and decimals (toleranced) stay apart.
-// Port changes line by line to swift/Tests/MerfolkCoreTests/Json.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Json.swift.
 
 internal sealed interface JsonValue
 

@@ -12,7 +12,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // it (every block in the database's order with its children, the edges, the classDefs). Mermaid's
 // made-up ids are `generated-<k>` in the recording; merfolk's (`id-<n>`) are renamed the same way, in
 // the order their blocks are in the database.
-// Port changes line by line to swift/Tests/MerfolkCoreTests/BlockConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Block/BlockConformance.swift.
 
 internal object BlockConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = BlockFamily

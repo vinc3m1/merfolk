@@ -9,7 +9,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The user journey family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's journey database as tools/oracle/families.mjs
 // records it (sections, tasks with their section, score and people, actors, title, accessibility).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/JourneyConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Journey/JourneyConformance.swift.
 
 internal object JourneyConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = JourneyFamily

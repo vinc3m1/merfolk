@@ -4,7 +4,7 @@ import com.makeramen.merfolk.core.JsNumber
 
 // The helpers the families' conformance hooks share (see FamilyConformance.kt): reading Mermaid's
 // recorded database (mermaid-db.json) and comparing it with merfolk's model. Port changes line by line
-// to swift/Tests/MerfolkCoreTests/Conformance.swift.
+// to swift/Tests/MerfolkCoreTests/Conformance/Conformance.swift.
 
 /** What the families' hooks share: reading the recorded database and comparing with it. */
 internal object Conformance {

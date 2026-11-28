@@ -14,7 +14,7 @@ import java.io.File
 
 // The `mermaidDb` stage: merfolk against Mermaid 12.2.0's recorded verdict and flowchart database
 // (`mermaid-db.json`, written by tools/oracle/), following conformance/README.md ("The Mermaid oracle").
-// Port changes line by line to swift/Tests/MerfolkCoreTests/MermaidOracle.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/MermaidOracle.swift.
 
 internal object MermaidOracle {
     const val STAGE = "mermaidDb"

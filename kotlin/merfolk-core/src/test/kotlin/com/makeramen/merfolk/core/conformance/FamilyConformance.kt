@@ -11,7 +11,7 @@ import com.makeramen.merfolk.core.FlowchartModel
 // recorded database. The flowchart's are in Fixtures.kt and MermaidOracle.kt (they predate families);
 // each other family has its own file, <Family>Conformance.kt. FamilyConformance.ALL lists every
 // family's hooks in registry order (Families.ALL's, as FamilyRegistryTest checks).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/FamilyConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/FamilyConformance.swift.
 
 /** One family's conformance hooks. */
 internal interface FamilyConformance {

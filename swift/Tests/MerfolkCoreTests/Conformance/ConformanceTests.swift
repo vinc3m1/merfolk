@@ -11,12 +11,13 @@ import Testing
 ///
 /// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ConformanceTest.kt.
 struct ConformanceTests {
-    /// swift/Tests/MerfolkCoreTests/ConformanceTests.swift → <repo>/conformance
+    /// swift/Tests/MerfolkCoreTests/Conformance/ConformanceTests.swift → <repo>/conformance
     static func conformanceDir() -> URL {
         if let override = ProcessInfo.processInfo.environment["MERFOLK_CONFORMANCE_DIR"] {
             return URL(fileURLWithPath: override)
         }
         return URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent() // Conformance
             .deletingLastPathComponent() // MerfolkCoreTests
             .deletingLastPathComponent() // Tests
             .deletingLastPathComponent() // swift

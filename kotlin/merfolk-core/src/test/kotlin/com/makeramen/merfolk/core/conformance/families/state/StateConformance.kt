@@ -10,7 +10,7 @@ import com.makeramen.merfolk.core.StateFamily
 // The state family's conformance hooks (see FamilyConformance.kt): `model.json`, the scene's element
 // ids, and the comparison with Mermaid's database, whose projection (tools/oracle/families.mjs,
 // projectState) records getData()'s nodes and edges, the classDefs, the links and the direction.
-// Port changes line by line to swift/Tests/MerfolkCoreTests/StateConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/State/StateConformance.swift.
 
 internal object StateConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = StateFamily

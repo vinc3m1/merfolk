@@ -6,7 +6,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // The block diagram scene, where a fixture alone would not say what is wrong. Same cases, in the
-// same order, as swift/Tests/MerfolkCoreTests/BlockSceneTests.swift.
+// same order, as swift/Tests/MerfolkCoreTests/Families/Block/BlockSceneTests.swift.
 class BlockSceneTest {
     private fun scene(source: String, width: Double?): Scene {
         val model = assertNotNull(Merfolk().parse(source).model)

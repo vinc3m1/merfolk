@@ -8,7 +8,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The er family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its element
 // ids, and the comparison with Mermaid's ErDB as tools/oracle/families.mjs records it (entities,
 // attributes, keys, comments, relationships, cardinalities, identifying or not, aliases, subgraphs,
-// classDefs). Port changes line by line to swift/Tests/MerfolkCoreTests/ErConformance.swift.
+// classDefs). Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Er/ErConformance.swift.
 
 internal object ErConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = ErFamily

@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 // Pins the invariant tests' generators (InvariantSources.kt): each family's sources, at its default
 // count, add up to the UTF-16 length below and hash to the FNV-1a value beside it, the same in the
-// Swift twin (swift/Tests/MerfolkCoreTests/InvariantSourcesTests.swift), so both languages test the
+// Swift twin (swift/Tests/MerfolkCoreTests/Invariants/InvariantSourcesTests.swift), so both languages test the
 // same sources. The hash catches a drift the length cannot (two words of one length swapped, a list
 // reordered). A change to a generator changes its pin here and there alike; the failure lists every pin.
 class InvariantSourcesTest {

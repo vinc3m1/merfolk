@@ -23,7 +23,7 @@ import org.junit.jupiter.api.TestFactory
 
 // The invariants every diagram family keeps, checked on each family's seeded random sources
 // (InvariantSources.kt). One dynamic test per family and invariant, named "<family>: <invariant>".
-// The Swift twin is swift/Tests/MerfolkCoreTests/UniversalInvariantsTests.swift, with the same checks
+// The Swift twin is swift/Tests/MerfolkCoreTests/Invariants/UniversalInvariantsTests.swift, with the same checks
 // in the same order. docs/testing.md, "Invariant tests", says what each one guards.
 class UniversalInvariantsTest {
     private class Invariant(val name: String, val check: (InvariantCase, Failures) -> Unit)

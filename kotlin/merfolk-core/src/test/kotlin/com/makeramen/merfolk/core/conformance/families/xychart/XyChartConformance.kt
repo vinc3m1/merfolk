@@ -13,7 +13,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The XY chart family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's XY chart database as tools/oracle/families.mjs records
 // it (the axes, the plots with their `[x, value]` pairs, the orientation, the common texts).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/XyChartConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/XyChart/XyChartConformance.swift.
 
 internal object XyChartConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = XyChartFamily

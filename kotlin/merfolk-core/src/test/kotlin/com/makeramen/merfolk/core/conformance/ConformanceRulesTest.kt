@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-// The runner's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/ConformanceRulesTests.swift.
+// The runner's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Conformance/ConformanceRulesTests.swift.
 class ConformanceRulesTest {
     @Test
     fun pendingRule() {

@@ -14,7 +14,7 @@ import kotlin.test.fail
 
 // The family registry (Families.ALL) and every list that must name the same families: the test hooks,
 // and the files outside the cores that list them, each failing with what to change. Same cases, in
-// the same order, as swift/Tests/MerfolkCoreTests/FamilyRegistryTests.swift. conformance/README.md
+// the same order, as swift/Tests/MerfolkCoreTests/Conformance/FamilyRegistryTests.swift. conformance/README.md
 // ("Adding a diagram family") is the checklist these enforce.
 class FamilyRegistryTest {
     private val registry: List<DiagramFamily<*>> = Families.ALL

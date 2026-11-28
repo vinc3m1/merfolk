@@ -8,7 +8,7 @@ import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.DiagramFamily
 
 // The git graph family's conformance hooks (see FamilyConformance.kt).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/GitGraphConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/GitGraph/GitGraphConformance.swift.
 //
 // `model.json` writes the model in Mermaid's field order. The `mermaidDb` comparison builds, from the
 // model, the projection tools/oracle/families.mjs records from Mermaid's git graph database

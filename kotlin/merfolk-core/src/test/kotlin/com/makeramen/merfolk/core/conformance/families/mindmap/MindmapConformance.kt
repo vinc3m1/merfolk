@@ -8,7 +8,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The mindmap family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's MindmapDB as tools/oracle/families.mjs records it
 // (each node's counter id, id, description, type, level, parent, section, icon and class). Port
-// changes line by line to swift/Tests/MerfolkCoreTests/MindmapConformance.swift.
+// changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Mindmap/MindmapConformance.swift.
 
 internal object MindmapConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = MindmapFamily

@@ -9,7 +9,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // The packet diagram family's conformance hooks (see FamilyConformance.kt): its `model.json` model,
 // its element ids, and the comparison with Mermaid's PacketDB as tools/oracle/families.mjs records it
 // (the rows of pieces, the settings the renderer reads, the title and the accessibility texts). Port
-// changes line by line to swift/Tests/MerfolkCoreTests/PacketConformance.swift.
+// changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Packet/PacketConformance.swift.
 
 internal object PacketConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = PacketFamily

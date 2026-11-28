@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// The mermaidDb stage's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/MermaidOracleTests.swift.
+// The mermaidDb stage's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Conformance/MermaidOracleTests.swift.
 class MermaidOracleTest {
     @Test
     fun lineBreaks() {

@@ -11,7 +11,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // model, its element ids, and the comparison with Mermaid's ArchitectureDB as tools/oracle/families.mjs
 // records it (groups, services and junctions, edges with their sides, arrows and {group} modifiers, the
 // align hints, the settings the renderer reads, the title and the accessibility texts). Port changes
-// line by line to swift/Tests/MerfolkCoreTests/ArchitectureConformance.swift.
+// line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Architecture/ArchitectureConformance.swift.
 
 internal object ArchitectureConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = ArchitectureFamily

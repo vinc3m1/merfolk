@@ -6,7 +6,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // Hostile sequence diagram input: JSON nested deep, and one statement with many keys. Same cases, in
-// the same order, as swift/Tests/MerfolkCoreTests/SequenceInputTests.swift.
+// the same order, as swift/Tests/MerfolkCoreTests/Families/Sequence/SequenceInputTests.swift.
 class SequenceInputTest {
     private fun parseBoth(source: String): Pair<ParseResult, ParseResult> {
         val m = Merfolk()

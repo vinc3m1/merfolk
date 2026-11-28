@@ -16,7 +16,7 @@ import com.makeramen.merfolk.core.DiagramFamily
 // ids, and the comparison with Mermaid's sankey database and drawing as tools/oracle/families.mjs records
 // them (nodes, links with their values, the `sankey:` settings, and the node boxes, link paths, colours
 // and label anchors Mermaid's renderer drew, number for number).
-// Port changes line by line to swift/Tests/MerfolkCoreTests/SankeyConformance.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/Families/Sankey/SankeyConformance.swift.
 
 internal object SankeyConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = SankeyFamily

@@ -179,6 +179,15 @@ class FamilyInvariantsTest {
 
     private fun centerX(b: Box) = b.x + b.width / 2.0
 
+    /** A screen reader reaches [ids] (those in the scene) in this order. */
+    private fun readingOrder(case: InvariantCase, f: Failures, scene: Scene, ids: List<String>, what: String) {
+        val els = byId(scene)
+        val order = ids.mapNotNull { els[it] }
+        for (i in 1 until order.size) {
+            f.check(case, order[i].accessibilityOrder > order[i - 1].accessibilityOrder) { "$what: ${order[i].id} is read before ${order[i - 1].id}" }
+        }
+    }
+
     // ---- graphs ----
 
     private fun flowchart(case: InvariantCase, scene: Scene, f: Failures) {
@@ -267,6 +276,7 @@ class FamilyInvariantsTest {
         val model = case.model as MindmapModel
         noOverlap(case, f, scene.elements.filter { it.kind == ElementKind.NODE }, "nodes", { it.bounds })
         edgeEnds(case, f, scene, model.edges.map { Triple(it.elementId, it.from.elementId, it.to.elementId) }, 0.5)
+        readingOrder(case, f, scene, model.nodes.map { it.elementId }, "nodes, depth first")
     }
 
     private fun gitGraph(case: InvariantCase, scene: Scene, f: Failures) {
@@ -451,7 +461,7 @@ class FamilyInvariantsTest {
             starts.add(s.renderEnd.takeIf { !it.isNaN() } ?: s.end)
             xs.add(bar.x + bar.width)
             t.id?.let { bars[it] = Box(bar.x, bar.y, bar.width, bar.height) }
-            f.check(case, bar.x >= 0.0 && bar.width >= 0.0) { "${el.id}'s bar at ${bar.x} is left of the axis" }
+            f.check(case, bar.x >= 0.0 && bar.width >= 0.0 && bar.x + bar.width <= scene.width + EPS) { "${el.id}'s bar ${bar.x}..${bar.x + bar.width} is off the axis" }
         }
         linear(case, f, starts, xs, 1.0 + EPS, "bars")
         val after = Regex("""t(\d+), after t(\d+)""")
@@ -479,6 +489,7 @@ class FamilyInvariantsTest {
                 above = event
             }
         }
+        readingOrder(case, f, scene, model.periods.flatMap { p -> listOf(p.elementId) + p.events.map { it.elementId } }, "periods, each with its events")
     }
 
     private fun journey(case: InvariantCase, scene: Scene, f: Failures) {
@@ -500,6 +511,7 @@ class FamilyInvariantsTest {
             faces.add(face.centerY)
         }
         linear(case, f, scores, faces, EPS, "faces", decreasing = true)
+        readingOrder(case, f, scene, model.tasks.map { it.elementId }, "tasks")
     }
 
     private fun quadrant(case: InvariantCase, scene: Scene, f: Failures) {
@@ -664,6 +676,7 @@ class FamilyInvariantsTest {
         }
         // A piece is as wide as its bits, on one scale.
         linear(case, f, drawn.map { it.second }, drawn.map { it.first.width }, 1e-6, "piece widths")
+        readingOrder(case, f, scene, model.fields.map { it.elementId }, "fields")
     }
 
     private fun kanban(case: InvariantCase, scene: Scene, f: Failures) {
@@ -682,5 +695,6 @@ class FamilyInvariantsTest {
                 above = el.bounds
             }
         }
+        readingOrder(case, f, scene, model.columns.flatMap { c -> listOf(c.item.elementId) + c.cards.map { it.elementId } }, "columns, each with its cards")
     }
 }

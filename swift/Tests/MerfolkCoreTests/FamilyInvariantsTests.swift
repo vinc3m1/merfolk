@@ -147,6 +147,16 @@ struct FamilyInvariantsTests {
 
     private static func centerX(_ b: Box) -> Double { b.x + b.width / 2.0 }
 
+    /// A screen reader reaches `ids` (those in the scene) in this order.
+    private static func readingOrder(_ c: InvariantCase, _ f: Failures, _ scene: Scene, _ ids: [String], _ what: String) {
+        let els = byId(scene)
+        let order = ids.compactMap { els[$0] }
+        if order.count < 2 { return }
+        for i in 1..<order.count {
+            f.check(c, order[i].accessibilityOrder > order[i - 1].accessibilityOrder, "\(what): \(order[i].id) is read before \(order[i - 1].id)")
+        }
+    }
+
     // ---- graphs ----
 
     private static func flowchart(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -244,6 +254,7 @@ struct FamilyInvariantsTests {
         guard case .mindmap(let model) = c.model else { return }
         noOverlap(c, f, scene.elements.filter { $0.kind == .node }, "nodes") { $0.bounds }
         edgeEnds(c, f, scene, model.edges.map { ($0.elementId, $0.from.elementId, $0.to.elementId) }, 0.5)
+        readingOrder(c, f, scene, model.nodes.map(\.elementId), "nodes, depth first")
     }
 
     private static func gitGraph(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -427,7 +438,7 @@ struct FamilyInvariantsTests {
             starts.append(s.renderEnd.isNaN ? s.end : s.renderEnd)
             xs.append(bar.x + bar.width)
             if let id = t.id { bars[id] = Box(bar.x, bar.y, bar.width, bar.height) }
-            f.check(c, bar.x >= 0.0 && bar.width >= 0.0, "\(el.id)'s bar at \(bar.x) is left of the axis")
+            f.check(c, bar.x >= 0.0 && bar.width >= 0.0 && bar.x + bar.width <= scene.width + eps, "\(el.id)'s bar \(bar.x)..\(bar.x + bar.width) is off the axis")
         }
         linear(c, f, starts, xs, 1.0 + eps, "bars")
         let after = try! NSRegularExpression(pattern: "t(\\d+), after t(\\d+)")
@@ -457,6 +468,7 @@ struct FamilyInvariantsTests {
                 above = event
             }
         }
+        readingOrder(c, f, scene, model.periods.flatMap { p in [p.elementId] + p.events.map(\.elementId) }, "periods, each with its events")
     }
 
     private static func journey(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -480,6 +492,7 @@ struct FamilyInvariantsTests {
             faces.append(face.centerY)
         }
         linear(c, f, scores, faces, eps, "faces", decreasing: true)
+        readingOrder(c, f, scene, model.tasks.map(\.elementId), "tasks")
     }
 
     private static func quadrant(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -642,6 +655,7 @@ struct FamilyInvariantsTests {
         }
         // A piece is as wide as its bits, on one scale.
         linear(c, f, drawn.map(\.1), drawn.map(\.0.width), 1e-6, "piece widths")
+        readingOrder(c, f, scene, model.fields.map(\.elementId), "fields")
     }
 
     private static func kanban(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
@@ -660,5 +674,6 @@ struct FamilyInvariantsTests {
                 above = el.bounds
             }
         }
+        readingOrder(c, f, scene, model.columns.flatMap { col in [col.item.elementId] + col.cards.map(\.elementId) }, "columns, each with its cards")
     }
 }

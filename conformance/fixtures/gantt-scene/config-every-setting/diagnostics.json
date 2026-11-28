@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'gantt.numberSectionStyles' is ignored: merfolk does not use it",
+      "range": {
+        "end": 352,
+        "endColumn": 97,
+        "endLine": 16,
+        "start": 331,
+        "startColumn": 76,
+        "startLine": 16
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'gantt.useWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 369,
+        "endColumn": 114,
+        "endLine": 16,
+        "start": 359,
+        "startColumn": 104,
+        "startLine": 16
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'gantt.axisFormat' is ignored: merfolk does not use it",
+      "range": {
+        "end": 387,
+        "endColumn": 132,
+        "endLine": 16,
+        "start": 375,
+        "startColumn": 120,
+        "startLine": 16
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'gantt.numberSectionStyles' is ignored: merfolk does not use it",
+      "range": {
+        "end": 352,
+        "endColumn": 97,
+        "endLine": 16,
+        "start": 331,
+        "startColumn": 76,
+        "startLine": 16
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'gantt.useWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 369,
+        "endColumn": 114,
+        "endLine": 16,
+        "start": 359,
+        "startColumn": 104,
+        "startLine": 16
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'gantt.axisFormat' is ignored: merfolk does not use it",
+      "range": {
+        "end": 387,
+        "endColumn": 132,
+        "endLine": 16,
+        "start": 375,
+        "startColumn": 120,
+        "startLine": 16
+      },
+      "severity": "info"
+    }
+  ]
+}

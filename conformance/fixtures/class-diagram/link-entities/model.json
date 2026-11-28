@@ -1,0 +1,183 @@
+{
+  "model": {
+    "classes": [
+      {
+        "cssClasses": "default clickable",
+        "elementId": "class:A",
+        "id": "A",
+        "label": "A",
+        "link": "&#106;avascript:alert(1)",
+        "linkTarget": "_blank",
+        "range": {
+          "end": 24,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 11,
+          "startLine": 2
+        }
+      },
+      {
+        "cssClasses": "default clickable",
+        "elementId": "class:B",
+        "id": "B",
+        "label": "B",
+        "link": "https://example.com/?q=a&%EF%AC%82%C2%B0%C2%B035%C2%B6%C3%9Fb",
+        "linkTarget": "_blank",
+        "range": {
+          "end": 36,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 35,
+          "startColumn": 11,
+          "startLine": 3
+        }
+      },
+      {
+        "cssClasses": "default clickable",
+        "elementId": "class:C",
+        "id": "C",
+        "label": "C",
+        "link": "jav&#x61;script:x",
+        "linkTarget": "_blank",
+        "range": {
+          "end": 48,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 47,
+          "startColumn": 11,
+          "startLine": 4
+        }
+      },
+      {
+        "cssClasses": "default clickable",
+        "elementId": "class:D",
+        "id": "D",
+        "label": "D",
+        "link": ":alert(1)",
+        "linkTarget": "_blank",
+        "range": {
+          "end": 60,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 59,
+          "startColumn": 11,
+          "startLine": 5
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 29,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 41,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 53,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 65,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 149,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 103,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 180,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 153,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 184,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    }
+  ]
+}

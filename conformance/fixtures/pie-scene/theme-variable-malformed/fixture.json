@@ -1,0 +1,11 @@
+{
+  "description": "Pie theme values that are not plain numbers (two dots, letters, empty, a negative stroke) keep the defaults; an outer stroke width of -3 is read by parseInt for the radius; an opacity below 0 is 0.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

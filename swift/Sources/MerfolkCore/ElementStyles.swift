@@ -326,7 +326,17 @@ enum LinkUrl {
         return sanitize(url)
     }
 
+    /// sanitize-url on `url` as Mermaid hands it over: after encodeEntities, which runs before every
+    /// diagram's parser, so each `#name;` is a placeholder sanitize-url leaves alone (`&#106;avascript:`
+    /// is no script link there, and `&#35;` no `#`). The placeholders left in the result are turned
+    /// back, as the oracle's projection does; an `http:` link has them percent-encoded, as Mermaid does.
     static func sanitize(_ url: [UInt16]) -> String {
+        let encoded = ClassEntityText(url).text
+        // Each placeholder is longer than the `#name;` it stands for.
+        return encoded.count == url.count ? sanitizeEncoded(url) : ClassEntityText.decode(sanitizeEncoded(encoded))
+    }
+
+    private static func sanitizeEncoded(_ url: [UInt16]) -> String {
         if url.isEmpty { return blank }
         var decoded = decodeUri(FlowParser.jsTrim(url))
         var guardCount = 0

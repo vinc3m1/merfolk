@@ -1,0 +1,11 @@
+{
+  "description": "marked's links in Markdown labels: titles, escaped brackets and parentheses, a parenthesis inside the destination, destinations with spaces, links that never close, and emphasis that a link cuts.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Box colours as rgb(), rgba(), hsl() and hsla() calls in comma and space syntax, with exponents, angles, none and a slash alpha, and the malformed calls CSS turns away (the whole line is then the title).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -319,6 +319,13 @@ rules:
     paths: ["tools/check-float-ops.sh", "tools/check-parity.py"]
     jobs: []
 
+  # The performance, size and coverage gates' baselines and scripts, and mutation testing's summary:
+  # .github/workflows/gates.yml and mutation.yml run them on their own triggers (docs/testing.md), so
+  # no ci.yml job needs them.
+  - name: the gates' baselines and tools
+    paths: ["tools/perf/**", "tools/size/**", "tools/coverage/**", "tools/mutation/**"]
+    jobs: []
+
   # Tools for people that CI does not run: the layout bake-off (research), the render-case manager.
   - name: tools CI does not run
     paths: ["tools/layout-bakeoff/**", "tools/render-cases.sh"]

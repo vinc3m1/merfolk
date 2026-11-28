@@ -1,0 +1,46 @@
+sequenceDiagram
+  box rgb(10 20 30 / 50%) Modern rgb
+    participant A
+  end
+  box hsl(120deg 50% 50%) Modern hsl
+    participant B
+  end
+  box hsla(120, 50%, 50%, 0.5) Legacy hsla
+    participant C
+  end
+  box rgb(1e2, 2.5, 3) Exponent
+    participant D
+  end
+  box hsl(1turn 50% 50% / 0.2) Turn
+    participant E
+  end
+  box rgb(10 20) Too few
+    participant F
+  end
+  box rgb(10, 20 / 30) Mixed
+    participant G
+  end
+  box hsl(120 50 50) No percent
+    participant H
+  end
+  box rgba(none 20% 30 / none) None
+    participant I
+  end
+  box hsl(120, 50, 50%) Legacy without percent
+    participant J
+  end
+  box rgb(10%, 20%, 30%, 0.5) Percentages
+    participant K
+  end
+  box hsl(0.5rad 10% 10%) Radians
+    participant L
+  end
+  box rgb(1e, 2, 3) Bad exponent
+    participant M
+  end
+  box RGB(1 2 3) Upper case
+    participant N
+  end
+  box Transparent Keyword
+    participant O
+  end

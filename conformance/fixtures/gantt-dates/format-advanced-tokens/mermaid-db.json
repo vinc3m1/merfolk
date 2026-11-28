@@ -1,0 +1,29 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD [week] W kk a ddd MMM",
+  "diagramType": "gantt",
+  "excludes": [
+    "2024-01-10",
+    "week",
+    "2",
+    "24",
+    "am",
+    "wed",
+    "jan"
+  ],
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1705017600000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1705017600000,
+      "section": "",
+      "startTime": 1704672000000,
+      "task": "A "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

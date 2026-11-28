@@ -1,0 +1,12 @@
+{
+  "description": "An outer circle stroke of 200 (pieOuterStrokeWidth, which also widens the circle by 100) reaches past Mermaid's view box on every side: the scene grows to hold it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

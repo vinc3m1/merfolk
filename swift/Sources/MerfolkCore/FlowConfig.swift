@@ -1209,12 +1209,16 @@ final class YamlConfigReader {
     /// A plain scalar's type under js-yaml's JSON schema: null, a boolean, a number, or a string.
     private func plain(_ text: [UInt16], _ start: Int, _ e: Int) -> ConfigValue {
         let t = utf16String(text)
+        var radix: String? = nil
         let kind: Int
         if t == "null" || t == "Null" || t == "NULL" || t == "~" || text.isEmpty {
             kind = ConfigValue.null
         } else if t == "true" || t == "True" || t == "TRUE" || t == "false" || t == "False" || t == "FALSE" {
             kind = ConfigValue.bool
         } else if YamlConfigReader.isNumber(text) {
+            kind = ConfigValue.number
+        } else if let r = YamlConfigReader.radixInteger(text) {
+            radix = r
             kind = ConfigValue.number
         } else {
             kind = ConfigValue.string
@@ -1223,7 +1227,7 @@ final class YamlConfigReader {
         switch kind {
         case ConfigValue.bool: value = Array((text.first == ch("t") || text.first == ch("T") ? "true" : "false").utf16)
         case ConfigValue.null: value = Array("null".utf16)
-        default: value = text
+        default: value = radix.map { Array($0.utf16) } ?? text
         }
         return ConfigValue(kind, value, start, e)
     }
@@ -1243,7 +1247,20 @@ final class YamlConfigReader {
     static let valueNode = 3
     static let afterEntry = 4
 
-    /// A decimal number: `[-+]? digits [. digits] [e [-+] digits]` (js-yaml's int and float, without the rarer forms).
+    /// js-yaml's other integers: an optional sign, `0b`, `0o` or `0x` (lower case), then binary, octal
+    /// or hexadecimal digits, as JavaScript writes the number it reads (`0x1F` is `31`, `-0o17` is
+    /// `-15`); nil for anything else, or a number too large to be finite.
+    static func radixInteger(_ text: [UInt16]) -> String? {
+        var i = 0
+        if i < text.count && (text[i] == ch("-") || text[i] == ch("+")) { i += 1 }
+        if i + 2 >= text.count || text[i] != ch("0") || (text[i + 1] != ch("b") && text[i + 1] != ch("o") && text[i + 1] != ch("x")) { return nil }
+        for k in (i + 2)..<text.count where CharClasses.isJsSpace(text[k]) { return nil }
+        let v = JsNumber.parse(utf16String(Array(text[i...])))
+        if v.isNaN || v.isInfinite { return nil }
+        return JsNumber.string(text[0] == ch("-") ? -v : v)
+    }
+
+    /// A decimal number: `[-+]? digits [. digits] [e [-+] digits]` (js-yaml's int and float, without `.inf` and `.nan`).
     static func isNumber(_ text: [UInt16]) -> Bool {
         var i = 0
         let n = text.count

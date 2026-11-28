@@ -1,0 +1,11 @@
+{
+  "description": "Fractions after a zero and after more digits, a trailing zero, comments right after a value and after a space, and escaped quotes and backslashes in labels.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

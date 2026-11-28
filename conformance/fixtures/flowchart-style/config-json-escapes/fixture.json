@@ -1,0 +1,11 @@
+{
+  "description": "An init directive's JSON with every string escape (quote, backslash, slash, \\b, \\f, \\n, \\r, \\t), exponents, negative zero, null and nested objects, read into the theme variables and the flowchart settings; theme values with characters sanitizeDirective turns away are emptied. Checked against Mermaid's getConfig: theme base, nodeSpacing 150, rankSpacing 0, fontFamily and noteTextColor empty, wrappingWidth left at its default.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

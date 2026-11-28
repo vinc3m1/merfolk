@@ -1,0 +1,11 @@
+{
+  "description": "Numbers NUMBER_PIE turns away, each on a line of its own: a fraction followed by a dot backtracks a digit and leaves the rest, a leading zero, a dot with no digits after it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

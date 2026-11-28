@@ -1,0 +1,11 @@
+{
+  "description": "Click links through sanitize-url: numeric character references with and without a semicolon, &newline; and &tab; in any case, backslash and percent-encoded white space escapes, percent-encoded schemes, valid and broken UTF-8 escapes, and data, vbscript, relative and anchor links.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

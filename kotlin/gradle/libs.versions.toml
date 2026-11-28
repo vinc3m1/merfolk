@@ -34,6 +34,12 @@ jazzer = "0.30.0"
 # Robolectric's native graphics, compared with Roborazzi. Never a dependency of a published module.
 robolectric = "4.18.1"
 roborazzi = "1.79.0"
+# Test tooling only (docs/testing.md): code coverage (Kover) and mutation testing (PIT, merfolk-core).
+# Never a dependency of a published module.
+kover = "0.9.11"
+pitest-plugin = "1.19.0"
+pitest-engine = "1.30.2"
+pitest-junit5 = "1.2.3"
 
 [libraries]
 # core-ktx: before 1.17 the Kotlin extensions (withTranslation, withClip, ...) are a separate artifact.
@@ -63,9 +69,12 @@ jazzer = { module = "com.code-intelligence:jazzer", version.ref = "jazzer" }
 jazzer-api = { module = "com.code-intelligence:jazzer-api", version.ref = "jazzer" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-plugin" }

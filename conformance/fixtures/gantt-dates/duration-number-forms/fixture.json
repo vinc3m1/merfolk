@@ -1,0 +1,11 @@
+{
+  "description": "Durations whose number is written in hexadecimal, binary, octal or with an exponent, which Mermaid's duration pattern does not read as a number of days.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

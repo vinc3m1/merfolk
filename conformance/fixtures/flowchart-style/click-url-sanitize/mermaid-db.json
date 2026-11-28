@@ -1,0 +1,169 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "link": "&#106;avascript:alert(1)",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "link": ":alert(1)",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "link": "jav&#x61;script:alert(1)",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "F",
+      "label": "F",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "G",
+      "label": "G",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "H",
+      "label": "H",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "I",
+      "label": "I",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "J",
+      "label": "J",
+      "labelType": "text",
+      "link": "https://example.com/a%20b?q=%E2%82%AC",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "K",
+      "label": "K",
+      "labelType": "text",
+      "link": "https://example.com/%E2%82",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "L",
+      "label": "L",
+      "labelType": "text",
+      "link": "&#65601;x:y",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "M",
+      "label": "M",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "N",
+      "label": "N",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "O",
+      "label": "O",
+      "labelType": "text",
+      "link": "/relative/path",
+      "shape": null
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "P",
+      "label": "P",
+      "labelType": "text",
+      "link": "#anchor",
+      "shape": null
+    }
+  ]
+}

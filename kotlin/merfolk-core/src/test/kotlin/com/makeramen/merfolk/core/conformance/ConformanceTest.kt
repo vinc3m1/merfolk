@@ -9,8 +9,11 @@ import kotlin.test.fail
  * Runs every fixture in the shared corpus (`../conformance`, passed in by Gradle) and honours `pendingIn`.
  * With `-Dmerfolk.regenFixtures=true` (`./gradlew :merfolk-core:regenFixtures`) it rewrites the expected
  * files of every fixture not pending in Kotlin instead of comparing them. `MERFOLK_FAMILIES=pie,gantt` (Gradle
- * passes it in as `merfolk.families`) runs only those families' fixtures and the shared ones (Fixtures.select);
- * the pendingIn rule holds for every fixture that runs.
+ * passes it in as `merfolk.families`) runs only those families' fixtures and the shared ones (Fixtures.select).
+ * With `-Dmerfolk.conformanceOnly=pie-,mermaid-pie/` (`-Pconformance.only=...` on the Gradle command line) it
+ * runs only the fixtures whose names start with one of the prefixes, separated by commas or semicolons:
+ * one family's fixtures for mutation testing (docs/testing.md), or a quicker loop while working on one.
+ * The two filters combine; the pendingIn rule holds for every fixture that runs.
  *
  * Port changes line by line to swift/Tests/MerfolkCoreTests/ConformanceTests.swift.
  */
@@ -20,8 +23,9 @@ class ConformanceTest {
         val conformanceDir = File(System.getProperty("merfolk.conformanceDir") ?: fail("merfolk.conformanceDir is not set; run the tests through Gradle"))
         val regen = System.getProperty("merfolk.regenFixtures") == "true"
         val families = Fixtures.selectedFamilies(System.getProperty("merfolk.families"))
-        val names = Fixtures.select(Fixtures.discover(conformanceDir), families)
-        assertTrue(names.isNotEmpty(), "no fixtures found under $conformanceDir/fixtures")
+        val only = System.getProperty("merfolk.conformanceOnly")?.split(',', ';')?.filter { it.isNotEmpty() }.orEmpty()
+        val names = Fixtures.select(Fixtures.discover(conformanceDir), families).filter { name -> only.isEmpty() || only.any { name.startsWith(it) } }
+        assertTrue(names.isNotEmpty(), "no fixtures found under $conformanceDir/fixtures" + if (only.isEmpty()) "" else " starting with $only")
 
         val maxDiff = LongArray(1)
         val failures = ArrayList<String>()

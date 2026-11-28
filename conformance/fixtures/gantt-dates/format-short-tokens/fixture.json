@@ -1,0 +1,11 @@
+{
+  "description": "A dateFormat with one-digit day and month tokens: dates parse with it, and an excluded date written the same way matches the date formatted with it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

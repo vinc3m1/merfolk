@@ -1,0 +1,11 @@
+{
+  "description": "The format tokens excludes are compared with: a bracketed literal, the ISO week, the 1-to-24 hour, am and pm, short weekday and month names.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

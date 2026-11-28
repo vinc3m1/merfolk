@@ -1,0 +1,218 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "box": 1,
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "box": 2,
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    },
+    {
+      "box": 3,
+      "description": "D",
+      "id": "D",
+      "name": "D",
+      "type": "participant"
+    },
+    {
+      "box": 4,
+      "description": "E",
+      "id": "E",
+      "name": "E",
+      "type": "participant"
+    },
+    {
+      "box": 5,
+      "description": "F",
+      "id": "F",
+      "name": "F",
+      "type": "participant"
+    },
+    {
+      "box": 6,
+      "description": "G",
+      "id": "G",
+      "name": "G",
+      "type": "participant"
+    },
+    {
+      "box": 7,
+      "description": "H",
+      "id": "H",
+      "name": "H",
+      "type": "participant"
+    },
+    {
+      "box": 8,
+      "description": "I",
+      "id": "I",
+      "name": "I",
+      "type": "participant"
+    },
+    {
+      "box": 9,
+      "description": "J",
+      "id": "J",
+      "name": "J",
+      "type": "participant"
+    },
+    {
+      "box": 10,
+      "description": "K",
+      "id": "K",
+      "name": "K",
+      "type": "participant"
+    },
+    {
+      "box": 11,
+      "description": "L",
+      "id": "L",
+      "name": "L",
+      "type": "participant"
+    },
+    {
+      "box": 12,
+      "description": "M",
+      "id": "M",
+      "name": "M",
+      "type": "participant"
+    },
+    {
+      "box": 13,
+      "description": "N",
+      "id": "N",
+      "name": "N",
+      "type": "participant"
+    },
+    {
+      "box": 14,
+      "description": "O",
+      "id": "O",
+      "name": "O",
+      "type": "participant"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "A"
+      ],
+      "fill": "rgb(10 20 30 / 50%)",
+      "name": "Modern rgb"
+    },
+    {
+      "actorKeys": [
+        "B"
+      ],
+      "fill": "hsl(120deg 50% 50%)",
+      "name": "Modern hsl"
+    },
+    {
+      "actorKeys": [
+        "C"
+      ],
+      "fill": "hsla(120, 50%, 50%, 0.5)",
+      "name": "Legacy hsla"
+    },
+    {
+      "actorKeys": [
+        "D"
+      ],
+      "fill": "rgb(1e2, 2.5, 3)",
+      "name": "Exponent"
+    },
+    {
+      "actorKeys": [
+        "E"
+      ],
+      "fill": "hsl(1turn 50% 50% / 0.2)",
+      "name": "Turn"
+    },
+    {
+      "actorKeys": [
+        "F"
+      ],
+      "fill": "transparent",
+      "name": "rgb(10 20) Too few"
+    },
+    {
+      "actorKeys": [
+        "G"
+      ],
+      "fill": "transparent",
+      "name": "rgb(10, 20 / 30) Mixed"
+    },
+    {
+      "actorKeys": [
+        "H"
+      ],
+      "fill": "hsl(120 50 50)",
+      "name": "No percent"
+    },
+    {
+      "actorKeys": [
+        "I"
+      ],
+      "fill": "rgba(none 20% 30 / none)",
+      "name": "None"
+    },
+    {
+      "actorKeys": [
+        "J"
+      ],
+      "fill": "transparent",
+      "name": "hsl(120, 50, 50%) Legacy without percent"
+    },
+    {
+      "actorKeys": [
+        "K"
+      ],
+      "fill": "rgb(10%, 20%, 30%, 0.5)",
+      "name": "Percentages"
+    },
+    {
+      "actorKeys": [
+        "L"
+      ],
+      "fill": "hsl(0.5rad 10% 10%)",
+      "name": "Radians"
+    },
+    {
+      "actorKeys": [
+        "M"
+      ],
+      "fill": "transparent",
+      "name": "rgb(1e, 2, 3) Bad exponent"
+    },
+    {
+      "actorKeys": [
+        "N"
+      ],
+      "fill": "transparent",
+      "name": "RGB(1 2 3) Upper case"
+    },
+    {
+      "actorKeys": [
+        "O"
+      ],
+      "fill": "Transparent",
+      "name": "Keyword"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": []
+}

@@ -1,0 +1,25 @@
+# Wall time per family (tools/perf, docs/testing.md): the fastest round per input, summed, in microseconds,
+# and the calibration workload's time on the same machine. Recorded by the perf gate's update.
+calibration	1355.5
+architecture	3460.2
+block	3223.3
+c4	9844.2
+class	20576.9
+er	15918.3
+flowchart	78654.8
+gantt	21777.4
+gitgraph	9478.4
+journey	1789.2
+kanban	1267.6
+mindmap	4006.0
+packet	630.3
+pie	1897.7
+quadrant	2245.1
+radar	2640.5
+requirement	5887.6
+sankey	4549.8
+scale	21628.3
+sequence	23341.4
+state	20787.5
+timeline	4673.3
+xychart	7834.2

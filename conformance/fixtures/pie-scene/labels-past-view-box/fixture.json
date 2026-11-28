@@ -1,0 +1,12 @@
+{
+  "description": "textPosition 2.2 puts the percentages 407 from the centre, outside Mermaid's view box above, below, left and right of the legend: the scene grows to hold every label.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

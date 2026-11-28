@@ -1,0 +1,65 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD HH:mm:ss.SSS",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "2h",
+        "endTime": 1704715200500,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 80,
+          "endColumn": 36,
+          "endLine": 3,
+          "start": 49,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-08 10:00:00.5",
+        "startTime": 1704708000500
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    }
+  ]
+}

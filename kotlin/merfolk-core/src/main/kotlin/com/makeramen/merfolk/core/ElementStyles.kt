@@ -298,7 +298,19 @@ internal object LinkUrl {
         return sanitize(url)
     }
 
+    /**
+     * sanitize-url on [url] as Mermaid hands it over: after encodeEntities, which runs before every
+     * diagram's parser, so each `#name;` is a placeholder sanitize-url leaves alone (`&#106;avascript:`
+     * is no script link there, and `&#35;` no `#`). The placeholders left in the result are turned
+     * back, as the oracle's projection does; an `http:` link has them percent-encoded, as Mermaid does.
+     */
     fun sanitize(url: String): String {
+        val encoded = ClassEntityText(url).text
+        // Each placeholder is longer than the `#name;` it stands for.
+        return if (encoded.length == url.length) sanitizeEncoded(url) else ClassEntityText.decode(sanitizeEncoded(encoded))
+    }
+
+    private fun sanitizeEncoded(url: String): String {
         if (url.isEmpty()) return BLANK
         var decoded = decodeUri(FlowParser.jsTrim(url))
         var guard = 0

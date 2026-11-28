@@ -1,0 +1,13 @@
+{
+  "description": "Running down on a phone, a period or an event with a word wider than its column widens the column to the word, at 360 and at 280 points; periods outside any section come first.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "adapt",
+    "estimate"
+  ]
+}

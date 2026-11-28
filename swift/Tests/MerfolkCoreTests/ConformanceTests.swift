@@ -4,8 +4,10 @@ import Testing
 /// Runs every fixture in the shared corpus (`conformance/` at the repo root) and honours `pendingIn`.
 /// With `MERFOLK_REGEN_FIXTURES=1` in the environment it rewrites the expected files of every fixture
 /// not pending in Swift instead of comparing them. `MERFOLK_CONFORMANCE_DIR` overrides the corpus location.
-/// `MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (Fixtures.select); the
-/// pendingIn rule holds for every fixture that runs.
+/// `MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (Fixtures.select).
+/// With `MERFOLK_CONFORMANCE_ONLY=pie-,mermaid-pie/` it runs only the fixtures whose names start with one
+/// of the prefixes, separated by commas or semicolons (a quicker loop while working on one family).
+/// The two filters combine; the pendingIn rule holds for every fixture that runs.
 ///
 /// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ConformanceTest.kt.
 struct ConformanceTests {
@@ -26,8 +28,10 @@ struct ConformanceTests {
         let conformanceDir = Self.conformanceDir()
         let regen = ProcessInfo.processInfo.environment["MERFOLK_REGEN_FIXTURES"] == "1"
         let families = try Fixtures.selectedFamilies(ProcessInfo.processInfo.environment["MERFOLK_FAMILIES"])
-        let names = Fixtures.select(Fixtures.discover(conformanceDir), families)
-        try #require(!names.isEmpty, "no fixtures found under \(conformanceDir.path)/fixtures")
+        let only = (ProcessInfo.processInfo.environment["MERFOLK_CONFORMANCE_ONLY"] ?? "").split(whereSeparator: { $0 == "," || $0 == ";" }).map(String.init)
+        let names = Fixtures.select(Fixtures.discover(conformanceDir), families).filter { name in only.isEmpty || only.contains { name.hasPrefix($0) } }
+        let filtered = only.isEmpty ? "" : " starting with \(only)"
+        try #require(!names.isEmpty, "no fixtures found under \(conformanceDir.path)/fixtures\(filtered)")
 
         var maxDiff: Int64 = 0
         var failures: [String] = []

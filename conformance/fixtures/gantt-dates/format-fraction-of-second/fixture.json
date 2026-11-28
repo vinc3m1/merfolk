@@ -1,0 +1,11 @@
+{
+  "description": "A dateFormat with milliseconds, given one digit of them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

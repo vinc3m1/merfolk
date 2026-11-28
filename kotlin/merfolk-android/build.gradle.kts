@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.library)
     id("merfolk.publishing")
+    alias(libs.plugins.kover)
     id("merfolk.android-abi")
     id("merfolk.goldens")
 }

@@ -1,0 +1,33 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "a",
+      "value": "0.5"
+    },
+    {
+      "label": "b",
+      "value": "10.75"
+    },
+    {
+      "label": "c",
+      "value": "12.3"
+    },
+    {
+      "label": "d",
+      "value": "4"
+    },
+    {
+      "label": "e\\",
+      "value": "1"
+    },
+    {
+      "label": "f\"g",
+      "value": "2"
+    },
+    {
+      "label": "h",
+      "value": "7"
+    }
+  ]
+}

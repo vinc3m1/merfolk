@@ -1,0 +1,39 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "[a *b*](c 't') and [d](e\\)f) and [g](h(i)j)",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "[\\[x\\]](y) and [*k*](l 'q') and [m](n)",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "[s](t and [u](v w and [x]( y )",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "*a [b*](c) d* and **e [f**](g)**",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "_x_y_ and __a__b and *c**d**e*",
+      "labelType": "markdown",
+      "shape": "square"
+    }
+  ]
+}

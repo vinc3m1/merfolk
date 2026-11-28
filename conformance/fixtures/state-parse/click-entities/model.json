@@ -1,0 +1,235 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 27,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "id": "edge1",
+        "label": "",
+        "range": {
+          "end": 39,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "to": "C"
+      },
+      {
+        "elementId": "edge:C->D#0",
+        "from": "C",
+        "id": "edge2",
+        "label": "",
+        "range": {
+          "end": 51,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "to": "D"
+      }
+    ],
+    "links": [
+      {
+        "id": "A",
+        "tooltip": "",
+        "url": "\"&#106;avascript:alert(1)\""
+      },
+      {
+        "id": "B",
+        "tooltip": "",
+        "url": "\"https://example.com/?q=a&#35;b\""
+      },
+      {
+        "id": "C",
+        "tooltip": "",
+        "url": "\"jav&#x61;script:x\""
+      },
+      {
+        "id": "D",
+        "tooltip": "",
+        "url": "\"&#106avascript:alert(1)\""
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "parent": null,
+        "range": {
+          "end": 21,
+          "endColumn": 6,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "parent": null,
+        "range": {
+          "end": 27,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 26,
+          "startColumn": 11,
+          "startLine": 2
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "parent": null,
+        "range": {
+          "end": 39,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 38,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "D",
+        "parent": null,
+        "range": {
+          "end": 51,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 50,
+          "startColumn": 11,
+          "startLine": 4
+        },
+        "shape": "rect"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 44,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 100,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 183,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 150,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 226,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 187,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    }
+  ]
+}

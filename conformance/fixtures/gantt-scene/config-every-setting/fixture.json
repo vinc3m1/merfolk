@@ -1,0 +1,12 @@
+{
+  "description": "Every gantt setting merfolk draws with, from the frontmatter (bar height and gap, the four paddings, numberSectionStyles, useWidth, titleTopMargin, tickInterval, topAxis), then an init directive whose nulls put barGap, rightPadding and topAxis back to their defaults, as Mermaid's getConfig shows; its numberSectionStyles under 1, negative useWidth and numeric axisFormat are ignored (MF2008) where Mermaid would take them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

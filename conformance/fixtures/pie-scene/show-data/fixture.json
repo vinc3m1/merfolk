@@ -6,6 +6,7 @@
   "stages": [
     "diagnostics",
     "model",
-    "scene"
+    "scene",
+    "estimate"
   ]
 }

@@ -1,0 +1,188 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 58,
+        "endColumn": 59,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 113,
+        "endColumn": 55,
+        "endLine": 2,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 169,
+        "endColumn": 56,
+        "endLine": 3,
+        "start": 114,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 216,
+        "endColumn": 47,
+        "endLine": 4,
+        "start": 170,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 262,
+        "endColumn": 46,
+        "endLine": 5,
+        "start": 217,
+        "startColumn": 1,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 309,
+        "endColumn": 47,
+        "endLine": 6,
+        "start": 263,
+        "startColumn": 1,
+        "startLine": 6
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 338,
+        "endColumn": 29,
+        "endLine": 7,
+        "start": 310,
+        "startColumn": 1,
+        "startLine": 7
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 58,
+        "endColumn": 59,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 113,
+        "endColumn": 55,
+        "endLine": 2,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 169,
+        "endColumn": 56,
+        "endLine": 3,
+        "start": 114,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 216,
+        "endColumn": 47,
+        "endLine": 4,
+        "start": 170,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 262,
+        "endColumn": 46,
+        "endLine": 5,
+        "start": 217,
+        "startColumn": 1,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 309,
+        "endColumn": 47,
+        "endLine": 6,
+        "start": 263,
+        "startColumn": 1,
+        "startLine": 6
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The directive is not valid JSON, so Mermaid ignores every init directive",
+      "range": {
+        "end": 338,
+        "endColumn": 29,
+        "endLine": 7,
+        "start": 310,
+        "startColumn": 1,
+        "startLine": 7
+      },
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:<span style='color: red' data-x='1'>S</span>",
+        "label": "<span style='color: red' data-x='1'>S</span>",
+        "range": {
+          "end": 56,
+          "endColumn": 53,
+          "endLine": 2,
+          "start": 6,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:<a href='u'>L</a> <br>",
+        "label": "<a href='u'>L</a> <br>",
+        "range": {
+          "end": 87,
+          "endColumn": 31,
+          "endLine": 3,
+          "start": 59,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 59,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

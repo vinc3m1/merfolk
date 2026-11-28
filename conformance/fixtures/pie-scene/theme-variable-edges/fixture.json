@@ -1,0 +1,11 @@
+{
+  "description": "Pie theme sizes Mermaid's CSS would turn away or clamp (a zero or negative size, a value over 200, a sign, white space, an opacity above 1) and percentages that land on a half and round up.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

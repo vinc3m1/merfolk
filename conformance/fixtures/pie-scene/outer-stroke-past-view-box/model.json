@@ -1,0 +1,86 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 78,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 71,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:b",
+        "label": "b",
+        "range": {
+          "end": 88,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 81,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "themeVariables": [
+      {
+        "name": "pieOuterStrokeWidth",
+        "range": {
+          "end": 59,
+          "endColumn": 60,
+          "endLine": 1,
+          "start": 52,
+          "startColumn": 53,
+          "startLine": 1
+        },
+        "value": "200px"
+      }
+    ],
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 65,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 81,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

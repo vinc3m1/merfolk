@@ -1,0 +1,10 @@
+{
+  "description": "marked's inline HTML in Markdown labels: comments, closing tags, open tags with quoted, unquoted and bare attributes, processing instructions, CDATA sections and declarations, and the malformed forms marked reads as text. Verdict only: Mermaid runs the label through DOMPurify, which merfolk does not (html-label).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

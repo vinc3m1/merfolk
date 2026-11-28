@@ -1,0 +1,176 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "a <!-- note --> b <!--> c <!---> d",
+        "labelMarkdown": "a <!-- note --> b <!--> c <!---> d",
+        "range": {
+          "end": 56,
+          "endColumn": 44,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "x</b>\n<i class=k data-y='1' z>i</i>",
+        "labelMarkdown": "**x</b>** <br/> <i class=k data-y='1' z>i</i>",
+        "labelSpans": [
+          {
+            "end": 5,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 111,
+          "endColumn": 55,
+          "endLine": 3,
+          "start": 59,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "<?php echo 1 ?> and <![CDATA[ *raw* ]]> and <!DOCTYPE html>",
+        "labelMarkdown": "<?php echo 1 ?> and <![CDATA[ *raw* ]]> and <!DOCTYPE html>",
+        "range": {
+          "end": 180,
+          "endColumn": 69,
+          "endLine": 4,
+          "start": 114,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "<a href=>x</a> <b c='>y <1bad> <!x>",
+        "labelMarkdown": "<a href=>x</a> <b c='>y <1bad> <!x>",
+        "range": {
+          "end": 225,
+          "endColumn": 45,
+          "endLine": 5,
+          "start": 183,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "label": "<!-- open em and <? open",
+        "labelMarkdown": "<!-- open *em* and <? open",
+        "labelSpans": [
+          {
+            "end": 12,
+            "italic": true,
+            "role": "body",
+            "start": 10,
+            "weight": 400
+          }
+        ],
+        "range": {
+          "end": 261,
+          "endColumn": 36,
+          "endLine": 6,
+          "start": 228,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 59,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 114,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 226,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 183,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 262,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 228,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "[a *b*](c 't') and [d](e\\)f) and [g](h(i)j)",
+        "labelMarkdown": "[a *b*](c 't') and [d](e\\)f) and [g](h(i)j)",
+        "range": {
+          "end": 65,
+          "endColumn": 53,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "[\\[x\\]](y) and [*k*](l 'q') and [m](n)",
+        "labelMarkdown": "[\\[x\\]](y) and [*k*](l 'q') and [m](n)",
+        "range": {
+          "end": 113,
+          "endColumn": 48,
+          "endLine": 3,
+          "start": 68,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "[s](t and [u](v w and [x]( y )",
+        "labelMarkdown": "[s](t and [u](v w and [x]( y )",
+        "range": {
+          "end": 153,
+          "endColumn": 40,
+          "endLine": 4,
+          "start": 116,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "a [b*](c) d and e [f**](g)",
+        "labelMarkdown": "*a [b*](c) d* and **e [f**](g)**",
+        "labelSpans": [
+          {
+            "end": 11,
+            "italic": true,
+            "role": "body",
+            "start": 0,
+            "weight": 400
+          },
+          {
+            "end": 26,
+            "italic": false,
+            "role": "body",
+            "start": 16,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 195,
+          "endColumn": 42,
+          "endLine": 5,
+          "start": 156,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "label": "x_y and __a__b and cde",
+        "labelMarkdown": "_x_y_ and __a__b and *c**d**e*",
+        "labelSpans": [
+          {
+            "end": 3,
+            "italic": true,
+            "role": "body",
+            "start": 0,
+            "weight": 400
+          },
+          {
+            "end": 20,
+            "italic": true,
+            "role": "body",
+            "start": 19,
+            "weight": 400
+          },
+          {
+            "end": 21,
+            "italic": true,
+            "role": "body",
+            "start": 20,
+            "weight": 700
+          },
+          {
+            "end": 22,
+            "italic": true,
+            "role": "body",
+            "start": 21,
+            "weight": 400
+          }
+        ],
+        "range": {
+          "end": 235,
+          "endColumn": 40,
+          "endLine": 6,
+          "start": 198,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 114,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 68,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 154,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 116,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 196,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 156,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 236,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 198,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

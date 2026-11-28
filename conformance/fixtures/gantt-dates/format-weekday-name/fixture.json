@@ -1,0 +1,11 @@
+{
+  "description": "A dateFormat with a weekday name, which strict parsing checks by formatting the date back, and an excluded date written with its weekday.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

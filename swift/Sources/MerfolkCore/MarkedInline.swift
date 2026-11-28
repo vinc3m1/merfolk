@@ -8,6 +8,16 @@
 // emphasis again for what is inside it: here an explicit stack of frames, never recursion. Text is
 // UTF-16 code units.
 //
+// Bounded work. marked's rules scan ahead, and on text that never closes (`**a ` thousands of times,
+// `<!--` or `[a](` repeated) they scan the rest of the text again from every start: quadratic in the
+// label, seconds for a long one. The same answers come from indexes built once per text or per frame:
+// where each closer next occurs, each forward walk's answer remembered for every position it passed,
+// and for emphasis the right-delimiter regex's matches with, per left delimiter, the least running
+// total a closing match reaches, so one that never closes is known at once. Two bounds change what is
+// drawn, only for text no one writes: emphasis nested more than maxDepth deep is lexed as text,
+// and a URL's trailing punctuation is dropped in at most maxBackpedal passes. Each lex charges its
+// text's length to the render's Control.
+//
 // Port changes line by line to MarkedInline.kt.
 
 enum MarkedInline {
@@ -19,13 +29,173 @@ enum MarkedInline {
 
     fileprivate static let none = -1
 
+    /// Most emphasis frames open at once, the paragraph's own included: deeper emphasis is lexed as text.
+    static let maxDepth = 32
+
+    /// Most passes of a URL's `_backpedal`; marked repeats it until nothing changes, one character a pass.
+    static let maxBackpedal = 64
+
+    /// A memo entry not yet known.
+    fileprivate static let unknown = -2
+
     /// Appends paragraph `text` as Mermaid draws it to `out`, and each appended unit's style bits
-    /// (`bold`, `italic`) to `styles`.
-    static func lex(_ text: [UInt16], _ out: inout [UInt16], _ styles: inout [Int]) {
+    /// (`bold`, `italic`) to `styles`. Charges `control` one unit per unit of `text`; when it says stop,
+    /// appends the text as it is.
+    static func lex(_ text: [UInt16], _ out: inout [UInt16], _ styles: inout [Int], _ control: Control? = nil) {
+        if let control, !control.charge(text.count) {
+            out.append(contentsOf: text)
+            styles.append(contentsOf: [Int](repeating: 0, count: text.count))
+            return
+        }
         let lexer = MarkedLexer(text)
         lexer.run()
         out.append(contentsOf: lexer.out)
         styles.append(contentsOf: lexer.styles)
+    }
+}
+
+/// Index arrays from the end of a text of `n` units: `next[i]` is the first position at or after `i`
+/// where `at` holds, or `n`.
+private func nextWhere(_ n: Int, _ at: (Int) -> Bool) -> [Int] {
+    var next = [Int](repeating: n, count: n + 1)
+    var i = n - 1
+    while i >= 0 {
+        next[i] = at(i) ? i : next[i + 1]
+        i -= 1
+    }
+    return next
+}
+
+// MARK: Characters
+
+/// The code point at `i` of `t` (a pair read whole only when both halves are before `end`).
+private func cp(_ t: [UInt16], _ i: Int, _ end: Int) -> Int {
+    let c = i >= 0 && i < t.count ? t[i] : 0
+    if c >= 0xD800 && c <= 0xDBFF && i + 1 < end && i + 1 < t.count {
+        let d = t[i + 1]
+        // parity: c and d are UTF-16 units.
+        if d >= 0xDC00 && d <= 0xDFFF { return 0x10000 + ((Int(c) - 0xD800) << 10) + (Int(d) - 0xDC00) }
+    }
+    return Int(c)
+}
+
+private func cpLen(_ t: [UInt16], _ i: Int, _ end: Int) -> Int { cp(t, i, end) >= 0x10000 ? 2 : 1 }
+
+private func isSpace(_ code: Int) -> Bool { code >= 0 && code < 0x10000 && CharClasses.isJsSpace(UInt16(code)) }
+
+private func isPunct(_ code: Int) -> Bool { MermaidTables.isPunctuationOrSymbol(code) }
+
+private func notPunctSpace(_ code: Int, _ ast: Bool) -> Bool { (!isSpace(code) && !isPunct(code)) || (ast && code == Int(ch("~"))) }
+
+private func punctSpace(_ code: Int, _ ast: Bool) -> Bool { (isSpace(code) || isPunct(code)) && !(ast && code == Int(ch("~"))) }
+
+private func punctOnly(_ code: Int, _ ast: Bool) -> Bool { isPunct(code) && !(ast && code == Int(ch("~"))) }
+
+/// emStrongRDelimAst (`ast`) or emStrongRDelimUnd over a frame's masked text `m`, indexed: the match the
+/// global regex finds at each position (all but the alternative anchored at the start, which
+/// `MarkedLexer.emStrong` checks itself), the first match at or after each position, and for each class
+/// of left delimiter (its length mod 3) the least running total that any closing match brings it to,
+/// from each match on. A left delimiter that never closes, which marked finds by scanning the rest of
+/// the text, is then known in constant time; one that closes walks the matches up to its closer, text
+/// the frame then steps over.
+private final class MarkedDelims {
+    static let inf = Int.max / 4
+
+    let len: Int
+
+    /// The match at each position: its end (`none` for none), capture group (0 to 6) and group length.
+    var matchEnd: [Int]
+    var group: [Int]
+    var rLen: [Int]
+
+    /// The first match at or after each position, stepping by code points as the regex does; `none` for none.
+    var next: [Int]
+
+    /// Per class (left length mod 3), per match: the least running total over the closing matches from it (`inf` for none).
+    var least: [[Int]]
+
+    init(_ m: [UInt16], _ ast: Bool) {
+        let len = m.count
+        self.len = len
+        let none = MarkedInline.none
+        let d = ast ? ch("*") : ch("_")
+        matchEnd = [Int](repeating: none, count: len)
+        group = [Int](repeating: 0, count: len)
+        rLen = [Int](repeating: 0, count: len)
+        next = [Int](repeating: none, count: len + 1)
+        least = [[Int]](repeating: [Int](repeating: MarkedDelims.inf, count: len), count: 3)
+        let nextD = nextWhere(len) { m[$0] == d }
+        let runEnd = nextWhere(len) { m[$0] != d }
+        for q in 0..<len {
+            let c0 = cp(m, q, len)
+            // parity: d is a UTF-16 unit.
+            if c0 != Int(d) {
+                // [^d]+(?=[^d]): the run of other characters to the next d (or the end), all but its last.
+                let nd = nextD[q]
+                let pair = nd - 2 >= q && UTF16.isLeadSurrogate(m[nd - 2]) && UTF16.isTrailSurrogate(m[nd - 1])
+                let lastStart = pair ? nd - 2 : nd - 1
+                if lastStart > q {
+                    matchEnd[q] = lastStart
+                    group[q] = 0
+                    continue
+                }
+            }
+            let runStart = q + cpLen(m, q, len)
+            let rEnd = runStart < len ? runEnd[runStart] : runStart
+            // parity: d is a UTF-16 unit.
+            if rEnd == runStart || c0 == Int(d) { continue }
+            let after = rEnd < len ? cp(m, rEnd, len) : none
+            var g = -1
+            if punctOnly(c0, ast) && (after == none || isSpace(after)) {
+                g = 1
+            } else if notPunctSpace(c0, ast) && (after == none || punctSpace(after, ast)) {
+                g = 2
+            } else if punctSpace(c0, ast) && after != none && notPunctSpace(after, ast) {
+                g = 3
+            } else if isSpace(c0) && after != none && punctOnly(after, ast) {
+                g = 4
+            } else if punctOnly(c0, ast) && after != none && punctOnly(after, ast) {
+                g = 5
+            } else if ast && notPunctSpace(c0, true) && after != none && notPunctSpace(after, true) {
+                g = 6
+            }
+            if g < 0 { continue }
+            matchEnd[q] = rEnd
+            group[q] = g
+            rLen[q] = rEnd - runStart
+        }
+        var q = len - 1
+        while q >= 0 {
+            if matchEnd[q] != none {
+                next[q] = q
+            } else {
+                let s = q + cpLen(m, q, len)
+                next[q] = s >= len ? none : next[s]
+            }
+            q -= 1
+        }
+        q = len - 1
+        while q >= 0 {
+            defer { q -= 1 }
+            if matchEnd[q] == none { continue }
+            let nx = next[matchEnd[q]]
+            for c in 0..<3 {
+                let g = group[q]
+                let r = rLen[q]
+                var delta = 0
+                var closing = false
+                if g == 3 || g == 4 {
+                    delta = r
+                } else if g == 1 || g == 2 || ((g == 5 || g == 6) && !(c != 0 && (c + r) % 3 == 0)) {
+                    delta = -r
+                    closing = true
+                }
+                let rest = nx == none ? MarkedDelims.inf : least[c][nx]
+                var best = closing ? delta : MarkedDelims.inf
+                if rest != MarkedDelims.inf && delta + rest < best { best = delta + rest }
+                least[c][q] = best
+            }
+        }
     }
 }
 
@@ -38,6 +208,18 @@ private final class MarkedFrame {
     var pos: Int
     var prevChar = MarkedInline.none
     var keepPrev = false
+
+    /// The right delimiters of `*` and of `_` in `masked`, indexed at the first emphasis tried here.
+    var ast: MarkedDelims?
+    var und: MarkedDelims?
+
+    /// Per position up to `end`: where a link label from there ends, and a strikethrough of one and of two tildes.
+    var labelEnds: [Int]?
+    var dels1: [Int]?
+    var dels2: [Int]?
+
+    /// Per position from `start` to `end`: the last link destination end at or before it that a title and `)` can follow.
+    var tails: [Int]?
 
     init(_ start: Int, _ end: Int, _ masked: [UInt16], _ style: Int) {
         self.start = start
@@ -56,7 +238,99 @@ private final class MarkedLexer {
     var inLink = false
     var stack: [MarkedFrame] = []
 
-    init(_ s: [UInt16]) { self.s = s }
+    /// The frame being lexed: the one whose end the tokenizers are given.
+    var frame: MarkedFrame?
+
+    let n: Int
+
+    // Where each closer next occurs in `s` (each built at its first use): `-->`, `?>`, `]]>`, `>`; a
+    // space, tab, line feed or control character; anything but a space or tab; anything but
+    // JavaScript white space.
+    private var commentEnds: [Int]?
+    private var piEnds: [Int]?
+    private var cdataEnds: [Int]?
+    private var gts: [Int]?
+    private var hrefStops: [Int]?
+    private var nonBlanks: [Int]?
+    private var nonSpaces: [Int]?
+
+    // For link titles, per closer (`"`, `'`, `)`): the next one not after a backslash, and the last one
+    // at or before each position that JavaScript white space and `)` follow.
+    private var unescaped: [[Int]]?
+    private var closing: [[Int]]?
+
+    init(_ s: [UInt16]) {
+        self.s = s
+        n = s.count
+    }
+
+    private func index(_ a: [Int], _ q: Int) -> Int { a[max(0, min(q, n))] }
+
+    private func commentEnd(_ q: Int) -> Int {
+        if commentEnds == nil {
+            commentEnds = nextWhere(n) { i in i + 2 < self.n && self.s[i] == ch("-") && self.s[i + 1] == ch("-") && self.s[i + 2] == ch(">") }
+        }
+        return index(commentEnds ?? [], q)
+    }
+
+    private func piEnd(_ q: Int) -> Int {
+        if piEnds == nil { piEnds = nextWhere(n) { i in i + 1 < self.n && self.s[i] == ch("?") && self.s[i + 1] == ch(">") } }
+        return index(piEnds ?? [], q)
+    }
+
+    private func cdataEnd(_ q: Int) -> Int {
+        if cdataEnds == nil {
+            cdataEnds = nextWhere(n) { i in i + 2 < self.n && self.s[i] == ch("]") && self.s[i + 1] == ch("]") && self.s[i + 2] == ch(">") }
+        }
+        return index(cdataEnds ?? [], q)
+    }
+
+    private func gt(_ q: Int) -> Int {
+        if gts == nil { gts = nextWhere(n) { i in self.s[i] == ch(">") } }
+        return index(gts ?? [], q)
+    }
+
+    private func hrefStop(_ q: Int) -> Int {
+        if hrefStops == nil {
+            hrefStops = nextWhere(n) { i in self.s[i] == ch(" ") || self.s[i] == ch("\t") || self.s[i] == ch("\n") || self.s[i] <= 0x1F }
+        }
+        return index(hrefStops ?? [], q)
+    }
+
+    private func nonBlank(_ q: Int) -> Int {
+        if nonBlanks == nil { nonBlanks = nextWhere(n) { i in self.s[i] != ch(" ") && self.s[i] != ch("\t") } }
+        return index(nonBlanks ?? [], q)
+    }
+
+    private func nonSpace(_ q: Int) -> Int {
+        if nonSpaces == nil { nonSpaces = nextWhere(n) { i in !CharClasses.isJsSpace(self.s[i]) } }
+        return index(nonSpaces ?? [], q)
+    }
+
+    private func closerIndex(_ c: UInt16) -> Int { c == ch("\"") ? 0 : c == ch("'") ? 1 : 2 }
+
+    private func titleIndexes() {
+        if unescaped != nil { return }
+        let closers = [ch("\""), ch("'"), ch(")")]
+        var u: [[Int]] = []
+        var c: [[Int]] = []
+        for k in 0..<3 {
+            let closer = closers[k]
+            u.append(nextWhere(n) { i in self.s[i] == closer && i > 0 && self.s[i - 1] != ch("\\") })
+            var last = [Int](repeating: MarkedInline.none, count: n + 1)
+            var found = MarkedInline.none
+            for i in 0...n {
+                if i < n && s[i] == closer {
+                    let e = nonSpace(i + 1)
+                    if e < n && s[e] == ch(")") { found = i }
+                }
+                last[i] = found
+            }
+            c.append(last)
+        }
+        unescaped = u
+        closing = c
+    }
 
     /// The unit at `i`, or 0 out of range.
     func at(_ i: Int) -> UInt16 { i >= 0 && i < s.count ? s[i] : 0 }
@@ -83,6 +357,7 @@ private final class MarkedLexer {
 
     /// One token of frame `f`, as inlineTokens' loop takes it.
     private func step(_ f: MarkedFrame) {
+        frame = f
         if !f.keepPrev { f.prevChar = MarkedInline.none }
         f.keepPrev = false
         let i = f.pos
@@ -114,7 +389,7 @@ private final class MarkedLexer {
             emitRaw(f, 1)
             return
         }
-        if let em = emStrong(f, i) {
+        if stack.count < MarkedInline.maxDepth, let em = emStrong(f, i) {
             let rawLength = em[0]
             let strong = em[1] == 0
             let d = strong ? 2 : 1
@@ -146,23 +421,6 @@ private final class MarkedLexer {
     }
 
     // MARK: Characters
-
-    /// The code point at `i` of `t` (a pair read whole only when both halves are before `end`).
-    func cp(_ t: [UInt16], _ i: Int, _ end: Int) -> Int {
-        let c = i >= 0 && i < t.count ? t[i] : 0
-        if c >= 0xD800 && c <= 0xDBFF && i + 1 < end && i + 1 < t.count {
-            let d = t[i + 1]
-            // parity: c and d are UTF-16 units.
-            if d >= 0xDC00 && d <= 0xDFFF { return 0x10000 + ((Int(c) - 0xD800) << 10) + (Int(d) - 0xDC00) }
-        }
-        return Int(c)
-    }
-
-    func cpLen(_ t: [UInt16], _ i: Int, _ end: Int) -> Int { cp(t, i, end) >= 0x10000 ? 2 : 1 }
-
-    func isSpace(_ cp: Int) -> Bool { cp >= 0 && cp < 0x10000 && CharClasses.isJsSpace(UInt16(cp)) }
-
-    func isPunct(_ cp: Int) -> Bool { MermaidTables.isPunctuationOrSymbol(cp) }
 
     func isAsciiPunctuation(_ c: UInt16) -> Bool {
         (c >= ch("!") && c <= ch("/")) || (c >= ch(":") && c <= ch("@")) || (c >= ch("[") && c <= ch("`")) || (c >= ch("{") && c <= ch("~"))
@@ -202,24 +460,28 @@ private final class MarkedLexer {
     /// span and HTML tag becomes `[aaa]` of its length (blockSkip). An escaped astral character makes
     /// the copy shorter, as in marked.
     func mask(_ start: Int, _ end: Int) -> [UInt16] {
-        var n: [UInt16] = start < end ? Array(s[max(0, start)..<min(end, s.count)]) : []
-        // anyPunctuation, with the regex's lastIndex kept from the text before each replacement.
-        var last = 0
-        while true {
-            var p = last
-            var found = -1
-            while p < n.count {
-                if n[p] == ch("\\") && p + 1 < n.count && isPunct(cp(n, p + 1, n.count)) {
-                    found = p
-                    break
-                }
-                p += cpLen(n, p, n.count)
+        var n: [UInt16] = []
+        let lo = max(0, start)
+        let hi = min(end, s.count)
+        n.reserveCapacity(max(0, hi - lo))
+        // anyPunctuation, with the regex's lastIndex kept from the text before each replacement: in one
+        // pass over the text, so the search goes on that many units past the `++` (one more after an
+        // astral character, whose match is a unit longer than its replacement).
+        var copied = lo
+        var q = lo
+        while q < hi {
+            if s[q] == ch("\\") && q + 1 < hi && isPunct(cp(s, q + 1, hi)) {
+                let matchLength = 1 + cpLen(s, q + 1, hi)
+                if copied < q { n.append(contentsOf: s[copied..<q]) }
+                n.append(ch("+"))
+                n.append(ch("+"))
+                copied = min(q + matchLength, hi)
+                q = copied + (matchLength - 2)
+                continue
             }
-            if found < 0 { break }
-            let matchLength = 1 + cpLen(n, found + 1, n.count)
-            n.replaceSubrange(found..<min(n.count, found + matchLength), with: [ch("+"), ch("+")])
-            last = found + matchLength
+            q += cpLen(s, q, hi)
         }
+        if copied < hi { n.append(contentsOf: s[copied..<hi]) }
         // blockSkip.
         var p = 0
         while p < n.count {
@@ -358,33 +620,52 @@ private final class MarkedLexer {
         let m = f.masked
         let srcLength = end - i
         let from = max(0, m.count - srcLength + lLength)
-        let ms: [UInt16] = from < m.count ? Array(m[from...]) : []
+        let ast = c == ch("*")
+        let delims: MarkedDelims
+        if let known = ast ? f.ast : f.und {
+            delims = known
+        } else {
+            delims = MarkedDelims(m, ast)
+            if ast { f.ast = delims } else { f.und = delims }
+        }
+        // The regex runs over the masked text from `from` (as marked's over its tail): first the
+        // alternative anchored there, then the matches from where each ends.
+        let none = MarkedInline.none
+        let anchored = anchoredEnd(m, from, ast)
+        var node = anchored >= 0 ? delims.next[anchored] : delims.next[min(from, m.count)]
+        if node == none || lLength + delims.least[lLength % 3][node] > 0 { return nil }
         var delimTotal = lLength
         var midDelimTotal = 0
-        var last = 0
-        let ast = c == ch("*")
-        while true {
-            guard let r = rDelim(ms, last, ast) else { return nil }
-            last = r[1]
-            let group = r[2]
-            if group == 0 { continue }
-            var rLength = r[4] - r[3]
+        while node != none {
+            let group = delims.group[node]
+            let following = delims.next[delims.matchEnd[node]]
+            if group == 0 {
+                node = following
+                continue
+            }
+            var rLength = delims.rLen[node]
             if group == 3 || group == 4 {
                 delimTotal += rLength
+                node = following
                 continue
             } else if group == 5 || group == 6 {
                 if lLength % 3 != 0 && (lLength + rLength) % 3 == 0 {
                     midDelimTotal += rLength
+                    node = following
                     continue
                 }
             }
             delimTotal -= rLength
-            if delimTotal > 0 { continue }
+            if delimTotal > 0 {
+                node = following
+                continue
+            }
             rLength = min(rLength, rLength + delimTotal + midDelimTotal)
-            let lastCharLength = cpLen(ms, r[0], ms.count)
-            let rawLength = min(srcLength, lLength + r[0] + lastCharLength + rLength)
+            let lastCharLength = cpLen(m, node, m.count)
+            let rawLength = min(srcLength, lLength + (node - from) + lastCharLength + rLength)
             return [rawLength, min(lLength, rLength) % 2 == 1 ? 1 : 0]
         }
+        return nil
     }
 
     /// marked's `punctuation` rule on the character before a delimiter: white space, punctuation or a symbol, not `*` or `_`.
@@ -394,77 +675,28 @@ private final class MarkedLexer {
         return isSpace(unit) || isPunct(unit)
     }
 
-    /// The next match of emStrongRDelimAst (`ast`) or emStrongRDelimUnd in `m` at or after `from`, as a
-    /// global regex finds it: start, end, the capture group that matched (0 for none, 1 to 6), and the
-    /// group's start and end; nil when there is none.
-    private func rDelim(_ m: [UInt16], _ from: Int, _ ast: Bool) -> [Int]? {
+    /// The right-delimiter regex's alternative anchored at the start of the text after a left delimiter,
+    /// at `from` in `m`: `^[^_*]*?__[^_*]*?\*[^_*]*?(?=__)` (for `_`: the same with `**` and `_`). Where its
+    /// match ends, or `none`. The other alternatives are `MarkedDelims`': (?!d)punct(d+)(?=\s|$) is group
+    /// 1, notPunctSpace(d+)(?!d)(?=punctSpace|$) 2, (?!d)punctSpace(d+)(?=notPunctSpace) 3,
+    /// \s(d+)(?!d)(?=punct) 4, (?!d)punct(d+)(?!d)(?=punct) 5, notPunctSpace(\*+)(?=notPunctSpace) 6 (for
+    /// `*` only), and [^d]+(?=[^d]) none.
+    private func anchoredEnd(_ m: [UInt16], _ from: Int, _ ast: Bool) -> Int {
+        let len = m.count
         let d = ast ? ch("*") : ch("_")
-        let len = m.count
-        var p = from
-        while p < len {
-            if let r = rDelimAt(m, p, ast, d) { return r }
-            p += cpLen(m, p, len)
-        }
-        return nil
-    }
-
-    private func notPunctSpace(_ cp: Int, _ ast: Bool) -> Bool { (!isSpace(cp) && !isPunct(cp)) || (ast && cp == Int(ch("~"))) }
-
-    private func punctSpace(_ cp: Int, _ ast: Bool) -> Bool { (isSpace(cp) || isPunct(cp)) && !(ast && cp == Int(ch("~"))) }
-
-    private func punctOnly(_ cp: Int, _ ast: Bool) -> Bool { isPunct(cp) && !(ast && cp == Int(ch("~"))) }
-
-    private func rDelimAt(_ m: [UInt16], _ p: Int, _ ast: Bool, _ d: UInt16) -> [Int]? {
-        let len = m.count
         let other = ast ? ch("_") : ch("*")
-        if p == 0 {
-            // ^[^_*]*?__[^_*]*?\*[^_*]*?(?=__) (for `_`: the same with ** and _).
-            var q = 0
+        var q = from
+        while q < len && m[q] != ch("_") && m[q] != ch("*") { q += 1 }
+        if q + 1 < len && m[q] == other && m[q + 1] == other {
+            q += 2
             while q < len && m[q] != ch("_") && m[q] != ch("*") { q += 1 }
-            if q + 1 < len && m[q] == other && m[q + 1] == other {
-                q += 2
+            if q < len && m[q] == d {
+                q += 1
                 while q < len && m[q] != ch("_") && m[q] != ch("*") { q += 1 }
-                if q < len && m[q] == d {
-                    q += 1
-                    while q < len && m[q] != ch("_") && m[q] != ch("*") { q += 1 }
-                    if q + 1 < len && m[q] == other && m[q + 1] == other { return [0, q, 0, 0, 0] }
-                }
+                if q + 1 < len && m[q] == other && m[q + 1] == other { return q }
             }
         }
-        let c0 = cp(m, p, len)
-        // [^d]+(?=[^d]): a run of other characters, all but its last.
-        // parity: d is a UTF-16 unit.
-        if c0 != Int(d) {
-            var q = p
-            var count = 0
-            var lastStart = p
-            while q < len && m[q] != d {
-                lastStart = q
-                q += cpLen(m, q, len)
-                count += 1
-            }
-            if count >= 2 { return [p, lastStart, 0, 0, 0] }
-        }
-        let l0 = cpLen(m, p, len)
-        let runStart = p + l0
-        var runEnd = runStart
-        while runEnd < len && m[runEnd] == d { runEnd += 1 }
-        // parity: d is a UTF-16 unit.
-        if runEnd == runStart || c0 == Int(d) { return nil }
-        let after = runEnd < len ? cp(m, runEnd, len) : MarkedInline.none
-        // (?!d)punct(d+)(?=\s|$)
-        if punctOnly(c0, ast) && (after == MarkedInline.none || isSpace(after)) { return [p, runEnd, 1, runStart, runEnd] }
-        // notPunctSpace(d+)(?!d)(?=punctSpace|$)
-        if notPunctSpace(c0, ast) && (after == MarkedInline.none || punctSpace(after, ast)) { return [p, runEnd, 2, runStart, runEnd] }
-        // (?!d)punctSpace(d+)(?=notPunctSpace)
-        if punctSpace(c0, ast) && after != MarkedInline.none && notPunctSpace(after, ast) { return [p, runEnd, 3, runStart, runEnd] }
-        // \s(d+)(?!d)(?=punct)
-        if isSpace(c0) && after != MarkedInline.none && punctOnly(after, ast) { return [p, runEnd, 4, runStart, runEnd] }
-        // (?!d)punct(d+)(?!d)(?=punct)
-        if punctOnly(c0, ast) && after != MarkedInline.none && punctOnly(after, ast) { return [p, runEnd, 5, runStart, runEnd] }
-        // notPunctSpace(\*+)(?=notPunctSpace), for `*` only
-        if ast && notPunctSpace(c0, true) && after != MarkedInline.none && notPunctSpace(after, true) { return [p, runEnd, 6, runStart, runEnd] }
-        return nil
+        return MarkedInline.none
     }
 
     // MARK: The other tokenizers, each anchored at `i` and ending by `end`; a length, or 0
@@ -473,14 +705,11 @@ private final class MarkedLexer {
     func tag(_ i: Int, _ end: Int) -> Int {
         if at(i) != ch("<") || i + 1 >= end { return 0 }
         if startsWith(i, end, "<!--") {
-            var q = i + 4
+            let q = i + 4
             if q < end && at(q) == ch(">") { return q + 1 - i }
             if q + 1 < end && at(q) == ch("-") && at(q + 1) == ch(">") { return q + 2 - i }
-            while q + 2 < end {
-                if at(q) == ch("-") && at(q + 1) == ch("-") && at(q + 2) == ch(">") { return q + 3 - i }
-                q += 1
-            }
-            return 0
+            let e = commentEnd(q)
+            return e + 2 < end ? e + 3 - i : 0
         }
         if at(i + 1) == ch("/") {
             var q = i + 2
@@ -530,40 +759,56 @@ private final class MarkedLexer {
             }
         }
         if at(i + 1) == ch("?") {
-            var q = i + 2
-            while q + 1 < end {
-                if at(q) == ch("?") && at(q + 1) == ch(">") { return q + 2 - i }
-                q += 1
-            }
-            return 0
+            let e = piEnd(i + 2)
+            return e + 1 < end ? e + 2 - i : 0
         }
         if at(i + 1) == ch("!") {
             if startsWith(i, end, "<![CDATA[") {
-                var q = i + 9
-                while q + 2 < end {
-                    if at(q) == ch("]") && at(q + 1) == ch("]") && at(q + 2) == ch(">") { return q + 3 - i }
-                    q += 1
-                }
-                return 0
+                let e = cdataEnd(i + 9)
+                return e + 2 < end ? e + 3 - i : 0
             }
             var q = i + 2
             if q >= end || !isAsciiAlpha(at(q)) { return 0 }
             while q < end && isAsciiAlpha(at(q)) { q += 1 }
             if q >= end || !CharClasses.isJsSpace(at(q)) { return 0 }
-            q += 1
-            while q < end {
-                if at(q) == ch(">") { return q + 1 - i }
-                q += 1
-            }
+            let e = gt(q + 1)
+            if e < end { return e + 1 - i }
         }
         return 0
     }
 
     /// A link label (marked's `_label`) from `q0`, up to its `]`: nested `[…]`, escapes, code spans and
-    /// other characters, lazily. The index of the `]`, or -1.
+    /// other characters, lazily. The index of the `]`, or -1. The walk depends only on where it is and on
+    /// `end` (the frame's), so its answer is kept for every position it passed: each link and reference
+    /// link tried in the frame walks only text no earlier one did.
     private func labelEnd(_ q0: Int, _ end: Int) -> Int {
+        guard let f = frame, f.end == end else {
+            var none: [Int] = []
+            return labelSteps(q0, end, &none, false)
+        }
+        var memo = f.labelEnds ?? [Int](repeating: MarkedInline.unknown, count: end + 1)
+        f.labelEnds = nil
+        let answer = labelSteps(q0, end, &memo, true)
+        f.labelEnds = memo
+        return answer
+    }
+
+    private func labelSteps(_ q0: Int, _ end: Int, _ memo: inout [Int], _ remember: Bool) -> Int {
+        var passed: [Int] = []
+        let answer = labelWalk(q0, end, memo, remember, &passed)
+        if remember {
+            for q in passed where q >= 0 && q < memo.count { memo[q] = answer }
+        }
+        return answer
+    }
+
+    private func labelWalk(_ q0: Int, _ end: Int, _ memo: [Int], _ remember: Bool, _ passed: inout [Int]) -> Int {
         var q = q0
         while q < end {
+            if remember && q >= 0 && q < memo.count {
+                if memo[q] != MarkedInline.unknown { return memo[q] }
+                passed.append(q)
+            }
             let c = at(q)
             if c == ch("]") { return q }
             if c == ch("[") {
@@ -637,46 +882,60 @@ private final class MarkedLexer {
                 if after > 0 { return linkChecked(i, labelStart, close, hrefStart, e + 1, after) }
             }
         }
-        var longest = h
-        while longest < end && at(longest) != ch(" ") && at(longest) != ch("\t") && at(longest) != ch("\n") && at(longest) > 0x1F { longest += 1 }
-        var e = longest
-        while e >= h {
-            let after = linkTail(e, end)
-            if after > 0 { return linkChecked(i, labelStart, close, hrefStart, e, after) }
-            e -= 1
-        }
+        // The longest run that lets a title and `)` follow: the last end at or before the run's end.
+        let longest = min(hrefStop(h), end)
+        let e = lastTail(longest, end)
+        if e >= h { return linkChecked(i, labelStart, close, hrefStart, e, linkTail(e, end)) }
         return 0
     }
 
-    /// After a link destination at `q`: an optional title, then `\s*\)`. The end, or 0.
+    /// The last position at or before `x` where `linkTail` matches, or `none`: from the frame's index of
+    /// them (built at its first link), so a destination costs its run's length once, not at every link
+    /// tried in it.
+    private func lastTail(_ x: Int, _ end: Int) -> Int {
+        guard let f = frame, f.end == end, x >= f.start else {
+            var e = x
+            while e >= 0 && linkTail(e, end) <= 0 { e -= 1 }
+            return e >= 0 ? e : MarkedInline.none
+        }
+        if f.tails == nil {
+            var a = [Int](repeating: MarkedInline.none, count: max(0, end - f.start + 1))
+            var last = MarkedInline.none
+            var q = f.start
+            while q <= end {
+                if linkTail(q, end) > 0 { last = q }
+                a[q - f.start] = last
+                q += 1
+            }
+            f.tails = a
+        }
+        guard let tails = f.tails, x - f.start < tails.count else { return MarkedInline.none }
+        return tails[x - f.start]
+    }
+
+    /// After a link destination at `q`: an optional title, then `\s*\)`. The end, or 0. The title's
+    /// closers that the content can reach are those up to the first not after a backslash (or right
+    /// after the opener), and the furthest of them that white space and `)` follow wins: both come from
+    /// indexes of `s`, so this takes constant time.
     private func linkTail(_ q: Int, _ end: Int) -> Int {
         // (?:[ \t]*(?:\n[ \t]*)?)(title) first.
-        var t = q
-        while t < end && (at(t) == ch(" ") || at(t) == ch("\t")) { t += 1 }
-        if t < end && at(t) == ch("\n") {
-            t += 1
-            while t < end && (at(t) == ch(" ") || at(t) == ch("\t")) { t += 1 }
-        }
+        var t = min(nonBlank(q), end)
+        if t < end && at(t) == ch("\n") { t = min(nonBlank(t + 1), end) }
         if t < end && (at(t) == ch("\"") || at(t) == ch("'") || at(t) == ch("(")) {
             let closer = at(t) == ch("(") ? ch(")") : at(t)
-            // Closers that the content can reach, furthest first.
-            var candidates: [Int] = []
-            var r = t + 1
-            while r < end {
-                if at(r) == closer {
-                    candidates.append(r)
-                    if r == t + 1 || at(r - 1) != ch("\\") { break }
+            titleIndexes()
+            let k = closerIndex(closer)
+            if let unescaped, let closing, k < unescaped.count, k < closing.count {
+                let first = t + 1 < end && at(t + 1) == closer ? t + 1 : (t + 2 <= n ? unescaped[k][t + 2] : n)
+                let upper = first < end ? first : end - 1
+                if upper > t && upper <= n {
+                    var r = closing[k][upper]
+                    while r > t && nonSpace(r + 1) >= end { r = r > 0 ? closing[k][r - 1] : MarkedInline.none }
+                    if r > t { return nonSpace(r + 1) + 1 }
                 }
-                r += 1
-            }
-            for candidate in candidates.reversed() {
-                var e = candidate + 1
-                while e < end && CharClasses.isJsSpace(at(e)) { e += 1 }
-                if e < end && at(e) == ch(")") { return e + 1 }
             }
         }
-        var e = q
-        while e < end && CharClasses.isJsSpace(at(e)) { e += 1 }
+        let e = nonSpace(q)
         return e < end && at(e) == ch(")") ? e + 1 : 0
     }
 
@@ -809,16 +1068,44 @@ private final class MarkedLexer {
         let count = q - i
         if count > 2 || q >= end || CharClasses.isJsSpace(at(q)) { return 0 }
         // Lazily: content elements (an escape pair or one other character), the last not white
-        // space, ~ or \, then the same tildes and no tilde after them.
+        // space, ~ or \, then the same tildes and no tilde after them. The walk depends only on where
+        // it is, the tildes and `end` (the frame's), so its answer is kept for every position it passed.
+        guard let f = frame, f.end == end else {
+            var none: [Int] = []
+            let stop = delSteps(q, end, count, &none, false)
+            return stop > 0 ? stop - i : 0
+        }
+        var memo = (count == 1 ? f.dels1 : f.dels2) ?? [Int](repeating: MarkedInline.unknown, count: end + 1)
+        if count == 1 { f.dels1 = nil } else { f.dels2 = nil }
+        let stop = delSteps(q, end, count, &memo, true)
+        if count == 1 { f.dels1 = memo } else { f.dels2 = memo }
+        return stop > 0 ? stop - i : 0
+    }
+
+    /// `del`'s walk from `q`: where the strikethrough ends, or 0 for none.
+    private func delSteps(_ q: Int, _ end: Int, _ count: Int, _ memo: inout [Int], _ remember: Bool) -> Int {
+        var passed: [Int] = []
+        let stop = delWalk(q, end, count, memo, remember, &passed)
+        if remember {
+            for e in passed where e >= 0 && e < memo.count { memo[e] = stop }
+        }
+        return stop
+    }
+
+    private func delWalk(_ q: Int, _ end: Int, _ count: Int, _ memo: [Int], _ remember: Bool, _ passed: inout [Int]) -> Int {
         var e = q
         while e < end {
+            if remember && e >= 0 && e < memo.count {
+                if memo[e] != MarkedInline.unknown { return memo[e] }
+                passed.append(e)
+            }
             let step = at(e) == ch("\\") && e + 1 < end ? 2 : 1
             let lastOk = step == 2 || (!CharClasses.isJsSpace(at(e)) && at(e) != ch("~") && at(e) != ch("\\"))
             let next = e + step
             if lastOk && next + count <= end {
                 var tildes = true
                 for k in 0..<count where at(next + k) != ch("~") { tildes = false }
-                if tildes && (next + count >= end || at(next + count) != ch("~")) { return next + count - i }
+                if tildes && (next + count >= end || at(next + count) != ch("~")) { return next + count }
             }
             if at(e) == ch("\\") && e + 1 >= end { return 0 }
             e = next
@@ -846,8 +1133,7 @@ private final class MarkedLexer {
         // An address: local@label(.label)+ with labels of letters, digits and inner hyphens.
         while q < end && isEmailLocal(at(q)) { q += 1 }
         if q == i + 1 || q >= end || at(q) != ch("@") { return 0 }
-        var close = q + 1
-        while close < end && at(close) != ch(">") { close += 1 }
+        let close = gt(q + 1)
         if close >= end { return 0 }
         if !domainLabels(q + 1, close) { return 0 }
         return close + 1 - i
@@ -890,9 +1176,9 @@ private final class MarkedLexer {
             if q >= end || !(isAsciiAlnum(at(q)) || at(q) == ch("-")) { return 0 }
             var e = q
             while e < end && !CharClasses.isJsSpace(at(e)) && at(e) != ch("<") { e += 1 }
-            // _backpedal until it stops changing.
-            var text = Array(s[i..<e])
-            while true {
+            // _backpedal until it stops changing, at most maxBackpedal times.
+            var text = i < e ? Array(s[i..<e]) : []
+            for _ in 0..<MarkedInline.maxBackpedal {
                 let back = backpedal(text)
                 if back == text.count { break }
                 text = Array(text[0..<back])
@@ -905,38 +1191,29 @@ private final class MarkedLexer {
         if p == i || p >= end || at(p) != ch("@") { return 0 }
         var e = p + 1
         while e < end && (isAsciiAlnum(at(e)) || at(e) == ch("-") || at(e) == ch("_") || at(e) == ch(".")) { e += 1 }
-        // The longest end that the domain pattern takes whole, with no - or _ after it.
-        var cand = e
-        while cand > p + 1 {
-            if emailDomain(p + 1, cand) && (cand >= end || (at(cand) != ch("-") && at(cand) != ch("_"))) { return cand - i }
+        // The longest end that the domain pattern takes whole, with no - or _ after it. Every unit from
+        // p + 1 to e is a letter, digit, -, _ or dot, so an end b takes the pattern whole when a dot
+        // after the first unit comes before b - 1, the unit before b is a letter or digit, and so is the
+        // one before every dot after the first (no label after the first ends otherwise): so b is at
+        // most the first such dot that is not, and the ends are tried down from there.
+        var firstDot = p + 1
+        while firstDot < e && at(firstDot) != ch(".") { firstDot += 1 }
+        if firstDot == p + 1 || firstDot >= e { return 0 }
+        var top = e
+        var k = firstDot + 1
+        while k < e {
+            if at(k) == ch(".") && !isAsciiAlnum(at(k - 1)) {
+                top = k
+                break
+            }
+            k += 1
+        }
+        var cand = top
+        while cand > firstDot + 1 {
+            if isAsciiAlnum(at(cand - 1)) && (cand >= end || (at(cand) != ch("-") && at(cand) != ch("_"))) { return cand - i }
             cand -= 1
         }
         return 0
-    }
-
-    private func emailDomain(_ a: Int, _ b: Int) -> Bool {
-        var e = a
-        while e < b && at(e) != ch(".") { e += 1 }
-        if e == a || e >= b { return false }
-        var k = a
-        while k < e {
-            if !(isAsciiAlnum(at(k)) || at(k) == ch("-") || at(k) == ch("_")) { return false }
-            k += 1
-        }
-        var p = e
-        while p < b {
-            // \.[a-zA-Z0-9-_]*[a-zA-Z0-9]
-            var r = p + 1
-            while r < b && at(r) != ch(".") { r += 1 }
-            if r == p + 1 || !isAsciiAlnum(at(r - 1)) { return false }
-            var j = p + 1
-            while j < r {
-                if !(isAsciiAlnum(at(j)) || at(j) == ch("-") || at(j) == ch("_")) { return false }
-                j += 1
-            }
-            p = r
-        }
-        return true
     }
 
     /// One pass of marked's `_backpedal` over `t`:
@@ -1005,15 +1282,20 @@ private final class MarkedLexer {
         }
     }
 
+    // The ends of runs of spaces and of an address's local characters, which inlineText looks past at
+    // every character it takes: indexed, or a long run costs its length at each.
+    private var spaceRuns: [Int]?
+    private var localRuns: [Int]?
+
     private func spacesThenBreak(_ q: Int, _ end: Int) -> Bool {
-        var r = q
-        while r < end && at(r) == ch(" ") { r += 1 }
+        if spaceRuns == nil { spaceRuns = nextWhere(n) { i in self.s[i] != ch(" ") } }
+        let r = min(index(spaceRuns ?? [], q), end)
         return r - q >= 2 && r < end && at(r) == ch("\n")
     }
 
     private func emailAhead(_ q: Int, _ end: Int) -> Bool {
-        var r = q
-        while r < end && isEmailLocal(at(r)) { r += 1 }
+        if localRuns == nil { localRuns = nextWhere(n) { i in !self.isEmailLocal(self.s[i]) } }
+        let r = min(index(localRuns ?? [], q), end)
         return r > q && r < end && at(r) == ch("@")
     }
 }

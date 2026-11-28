@@ -1,0 +1,11 @@
+{
+  "description": "A journey task with 400 actors: each dot and legend entry looked up its actor among all of them, quadratic in the actors (the 2026-11-27 design review).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A classDef of 50 declarations on 15 requirement elements, which Mermaid's database copies onto each: each element resolved them all; each distinct list is now resolved once.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

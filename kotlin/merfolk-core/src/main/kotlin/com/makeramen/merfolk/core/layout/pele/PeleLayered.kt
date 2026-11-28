@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.core.layout.pele
 
+import com.makeramen.merfolk.core.Js
+import com.makeramen.merfolk.core.StableSort
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -11,7 +13,7 @@ import kotlin.math.min
 // comments, so an upstream diff can be applied by hand. Port changes line by line to the Swift twin.
 // Differences from upstream, all without effect on the result:
 //  - typed arrays are IntArray/DoubleArray; Uint8Array flags are IntArray or BooleanArray;
-//  - JavaScript arrays of numbers are IntList/DoubleList; sorts go through StableSort (PeleJs.kt);
+//  - JavaScript arrays of numbers are IntList/DoubleList; sorts go through StableSort (Js.kt);
 //  - a Set or Map that is only looked up is a HashSet/HashMap or a flag array; none is iterated;
 //  - functions that return two numbers return them one at a time, or in a small array;
 //  - [Work] is charged at loop level (PeleLayout.kt) and throws [Stopped] to end the layout;

@@ -4,15 +4,12 @@ import com.makeramen.merfolk.core.layout.pele.CEdge
 import com.makeramen.merfolk.core.layout.pele.CNode
 import com.makeramen.merfolk.core.layout.pele.Crossings
 import com.makeramen.merfolk.core.layout.pele.Dir
-import com.makeramen.merfolk.core.layout.pele.EdgePath
 import com.makeramen.merfolk.core.layout.pele.DoubleList
-import com.makeramen.merfolk.core.layout.pele.IntCompare
+import com.makeramen.merfolk.core.layout.pele.EdgePath
 import com.makeramen.merfolk.core.layout.pele.IntList
-import com.makeramen.merfolk.core.layout.pele.Js
 import com.makeramen.merfolk.core.layout.pele.LayeredOptions
 import com.makeramen.merfolk.core.layout.pele.PathOp
 import com.makeramen.merfolk.core.layout.pele.PeleLayout
-import com.makeramen.merfolk.core.layout.pele.StableSort
 import com.makeramen.merfolk.core.layout.pele.cnode
 import com.makeramen.merfolk.core.layout.pele.endSide
 import com.makeramen.merfolk.core.layout.pele.markerTrim

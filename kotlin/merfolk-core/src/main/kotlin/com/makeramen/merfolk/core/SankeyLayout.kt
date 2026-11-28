@@ -1,8 +1,5 @@
 package com.makeramen.merfolk.core
 
-import com.makeramen.merfolk.core.layout.pele.IntCompare
-import com.makeramen.merfolk.core.layout.pele.StableSort
-
 // The Sankey layout: d3-sankey 0.12.3's `sankey()` (src/sankey.js and src/align.js, BSD-3-Clause,
 // Copyright 2015, Mike Bostock; see THIRD_PARTY_NOTICES.md), as Mermaid 12.2.0's sankey renderer runs
 // it: node ids, `nodeWidth`, `nodePadding`, the alignment, the extent [[0, 0], [width, height]], six

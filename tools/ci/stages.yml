@@ -122,6 +122,7 @@ shared_stems:
   - EstimatedSize
   - Families
   - HitTest
+  - Js
   - JsNumber
   - LangiumTerminals
   - LayoutGraph

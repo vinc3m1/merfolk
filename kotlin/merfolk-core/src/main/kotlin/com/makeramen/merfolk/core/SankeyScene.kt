@@ -383,7 +383,11 @@ internal object SankeyScene {
         // Reading order: column by column, top to bottom, each node followed by the links leaving it
         // in the order they leave (top to bottom).
         val order = IntArray(n) { it }
-        StableSortHelper.sortNodes(order, l)
+        val layers = l.layer
+        val tops = l.ny0
+        StableSort.sort(order, 0, order.size) { a, b ->
+            if (layers[a] != layers[b]) layers[a] - layers[b] else SankeyLayout.order(tops[a] - tops[b], 0)
+        }
         var next = 0
         val nodeOrder = IntArray(n)
         val linkOrder = IntArray(model.links.size) { -1 }
@@ -612,21 +616,5 @@ internal object SankeyScene {
         val kept = keptLinks(model, control) ?: return EstimatedSize.ZERO
         val scene = build(model, kept, TestTextMeasurer(), false, Theme.NEO_LITE, control, viewport, policy) ?: return EstimatedSize.ZERO
         return EstimatedSize(scene.width, scene.height)
-    }
-
-    /** The nodes in reading order: by column, then top to bottom (ties in model order). */
-    private object StableSortHelper {
-        fun sortNodes(order: IntArray, l: SankeyLayout) {
-            com.makeramen.merfolk.core.layout.pele.StableSort.sort(
-                order, 0, order.size,
-                com.makeramen.merfolk.core.layout.pele.IntCompare { a, b ->
-                    if (l.layer[a] != l.layer[b]) {
-                        l.layer[a] - l.layer[b]
-                    } else {
-                        SankeyLayout.order(l.ny0[a] - l.ny0[b], 0)
-                    }
-                },
-            )
-        }
     }
 }

@@ -10,10 +10,11 @@ import kotlin.math.sqrt
 // conversions are JsNumber's; its string trim is MermaidLexing.jsTrim.
 //
 // Arithmetic and sqrt only (tools/check-float-ops.sh). kotlin.math min, max, abs and floor already
-// behave as JavaScript's do on NaN and on signed zeros; the Swift twin needs its own min and max,
-// since Swift.min and Swift.max do not.
+// behave as JavaScript's do on NaN and on signed zeros; Js.min and Js.max are kotlin.math's, named
+// here so that a family reads the same in both languages (the Swift twin needs its own, since
+// Swift.min and Swift.max do not). The Pele port calls kotlin.math's directly.
 
-/** JavaScript's rounding, two-argument hypot, sign and `||` on numbers, as V8 computes them. */
+/** JavaScript's rounding, two-argument hypot, sign, min, max and `||` on numbers, as V8 computes them. */
 internal object Js {
     /**
      * JavaScript's round: the nearest integer, with halves going up (towards +∞), and -0 for
@@ -57,6 +58,12 @@ internal object Js {
 
     /** `Object.is` for numbers: NaN is itself, and 0 is not -0. */
     fun same(a: Double, b: Double): Boolean = if (a.isNaN()) b.isNaN() else a == b && (a != 0.0 || (1.0 / a == 1.0 / b))
+
+    /** JavaScript's two-argument min: NaN if either is NaN, and -0 over +0 (kotlin.math's is the same). */
+    fun min(a: Double, b: Double): Double = kotlin.math.min(a, b)
+
+    /** JavaScript's two-argument max: NaN if either is NaN, and +0 over -0 (kotlin.math's is the same). */
+    fun max(a: Double, b: Double): Double = kotlin.math.max(a, b)
 }
 
 /** Compares two ints (node or edge indices): negative, zero or positive, like a JavaScript comparator. */

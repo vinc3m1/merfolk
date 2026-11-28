@@ -319,8 +319,8 @@ internal object RadarScene {
         if (model.max == null) {
             for (c in model.curves) {
                 var m = Double.NEGATIVE_INFINITY
-                for (e in c.entries) m = XyChartParser.jsMax(m, e)
-                maxValue = XyChartParser.jsMax(maxValue, m)
+                for (e in c.entries) m = Js.max(m, e)
+                maxValue = Js.max(maxValue, m)
             }
         }
         val minValue = model.min
@@ -367,7 +367,7 @@ internal object RadarScene {
             }
             val pts = ArrayList<Point>(n)
             for (k in 0 until n) {
-                val clipped = XyChartParser.jsMin(XyChartParser.jsMax(c.entries[k], minValue), maxValue)
+                val clipped = Js.min(Js.max(c.entries[k], minValue), maxValue)
                 val r = (radius * (clipped - minValue)) / (maxValue - minValue)
                 pts.add(Point(r * cosA[k], r * sinA[k]))
             }

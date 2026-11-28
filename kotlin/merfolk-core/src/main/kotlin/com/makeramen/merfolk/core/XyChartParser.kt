@@ -377,18 +377,18 @@ internal class XyChartParser(private val ctx: ParseContext) {
         if (!hasSetXAxis) {
             val prevMin = if (xKind == XyChartAxisKind.LINEAR) xMin else Double.POSITIVE_INFINITY
             val prevMax = if (xKind == XyChartAxisKind.LINEAR) xMax else Double.NEGATIVE_INFINITY
-            setXAxisRange(jsMin(prevMin, 1.0), jsMax(prevMax, data.size.toDouble()))
+            setXAxisRange(Js.min(prevMin, 1.0), Js.max(prevMax, data.size.toDouble()))
         }
         if (xKind == XyChartAxisKind.BAND && data.size > xCategories.size) data = data.subList(0, xCategories.size)
         if (!hasSetYAxis) {
             var lo = Double.POSITIVE_INFINITY
             var hi = Double.NEGATIVE_INFINITY
             for (v in data) {
-                lo = jsMin(lo, v)
-                hi = jsMax(hi, v)
+                lo = Js.min(lo, v)
+                hi = Js.max(hi, v)
             }
-            yMin = jsMin(yMin, lo)
-            yMax = jsMax(yMax, hi)
+            yMin = Js.min(yMin, lo)
+            yMax = Js.max(yMax, hi)
         }
         val out = ArrayList<XyChartDatum>()
         if (xKind == XyChartAxisKind.BAND) {
@@ -400,22 +400,6 @@ internal class XyChartParser(private val ctx: ParseContext) {
             for (index in data.indices) out.add(XyChartDatum(JsNumber.string(xMin + index.toDouble() * step), data[index]))
         }
         return out
-    }
-
-    internal companion object {
-        /** JavaScript's smaller of two numbers (its `min`): NaN if either is, and -0 below +0. */
-        fun jsMin(a: Double, b: Double): Double {
-            if (a.isNaN() || b.isNaN()) return Double.NaN
-            if (a == b) return if (a == 0.0 && (1.0 / a) < 0.0) a else b
-            return if (a < b) a else b
-        }
-
-        /** JavaScript's larger of two numbers (its `max`): NaN if either is, and +0 above -0. */
-        fun jsMax(a: Double, b: Double): Double {
-            if (a.isNaN() || b.isNaN()) return Double.NaN
-            if (a == b) return if (a == 0.0 && (1.0 / a) > 0.0) a else b
-            return if (a > b) a else b
-        }
     }
 }
 

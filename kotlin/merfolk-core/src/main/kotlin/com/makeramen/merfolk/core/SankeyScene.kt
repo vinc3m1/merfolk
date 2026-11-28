@@ -252,14 +252,7 @@ internal object SankeyScene {
     }
 
     /** JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value). */
-    fun valueText(value: Double): String = JsNumber.string(jsRound(value * 100.0) / 100.0)
-
-    private fun jsRound(x: Double): Double {
-        if (x.isNaN() || x.isInfinite()) return x
-        val f = kotlin.math.floor(x)
-        val r = if (x - f >= 0.5) f + 1.0 else f
-        return if (r == 0.0 && x < 0.0) -0.0 else r
-    }
+    fun valueText(value: Double): String = JsNumber.string(Js.round(value * 100.0) / 100.0)
 
     private fun build(
         model: SankeyModel,

@@ -1,0 +1,10 @@
+{
+  "description": "A left-to-right self-loop below its node whose label is wider than the node and the padding: the diagram moves right to hold it (found by the invariant tests).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

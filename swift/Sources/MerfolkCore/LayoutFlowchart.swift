@@ -250,6 +250,8 @@ package enum LayoutFlowchart {
 
         var edges: [PositionedEdge] = []
         edges.reserveCapacity(model.edges.count)
+        // Edges between a cluster and something inside it, whose labels merfolk places (below).
+        var inner = [Bool](repeating: false, count: cedges.count)
         var loopSeen = [Int](repeating: 0, count: cnodes.count)
         for e in cedges.indices {
             let ce = cedges[e]
@@ -292,6 +294,7 @@ package enum LayoutFlowchart {
                 // along the part that shows.
                 ce.labelX = (route[0] + route[last]) / 2
                 ce.labelY = (route[1] + route[last + 1]) / 2
+                inner[e] = true
             }
             var points: [Point] = []
             points.reserveCapacity(route.count / 3)
@@ -306,20 +309,57 @@ package enum LayoutFlowchart {
             edges.append(PositionedEdge(points, axes, labelBox(ce, label), startSide, endSide, -1, false))
         }
         // A self-loop on a cluster reaches out of its box, which the layout did not grow for it
-        // (Pele grows only nodes): the diagram grows to the right and down to hold it and its label.
+        // (Pele grows only nodes), and the label of a self-loop, or of an edge between a cluster and
+        // its own member (placed above), can be wider or taller than the room the layout made for it:
+        // the diagram grows to the right and down to hold them, and when one reaches past the left or
+        // top edge, everything moves right or down to hold it, with the diagram's padding.
         var right = width
         var bottom = height
-        for edge in edges {
-            if edge.loop < 0 { continue }
-            for p in edge.points {
-                if p.x + margin > right { right = (p.x + margin).rounded(.up) }
-                if p.y + margin > bottom { bottom = (p.y + margin).rounded(.up) }
+        var minX = 0.0
+        var minY = 0.0
+        for e in edges.indices {
+            let edge = edges[e]
+            if edge.loop < 0 && !inner[e] { continue }
+            if edge.loop >= 0 {
+                for p in edge.points {
+                    if p.x + margin > right { right = (p.x + margin).rounded(.up) }
+                    if p.y + margin > bottom { bottom = (p.y + margin).rounded(.up) }
+                    if p.x < minX { minX = p.x }
+                    if p.y < minY { minY = p.y }
+                }
             }
             guard let label = edge.label else { continue }
             if label.x + label.width + margin > right { right = (label.x + label.width + margin).rounded(.up) }
             if label.y + label.height + margin > bottom { bottom = (label.y + label.height + margin).rounded(.up) }
+            if label.x < minX { minX = label.x }
+            if label.y < minY { minY = label.y }
+        }
+        if minX < 0.0 || minY < 0.0 {
+            let dx = minX < 0.0 ? (margin - minX).rounded(.up) : 0.0
+            let dy = minY < 0.0 ? (margin - minY).rounded(.up) : 0.0
+            return FlowLayoutOutcome(moved(PositionedLayout(right + dx, bottom + dy, nodes, clusters, edges), dx, dy), nil)
         }
         return FlowLayoutOutcome(PositionedLayout(right, bottom, nodes, clusters, edges), nil)
+    }
+
+    /// `layout` moved right by `dx` and down by `dy`; its size is already the moved one.
+    private static func moved(_ layout: PositionedLayout, _ dx: Double, _ dy: Double) -> PositionedLayout {
+        func box(_ b: Box) -> Box { Box(b.x + dx, b.y + dy, b.width, b.height) }
+        var nodes: [PositionedNode] = []
+        nodes.reserveCapacity(layout.nodes.count)
+        for n in layout.nodes { nodes.append(PositionedNode(n.centerX + dx, n.centerY + dy, n.width, n.height)) }
+        var clusters: [PositionedCluster] = []
+        clusters.reserveCapacity(layout.clusters.count)
+        for c in layout.clusters { clusters.append(PositionedCluster(box(c.box), c.titleX + dx, c.titleY + dy, c.titleOverEdges, c.direction)) }
+        var edges: [PositionedEdge] = []
+        edges.reserveCapacity(layout.edges.count)
+        for e in layout.edges {
+            var points: [Point] = []
+            points.reserveCapacity(e.points.count)
+            for p in e.points { points.append(Point(p.x + dx, p.y + dy)) }
+            edges.append(PositionedEdge(points, e.axes, e.label.map { box($0) }, e.startSide, e.endSide, e.loop, e.loopSideways))
+        }
+        return PositionedLayout(layout.width, layout.height, nodes, clusters, edges)
     }
 
     /// Whether the cluster `outer` holds `inner`, directly or further down.

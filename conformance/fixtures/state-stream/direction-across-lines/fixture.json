@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix of lines that end with 'direction' or 'accTitle': Mermaid's `.*direction\\s+(TB|BT|RL|LR)` and `accTitle\\s*\":\"` reach over the line break and the space, so `direction L` is held until the next text shows whether it is a direction (ids only grow).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

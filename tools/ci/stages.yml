@@ -71,9 +71,10 @@ families:
 # family: [families whose declarations its code uses]. A change to one of those runs this family too
 # (transitively). What each uses, as the guard found it on 2026-11-27 (Swift and Kotlin unless noted):
 # FlowParser's jsTrim (Swift; journey in Kotlin), LayoutFlowchart and LayoutSpacing (er, requirement),
-# PieParser's attributeQuotes and single (Swift), PieScene (its displayText in gantt too) and PieTrig, SequenceLexer.encodedView
-# (Swift), the mindmap lexer's tokens, XyChartParser (Swift), ErParser (Swift) and SceneEr. Moving such
-# helpers to shared files would let a change to the family that hosts them run fewer families.
+# PieParser's attributeQuotes and single (Swift), PieScene (its displayText in gantt too) and PieTrig,
+# SequenceLexer.encodedView (Swift), the mindmap lexer's tokens, XyChartParser (Swift), ErParser (Swift;
+# its heldWordEnd in state too) and SceneEr. Moving such helpers to shared files would let a change to
+# the family that hosts them run fewer families.
 uses:
   architecture: [pie]
   block: [flowchart]
@@ -89,6 +90,7 @@ uses:
   requirement: [er, flowchart]
   sankey: [flowchart, pie]
   sequence: [flowchart]
+  state: [er]
   timeline: [flowchart]
   xychart: [pie]
 

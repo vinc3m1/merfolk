@@ -1,7 +1,8 @@
 # The nightly checks that are too slow for every change (docs/testing.md, "Nightly"): both fuzzers
 # for 20 minutes each with their corpora kept from night to night, the Kotlin-against-Swift
-# differential for 15 minutes, the Mermaid oracle re-verified, the full benchmark, and MerfolkCore's
-# tests on macOS as well as Linux. CI's own nightly full run is in ci.yml (its schedule).
+# differential for 15 minutes, the invariant tests on 40 and 10 times a change's sources, the Mermaid
+# oracle re-verified, the full benchmark, and MerfolkCore's tests on macOS as well as Linux. CI's own
+# nightly full run is in ci.yml (its schedule).
 #
 # Cost note: everything here runs on Linux except the macOS core tests (about 5 macOS minutes).
 
@@ -24,6 +25,12 @@ on:
         default: ""
       xfuzz_families:
         description: Families the differential generates, comma-separated (empty for all)
+        default: ""
+      invariant_count:
+        description: "Invariant tests: random sources per family (empty: 2000 in Kotlin, 500 in Swift)"
+        default: ""
+      invariant_offset:
+        description: "Invariant tests: added to every generator's seed (empty: 0, the pinned sources)"
         default: ""
 
 concurrency:
@@ -182,6 +189,64 @@ jobs:
             .build/xfuzz/divergences/
             .build/xfuzz/summary.txt
           if-no-files-found: ignore
+
+  # The invariant tests (docs/testing.md, "Invariant tests") on many more random sources than a
+  # change's 50 a family: 2,000 a family in Kotlin and 500 in Swift. A scheduled run moves every
+  # generator's seed by the run number (MERFOLK_INVARIANT_OFFSET), so each night tests sources no
+  # earlier run tested; a failure prints the offset and the source. A run by hand keeps the pinned
+  # seeds unless given an offset.
+  invariants-kotlin:
+    name: Invariants (Kotlin, deep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The Android modules are configured with the core even though only its tests run.
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      - name: Invariant tests
+        env:
+          MERFOLK_INVARIANT_COUNT: ${{ inputs.invariant_count || '2000' }}
+          MERFOLK_INVARIANT_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
+          MERFOLK_INVARIANT_MESSAGES: "40"
+        run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*' --console=plain
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kotlin-invariant-reports
+          path: kotlin/merfolk-core/build/reports/tests/
+
+  # The Swift twin, on Linux: the conformance corpus checks that the two languages agree on its
+  # fixtures, not on these random sources, so this is what finds a layout bug only Swift has on them.
+  invariants-swift:
+    name: Invariants (Swift, deep, Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.3.3-noble
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # A debug build, as on every change (about 1,000 CPU-seconds of tests at 500 a family).
+      - name: Invariant tests
+        env:
+          MERFOLK_INVARIANT_COUNT: ${{ inputs.invariant_count || '500' }}
+          MERFOLK_INVARIANT_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
+          MERFOLK_INVARIANT_MESSAGES: "40"
+        run: swift test --filter 'InvariantSourcesTests|UniversalInvariantsTests|FamilyInvariantsTests'
 
   oracle:
     name: Mermaid oracle (re-verify every recorded verdict)

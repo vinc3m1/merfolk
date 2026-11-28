@@ -81,6 +81,9 @@ val families: String = providers.gradleProperty("merfolk.families").orNull
 tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
+    // The invariant tests' source count and seed offset (docs/testing.md): a run with others is not up to date.
+    inputs.property("invariantCount", providers.environmentVariable("MERFOLK_INVARIANT_COUNT").orElse(""))
+    inputs.property("invariantOffset", providers.environmentVariable("MERFOLK_INVARIANT_OFFSET").orElse(""))
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
     systemProperty("merfolk.families", families)
     testLogging {

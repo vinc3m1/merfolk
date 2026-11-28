@@ -83,8 +83,17 @@ enum MermaidLexing {
         return lineEnd(text, p + 2)
     }
 
+    /// JavaScript's `String.prototype.trim`, on UTF-16 code units.
+    static func jsTrim(_ s: [UInt16]) -> [UInt16] {
+        var start = 0
+        var end = s.count
+        while start < end && CharClasses.isJsSpace(s[start]) { start += 1 }
+        while end > start && CharClasses.isJsSpace(s[end - 1]) { end -= 1 }
+        return Array(s[start..<end])
+    }
+
     /// JavaScript's `String.prototype.trim`.
-    static func jsTrim(_ s: String) -> String { utf16String(FlowParser.jsTrim(Array(s.utf16))) }
+    static func jsTrim(_ s: String) -> String { utf16String(jsTrim(Array(s.utf16))) }
 
     /// commonDb's setAccTitle, after the grammar's trim: leading white space removed (DOMPurify is not ported).
     static func accTitle(_ value: String) -> String {
@@ -112,7 +121,31 @@ enum MermaidLexing {
     }
 
     /// Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`, as the drawn labels of every family do.
-    static func breakLines(_ s: String) -> String { FlowParser.breakLines(Array(s.utf16)) }
+    static func breakLines(_ s: [UInt16]) -> String {
+        if !s.contains(ch("<")) { return utf16String(s) }
+        var out: [UInt16] = []
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            let c = s[i]
+            if c == ch("<") && i + 2 < s.count && (s[i + 1] == ch("b") || s[i + 1] == ch("B")) && (s[i + 2] == ch("r") || s[i + 2] == ch("R")) {
+                var j = i + 3
+                while j < s.count && CharClasses.isJsSpace(s[j]) { j += 1 }
+                if j < s.count && s[j] == ch("/") { j += 1 }
+                if j < s.count && s[j] == ch(">") {
+                    out.append(ch("\n"))
+                    i = j + 1
+                    continue
+                }
+            }
+            out.append(c)
+            i += 1
+        }
+        return utf16String(out)
+    }
+
+    /// `breakLines` of a string.
+    static func breakLines(_ s: String) -> String { breakLines(Array(s.utf16)) }
 }
 
 /// The `.*direction\s+(TB|BT|RL|LR)[^\n]*` rules of the state, class and ER grammars (flow.jison adds

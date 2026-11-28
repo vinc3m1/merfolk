@@ -1003,7 +1003,7 @@ final class ClassParser {
     {
         try addClass(className, start, end)
         guard let c = classOf(splitName(className)) else { return }
-        let m = FlowParser.jsTrim(member)
+        let m = MermaidLexing.jsTrim(member)
         if MermaidSource.startsWith(m, "<<", 0) && m.count >= 2 && m[m.count - 2] == ch(">") && m[m.count - 1] == ch(">") {
             c.annotations.append(utf16String(ClassEntityText.decode(m.count >= 4 ? Array(m[2..<(m.count - 2)]) : [])))
             return
@@ -1024,7 +1024,7 @@ final class ClassParser {
     /// `cleanupLabel`: the `:` and the white space around the text removed.
     private func cleanupLabel(_ label: [UInt16]) -> [UInt16] {
         let l = label.first == ch(":") ? Array(label.dropFirst()) : label
-        return FlowParser.jsTrim(l)
+        return MermaidLexing.jsTrim(l)
     }
 
     private func addNote(_ text: String, _ forClass: String?, _ start: Int, _ end: Int) throws(ClassParseError) -> String {

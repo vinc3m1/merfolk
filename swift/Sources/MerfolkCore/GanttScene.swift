@@ -216,9 +216,9 @@ enum GanttScene {
             for d in declarations {
                 let u = Array(d.utf16)
                 guard let at = u.firstIndex(of: ch(":")), at > 0 else { continue }
-                let property = utf16String(asciiLower(FlowParser.jsTrim(Array(u[0..<at]))))
+                let property = utf16String(asciiLower(MermaidLexing.jsTrim(Array(u[0..<at]))))
                 if property != "opacity" && property != "stroke-opacity" { continue }
-                let v = GanttDates.jsToNumber(FlowParser.jsTrim(Array(u[(at + 1)...])))
+                let v = GanttDates.jsToNumber(MermaidLexing.jsTrim(Array(u[(at + 1)...])))
                 if !v.isNaN { opacity *= v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v) }
             }
             if opacity < 1.0 {
@@ -480,7 +480,7 @@ enum GanttScene {
             let row = c < g.sectionRows.count ? g.sectionRows[c] : Box(0, 0, 0, 0)
             let b = sectionBounds[c]
             let broken = Array(MermaidLexing.breakLines(categories[c]).utf16).map { $0 == ch("\n") ? ch(" ") : $0 }
-            let name = utf16String(FlowParser.jsTrim(broken))
+            let name = utf16String(MermaidLexing.jsTrim(broken))
             let index = firstSection[Array(categories[c].utf16)] ?? -1
             let first = max(firstTaskOfSection[c], 0)
             let range = index >= 0 && index < model.sectionRanges.count ? model.sectionRanges[index] : tasks[first].range

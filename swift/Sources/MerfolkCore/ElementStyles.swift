@@ -204,8 +204,8 @@ package enum ElementStyles {
     /// Mermaid's getCompiledStyles for one class: its styles, then its text styles, trimmed.
     private static func compile(_ model: FlowchartModel, _ name: String, _ out: inout [String]) {
         for def in model.classDefs where def.id.utf16.elementsEqual(name.utf16) {
-            for s in def.styles { out.append(utf16String(FlowParser.jsTrim(Array(s.utf16)))) }
-            for s in def.textStyles { out.append(utf16String(FlowParser.jsTrim(Array(s.utf16)))) }
+            for s in def.styles { out.append(utf16String(MermaidLexing.jsTrim(Array(s.utf16)))) }
+            for s in def.textStyles { out.append(utf16String(MermaidLexing.jsTrim(Array(s.utf16)))) }
             return
         }
     }
@@ -225,7 +225,7 @@ package enum ElementStyles {
             let d = Array(declaration.utf16)
             let at = MermaidSource.indexOf(d, ch(":"), 0)
             if at <= 0 { continue }
-            let property = utf16String(asciiLower(FlowParser.jsTrim(Array(d[0..<at]))))
+            let property = utf16String(asciiLower(MermaidLexing.jsTrim(Array(d[0..<at]))))
             guard let value = cleanValue(Array(d[(at + 1)...])) else { continue }
             switch property {
             case "fill": if let p = paint(value) { fill = p }
@@ -254,8 +254,8 @@ package enum ElementStyles {
         let d = Array(declaration.utf16)
         let at = MermaidSource.indexOf(d, ch(":"), 0)
         if at <= 0 { return nil }
-        let property = utf16String(asciiLower(FlowParser.jsTrim(Array(d[0..<at]))))
-        let raw = FlowParser.jsTrim(Array(d[(at + 1)...]))
+        let property = utf16String(asciiLower(MermaidLexing.jsTrim(Array(d[0..<at]))))
+        let raw = MermaidLexing.jsTrim(Array(d[(at + 1)...]))
         let what: String
         switch property {
         case "fill", "stroke", "color": what = "a colour"
@@ -298,7 +298,7 @@ package enum ElementStyles {
             if i < 0 { break }
             v = Array(v[0..<i]) + Array(v[(i + 10)...])
         }
-        v = FlowParser.jsTrim(v)
+        v = MermaidLexing.jsTrim(v)
         if v.isEmpty { return nil }
         let lower = asciiLower(v)
         for unsafe in ["url(", "url (", "expression(", "javascript:", "@import", "image-set", "/*"] where MermaidSource.indexOf(lower, unsafe, 0) >= 0 {
@@ -440,7 +440,7 @@ enum LinkUrl {
 
     /// Mermaid's formatUrl: the trimmed link, sanitized; nil when it is empty.
     static func format(_ link: [UInt16]) -> String? {
-        let url = FlowParser.jsTrim(link)
+        let url = MermaidLexing.jsTrim(link)
         if url.isEmpty { return nil }
         return sanitize(url)
     }
@@ -457,10 +457,10 @@ enum LinkUrl {
 
     private static func sanitizeEncoded(_ url: [UInt16]) -> String {
         if url.isEmpty { return blank }
-        var decoded = decodeUri(FlowParser.jsTrim(url))
+        var decoded = decodeUri(MermaidLexing.jsTrim(url))
         var guardCount = 0
         while true {
-            decoded = FlowParser.jsTrim(removeWhitespaceEscapes(removeControl(removeCtrlEntities(decodeHtmlCharacters(decoded)))))
+            decoded = MermaidLexing.jsTrim(removeWhitespaceEscapes(removeControl(removeCtrlEntities(decodeHtmlCharacters(decoded)))))
             decoded = decodeUri(decoded)
             guardCount += 1
             if guardCount > 32 || !needsDecoding(decoded) { break }
@@ -469,7 +469,7 @@ enum LinkUrl {
         if decoded[0] == ch(".") || decoded[0] == ch("/") { return utf16String(decoded) }
         let trimmed = trimStart(decoded)
         guard let scheme = schemeOf(trimmed) else { return utf16String(decoded) }
-        let lower = FlowParser.jsTrim(asciiLower(scheme))
+        let lower = MermaidLexing.jsTrim(asciiLower(scheme))
         if isInvalidProtocol(lower) { return blank }
         let back = trimmed.map { $0 == ch("\\") ? ch("/") : $0 }
         if lower.elementsEqual("mailto:".utf16) || MermaidSource.indexOf(lower, "://", 0) >= 0 { return utf16String(back) }
@@ -907,7 +907,7 @@ enum CallbackArgs {
     }
 
     private static func item(_ raw: [UInt16]) -> String {
-        let t = FlowParser.jsTrim(raw)
+        let t = MermaidLexing.jsTrim(raw)
         if t.count >= 2 && t.first == ch("\"") && t.last == ch("\"") { return utf16String(t[1..<(t.count - 1)]) }
         if t.count == 1 && t[0] == ch("\"") { return "" }
         return utf16String(t)

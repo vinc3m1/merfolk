@@ -619,7 +619,7 @@ enum GanttLayout {
         if minTime == GanttSchedule.unset || maxTime == GanttSchedule.unset { return out }
         if minTime.isNaN || maxTime.isNaN { return out }
         if yearsBetween(minTime, maxTime) > 5.0 { return out }
-        let dayTest = GanttDayTest(model, FlowParser.jsTrim(Array(model.dateFormat.utf16)))
+        let dayTest = GanttDayTest(model, MermaidLexing.jsTrim(Array(model.dateFormat.utf16)))
         var rangeStart = Double.nan
         var rangeEnd = Double.nan
         var d = minTime

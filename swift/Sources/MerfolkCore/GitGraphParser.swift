@@ -756,7 +756,7 @@ enum GitGraphText {
     }
 
     /// `.trim().replace(/[\t ]{2,}/gm, ' ')`.
-    private static func single(_ s: [UInt16]) -> String { utf16String(collapseBlanks(FlowParser.jsTrim(s))) }
+    private static func single(_ s: [UInt16]) -> String { utf16String(collapseBlanks(MermaidLexing.jsTrim(s))) }
 
     /// The block form's clean-up: `/^\s*\/gm`, `/\s+$/gm` and `/[\t ]{2,}/gm` removed or made one space, `/[\n\r]{2,}/gm` one `\n`.
     private static func block(_ s: [UInt16]) -> String {

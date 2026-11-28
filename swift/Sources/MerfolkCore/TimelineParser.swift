@@ -348,7 +348,7 @@ final class TimelineParser {
         if t == TimelineTok.invalid || t == TimelineTok.accTitleValue || t == TimelineTok.accDescrValue { return false }
         if t == TimelineTok.period {
             // parity: only compared with ASCII words, which no case mapping difference reaches.
-            let w = utf16String(FlowParser.jsTrim(text.checkedSlice(start(i), end(i), fault: &ctx.fault))).lowercased()
+            let w = utf16String(MermaidLexing.jsTrim(text.checkedSlice(start(i), end(i), fault: &ctx.fault))).lowercased()
             if w == "title" || w == "section" || w == "acctitle" || w == "accdescr" { return false }
         }
         return true

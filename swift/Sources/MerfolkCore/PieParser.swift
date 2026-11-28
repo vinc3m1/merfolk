@@ -684,7 +684,7 @@ final class PieParser {
     private static let accDescrWord = "accDescr"
 
     /// Langium's single-line clean-up: JavaScript's trim, then `[\t ]{2,}` as one space.
-    static func single(_ s: [UInt16]) -> String { utf16String(collapse(FlowParser.jsTrim(s))) }
+    static func single(_ s: [UInt16]) -> String { utf16String(collapse(MermaidLexing.jsTrim(s))) }
 
     /// `replace(/[\t ]{2,}/gm, ' ')`.
     private static func collapse(_ s: [UInt16]) -> [UInt16] {

@@ -173,7 +173,7 @@ final class SequenceParser {
         return s
     }
 
-    private func trimmed(_ t: SeqToken) -> [UInt16] { FlowParser.jsTrim(raw(t)) }
+    private func trimmed(_ t: SeqToken) -> [UInt16] { MermaidLexing.jsTrim(raw(t)) }
 
     private func char(_ i: Int) -> UInt16 { ctx.char(i) }
 
@@ -318,7 +318,7 @@ final class SequenceParser {
             metaStart = take().start
             guard let c = expect(.configContent, "participant data") else { return }
             guard let close = expect(.configEnd, "'}'") else { return }
-            metadata = FlowParser.jsTrim(raw(c))
+            metadata = MermaidLexing.jsTrim(raw(c))
             metaEnd = close.end
         }
         var description: Message?
@@ -525,12 +525,12 @@ final class SequenceParser {
             }
             let first = Array(str[0..<split])
             let rest = Array(str[split...])
-            color = first.isEmpty ? Array("transparent".utf16) : FlowParser.jsTrim(first)
-            title = rest.isEmpty ? nil : FlowParser.jsTrim(rest)
+            color = first.isEmpty ? Array("transparent".utf16) : MermaidLexing.jsTrim(first)
+            title = rest.isEmpty ? nil : MermaidLexing.jsTrim(rest)
         }
         if !SequenceColors.isCssColor(color) {
             color = Array("transparent".utf16)
-            title = FlowParser.jsTrim(str)
+            title = MermaidLexing.jsTrim(str)
         }
         let m = title.map { extractWrap($0) }
         let cleaned = m?.text
@@ -740,8 +740,8 @@ final class SequenceParser {
             // addALink: label before '@' (Mermaid cuts one character early), link after.
             let s = menuText(value, true)
             let sep = s.firstIndex(of: ch("@")) ?? -1
-            let label = FlowParser.jsTrim(SequenceParser.jsSlice(s, 0, sep - 1))
-            let link = FlowParser.jsTrim(SequenceParser.jsSlice(s, sep + 1, s.count))
+            let label = MermaidLexing.jsTrim(SequenceParser.jsSlice(s, 0, sep - 1))
+            let link = MermaidLexing.jsTrim(SequenceParser.jsSlice(s, sep + 1, s.count))
             actor.links.set(label, .str(link))
         case .links:
             let parsed = JsJson.parse(menuText(value, true))
@@ -948,13 +948,13 @@ final class SequenceParser {
     }
 
     /// SequenceDB.parseMessage: trimmed, with a leading `wrap:` or `nowrap:` (after an optional `:`) read and removed.
-    private func parseMessage(_ s: [UInt16]) -> Message { extractWrap(FlowParser.jsTrim(s)) }
+    private func parseMessage(_ s: [UInt16]) -> Message { extractWrap(MermaidLexing.jsTrim(s)) }
 
     private func extractWrap(_ raw: [UInt16]) -> Message {
-        let s = FlowParser.jsTrim(raw)
+        let s = MermaidLexing.jsTrim(raw)
         let p = s.first == ch(":") ? 1 : 0
-        if SequenceParser.startsWith(s, "wrap:", p) { return Message(text: FlowParser.jsTrim(Array(s[(p + 5)...])), wrap: true) }
-        if SequenceParser.startsWith(s, "nowrap:", p) { return Message(text: FlowParser.jsTrim(Array(s[(p + 7)...])), wrap: false) }
+        if SequenceParser.startsWith(s, "wrap:", p) { return Message(text: MermaidLexing.jsTrim(Array(s[(p + 5)...])), wrap: true) }
+        if SequenceParser.startsWith(s, "nowrap:", p) { return Message(text: MermaidLexing.jsTrim(Array(s[(p + 7)...])), wrap: false) }
         return Message(text: s, wrap: nil)
     }
 
@@ -1020,7 +1020,7 @@ final class SequenceParser {
         switch t.kind {
         case .eof: return "the end of the input"
         case .newline: return t.end > t.start && char(t.start) == ch(";") ? "';'" : "the end of the line"
-        default: return "'" + ctx.quote(FlowParser.jsTrim(raw(t))) + "'"
+        default: return "'" + ctx.quote(MermaidLexing.jsTrim(raw(t))) + "'"
         }
     }
 

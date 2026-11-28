@@ -249,7 +249,30 @@ class ParseContext: ProblemSink {
         var end = limit + 1
         // limit < end < head.count: both units are in range.
         if end < head.count && UTF16.isLeadSurrogate(head[limit]) && UTF16.isTrailSurrogate(head[end]) { end += 1 }
-        let range = FlowParser.plainRange(head, limit, end)
+        let range = plainRange(head, limit, end)
         return Diagnostic(code: .sourceTooLong, severity: .error, message: "The source is longer than the limit of \(limit) characters", range: range)
+    }
+
+    /// A range of original offsets without building a `MermaidSource`, for sources over the length limit.
+    private static func plainRange(_ source: [UInt16], _ start: Int, _ end: Int) -> SourceRange {
+        var line = 1
+        var lineStart = 0
+        var startLine = 1
+        var startColumn = 1
+        var i = 0
+        while true {
+            if i == start {
+                startLine = line
+                startColumn = i - lineStart + 1
+            }
+            if i == end || i >= source.count { break }
+            let c = source[i]
+            if c == ch("\n") || (c == ch("\r") && !(i + 1 < source.count && source[i + 1] == ch("\n"))) {
+                line += 1
+                lineStart = i + 1
+            }
+            i += 1
+        }
+        return SourceRange(start: start, end: end, startLine: startLine, startColumn: startColumn, endLine: line, endColumn: end - lineStart + 1)
     }
 }

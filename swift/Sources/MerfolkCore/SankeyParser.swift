@@ -179,7 +179,7 @@ final class SankeyParser {
         guard let source = node(fields[0], fields[1], s, k) else { return -1 }
         guard let target = node(fields[2], fields[3], s, k) else { return -1 }
         if ctx.overLimit(links.count, ctx.limits.maxEdges, .tooManyEdges, "links", pos(s), endAt(s, k)) { return -1 }
-        let value = JsNumber.parseFloat(utf16String(FlowParser.jsTrim(fieldText(fields[4], fields[5]))))
+        let value = JsNumber.parseFloat(utf16String(MermaidLexing.jsTrim(fieldText(fields[4], fields[5]))))
         links.append(SankeyLink("link:" + String(links.count), source, target, value, ctx.range(pos(s), endAt(s, k))))
         let complete = lineBreakAfter(k)
         ctx.addStatement(pos(s), k < p.count ? endAt(s, k + 1) : spanEnd(s, k), .graph, complete)
@@ -199,7 +199,7 @@ final class SankeyParser {
 
     /// The node a field names, made when it is new: its index, or nil at a limit.
     private func node(_ fs: Int, _ fe: Int, _ s: Int, _ k: Int) -> Int? {
-        let units = SankeyParser.undoubled(FlowParser.jsTrim(fieldText(fs, fe)))
+        let units = SankeyParser.undoubled(MermaidLexing.jsTrim(fieldText(fs, fe)))
         if let known = nodeIndex[units] { return known }
         if ctx.overLimit(nodeIds.count, ctx.limits.maxNodes, .tooManyNodes, "nodes", pos(s), endAt(s, k)) { return nil }
         nodeIndex[units] = nodeIds.count

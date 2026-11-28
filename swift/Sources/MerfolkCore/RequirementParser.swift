@@ -603,9 +603,15 @@ final class RequirementParser {
     }
 
     /// Copies `styles` onto `node`, charging the work budget (a class on many nodes copies many times).
+    /// A node with no styles yet takes the array itself, sharing its storage, so the scene's
+    /// StyleListCache knows the elements of one class at once (Kotlin copies; its lists hash cheaply).
     private func copy(_ node: Node, _ styles: [String]) {
         if !ctx.charge(styles.count) { return }
-        node.styles.append(contentsOf: styles)
+        if node.styles.isEmpty {
+            node.styles = styles
+        } else {
+            node.styles.append(contentsOf: styles)
+        }
     }
 
     /// RequirementDB.setCssStyle: stops at the first name that is no node.

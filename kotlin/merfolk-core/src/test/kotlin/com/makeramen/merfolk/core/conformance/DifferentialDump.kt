@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * `<dir>/kotlin/<id>.json` instead, every stage in full, to see what differs. Errors a stage throws go to
  * `<dir>/kotlin/<id>.errors.txt` (not compared) and stand in the JSON as `{"error": "<stage> failed"}`.
  *
- * Port changes line by line to swift/Tests/MerfolkCoreTests/DifferentialTests.swift.
+ * Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/DifferentialTests.swift.
  */
 object DifferentialDump {
     @JvmStatic

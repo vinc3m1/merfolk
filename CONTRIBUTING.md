@@ -18,7 +18,7 @@ Rules that keep the two cores agreeing, checked by CI:
 - Swift: Swift 6 language mode; no `!`, `try!` or `as!`; checked indexing; no recursion on input (use an explicit stack), so a hostile input cannot overflow the stack. CI builds with Xcode 26.6, so avoid newer-only syntax.
 - Kotlin: explicit API mode; the published modules compile at Kotlin 2.1 and depend on the Android floors in `kotlin/gradle/libs.versions.toml`, which are raised only on purpose.
 
-A family's code lives in files named after it (`Pie*.kt`, `PieScene.swift`, …), and `tools/ci/stages.yml` maps files to families so CI runs only what a change needs. When `ruby tools/ci/affected.rb --lint` reports that one family's file uses another family's code, either move the helper to shared code or record the use in the map.
+Both cores have the same folders, so a file and its twin sit in the same place: each family in its own (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/families/pie/`, `swift/Sources/MerfolkCore/Families/Pie/`; every Kotlin file keeps the package `com.makeramen.merfolk.core`), the family registry at the top of the families folder, and the shared code in `api` (the entry point and what hosts get back), `parsing`, `layout` (with the Pele port in `layout/pele`), `scene`, `theme`, `text` and `runtime` (JavaScript's number and sort behaviour), capitalised in Swift (`Api`, `Parsing`, …). The tests follow: a family's unit tests in `families/<family>/` and its conformance hooks in `conformance/families/<family>/` (Swift: `Families/<Family>/`, `Conformance/Families/<Family>/`). `tools/ci/stages.yml` maps the folders to families so CI runs only what a change needs. When `ruby tools/ci/affected.rb --lint` reports that one family's file uses another family's code, either move the helper to a shared folder or record the use in the map. [tools/oracle/provenance.json](tools/oracle/provenance.json) says which upstream code (Mermaid, Pele and the libraries they use, at their pinned versions) each folder ports.
 
 ## The checks
 
@@ -36,6 +36,7 @@ A family's code lives in files named after it (`Pie*.kt`, `PieScene.swift`, …)
 | Fuzzers and the Kotlin-against-Swift differential | `tools/ci/fuzz-kotlin.sh`, `tools/ci/fuzz-swift.sh`, `python3 tools/xfuzz/xfuzz.py run` | a finding becomes a fixture and a fix |
 | Performance and size gates | `./gradlew :merfolk-core:perfGate`, `swift run -c release MerfolkBench gate tools/perf`, `tools/size/android-size.py --check` | update the baseline only with a reason |
 | README family table | `python3 tools/readme-families.py --check` | `--write` |
+| Provenance manifest | `node tools/oracle/upgrade.mjs --check-manifest` | add a new folder to `tools/oracle/provenance.json` |
 
 A pull request runs the jobs its files need (the stage map); add the `full-ci` label to run everything.
 

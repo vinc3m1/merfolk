@@ -25,14 +25,15 @@ class DiagramTypeTest {
             if (summary != case.summary) failures.add("${case.type}: summary '$summary'")
         }
         assertEquals(emptyList(), failures)
-        assertEquals(21, SummaryCases.CASES.map { it.type }.distinct().size)
+        // One case for each family of the registry.
+        assertEquals(Families.ALL.map { it.diagramType.name }.sorted(), SummaryCases.CASES.map { it.type }.distinct().sorted())
     }
 
     @Test
     fun unknownNamesStayOpen() {
-        val t = DiagramType("venn")
+        val t = DiagramType("not-a-family")
         assertEquals("Diagram", t.displayName)
-        assertEquals(DiagramType("venn"), t)
+        assertEquals(DiagramType("not-a-family"), t)
         assertEquals(ElementRole("circle"), ElementRole.of(t, ElementKind.NODE, "circle:a"))
         assertEquals(ElementRole.NODE, ElementRole.of(t, ElementKind.NODE, "node:a"))
         assertEquals(ElementRole.SUBGRAPH, ElementRole.of(t, ElementKind.CLUSTER, "cluster:a"))

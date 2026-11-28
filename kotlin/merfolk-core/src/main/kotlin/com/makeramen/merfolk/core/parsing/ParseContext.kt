@@ -1,0 +1,254 @@
+package com.makeramen.merfolk.core
+
+// Shared parser infrastructure for every diagram family: internal. Port changes line by line to
+// ParseContext.swift.
+
+/**
+ * Where a parser reports problems. [problemAt] is the mode-dependent kind: in strict mode an error
+ * that stops the parse and drops the model, in lenient mode a warning. [report] adds a diagnostic
+ * as it is. [isStopped] is true once the parse has ended.
+ */
+internal interface ProblemSink {
+    fun problemAt(code: DiagnosticCode, message: String, at: SourceRange)
+
+    fun report(diagnostic: Diagnostic)
+
+    val isStopped: Boolean
+}
+
+/**
+ * The source's frontmatter and `%%{init}%%` directives, read for one family, with every problem
+ * reported as the flowchart parser always has: errors (`MF1008`, `MF2004`) through
+ * [ProblemSink.problemAt], so strict mode stops; infos (`MF2008`) as they are; then the source theme
+ * colours checked as the views will resolve them (`MF4001`: an error where Mermaid's own parse throws
+ * on the value, otherwise a warning).
+ */
+internal object SourceConfig {
+    private val BOTH_SCHEMES = booleanArrayOf(false, true)
+
+    /**
+     * Reads [src]'s configuration for [section]. Returns the reader (its `title`, `themeVariables`
+     * and `markdownAutoWrap`, and [section] filled in), or null when the source has neither
+     * frontmatter nor directives. Check [ProblemSink.isStopped] after.
+     */
+    fun read(source: String, src: MermaidSource, section: ConfigSection, sink: ProblemSink): ConfigReader? {
+        if (src.frontmatter == null && src.directives.isEmpty()) return null
+        val reader = ConfigReader(source, src, section)
+        reader.read()
+        for (p in reader.problems) {
+            val r = src.originalRange(minOf(p.start, source.length), minOf(maxOf(p.start, p.end), source.length))
+            if (p.severity == Severity.ERROR) {
+                sink.problemAt(p.code, p.message, r)
+                if (sink.isStopped) return reader
+            } else {
+                sink.report(Diagnostic(p.code, p.severity, p.message, r))
+            }
+        }
+        val variables = reader.themeVariables()
+        if (variables.isEmpty()) return reader
+        val overrides = ArrayList<ThemeOverride>(variables.size)
+        for (v in variables) overrides.add(ThemeOverride(v.name, v.value, v.range))
+        // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
+        val rejected = HashSet<SourceRange>() // lookup only, never iterated
+        for (i in ThemeResolver.rejectedByMermaid(overrides)) rejected.add(overrides[i].range)
+        val seen = HashSet<Diagnostic>() // lookup only, never iterated
+        for (dark in BOTH_SCHEMES) {
+            for (d in ThemeResolver.resolve(dark, emptyList(), overrides).diagnostics) {
+                if (!seen.add(d)) continue
+                if (d.range in rejected) {
+                    sink.problemAt(d.code, d.message, d.range)
+                    if (sink.isStopped) return reader
+                } else {
+                    sink.report(d)
+                }
+            }
+        }
+        return reader
+    }
+}
+
+/**
+ * One parse of one source, shared by the family parsers (the flowchart parser predates it and keeps
+ * its own copy of the same rules): the preprocessed text ([src], Mermaid's preprocessing for every
+ * family), the diagnostics and statement spans so far, the strict and lenient rules for problems, the
+ * [Limits] errors, the [Control] checks, and the result.
+ *
+ * Rules every family follows (conformance/README.md):
+ * - Offsets are into [text] (the cleaned text); [range] maps them back to the original source.
+ * - [problem] is the usual way to report: in strict mode the first one is an error that stops the
+ *   parse and drops the model (Mermaid rejects the source); in lenient mode it is a warning and the
+ *   parser skips the statement ([StatementKind.SKIPPED]) and goes on.
+ * - A [Limits] value is never exceeded: the statement that would go over it is not applied, and
+ *   [overLimit] reports the typed `MF3xxx` error, which stops the parse in both modes (strict mode
+ *   also drops the model).
+ * - Charge [control] once per statement loop step ([charge]); when it says stop, return [result].
+ * - Each statement gets one [addStatement] span, from its first token through its separator, so the
+ *   streaming session can cut at statement boundaries.
+ */
+internal open class ParseContext(
+    val source: String,
+    val mode: ParseMode,
+    val limits: Limits,
+    val control: Control,
+    val src: MermaidSource,
+    val detected: DetectedDiagram,
+) : ProblemSink {
+    /** The cleaned text, ending with the appended `\n` at [virtualNewline]. */
+    val text: String = src.text
+    val virtualNewline: Int = src.virtualNewline
+
+    val diagnostics = ArrayList<Diagnostic>()
+    val statements = ArrayList<StatementSpan>()
+
+    /** Parsing has ended: a strict-mode error, a limit, or a fatal error. */
+    var stopped = false
+        private set
+
+    /** The model is null: a strict-mode error or a fatal error. */
+    var rejected = false
+        private set
+
+    override val isStopped: Boolean
+        get() = stopped
+
+    /** [text] indices `[start, end)` as an original source range. */
+    fun range(start: Int, end: Int): SourceRange = src.range(start, end)
+
+    override fun problemAt(code: DiagnosticCode, message: String, at: SourceRange) {
+        if (mode == ParseMode.STRICT) {
+            diagnostics.add(Diagnostic(code, Severity.ERROR, message, at))
+            stopped = true
+            rejected = true
+        } else {
+            diagnostics.add(Diagnostic(code, Severity.WARNING, message, at))
+        }
+    }
+
+    override fun report(diagnostic: Diagnostic) {
+        diagnostics.add(diagnostic)
+    }
+
+    /** A problem whose severity depends on the mode (see the class). */
+    fun problem(code: DiagnosticCode, message: String, start: Int, end: Int) {
+        problemAt(code, message, range(start, end))
+    }
+
+    /** A warning in both modes: something merfolk changed or left out that Mermaid also accepts. */
+    fun warning(code: DiagnosticCode, message: String, start: Int, end: Int) {
+        diagnostics.add(Diagnostic(code, Severity.WARNING, message, range(start, end)))
+    }
+
+    /** Information in both modes, such as `MF2008` for configuration merfolk ignores. */
+    fun info(code: DiagnosticCode, message: String, start: Int, end: Int) {
+        diagnostics.add(Diagnostic(code, Severity.INFO, message, range(start, end)))
+    }
+
+    /** An error in either mode that ends parsing. [reject] also drops the model. */
+    fun fatal(code: DiagnosticCode, message: String, start: Int, end: Int, reject: Boolean) {
+        diagnostics.add(Diagnostic(code, Severity.ERROR, message, range(start, end)))
+        stopped = true
+        if (reject) rejected = true
+    }
+
+    /**
+     * True when one more item would go over [limit] ([count] items so far): then the typed limit error
+     * [code] ("More than [limit] [noun]") is reported over `[start, end)` and parsing stops, dropping
+     * the model in strict mode, as the flowchart parser does for nodes and edges.
+     */
+    fun overLimit(count: Int, limit: Int, code: DiagnosticCode, noun: String, start: Int, end: Int): Boolean {
+        if (count < limit) return false
+        fatal(code, "More than $limit $noun", start, end, mode == ParseMode.STRICT)
+        return true
+    }
+
+    /** Charges [units] to [control]; false (and an `MF3004` or `MF3005` error, no model) when it says stop. */
+    fun charge(units: Long): Boolean {
+        if (control.charge(units)) return true
+        diagnostics.add(Merfolk.stopDiagnostic(control))
+        stopped = true
+        rejected = true
+        return false
+    }
+
+    /** A statement span: [start] to [end] in [text], [complete] when the source holds its separator. */
+    fun addStatement(start: Int, end: Int, kind: StatementKind, complete: Boolean) {
+        statements.add(StatementSpan(range(start, end), kind, complete))
+    }
+
+    /** Reads the frontmatter and directives for [section] ([SourceConfig.read]); null when there are none. */
+    fun readConfig(section: ConfigSection): ConfigReader? = SourceConfig.read(source, src, section, this)
+
+    /** The result: [model] unless the parse was rejected. */
+    fun result(model: DiagramModel?): ParseResult = ParseResult(if (rejected) null else model, diagnostics, statements)
+
+    /**
+     * `MF1001` for a family merfolk does not draw yet, naming it, over the first line: an error in
+     * both modes, after the configuration's own problems, and no model. The four families stubbed in
+     * [Families] return this until they land.
+     */
+    fun unsupportedFamily(section: ConfigSection): ParseResult {
+        readConfig(section)
+        if (stopped) return result(null)
+        var end = 0
+        while (end < virtualNewline && text[end] != '\n') end++
+        val name = detected.displayName
+        val message = name.substring(0, 1).uppercase() + name.substring(1) +
+            " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
+        fatal(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, message, 0, end, true)
+        return result(null)
+    }
+
+    /** [s] cut at 24 UTF-16 units (not inside a surrogate pair), with `…` when cut, for messages. */
+    fun quote(s: String): String {
+        if (s.length <= 24) return s
+        var end = 24
+        if (Character.isHighSurrogate(s[end - 1]) && Character.isLowSurrogate(s[end])) end--
+        return s.substring(0, end) + "…"
+    }
+
+    internal companion object {
+        /**
+         * `MF3001` when [source] is longer than [limits] allow, with no model: checked before anything
+         * else, for every family. Null when it fits.
+         */
+        fun sourceTooLong(source: String, limits: Limits): ParseResult? {
+            if (source.length <= limits.maxSourceLength) return null
+            return ParseResult(null, listOf(sourceTooLongDiagnostic(source, limits.maxSourceLength)), emptyList())
+        }
+
+        /**
+         * `MF3001` for [source], longer than [limit]: over the first character past the limit. Its line
+         * and column are found reading no further than that character, so rejecting a source costs no
+         * more than the limit, however long the source (Swift does not even count it).
+         */
+        fun sourceTooLongDiagnostic(source: String, limit: Int): Diagnostic {
+            var end = limit + 1
+            if (end < source.length && Character.isHighSurrogate(source[limit]) && Character.isLowSurrogate(source[end])) end++
+            val range = plainRange(source, limit, end)
+            return Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, "The source is longer than the limit of $limit characters", range)
+        }
+
+        /** A range of original offsets without building a [MermaidSource], for sources over the length limit. */
+        private fun plainRange(source: String, start: Int, end: Int): SourceRange {
+            var line = 1
+            var lineStart = 0
+            var startLine = 1
+            var startColumn = 1
+            var i = 0
+            while (true) {
+                if (i == start) {
+                    startLine = line
+                    startColumn = i - lineStart + 1
+                }
+                if (i == end || i >= source.length) break
+                val c = source[i]
+                if (c == '\n' || (c == '\r' && !(i + 1 < source.length && source[i + 1] == '\n'))) {
+                    line++
+                    lineStart = i + 1
+                }
+                i++
+            }
+            return SourceRange(start, end, startLine, startColumn, line, end - lineStart + 1)
+        }
+    }
+}

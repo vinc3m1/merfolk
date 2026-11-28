@@ -33,7 +33,7 @@ def glob_match?(pattern, path)
 end
 
 class StageMap
-  attr_reader :jobs, :families, :uses, :rules, :family_dirs, :shared_stems, :shared_dirs, :core_sources, :test_sources
+  attr_reader :jobs, :families, :uses, :rules, :family_dirs, :shared_dirs, :core_sources, :test_sources
 
   def initialize(path)
     data = YAML.safe_load(File.read(path))
@@ -43,7 +43,6 @@ class StageMap
     @families = data.fetch('families') { raise MapError, 'families: missing' }
     @uses = data.fetch('uses', {}) || {}
     @family_dirs = data.fetch('family_dirs') { raise MapError, 'family_dirs: missing' }
-    @shared_stems = data.fetch('shared_stems') { raise MapError, 'shared_stems: missing' }
     @shared_dirs = data.fetch('shared_dirs') { raise MapError, 'shared_dirs: missing' }
     @core_sources = data.fetch('core_sources') { raise MapError, 'core_sources: missing' }
     @test_sources = data.fetch('test_sources') { raise MapError, 'test_sources: missing' }
@@ -56,7 +55,7 @@ class StageMap
     raise MapError, 'jobs: must map job names to descriptions' unless @jobs.is_a?(Hash) && !@jobs.empty?
     raise MapError, 'families: must map family names to file patterns' unless @families.is_a?(Hash) && !@families.empty?
     @families.each do |f, stems|
-      raise MapError, "families.#{f}: must be a list of file name patterns" unless stems.is_a?(Array) && !stems.empty?
+      raise MapError, "families.#{f}: must be a list of folder names" unless stems.is_a?(Array) && !stems.empty?
     end
     @uses.each do |f, others|
       raise MapError, "uses.#{f}: not a family" unless @families.key?(f)
@@ -66,10 +65,11 @@ class StageMap
       list = instance_variable_get("@#{key}")
       raise MapError, "#{key}: must be a list of globs" unless list.is_a?(Array) && !list.empty?
     end
-    %w[family_dirs shared_dirs].each do |key|
-      instance_variable_get("@#{key}").each do |d|
-        raise MapError, "#{key}: #{d} needs one {name} for the file name pattern" unless d.scan('{name}').size == 1
-      end
+    @family_dirs.each do |d|
+      raise MapError, "family_dirs: #{d} needs one {name} for the family's folder" unless d.scan('{name}').size == 1
+    end
+    @shared_dirs.each do |d|
+      raise MapError, "shared_dirs: #{d} has a {name}, which only family_dirs take" if d.include?('{name}')
     end
     raise MapError, 'job_requires: must map job names to lists of jobs' unless @job_requires.is_a?(Hash)
     @job_requires.each do |j, others|
@@ -104,12 +104,8 @@ class StageMap
     end
   end
 
-  def shared_patterns
-    @shared_patterns ||= @shared_dirs.flat_map { |d| @shared_stems.map { |s| d.sub('{name}', s) } }
-  end
-
-  # The family a per-family file belongs to, or nil.
-  # A name in shared_stems wins over a family's pattern (FlowConfig is shared, though Flow*).
+  # The family a per-family file belongs to (it is below one of the family's folders), or nil.
+  # Shared code wins, should a shared glob ever also match a family's folder.
   def family_of_file(path)
     return nil if shared_file?(path)
 
@@ -118,7 +114,7 @@ class StageMap
   end
 
   def shared_file?(path)
-    shared_patterns.any? { |p| glob_match?(p, path) }
+    @shared_dirs.any? { |p| glob_match?(p, path) }
   end
 
   # The family of a conformance fixture path, by the runners' folder rule (Fixtures.familyOf in both
@@ -235,8 +231,8 @@ def guards(map, files)
   core.each do |f|
     next if map.family_of_file(f) || map.shared_file?(f)
 
-    warnings << "#{f} is core code that tools/ci/stages.yml does not map to a family or to the shared core; " \
-                'a change to it runs everything. Add its name to a family or to shared_stems.'
+    warnings << "#{f} is core code outside the family folders and the shared ones (tools/ci/stages.yml); " \
+                "a change to it runs everything. Move it into its family's folder or a shared folder (shared_dirs)."
   end
 
   # Who declares each name: a family, or :shared for any other source file of the same language.
@@ -293,7 +289,7 @@ def select_for(map, files, warnings)
     hit = map.classify(f)
     if hit.nil?
       unmapped = "#{f} matches no rule in tools/ci/stages.yml"
-      unmapped += ' (core code: add it to a family or to shared_stems)' if map.core_source?(f)
+      unmapped += " (core code: move it into its family's folder or a shared one)" if map.core_source?(f)
       warnings << "#{unmapped}; running everything."
       everything ||= "`#{f}` is not in the map"
       lines << "- `#{f}`: no rule, so everything runs"

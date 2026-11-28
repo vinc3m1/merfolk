@@ -15,7 +15,7 @@ import kotlin.test.fail
  * one family's fixtures for mutation testing (docs/testing.md), or a quicker loop while working on one.
  * The two filters combine; the pendingIn rule holds for every fixture that runs.
  *
- * Port changes line by line to swift/Tests/MerfolkCoreTests/ConformanceTests.swift.
+ * Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/ConformanceTests.swift.
  */
 class ConformanceTest {
     @Test

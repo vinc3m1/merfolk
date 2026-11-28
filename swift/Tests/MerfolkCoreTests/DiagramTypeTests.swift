@@ -35,13 +35,14 @@ struct DiagramTypeTests {
             if summary != c.summary { failures.append("\(c.type): summary '\(summary)'") }
         }
         #expect(failures == [])
-        #expect(Set(SummaryCases.cases.map { Array($0.type.utf16) }).count == 21)
+        // One case for each family of the registry.
+        #expect(Set(SummaryCases.cases.map { Array($0.type.utf16) }) == Set(Families.all.map { Array($0.diagramType.name.utf16) }))
     }
 
     @Test func unknownNamesStayOpen() {
-        let t = DiagramType("venn")
+        let t = DiagramType("not-a-family")
         #expect(t.displayName == "Diagram")
-        #expect(DiagramType("venn") == t)
+        #expect(DiagramType("not-a-family") == t)
         #expect(ElementRole.of(t, .node, "circle:a") == ElementRole("circle"))
         #expect(ElementRole.of(t, .node, "node:a") == .node)
         #expect(ElementRole.of(t, .cluster, "cluster:a") == .subgraph)

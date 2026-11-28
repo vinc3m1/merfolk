@@ -25,7 +25,7 @@ import kotlin.test.fail
  * how many flowcharts are readable (body text at least 11 points when the whole diagram fits the
  * width) as authored and adapted, and the invariants every adapted plan must keep.
  *
- * Port changes line by line to swift/Tests/MerfolkCoreTests/PhoneFitReportTests.swift.
+ * Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/PhoneFitReportTests.swift.
  */
 class PhoneFitReportTest {
     @Test

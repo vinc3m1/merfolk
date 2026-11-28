@@ -12,7 +12,7 @@ class DiagramDetectorTest {
     private fun detect(source: String): String {
         val src = MermaidSource(source)
         val d = DiagramDetector.detect(src.detectionText, src.text) ?: return "none"
-        return d.mermaidId + " " + (d.family?.modelType ?: "-") + " " + src.text.substring(d.keywordStart, d.keywordEnd)
+        return d.mermaidId + " " + (d.family?.diagramType?.name ?: "-") + " " + src.text.substring(d.keywordStart, d.keywordEnd)
     }
 
     @Test

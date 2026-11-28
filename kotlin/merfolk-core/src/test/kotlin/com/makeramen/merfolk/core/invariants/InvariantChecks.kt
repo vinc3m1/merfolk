@@ -27,7 +27,7 @@ import com.makeramen.merfolk.core.conformance.JsonObject
 import com.makeramen.merfolk.core.conformance.SceneJson
 
 // Helpers for the invariant tests: one source run through the pipeline (cached), and the geometry
-// the checks share. Port changes line by line to swift/Tests/MerfolkCoreTests/InvariantChecks.swift.
+// the checks share. Port changes line by line to swift/Tests/MerfolkCoreTests/Invariants/InvariantChecks.swift.
 
 /** One generated source and what the pipeline makes of it, each stage built once on first use. */
 internal class InvariantCase(val family: InvariantFamily, val index: Int, val source: String) {

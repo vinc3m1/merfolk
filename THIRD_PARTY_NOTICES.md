@@ -60,7 +60,7 @@ SOFTWARE.
   - packet diagrams: the Langium grammar of `packages/parser/src/language/packet/packet.langium` with `common/common.langium`, and the rules of `diagrams/packet/parser.ts` (populate and getNextFittingBlock) and `db.ts`, in `PacketParser`; the arithmetic of `diagrams/packet/renderer.ts` and the styles of `styles.ts` (and of `themes/theme-dark.js` for dark mode), in `PacketScene`; the common Langium terminals in `LangiumTerminals`, in each language;
   - C4 diagrams: the lexer rules and grammar of `diagrams/c4/parser/c4Diagram.jison` (as jison compiles them; Copyright (c) 2022 mzhx.meng@gmail.com, MIT) and the rules of `c4Db.ts`, in `C4Lexer`, `C4Parser` and `C4Db`; the layout arithmetic of `c4Renderer.ts` (`Bounds`, `drawInsideBoundary`, `drawRels`) and `svgDraw.ts` (boundaries, relationship lines, labels and markers), the shape choice of `c4ShapeAdapter.ts`, the sizes of the shared shapes it draws with (`rendering-elements/shapes/person.ts`, `roundedRect.ts`, `drawRect.ts`, `cylinder.ts`, `tiltedCylinder.ts`, `subroutine.ts`, `c4LabelHelper.ts`) and the intersections of `intersect/intersect-rect.js` and those shapes, in `C4Scene`, in each language;
   - the theme derivation: `theme-redux-color.js` and `theme-redux-dark-color.js`, ported to `ThemeDerivation.kt` and `ThemeDerivation.swift`, and the neo look's colours and sizes (`Theme.kt`, `Theme.swift`);
-  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `MermaidSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
+  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `MermaidSource`, `ConfigReader` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
   - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/`, `mermaid-er/`, `mermaid-pie/`, `mermaid-gantt/`, `mermaid-mindmap/`, `mermaid-timeline/`, `mermaid-gitgraph/`, `mermaid-journey/`, `mermaid-quadrant/`, `mermaid-xychart/`, `mermaid-radar/`, `mermaid-sankey/`, `mermaid-block/`, `mermaid-architecture/`, `mermaid-packet/`, `mermaid-kanban/`, `mermaid-requirement/` and `mermaid-c4/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
 - License: MIT
 
@@ -181,7 +181,7 @@ THE SOFTWARE.
 ## js-yaml
 
 - Source: https://github.com/nodeca/js-yaml, version 4 (the YAML library Mermaid 12.2.0 bundles for frontmatter; merfolk's reader is checked against Mermaid's own parse); the license text below is the `LICENSE` file of the `js-yaml@4.1.1` npm package
-- Used for: the rules of its loader (`readFlowCollection`, `readPlainScalar`, `readDocument`) for the frontmatter, followed in `FlowConfig.kt` and `FlowConfig.swift`.
+- Used for: the rules of its loader (`readFlowCollection`, `readPlainScalar`, `readDocument`) for the frontmatter, followed in `ConfigReader.kt` and `ConfigReader.swift`.
 - License: MIT
 
 ```

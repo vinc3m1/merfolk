@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 // The scene.json reader the golden-image tests draw from (src/testFixtures; docs/testing.md, "Golden
 // images") is the writer's exact inverse: every scene.json in the corpus and in the renderer's own set
 // (conformance/render/) reads into a Scene that writes back to the same bytes. Same cases as
-// swift/Tests/MerfolkCoreTests/SceneJsonReaderTests.swift.
+// swift/Tests/MerfolkCoreTests/Conformance/SceneJsonReaderTests.swift.
 class SceneJsonReaderTest {
     private val conformanceDir = File(System.getProperty("merfolk.conformanceDir") ?: error("merfolk.conformanceDir is not set"))
 

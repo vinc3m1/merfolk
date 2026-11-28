@@ -16,7 +16,7 @@ import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextSpan
 
 // `layout.json` and `scene.json` (conformance/README.md, "layout.json and scene.json").
-// Port changes line by line to swift/Tests/MerfolkCoreTests/SceneJson.swift.
+// Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/SceneJson.swift.
 
 internal object SceneJson {
     fun layout(planned: PlannedLayout): JsonValue {

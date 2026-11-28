@@ -15,8 +15,8 @@
 # ones; `families: all` runs every family, `families: none` the shared fixtures only.
 #
 # The guards (affected.rb --lint, also on every run):
-# - every core source file (core_sources) must belong to a family or be named in shared_stems; one
-#   that is not is a warning, and a change to it runs everything;
+# - every core source file (core_sources) must be in a family's folder or a shared one (shared_dirs);
+#   one that is not is a warning, and a change to it runs everything;
 # - a per-family file must not use a declaration (type, top-level function or property) that only
 #   another family declares, unless `uses` below says so; otherwise a change to that other family
 #   would skip this family's tests. That one is an error.
@@ -43,125 +43,66 @@ jobs:
 job_requires:
   xfuzz: [core_swift]
 
-# The diagram families and the names of their own files (patterns without the extension). A family's
-# files are these names in each of family_dirs. The family names are the conformance folders' (see
-# Fixtures.familyOf in either runner).
+# The diagram families and their folders. A family's files are every file below one of its folders, in
+# each of family_dirs: the Kotlin folder, named for the family (families/gitgraph/), and the Swift one
+# (Families/GitGraph/). The family names are the conformance folders' (see Fixtures.familyOf in either
+# runner): the cores' registry's corpus names, in its order (Families.ALL; FamilyRegistryTest and
+# FamilyRegistryTests fail when they differ).
 families:
-  flowchart: ["Flow[A-Z]*", "Flowchart[A-Z]*", LayoutFlowchart]
-  sequence: ["Sequence[A-Z]*"]
-  state: ["State[A-Z]*"]
-  class: ["Class[A-Z]*"]
-  er: ["Er[A-Z]*", SceneEr]
-  pie: ["Pie[A-Z]*"]
-  gantt: ["Gantt[A-Z]*"]
-  mindmap: ["Mindmap[A-Z]*"]
-  timeline: ["Timeline[A-Z]*"]
-  gitgraph: ["GitGraph[A-Z]*"]
-  journey: ["Journey[A-Z]*"]
-  quadrant: ["Quadrant[A-Z]*"]
-  xychart: ["XyChart[A-Z]*"]
-  radar: ["Radar[A-Z]*"]
-  sankey: ["Sankey[A-Z]*"]
-  block: ["Block[A-Z]*"]
-  packet: ["Packet[A-Z]*"]
-  architecture: ["Architecture[A-Z]*"]
-  kanban: ["Kanban[A-Z]*"]
-  requirement: ["Requirement[A-Z]*"]
-  c4: ["C4[A-Z]*"]
+  flowchart: [flowchart, Flowchart]
+  sequence: [sequence, Sequence]
+  state: [state, State]
+  class: [class, Class]
+  er: [er, Er]
+  pie: [pie, Pie]
+  gantt: [gantt, Gantt]
+  mindmap: [mindmap, Mindmap]
+  timeline: [timeline, Timeline]
+  gitgraph: [gitgraph, GitGraph]
+  journey: [journey, Journey]
+  quadrant: [quadrant, Quadrant]
+  xychart: [xychart, XyChart]
+  radar: [radar, Radar]
+  sankey: [sankey, Sankey]
+  block: [block, Block]
+  packet: [packet, Packet]
+  architecture: [architecture, Architecture]
+  kanban: [kanban, Kanban]
+  requirement: [requirement, Requirement]
+  c4: [c4, C4]
 
 # family: [families whose declarations its code uses]. A change to one of those runs this family too
-# (transitively). What each uses, as the guard found it on 2026-11-27 (Swift and Kotlin unless noted):
-# FlowParser's jsTrim (Swift; journey in Kotlin), LayoutFlowchart and LayoutSpacing (er, requirement),
-# PieParser's attributeQuotes and single (Swift), PieScene (its displayText in gantt too) and PieTrig,
-# SequenceLexer.encodedView (Swift), the mindmap lexer's tokens, XyChartParser (Swift), ErParser (Swift;
-# its heldWordEnd in state too) and SceneEr. Moving such helpers to shared files would let a change to
-# the family that hosts them run fewer families.
+# (transitively). What each uses, as the guard finds it (both languages): the ER scene lays out with
+# the flowchart's LayoutFlowchart and LayoutSpacing, and the requirement scene with those and the ER
+# scene's drawing (SceneEr). The helpers that other families borrowed from one family's files until
+# 2026-11-28 (the trims and clean-ups, displayText, the trig-free sine and cosine, the mindmap lexer,
+# the JavaScript min and max) are shared files now (Js, LabelText, Trig, OutlineLexer, Boxes, and
+# MermaidLexing and LangiumTerminals), so they are no longer listed here.
 uses:
-  architecture: [pie]
-  block: [flowchart]
-  class: [flowchart]
   er: [flowchart]
-  gantt: [flowchart, pie, sequence]
-  gitgraph: [flowchart]
-  journey: [flowchart]
-  kanban: [mindmap]
-  packet: [pie]
-  pie: [flowchart]
-  radar: [pie, xychart]
   requirement: [er, flowchart]
-  sankey: [flowchart, pie]
-  sequence: [flowchart]
-  state: [er]
-  timeline: [flowchart]
-  xychart: [pie]
 
-# Where per-family files live: {name} is replaced by each family's patterns.
+# Where per-family files live: {name} is replaced by each of a family's folder names. A trailing /**
+# is every file below, in any subfolder.
 family_dirs:
-  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/{name}.kt"
-  - "swift/Sources/MerfolkCore/{name}.swift"
-  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/{name}.kt"
-  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/conformance/{name}.kt"
-  - "swift/Tests/MerfolkCoreTests/{name}.swift"
+  # A family's code and unit tests (packages unchanged: com.makeramen.merfolk.core).
+  - "kotlin/merfolk-core/src/{main,test}/kotlin/com/makeramen/merfolk/core/families/{name}/**"
+  # Its conformance hooks (com.makeramen.merfolk.core.conformance).
+  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/conformance/families/{name}/**"
+  - "swift/Sources/MerfolkCore/Families/{name}/**"
+  - "swift/Tests/MerfolkCoreTests/Families/{name}/**"
+  - "swift/Tests/MerfolkCoreTests/Conformance/Families/{name}/**"
 
-# The core's shared code: every family uses it, so a change to it runs every family. A name here wins
-# over a family's pattern.
-shared_stems:
-  # Named for the family that came first, used by every family since (the config reader, DiagramModel
-  # and FlowDirection, the entity decoder).
-  - FlowConfig
-  - FlowchartModel
-  - ClassEntityText
-  - CharClasses
-  - CheckedAccess
-  - Control
-  - Diagnostics
-  - DiagramFamily
-  - DiagramType
-  - EdgeData
-  - ElementStyles
-  - EstimatedSize
-  - Families
-  - HitTest
-  - JsNumber
-  - LangiumTerminals
-  - LayoutGraph
-  - MarkdownLabel
-  - MarkedInline
-  - Merfolk
-  - MerfolkInternal
-  - MerfolkPreview
-  - MermaidLexing
-  - MermaidSource
-  - MermaidTables
-  - NodeShapes
-  - ParseContext
-  - ParseResult
-  - Planner
-  - PlannerAdapt
-  - PlannerViewport
-  - Scene
-  - SceneBuilder
-  - SceneMarkers
-  - SceneText
-  - ShapeData
-  - StreamingSession
-  - TestTextMeasurer
-  - TextMeasurer
-  - Theme
-  - ThemeColor
-  - ThemeDerivation
-  - ThemeResolver
-  # The Pele layout, which the graph families share.
-  - "Pele[A-Z]*"
-  # Test support: JourneyConformance also holds the Conformance helpers ten families' runners use.
-  - JourneyConformance
+# The core's shared code: every family uses it, so a change to it runs every family. The registry
+# (Families, DiagramFamily) is at the top of the families folder; the rest is in the shared folders:
+# api (the entry point and what hosts get back, with DiagramModel and the graph model in
+# FlowchartModel), parsing, layout (with the Pele port in layout/pele), scene, theme, text and runtime
+# (JavaScript's numbers and sorts; in Swift also Kotlin's checked access).
 shared_dirs:
-  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/{name}.kt"
-  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/{name}.kt"
-  - "swift/Sources/MerfolkCore/{name}.swift"
-  - "swift/Sources/MerfolkCore/Layout/Pele/{name}.swift"
-  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/conformance/{name}.kt"
-  - "swift/Tests/MerfolkCoreTests/{name}.swift"
+  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/families/*.kt"
+  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/{api,parsing,layout,scene,theme,text,runtime}/**"
+  - "swift/Sources/MerfolkCore/Families/*.swift"
+  - "swift/Sources/MerfolkCore/{Api,Parsing,Layout,Scene,Theme,Text,Runtime}/**"
 
 # The core's source files, for the guards: each must be a family's or shared.
 core_sources:
@@ -216,11 +157,11 @@ rules:
     jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz]
     families: all
 
-  # A core source file in no family and not in shared_stems: the guard warns; run everything.
+  # A core source file in no family's folder and no shared one: the guard warns; run everything.
   - name: core code the map does not know
     paths: ["kotlin/merfolk-core/src/main/**", "swift/Sources/MerfolkCore/**"]
     all: true
-    warning: core code that tools/ci/stages.yml does not map to a family or to shared_stems, so everything runs; add it to one
+    warning: core code outside the family folders and the shared ones (tools/ci/stages.yml), so everything runs; move it into one
 
   # Test support (runners, JSON, fixtures loading, the differential's dumps, shared unit tests).
   - name: shared core tests

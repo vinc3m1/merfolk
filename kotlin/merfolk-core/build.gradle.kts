@@ -265,6 +265,9 @@ val fuzz: SourceSet by sourceSets.creating {
     runtimeClasspath += sourceSets.main.get().output
 }
 configurations[fuzz.implementationConfigurationName].extendsFrom(configurations.implementation.get())
+// The fuzz code sees the core's internal declarations, as the tests do: the differential's generator
+// takes its families from the core's family registry (Families.ALL).
+kotlin.target.compilations.getByName("fuzz").associateWith(kotlin.target.compilations.getByName("main"))
 
 dependencies {
     "fuzzImplementation"(libs.jazzer.api)

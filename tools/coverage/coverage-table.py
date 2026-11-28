@@ -54,7 +54,7 @@ def family_of(path):
         return "compose" if norm.endswith(".kt") else "swiftui"
     if "/merfolk/android/" in norm or "/MerfolkUIKit/" in norm:
         return "android" if norm.endswith(".kt") else "uikit"
-    if "/layout/pele/" in norm or "/Layout/" in norm or name.startswith("Pele"):
+    if "/layout/pele/" in norm or "/Layout/Pele/" in norm or name.startswith("Pele"):
         return "pele layout"
     best = None
     for family, prefixes in FAMILIES:

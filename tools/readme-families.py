@@ -4,8 +4,10 @@
 usage: tools/readme-families.py --check | --write
 
 The table between `<!-- families:begin -->` and `<!-- families:end -->` in README.md lists every
-family of `DiagramFamily` (kotlin/merfolk-core/.../DiagramFamily.kt and
-swift/Sources/MerfolkCore/DiagramFamily.swift, which must list the same families in the same order),
+family of the cores' family registry (`Families.ALL` in kotlin/merfolk-core/.../families/Families.kt,
+each family's `diagramType` in its <Name>Family.kt; `Families.all` in
+swift/Sources/MerfolkCore/Families/Families.swift, which must list the same families in the same order;
+each file is found by its name anywhere in its core),
 with how many of the family's harvested Mermaid sources (conformance/fixtures/mermaid-<family>/)
 each core agrees with Mermaid 12.2.0 on: a fixture agrees unless it is pending in that language
 (`pendingIn`) or marked as a deliberate difference (`mermaidException`). The words of each row (name,
@@ -22,8 +24,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
-KOTLIN = os.path.join(ROOT, "kotlin", "merfolk-core", "src", "main", "kotlin", "com", "makeramen", "merfolk", "core", "DiagramFamily.kt")
-SWIFT = os.path.join(ROOT, "swift", "Sources", "MerfolkCore", "DiagramFamily.swift")
+KOTLIN_CORE = os.path.join(ROOT, "kotlin", "merfolk-core", "src", "main", "kotlin", "com", "makeramen", "merfolk", "core")
+SWIFT_CORE = os.path.join(ROOT, "swift", "Sources", "MerfolkCore")
 FIXTURES = os.path.join(ROOT, "conformance", "fixtures")
 BEGIN = "<!-- families:begin -->"
 END = "<!-- families:end -->"
@@ -75,23 +77,59 @@ FAMILIES = {
 }
 
 
+def core_file(core, name):
+    """The text of the file called `name` in the core under `core`, in whichever folder it is."""
+    found = [os.path.join(d, name) for d, _, files in os.walk(core) if name in files]
+    if len(found) != 1:
+        raise SystemExit("error: %d files named %s under %s" % (len(found), name, os.path.relpath(core, ROOT)))
+    with open(found[0], encoding="utf-8") as f:
+        return f.read()
+
+
+def kotlin_registry():
+    """The model types of Families.ALL, in its order: each family object's `diagramType` constant's name."""
+    def read(name):
+        return core_file(KOTLIN_CORE, name)
+    families = read("Families.kt")
+    body = families[families.index("val ALL: List<DiagramFamily<*>> = listOf("):]
+    body = body[:body.index("\n    )")]
+    names = re.findall(r"^\s+(\w+Family),$", body, re.M)
+    constants = dict(re.findall(r'@JvmField public val (\w+): DiagramType = DiagramType\("([^"]+)"\)', read("DiagramType.kt")))
+    types = []
+    for n in names:
+        m = re.search(r"override val diagramType: DiagramType = DiagramType\.(\w+)", read(n + ".kt"))
+        types.append(constants[m.group(1)] if m else "?" + n)
+    return types
+
+
+def swift_registry():
+    """The model types of Families.all, in its order: each family enum's `diagramType` constant's name."""
+    def read(name):
+        return core_file(SWIFT_CORE, name)
+    families = read("Families.swift")
+    body = families[families.index("static let all: [any DiagramFamily.Type] = ["):]
+    body = body[:body.index("\n    ]")]
+    names = re.findall(r"^\s+(\w+Family)\.self,$", body, re.M)
+    constants = dict(re.findall(r'public static let (\w+) = DiagramType\("([^"]+)"\)', read("DiagramType.swift")))
+    types = []
+    for n in names:
+        m = re.search(r"static let diagramType = DiagramType\.(\w+)", read(n + ".swift"))
+        types.append(constants[m.group(1)] if m else "?" + n)
+    return types
+
+
 def registry():
-    with open(KOTLIN, encoding="utf-8") as f:
-        kotlin = re.findall(r'^\s+[A-Z][A-Z0-9_]*\("([^"]+)", listOf\(', f.read(), re.M)
-    with open(SWIFT, encoding="utf-8") as f:
-        text = f.read()
-    body = text[text.index("enum DiagramFamily"):]
-    body = body[:body.index("var modelType")]
-    swift = re.findall(r'^\s+case \w+ = "([^"]+)"', body, re.M)
+    kotlin = kotlin_registry()
+    swift = swift_registry()
     problems = []
     if kotlin != swift:
-        problems.append(f"DiagramFamily differs between Kotlin {kotlin} and Swift {swift}")
+        problems.append(f"the family registry differs between Kotlin {kotlin} and Swift {swift}")
     missing = [f for f in kotlin if f not in FAMILIES]
     extra = [f for f in FAMILIES if f not in kotlin]
     if missing:
-        problems.append(f"families in DiagramFamily with no row in tools/readme-families.py: {missing}")
+        problems.append(f"families in the registry with no row in tools/readme-families.py: {missing}")
     if extra:
-        problems.append(f"rows in tools/readme-families.py for no family in DiagramFamily: {extra}")
+        problems.append(f"rows in tools/readme-families.py for no family in the registry: {extra}")
     return kotlin, problems
 
 
@@ -149,7 +187,7 @@ def main(argv):
     end = readme.index(END)
     want = "\n" + table(families) + "\n"
     if readme[start:end] == want:
-        print(f"readme-families: README.md lists the {len(families)} families of DiagramFamily, counts current")
+        print(f"readme-families: README.md lists the {len(families)} families of the registry, counts current")
         return 0
     if argv == ["--write"]:
         with open(README, "w", encoding="utf-8") as f:

@@ -74,6 +74,11 @@ jobs:
       - name: README family table matches the registry and the corpus
         run: python3 tools/readme-families.py --check
 
+      # tools/oracle/provenance.json lists every folder of both cores, and the oracle's install pins
+      # the versions it names (no clones here, so the upstream paths are not checked). A second.
+      - name: Provenance manifest covers the cores
+        run: node tools/oracle/upgrade.mjs --check-manifest
+
       # Also runs the map's guards: an unmapped core file warns (and runs everything), a family's file
       # that uses another family's code without a `uses` entry fails this job.
       - name: Select the jobs this change needs

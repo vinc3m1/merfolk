@@ -9,7 +9,7 @@ struct DiagramDetectorTests {
     private func detect(_ source: String) -> String {
         let src = MermaidSource(Array(source.utf16))
         guard let d = DiagramDetector.detect(src.detectionText, src.text) else { return "none" }
-        return d.mermaidId + " " + (d.family?.modelType ?? "-") + " " + utf16String(src.text[d.keywordStart..<d.keywordEnd])
+        return d.mermaidId + " " + (d.family?.diagramType.name ?? "-") + " " + utf16String(src.text[d.keywordStart..<d.keywordEnd])
     }
 
     @Test func familiesByHeader() {

@@ -24,7 +24,7 @@ import kotlin.test.fail
  * languages. With `-Dmerfolk.regenFixtures=true` (the regenerator) it rewrites the files instead.
  * `MERFOLK_FAMILIES=a,b` (or `-Dmerfolk.families`) checks only those families.
  *
- * Port changes line by line to swift/Tests/MerfolkCoreTests/DigestConformanceTests.swift.
+ * Port changes line by line to swift/Tests/MerfolkCoreTests/Conformance/DigestConformanceTests.swift.
  */
 class CorpusDigestTest {
     @Test

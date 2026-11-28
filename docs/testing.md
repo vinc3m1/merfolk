@@ -12,7 +12,11 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T23:40-08:00 (worst-case timing tests: a section of their own, per-case bounds, the best of three runs, the lexer timed alone past the label limit, and the gap from the release and debug target)
 - **Revised**: 2026-11-27T21:55-08:00 (the views' render loop: content identity, deadline and backing-store tests on Robolectric and the iOS Simulator)
 - **Revised**: 2026-11-27T22:30-08:00 (release readiness: the README family table check in the stage-map job, the staging repository check in the Android job, the release workflow, the Android size baseline with the notices)
+- **Revised**: 2026-11-28T03:15-08:00 (the family registry: the README family table check reads `Families.ALL`, and `FamilyRegistryTest`/`FamilyRegistryTests`, in the core jobs, check the hooks, the invariant generators, tools/oracle/families.mjs, conformance/diagnostics.md's table of families and the stage map's families against it)
+- **Revised**: 2026-11-28T03:20-08:00 (the stage map after the shared helpers moved out of family files: two `uses:` entries left; the config reader's file is `ConfigReader`; the parity lint's conversion helper is `kotlinInt`)
 - **Revised**: 2026-11-28T03:46-08:00 (the render without a view, async and cancellable: its tests beside the render loop's)
+- **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: a family is its folders in the stage map (`families/<family>/` in Kotlin, `Families/<Family>/` in Swift, for code, unit tests and conformance hooks), shared code is the shared folders (`shared_dirs`), and `shared_stems` is gone; the provenance manifest's check in the stage-map job)
+- **Revised**: 2026-11-28T04:36-08:00 (the family registry checks also hold `pitFamilies` in kotlin/merfolk-core/build.gradle.kts and tools/coverage/coverage-table.py's families to `Families.ALL`; the provenance manifest's check needs an entry for every core subfolder but layout's pele)
 
 ## Overview
 
@@ -27,7 +31,8 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Scene digests (~4,900 harvested Mermaid diagrams) | real-diagram scenes of every family, phone width and unbounded | PR, main (core jobs) | in the core jobs | the regenerators rewrite `scene-digests.json` |
 | Mermaid oracle | every recorded verdict still what Mermaid 12.2.0 says | PR (`tools/oracle/**`), main, nightly | ~10 / 0 | `tools/oracle` (its README) |
 | Float-ops check and parity lint | no transcendental maths or FMA in either core; no Swift construct known to make the cores disagree | every run (stage-map job) | <0.5 / 0 | fix the code or annotate why it is safe |
-| README family table | README.md's table of diagram families lists exactly `DiagramFamily`'s families (Kotlin and Swift alike) with each Mermaid corpus's current agreement counts | every run (stage-map job) | <0.1 / 0 | `python3 tools/readme-families.py --write` (the words of each row are in the script) |
+| README family table | README.md's table of diagram families lists exactly the family registry's families (`Families.ALL`, Kotlin and Swift alike) with each Mermaid corpus's current agreement counts | every run (stage-map job) | <0.1 / 0 | `python3 tools/readme-families.py --write` (the words of each row are in the script) |
+| Provenance manifest | `tools/oracle/provenance.json` lists every folder of both cores (and every family of the oracle), and the oracle's `package.json` and lockfile pin the versions it names | every run (stage-map job) | <0.1 / 0 | edit the manifest (tools/oracle/README.md, "Provenance") |
 | ABI and API dumps | the public API of every module, Kotlin and Swift | PR (core, Android, iOS code), main | in the core, Android and iOS jobs | `./gradlew updateKotlinAbi`, `tools/swift-api-dump.sh --write` |
 | Invariant tests (21 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
 | Kotlin-against-Swift differential | both cores agree on generated diagrams, every stage | PR and main (smoke: 1,000 inputs, the changed families); nightly (15 minutes, a new seed) | smoke ~3 plus ~0.5 in the Swift core job; nightly ~25 / 0 | none: they must agree; a divergence becomes a fixture and a fix |
@@ -56,7 +61,7 @@ Four workflows check the code (the fifth, `.github/workflows/release.yml`, relea
 
 | Job (check name) | What it guards | Runner | Runs when (pull requests) |
 |---|---|---|---|
-| Stage map (what this change runs) | Picks the jobs below; the float-ops check (`tools/check-float-ops.sh`), the parity lint (`tools/check-parity.py`), the README family table (`tools/readme-families.py --check`); the stage map's guards | Linux | always |
+| Stage map (what this change runs) | Picks the jobs below; the float-ops check (`tools/check-float-ops.sh`), the parity lint (`tools/check-parity.py`), the README family table (`tools/readme-families.py --check`), the provenance manifest (`node tools/oracle/upgrade.mjs --check-manifest`); the stage map's guards | Linux | always |
 | Kotlin core (unit tests, conformance, ABI) | `:merfolk-core:check` (unit tests, invariant tests, the conformance corpus, the scene digests, the ABI dump, the bench compiled), the Jazzer harness compiled, the Kotlin regenerator leaves the corpus unchanged | Linux | core code, core tests, fixtures, the Kotlin ABI dump, the renderer's test set |
 | Differential smoke inputs (Kotlin) | 1,000 generated inputs of the changed families (seed 1) and their Kotlin digests, for the Swift core job | Linux | core code, core tests, the differential's tools, Kotlin's fuzz source set |
 | Swift core on Linux (unit tests, conformance, API, differential smoke) | `swift build --build-tests`, `swift test` (MerfolkCore's unit and invariant tests, the corpus, the scene digests), MerfolkCore's API dump (normalised), the Swift regenerator leaves the corpus unchanged, the differential smoke's Swift half, `swift build -c release` | Linux (`swift:6.3.3-noble`) | as the Kotlin core job, plus the Swift API dump |
@@ -76,9 +81,9 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 | A change to | Runs |
 |---|---|
-| shared core code (`Theme`, `Scene`, the Pele layout, `FlowConfig`, …; `shared_stems` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
-| one family's core code, in either language (`Pie*.kt`, `PieScene.swift`, `PieConformance.kt`, …) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
-| core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
+| shared core code: the registry at the top of the families folder and the shared folders, `api`, `parsing`, `layout` (with the Pele port), `scene`, `theme`, `text` and `runtime` (Swift: `Api`, `Parsing`, …; `shared_dirs` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
+| one family's core code, unit tests or conformance hooks, in either language: anything below its folders (`…/core/families/pie/`, `…/core/conformance/families/pie/`, `swift/Sources/MerfolkCore/Families/Pie/`, `swift/Tests/MerfolkCoreTests/Families/Pie/`, `swift/Tests/MerfolkCoreTests/Conformance/Families/Pie/`) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
+| the other core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
 | `conformance/fixtures/<family folder>/**` | both core jobs on that family (and its users), the fixture-diff report |
 | `conformance/fixtures/{test-measurer,theme,diagram-family,fuzz-regressions}/**` | both core jobs on the shared fixtures only, the fixture-diff report |
 | `conformance/render/**`, `kotlin/merfolk-core/src/testFixtures/**`, `swift/TestSupport/**` (the renderer's test set and the scene.json readers) | both core jobs (the readers' round trip, shared fixtures only), the golden images on both platforms |
@@ -100,17 +105,17 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 **Guards** (`ruby tools/ci/affected.rb --lint`; the `changes` job runs them every time):
 
-- every core source file must belong to a family (by its name: `families:` in the map) or be named in `shared_stems`. One that is not is a warning, and a change to it runs everything;
-- a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {radar: [pie, xychart]}`, a change to pie or xychart also runs radar's fixtures. On 2026-11-27 the guard found such uses in seventeen families (helpers such as `FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieScene.displayText`, `PieTrig`, `SequenceLexer.encodedView`, `ErParser.heldWordEnd`, the mindmap lexer's tokens, `LayoutFlowchart`), recorded in the map; moving those helpers to shared files would let changes to flowchart, pie and others run fewer families. During this integration it caught two new ones (the Gantt title fix's use of pie's `displayText`, the state streaming fix's use of the ER parser);
+- every core source file must be in a family's folder (`families:` and `family_dirs:` in the map) or a shared one (`shared_dirs:`). One that is not (a file left at the top of the core) is a warning, and a change to it runs everything;
+- a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {requirement: [er, flowchart]}`, a change to er or flowchart also runs requirement's fixtures. On 2026-11-27 the guard found such uses in seventeen families, nearly all helpers that lived in one family's files (`FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieScene.displayText`, `PieTrig`, `SequenceLexer.encodedView`, `ErParser.heldWordEnd`, the mindmap lexer's tokens); on 2026-11-28 those moved to shared files (`MermaidLexing`, `LangiumTerminals`, `LabelText`, `Trig`, `OutlineLexer`, `Js`, `Boxes`), and the map keeps two entries: the ER scene's layout with `LayoutFlowchart`, and the requirement scene's with that and the ER scene's drawing. During this integration it caught two new ones (the Gantt title fix's use of pie's `displayText`, the state streaming fix's use of the ER parser);
 - `job_requires:` names job flags that only work with another: every rule with `xfuzz` must also have `core_swift`, since the Swift core job runs the smoke's Swift half. A rule that breaks it is a map error.
 
 **Forcing a full run on a pull request**: add the `full-ci` label (that starts a full run at once), or put `[full-ci]` in the pull request title or the head commit's message (it applies from the next push), or run the CI workflow from the Actions tab on the branch ("Run workflow"). Adding any other label re-runs the same selection (the `labeled` event cannot be filtered by name without risking a skipped run that hides an earlier failure).
 
 **New jobs**: gate them with `needs: changes` and `if: needs.changes.outputs.<flag> == 'true'`, add the flag under `jobs:` in the map (and to the `changes` job's `outputs:`) if it is new, and add the paths that should run it. A job that must report on every pull request (as the fixture diff does) runs on `!cancelled() && needs.changes.result == 'success'` and gates its steps on the flag instead.
 
-**Trying the map**: `ruby tools/ci/affected.rb --files kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/PieScene.kt` prints the table for those paths; `--base origin/main` for your branch.
+**Trying the map**: `ruby tools/ci/affected.rb --files kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/families/pie/PieScene.kt` prints the table for those paths; `--base origin/main` for your branch.
 
-**Changing the map**: a new family adds its name and file patterns under `families:` (and its fixture folders follow the naming rule); a new shared file adds its name to `shared_stems`; when the guard reports a cross-family use, either move the helper to shared code or add the `uses:` entry. Run `--lint` after.
+**Changing the map**: a new family adds its name and its two folder names (Kotlin's, the family's name, and Swift's) under `families:`, at its place in the cores' family registry, which the registry tests check (and its fixture folders follow the naming rule; conformance/README.md, "Adding a diagram family", has the rest); a new shared file goes in one of the shared folders, and a new shared folder in `shared_dirs:`; when the guard reports a cross-family use, either move the helper to shared code or add the `uses:` entry. Run `--lint` after.
 
 ### The Swift core on Linux
 
@@ -333,7 +338,7 @@ Updating expectations:
 
 - Scene digests change with any scene of a harvested diagram. The regenerators (`./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`) rewrite them; both in turn must leave the tree unchanged. A digest says only that a scene changed: `python3 tools/xfuzz/xfuzz.py replay conformance/fixtures/<name>` shows both languages' full scenes of that fixture, and the review tooling's fixture diff shows the scene.
 - The differential has no expectations: Kotlin and Swift must simply agree. A divergence is kept with both languages' JSON and the differing paths; `xfuzz.py minimise` shrinks it, and it becomes a conformance fixture and a fix in the wrong language (tools/xfuzz/README.md, which also lists what it has found).
-- A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `ganttInt`), or annotated with the reason it is safe.
+- A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `kotlinInt`), or annotated with the reason it is safe.
 
 ## Invariant tests
 

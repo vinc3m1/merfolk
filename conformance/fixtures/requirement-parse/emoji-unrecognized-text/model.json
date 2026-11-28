@@ -1,0 +1,47 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [],
+    "relationships": [],
+    "requirements": [],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

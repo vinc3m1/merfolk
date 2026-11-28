@@ -1,3 +1,4 @@
+import java.math.BigDecimal
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Pure Kotlin/JVM: no android.* imports and no runtime dependencies beyond the Kotlin stdlib.
@@ -6,6 +7,7 @@ plugins {
     alias(libs.plugins.dokka)
     id("merfolk.publishing")
     alias(libs.plugins.kover)
+    alias(libs.plugins.pitest)
 }
 
 description = "merfolk's pure Kotlin/JVM core: Mermaid parser, layout and scene, no dependencies beyond the Kotlin stdlib."
@@ -99,6 +101,78 @@ tasks.register<Test>("regenFixtures") {
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
     testLogging { showStandardStreams = true }
+}
+
+// Mutation testing (docs/testing.md): PIT plants small bugs in one family's classes and runs the tests
+// that cover each one; a mutant no test fails on is a gap in the net. Slow, so on demand and monthly
+// (.github/workflows/mutation.yml), never in `check`:
+//
+//   ./gradlew :merfolk-core:pitest -Ppit.family=pie        (any key of pitFamilies; reports in build/reports/pitest/)
+//
+// Each family's mutants run its unit tests and only its own conformance fixtures
+// (merfolk.conformanceOnly), not the whole corpus, so a run takes minutes rather than hours.
+val pitFamilies: Map<String, Pair<List<String>, String>> = mapOf(
+    // family to (class name prefixes in com.makeramen.merfolk.core, fixture name prefixes)
+    "architecture" to (listOf("Architecture") to "architecture-,mermaid-architecture/"),
+    "block" to (listOf("Block") to "block-,mermaid-block/"),
+    "c4" to (listOf("C4") to "c4-,mermaid-c4/"),
+    "class" to (listOf("Class") to "class-diagram/,mermaid-class/"),
+    "er" to (listOf("Er", "SceneEr") to "er-,mermaid-er/"),
+    "flowchart" to (listOf("Flow", "LayoutFlowchart", "NodeShapes", "ShapeData", "EdgeData") to "flowchart-,mermaid-flowchart/"),
+    "gantt" to (listOf("Gantt") to "gantt-,mermaid-gantt/"),
+    "gitgraph" to (listOf("GitGraph") to "gitgraph-,mermaid-gitgraph/"),
+    "journey" to (listOf("Journey") to "journey-,mermaid-journey/"),
+    "kanban" to (listOf("Kanban") to "kanban-,mermaid-kanban/"),
+    "mindmap" to (listOf("Mindmap") to "mindmap-,mermaid-mindmap/"),
+    "packet" to (listOf("Packet") to "packet-,mermaid-packet/"),
+    "pie" to (listOf("Pie") to "pie-,mermaid-pie/"),
+    "quadrant" to (listOf("Quadrant") to "quadrant-,mermaid-quadrant/"),
+    "radar" to (listOf("Radar") to "radar-,mermaid-radar/"),
+    "requirement" to (listOf("Requirement") to "requirement-,mermaid-requirement/"),
+    "sankey" to (listOf("Sankey") to "sankey-,mermaid-sankey/"),
+    "sequence" to (listOf("Sequence") to "sequence-,mermaid-sequence/"),
+    "state" to (listOf("State") to "state-,mermaid-state/"),
+    "timeline" to (listOf("Timeline") to "timeline-,mermaid-timeline/"),
+    "xychart" to (listOf("XyChart") to "xychart-,mermaid-xychart/"),
+)
+
+pitest {
+    pitestVersion.set(libs.versions.pitest.engine.get())
+    junit5PluginVersion.set(libs.versions.pitest.junit5.get())
+    val family = providers.gradleProperty("pit.family").getOrElse("pie")
+    val (classPrefixes, fixtures) = pitFamilies[family]
+        ?: throw GradleException("unknown pit.family '$family'; use one of ${pitFamilies.keys}")
+    targetClasses.set(classPrefixes.map { "com.makeramen.merfolk.core.$it*" })
+    // StatementKind and StatementSpan are every family's, not the state diagram's.
+    excludedClasses.set(listOf("com.makeramen.merfolk.core.Statement*"))
+    // Every unit test may cover the family; ConformanceTest runs only the family's own fixtures
+    // (merfolk.conformanceOnly below), and the two report tests that read whole corpora are left out.
+    targetTests.set(listOf("com.makeramen.merfolk.core.*"))
+    excludedTestClasses.set(
+        listOf(
+            "com.makeramen.merfolk.core.conformance.MermaidOracleTest",
+            "com.makeramen.merfolk.core.conformance.PhoneFitReportTest",
+            "com.makeramen.merfolk.core.layout.pele.PeleDiff",
+        ),
+    )
+    jvmArgs.set(
+        listOf(
+            "-Xss512k",
+            "-Dmerfolk.conformanceDir=${conformanceDir.absolutePath}",
+            // PIT splits its JVM arguments at commas.
+            "-Dmerfolk.conformanceOnly=${fixtures.replace(',', ';')}",
+        ),
+    )
+    // Kotlin's null checks and the like are not behaviour worth a mutant.
+    avoidCallsTo.set(listOf("kotlin.jvm.internal", "kotlin.ResultKt"))
+    mutators.set(listOf("DEFAULTS"))
+    threads.set(Runtime.getRuntime().availableProcessors().coerceAtMost(8))
+    timeoutConstInMillis.set(4_000)
+    timeoutFactor.set(BigDecimal("2.0"))
+    outputFormats.set(listOf("HTML", "XML"))
+    timestampedReports.set(false)
+    exportLineCoverage.set(true)
+    reportDir.set(layout.buildDirectory.dir("reports/pitest/$family"))
 }
 
 // The Pele port's differential runner (tools/layout-bakeoff/README.md): reads the bake-off's graph

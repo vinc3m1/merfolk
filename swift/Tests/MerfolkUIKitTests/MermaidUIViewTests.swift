@@ -168,7 +168,7 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(view) })
         window.layoutIfNeeded()
         view.displayNow()
-        let builds = MermaidDebug.sceneBuilds
+        let laidOut = view.diagram
         let renders = view.renderCount
         let draws = view.drawCount
         #expect(view.isDark == false)
@@ -183,7 +183,9 @@ struct MermaidUIViewTests {
         view.style = .dark
         view.displayNow()
         #expect(view.isDark)
-        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
+        // The same diagram, not a new layout (the process-wide scene count is not checked: tests
+        // running in parallel build scenes meanwhile).
+        #expect(view.diagram === laidOut, "no re-layout")
         #expect(view.renderCount == renders, "no new render")
         window.isHidden = true
     }
@@ -212,7 +214,7 @@ struct MermaidUIViewTests {
         }
         let before = try fillPixel()
         #expect(near((255, 255, 255), before), "default fill: \(before) at scale \(view.diagramFit()?.scale ?? 0), bounds \(view.bounds)")
-        let builds = MermaidDebug.sceneBuilds
+        let laidOut = view.diagram
         let renders = view.renderCount
         let draws = view.drawCount
         view.style = MermaidStyle(colorScheme: .light, colors: [.mainBkg: MermaidColor(argb: 0xffd0_2020)])
@@ -221,7 +223,9 @@ struct MermaidUIViewTests {
         #expect(view.drawCount > draws, "repainted")
         let filled = try fillPixel()
         #expect(near((0xd0, 0x20, 0x20), filled), "host colour: \(filled)")
-        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
+        // The same diagram, not a new layout (the process-wide scene count is not checked: tests
+        // running in parallel build scenes meanwhile).
+        #expect(view.diagram === laidOut, "no re-layout")
         #expect(view.renderCount == renders, "no new render")
         window.isHidden = true
     }

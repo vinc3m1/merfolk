@@ -1,8 +1,36 @@
 # Testing
 
-What checks merfolk, where each check runs, and how to run and update it.
+What checks merfolk, where each check runs, how to run it and how to update its expectations. The goal is a net strong enough to refactor either language freely: every layer below fails loudly when a feature breaks.
 
 - **Date**: 2026-11-27T16:32-08:00 (CI: stage-aware selection, the Swift core on Linux, device tests on every change, the nightly workflow)
+- **Revised**: 2026-11-27T19:00-08:00 (one document for the whole safety net: the overview table; golden images, the Kotlin-against-Swift differential, invariant tests for every family and fixture-diff folded into the stage-aware CI and the nightly workflow)
+
+## Overview
+
+Where it runs: **PR** is a pull request whose changed files need it (the stage map, below); **main** is every push to main, the nightly full CI run and any `full-ci` run, which run everything; **nightly** is `.github/workflows/nightly.yml`; **on demand** is by hand. Nothing runs monthly yet. Minutes are per run on GitHub's hosted runners, estimated from local timings (the first real runs will tell); macOS minutes are billed at 10 times the Linux rate.
+
+| Layer | What it guards | Where it runs | CI minutes (Linux / macOS) | Updating expectations |
+|---|---|---|---|---|
+| Unit tests, both cores | each component's own rules | PR (core code), main | inside the core jobs | edit the test |
+| Conformance corpus (~6,150 fixtures) | parse, model, layout, scene, streaming, phone fit and estimate output of both cores, byte for byte the same files, geometry exact | PR (scoped to the changed families), main | Kotlin core job ~8, Swift core job ~13 (with everything below marked "core jobs") | both regenerators, review the diff (fixture-diff) |
+| Regenerators leave git clean | the committed corpus is exactly what each language writes | PR (core code, fixtures), main | in the core jobs | run the regenerator, commit |
+| Scene digests (~4,900 harvested Mermaid diagrams) | real-diagram scenes of every family, phone width and unbounded | PR, main (core jobs) | in the core jobs | the regenerators rewrite `scene-digests.json` |
+| Mermaid oracle | every recorded verdict still what Mermaid 12.2.0 says | PR (`tools/oracle/**`), main, nightly | ~10 / 0 | `tools/oracle` (its README) |
+| Float-ops check and parity lint | no transcendental maths or FMA in either core; no Swift construct known to make the cores disagree | every run (stage-map job) | <0.5 / 0 | fix the code or annotate why it is safe |
+| ABI and API dumps | the public API of every module, Kotlin and Swift | PR (core, Android, iOS code), main | in the core, Android and iOS jobs | `./gradlew updateKotlinAbi`, `tools/swift-api-dump.sh --write` |
+| Invariant tests (21 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
+| Kotlin-against-Swift differential | both cores agree on generated diagrams, every stage | PR and main (smoke: 1,000 inputs, the changed families); nightly (15 minutes, a new seed) | smoke ~3 plus ~0.5 in the Swift core job; nightly ~25 / 0 | none: they must agree; a divergence becomes a fixture and a fix |
+| Fuzzers (Jazzer, MerfolkFuzz) | no crash, hang or failed check on hostile input | PR (smoke, the fuzzers), main; nightly (20 minutes each, corpus kept) | smoke ~4 + ~5; nightly ~25 + ~30 / 0 | a finding becomes a `fuzz-regressions` fixture |
+| Golden images, Android | the renderer (frozen scenes in `conformance/render/`) and the views, scene to pixels | PR (renderer, views, core, the goldens), main | ~6 alone, ~3 inside the Android job / 0 | `-Pmerfolk.recordGoldens` |
+| Golden images, iOS | the same on iOS 26.2 | PR (renderer, views, the goldens), main | 0 / ~3 inside the iOS job | `TEST_RUNNER_MERFOLK_RECORD_GOLDENS=1` |
+| Android modules | lint, JVM unit tests, publishing dry run | PR (Android code, Kotlin ABI), main | ~13 / 0 | edit the test |
+| Android instrumented tests | the views and the demo on an API 34 emulator | PR (Android code), main | ~12 / 0 | edit the test |
+| iOS tests | Simulator builds (debug, release), MerfolkUIKitTests, the demo's UI tests | PR (iOS code), main | 0 / ~25 | edit the test |
+| fixture-diff report | nothing fails: before and after pictures of every changed fixture, for review | every pull request (report only when fixtures changed) | ~0.5 / 0 | none |
+| Benchmark | speed and memory, recorded as artifacts | nightly | ~10 + ~10 / 0 | none (docs/research/2026-11-22-performance.md) |
+| Swift core on macOS | Apple's toolchain and Foundation agree with Linux | nightly | 0 / ~5 | none |
+
+Totals, estimated: a typical pull request on one family's core code is about 31 Linux and 0 macOS minutes; one on the iOS renderer about 1 Linux and 27 macOS; a full run (every push to main, the nightly CI run, `full-ci`) about 69 Linux and 28 macOS; the nightly workflow about 130 Linux and 5 macOS. The section "What CI costs" has the breakdown.
 
 ## CI and stage-aware selection
 
@@ -12,46 +40,56 @@ Two workflows: `.github/workflows/ci.yml` (every pull request, every push to mai
 
 | Job (check name) | What it guards | Runner | Runs when (pull requests) |
 |---|---|---|---|
-| Stage map (what this change runs) | Picks the jobs below; the float-ops check (`tools/check-float-ops.sh`); the stage map's guards | Linux | always |
-| Kotlin core (unit tests, conformance, ABI) | `:merfolk-core:check` (unit tests, the conformance corpus, the ABI dump, the bench compiled), the Jazzer harness compiled, the Kotlin regenerator leaves the corpus unchanged | Linux | core code, core tests, fixtures, the Kotlin ABI dump |
-| Swift core on Linux (unit tests, conformance, API) | `swift build --build-tests`, `swift test` (MerfolkCore's unit tests and the corpus), MerfolkCore's API dump (normalised), the Swift regenerator leaves the corpus unchanged, `swift build -c release` | Linux (`swift:6.3.3-noble`) | core code, core tests, fixtures, the Swift API dump |
-| Android modules (lint, unit tests, ABI, publishing) | `:merfolk-android:check :merfolk-compose:check :demo:check` and the publishing dry run | Linux | Android library or demo code, the Kotlin ABI dump |
+| Stage map (what this change runs) | Picks the jobs below; the float-ops check (`tools/check-float-ops.sh`), the parity lint (`tools/check-parity.py`); the stage map's guards | Linux | always |
+| Kotlin core (unit tests, conformance, ABI) | `:merfolk-core:check` (unit tests, invariant tests, the conformance corpus, the scene digests, the ABI dump, the bench compiled), the Jazzer harness compiled, the Kotlin regenerator leaves the corpus unchanged | Linux | core code, core tests, fixtures, the Kotlin ABI dump, the renderer's test set |
+| Differential smoke inputs (Kotlin) | 1,000 generated inputs of the changed families (seed 1) and their Kotlin digests, for the Swift core job | Linux | core code, core tests, the differential's tools, Kotlin's fuzz source set |
+| Swift core on Linux (unit tests, conformance, API, differential smoke) | `swift build --build-tests`, `swift test` (MerfolkCore's unit and invariant tests, the corpus, the scene digests), MerfolkCore's API dump (normalised), the Swift regenerator leaves the corpus unchanged, the differential smoke's Swift half, `swift build -c release` | Linux (`swift:6.3.3-noble`) | as the Kotlin core job, plus the Swift API dump |
+| Android modules (lint, unit tests, golden images, ABI, publishing) | `:merfolk-android:check :merfolk-compose:check :demo:check` (the golden images among them) and the publishing dry run; with only `golden_android` set, just the golden-image tests | Linux | Android library or demo code, the Kotlin ABI dump; core code, the Android goldens or the renderer's test set (goldens only) |
 | Android instrumented tests (API 34 emulator) | `connectedDebugAndroidTest` of merfolk-android and of the demo | Linux (KVM) | Android library code (both), demo code (the demo's) |
-| iOS (Simulator builds, UIKit tests, API dump, demo) | Debug and Release Simulator builds, MerfolkUIKitTests on a simulator, the three-module API dump, the demo build and its UI tests | macOS | UIKit/SwiftUI code (all), the demo (its build and UI tests), the Swift API dump |
+| iOS (Simulator builds, UIKit tests, golden images, API dump, demo) | Debug and Release Simulator builds, MerfolkUIKitTests and MerfolkGoldenTests on an iOS 26.2 simulator, the three-module API dump, the demo build and its UI tests | macOS | UIKit/SwiftUI code (all), the demo (its build and UI tests), the Swift API dump; the iOS goldens or the renderer's test set (goldens only) |
 | Mermaid oracle (re-verify every recorded verdict) | `tools/ci/oracle-verify.sh` (below) | Linux | `tools/oracle/**` |
 | Fuzz smoke (Kotlin, Jazzer) | both targets for 15 s, findings triaged (below) | Linux | the fuzzers |
 | Fuzz smoke (Swift, MerfolkFuzz) | the harness self-test, both targets for 30 s, findings triaged | Linux (`swift:6.3.3-noble`) | the fuzzers |
+| Fixture diff report | the before-and-after report of changed fixtures and its pull request comment (section "Reviewing behaviour changes") | Linux | every pull request; the tool's tests and the upload only when fixtures or the tool changed |
 
-Pushes to main, the nightly run and manual runs run every job. The golden-image jobs read the `golden_android` and `golden_ios` flags of the stage map the same way.
+Pushes to main, the nightly run and manual runs run every job (the fixture diff report only runs on pull requests).
 
 ### How a pull request's jobs are chosen
 
-The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which takes `git diff --name-only origin/<base>...HEAD` and maps each file with [`tools/ci/stages.yml`](../tools/ci/stages.yml): the first rule whose globs match wins, and the union of the matched rules' jobs runs. The run summary has a table of every job, whether it ran, and why (which rule, for which family); a skipped job shows as skipped, which branch protection counts as passing.
+The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which takes `git diff --name-only origin/<base>...HEAD` and maps each file with [`tools/ci/stages.yml`](../tools/ci/stages.yml): the first rule whose globs match wins, and the union of the matched rules' jobs runs. The run summary has a table of every job flag, whether it ran, and why (which rule, for which family); a skipped job shows as skipped, which branch protection counts as passing.
 
 | A change to | Runs |
 |---|---|
-| shared core code (`Theme`, `Scene`, the Pele layout, `FlowConfig`, …; `shared_stems` in the map) | both core jobs on every family, both regenerators, Android golden images |
-| one family's core code, in either language (`Pie*.kt`, `PieScene.swift`, `PieConformance.kt`, …) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, Android golden images |
-| `conformance/fixtures/<family folder>/**` | both core jobs on that family |
-| `conformance/fixtures/{test-measurer,theme,diagram-family,fuzz-regressions}/**` | both core jobs on the shared fixtures only |
+| shared core code (`Theme`, `Scene`, the Pele layout, `FlowConfig`, …; `shared_stems` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
+| one family's core code, in either language (`Pie*.kt`, `PieScene.swift`, `PieConformance.kt`, …) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
+| core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
+| `conformance/fixtures/<family folder>/**` | both core jobs on that family (and its users), the fixture-diff report |
+| `conformance/fixtures/{test-measurer,theme,diagram-family,fuzz-regressions}/**` | both core jobs on the shared fixtures only, the fixture-diff report |
+| `conformance/render/**`, `kotlin/merfolk-core/src/testFixtures/**`, `swift/TestSupport/**` (the renderer's test set and the scene.json readers) | both core jobs (the readers' round trip, shared fixtures only), the golden images on both platforms |
+| `kotlin/merfolk-android/src/test/goldens/**`, `kotlin/merfolk-compose/src/test/goldens/**` | the Android golden images |
+| `swift/Goldens/**`, `swift/Tests/MerfolkGoldenTests/**` | the iOS golden images |
 | `kotlin/merfolk-android/**`, `kotlin/merfolk-compose/**` | Android modules, both instrumented suites, Android golden images; not the core corpus |
-| `swift/Sources/MerfolkUIKit/**`, `MerfolkSwiftUI/**`, `swift/Tests/MerfolkUIKitTests/**` | the iOS job with its demo, iOS golden images; not the core corpus |
+| `swift/Sources/MerfolkUIKit/**`, `MerfolkSwiftUI/**`, `swift/Tests/MerfolkUIKitTests/**` | the iOS job with its demo and golden images; not the core corpus |
 | `kotlin/demo/**`, `swift/Demo/**` | that platform's demo tests |
 | `tools/oracle/**` | the oracle check |
-| `tools/fuzz/**`, `swift/Fuzz/**`, `kotlin/merfolk-core/src/fuzz/**` | both fuzz smokes |
-| `docs/**`, any `*.md` (except `conformance/diagnostics.md`, which the tests read) | nothing but the stage map |
+| `tools/fuzz/**`, `swift/Fuzz/**` | both fuzz smokes |
+| `kotlin/merfolk-core/src/fuzz/**` (Jazzer's harness and the differential's generator) | both fuzz smokes, the differential smoke |
+| `tools/xfuzz/**` | the differential smoke (and the Swift core job that runs its Swift half) |
+| `tools/fixture-diff/**` | the fixture-diff tests and report |
+| `docs/**`, any `*.md` (except `conformance/diagnostics.md`, which the tests read), `tools/layout-bakeoff/**`, `tools/render-cases.sh` | nothing but the stage map (and the fixture diff report's comment) |
 | `.github/**`, build files, `Package.swift`, `tools/ci/**` (the map itself), or any path no rule matches | everything |
 
-**Families.** A family rule adds its family to `MERFOLK_FAMILIES` (for example `pie,gantt`), which both conformance runners read: they run that family's fixtures (folders `mermaid-<family>`, `<family>-*`, `class-diagram` for class) plus the shared fixtures, and the `pendingIn` rule still holds for every fixture that runs, so a pending marker that would flip still fails. `all` or unset runs every fixture; `none` runs the shared ones only. An unknown name fails the run. Locally: `MERFOLK_FAMILIES=pie swift test`, `cd kotlin && MERFOLK_FAMILIES=pie ./gradlew :merfolk-core:test`. Only the corpus is scoped; the unit tests always run in full.
+**Families.** A family rule adds its family to `MERFOLK_FAMILIES` (for example `pie,gantt`), which both conformance runners, both scene-digest suites and the differential's generator read: they run that family's fixtures (folders `mermaid-<family>`, `<family>-*`, `class-diagram` for class) plus the shared fixtures, and the `pendingIn` rule still holds for every fixture that runs, so a pending marker that would flip still fails. `all` or unset runs every fixture; `none` runs the shared ones only (the differential smoke then generates every family). An unknown name fails the run. Locally: `MERFOLK_FAMILIES=pie swift test`, `cd kotlin && MERFOLK_FAMILIES=pie ./gradlew :merfolk-core:test`. Only the corpus, the digests and the smoke's inputs are scoped; the unit and invariant tests always run in full.
 
 **Guards** (`ruby tools/ci/affected.rb --lint`; the `changes` job runs them every time):
 
 - every core source file must belong to a family (by its name: `families:` in the map) or be named in `shared_stems`. One that is not is a warning, and a change to it runs everything;
-- a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {radar: [pie, xychart]}`, a change to pie or xychart also runs radar's fixtures. On 2026-11-27 the guard found sixteen such uses (helpers such as `FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieTrig`, `SequenceLexer.encodedView`, the mindmap lexer's tokens, `LayoutFlowchart`), recorded in the map; moving those helpers to shared files would let changes to flowchart, pie and others run fewer families.
+- a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {radar: [pie, xychart]}`, a change to pie or xychart also runs radar's fixtures. On 2026-11-27 the guard found such uses in seventeen families (helpers such as `FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieScene.displayText`, `PieTrig`, `SequenceLexer.encodedView`, `ErParser.heldWordEnd`, the mindmap lexer's tokens, `LayoutFlowchart`), recorded in the map; moving those helpers to shared files would let changes to flowchart, pie and others run fewer families. During this integration it caught two new ones (the Gantt title fix's use of pie's `displayText`, the state streaming fix's use of the ER parser);
+- `job_requires:` names job flags that only work with another: every rule with `xfuzz` must also have `core_swift`, since the Swift core job runs the smoke's Swift half. A rule that breaks it is a map error.
 
 **Forcing a full run on a pull request**: add the `full-ci` label (that starts a full run at once), or put `[full-ci]` in the pull request title or the head commit's message (it applies from the next push), or run the CI workflow from the Actions tab on the branch ("Run workflow"). Adding any other label re-runs the same selection (the `labeled` event cannot be filtered by name without risking a skipped run that hides an earlier failure).
 
-**New jobs** (the golden images, for one): gate them with `needs: changes` and `if: needs.changes.outputs.<flag> == 'true'`, add the flag under `jobs:` in the map if it is new, and add the paths that should run it.
+**New jobs**: gate them with `needs: changes` and `if: needs.changes.outputs.<flag> == 'true'`, add the flag under `jobs:` in the map (and to the `changes` job's `outputs:`) if it is new, and add the paths that should run it. A job that must report on every pull request (as the fixture diff does) runs on `!cancelled() && needs.changes.result == 'success'` and gates its steps on the flag instead.
 
 **Trying the map**: `ruby tools/ci/affected.rb --files kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/PieScene.kt` prints the table for those paths; `--base origin/main` for your branch.
 
@@ -59,7 +97,7 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 ### The Swift core on Linux
 
-MerfolkCore imports no Foundation (only Synchronization), so its unit and conformance tests run in the official `swift:6.3.3-noble` container, Swift 6.3.3 being the compiler of the macOS image's Xcode (26.6) and so the oldest the package is built with. macOS runs only what needs the iOS SDK. The fuzzer builds on Linux too (`swift/Fuzz/MerfolkFuzz`, now portable), and the nightly workflow runs MerfolkCore's tests on macOS once a night as a cross-check. Locally:
+MerfolkCore imports no Foundation (only Synchronization), so its unit and conformance tests run in the official `swift:6.3.3-noble` container, Swift 6.3.3 being the compiler of the macOS image's Xcode (26.6) and so the oldest the package is built with. macOS runs only what needs the iOS SDK. The tests may use Foundation (swift-corelibs-foundation on Linux) but not Apple-only frameworks: the differential's digests use a SHA-256 in the test target (`Sha256.swift`, checked against FIPS 180-4's examples) because CryptoKit is not on Linux. The fuzzer builds on Linux too (`swift/Fuzz/MerfolkFuzz`), and the nightly workflow runs MerfolkCore's tests on macOS once a night as a cross-check. The image has no Python; the jobs that run `tools/xfuzz/xfuzz.py` there install it with apt. Locally:
 
 ```sh
 docker run --rm -v "$PWD":/src:ro swift:6.3.3-noble bash -c \
@@ -72,11 +110,11 @@ docker run --rm -v "$PWD":/src:ro swift:6.3.3-noble bash -c \
 
 ### The regenerators leave the corpus unchanged
 
-`tools/ci/regen-clean.sh kotlin` and `tools/ci/regen-clean.sh swift` run each regenerator (`./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`) and fail with the diff if anything under `conformance/` changed. The runners compare decimals with a tolerance and the regenerators write byte for byte and keep the oracle's `pendingIn` markers in step, so this catches drift the tests let through. Each core job runs its language's (20 s and 50 s locally). To fix a failure, run the regenerator, review the diff, and commit it.
+`tools/ci/regen-clean.sh kotlin` and `tools/ci/regen-clean.sh swift` run each regenerator (`./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`; both rewrite the scene digests too) and fail with the diff if anything under `conformance/` changed. The regenerators write byte for byte and keep the oracle's `pendingIn` markers in step, so this catches drift the runners might let through. Each core job runs its language's (20 s and 50 s locally). To fix a failure, run the regenerator, review the diff (fixture-diff), and commit it.
 
 ### Android instrumented tests
 
-`reactivecircus/android-emulator-runner` on Linux with KVM: API 34, the `aosp_atd` (Automated Test Device) x86_64 image, made for headless CI (no Play apps or background services), with the SwiftShader GPU and animations off. minSdk is 24, but ATD images start at API 30, and one API level keeps the job short. API 24 to 33 behaviour is not on CI: run the instrumented tests on an API 24 emulator before a release. The booted AVD's snapshot is cached (`actions/cache`), so later runs boot from it; bump the key's last number to rebuild it. The APKs are built before the emulator starts. `RenderPerfTest` (render timings to logcat, not a check) is left out on CI with `notClass`. On 2026-11-27 the 86 tests (30 in merfolk-android, 56 in the demo, the two `ZoomScreenshots` skipped unless asked for) passed on a local API 34 ATD emulator, headless with SwiftShader, in 1 min 47 s with a warm Gradle cache. Locally, on your own emulator:
+`reactivecircus/android-emulator-runner` on Linux with KVM: API 34, the `aosp_atd` (Automated Test Device) x86_64 image, made for headless CI (no Play apps or background services), with the SwiftShader GPU and animations off. minSdk is 24, but ATD images start at API 30, and one API level keeps the job short. API 24 to 33 behaviour is not on CI: run the instrumented tests on an API 24 emulator before a release. The booted AVD's snapshot is cached (`actions/cache`), so later runs boot from it; bump the key's last number to rebuild it. The APKs are built before the emulator starts. `RenderPerfTest` (render timings to logcat, not a check) is left out on CI with `notClass`. On 2026-11-27 the 86 tests (30 in merfolk-android, 56 in the demo, the two `ZoomScreenshots` skipped unless asked for) passed on a local API 34 ATD emulator, headless with SwiftShader, in 1 min 47 s with a warm Gradle cache; they passed again on the integrated branch. Locally, on your own emulator:
 
 ```sh
 cd kotlin && ANDROID_SERIAL=emulator-5600 ./gradlew :merfolk-android:connectedDebugAndroidTest :demo:connectedDebugAndroidTest
@@ -84,7 +122,7 @@ cd kotlin && ANDROID_SERIAL=emulator-5600 ./gradlew :merfolk-android:connectedDe
 
 ### iOS tests
 
-The iOS job runs MerfolkUIKitTests (`xcodebuild test -scheme Merfolk-Package -only-testing:MerfolkUIKitTests`, 48 s locally) and the demo's UI tests (`xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo`, 12 tests, about 10 minutes locally, more than half of it `testAListOfDiagramsScrollsAndRowsPanWithoutFights`) on the image's first iPhone simulator. Result bundles are uploaded when a step fails.
+The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -scheme Merfolk-Package -only-testing:MerfolkUIKitTests -only-testing:MerfolkGoldenTests`, about 90 s locally) and the demo's UI tests (`xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo`, 12 tests, about 10 minutes locally, more than half of it `testAListOfDiagramsScrollsAndRowsPanWithoutFights`) on an iPhone simulator of the iOS version in `swift/Goldens/RUNTIME` (26.2); without goldens to check, any iPhone simulator will do. Result bundles and golden differences are uploaded when a step fails.
 
 ### Fuzz triage
 
@@ -101,11 +139,14 @@ The run summary lists every finding and its class, and the findings are uploaded
 |---|---|---|
 | Fuzz (Kotlin, Jazzer) | `tools/ci/fuzz-kotlin.sh 600`: raw and structured, 10 minutes each, the corpus restored from and saved to the Actions cache every night | ~25 min Linux |
 | Fuzz (Swift, MerfolkFuzz) | `tools/ci/fuzz-swift.sh 1200 --coverage --self-test`: Address Sanitizer and edge coverage, so the cached corpus grows | ~30 min Linux |
+| Differential (Kotlin against Swift, Linux) | `tools/xfuzz/xfuzz.py run --minutes 15`: rounds of 5,000 generated inputs, both cores in the Swift container with a JDK (the Gradle build configures without an Android SDK), a seed from the date | ~25 min Linux |
+| Invariants (Kotlin, deep) | 2,000 sources a family, the seeds moved by the run number | ~7 min Linux |
+| Invariants (Swift, deep, Linux) | 500 sources a family, the same seeds as Kotlin's | ~10 min Linux |
 | Mermaid oracle | `tools/ci/oracle-verify.sh`: `npm ci --ignore-scripts` of mermaid@12.2.0 and jsdom from `tools/oracle`'s lockfile outside the repo, then `verify.mjs` re-records all 5,889 fixtures with a verdict and fails on any verdict or `mermaid-db.json` change (5 min locally; Node needs `--stack-size=3900`, which the script sets) | ~10 min Linux |
 | Benchmark (Kotlin, Swift) | the bench's `time`, `cold` and `memory` modes (docs/research/2026-11-22-performance.md), TSVs and logs uploaded as artifacts; Swift on Linux | ~10 min Linux each |
 | Swift core on macOS | `swift test` and the fuzz harness build with Apple's toolchain | ~5 min macOS |
 
-Run it on demand from the Actions tab ("Nightly", "Run workflow"), with the fuzz minutes as an input.
+Run it on demand from the Actions tab ("Nightly", "Run workflow"), with the fuzz minutes, the differential's minutes, seed and families, and the invariant tests' count and seed offset as inputs.
 
 ### What CI costs
 
@@ -113,15 +154,16 @@ Estimates from local timings and the runners' usual speed; the first real runs w
 
 | Run | Linux min | macOS min |
 |---|---|---|
-| A docs-only pull request | 0.5 | 0 |
-| A pull request on one family's core code | ~12 (both core jobs, that family's fixtures) | 0 |
-| A pull request on shared core code | ~15 | 0 |
-| A pull request on the Android renderer | ~18 | 0 |
-| A pull request on the iOS renderer or views | ~1 | ~25 (builds ~6, UIKit tests ~2, API dump ~3 to 6, demo UI tests ~10) |
-| A full run: every push to main, the nightly CI run, `full-ci` | ~60 | ~25 |
-| The nightly workflow | ~85 | ~5 |
+| A docs-only pull request | ~1 (the stage map, the fixture diff comment) | 0 |
+| A pull request on one family's core code (the typical one) | ~31: Kotlin core ~8, Swift core with the smoke's Swift half ~13, smoke inputs ~3, Android golden images ~6, the rest ~1 | 0 |
+| A pull request on shared core code | ~35 | 0 |
+| A pull request on fixtures only | ~22 (both core jobs, the fixture diff report) | 0 |
+| A pull request on the Android renderer | ~26 (Android modules with goldens ~13, instrumented tests ~12) | 0 |
+| A pull request on the iOS renderer or views | ~1 | ~27 (builds ~6, UIKit and golden tests ~4, API dump ~3 to 6, demo UI tests ~10) |
+| A full run: every push to main, the nightly CI run, `full-ci` | ~69 | ~28 |
+| The nightly workflow | ~130 | ~5 |
 
-Before this change a code push ran ~10 Linux minutes and ~15 macOS minutes (the Swift core tests on macOS, no device tests). Every push to main now runs the full suite, docs-only pushes included, and the nightly pair is about 145 Linux and 30 macOS minutes a night.
+The differential's nightly run and the deep Swift invariants run on Linux: on macOS they would have cost about 250 and 80 billed minutes a week more. The nightly pair (ci.yml's full run and nightly.yml) is about 200 Linux and 33 macOS minutes a night, the macOS ones nearly all the full CI run's iOS job.
 
 ### Protecting main once the repository is public
 
@@ -129,15 +171,16 @@ Make these CI checks required (Settings, Branches, the rule for `main`, "Require
 
 - `Stage map (what this change runs)` (required above all: if it fails, the jobs after it are skipped, and skipped would pass)
 - `Kotlin core (unit tests, conformance, ABI)`
-- `Swift core on Linux (unit tests, conformance, API)`
-- `Android modules (lint, unit tests, ABI, publishing)`
+- `Differential smoke inputs (Kotlin)`
+- `Swift core on Linux (unit tests, conformance, API, differential smoke)`
+- `Android modules (lint, unit tests, golden images, ABI, publishing)`
 - `Android instrumented tests (API 34 emulator)`
-- `iOS (Simulator builds, UIKit tests, API dump, demo)`
+- `iOS (Simulator builds, UIKit tests, golden images, API dump, demo)`
 - `Mermaid oracle (re-verify every recorded verdict)`
 - `Fuzz smoke (Kotlin, Jazzer)`
 - `Fuzz smoke (Swift, MerfolkFuzz)`
 
-Plus the golden-image checks when they land. Also require branches to be up to date before merging (the stage map compares with the base branch), and do not require the nightly workflow's jobs: they run on main, not on pull requests. Renaming a job renames its check: update the rule with it.
+Not the `Fixture diff report` (it reports, it does not judge). Also require branches to be up to date before merging (the stage map compares with the base branch), and do not require the nightly workflow's jobs: they run on main, not on pull requests. Renaming a job renames its check: update the rule with it.
 
 ## Golden images
 
@@ -169,10 +212,13 @@ into a Scene that the corpus writer writes back to the same bytes.
 | View goldens | `./gradlew :merfolk-android:testDebugUnitTest :merfolk-compose:testDebugUnitTest` (with the other unit tests) | `... -only-testing:MerfolkGoldenTests/ViewGoldenTests` |
 | All of them | `./gradlew check` | `... -only-testing:MerfolkGoldenTests` |
 
-For stage-aware CI: a renderer-only change needs `:merfolk-android:rendererGoldens` and the iOS
-`MerfolkGoldenTests/RendererGoldenTests` filter plus the platform tests (which include the view
-goldens); a core-only change needs the corpus, the platform tests and the view goldens, not the
-renderer goldens.
+**In CI** the stage map's `golden_android` and `golden_ios` flags run them: a renderer or view change,
+a golden image, the renderer's test set or the scene.json readers set both platforms' flags (the
+renderer's own platform only, for a renderer change); a core change sets `golden_android`, since the
+view goldens cross the core (Android's run on Linux; iOS's would cost macOS minutes for what the
+corpus already pins byte for byte in both languages). With only the flag set, the Android modules job
+runs just `:merfolk-android:rendererGoldens` and the two modules' `golden` test packages, and the iOS
+job just `MerfolkGoldenTests`.
 
 **The iOS version is pinned.** CoreGraphics and the system font draw some pixels differently from one
 major iOS version to the next (iOS 27 moves glyph and dash pixels; 26.0 and 26.2 agree), so the iOS
@@ -208,11 +254,12 @@ writes missing ones), so the diff shows exactly what changed:
   changed; they keep drawing their frozen scene until `tools/render-cases.sh refresh CASE...` (then
   record again).
 
-**CI cost.** Per push, in the existing jobs. Kotlin (Linux): the goldens run inside `./gradlew check`;
-locally about 35 s for the renderer goldens and 90 s for the view and Compose ones, so a few minutes
-of Linux time on a runner, plus a cached 210 MB Robolectric jar. Swift (macOS): the golden target
-builds and runs beside the UIKit tests on the same simulator, about 50 s of tests locally, an estimated
-2 to 3 runner minutes (20 to 30 billed minutes at macOS's 10x).
+**CI cost.** Inside the Android modules job (Linux): locally about 35 s for the renderer goldens and
+90 s for the view and Compose ones, so about 3 runner minutes, plus a cached 210 MB Robolectric jar;
+about 6 minutes when the job runs the goldens alone (setup and compiling included). Inside the iOS job
+(macOS): the golden target builds and runs beside the UIKit tests on the same simulator, about 50 s of
+tests locally, an estimated 2 to 3 runner minutes (20 to 30 billed minutes at macOS's 10x), only when
+the iOS job runs.
 
 ## Kotlin and Swift agree: the differential, scene digests, exact geometry, parity lint
 
@@ -220,12 +267,12 @@ The two cores must give byte-identical results (conformance/README.md). Four che
 
 | Check | Guards | Where it runs | Cost |
 |---|---|---|---|
-| Exact geometry | every decimal of `measure`, `layout`, `scene`, `adapt` and `estimate` fixtures equal to the thousandth (it was ±0.002, which hid drift; the measured difference was 0.000) | `./gradlew check`, `swift test`, both CI jobs | none |
-| Scene digests | the scenes of all ~4,900 harvested Mermaid diagrams (`mermaid-<family>/scene-digests.json`), at a phone's width class and unbounded, in both languages: real-diagram geometry for every family, where those fixtures checked only the parse | `./gradlew check`, `swift test`, both CI jobs | about 4 s in Kotlin; 8 to 16 s in Swift debug (10-core Mac), perhaps 30 to 40 s on the 3-core macOS runner |
-| Differential smoke | seed 1's 1,000 generated diagrams of every family through every stage in both languages, every stage's digest equal | per push: the `xfuzz-inputs` job (Linux) makes the inputs and Kotlin digests, the Swift job compares after `swift test` | Linux: about 3 to 4 minutes (setup and compiling the core, its tests and the fuzz source set; the run is about 10 s). macOS: 20 to 40 s. The Swift job starts when `xfuzz-inputs` ends, so it starts 3 to 4 minutes later than before |
-| Differential nightly | 15 minutes (tens of thousands of inputs, a seed from the date) | `.github/workflows/xfuzz-nightly.yml`, schedule and dispatch (minutes, seed, families) | macOS, about 25 minutes a night (250 billed minutes at the 10x rate) |
-| Parity lint | Swift constructs that have made the cores disagree (String-keyed maps, unstable sorts, `Int(Double)`, Character-based prefixes, case mapping), each fixed or annotated `// parity: <why>` | `python3 tools/check-parity.py`, Kotlin CI job | under a second |
-| Float ops | no transcendental maths or fused multiply-add in either core: every source file, with an opt-out list (none today) | `tools/check-float-ops.sh`, Kotlin CI job | under a second |
+| Exact geometry | every decimal of `measure`, `layout`, `scene`, `adapt` and `estimate` fixtures equal to the thousandth (it was ±0.002, which hid drift; the measured difference was 0.000) | `./gradlew check`, `swift test`, both core jobs | none |
+| Scene digests | the scenes of all ~4,900 harvested Mermaid diagrams (`mermaid-<family>/scene-digests.json`), at a phone's width class and unbounded, in both languages: real-diagram geometry for every family, where those fixtures checked only the parse | `./gradlew check`, `swift test`, both core jobs (scoped by `MERFOLK_FAMILIES`) | about 4 s in Kotlin; 8 to 16 s in Swift debug (10-core Mac), perhaps 30 s on the Linux runner |
+| Differential smoke | seed 1's 1,000 generated diagrams of the changed families (every family for shared code) through every stage in both languages, every stage's digest equal | pull requests and main: the `xfuzz-inputs` job (Linux) makes the inputs and Kotlin digests, the Linux Swift core job compares them after its tests with the debug build it already has | Linux: about 3 minutes for `xfuzz-inputs` (setup and compiling the core, its tests and the fuzz source set; the run is about 10 s), under a minute in the Swift core job (installing Python, 8 s of dumps). The Swift core job waits for `xfuzz-inputs` to start (it finishes well before the other long jobs); the macOS job waits for nothing |
+| Differential nightly | 15 minutes (tens of thousands of inputs, a seed from the date) | `nightly.yml`'s `differential` job, Linux (the Swift container with a JDK); dispatch inputs `xfuzz_minutes`, `xfuzz_seed`, `xfuzz_families` | about 25 Linux minutes a night |
+| Parity lint | Swift constructs that have made the cores disagree (String-keyed maps, unstable sorts, `Int(Double)`, Character-based prefixes, case mapping), each fixed or annotated `// parity: <why>` | `python3 tools/check-parity.py`, the stage-map job (every run) | under a second |
+| Float ops | no transcendental maths or fused multiply-add in either core: every source file, with an opt-out list (none today) | `tools/check-float-ops.sh`, the stage-map job (every run) | under a second |
 
 Run them locally:
 
@@ -237,7 +284,7 @@ python3 tools/check-parity.py
 tools/check-float-ops.sh
 ```
 
-`MERFOLK_FAMILIES=flowchart,pie` limits the scene digests (both runners, both regenerators) and the differential's inputs to those families, for stage-aware CI selection; unset is every family.
+`MERFOLK_FAMILIES=flowchart,pie` limits the scene digests (both runners, both regenerators) and the differential's inputs to those families, for stage-aware CI selection; `all` or unset is every family, and `none` no digests (the generator then refuses: CI's smoke turns `none` into `all`).
 
 Updating expectations:
 
@@ -246,8 +293,6 @@ Updating expectations:
 - A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `ganttInt`), or annotated with the reason it is safe.
 
 ## Invariant tests
-
-- **Date**: 2026-11-27T16:25-08:00
 
 Rules that must hold for every diagram, checked on seeded random diagrams of all 21 families in both languages. Where the conformance corpus pins exact output for hand-picked sources, these tests pin properties for thousands of sources nobody wrote by hand, so a refactor that breaks a property anywhere fails even when no fixture covers that case.
 
@@ -309,9 +354,8 @@ There are no recorded expectations to regenerate. A failure is either a bug (fix
 
 ### Cost in CI
 
-- **Per push** (inside the existing `./gradlew check` and `swift test` steps): about 7 to 14 seconds of the Kotlin job, and about 95 CPU-seconds of the Swift job (about 16 seconds on an 18-core Mac, perhaps 35 seconds on GitHub's 3-core macOS runner). Streaming every other source with the fast path off is most of the rise from the first version's 50 CPU-seconds.
-- **Nightly** (`.github/workflows/invariants.yml`): 2,000 sources a family in Kotlin on Linux, about 4 minutes of tests (about 7 with setup), each night from new seeds (the offset is the run number, so the run is never a build-cache hit).
-- **Weekly (Sunday) or by hand**: 500 a family in Swift on macOS, about 8 minutes (billed at 10x); the Sunday schedule runs only the Swift job. A run by hand takes a `count` (empty: 2,000 in Kotlin, 500 in Swift; a count given applies to both), an `offset` (empty: the pinned seeds) and whether to run Swift. The conformance corpus checks that the two languages agree byte for byte on its fixtures, not on these random sources, so the weekly Swift run is what finds a bug only Swift has on them.
+- **Per change** (inside the core jobs' `./gradlew check` and `swift test` steps, never scoped by family): about 7 to 14 seconds of the Kotlin job, and about 95 CPU-seconds of the Swift job (about 16 seconds on an 18-core Mac, perhaps 30 seconds on the 4-core Linux runner). Streaming every other source with the fast path off is most of the rise from the first version's 50 CPU-seconds.
+- **Nightly** (`nightly.yml`'s `invariants-kotlin` and `invariants-swift` jobs, both Linux): 2,000 sources a family in Kotlin, about 4 minutes of tests (about 7 with setup), and 500 a family in Swift in the Swift container, about 10 minutes with the build; each night from new seeds (the offset is the run number, so the run is never a build-cache hit). The conformance corpus checks that the two languages agree byte for byte on its fixtures, not on these random sources, so the Swift run is what finds a bug only Swift has on them. A run by hand takes `invariant_count` (empty: 2,000 in Kotlin, 500 in Swift; a count given applies to both) and `invariant_offset` (empty: the pinned seeds).
 
 ### Found so far
 
@@ -319,13 +363,15 @@ The first runs found one bug, fixed in both languages with three fixtures (`flow
 
 The streaming check with the fast path off found a second, fixed in both languages with the fixture `state-stream/direction-across-lines`: while a state diagram's text ended in `direction L` or `accTitle`, the parser called a state named `direction` or `accTitle` complete, so a streaming view drew it and then lost it when the next text made the line a direction or a title. The state parser now holds such a line, as the ER and requirement parsers already did.
 
+Open: with 300 sources a family and `MERFOLK_INVARIANT_OFFSET=11`, sequence source #241 fails "geometry is finite and on the canvas": a long message label from the third participant back to the first (inside an `opt` and a `rect`, the participants in a `box`, `autonumber` on) reaches past the canvas's right edge (`message:3` ends at 839.3 on a 794.2-wide canvas). Not yet triaged against Mermaid's own sizing; the nightly run will hit such sources.
+
 ## Reviewing behaviour changes (fixture-diff)
 
 **What it guards.** The conformance corpus (`conformance/fixtures/`) pins what both languages draw, and its regenerators rewrite the expected files when behaviour changes on purpose. A refactor that moves three flowchart nodes shows up as hundreds of lines of `scene.json`, which nobody can review by reading. `tools/fixture-diff` turns that diff into pictures: every fixture whose files changed, its `scene.json`, `layout.json` and `adapt.json` drawn before and after, and what changed element by element ("node:B moved by (0, 12)", "edge:A->B#0 rerouted", "palette: dark radar.axisColor #333333ff → #ccccccff"). It does not pass or fail anything: it makes an intended change easy to confirm and an unintended one hard to miss.
 
 **How the pictures are made.** A small SVG writer (`tools/fixture-diff/scene-svg.mjs`, no dependencies) draws the scene ops following the Canvas and CoreGraphics renderers op for op, by hand rather than by calling them (see "What it does not show"): fill before stroke, alpha-0 and missing paints skipped, dashes, Sankey gradient strokes, rounded rects, ellipses, the light or dark palette, and text line by line at the measured baselines with spans, right-to-left lines, hyphens and turned labels. Markers, shadows and sticky bands are ordinary ops in the scene, so they are drawn too (the sticky header and column also get a dotted outline). The fixtures were measured with the test measurer (0.6 em a character), not a real font, so each text line is stretched or squeezed to its measured width: the boxes are exact, the glyph shapes are the browser's. A `layout.json` is drawn as a schematic (node boxes, cluster boxes, edge routes, label patches, ids). It never uses the platform renderers. The writer lists the scene format it knows (`SCENE_FORMAT` in `scene-svg.mjs`: op kinds, path commands and every field of ops, strokes, gradients, colours, text lines, spans and rotations); anything outside it is never dropped quietly: the picture gets a magenta dashed frame naming what was left out, and the change table and the pull request summary say "not drawn by fixture-diff: …".
 
-**What it does not show.** fixture-diff sees only the conformance files, so a change to the platform renderers alone (`kotlin/merfolk-android` `SceneRenderer.kt`, `swift/Sources/MerfolkUIKit`) never changes a fixture and never appears in the report: those need the platform screenshot tests or a look on a device. Its pictures come from its own SVG writer and the test measurer, not from Canvas or CoreGraphics, and nothing compares the writer with the real renderers pixel by pixel; what keeps it in step with the scene format is the allow-list test below, which fails the moment a fixture uses an op, command or field the writer does not know. For flowcharts, `adapt.json` holds only the layout, so phone-width flowchart cases are drawn as layout schematics, not scenes.
+**What it does not show.** fixture-diff sees only the conformance files, so a change to the platform renderers alone (`kotlin/merfolk-android` `SceneRenderer.kt`, `swift/Sources/MerfolkUIKit`) never changes a fixture and never appears in the report: the golden images (above) catch those, and their differences are uploaded as images. Its pictures come from its own SVG writer and the test measurer, not from Canvas or CoreGraphics, and nothing compares the writer with the real renderers pixel by pixel; what keeps it in step with the scene format is the allow-list test below, which fails the moment a fixture uses an op, command or field the writer does not know. For flowcharts, `adapt.json` holds only the layout, so phone-width flowchart cases are drawn as layout schematics, not scenes.
 
 ### Running it locally
 
@@ -364,11 +410,11 @@ The viewer lists each fixture's elements (hover a row to find the element in the
 
 ### On pull requests
 
-`.github/workflows/fixture-diff.yml` runs on every pull request. Its first step checks whether the merge touches `conformance/fixtures/`, `tools/fixture-diff/` or the workflow; when it does, the job runs the tool's tests, builds the report for the pull request's merge commit against the base branch's tip (named after the pull request's head commit, with `--head-label`), and uploads `fixture-diff.html`, `summary.md` and `fixtures.json` as the **fixture-diff-report** artifact, kept 30 days. The run summary lists the changed fixtures. One comment on the pull request does the same, with the families, each fixture and a link to the run, and each push edits it, including a push that takes the last fixture change out, which turns it into "no expected output changed" (the workflow has no `paths` filter for this reason: GitHub would match the filter against the whole pull request and stop running it). No comment is posted while no fixture has ever changed, and none on a pull request from a fork, whose token cannot comment. To review, download the artifact from the run, unzip it and open `fixture-diff.html`.
+CI's `fixture-diff` job (`.github/workflows/ci.yml`) runs on every pull request, after the stage map. When the stage map's `fixture_diff` flag is set (the pull request touches `conformance/fixtures/` or `tools/fixture-diff/`, or it is a full run), the job runs the tool's tests, builds the report for the pull request's merge commit against the base branch's tip (named after the pull request's head commit, with `--head-label`), and uploads `fixture-diff.html`, `summary.md` and `fixtures.json` as the **fixture-diff-report** artifact, kept 30 days. The run summary lists the changed fixtures. One comment on the pull request does the same, with the families, each fixture and a link to the run, and each push edits it, including a push that takes the last fixture change out, which turns it into "no expected output changed" (the job runs whatever the stage map says for this reason: a skipped job would leave the comment saying fixtures changed). No comment is posted while no fixture has ever changed, and none on a pull request from a fork, whose token cannot comment. To review, download the artifact from the run, unzip it and open `fixture-diff.html`.
 
 ### Updating expectations
 
-There are none: fixture-diff only shows what the regenerators wrote (`cd kotlin && ./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`). Its own tests (`node --test tools/fixture-diff/test/fixture-diff.test.mjs`, about a second) check the SVG writer on every op kind, draw every scene, layout and adapt file in the corpus in both schemes, check that every op kind, path command and field in the corpus is in `SCENE_FORMAT`, pair adapt cases across inserted, removed and reordered viewports, and build a report in a scratch git repository. When `scene.json` gains an op, command or field, the corpus test fails (and the pull request workflow runs it, since fixtures changed): teach `scene-svg.mjs` to draw it, add it to `SCENE_FORMAT`, and add it to the first test's sample scene, which must use every listed entry.
+There are none: fixture-diff only shows what the regenerators wrote (`cd kotlin && ./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`). Its own tests (`node --test tools/fixture-diff/test/fixture-diff.test.mjs`, about a second) check the SVG writer on every op kind, draw every scene, layout and adapt file in the corpus in both schemes, check that every op kind, path command and field in the corpus is in `SCENE_FORMAT`, pair adapt cases across inserted, removed and reordered viewports, and build a report in a scratch git repository. When `scene.json` gains an op, command or field, the corpus test fails (and the pull request job runs it, since fixtures changed): teach `scene-svg.mjs` to draw it, add it to `SCENE_FORMAT`, and add it to the first test's sample scene, which must use every listed entry.
 
 ### CI cost
 

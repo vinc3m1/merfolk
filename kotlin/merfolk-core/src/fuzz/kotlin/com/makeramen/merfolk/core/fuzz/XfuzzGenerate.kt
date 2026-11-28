@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.core.fuzz
 
 import com.makeramen.merfolk.core.DiagramModel
+import com.makeramen.merfolk.core.Families
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.ParseMode
 import java.io.File
@@ -19,11 +20,8 @@ import java.util.Random
 //
 // Usage: XfuzzGenerate <outDir> <seed> <count> <conformanceDir> [families, comma-separated, or "" or "all" for all]
 internal object XfuzzGenerate {
-    /** The families, by the name of their model type and of their corpus directory. */
-    val FAMILIES = listOf(
-        "architecture", "block", "c4", "class", "er", "flowchart", "gantt", "gitgraph", "journey", "kanban", "mindmap",
-        "packet", "pie", "quadrant", "radar", "requirement", "sankey", "sequence", "state", "timeline", "xychart",
-    )
+    /** The families, by their corpus names (the registry's, [Families.ALL]), in alphabetical order. */
+    val FAMILIES: List<String> = Families.ALL.map { it.corpusName }.sorted()
 
     /** Sources longer than this are generated again: they are slow and add little. */
     private const val MAX_LENGTH = 24_000
@@ -241,7 +239,8 @@ internal object XfuzzGenerate {
     /** The family of [source]'s lenient model, by its type's name, or null when it has none. */
     fun familyOf(source: String): String? = Merfolk().parse(source, ParseMode.LENIENT).model?.let { familyName(it) }
 
-    fun familyName(model: DiagramModel): String = model::class.java.simpleName.removeSuffix("Model").lowercase()
+    /** [model]'s family by its corpus name. */
+    fun familyName(model: DiagramModel): String = Families.of(model)?.corpusName ?: "unknown"
 
     /** `steps.json`: every prefix of a short source; otherwise a few cuts, then the whole source as final. */
     private fun steps(random: Random, source: String): String {

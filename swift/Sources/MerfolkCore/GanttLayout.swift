@@ -201,7 +201,7 @@ enum GanttLayout {
             }
         }
         var order = Array(0..<index.count)
-        stableSort(&order) { a, b in values[a] < values[b] ? -1 : (values[a] > values[b] ? 1 : 0) }
+        StableSort.mergeSort(&order) { a, b in values[a] < values[b] ? -1 : (values[a] > values[b] ? 1 : 0) }
         return order.map { index[$0] } + other
     }
 
@@ -241,47 +241,6 @@ enum GanttLayout {
             let span = d1 - d0
             let u = span != 0.0 ? (t - d0) / span : 0.5
             return GanttDates.jsRound(0.0 * (1.0 - u) + range * u)
-        }
-    }
-
-    /// A stable merge sort of `order` by `compare` (JavaScript's sort is stable; the comparators here are Mermaid's).
-    static func stableSort(_ order: inout [Int], _ compare: (Int, Int) -> Int) {
-        let n = order.count
-        if n < 2 { return }
-        var tmp = [Int](repeating: 0, count: n)
-        var width = 1
-        while width < n {
-            var lo = 0
-            while lo < n {
-                let mid = min(lo + width, n)
-                let hi = min(lo + 2 * width, n)
-                var i = lo
-                var j = mid
-                var k = lo
-                while i < mid && j < hi {
-                    if compare(order[j], order[i]) < 0 {
-                        tmp[k] = order[j]
-                        j += 1
-                    } else {
-                        tmp[k] = order[i]
-                        i += 1
-                    }
-                    k += 1
-                }
-                while i < mid {
-                    tmp[k] = order[i]
-                    i += 1
-                    k += 1
-                }
-                while j < hi {
-                    tmp[k] = order[j]
-                    j += 1
-                    k += 1
-                }
-                lo += 2 * width
-            }
-            for x in 0..<n { order[x] = tmp[x] }
-            width *= 2
         }
     }
 
@@ -460,10 +419,10 @@ enum GanttLayout {
         var sceneHeight = h
         // drawRects: in Mermaid's order (sorted by start, `vert` markers last); the element table keeps model order.
         var drawOrder = Array(0..<n)
-        stableSort(&drawOrder) { a, b in compareStart(starts[a], starts[b]) }
+        StableSort.mergeSort(&drawOrder) { a, b in compareStart(starts[a], starts[b]) }
         // drawExcludeDays runs on the tasks sorted by start.
         let excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding)
-        stableSort(&drawOrder) { a, b in (tasks[a].vert ? 1 : 0) - (tasks[b].vert ? 1 : 0) }
+        StableSort.mergeSort(&drawOrder) { a, b in (tasks[a].vert ? 1 : 0) - (tasks[b].vert ? 1 : 0) }
         var bands: [GanttSectionBand] = []
         var seenOrders = Set<Int>() // lookup only, never iterated
         let styles = ganttInt(m.sectionStyles)
@@ -615,7 +574,7 @@ enum GanttLayout {
         var timeline = [Double](repeating: -Double.infinity, count: members.count)
         var sorted = members
         let current = orders
-        stableSort(&sorted) { a, b in
+        StableSort.mergeSort(&sorted) { a, b in
             let sa = starts[a]
             let sb = starts[b]
             let d = sa == GanttSchedule.unset || sb == GanttSchedule.unset ? Double.nan : sa - sb
@@ -1085,7 +1044,7 @@ enum GanttLayout {
         let height = rowsBottom + (vertEnds.isEmpty ? 0.0 : 4.0 + Double(vertEnds.count) * vertLine) + pad
 
         var order = Array(0..<n)
-        stableSort(&order) { a, b in compareStart(starts[a], starts[b]) }
+        StableSort.mergeSort(&order) { a, b in compareStart(starts[a], starts[b]) }
         let excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop)
         var today: [Double]?
         if let now, model.todayMarker != "off" {

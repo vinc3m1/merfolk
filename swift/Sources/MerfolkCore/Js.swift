@@ -81,12 +81,17 @@ package enum Js {
     }
 }
 
-/// A stable sort of `list[from..<to]`. JavaScript's sort is stable and every comparator the port
-/// passes is a consistent order, so this gives the order V8 gives. `cmp` returns a negative, zero or
-/// positive Int, like a JavaScript comparator (pass doubles through `Js.order`). A merge sort written
-/// out by hand, the same code as PeleJs.kt: insertion sort on runs of 8, then bottom-up merges
-/// through a buffer that take from the right only when strictly before.
+/// Stable sorts of int arrays (indices) by a comparator, which returns a negative, zero or positive
+/// Int, like a JavaScript comparator (pass doubles through `Js.order`). JavaScript's sort is stable,
+/// so for a comparator that is a consistent order both give the order V8 gives; written out by hand,
+/// the same code as Js.kt.
+///
+/// The two differ only for a comparator that is not a consistent order (one that calls an unset value
+/// equal to everything, say), and each caller keeps the one its scenes were recorded with: `sort` for
+/// the Pele layout and the families that sort with it, `mergeSort` for Gantt's task order (and, in
+/// Swift, the git graph's branch order, which Kotlin sorts with sortedWith).
 package enum StableSort {
+    /// Sorts `list[from..<to]`: insertion sort on runs of 8, then bottom-up merges through a buffer.
     package static func sort(_ list: inout [Int], _ from: Int, _ to: Int, _ cmp: (Int, Int) -> Int) {
         let count = to - from
         if count < 2 { return }
@@ -146,5 +151,46 @@ package enum StableSort {
             width *= 2
         }
         for i in 0..<count { list[from + i] = src[i] }
+    }
+
+    /// Sorts all of `order`: bottom-up merges from single items, taking from the right only when strictly before.
+    package static func mergeSort(_ order: inout [Int], _ compare: (Int, Int) -> Int) {
+        let n = order.count
+        if n < 2 { return }
+        var tmp = [Int](repeating: 0, count: n)
+        var width = 1
+        while width < n {
+            var lo = 0
+            while lo < n {
+                let mid = min(lo + width, n)
+                let hi = min(lo + 2 * width, n)
+                var i = lo
+                var j = mid
+                var k = lo
+                while i < mid && j < hi {
+                    if compare(order[j], order[i]) < 0 {
+                        tmp[k] = order[j]
+                        j += 1
+                    } else {
+                        tmp[k] = order[i]
+                        i += 1
+                    }
+                    k += 1
+                }
+                while i < mid {
+                    tmp[k] = order[i]
+                    i += 1
+                    k += 1
+                }
+                while j < hi {
+                    tmp[k] = order[j]
+                    j += 1
+                    k += 1
+                }
+                lo += 2 * width
+            }
+            for x in 0..<n { order[x] = tmp[x] }
+            width *= 2
+        }
     }
 }

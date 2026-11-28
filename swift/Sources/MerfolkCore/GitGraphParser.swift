@@ -689,7 +689,7 @@ final class GitGraphParser {
         var ranked: [Int] = []
         for k in 0..<branchNames.count { ranked.append(k) }
         let orders = branchOrders
-        ranked = GitGraphParser.stableSorted(ranked) { a, b in
+        StableSort.mergeSort(&ranked) { a, b in
             let d = orders[a] - orders[b]
             return d < 0.0 ? -1 : (d > 0.0 ? 1 : 0)
         }
@@ -708,48 +708,6 @@ final class GitGraphParser {
             frontmatterTitle: reader?.title,
             themeVariables: reader?.themeVariables() ?? []
         )
-    }
-
-    /// A stable merge sort by `compare` (negative, zero or positive), as Kotlin's `sortedWith`.
-    private static func stableSorted(_ items: [Int], _ compare: (Int, Int) -> Int) -> [Int] {
-        if items.count < 2 { return items }
-        var a = items
-        var b = items
-        var width = 1
-        while width < a.count {
-            var i = 0
-            while i < a.count {
-                let mid = min(i + width, a.count)
-                let hi = min(i + 2 * width, a.count)
-                var l = i
-                var r = mid
-                var k = i
-                while l < mid && r < hi {
-                    if compare(a[r], a[l]) < 0 {
-                        b[k] = a[r]
-                        r += 1
-                    } else {
-                        b[k] = a[l]
-                        l += 1
-                    }
-                    k += 1
-                }
-                while l < mid {
-                    b[k] = a[l]
-                    l += 1
-                    k += 1
-                }
-                while r < hi {
-                    b[k] = a[r]
-                    r += 1
-                    k += 1
-                }
-                i += 2 * width
-            }
-            swap(&a, &b)
-            width *= 2
-        }
-        return a
     }
 
     /// The header's kind in `Stmt`: not a token kind.

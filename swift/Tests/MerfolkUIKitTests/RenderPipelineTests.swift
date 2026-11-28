@@ -581,6 +581,46 @@ struct RenderPipelineTests {
         #expect(rc.expired)
     }
 
+    @Test func theMainThreadNeverWaitsForAStreamThatIsParsing() throws {
+        let source = "flowchart TD\n  mt1 --> mt2\n  mt2 --> mt3\n%% \(UUID().uuidString)\n"
+        let parsed = Merfolk().parse(source)
+        let stream = MermaidStream()
+        let inParse = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        let signalled = OSAllocatedUnfairLock(initialState: false)
+        // A render's parse that holds the stream (a cancelled one, until its next check).
+        let holding = Control(workBudget: RenderLimits.defaultWorkBudget) {
+            let first = signalled.withLock { s in
+                defer { s = true }
+                return !s
+            }
+            if first {
+                inParse.signal()
+                release.wait()
+            }
+            return false
+        }
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            _ = stream.update("flowchart TD\n  mt0 --> mt1\n%% \(UUID().uuidString)\n", isComplete: true, control: holding, afterComplete: false)
+            done.signal()
+        }
+        #expect(inParse.wait(timeout: .now() + 10) == .success)
+        // The main thread's peek does not wait: it leaves the source to the render; `current` does not wait either.
+        #expect(stream.take(source, parsed: parsed, afterComplete: false) == nil)
+        #expect(stream.current == nil)
+        release.signal()
+        #expect(done.wait(timeout: .now() + 10) == .success)
+        // Free again: it takes the given parse, with no parse of its own.
+        let runs = stream.parsesRun
+        guard case .render(let r) = stream.take(source, parsed: parsed, afterComplete: false) else {
+            Issue.record("not taken")
+            return
+        }
+        #expect(stream.parsesRun == runs)
+        #expect(stream.current?.sequence == r.sequence)
+    }
+
     @Test func aSkippedCompleteUpdateEndsTheStream() throws {
         let stream = MermaidStream()
         let first = try #require(stream.update("flowchart LR\n  s1 --> s2\n", isComplete: false))

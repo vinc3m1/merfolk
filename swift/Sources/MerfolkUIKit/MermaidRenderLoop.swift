@@ -128,11 +128,14 @@ final class MermaidRenderLoop {
     /// out (a source seen before), else by a render after the one in flight.
     func submit() {
         if task != nil { return }  // one in flight; it submits again when it is done
-        // A complete source whose parse is cached: the stream takes it here, with no parse, so a diagram
-        // seen before draws on this frame.
-        if let u = update, u.isComplete, RenderPipeline.hasParse(u.source) {
+        // A complete source whose parse is cached: the stream takes it here, with that parse and no wait
+        // (unless a cancelled render still holds the stream), so a diagram seen before draws on this
+        // frame. Anything else is the render's, off the main thread.
+        if let u = update, u.isComplete, let parsed = RenderPipeline.cachedParse(u.source),
+            let step = stream.take(u.source, parsed: parsed, afterComplete: u.afterComplete)
+        {
             update = nil
-            if case .render(let r) = stream.update(u.source, isComplete: true, control: nil, afterComplete: u.afterComplete) { request = r }
+            if case .render(let r) = step { request = r }
         }
         if update == nil && !showKnown() { return }
         guard host?.canRender == true else { return }  // rendered when the view is in a window

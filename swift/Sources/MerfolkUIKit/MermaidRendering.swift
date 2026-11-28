@@ -211,16 +211,20 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
 /// never kept behind another's error (`MermaidRendering.next`).
 ///
 /// ``update(_:isComplete:)`` parses, so views call it off the main thread (inside their render), one
-/// call at a time; parses are cached by source, process-wide, so a source seen before costs no parse.
+/// call at a time. Complete sources' parses are cached by source, process-wide, so a source seen before
+/// costs no parse; a streamed prefix's parse is kept by its stream alone (the newest two), so a long
+/// streamed reply never pushes the list's rows out of that cache, and its final text is parsed once.
 public final class MermaidStream: @unchecked Sendable {
-    // @unchecked: every field below is read and written under `lock`.
+    // @unchecked: every field below is read and written under `lock`, but `newest`, which has a lock
+    // of its own so that reading ``current`` never waits for a parse.
+    /// Held by every update; the main thread only ever tries it (`take`).
     private let lock = NSLock()
-    private let control = ControlBox()
+    private let parses = StreamParses()
     private let session: StreamingSession
     private var sequence = 0
     private var lastComplete = true
     private var stream = 0
-    private var newest: MermaidRequest?
+    private let newest = OSAllocatedUnfairLock<MermaidRequest?>(initialState: nil)
 
     /// Stream numbers and contents, process-wide, so no two views share one.
     private static let streams = OSAllocatedUnfairLock(initialState: 0)
@@ -229,16 +233,19 @@ public final class MermaidStream: @unchecked Sendable {
     /// This stream's content, process-wide.
     let lineage: Int
 
-    /// The newest request, or nil before the first.
-    public var current: MermaidRequest? {
+    /// The newest request, or nil before the first. Never waits for an update in progress.
+    public var current: MermaidRequest? { newest.withLock { $0 } }
+
+    /// Parses this stream did not have itself (run, or answered by the shared cache), for tests.
+    var parsesRun: Int {
         lock.lock()
         defer { lock.unlock() }
-        return newest
+        return parses.misses
     }
 
     public init() {
-        let box = control
-        session = StreamingSession(merfolk: RenderPipeline.merfolk, parse: { source in RenderPipeline.parse(source, box.control) })
+        let box = parses
+        session = StreamingSession(merfolk: RenderPipeline.merfolk, parse: { source in box.parse(source) })
         lineage = Self.lineages.withLock { n in
             n += 1
             return n
@@ -266,6 +273,20 @@ public final class MermaidStream: @unchecked Sendable {
     func update(_ source: String, isComplete: Bool, control: Control?, afterComplete: Bool) -> Step {
         lock.lock()
         defer { lock.unlock() }
+        return updateLocked(source, isComplete: isComplete, control: control, afterComplete: afterComplete)
+    }
+
+    /// The complete `source` with its `parsed` result, which the caller has (from the parse cache): on
+    /// the main thread, with no parse and no wait. Nil, and nothing done, when an update is in progress
+    /// (a cancelled render's parse may still hold the stream): the render takes it instead.
+    func take(_ source: String, parsed: ParseResult, afterComplete: Bool) -> Step? {
+        guard lock.try() else { return nil }
+        defer { lock.unlock() }
+        parses.remember(source, parsed)
+        return updateLocked(source, isComplete: true, control: nil, afterComplete: afterComplete)
+    }
+
+    private func updateLocked(_ source: String, isComplete: Bool, control: Control?, afterComplete: Bool) -> Step {
         if afterComplete && !lastComplete {
             session.reset()
             lastComplete = true
@@ -279,9 +300,10 @@ public final class MermaidStream: @unchecked Sendable {
             }
         }
         lastComplete = isComplete
-        self.control.control = control
+        parses.control = control
+        parses.parsingComplete = isComplete
         let step = session.update(source, isFinal: isComplete)
-        self.control.control = nil
+        parses.control = nil
         if let stopped = control?.stopReason, stopped == .cancelled || !isComplete {
             session.reset()
             lastComplete = true
@@ -290,14 +312,40 @@ public final class MermaidStream: @unchecked Sendable {
         guard case .render(let request) = step else { return .unchanged }
         sequence += 1
         let next = MermaidRequest(core: request, sequence: sequence, stream: stream, lineage: lineage)
-        newest = next
+        newest.withLock { $0 = next }
         return .render(next)
     }
 
-    /// The render's control while the session parses (under the stream's lock).
-    private final class ControlBox: @unchecked Sendable {
+    /// The session's parses (under the owning stream's lock): the render's control while it parses,
+    /// and this stream's newest parses, looked at first. Only complete sources' parses go in the
+    /// process-wide cache.
+    private final class StreamParses: @unchecked Sendable {
         // @unchecked: only read and written under the owning stream's lock.
         var control: Control?
+        var parsingComplete = false
+        private var recent: [(source: SourceKey, result: ParseResult)] = []
+        private(set) var misses = 0
+        /// Parses a stream keeps: an update's streamed text and its cut.
+        static let kept = 2
+
+        func parse(_ source: String) -> ParseResult {
+            let key = SourceKey(source: source)
+            if let mine = recent.first(where: { $0.source == key })?.result {
+                if parsingComplete { RenderPipeline.share(source, mine) }
+                return mine
+            }
+            misses += 1
+            let result = RenderPipeline.parse(source, control, share: parsingComplete)
+            if control?.stopReason == nil { remember(source, result) }
+            return result
+        }
+
+        func remember(_ source: String, _ result: ParseResult) {
+            let key = SourceKey(source: source)
+            recent.removeAll { $0.source == key }
+            if recent.count >= Self.kept { recent.removeFirst() }
+            recent.append((key, result))
+        }
     }
 }
 
@@ -485,21 +533,32 @@ enum RenderPipeline {
     /// renders are never cached.
     static let cache = SceneCache(capacity: 64)
 
-    /// Process-wide parse cache, by source: a list row scrolled back, or a stream's final text, parses once.
+    /// Process-wide parse cache of complete sources: a list row scrolled back parses once. Streamed
+    /// prefixes stay with their stream (``MermaidStream``), so one long reply cannot evict every row.
     static let parses = ParseCache(capacity: 64, maxUnits: ParseCache.maxUnits)
 
-    /// The lenient parse of `source`, from the cache or charged to `control`. A parse `control` cut
-    /// short is not cached.
-    static func parse(_ source: String, _ control: Control?) -> ParseResult {
+    /// The lenient parse of `source`, from the cache or charged to `control`. Kept in the cache when
+    /// `share` (a complete source) and `control` did not cut it short.
+    static func parse(_ source: String, _ control: Control?, share: Bool = true) -> ParseResult {
         let key = SourceKey(source: source)
         if let hit = parses[key] { return hit }
         MermaidDebug.counters.withLock { $0.parses += 1 }
         let result = merfolk.parse(source, control: control)
-        if control?.stopReason == nil { parses[key] = result }
+        if share && control?.stopReason == nil { parses[key] = result }
         return result
     }
 
-    /// True when `source`'s parse is cached: a stream can take it on the main thread with no parse.
+    /// Keeps a complete `source`'s `result`, parsed earlier by its stream, in the process-wide cache.
+    static func share(_ source: String, _ result: ParseResult) {
+        let key = SourceKey(source: source)
+        if !parses.contains(key) { parses[key] = result }
+    }
+
+    /// `source`'s parse when it is cached: a stream can take it on the main thread with no parse
+    /// (`MermaidStream.take`).
+    static func cachedParse(_ source: String) -> ParseResult? { parses[SourceKey(source: source)] }
+
+    /// True when `source`'s parse is cached.
     static func hasParse(_ source: String) -> Bool { parses.contains(SourceKey(source: source)) }
 
     /// Empties both caches (a memory warning, or a render that ran out of memory).

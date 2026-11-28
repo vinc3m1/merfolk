@@ -62,7 +62,7 @@ class MermaidContentTest {
         val states = ArrayList<MermaidState>()
         compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), onStateChange = { states.add(it) }) }
         compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
-        compose.onAllNodesWithContentDescription("Alpha").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
         val a = (states.last() as MermaidState.Ready).diagram
         val before = states.size
         // Recomposed with an unrelated, broken source.
@@ -72,7 +72,7 @@ class MermaidContentTest {
         val after = states.subList(before, states.size)
         assertTrue("no state after the switch shows A: $after", after.none { diagramOf(it) === a || diagramOf(it)?.elements?.any { e -> e.id == "node:A" } == true })
         assertNull((states.last() as MermaidState.Failed).lastGood)
-        compose.onAllNodesWithContentDescription("Alpha").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(0)
     }
 
     @Test
@@ -88,7 +88,7 @@ class MermaidContentTest {
         compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
         val failed = states.last() as MermaidState.Failed
         assertNotNull(failed.lastGood)
-        compose.onAllNodesWithContentDescription("Alpha").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
     }
 
     @Test
@@ -104,15 +104,15 @@ class MermaidContentTest {
         compose.waitForIdle()
         compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
         assertNotNull((states.last() as MermaidState.Failed).lastGood)
-        compose.onAllNodesWithContentDescription("Alpha").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
         // Another document with the same broken text: nothing of the first.
         val before = states.size
         compose.runOnIdle { id = "doc-2" }
         compose.waitForIdle()
         compose.waitUntil(20_000) { states.size > before && states.last() is MermaidState.Failed }
         assertNull((states.last() as MermaidState.Failed).lastGood)
-        assertEquals(DiagnosticCode.NOT_A_FLOWCHART, (states.last() as MermaidState.Failed).diagnostics.first().code)
-        compose.onAllNodesWithContentDescription("Alpha").assertCountEquals(0)
+        assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, (states.last() as MermaidState.Failed).diagnostics.first().code)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(0)
     }
 
     @Test
@@ -136,7 +136,7 @@ class MermaidContentTest {
         // At 2x, taller than 2^18 px.
         assertTrue("${d.height} dp", d.height * 2 > (1 shl 18))
         compose.waitForIdle()
-        compose.onAllNodesWithContentDescription("Tall").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Tall", substring = true).assertCountEquals(1)
     }
 
     @Test
@@ -160,7 +160,7 @@ class MermaidContentTest {
         val d = (states.last() as MermaidState.Ready).diagram
         assertTrue(d.hasStickyHeader)
         val header = d.scene.stickyHeader!!
-        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.Node }
+        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.NODE }
         // The column scrolls the participant row's own place out of sight: it is pinned at the top of what shows.
         compose.waitForIdle()
         val fit = viewport.viewport.fit()

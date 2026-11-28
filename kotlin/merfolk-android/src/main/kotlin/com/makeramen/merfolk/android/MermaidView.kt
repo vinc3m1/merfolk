@@ -30,6 +30,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 import android.widget.EdgeEffect
 import android.widget.OverScroller
+import androidx.annotation.MainThread
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withRotation
 import androidx.core.graphics.withTranslation
@@ -38,6 +39,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Tokens
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -70,11 +72,14 @@ import kotlin.math.sqrt
  * diagram is zoomed in and can move that way. The rules are in `kotlin/merfolk-android/README.md`.
  * A colour-scheme or host-colour change is a repaint only: colours are looked up when drawing.
  *
- * By default ([adaptation]) the diagram is laid out for the view's width: when it would not be
+ * By default ([options]) the diagram is laid out for the view's width: when it would not be
  * readable at that width, the planner tightens its spacing, wraps long labels narrower and turns a
  * left-to-right flowchart to run down, as far as needed (layout strategy doc, section 4.2). It plans
  * per width class, so a small resize only rescales.
+ *
+ * Main thread only, as every `View`: every property, call and callback.
  */
+@MainThread
 public class MermaidView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -101,17 +106,17 @@ public class MermaidView @JvmOverloads constructor(
     /**
      * The initial fit and the gestures. Changing it re-measures the view (the readable fit is taller)
      * but never re-renders the diagram, except that a new [MermaidZoom.minTextSize] re-plans an
-     * adaptive layout. A new [MermaidZoom.fit], or turning [MermaidZoom.gestures] off, returns to the
+     * adaptive layout. A new [MermaidZoom.fit], or turning [MermaidZoom.isEnabled] off, returns to the
      * initial fit.
      */
     public var zoom: MermaidZoom = MermaidZoom()
         set(value) {
             if (field == value) return
-            val replan = field.minTextSize != value.minTextSize && adaptation == MermaidAdaptation.Adaptive
+            val replan = field.minTextSize != value.minTextSize && options.adaptation == MermaidAdaptation.ADAPTIVE
             field = value
             if (replan) submit()
             stopMotion()
-            tapDetector.setOnDoubleTapListener(if (value.gestures) gestures else null)
+            tapDetector.setOnDoubleTapListener(if (value.isEnabled) gestures else null)
             updateZoomActions()
             requestLayout()
             invalidate()
@@ -119,31 +124,27 @@ public class MermaidView @JvmOverloads constructor(
         }
 
     /**
-     * Whether the diagram is laid out for the view's width ([MermaidAdaptation.Adaptive], the default)
-     * or exactly as the source asks ([MermaidAdaptation.AsAuthored]). Changing it renders again.
+     * Whether the diagram is laid out for the view's width ([MermaidAdaptation.ADAPTIVE], the default)
+     * or exactly as the source asks ([MermaidAdaptation.AS_AUTHORED]), and the clock a Gantt chart's
+     * today line marks ([MermaidOptions.now]; merfolk never reads the clock). A new adaptation
+     * renders again; a new clock renders a Gantt chart again, and other diagrams ignore it.
      */
-    public var adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive
+    public var options: MermaidOptions = MermaidOptions()
         set(value) {
             if (field == value) return
+            val adaptationChanged = field.adaptation != value.adaptation
             field = value
-            restartRender()
-        }
-
-    /**
-     * The time a Gantt chart's today line marks, in milliseconds since the epoch
-     * (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
-     * line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: set a new time to move
-     * the line. Changing it renders a Gantt chart again; other diagrams ignore it.
-     */
-    public var now: Long? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            submit()
+            if (adaptationChanged) restartRender() else submit()
         }
 
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
     public var onTap: ((MermaidTapEvent) -> Unit)? = null
+        set(value) {
+            val clickable = (field != null) != (value != null)
+            field = value
+            // Elements are clickable through accessibility only while there is a handler.
+            if (clickable) accessibility.invalidateRoot()
+        }
 
     /** Called on the main thread whenever [state] changes. */
     public var onStateChange: ((MermaidState) -> Unit)? = null
@@ -190,7 +191,7 @@ public class MermaidView @JvmOverloads constructor(
 
     /** The render's deadline and work budget; tests lower them. */
     internal var limits: RenderLimits
-        get() = loop.limits
+        get() = loop.limits ?: RenderLimits.DEFAULT
         set(value) {
             loop.limits = value
         }
@@ -208,7 +209,7 @@ public class MermaidView @JvmOverloads constructor(
     private var errorLayout: StaticLayout? = null
 
     // Pan and zoom: a view transform over the diagram, never a re-layout.
-    private val viewport = DiagramViewport()
+    private val transform = DiagramViewport()
     private val gestures = Gestures()
     private val tapDetector = GestureDetector(context, gestures).apply { setIsLongpressEnabled(false) }
     private val scaleDetector = ScaleGestureDetector(context, gestures)
@@ -222,7 +223,7 @@ public class MermaidView @JvmOverloads constructor(
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val maxFlingVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity
-    private var drag = DiagramViewport.Drag.Undecided
+    private var drag = DiagramViewport.Drag.UNDECIDED
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
     private var downY = 0f
@@ -243,9 +244,11 @@ public class MermaidView @JvmOverloads constructor(
     private var zoomOutActionId = NO_ID
 
     /** Background renders started by this view (a source shown from the caches starts none). For tests. */
+    @MerfolkInternal
     public val renderCount: Int get() = loop.renderCount
 
     /** Times this view drew a diagram. For tests. */
+    @MerfolkInternal
     public val drawCount: Int get() = renderer.drawCount
 
     /** Lines of the default error message last drawn, for tests (bounded however long the message). */
@@ -299,36 +302,140 @@ public class MermaidView @JvmOverloads constructor(
         }
 
     /** The diagram's current placement in the content box, zoom and pan included, or null before one is ready. */
+    @MerfolkInternal
     public fun diagramFit(): DiagramFit? = syncViewport()?.fit()
 
-    /** The current zoom, 1 being the diagram's natural size; 1 before a diagram is ready. */
-    public val zoomLevel: Double get() = syncViewport()?.zoom ?: 1.0
+    /** The zoom now: dp per diagram point, 1 at the natural size; 1 before a diagram is on screen. */
+    public val scale: Double get() = syncViewport()?.zoom ?: 1.0
 
-    /** Back to the initial fit, as before the first gesture. */
-    public fun resetZoom() {
+    /**
+     * True once a gesture or a call moved the diagram from its initial fit. [resetZoom], a new source
+     * that does not continue the last, a new [MermaidZoom.fit] and turning gestures off clear it.
+     */
+    public val isTransformed: Boolean get() = syncViewport()?.isUserTransformed ?: false
+
+    /** Where the diagram is now, or null before one is on screen. */
+    public val viewport: MermaidViewport?
+        get() {
+            val v = syncViewport() ?: return null
+            val d = diagram ?: return null
+            return MermaidViewport.of(v, d, contentWidth(), contentHeight())
+        }
+
+    /**
+     * Called on the main thread when the diagram settles at a new scale or scroll position: after a
+     * pinch, double tap, drag, fling, a zoom from code or a new diagram. Posted, never from inside a
+     * layout or a measure pass; several settles before it runs report once, with the latest viewport.
+     */
+    public var onViewportChange: ((MermaidViewport) -> Unit)? = null
+
+    /**
+     * Draw the default error message (the first error and its source line) when a render fails with
+     * no earlier diagram to keep. False when the host shows its own, from [onStateChange].
+     */
+    public var showsErrorMessage: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    /**
+     * Zooms to [scale] (clamped to the pinch range, [MermaidViewport.minScale] to
+     * [MermaidViewport.maxScale]) about the centre of the view, [animated] over 250 ms or at once.
+     * Before a diagram is on screen it is applied, without animation, once one is; a new source that
+     * does not continue the last drops it. Nothing happens with gestures off ([MermaidZoom.isEnabled]),
+     * or for NaN. A view transform: nothing is laid out again.
+     */
+    @JvmOverloads
+    public fun zoomTo(scale: Double, animated: Boolean = false) {
+        if (scale.isNaN()) return
+        val v = syncViewport()
+        if (v == null || contentWidth() <= 0 || contentHeight() <= 0) {
+            pendingScale = scale
+            return
+        }
+        pendingScale = null
+        if (!zoom.isEnabled) return
+        if (animated) {
+            animateZoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)
+            return
+        }
         stopMotion()
-        viewport.reset()
+        if (v.zoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)) {
+            invalidate()
+            accessibility.invalidateRoot()
+            settle()
+        }
+    }
+
+    /** Back to the initial fit, as before the first gesture: at once, or [animated] over 250 ms. */
+    @JvmOverloads
+    public fun resetZoom(animated: Boolean = false) {
+        pendingScale = null
+        stopMotion()
+        val v = syncViewport()
+        if (animated && v != null && v.isUserTransformed && contentWidth() > 0 && contentHeight() > 0) {
+            val started = animateZoomTo(v.baseZoom, contentWidth() / 2.0, contentHeight() / 2.0) { finishReset() }
+            if (started) return
+        }
+        finishReset()
+    }
+
+    private fun finishReset() {
+        transform.reset()
         invalidate()
         accessibility.invalidateRoot()
+        settle()
+    }
+
+    /** A [zoomTo] that waited for a diagram, applied once one is on screen. */
+    private var pendingScale: Double? = null
+    private var lastReported: MermaidViewport? = null
+    private var settleScheduled = false
+
+    /** Tells [onViewportChange] where the diagram rests, if that changed, once this turn of the main loop is over. */
+    private fun settle() {
+        if (onViewportChange == null || settleScheduled) return
+        settleScheduled = true
+        post {
+            settleScheduled = false
+            val now = viewport ?: return@post
+            if (now == lastReported) return@post
+            lastReported = now
+            onViewportChange?.invoke(now)
+        }
+    }
+
+    /** A diagram or a size arrived: apply a waiting [zoomTo], and report where the diagram rests. */
+    private fun diagramPlaced() {
+        val waiting = pendingScale
+        if (waiting != null && diagram != null && contentWidth() > 0 && contentHeight() > 0) zoomTo(waiting)
+        settle()
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (changed) diagramPlaced()
     }
 
     /** Brings the viewport up to date with the diagram, the content box and the options. */
     private fun syncViewport(): DiagramViewport? {
         val d = diagram ?: return null
-        viewport.update(d, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom)
+        transform.update(d, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom)
         val r = pendingRestore
         if (r != null && contentWidth() > 0 && contentHeight() > 0) {
             pendingRestore = null
             // Only for the content it was saved with, however late the host set the source.
-            if (zoom.gestures && r.isFor(source, contentId)) {
+            if (zoom.isEnabled && r.isFor(source, contentId)) {
                 // The saved zoom, clamped, with the saved diagram point at the centre of the view.
                 val t = r.transform
-                viewport.zoomTo(t[0], 0.0, 0.0)
-                val s = viewport.scale
-                viewport.panTo(contentWidth() / 2.0 - t[1] * s, contentHeight() / 2.0 - t[2] * s)
+                transform.zoomTo(t[0], 0.0, 0.0)
+                val s = transform.scale
+                transform.panTo(contentWidth() / 2.0 - t[1] * s, contentHeight() / 2.0 - t[2] * s)
             }
         }
-        return viewport
+        return transform
     }
 
     /** The zoom and the diagram point at the centre of the view, for this content, or null at the initial fit (nothing to keep). */
@@ -379,9 +486,9 @@ public class MermaidView @JvmOverloads constructor(
      * measure to know the width.
      */
     private fun target(): MermaidLayoutTarget? = when {
-        adaptation == MermaidAdaptation.AsAuthored -> MermaidLayoutTarget.AsAuthored.withClock(now)
+        options.adaptation == MermaidAdaptation.AS_AUTHORED -> options.target(Double.POSITIVE_INFINITY, zoom.minTextSize)
         availableWidthDp.isNaN() -> null
-        else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize).withClock(now)
+        else -> options.target(availableWidthDp, zoom.minTextSize)
     }
 
     /** Shows the newest source for the current width class: at once when nothing needs a render. */
@@ -409,10 +516,11 @@ public class MermaidView @JvmOverloads constructor(
             (oldState is MermaidState.Placeholder && newState is MermaidState.Placeholder && oldState.estimate != newState.estimate)
         contentDescription = when (newState) {
             is MermaidState.Ready -> newState.diagram.contentDescription
-            is MermaidState.Failed -> "Diagram error. ${newState.message}"
+            is MermaidState.Failed -> MermaidConfiguration.strings.failure(newState.failure)
             is MermaidState.Placeholder -> null
         }
         if (d == null) stopMotion()
+        if (d != null && d !== oldDiagram) post { diagramPlaced() }
         if (sizeChanged && !measuring) requestLayout()
         invalidate()
         accessibility.invalidateRoot()
@@ -537,7 +645,7 @@ public class MermaidView @JvmOverloads constructor(
             }
         } else {
             val s = state
-            if (s is MermaidState.Failed) drawError(canvas, s, dark)
+            if (s is MermaidState.Failed && showsErrorMessage) drawError(canvas, s, dark)
         }
     }
 
@@ -666,14 +774,14 @@ public class MermaidView @JvmOverloads constructor(
             tapSuppressed = !scroller.isFinished || zoomAnimator?.isRunning == true
             // A list intercepts as soon as a drag passes its touch slop, which is also ours: while the
             // diagram can pan at all, hold the list back until this view has decided whose drag it is.
-            if (tapSuppressed || (zoom.gestures && (v.overflowsHorizontally || v.overflowsVertically))) {
+            if (tapSuppressed || (zoom.isEnabled && (v.overflowsHorizontally || v.overflowsVertically))) {
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
             stopMotion()
             scaledThisGesture = false
             multiTouch = false
             inDoubleTap = false
-            drag = DiagramViewport.Drag.Undecided
+            drag = DiagramViewport.Drag.UNDECIDED
             activePointerId = event.getPointerId(0)
             downX = event.x
             downY = event.y
@@ -681,7 +789,7 @@ public class MermaidView @JvmOverloads constructor(
             lastY = downY
             velocityTracker?.clear()
         }
-        val gesturesOn = zoom.gestures
+        val gesturesOn = zoom.isEnabled
         if (gesturesOn) {
             val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
             tracker.addMovement(event)
@@ -716,10 +824,10 @@ public class MermaidView @JvmOverloads constructor(
                     lastY = event.getY(active)
                 }
                 // The finger left after a pinch keeps panning.
-                if (scaledThisGesture) drag = DiagramViewport.Drag.Horizontal
+                if (scaledThisGesture) drag = DiagramViewport.Drag.HORIZONTAL
             }
             MotionEvent.ACTION_UP -> {
-                val owned = drag == DiagramViewport.Drag.Horizontal || drag == DiagramViewport.Drag.Vertical
+                val owned = drag == DiagramViewport.Drag.HORIZONTAL || drag == DiagramViewport.Drag.VERTICAL
                 val tracker = velocityTracker
                 if (owned && tracker != null && !scaledThisGesture) {
                     tracker.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
@@ -785,20 +893,20 @@ public class MermaidView @JvmOverloads constructor(
         if (index < 0) return
         val x = event.getX(index)
         val y = event.getY(index)
-        if (drag == DiagramViewport.Drag.Undecided) {
+        if (drag == DiagramViewport.Drag.UNDECIDED) {
             drag = v.dragOwner((x - downX).toDouble(), (y - downY).toDouble(), touchSlop.toDouble())
-            if (drag == DiagramViewport.Drag.Horizontal || drag == DiagramViewport.Drag.Vertical) {
+            if (drag == DiagramViewport.Drag.HORIZONTAL || drag == DiagramViewport.Drag.VERTICAL) {
                 // Ours from here: the list must not take it.
                 parent?.requestDisallowInterceptTouchEvent(true)
                 lastX = x
                 lastY = y
-            } else if (drag == DiagramViewport.Drag.Parent) {
+            } else if (drag == DiagramViewport.Drag.PARENT) {
                 // Held back on the way down; the list takes it on the next move.
                 parent?.requestDisallowInterceptTouchEvent(false)
             }
             return
         }
-        if (drag != DiagramViewport.Drag.Horizontal && drag != DiagramViewport.Drag.Vertical) return
+        if (drag != DiagramViewport.Drag.HORIZONTAL && drag != DiagramViewport.Drag.VERTICAL) return
         var dx = x - lastX
         var dy = y - lastY
         lastX = x
@@ -818,7 +926,7 @@ public class MermaidView @JvmOverloads constructor(
                 EdgeEffectCompat.onPullDistance(edgeRight, -restX / width, y / height.coerceAtLeast(1))
             }
         }
-        if (drag == DiagramViewport.Drag.Vertical && abs(restY) >= 1f && abs(used[1]) < 0.5) {
+        if (drag == DiagramViewport.Drag.VERTICAL && abs(restY) >= 1f && abs(used[1]) < 0.5) {
             // At the edge: hand the rest of the drag to a scrolling parent, or glow if there is none.
             parent?.requestDisallowInterceptTouchEvent(false)
             if (restY > 0f) {
@@ -845,7 +953,7 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     private fun endDrag() {
-        drag = DiagramViewport.Drag.Undecided
+        drag = DiagramViewport.Drag.UNDECIDED
         activePointerId = MotionEvent.INVALID_POINTER_ID
         var glowing = false
         for (edge in arrayOf(edgeLeft, edgeRight, edgeTop, edgeBottom)) {
@@ -854,6 +962,7 @@ public class MermaidView @JvmOverloads constructor(
         }
         if (glowing) postInvalidateOnAnimation()
         accessibility.invalidateRoot()
+        settle()
     }
 
     private fun fling(v: DiagramViewport, vx: Float, vy: Float) {
@@ -880,7 +989,10 @@ public class MermaidView @JvmOverloads constructor(
             if (v.scrollY <= 0.0 && oldY > 0.0) edgeTop.onAbsorb(velocity)
             if (v.scrollY >= v.maxScrollY && oldY < v.maxScrollY) edgeBottom.onAbsorb(velocity)
         }
-        if (scroller.isFinished) accessibility.invalidateRoot()
+        if (scroller.isFinished) {
+            accessibility.invalidateRoot()
+            settle()
+        }
         postInvalidateOnAnimation()
     }
 
@@ -891,8 +1003,11 @@ public class MermaidView @JvmOverloads constructor(
         zoomAnimator = null
     }
 
-    /** Zooms to [target] about content-box pixel ([focusX], [focusY]), animated. False when already there. */
-    private fun animateZoomTo(target: Double, focusX: Double, focusY: Double): Boolean {
+    /**
+     * Zooms to [target] about content-box pixel ([focusX], [focusY]), animated, then runs [then] unless
+     * a gesture or a call interrupts it. False when already there (and [then] does not run).
+     */
+    private fun animateZoomTo(target: Double, focusX: Double, focusY: Double, then: (() -> Unit)? = null): Boolean {
         val v = syncViewport() ?: return false
         stopMotion()
         val start = v.zoom
@@ -902,12 +1017,19 @@ public class MermaidView @JvmOverloads constructor(
         animator.duration = ZOOM_ANIMATION_MS
         animator.interpolator = DecelerateInterpolator()
         animator.addUpdateListener {
-            viewport.zoomTo(start + (end - start) * it.animatedFraction, focusX, focusY)
+            transform.zoomTo(start + (end - start) * it.animatedFraction, focusX, focusY)
             invalidate()
         }
         animator.addListener(object : AnimatorListenerAdapter() {
+            private var cancelled = false
+
+            override fun onAnimationCancel(animation: Animator) {
+                cancelled = true
+            }
+
             override fun onAnimationEnd(animation: Animator) {
                 accessibility.invalidateRoot()
+                if (!cancelled && then != null) then() else settle()
             }
         })
         zoomAnimator = animator
@@ -918,7 +1040,7 @@ public class MermaidView @JvmOverloads constructor(
     /** One accessibility zoom step about the centre of the view. */
     private fun zoomStep(factor: Double): Boolean {
         val v = syncViewport() ?: return false
-        if (!zoom.gestures) return false
+        if (!zoom.isEnabled) return false
         return animateZoomTo(v.zoom * factor, contentWidth() / 2.0, contentHeight() / 2.0)
     }
 
@@ -927,16 +1049,17 @@ public class MermaidView @JvmOverloads constructor(
         if (zoomOutActionId != NO_ID) ViewCompat.removeAccessibilityAction(this, zoomOutActionId)
         zoomInActionId = NO_ID
         zoomOutActionId = NO_ID
-        if (!zoom.gestures) return
-        zoomInActionId = ViewCompat.addAccessibilityAction(this, ZOOM_IN_LABEL) { _, _ -> zoomStep(ZOOM_STEP) }
-        zoomOutActionId = ViewCompat.addAccessibilityAction(this, ZOOM_OUT_LABEL) { _, _ -> zoomStep(1.0 / ZOOM_STEP) }
+        if (!zoom.isEnabled) return
+        val strings = MermaidConfiguration.strings
+        zoomInActionId = ViewCompat.addAccessibilityAction(this, strings.zoomIn) { _, _ -> zoomStep(ZOOM_STEP) }
+        zoomOutActionId = ViewCompat.addAccessibilityAction(this, strings.zoomOut) { _, _ -> zoomStep(1.0 / ZOOM_STEP) }
     }
 
     override fun canScrollHorizontally(direction: Int): Boolean =
-        zoom.gestures && syncViewport()?.canPanHorizontally(direction) == true
+        zoom.isEnabled && syncViewport()?.canPanHorizontally(direction) == true
 
     override fun canScrollVertically(direction: Int): Boolean =
-        zoom.gestures && syncViewport()?.canPanVertically(direction) == true
+        zoom.isEnabled && syncViewport()?.canPanVertically(direction) == true
 
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         if (scrollForAccessibility(action)) return true
@@ -946,7 +1069,7 @@ public class MermaidView @JvmOverloads constructor(
     /** Scroll actions page the diagram by most of the view. */
     private fun scrollForAccessibility(action: Int): Boolean {
         val v = syncViewport() ?: return false
-        if (!zoom.gestures) return false
+        if (!zoom.isEnabled) return false
         val pageX = contentWidth() * PAGE_FRACTION
         val pageY = contentHeight() * PAGE_FRACTION
         val forward = AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD
@@ -966,6 +1089,7 @@ public class MermaidView @JvmOverloads constructor(
         invalidate()
         accessibility.invalidateRoot()
         sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED)
+        settle()
         return true
     }
 
@@ -974,12 +1098,12 @@ public class MermaidView @JvmOverloads constructor(
 
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             // With gestures off there is no double tap to wait for.
-            if (!zoom.gestures) tapAt(e.x, e.y)
+            if (!zoom.isEnabled) tapAt(e.x, e.y)
             return true
         }
 
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            if (zoom.gestures) tapAt(e.x, e.y)
+            if (zoom.isEnabled) tapAt(e.x, e.y)
             return true
         }
 
@@ -991,7 +1115,7 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         override fun onDoubleTapEvent(e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_UP && !scaledThisGesture && zoom.gestures) {
+            if (e.actionMasked == MotionEvent.ACTION_UP && !scaledThisGesture && zoom.isEnabled) {
                 val v = syncViewport() ?: return true
                 animateZoomTo(v.doubleTapZoom(), (e.x - paddingLeft).toDouble(), (e.y - paddingTop).toDouble())
             }
@@ -999,7 +1123,7 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
-            if (!zoom.gestures || diagram == null) return false
+            if (!zoom.isEnabled || diagram == null) return false
             scaledThisGesture = true
             stopMotion()
             parent?.requestDisallowInterceptTouchEvent(true)
@@ -1022,6 +1146,7 @@ public class MermaidView @JvmOverloads constructor(
 
         override fun onScaleEnd(detector: ScaleGestureDetector) {
             accessibility.invalidateRoot()
+            settle()
         }
     }
 
@@ -1029,7 +1154,7 @@ public class MermaidView @JvmOverloads constructor(
         if (tapSuppressed) return
         val d = diagram ?: return
         val element = elementAt(d, x, y, tapToleranceDp) ?: return
-        fireTap(element)
+        fireTap(element, x, y)
         performClick()
     }
 
@@ -1058,8 +1183,22 @@ public class MermaidView @JvmOverloads constructor(
         return visibleLeft to visibleTop
     }
 
-    private fun fireTap(element: MermaidElement) {
-        onTap?.invoke(MermaidTapEvent.of(element))
+    /** Tells the host of a tap at view pixel ([x], [y]) on [element]; NaN for an accessibility click, at its centre. */
+    private fun fireTap(element: MermaidElement, x: Float = Float.NaN, y: Float = Float.NaN) {
+        val handler = onTap ?: return
+        val fit = diagramFit() ?: return
+        val b = fit.viewBounds(element, 0f)
+        val left = b[0] + paddingLeft
+        val top = b[1] + paddingTop
+        val right = b[2] + paddingLeft
+        val bottom = b[3] + paddingTop
+        handler(
+            if (x.isNaN() || y.isNaN()) {
+                MermaidTapEvent.centred(element, left, top, right, bottom)
+            } else {
+                MermaidTapEvent.of(element, x, y, left, top, right, bottom)
+            },
+        )
     }
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
@@ -1077,7 +1216,7 @@ public class MermaidView @JvmOverloads constructor(
     private fun reveal(id: Int) {
         val element = diagram?.elements?.getOrNull(id) ?: return
         val v = syncViewport() ?: return
-        if (!zoom.gestures) return
+        if (!zoom.isEnabled) return
         if (v.reveal(element.left, element.top, element.width, element.height)) {
             invalidate()
             accessibility.invalidateVirtualView(id)
@@ -1099,7 +1238,7 @@ public class MermaidView @JvmOverloads constructor(
 
         override fun onPopulateNodeForHost(node: AccessibilityNodeInfoCompat) {
             val v = syncViewport() ?: return
-            if (!zoom.gestures) return
+            if (!zoom.isEnabled) return
             node.isScrollable = v.overflowsHorizontally || v.overflowsVertically
             if (v.canPanHorizontally(-1) || v.canPanVertically(-1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_BACKWARD)
             if (v.canPanHorizontally(1) || v.canPanVertically(1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_FORWARD)
@@ -1121,13 +1260,12 @@ public class MermaidView @JvmOverloads constructor(
             }
             node.contentDescription = element.label
             node.className = View::class.java.name
-            node.roleDescription = when (element.kind) {
-                MermaidElementKind.Node -> "node"
-                MermaidElementKind.Edge -> "connection"
-                MermaidElementKind.Cluster -> "group"
+            node.roleDescription = MermaidConfiguration.strings.roleDescription(element)
+            // Clickable only when the host listens: TalkBack must not offer a click that does nothing.
+            if (onTap != null) {
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+                node.isClickable = true
             }
-            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
-            node.isClickable = true
             @Suppress("DEPRECATION")
             node.setBoundsInParent(boundsOf(element))
         }
@@ -1142,7 +1280,7 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || onTap == null) return false
             val element = diagram?.elements?.getOrNull(virtualViewId) ?: return false
             fireTap(element)
             sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
@@ -1181,8 +1319,6 @@ public class MermaidView @JvmOverloads constructor(
         const val ZOOM_ANIMATION_MS = 250L
         const val ZOOM_STEP = 1.5
         const val PAGE_FRACTION = 0.8
-        const val ZOOM_IN_LABEL = "Zoom in"
-        const val ZOOM_OUT_LABEL = "Zoom out"
     }
 }
 

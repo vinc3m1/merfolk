@@ -12,7 +12,7 @@
 // statement end, which the parser only puts after an ASCII separator or at the end of the text, so the
 // cut text never splits a code point.
 
-/// What ``StreamingSession/update(_:isFinal:)`` says to do.
+/// What ``StreamingSession/update(_:isComplete:)`` says to do.
 @_spi(Preview)
 public enum StreamStep: Sendable, CustomStringConvertible {
     /// Keep what is on screen: nothing it shows would change. Free to ignore.
@@ -32,22 +32,22 @@ public enum StreamStep: Sendable, CustomStringConvertible {
 /// One render the session asks for.
 @_spi(Preview)
 public struct StreamRequest: Sendable, CustomStringConvertible {
-    /// The text to draw: the whole source when `isFinal`, otherwise the source up to the end of the last
+    /// The text to draw: the whole source when `isComplete`, otherwise the source up to the end of the last
     /// statement before the first incomplete one (the streaming cut). Empty when no statement is
     /// complete yet.
     public let source: String
-    public let isFinal: Bool
+    public let isComplete: Bool
     /// The lenient parse of `source`. For an empty cut it is empty: no model, no diagnostics, no
     /// statements.
     public let parse: ParseResult
     /// What to draw: the parse's model, with the held direction while streaming. Nil, or a flowchart
     /// with no nodes, means there is nothing to draw yet (the view shows its placeholder), unless
-    /// `isFinal` and `diagnostics` has errors (the view shows the error).
+    /// `isComplete` and `diagnostics` has errors (the view shows the error).
     public let model: DiagramModel?
-    /// What the view may show: every diagnostic of the parse when `isFinal`, none while streaming.
+    /// What the view may show: every diagnostic of the parse when `isComplete`, none while streaming.
     public let diagnostics: [Diagnostic]
     /// The parse's diagnostics while streaming (errors and warnings in the complete statements, held
-    /// back until the final update); empty when `isFinal`.
+    /// back until the final update); empty when `isComplete`.
     public let heldBack: [Diagnostic]
     /// True when `model`'s direction is the one this stream started with, not the source's (a direction
     /// flip while streaming holds until the final update).
@@ -58,12 +58,12 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
     let units: [UInt16]
 
     init(
-        _ source: String, _ units: [UInt16], _ isFinal: Bool, _ parse: ParseResult, _ model: DiagramModel?, _ diagnostics: [Diagnostic],
+        _ source: String, _ units: [UInt16], _ isComplete: Bool, _ parse: ParseResult, _ model: DiagramModel?, _ diagnostics: [Diagnostic],
         _ heldBack: [Diagnostic], _ directionHeld: Bool
     ) {
         self.source = source
         self.units = units
-        self.isFinal = isFinal
+        self.isComplete = isComplete
         self.parse = parse
         self.model = model
         self.diagnostics = diagnostics
@@ -72,7 +72,7 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
     }
 
     public var description: String {
-        "StreamRequest(\(source.utf16.count) chars, isFinal=\(isFinal), \(parse.statements.count) statements, "
+        "StreamRequest(\(source.utf16.count) chars, isComplete=\(isComplete), \(parse.statements.count) statements, "
             + "heldBack=\(heldBack.count), directionHeld=\(directionHeld))"
     }
 }
@@ -82,7 +82,7 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 /// which is linear in the source and only happens when a statement may have completed).
 ///
 /// Rules:
-/// - **Streaming cut.** While `isFinal` is false, only the text up to the end of the last statement
+/// - **Streaming cut.** While `isComplete` is false, only the text up to the end of the last statement
 ///   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
 ///   not guessed at, and so are its diagnostics.
 /// - **Nothing changed.** If the cut text equals the last request's, the step is ``StreamStep/unchanged``.
@@ -104,7 +104,7 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 ///   so its error shows only with the final update. A text past ``Limits/maxSourceLength`` parses to
 ///   nothing, so while it streams the session keeps the last request (or asks for an empty one) without
 ///   parsing, copying or comparing more of the text than that request's.
-/// - A stream ends at an update with `isFinal` true; the next update starts a new one.
+/// - A stream ends at an update with `isComplete` true; the next update starts a new one.
 ///
 /// `parse`, when given, parses in place of `merfolk`'s lenient parse: views pass one that caches parses
 /// by source and charges their render's ``Control``. It must return what `merfolk.parse(source)` would,
@@ -133,10 +133,10 @@ public final class StreamingSession {
     }
 
     /// The step for `source`. Never traps.
-    public func update(_ source: String, isFinal: Bool) -> StreamStep {
+    public func update(_ source: String, isComplete: Bool) -> StreamStep {
         fault = false
-        let step = step(source, isFinal)
-        if fault { return failed(source, isFinal, Merfolk.internalErrorDiagnostic("index out of range")) }
+        let step = step(source, isComplete)
+        if fault { return failed(source, isComplete, Merfolk.internalErrorDiagnostic("index out of range")) }
         return step
     }
 
@@ -148,24 +148,24 @@ public final class StreamingSession {
         current = nil
     }
 
-    private func step(_ input: String, _ isFinal: Bool) -> StreamStep {
+    private func step(_ input: String, _ isComplete: Bool) -> StreamStep {
         // The length the general step would parse: a trailing CR is left out of it (below).
         let limit = merfolk.limits.maxSourceLength
         let visibleLimit = input.utf8.last == Self.cr8 && limit < Int.max ? limit + 1 : limit
-        if !isFinal && ParseContext.longer(input, than: visibleLimit) { return overLimit(input) }
+        if !isComplete && ParseContext.longer(input, than: visibleLimit) { return overLimit(input) }
         let previous = lastSource
-        if let previous, Self.same(input, previous), isFinal == lastFinal, current != nil { return .unchanged }
+        if let previous, Self.same(input, previous), isComplete == lastFinal, current != nil { return .unchanged }
         let newStream = lastFinal
         lastSource = input
-        lastFinal = isFinal
+        lastFinal = isComplete
         if newStream { heldDirection = nil }
 
-        if !isFinal, !newStream, fastPath, let previous, input.utf8.count > previous.utf8.count,
+        if !isComplete, !newStream, fastPath, let previous, input.utf8.count > previous.utf8.count,
            previous.utf8.last != Self.cr8, Self.bytesStart(input, previous), !Self.mayComplete(input, previous.utf8.count) {
             return .unchanged
         }
 
-        if isFinal {
+        if isComplete {
             let full = parse(input)
             heldDirection = nil
             return emit(StreamRequest(input, [], true, full, full.model, full.diagnostics, [], false))
@@ -179,7 +179,7 @@ public final class StreamingSession {
         let full = parse(utf16String(visible))
         let cut = Self.cutEnd(full.statements)
         let text = cut == source.count ? source : source.checkedSlice(0, cut, fault: &fault)
-        if let cur = current, !newStream, !cur.isFinal {
+        if let cur = current, !newStream, !cur.isComplete {
             if text == cur.units { return .unchanged }
             // A boundary was swallowed (or the source outgrew a limit): hold rather than draw less.
             if text.count < cur.units.count && source.starts(with: cur.units) { return .unchanged }
@@ -215,7 +215,7 @@ public final class StreamingSession {
         lastSource = nil
         lastFinal = false
         if newStream { heldDirection = nil }
-        if let cur = current, !newStream, !cur.isFinal, Self.bytesStart(text, cur.source) { return .unchanged }
+        if let cur = current, !newStream, !cur.isComplete, Self.bytesStart(text, cur.source) { return .unchanged }
         return emit(Self.empty)
     }
 
@@ -229,8 +229,8 @@ public final class StreamingSession {
         return .render(request)
     }
 
-    private func failed(_ source: String, _ isFinal: Bool, _ d: Diagnostic) -> StreamStep {
-        if !isFinal { return .unchanged }
+    private func failed(_ source: String, _ isComplete: Bool, _ d: Diagnostic) -> StreamStep {
+        if !isComplete { return .unchanged }
         return emit(StreamRequest(source, [], true, ParseResult(model: nil, diagnostics: [d], statements: []), nil, [d], [], false))
     }
 

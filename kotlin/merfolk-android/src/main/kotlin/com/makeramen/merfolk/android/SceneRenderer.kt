@@ -46,8 +46,12 @@ import kotlin.math.sqrt
  * prepared on its first draw. Only the ops that reach the canvas's clip are drawn, so a zoomed-in
  * or very tall diagram costs what shows of it.
  *
- * Main thread only (it reuses its paints). One renderer per view.
+ * Main thread only (it reuses its paints). One renderer per view. Hosts draw a diagram with
+ * [MermaidDiagram.draw] instead.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     /** The last scene this renderer prepared itself (a diagram that came without its preparation). */
     private var prepared: PreparedScene? = null

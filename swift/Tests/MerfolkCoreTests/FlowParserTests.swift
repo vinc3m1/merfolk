@@ -255,7 +255,11 @@ struct FlowParserTests {
         // Quoted text in a message is cut at 24 UTF-16 units; a pair across the cut is left out whole.
         let a23 = String(repeating: "a", count: 23)
         #expect(strict("graph \(a23)👋").diagnostics[0].message == "Unknown direction '\(a23)…'; use TB, TD, BT, LR or RL")
-        #expect(strict("\(a23)👋").diagnostics[0].message == "Expected a 'flowchart' or 'graph' header; found '\(a23)'")
+        // No detector matches, so it is an unknown diagram type.
+        #expect(
+            strict("\(a23)👋").diagnostics[0].message
+                == "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '\(a23)'"
+        )
     }
 
     @Test func idsAreComparedByCodeUnits() throws {

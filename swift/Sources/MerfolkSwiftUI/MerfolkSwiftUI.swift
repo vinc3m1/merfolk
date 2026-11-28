@@ -26,12 +26,12 @@ import UIKit
 /// The view takes the proposed width and the diagram's height at the scale it rests at:
 /// `.mermaidFit(.readable)` (the default) scales down to fit the width but never below a readable
 /// text size, and a wider diagram pans sideways inside the view; `.mermaidFit(.width)` always fits
-/// the width. By default the diagram is laid out for the proposed width (`.mermaidAdaptation`):
+/// the width. By default the diagram is laid out for the proposed width (`.mermaidOptions`):
 /// tighter spacing, narrower labels and a left-to-right flowchart turned to run down, only as far as
 /// needed to be readable there. Pinch and double-tap zoom (`.mermaidZoom`), as in ``MermaidUIView``; vertical drags go
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
 /// the core's estimated height in points at the view's width; `error` when the source fails and
-/// there is no earlier diagram to keep.
+/// there is no earlier diagram to keep, given why (a ``MermaidFailure``).
 ///
 /// To read or set the zoom from code, pass a ``MermaidViewportState`` as `viewport`:
 ///
@@ -47,7 +47,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let isComplete: Bool
     private let contentID: AnyHashable?
     private let placeholder: ((Double) -> Placeholder)?
-    private let error: ((MermaidState) -> ErrorContent)?
+    private let error: ((MermaidFailure) -> ErrorContent)?
     private let viewportState: MermaidViewportState?
 
     @Environment(\.mermaidStyle) private var style
@@ -55,8 +55,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidStateAction) private var stateAction
     @Environment(\.mermaidTapTolerance) private var tapTolerance
     @Environment(\.mermaidZoomOptions) private var zoomOptions
-    @Environment(\.mermaidAdaptation) private var adaptation
-    @Environment(\.mermaidNow) private var now
+    @Environment(\.mermaidOptions) private var options
     @Environment(\.mermaidViewportAction) private var viewportAction
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -73,7 +72,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
         contentID: AnyHashable? = nil,
         viewport: MermaidViewportState? = nil,
         @ViewBuilder placeholder: @escaping (_ estimatedHeight: Double) -> Placeholder,
-        @ViewBuilder error: @escaping (_ failed: MermaidState) -> ErrorContent
+        @ViewBuilder error: @escaping (_ failure: MermaidFailure) -> ErrorContent
     ) {
         self.source = source
         self.isComplete = isComplete
@@ -101,8 +100,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
             tapTolerance: tapTolerance,
             zoom: zoomOptions,
-            adaptation: adaptation,
-            now: now,
+            options: options,
             viewportState: viewportState,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
@@ -140,7 +138,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
 
     @ViewBuilder
     private var errorOverlay: some View {
-        if case .failed(_, nil) = state, let error { error(state) }
+        if case .failed(let diagnostics, nil) = state, let error { error(MermaidFailure(diagnostics: diagnostics)) }
     }
 
     /// `.automatic` follows SwiftUI's colour scheme, so the hosted view need not rely on traits.
@@ -199,25 +197,19 @@ extension View {
 
     /// Pinch and double-tap zoom (and the VoiceOver zoom actions) for Mermaid views inside this view,
     /// up to `maximumScale` view points per diagram point. Default on, up to 4, as on Android.
-    public func mermaidZoom(_ isEnabled: Bool = true, maximumScale: CGFloat = MermaidZoomLevels.defaultMaximumZoom) -> some View {
+    public func mermaidZoom(_ isEnabled: Bool = true, maximumScale: CGFloat = MermaidUIView.defaultMaximumScale) -> some View {
         transformEnvironment(\.mermaidZoomOptions) {
             $0.isEnabled = isEnabled
             $0.maximumScale = maximumScale
         }
     }
 
-    /// Whether Mermaid views inside this view are laid out for the width they are given
-    /// (``MermaidAdaptation/adaptive``, the default) or as the source asks (``MermaidAdaptation/asAuthored``,
-    /// for a host's "Show as authored").
-    public func mermaidAdaptation(_ adaptation: MermaidAdaptation) -> some View {
-        environment(\.mermaidAdaptation, adaptation)
-    }
-
-    /// The time a Gantt chart's today line marks in Mermaid views inside this view, read in the
-    /// device's time zone (``MermaidUIView/now``); nil, the default, for none. merfolk never reads the
-    /// clock: pass a new time (from a `TimelineView`, say) to move the line.
-    public func mermaidNow(_ now: Date?) -> some View {
-        environment(\.mermaidNow, now)
+    /// What Mermaid views inside this view are laid out for besides their width (``MermaidUIView/options``):
+    /// the adaptation (``MermaidAdaptation/adaptive``, the default, or ``MermaidAdaptation/asAuthored``
+    /// for a host's "Show as authored") and the time a Gantt chart's today line marks (nil, the
+    /// default, for none; merfolk never reads the clock: pass a new time, from a `TimelineView`, say).
+    public func mermaidOptions(_ options: MermaidOptions) -> some View {
+        environment(\.mermaidOptions, options)
     }
 
     /// Called on the main thread when a Mermaid view inside this view settles at a new zoom scale or
@@ -232,7 +224,7 @@ struct MermaidZoomOptions: Hashable {
     var fit: MermaidFit = .readable
     var minimumTextSize: CGFloat = 11
     var isEnabled = true
-    var maximumScale: CGFloat = MermaidZoomLevels.defaultMaximumZoom
+    var maximumScale: CGFloat = MermaidUIView.defaultMaximumScale
 }
 
 struct MermaidViewportAction {
@@ -247,12 +239,8 @@ private struct MermaidZoomOptionsKey: EnvironmentKey {
     static let defaultValue = MermaidZoomOptions()
 }
 
-private struct MermaidAdaptationKey: EnvironmentKey {
-    static let defaultValue: MermaidAdaptation = .adaptive
-}
-
-private struct MermaidNowKey: EnvironmentKey {
-    static let defaultValue: Date? = nil
+private struct MermaidOptionsKey: EnvironmentKey {
+    static let defaultValue = MermaidOptions()
 }
 
 private struct MermaidViewportActionKey: EnvironmentKey {
@@ -320,14 +308,9 @@ extension EnvironmentValues {
         set { self[MermaidZoomOptionsKey.self] = newValue }
     }
 
-    var mermaidAdaptation: MermaidAdaptation {
-        get { self[MermaidAdaptationKey.self] }
-        set { self[MermaidAdaptationKey.self] = newValue }
-    }
-
-    var mermaidNow: Date? {
-        get { self[MermaidNowKey.self] }
-        set { self[MermaidNowKey.self] = newValue }
+    var mermaidOptions: MermaidOptions {
+        get { self[MermaidOptionsKey.self] }
+        set { self[MermaidOptionsKey.self] = newValue }
     }
 
     var mermaidViewportAction: MermaidViewportAction? {
@@ -346,8 +329,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let contentSizeCategory: UIContentSizeCategory
     let tapTolerance: CGFloat
     let zoom: MermaidZoomOptions
-    let adaptation: MermaidAdaptation
-    let now: Date?
+    let options: MermaidOptions
     let viewportState: MermaidViewportState?
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
@@ -381,9 +363,8 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.fit = zoom.fit
         view.minimumTextSize = zoom.minimumTextSize
         view.isZoomEnabled = zoom.isEnabled
-        view.maximumZoom = zoom.maximumScale
-        view.adaptation = adaptation
-        view.now = now
+        view.maximumScale = zoom.maximumScale
+        view.options = options
         if let onViewportChange {
             // MermaidUIView reports on the next turn of the run loop, never inside this update.
             let action = onViewportChange.action
@@ -493,7 +474,7 @@ public final class MermaidViewportState: ObservableObject {
             pendingZoom = scale
             return
         }
-        view.setZoomScale(scale, animated: animated)
+        view.zoom(to: scale, animated: animated)
     }
 
     /// Puts a saved ``snapshot`` back, clamped: now if the diagram is on screen, else once it is.
@@ -520,7 +501,7 @@ public final class MermaidViewportState: ObservableObject {
         }
         if let old = detachedSource, MermaidUIView.isNewContent(old, detachedContentID, view.source, view.contentID) { pendingRestore = nil }
         if let snapshot = pendingRestore { view.restoreViewport(snapshot) }
-        if let scale = pendingZoom { view.setZoomScale(scale, animated: false) }
+        if let scale = pendingZoom { view.zoom(to: scale, animated: false) }
         pendingRestore = nil
         pendingZoom = nil
         detachedSource = nil

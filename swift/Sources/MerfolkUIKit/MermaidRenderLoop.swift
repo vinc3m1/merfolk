@@ -50,8 +50,9 @@ final class MermaidRenderLoop {
     private(set) var contentID: AnyHashable?
     /// Background renders started (a source shown from the caches starts none). For tests.
     private(set) var renderCount = 0
-    /// The render's deadline and work budget; tests lower them.
-    var limits = RenderLimits.standard
+    /// The render's deadline and work budget: ``RenderLimits/standard`` (the host's
+    /// ``MermaidConfiguration/workBudget``, read at each render) unless a test sets its own.
+    var limits: RenderLimits?
 
     /// The current content's stream: a new one for each new content (``startContent()``).
     private var stream = MermaidStream()
@@ -215,7 +216,7 @@ final class MermaidRenderLoop {
         // A task starts on a later turn of the main queue: one cancelled before it started (a new
         // content, a restart) must not take the source its successor is for.
         guard !Task.isCancelled else { return }
-        let rc = RenderControl(limits)
+        let rc = RenderControl(limits ?? .standard)
         do {
             if let taken = update {
                 update = nil

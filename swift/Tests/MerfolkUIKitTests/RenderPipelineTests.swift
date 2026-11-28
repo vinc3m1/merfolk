@@ -6,7 +6,7 @@ import os
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 
 struct RenderPipelineTests {
     let measurer = TestTextMeasurer()
@@ -30,20 +30,20 @@ struct RenderPipelineTests {
         #expect(d.accessibilityTitle == "Pipeline")
         #expect(d.accessibilityDescription == "Build then ship")
         #expect(d.accessibilityLabel == "Pipeline")
-        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }))
+        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }), location: .zero, viewFrame: .zero)
         #expect(a.link == "https://example.com/")
         #expect(a.linkTarget == "_blank")
         #expect(a.tooltip == "Docs")
         #expect(a.callback == nil)
-        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }))
+        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }), location: .zero, viewFrame: .zero)
         #expect(b.callback == "ship")
         #expect(b.callbackArguments == ["B", "2"])
         #expect(b.link == nil)
-        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }))
+        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }), location: .zero, viewFrame: .zero)
         #expect(c.link == nil && c.callback == nil)
         // Without accTitle the summary is the label.
         let plain = try #require(ready("flowchart TD\n  A --> B\n"))
-        #expect(plain.accessibilityLabel == plain.summary)
+        #expect(plain.accessibilityLabel == plain.summary.text)
     }
 
     @Test func sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() throws {
@@ -140,7 +140,7 @@ struct RenderPipelineTests {
         #expect(d.elements.map(\.id) == ["node:A", "node:B", "edge:A->B#0"])
         #expect(d.elements.map(\.order) == [0, 1, 2])
         #expect(d.elements[2].kind == .edge)
-        #expect(d.summary == "Flowchart, 2 nodes, 1 connection")
+        #expect(d.summary.text == "Flowchart, 2 nodes, 1 connection")
         #expect(!d.isPartial)
         // The edge's label box is inside its frame; nodes have none.
         let edge = d.elements[2]
@@ -148,15 +148,37 @@ struct RenderPipelineTests {
         #expect(label.minX >= edge.frame.minX && label.maxX <= edge.frame.maxX + 1e-9)
         #expect(label.width > 0.0 && label.height > 0.0)
         #expect(d.elements[0].labelFrame == nil)
-        let tap = MermaidTapEvent(edge)
+        let tap = MermaidTapEvent(edge, location: CGPoint(x: 15, y: 25), viewFrame: CGRect(x: 10, y: 20, width: 20, height: 40))
         #expect(tap.labelFrame == label)
         #expect(tap.frame == edge.frame)
+        #expect(tap.element == edge)
+        #expect(tap.location == CGPoint(x: 15, y: 25))
+        #expect(tap.viewFrame == CGRect(x: 10, y: 20, width: 20, height: 40))
+    }
+
+    @Test func aPieChartIsDescribedAsOneWithItsSlices() throws {
+        // Not "Flowchart, 3 nodes": the type, the roles and the summary come from the core.
+        let d = try #require(ready("pie\n  \"Dogs\" : 3\n  \"Cats\" : 2\n  \"Fish\" : 1\n"))
+        #expect(d.type == .pie)
+        #expect(Set(d.elements.map(\.role)) == [.slice])
+        #expect(d.elements[0].kind == .node)
+        #expect(d.summary.text == "Pie chart, 3 slices")
+        #expect(d.accessibilityLabel == "Pie chart, 3 slices")
+        #expect(d.summary.counts.map(\.count) == [3])
+    }
+
+    @Test func openValuesKeepNamesThisVersionDoesNotKnow() {
+        #expect(MermaidAdaptationKind(rawValue: "pinnedColumn") == .pinnedColumn)
+        let later = MermaidAdaptationKind(rawValue: "collapseClusters")
+        #expect(later.rawValue == "collapseClusters")
+        #expect(!MermaidAdaptationKind.known.contains(later))
+        #expect(MermaidElementKind(rawValue: "label") == MermaidElementKind(rawValue: "label"))
     }
 
     @Test func anInvisibleLinkWithoutALabelIsNoConnection() throws {
         let d = try #require(ready("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n"))
         #expect(d.elements.filter { $0.kind == .edge }.map(\.id) == ["edge:A->C#0", "edge:A->D#0"])
-        #expect(d.summary == "Flowchart, 4 nodes, 2 connections")
+        #expect(d.summary.text == "Flowchart, 4 nodes, 2 connections")
     }
 
     @Test func hitTestingFindsTheNodeAtItsCentre() throws {
@@ -220,7 +242,7 @@ struct RenderPipelineTests {
             Issue.record("not failed")
             return
         }
-        #expect(diagnostics.first?.code == .notAFlowchart)
+        #expect(diagnostics.first?.code == .unknownDiagramType)
     }
 
     @Test func aFailureKeepsTheLastGoodDiagram() throws {
@@ -390,7 +412,7 @@ struct RenderPipelineTests {
         #expect(g.label == "Group")
         let a = try #require(d.elements.first { $0.id == "node:a" })
         #expect(g.order < a.order)
-        #expect(d.summary == "Flowchart, 3 nodes, 2 connections, 1 group")
+        #expect(d.summary.text == "Flowchart, 3 nodes, 2 connections, 1 group")
         // Inside the cluster, away from its nodes and edges: the cluster.
         #expect(d.hitTest(x: g.frame.minX + 4.0, y: g.frame.maxY - 4.0, tolerance: 0.0)?.id == "cluster:g")
         #expect(d.hitTest(x: a.frame.midX, y: a.frame.midY, tolerance: 0.0)?.id == "node:a")

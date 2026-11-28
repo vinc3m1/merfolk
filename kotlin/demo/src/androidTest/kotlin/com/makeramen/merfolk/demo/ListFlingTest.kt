@@ -1,3 +1,5 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
 import android.os.SystemClock
@@ -8,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail

@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 @testable import MerfolkSwiftUI
 
 @MainActor
@@ -64,7 +64,7 @@ struct MermaidUIViewTests {
 
     @Test func aGanttChartPinsItsTaskNamesWhenItPansSideways() async throws {
         let view = MermaidUIView()
-        view.now = Date(timeIntervalSince1970: 1_795_003_200)
+        view.options.now = Date(timeIntervalSince1970: 1_795_003_200)
         view.setSource(
             "gantt\n  dateFormat YYYY-MM-DD\n  section Build\n  Parser :a1, 2026-11-02, 10d\n  Renderer :after a1, 30d\n"
                 + "  section Ship\n  Release :milestone, 2026-12-20, 0d\n%% \(UUID().uuidString)"
@@ -109,6 +109,10 @@ struct MermaidUIViewTests {
         #expect(child.accessibilityActivate())
         #expect(taps.map(\.id) == ["node:C"])
         #expect(taps.first?.label == "Stadium")
+        // The event says where the element is in the view: an activation is at its centre.
+        #expect(taps.first?.viewFrame == center)
+        #expect(taps.first?.location == CGPoint(x: center.midX, y: center.midY))
+        #expect(taps.first?.element.frame == c.frame)
         window.isHidden = true
     }
 
@@ -126,6 +130,35 @@ struct MermaidUIViewTests {
         #expect(view.accessibilityLabel == "Flowchart, 5 nodes, 5 connections")
         #expect(view.isAccessibilityElement == false)
         for child in children { #expect(child.accessibilityFrameInContainerSpace.width >= 11.9) }
+        window.isHidden = true
+    }
+
+    @Test func voiceOverKeepsItsElementsAcrossHostUpdates() async throws {
+        let view = MermaidUIView()
+        view.onTap = { _ in }
+        view.setSource("flowchart TD\n  A[One] --> B[Two]\n  click B href \"https://example.com\"\n")
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let first = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        let a = try #require(first.first { $0.accessibilityIdentifier == "node:A" })
+        let b = try #require(first.first { $0.accessibilityIdentifier == "node:B" })
+        #expect(a.accessibilityTraits == .button)
+        #expect(b.accessibilityTraits == .link)
+        // A SwiftUI update sets a new closure every time: the same elements, so the focus stays.
+        view.onTap = { _ in }
+        let again = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(again.count == first.count && zip(again, first).allSatisfy { $0 === $1 })
+        // More of the same diagram keeps the elements whose ids are still there.
+        view.setSource("flowchart TD\n  A[One] --> B[Two]\n  click B href \"https://example.com\"\n  B --> C[Three]\n")
+        #expect(await waitUntil { view.diagram?.elements.contains { $0.id == "node:C" } == true })
+        let grown = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(grown.first { $0.accessibilityIdentifier == "node:A" } === a)
+        // With no handler there is nothing to activate.
+        view.onTap = nil
+        #expect(a.accessibilityTraits == .none)
+        #expect(b.accessibilityTraits == .none)
+        #expect(!a.accessibilityActivate())
         window.isHidden = true
     }
 
@@ -295,7 +328,7 @@ struct MermaidUIViewTests {
 
     @Test func anInfiniteProposedWidthRendersAsAuthored() async throws {
         let view = MermaidUIView()
-        #expect(view.adaptation == .adaptive)
+        #expect(view.options.adaptation == .adaptive)
         view.setSource(wide + "%% \(UUID().uuidString)\n")
         // In a window but sized by nothing: its bounds stay empty.
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))

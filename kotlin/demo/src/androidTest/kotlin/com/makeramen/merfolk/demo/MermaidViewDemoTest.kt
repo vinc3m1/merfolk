@@ -1,3 +1,5 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
 import android.content.Intent
@@ -19,8 +21,10 @@ import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidToken
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -132,7 +136,7 @@ class MermaidViewDemoTest {
         val v = views[Samples.all.indexOfFirst { it.id == "subgraphs" }]
         val diagram = onMain { (v.state as MermaidState.Ready).diagram }
         val checkout = diagram.elements.first { it.id == "cluster:checkout" }
-        assertEquals(MermaidElementKind.Cluster, checkout.kind)
+        assertEquals(MermaidElementKind.CLUSTER, checkout.kind)
         assertEquals("Checkout", checkout.label)
         // The cluster is read before the nodes in it.
         val pay = diagram.elements.first { it.id == "node:pay" }
@@ -219,6 +223,12 @@ class MermaidViewDemoTest {
             v.onTap = { tapped = it }
             provider.performAction(2, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null)
             assertEquals(diagram.elements[2].id, tapped?.id)
+            assertTrue(provider.createAccessibilityNodeInfo(2)!!.isClickable)
+            assertEquals("node", provider.createAccessibilityNodeInfo(2)!!.extras.getCharSequence("AccessibilityNodeInfo.roleDescription")?.toString())
+            // With no handler there is nothing to click: TalkBack is not offered a dead action.
+            v.onTap = null
+            assertFalse(provider.createAccessibilityNodeInfo(2)!!.isClickable)
+            assertFalse(provider.performAction(2, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null))
         }
     }
 
@@ -260,7 +270,7 @@ class MermaidViewDemoTest {
         val renders = onMain { views.map { it.renderCount } }
         val draws = onMain { first.drawCount }
         val red = Color.rgb(0xd0, 0x20, 0x20)
-        onMain { first.style = first.style.copy(colors = mapOf(MermaidToken.MainBkg to MermaidColor(red))) }
+        onMain { first.style = first.style.withColors(mapOf(MermaidToken.MAIN_BKG to MermaidColor(red))) }
         waitFor("repaint with the host colour") { first.drawCount > draws }
         assertNear(red, fillPixel())
         instrumentation.waitForIdleSync()

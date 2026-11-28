@@ -8,7 +8,9 @@ import os
 @_spi(Preview) import MerfolkCore
 
 /// Debug counters for tests and the demo (native architecture doc, section 9: "light to dark switch
-/// causes zero re-layouts"). Process-wide; every view counts here.
+/// causes zero re-layouts"). Process-wide; every view counts here. Internal tier: the demo reads it
+/// through `@_spi(Internal) import MerfolkUIKit`; apps should not.
+@_spi(Internal)
 public enum MermaidDebug {
     struct Counters {
         var sceneBuilds = 0
@@ -62,48 +64,76 @@ public enum MermaidAdaptation: Hashable, Sendable {
     case transcript
 }
 
-/// One change the adaptive layout made to fit a view's width, in ``MermaidDiagram/adaptations``.
-/// Mirrors merfolk-android's `MermaidAdaptationKind`; later tiers add more. The raw value is the
-/// core's name for it, as in the conformance fixtures' adaptation reports.
-public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
+/// One change the adaptive layout made to fit a view's width, in ``MermaidDiagram/adaptations``: an
+/// open value, so a later planner tier adds kinds without breaking hosts (keep a `default` branch).
+/// Mirrors merfolk-android's `MermaidAdaptationKind`. The raw value is the core's name for it, as in
+/// the conformance fixtures' adaptation reports.
+public struct MermaidAdaptationKind: Hashable, Sendable, RawRepresentable, CustomStringConvertible {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public var description: String { rawValue }
+
     /// Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less.
-    case compactSpacing
+    public static let compactSpacing = MermaidAdaptationKind(rawValue: "compactSpacing")
     /// Long node and edge labels wrapped onto more, narrower lines.
-    case wrapLabels
+    public static let wrapLabels = MermaidAdaptationKind(rawValue: "wrapLabels")
     /// Nodes narrower than Mermaid's 120-point minimum, down to the wrap width.
-    case narrowNodes
+    public static let narrowNodes = MermaidAdaptationKind(rawValue: "narrowNodes")
     /// A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top.
-    case flipDirection
+    public static let flipDirection = MermaidAdaptationKind(rawValue: "flipDirection")
     /// A sequence diagram without its bottom row of participants: the top row stays in sight instead.
-    case hideFooter
+    public static let hideFooter = MermaidAdaptationKind(rawValue: "hideFooter")
     /// A pie chart's legend below the pie instead of beside it; a radar chart's legend below the chart.
-    case legendBelow
+    public static let legendBelow = MermaidAdaptationKind(rawValue: "legendBelow")
     /// A Gantt chart's task names in a column that stays in sight while its timeline, wider than the
     /// view, scrolls sideways.
-    case pinnedColumn
+    public static let pinnedColumn = MermaidAdaptationKind(rawValue: "pinnedColumn")
     /// A user journey's tasks stacked as cards down the width, each with its face and people.
-    case stackTasks
+    public static let stackTasks = MermaidAdaptationKind(rawValue: "stackTasks")
     /// A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
     /// XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
     /// Sankey diagram with its labels wrapped between the columns.
-    case fitChart
+    public static let fitChart = MermaidAdaptationKind(rawValue: "fitChart")
     /// A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view.
-    case reflowColumns
+    public static let reflowColumns = MermaidAdaptationKind(rawValue: "reflowColumns")
     /// A packet diagram's fields in rows of fewer bits, so the rows fit the view.
-    case splitRows
+    public static let splitRows = MermaidAdaptationKind(rawValue: "splitRows")
     /// An architecture diagram's grid turned across its diagonal, so a row of services runs down.
-    case turnGrid
+    public static let turnGrid = MermaidAdaptationKind(rawValue: "turnGrid")
     /// A kanban board's columns folded into rows as wide as the view: on a phone, one column after another.
-    case stackColumns
+    public static let stackColumns = MermaidAdaptationKind(rawValue: "stackColumns")
     /// A C4 diagram's elements wrapped into rows as wide as the view, its boundaries one to a row with tighter margins.
-    case wrapRows
+    public static let wrapRows = MermaidAdaptationKind(rawValue: "wrapRows")
+
+    /// Every kind this version knows, in the order the planner tries them.
+    public static let known: [MermaidAdaptationKind] = [
+        .compactSpacing,
+        .wrapLabels,
+        .narrowNodes,
+        .flipDirection,
+        .hideFooter,
+        .legendBelow,
+        .pinnedColumn,
+        .stackTasks,
+        .fitChart,
+        .reflowColumns,
+        .splitRows,
+        .turnGrid,
+        .stackColumns,
+        .wrapRows,
+    ]
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's
 /// smallest text size; and the host's clock, for a Gantt chart (``withClock(_:timeZone:)``). Values
 /// for widths in one class are equal, so a small resize renders nothing new (native architecture doc,
 /// section 9). Views make one per render.
-public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     let widthClass: WidthClass
     let adaptive: Bool
     let minimumTextSize: Double
@@ -124,7 +154,7 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     /// exist, date fields the `dateFormat` leaves out). Nil, the default, draws no today line and takes
     /// 1970-01-01. merfolk never reads the clock itself, so a chart draws the same until the host passes
     /// a new time. Other diagrams ignore it. Whole milliseconds, as on Android.
-    public func withClock(_ date: Date?, timeZone: TimeZone = .current) -> MermaidLayoutTarget {
+    package func withClock(_ date: Date?, timeZone: TimeZone = .current) -> MermaidLayoutTarget {
         // A date that is not a finite time (a NaN interval) is no clock: Android's milliseconds cannot be one.
         let local = date.flatMap { d -> Double? in
             let ms = (d.timeIntervalSince1970 * 1000).rounded(.down)
@@ -141,7 +171,7 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// The width class planned for, such as `w320`, or `unbounded` (as authored).
-    public var widthClassName: String { widthClass.name }
+    package var widthClassName: String { widthClass.name }
 
     /// The core's policy.
     var policy: LayoutPolicy { transcript ? .transcript : adaptive ? .adaptive : .asAuthored }
@@ -149,7 +179,7 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     /// The core's viewport; `streaming` holds a flip until the source is complete.
     func viewport(streaming: Bool) -> Viewport { Viewport(widthClass, minTextSize: minimumTextSize, streaming: streaming) }
 
-    public var description: String {
+    package var description: String {
         let base =
             transcript ? "transcript, \(widthClassName)" : adaptive ? "\(widthClassName), minimumTextSize=\(minimumTextSize)" : "asAuthored"
         guard let now else { return "MermaidLayoutTarget(\(base))" }
@@ -166,14 +196,14 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// No width to fit: the layout the source asks for.
-    public static let asAuthored = MermaidLayoutTarget(.unbounded, false, 0.0)
+    package static let asAuthored = MermaidLayoutTarget(.unbounded, false, 0.0)
 
     /// For a view `width` points wide (infinite when it can grow sideways), laid out per
     /// `adaptation`, readable when body text is at least `minimumTextSize` (``MermaidUIView/minimumTextSize``).
     /// ``asAuthored`` when nothing could adapt: the adaptation is off, the width unbounded, or any
     /// text size is readable. A transcript is laid out for the width class, or for a phone's width when
     /// the width is unbounded.
-    public static func of(width: Double, adaptation: MermaidAdaptation, minimumTextSize: Double = 11.0) -> MermaidLayoutTarget {
+    package static func of(width: Double, adaptation: MermaidAdaptation, minimumTextSize: Double = 11.0) -> MermaidLayoutTarget {
         if adaptation == .asAuthored { return asAuthored }
         let widthClass = WidthClass.of(width)
         if adaptation == .transcript {
@@ -186,7 +216,8 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
 }
 
 /// What a view asks to draw: one step of its ``MermaidStream``. Opaque; hand it to ``MermaidRendering``.
-public struct MermaidRequest: Sendable, CustomStringConvertible {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package struct MermaidRequest: Sendable, CustomStringConvertible {
     let core: StreamRequest
     let sequence: Int
     /// Which stream of its ``MermaidStream`` this is part of: a new one starts after each complete source.
@@ -196,12 +227,12 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
 
     /// The text that will be drawn: all of it once complete, otherwise the text up to the last
     /// complete statement.
-    public var source: String { core.source }
+    package var source: String { core.source }
 
     /// False while the source is still streaming in.
-    public var isComplete: Bool { core.isFinal }
+    package var isComplete: Bool { core.isComplete }
 
-    public var description: String { "MermaidRequest(#\(sequence), \(source.utf16.count) chars, isComplete=\(isComplete))" }
+    package var description: String { "MermaidRequest(#\(sequence), \(source.utf16.count) chars, isComplete=\(isComplete))" }
 }
 
 /// The streaming rules for one diagram (native architecture doc, section 7), over the core's
@@ -214,7 +245,8 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
 /// call at a time. Complete sources' parses are cached by source, process-wide, so a source seen before
 /// costs no parse; a streamed prefix's parse is kept by its stream alone (the newest two), so a long
 /// streamed reply never pushes the list's rows out of that cache, and its final text is parsed once.
-public final class MermaidStream: @unchecked Sendable {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package final class MermaidStream: @unchecked Sendable {
     // @unchecked: every field below is read and written under `lock`, but `newest`, which has a lock
     // of its own so that reading ``current`` never waits for a parse.
     /// Held by every update; the main thread only ever tries it (`take`).
@@ -234,7 +266,7 @@ public final class MermaidStream: @unchecked Sendable {
     let lineage: Int
 
     /// The newest request, or nil before the first. Never waits for an update in progress.
-    public var current: MermaidRequest? { newest.withLock { $0 } }
+    package var current: MermaidRequest? { newest.withLock { $0 } }
 
     /// Parses this stream did not have itself (run, or answered by the shared cache), for tests.
     var parsesRun: Int {
@@ -243,7 +275,7 @@ public final class MermaidStream: @unchecked Sendable {
         return parses.misses
     }
 
-    public init() {
+    package init() {
         let box = parses
         session = StreamingSession(merfolk: RenderPipeline.merfolk, parse: { source in box.parse(source) })
         lineage = Self.lineages.withLock { n in
@@ -253,7 +285,7 @@ public final class MermaidStream: @unchecked Sendable {
     }
 
     /// The request for `source`, or nil when what is on screen is still right (nothing to do).
-    public func update(_ source: String, isComplete: Bool) -> MermaidRequest? {
+    package func update(_ source: String, isComplete: Bool) -> MermaidRequest? {
         if case .render(let request) = update(source, isComplete: isComplete, control: nil, afterComplete: false) { return request }
         return nil
     }
@@ -302,7 +334,7 @@ public final class MermaidStream: @unchecked Sendable {
         lastComplete = isComplete
         parses.control = control
         parses.parsingComplete = isComplete
-        let step = session.update(source, isFinal: isComplete)
+        let step = session.update(source, isComplete: isComplete)
         parses.control = nil
         if let stopped = control?.stopReason, stopped == .cancelled || !isComplete {
             session.reset()
@@ -351,8 +383,9 @@ public final class MermaidStream: @unchecked Sendable {
 
 /// How long and how much one render of a view may take: the parse of what changed, then measure,
 /// layout and scene. Past either, the render stops (inside the core, at its next check) and the view
-/// shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is about 90 times
-/// the most any Mermaid corpus diagram uses; the deadline is time spent working on the render queue
+/// shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is the host's
+/// ``MermaidConfiguration/workBudget``, by default ``defaultWorkBudget``, about 90 times the most any
+/// Mermaid corpus diagram uses; the deadline is time spent working on the render queue
 /// (``RenderControl/begin()`` to ``RenderControl/end()``), never time spent waiting for it. `clock` is
 /// the uptime in nanoseconds but in tests. Mirrors merfolk-android's `RenderLimits`.
 struct RenderLimits: Sendable {
@@ -368,7 +401,11 @@ struct RenderLimits: Sendable {
 
     static let deadlineMilliseconds: UInt64 = 2_000
     static let defaultWorkBudget = 50_000_000
-    static let standard = RenderLimits(deadlineNanos: deadlineMilliseconds * 1_000_000, workBudget: defaultWorkBudget)
+
+    /// The deadline, and ``MermaidConfiguration/workBudget`` as it is now (no limit when nil).
+    static var standard: RenderLimits {
+        RenderLimits(deadlineNanos: deadlineMilliseconds * 1_000_000, workBudget: MermaidConfiguration.workBudget ?? Control.unlimited)
+    }
 }
 
 /// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation), or once its
@@ -526,8 +563,17 @@ enum RenderResult: Sendable {
 /// Measure, layout and scene for one request: stages 3 to 5, on the caller's (background) thread.
 /// The parse is already done: the request carries it.
 enum RenderPipeline {
-    /// One shared core instance with the default limits.
-    static let merfolk = Merfolk()
+    /// One shared core instance, with ``MermaidConfiguration/limits`` (the default limits unless the host set them).
+    static var merfolk: Merfolk { shared.withLock { $0 } }
+
+    private static let shared = OSAllocatedUnfairLock(initialState: Merfolk())
+
+    /// New limits for the streams and renders that start from now on; the caches' parses and scenes were
+    /// made under the old ones.
+    static func configure(_ limits: Limits) {
+        shared.withLock { $0 = Merfolk(limits: limits) }
+        clearCaches()
+    }
 
     /// Process-wide scene cache (section 9), by count and by weight. Failed, cancelled and stopped
     /// renders are never cached.
@@ -561,7 +607,7 @@ enum RenderPipeline {
     /// True when `source`'s parse is cached.
     static func hasParse(_ source: String) -> Bool { parses.contains(SourceKey(source: source)) }
 
-    /// Empties both caches (a memory warning, or a render that ran out of memory).
+    /// Empties both caches (a memory warning, ``MermaidConfiguration/clearCache()``, new limits).
     static func clearCaches() {
         cache.removeAll()
         parses.removeAll()
@@ -576,10 +622,10 @@ enum RenderPipeline {
         if isBlank(request.source) { return .empty(.zero) }
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
         // is missing or cut short. While streaming, the session has held errors back already.
-        if request.isFinal && request.parse.hasErrors { return .failed(request.diagnostics) }
+        if request.isComplete && request.parse.hasErrors { return .failed(request.diagnostics) }
         if request.model.map(isEmpty) ?? true {
             // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
-            return request.isFinal && !request.diagnostics.isEmpty ? .failed(request.diagnostics) : .empty(.zero)
+            return request.isComplete && !request.diagnostics.isEmpty ? .failed(request.diagnostics) : .empty(.zero)
         }
         guard let hit = cache.entry(key) else { return nil }
         MermaidDebug.counters.withLock { $0.cacheHits += 1 }
@@ -600,6 +646,8 @@ enum RenderPipeline {
             now: key.target.now
         )
         guard let scene = result.scene else {
+            // Stopped by the host: the view keeps what it shows. Over the work budget
+            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics.
             if control.stopReason == .cancelled {
                 MermaidDebug.counters.withLock { $0.cancelledRenders += 1 }
                 return .cancelled
@@ -617,7 +665,8 @@ enum RenderPipeline {
 
     private static func diagram(_ scene: Scene, _ request: StreamRequest, _ stream: Int, _ lineage: Int, _ prepared: PreparedScene?) -> MermaidDiagram {
         MermaidDiagram(
-            scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isFinal, stream: stream, lineage: lineage, prepared: prepared
+            scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isComplete, stream: stream, lineage: lineage,
+            prepared: prepared, type: request.model?.diagramType ?? DiagramType("diagram")
         )
     }
 
@@ -626,7 +675,7 @@ enum RenderPipeline {
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ control: Control = Control(), cache: SceneCache = cache,
         target: MermaidLayoutTarget = .asAuthored
     ) -> RenderResult {
-        guard case .render(let request) = StreamingSession(merfolk: merfolk).update(source, isFinal: true) else { return .empty(.zero) }
+        guard case .render(let request) = StreamingSession(merfolk: merfolk).update(source, isComplete: true) else { return .empty(.zero) }
         return render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), control, cache: cache)
     }
 
@@ -657,6 +706,15 @@ final class SceneCache: Sendable {
         /// Least recently used first.
         var order: [RenderKey] = []
         var total = 0
+        var capacity: Int
+
+        /// Drops the least recently used scenes until both bounds hold.
+        mutating func trim(_ maxWeight: Int) {
+            while order.count > capacity || total > maxWeight, !order.isEmpty {
+                let eldest = order.removeFirst()
+                if let old = map.removeValue(forKey: eldest) { total -= old.weight }
+            }
+        }
     }
 
     /// About 20 MB of scenes in Swift, 12 MB on the JVM.
@@ -665,13 +723,25 @@ final class SceneCache: Sendable {
     /// Text code units per weight unit: the string, its glyphs and its lines.
     static let textUnitsPerWeight = 16
 
-    private let capacity: Int
     private let maxWeight: Int
-    private let storage = OSAllocatedUnfairLock(initialState: Storage())
+    private let storage: OSAllocatedUnfairLock<Storage>
 
     init(capacity: Int, maxWeight: Int = SceneCache.maxWeight) {
-        self.capacity = capacity
         self.maxWeight = maxWeight
+        self.storage = OSAllocatedUnfairLock(initialState: Storage(capacity: capacity))
+    }
+
+    /// At most this many scenes ([MermaidConfiguration.cacheSize]); a smaller value evicts the least
+    /// recently used at once.
+    var capacity: Int {
+        get { storage.withLock { $0.capacity } }
+        set {
+            let maxWeight = self.maxWeight
+            storage.withLock { s in
+                s.capacity = newValue
+                s.trim(maxWeight)
+            }
+        }
     }
 
     /// Units held now, for tests.
@@ -714,7 +784,6 @@ final class SceneCache: Sendable {
     /// Keeps `scene` (and its preparation) for `key`, evicting the least recently used past the caps.
     func put(_ key: RenderKey, _ scene: Scene, prepared: PreparedScene?) {
         let added = SceneCache.weight(scene)
-        let capacity = self.capacity
         let maxWeight = self.maxWeight
         storage.withLock { s in
             if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
@@ -723,10 +792,7 @@ final class SceneCache: Sendable {
             s.map[key] = Entry(scene: scene, prepared: prepared, weight: added)
             s.total += added
             s.order.append(key)
-            while s.order.count > capacity || s.total > maxWeight, !s.order.isEmpty {
-                let eldest = s.order.removeFirst()
-                if let old = s.map.removeValue(forKey: eldest) { s.total -= old.weight }
-            }
+            s.trim(maxWeight)
         }
     }
 
@@ -838,12 +904,13 @@ final class ParseCache: Sendable {
 /// The render step shared by ``MermaidUIView`` and the SwiftUI `MermaidView`: a synchronous answer
 /// when no layout is needed, a cancellable background render, and the rule that turns a result into
 /// the next ``MermaidState``. Views get requests from a ``MermaidStream`` and keep one render in flight.
-public enum MermaidRendering {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package enum MermaidRendering {
     /// The next state if it is known without a layout: a placeholder, an error, or a cached diagram
     /// (so a diagram seen before draws on its first frame). Nil when a render is needed. `target` is
     /// the view's width class and adaptation; the diagram in `current`, when it is from the same
     /// stream, gives the planner its prior decision.
-    public static func peek(
+    package static func peek(
         _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget = .asAuthored
     ) -> MermaidState? {
         let key = key(request.core, measurer, style, target, prior(request, current))
@@ -854,7 +921,7 @@ public enum MermaidRendering {
     /// The state to show while `request` renders: a placeholder with the size estimate for `target`
     /// (laid out for its width class as the planner would, from the parse alone), or what is shown now
     /// when it is from `request`'s stream. A diagram from another stream is never shown for it.
-    public static func pending(_ request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = .asAuthored) -> MermaidState {
+    package static func pending(_ request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = .asAuthored) -> MermaidState {
         if case .placeholder = current {
         } else if sameContent(current, request.lineage) {
             return current
@@ -867,7 +934,7 @@ public enum MermaidRendering {
     /// core's `Control`), caches nothing, and throws `CancellationError`. A render that runs past its
     /// deadline (2 seconds) or its work budget stops the same way and fails (`MF3012`, `MF3004`).
     /// `target` and `current` as for ``peek(_:measurer:style:current:target:)``.
-    public static func render(
+    package static func render(
         _ request: MermaidRequest,
         measurer: CoreTextMeasurer,
         style: MermaidStyle,
@@ -947,7 +1014,7 @@ public enum MermaidRendering {
         if case .gantt = request.model { keyTarget = target }
         return RenderKey(
             source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize, target: keyTarget,
-            priorFlipped: priorFlipped, hold: priorFlipped && !request.isFinal
+            priorFlipped: priorFlipped, hold: priorFlipped && !request.isComplete
         )
     }
 

@@ -35,12 +35,12 @@ public class DiagnosticCode private constructor(
 
     public companion object {
         /**
-         * The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
-         * 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support
-         * yet, which the message names (`Info diagrams are not supported yet (Mermaid diagram type
-         * 'info')`). The name is from when flowcharts were the only family.
+         * The source is not a diagram merfolk draws: an empty source, no Mermaid diagram type at all
+         * (`Unknown diagram type; …; found 'foo'`), a malformed flowchart header (`graphs TD`), or the
+         * header of a diagram type merfolk does not support yet, which the message names (`Info
+         * diagrams are not supported yet (Mermaid diagram type 'info')`).
          */
-        public val NOT_A_FLOWCHART: DiagnosticCode = DiagnosticCode("MF1001")
+        public val UNKNOWN_DIAGRAM_TYPE: DiagnosticCode = DiagnosticCode("MF1001")
 
         /** The header's direction is not one Mermaid knows. */
         public val INVALID_DIRECTION: DiagnosticCode = DiagnosticCode("MF1002")
@@ -157,7 +157,7 @@ public class DiagnosticCode private constructor(
          */
         public val ALL: List<DiagnosticCode> by lazy {
             listOf(
-                NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
+                UNKNOWN_DIAGRAM_TYPE, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
                 UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,

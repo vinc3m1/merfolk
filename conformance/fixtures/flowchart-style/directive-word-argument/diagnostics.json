@@ -2,7 +2,7 @@
   "lenient": [
     {
       "code": "MF1001",
-      "message": "Expected a 'flowchart' or 'graph' header; found 'bar}%%'",
+      "message": "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'bar}%%'",
       "range": {
         "end": 19,
         "endColumn": 20,
@@ -17,7 +17,7 @@
   "strict": [
     {
       "code": "MF1001",
-      "message": "Expected a 'flowchart' or 'graph' header; found 'bar}%%'",
+      "message": "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'bar}%%'",
       "range": {
         "end": 19,
         "endColumn": 20,

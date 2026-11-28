@@ -20,6 +20,7 @@ import android.util.TypedValue
 import com.makeramen.merfolk.core.Break
 import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.Line
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextMeasurer
@@ -58,7 +59,10 @@ import kotlin.math.ceil
  * @param fontScale the text-size setting, for the fingerprint.
  * @param locale the text locale, for line breaking and glyph choice.
  * @param spToPx turns a design size into pixels with the font scale applied.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class StaticLayoutTextMeasurer(
     private val typeface: Typeface,
     private val fontKey: String,

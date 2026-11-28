@@ -31,6 +31,11 @@ internal class FlowParser(
     private val control: Control = Control(),
     /** The source already preprocessed by [Families.parse], or null to preprocess it here. */
     private val prepared: MermaidSource? = null,
+    /**
+     * False when no Mermaid detector matched the source ([Families.parse] sends it here anyway): a
+     * missing header is then an unknown diagram type, not a malformed flowchart header.
+     */
+    private val detected: Boolean = true,
 ) : ProblemSink {
     /**
      * A node as one statement mentions it. Offsets are in the cleaned text. [markdown] is a Markdown
@@ -516,13 +521,25 @@ internal class FlowParser(
 
     // ---- Header ----
 
+    /**
+     * `MF1001`'s message for a source without a flowchart header, [found] being its first line (cut at
+     * 24 UTF-16 units) or null when it is empty. With no Mermaid detector matched it is an unknown
+     * diagram type; a source Mermaid reads as a flowchart (`graphs TD`) has a malformed header.
+     */
+    private fun headerMessage(found: String?): String = when {
+        detected && found != null -> "Expected a 'flowchart' or 'graph' header; found '$found'"
+        detected -> "Expected a 'flowchart' or 'graph' header; the source is empty"
+        found != null -> "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '$found'"
+        else -> "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'"
+    }
+
     private fun parseHeader() {
         val graph = peek()
         if (!(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
             var end = 0
             while (end < text.length - 1 && text[end] != '\n') end++
-            val first = if (end > 0) "found '" + slice(0, codePointEnd(0, minOf(end, 24))) + "'" else "the source is empty"
-            fatal(DiagnosticCode.NOT_A_FLOWCHART, "Expected a 'flowchart' or 'graph' header; $first", 0, end, true)
+            val found = if (end > 0) slice(0, codePointEnd(0, minOf(end, 24))) else null
+            fatal(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, headerMessage(found), 0, end, true)
             return
         }
         consume()

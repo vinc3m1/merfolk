@@ -99,7 +99,7 @@ The view's intrinsic size is the diagram's size, scaled down to fit the width it
 
 ## Pan and zoom
 
-By default a diagram is scaled down to fit the width, but never so far that body text drops below 11 sp (11 pt on iOS): a wide diagram pans sideways inside the view and the view grows taller instead. Pinch zooms (up to 4x), double tap steps through the whole diagram, readable and zoomed, and a zoomed diagram pans both ways; a vertical drag at its edge, or at the initial zoom, scrolls the list around it. A new source resets the zoom and streamed text that grows keeps it. Options: `MermaidZoom` on Android; `fit`, `minimumTextSize`, `maximumZoom` and `isZoomEnabled` on `MermaidUIView`, `.mermaidFit(_:minimumTextSize:)` and `.mermaidZoom(_:maximumScale:)` in SwiftUI. The full rules: [kotlin/merfolk-android/README.md](kotlin/merfolk-android/README.md#pan-and-zoom); iOS notes: [docs/design/2026-11-21-pan-and-zoom.md](docs/design/2026-11-21-pan-and-zoom.md). Accessibility strings are English only for now.
+By default a diagram is scaled down to fit the width, but never so far that body text drops below 11 sp (11 pt on iOS): a wide diagram pans sideways inside the view and the view grows taller instead. Pinch zooms (up to 4x), double tap steps through the whole diagram, readable and zoomed, and a zoomed diagram pans both ways; a vertical drag at its edge, or at the initial zoom, scrolls the list around it. A new source resets the zoom and streamed text that grows keeps it. Options: `MermaidZoom` (`fit`, `minTextSize`, `maxScale`, `isEnabled`) on Android; `fit`, `minimumTextSize`, `maximumScale` and `isZoomEnabled` on `MermaidUIView`, `.mermaidFit(_:minimumTextSize:)` and `.mermaidZoom(_:maximumScale:)` in SwiftUI. The full rules: [kotlin/merfolk-android/README.md](kotlin/merfolk-android/README.md#pan-and-zoom); iOS notes: [docs/design/2026-11-21-pan-and-zoom.md](docs/design/2026-11-21-pan-and-zoom.md). What screen readers hear is English by default and replaceable (`MermaidConfiguration.strings`, below).
 
 To read or set the zoom from code, hoist a viewport state (Compose's also survives rotation):
 
@@ -118,7 +118,7 @@ Button("Reset zoom") { viewport.resetZoom(animated: true) }.disabled(!viewport.i
 // viewport.zoom(to: 2, animated: true), viewport.scale, viewport.snapshot (Codable, for @SceneStorage)
 ```
 
-`MermaidView.resetZoom()` (Android Views), `MermaidUIView.resetZoom(animated:)` and `setZoomScale(_:animated:)` (UIKit) do the same on the views. With no state passed, the views keep their own. The rules: [Zoom from code](kotlin/merfolk-android/README.md#zoom-from-code).
+`MermaidView.zoomTo(scale, animated)`, `resetZoom(animated)`, `isTransformed` and `onViewportChange` (Android Views), and `MermaidUIView.zoom(to:animated:)`, `resetZoom(animated:)`, `isTransformed` and `onViewportChange` (UIKit) do the same on the views. With no state passed, the views keep their own. The rules: [Zoom from code](kotlin/merfolk-android/README.md#zoom-from-code).
 
 ## Streaming
 
@@ -148,12 +148,30 @@ MermaidView(message.text, isComplete: message.done, contentID: message.id)  // S
 view.setSource(message.text, isComplete: message.done, contentID: message.id)  // MermaidUIView
 ```
 
+## Taps, images and settings
+
+A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element` (its id, kind, family role such as `slice` or `message`, label, and `click` link or callback, which merfolk never opens or runs) and where it is in the view, `x`/`y` and `viewBounds` on Android, `location` and `viewFrame` on iOS, under the current zoom, ready to anchor a popup. Elements are clickable for screen readers only while there is a tap handler.
+
+To draw a diagram with no view (a share sheet, a notification, a PDF), render it on a background thread, then draw it:
+
+```kotlin
+val diagram = MermaidDiagram.render(context, source, widthDp = 360.0)  // throws MermaidRenderException
+val bitmap = diagram.toBitmap(context)                                    // or diagram.draw(canvas, context)
+```
+
+```swift
+let diagram = try MermaidDiagram.render(source, width: 360)  // throws MermaidFailure
+let image = diagram.image()                                   // or diagram.draw(in: cgContext)
+```
+
+`MermaidConfiguration` is the one place for process-wide settings: the core's `limits`, the scene cache's `cacheSize` and `clearCache()`, the `workBudget` of each render (50,000,000 units by default; each render also has a 2-second deadline), and `strings`, the words screen readers hear (`MermaidStrings`: the summary, such as "Pie chart, 3 slices", the failure text and the zoom actions), English by default. `MermaidOptions` carries what a view lays a diagram out for: the adaptation and the clock a Gantt chart's today line marks (`MermaidView.options`, `Mermaid(options = …)`, `MermaidUIView.options`, `.mermaidOptions(_:)`).
+
 ## Theming
 
 One look for now (neo-lite, after Mermaid 12.2.0's neo look, in light and dark), set through `MermaidStyle`:
 
 ```kotlin
-Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.Dark, fontSize = 16.0))
+Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.DARK, fontSize = 16.0))
 view.style = MermaidStyle(drawBackground = false)
 ```
 
@@ -167,7 +185,7 @@ view.style = MermaidStyle(font: .named("Avenir Next"))
 Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed Mermaid's own theme derivation (a port of Mermaid 12.2.0 and its colour library, khroma), so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning and the default stays.
 
 ```kotlin
-MermaidStyle(colors = mapOf(MermaidToken.PrimaryColor to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
+MermaidStyle(colors = mapOf(MermaidToken.PRIMARY_COLOR to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
 ```
 
 ```swift

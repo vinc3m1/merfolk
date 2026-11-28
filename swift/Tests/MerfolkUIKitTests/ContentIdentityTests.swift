@@ -12,7 +12,7 @@ import SwiftUI
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 @testable import MerfolkSwiftUI
 
 @MainActor

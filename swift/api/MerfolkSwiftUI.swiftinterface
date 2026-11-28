@@ -8,7 +8,7 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 @_Concurrency::MainActor @preconcurrency public struct MermaidView<Placeholder, ErrorContent> : SwiftUICore::View where Placeholder : SwiftUICore::View, ErrorContent : SwiftUICore::View {
-  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failed: MerfolkUIKit::MermaidState) -> ErrorContent)
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failure: MerfolkUIKit::MermaidFailure) -> ErrorContent)
   @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
     get
   }
@@ -28,11 +28,9 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func mermaidFit(_ fit: MerfolkUIKit::MermaidFit, minimumTextSize: CoreFoundation::CGFloat = 11) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func mermaidZoom(_ isEnabled: Swift::Bool = true, maximumScale: CoreFoundation::CGFloat = MermaidZoomLevels.defaultMaximumZoom) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func mermaidZoom(_ isEnabled: Swift::Bool = true, maximumScale: CoreFoundation::CGFloat = MermaidUIView.defaultMaximumScale) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func mermaidAdaptation(_ adaptation: MerfolkUIKit::MermaidAdaptation) -> some SwiftUICore::View
-  
-  @_Concurrency::MainActor @preconcurrency public func mermaidNow(_ now: Foundation::Date?) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func mermaidOptions(_ options: MerfolkUIKit::MermaidOptions) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
   

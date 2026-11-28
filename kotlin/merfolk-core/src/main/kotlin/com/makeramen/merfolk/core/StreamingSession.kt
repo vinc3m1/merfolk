@@ -23,25 +23,25 @@ public sealed interface StreamStep {
 /**
  * One render the session asks for.
  *
- * @property source the text to draw: the whole source when [isFinal], otherwise the source up to the
+ * @property source the text to draw: the whole source when [isComplete], otherwise the source up to the
  *   end of the last statement before the first incomplete one (the streaming cut). Empty when no
  *   statement is complete yet.
  * @property parse the lenient parse of [source]. For an empty cut it is empty: no model, no
  *   diagnostics, no statements.
  * @property model what to draw: the parse's model, with the held direction while streaming. Null, or
  *   a flowchart with no nodes, means there is nothing to draw yet (the view shows its placeholder),
- *   unless [isFinal] and [diagnostics] has errors (the view shows the error).
- * @property diagnostics what the view may show: every diagnostic of the parse when [isFinal], none
+ *   unless [isComplete] and [diagnostics] has errors (the view shows the error).
+ * @property diagnostics what the view may show: every diagnostic of the parse when [isComplete], none
  *   while streaming.
  * @property heldBack the parse's diagnostics while streaming (errors and warnings in the complete
- *   statements, held back until the final update); empty when [isFinal].
+ *   statements, held back until the final update); empty when [isComplete].
  * @property directionHeld true when [model]'s direction is the one this stream started with, not the
  *   source's (a direction flip while streaming holds until the final update).
  */
 @MerfolkPreview
 public class StreamRequest internal constructor(
     public val source: String,
-    public val isFinal: Boolean,
+    public val isComplete: Boolean,
     public val parse: ParseResult,
     public val model: DiagramModel?,
     public val diagnostics: List<Diagnostic>,
@@ -49,7 +49,7 @@ public class StreamRequest internal constructor(
     public val directionHeld: Boolean,
 ) {
     override fun toString(): String =
-        "StreamRequest(${source.length} chars, isFinal=$isFinal, ${parse.statements.size} statements, " +
+        "StreamRequest(${source.length} chars, isComplete=$isComplete, ${parse.statements.size} statements, " +
             "heldBack=${heldBack.size}, directionHeld=$directionHeld)"
 }
 
@@ -59,7 +59,7 @@ public class StreamRequest internal constructor(
  * which is linear in the source and only happens when a statement may have completed).
  *
  * Rules:
- * - **Streaming cut.** While `isFinal` is false, only the text up to the end of the last statement
+ * - **Streaming cut.** While `isComplete` is false, only the text up to the end of the last statement
  *   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
  *   not guessed at, and so are its diagnostics.
  * - **Nothing changed.** If the cut text equals the last request's, the step is [StreamStep.Unchanged].
@@ -81,7 +81,7 @@ public class StreamRequest internal constructor(
  *   so its error shows only with the final update. A text past [Limits.maxSourceLength] parses to
  *   nothing, so while it streams the session keeps the last request (or asks for an empty one) without
  *   parsing, keeping or comparing more of the text than that request's.
- * - A stream ends at an update with `isFinal` true; the next update starts a new one.
+ * - A stream ends at an update with `isComplete` true; the next update starts a new one.
  *
  * [parse], when given, parses in place of [merfolk]'s lenient parse: views pass one that caches
  * parses by source and charges their render's [Control]. It must return what `merfolk.parse(source)`
@@ -104,13 +104,13 @@ public class StreamingSession @JvmOverloads constructor(
     internal var fastPath: Boolean = true
 
     /** The step for [source]. Never throws. */
-    public fun update(source: String, isFinal: Boolean): StreamStep {
+    public fun update(source: String, isComplete: Boolean): StreamStep {
         try {
-            return step(source, isFinal)
+            return step(source, isComplete)
         } catch (e: Exception) {
-            return failed(source, isFinal, Merfolk.internalErrorDiagnostic(e.toString()))
+            return failed(source, isComplete, Merfolk.internalErrorDiagnostic(e.toString()))
         } catch (e: StackOverflowError) {
-            return failed(source, isFinal, Merfolk.internalErrorDiagnostic("stack overflow"))
+            return failed(source, isComplete, Merfolk.internalErrorDiagnostic("stack overflow"))
         }
     }
 
@@ -122,24 +122,24 @@ public class StreamingSession @JvmOverloads constructor(
         current = null
     }
 
-    private fun step(source: String, isFinal: Boolean): StreamStep {
+    private fun step(source: String, isComplete: Boolean): StreamStep {
         // The length the general step would parse: a trailing CR is left out of it (below).
         val visibleLength = source.length - (if (source.endsWith('\r')) 1 else 0)
-        if (!isFinal && visibleLength > merfolk.limits.maxSourceLength) return overLimit(source)
+        if (!isComplete && visibleLength > merfolk.limits.maxSourceLength) return overLimit(source)
         val previous = lastSource
-        if (previous != null && source == previous && isFinal == lastFinal && current != null) return StreamStep.Unchanged
+        if (previous != null && source == previous && isComplete == lastFinal && current != null) return StreamStep.Unchanged
         val newStream = lastFinal
         lastSource = source
-        lastFinal = isFinal
+        lastFinal = isComplete
         if (newStream) heldDirection = null
 
-        if (!isFinal && !newStream && fastPath && previous != null && source.length > previous.length &&
+        if (!isComplete && !newStream && fastPath && previous != null && source.length > previous.length &&
             !previous.endsWith('\r') && source.startsWith(previous) && !mayComplete(source, previous.length)
         ) {
             return StreamStep.Unchanged
         }
 
-        if (isFinal) {
+        if (isComplete) {
             val full = parse(source)
             heldDirection = null
             return emit(StreamRequest(source, true, full, full.model, full.diagnostics, emptyList(), false))
@@ -152,7 +152,7 @@ public class StreamingSession @JvmOverloads constructor(
         val cut = cutEnd(full.statements)
         val text = if (cut == source.length) source else source.substring(0, cut)
         val cur = current
-        if (!newStream && cur != null && !cur.isFinal) {
+        if (!newStream && cur != null && !cur.isComplete) {
             if (text == cur.source) return StreamStep.Unchanged
             // A boundary was swallowed (or the source outgrew a limit): hold rather than draw less.
             if (text.length < cur.source.length && source.startsWith(cur.source)) return StreamStep.Unchanged
@@ -190,7 +190,7 @@ public class StreamingSession @JvmOverloads constructor(
         lastFinal = false
         if (newStream) heldDirection = null
         val cur = current
-        if (!newStream && cur != null && !cur.isFinal && source.startsWith(cur.source)) return StreamStep.Unchanged
+        if (!newStream && cur != null && !cur.isComplete && source.startsWith(cur.source)) return StreamStep.Unchanged
         return emit(StreamRequest("", false, ParseResult(null, emptyList(), emptyList()), null, emptyList(), emptyList(), false))
     }
 
@@ -201,8 +201,8 @@ public class StreamingSession @JvmOverloads constructor(
         return StreamStep.Render(request)
     }
 
-    private fun failed(source: String, isFinal: Boolean, d: Diagnostic): StreamStep {
-        if (!isFinal) return StreamStep.Unchanged
+    private fun failed(source: String, isComplete: Boolean, d: Diagnostic): StreamStep {
+        if (!isComplete) return StreamStep.Unchanged
         return emit(StreamRequest(source, true, ParseResult(null, listOf(d), emptyList()), null, listOf(d), emptyList(), false))
     }
 

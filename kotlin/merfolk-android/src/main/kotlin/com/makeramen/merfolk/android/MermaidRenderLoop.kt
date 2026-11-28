@@ -67,8 +67,8 @@ public class MermaidRenderLoop(private val host: Host) {
     public var renderCount: Int = 0
         private set
 
-    /** The render's deadline and work budget; tests lower them. */
-    internal var limits: RenderLimits = RenderLimits.DEFAULT
+    /** The render's deadline and work budget: [RenderLimits.DEFAULT] (the host's [MermaidConfiguration.workBudget], read at each render) unless a test sets its own. */
+    internal var limits: RenderLimits? = null
 
     /** The current content's stream: a new one for each new content ([startContent]). */
     private var stream = MermaidStream()
@@ -246,7 +246,7 @@ public class MermaidRenderLoop(private val host: Host) {
     private suspend fun render(str: MermaidStream) {
         val self = currentCoroutineContext()[Job]
         if (job == null) job = self
-        val rc = RenderControl(limits) { self != null && !self.isActive }
+        val rc = RenderControl(limits ?: RenderLimits.DEFAULT) { self != null && !self.isActive }
         try {
             val taken = update
             if (taken != null) {

@@ -240,8 +240,8 @@ class MermaidViewContentTest {
         val d = ready(view)
         assertTrue("a pinned row: ${d.adaptations}", d.hasStickyHeader)
         val header = d.scene.stickyHeader!!
-        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.Node }
-        val bob = d.elements.first { it.label.contains("Bob") && it.kind == MermaidElementKind.Node }
+        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.NODE }
+        val bob = d.elements.first { it.label.contains("Bob") && it.kind == MermaidElementKind.NODE }
         // Between the two participant boxes, further from both than a tap's tolerance.
         val between = (alice.left + alice.width + bob.left) / 2
         assertTrue("a gap between the boxes", bob.left - (alice.left + alice.width) > 2 * 12.0 + 2)
@@ -257,7 +257,7 @@ class MermaidViewContentTest {
             val y = by + (bandMiddle * fit.scale).toFloat()
             // Between the two participant boxes, where a message line runs under the pinned row.
             val behind = d.hitTest(between, fit.toDiagramY(y), 0.0)
-            if (behind != null && behind.kind == MermaidElementKind.Edge) {
+            if (behind != null && behind.kind == MermaidElementKind.EDGE) {
                 scrolled = by
                 gapX = fit.toViewX(between)
                 gapY = y
@@ -278,24 +278,24 @@ class MermaidViewContentTest {
         val source = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
         val view = view()
         view.id = 4242
-        view.adaptation = MermaidAdaptation.AsAuthored
+        view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
         view.setSource(source)
         ready(view)
         val zoomIn = view.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
         assertTrue(view.performAccessibilityAction(zoomIn.id, null))
         looper.idleFor(Duration.ofMillis(400))
-        val zoomed = view.zoomLevel
+        val zoomed = view.scale
         val fit = view.diagramFit()!!
         val saved = SparseArray<android.os.Parcelable>()
         view.saveHierarchyState(saved)
         // A new view for the recreated activity: the same source, then the saved state.
         val again = view()
         again.id = 4242
-        again.adaptation = MermaidAdaptation.AsAuthored
+        again.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
         again.setSource(source)
         again.restoreHierarchyState(saved)
         ready(again)
-        assertEquals(zoomed, again.zoomLevel, 1e-6)
+        assertEquals(zoomed, again.scale, 1e-6)
         val back = again.diagramFit()!!
         assertEquals(fit.offsetX, back.offsetX, 1f)
         assertEquals(fit.offsetY, back.offsetY, 1f)
@@ -305,7 +305,7 @@ class MermaidViewContentTest {
         other.setSource(unique(goodA))
         other.restoreHierarchyState(saved)
         ready(other)
-        assertFalse(other.zoomLevel > 1.0)
+        assertFalse(other.scale > 1.0)
     }
 
     @Test
@@ -461,13 +461,13 @@ class MermaidViewContentTest {
         val source = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
         val view = view()
         view.id = 4243
-        view.adaptation = MermaidAdaptation.AsAuthored
+        view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
         view.setSource(source)
         ready(view)
         val zoomIn = view.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
         assertTrue(view.performAccessibilityAction(zoomIn.id, null))
         looper.idleFor(Duration.ofMillis(400))
-        val zoomed = view.zoomLevel
+        val zoomed = view.scale
         assertTrue(zoomed > 1.0)
         val saved = SparseArray<android.os.Parcelable>()
         view.saveHierarchyState(saved)
@@ -477,24 +477,24 @@ class MermaidViewContentTest {
         // The state comes back first, then the host loads another diagram: it starts at the initial fit.
         val otherSource = unique("flowchart LR\n  P[Uno] --> Q[Dos] --> R[Tres] --> S[Cuatro] --> T[Cinco] --> U[Seis] --> V[Siete]")
         val pristine = view()
-        pristine.adaptation = MermaidAdaptation.AsAuthored
+        pristine.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
         pristine.setSource(otherSource)
         ready(pristine)
         val other = view()
         other.id = 4243
-        other.adaptation = MermaidAdaptation.AsAuthored
+        other.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
         other.restoreHierarchyState(saved)
         other.setSource(otherSource)
         ready(other)
-        assertEquals(pristine.zoomLevel, other.zoomLevel, 1e-9)
+        assertEquals(pristine.scale, other.scale, 1e-9)
         // The state first, then the same source: the zoom comes back.
         val same = view()
         same.id = 4243
-        same.adaptation = MermaidAdaptation.AsAuthored
+        same.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
         same.restoreHierarchyState(saved)
         same.setSource(source)
         ready(same)
-        assertEquals(zoomed, same.zoomLevel, 1e-6)
+        assertEquals(zoomed, same.scale, 1e-6)
     }
 
     @Test

@@ -1,6 +1,7 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.android.MermaidAdaptation
 import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
@@ -11,12 +12,16 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidElementKind
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.android.MermaidViewport
 import com.makeramen.merfolk.android.MermaidZoom
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,7 +68,7 @@ class MermaidViewZoomTest {
             .putExtra(MainActivity.EXTRA_DARK, false)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
             // As authored, so that it is wider than a phone and pans.
-            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AsAuthored.name)
+            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AS_AUTHORED.name)
         val s = ActivityScenario.launch<MainActivity>(intent).also { scenario = it }
         var view: MermaidView? = null
         waitFor("lr view") {
@@ -84,7 +89,7 @@ class MermaidViewZoomTest {
     @Test
     fun theWideChartOpensReadableAndPansSideways() {
         val v = launchWide()
-        val zoom = onMain { v.zoomLevel }
+        val zoom = onMain { v.scale }
         // Body text 14 sp at 11/14: 11 sp on screen, not the ~6 sp of fitting the width.
         assertEquals(11.0 / 14.0, zoom, 1e-9)
         assertTrue(onMain { v.canScrollHorizontally(1) })
@@ -111,14 +116,14 @@ class MermaidViewZoomTest {
     fun pinchZoomsAboutTheFingersAndTapsStillHit() {
         val v = launchWide()
         val before = counters(v)
-        val zoom = onMain { v.zoomLevel }
+        val zoom = onMain { v.scale }
         val origin = screenOf(v)
         val cx = origin[0] + onMain { v.width } / 2f
         val cy = origin[1] + onMain { v.height } / 2f
         // The zoom follows the span from the first move: twice as far apart, twice the zoom.
         touch.pinch(cx, cy, 500f, 1000f)
         instrumentation.waitForIdleSync()
-        val zoomed = onMain { v.zoomLevel }
+        val zoomed = onMain { v.scale }
         assertEquals("zoomed in: $zoom -> $zoomed", zoom * 2.0, zoomed, zoom * 0.02)
         assertTrue(onMain { v.canScrollVertically(1) || v.canScrollVertically(-1) })
         assertEquals("scene builds, renders, height", before, counters(v))
@@ -127,7 +132,7 @@ class MermaidViewZoomTest {
         onMain { v.onTap = { tapped = it } }
         val target = onMain {
             val fit = v.diagramFit()!!
-            v.diagram!!.elements.filter { it.kind == MermaidElementKind.Node }.map { e ->
+            v.diagram!!.elements.filter { it.kind == MermaidElementKind.NODE }.map { e ->
                 Triple(e, fit.toViewX(e.left + e.width / 2), fit.toViewY(e.top + e.height / 2))
             }.first { (_, x, y) -> x > 20 && x < v.width - 20 && y > 20 && y < v.height - 20 }
         }
@@ -140,7 +145,7 @@ class MermaidViewZoomTest {
             touch.pinch(cx, cy, 900f, 460f) // both fingers start on the view
             instrumentation.waitForIdleSync()
             Thread.sleep(400)
-            zooms.add(onMain { v.zoomLevel })
+            zooms.add(onMain { v.scale })
         }
         assertFalse("zooms $zooms", onMain { v.canScrollHorizontally(1) || v.canScrollHorizontally(-1) })
         assertEquals("scene builds, renders, height", before, counters(v))
@@ -152,18 +157,18 @@ class MermaidViewZoomTest {
         val before = counters(v)
         var tapped: MermaidTapEvent? = null
         onMain { v.onTap = { tapped = it } }
-        val readable = onMain { v.zoomLevel }
+        val readable = onMain { v.scale }
         val origin = screenOf(v)
         val x = origin[0] + onMain { v.width } / 2f
         val y = origin[1] + onMain { v.height } / 2f
         touch.doubleTap(x, y)
-        waitFor("zoomed") { kotlin.math.abs(v.zoomLevel - readable * 2) < 1e-6 }
+        waitFor("zoomed") { kotlin.math.abs(v.scale - readable * 2) < 1e-6 }
         Thread.sleep(400)
         touch.doubleTap(x, y)
-        waitFor("whole diagram") { !v.canScrollHorizontally(1) && !v.canScrollHorizontally(-1) && v.zoomLevel < readable }
+        waitFor("whole diagram") { !v.canScrollHorizontally(1) && !v.canScrollHorizontally(-1) && v.scale < readable }
         Thread.sleep(400)
         touch.doubleTap(x, y)
-        waitFor("readable again") { kotlin.math.abs(v.zoomLevel - readable) < 1e-6 }
+        waitFor("readable again") { kotlin.math.abs(v.scale - readable) < 1e-6 }
         Thread.sleep(400)
         // A double tap is not a tap, and moved nothing but the transform.
         assertNull(onMain { tapped })
@@ -184,9 +189,9 @@ class MermaidViewZoomTest {
         val labels = host.actionList.mapNotNull { it.label?.toString() }
         assertTrue(labels.toString(), labels.containsAll(listOf("Zoom in", "Zoom out")))
         val zoomIn = host.actionList.first { it.label?.toString() == "Zoom in" }
-        val zoom = onMain { v.zoomLevel }
+        val zoom = onMain { v.scale }
         assertTrue(onMain { v.accessibilityNodeProvider.performAction(View.NO_ID, zoomIn.id, null) })
-        waitFor("zoomed by the action") { kotlin.math.abs(v.zoomLevel - zoom * 1.5) < 1e-6 }
+        waitFor("zoomed by the action") { kotlin.math.abs(v.scale - zoom * 1.5) < 1e-6 }
         val zoomedBounds = bounds(0)
         // Zoomed about the centre, the first node grows by 1.5 and its left part may leave the view:
         // the node's bounds are the part on screen.
@@ -212,8 +217,8 @@ class MermaidViewZoomTest {
     @Test
     fun withGesturesOffTheFitIsFixedAndATapFiresAtOnce() {
         val v = launchWide()
-        onMain { v.zoom = MermaidZoom.Fixed }
-        waitFor("fit width") { !v.canScrollHorizontally(1) && v.zoomLevel < 0.6 }
+        onMain { v.zoom = MermaidZoom.FIXED }
+        waitFor("fit width") { !v.canScrollHorizontally(1) && v.scale < 0.6 }
         var tapped: MermaidTapEvent? = null
         val p = onMain {
             v.onTap = { tapped = it }
@@ -234,21 +239,72 @@ class MermaidViewZoomTest {
     @Test
     fun aNewSourceResetsTheZoomButStreamingKeepsIt() {
         val v = launchWide()
-        val readable = onMain { v.zoomLevel }
+        val readable = onMain { v.scale }
         val origin = screenOf(v)
         touch.pinch(origin[0] + onMain { v.width } / 2f, origin[1] + onMain { v.height } / 2f, 500f, 900f)
         instrumentation.waitForIdleSync()
-        val zoomed = onMain { v.zoomLevel }
+        val zoomed = onMain { v.scale }
         assertTrue(zoomed > readable)
         // More text after the same text (streaming) keeps the zoom.
         val grown = Samples.all[1].source + "\n  E --> F[More]"
         onMain { v.setSource(grown) }
         waitFor("grown diagram") { v.diagram?.elements?.any { it.id == "node:F" } == true }
-        assertEquals(zoomed, onMain { v.zoomLevel }, 1e-9)
+        assertEquals(zoomed, onMain { v.scale }, 1e-9)
         // A different chart (a recycled list row) starts from its own fit.
         onMain { v.setSource(Samples.all[0].source) }
         waitFor("new diagram") { v.diagram?.elements?.any { it.label == "Rectangle" } == true }
         assertNotNull(onMain { v.diagramFit() })
         assertFalse(onMain { v.canScrollVertically(1) || v.canScrollVertically(-1) })
+    }
+    @Test
+    fun zoomFromCodeReportsTheViewportAndResets() {
+        val v = launchWide()
+        val reported = ArrayList<MermaidViewport>()
+        onMain { v.onViewportChange = { reported.add(it) } }
+        val rest = onMain { v.scale }
+        assertFalse(onMain { v.isTransformed })
+        val before = counters(v)
+        onMain { v.zoomTo(rest * 2) }
+        assertEquals(rest * 2, onMain { v.scale }, 1e-9)
+        assertTrue(onMain { v.isTransformed })
+        waitFor("a settle") { reported.isNotEmpty() }
+        val last = onMain { reported.last() }
+        assertEquals(rest * 2, last.scale, 1e-9)
+        assertTrue(last.isTransformed)
+        assertFalse(last.isAtRest)
+        assertTrue(last.visibleBounds.width > 0.0 && last.visibleBounds.width < v.diagram!!.width)
+        // Clamped to the pinch range; NaN does nothing.
+        onMain { v.zoomTo(1_000.0) }
+        assertEquals(onMain { v.viewport!!.maxScale }, onMain { v.scale }, 1e-9)
+        onMain { v.zoomTo(Double.NaN) }
+        onMain { v.resetZoom(animated = true) }
+        waitFor("back at rest") { !v.isTransformed && kotlin.math.abs(v.scale - rest) < 1e-9 }
+        waitFor("the reset reported") { reported.last().isAtRest }
+        // A view transform only.
+        assertEquals(before, counters(v))
+    }
+
+    @Test
+    fun theDefaultErrorMessageCanBeTurnedOff() {
+        // A view of its own, laid out as authored so the failure is known at once, with no earlier diagram to keep.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val (drawn, blank) = onMain {
+            val v = MermaidView(context)
+            v.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+            v.setSource("info\n  showInfo")
+            assertTrue("failed: ${v.state}", v.state is MermaidState.Failed)
+            v.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
+            v.layout(0, 0, 600, 200)
+            val withMessage = snapshot(v)
+            v.showsErrorMessage = false
+            withMessage to snapshot(v)
+        }
+        assertFalse("the message should be drawn, then not", drawn.sameAs(blank))
+    }
+
+    private fun snapshot(v: View): android.graphics.Bitmap {
+        val b = android.graphics.Bitmap.createBitmap(v.width, v.height.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        return b
     }
 }

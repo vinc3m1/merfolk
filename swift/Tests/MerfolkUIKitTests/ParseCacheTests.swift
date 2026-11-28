@@ -63,6 +63,14 @@ struct ParseCacheTests {
         #expect(RenderPipeline.cachedParse(huge) == nil)
     }
 
+    @Test func clearCacheEmptiesTheParseCacheToo() throws {
+        let source = "flowchart TD\n  cc1 --> cc2\n%% \(UUID().uuidString)\n"
+        #expect(MermaidStream().update(source, isComplete: true) != nil)
+        #expect(RenderPipeline.hasParse(source))
+        MermaidConfiguration.clearCache()
+        #expect(!RenderPipeline.hasParse(source))
+    }
+
     @MainActor @Test func aMemoryWarningEmptiesBothCaches() throws {
         _ = MermaidUIView()  // the first view registers the observer
         #expect(RenderPipeline.observesMemoryWarnings)

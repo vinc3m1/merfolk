@@ -194,7 +194,7 @@ internal open class ParseContext(
         val name = detected.displayName
         val message = name.substring(0, 1).uppercase() + name.substring(1) +
             " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
-        fatal(DiagnosticCode.NOT_A_FLOWCHART, message, 0, end, true)
+        fatal(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, message, 0, end, true)
         return result(null)
     }
 

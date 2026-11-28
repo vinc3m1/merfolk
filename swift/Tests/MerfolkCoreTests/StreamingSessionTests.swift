@@ -47,7 +47,7 @@ struct StreamingSessionTests {
         let session = StreamingSession()
         var renders: [StreamRequest] = []
         for (text, final) in prefixes(source) {
-            if case .render(let r) = session.update(text, isFinal: final) { renders.append(r) }
+            if case .render(let r) = session.update(text, isComplete: final) { renders.append(r) }
         }
         // The empty cut; the header; the subgraph line (nothing new to draw, but a new cut); the edge
         // inside, with no cluster yet; `end` once the newline after it arrives; c; the final update.
@@ -66,9 +66,9 @@ struct StreamingSessionTests {
 
     @Test func aNodeWhoseIdASubgraphTakesBecomesTheCluster() throws {
         let session = StreamingSession()
-        let first = try render(session.update("flowchart TD\nS --> x\nsubgraph S\na\n", isFinal: false))
+        let first = try render(session.update("flowchart TD\nS --> x\nsubgraph S\na\n", isComplete: false))
         #expect(ids(first) == ["node:S", "node:x", "node:a", "edge:S->x#0"])
-        let second = try render(session.update("flowchart TD\nS --> x\nsubgraph S\na\nend\n", isFinal: false))
+        let second = try render(session.update("flowchart TD\nS --> x\nsubgraph S\na\nend\n", isComplete: false))
         #expect(ids(second) == ["node:x", "node:a", "edge:S->x#0", "cluster:S"])
     }
 
@@ -79,7 +79,7 @@ struct StreamingSessionTests {
 
     private func same(_ a: StreamRequest?, _ b: StreamRequest?) -> Bool {
         guard let a, let b else { return a == nil && b == nil }
-        return Array(a.source.utf16) == Array(b.source.utf16) && a.isFinal == b.isFinal
+        return Array(a.source.utf16) == Array(b.source.utf16) && a.isComplete == b.isComplete
     }
 
     /// Every prefix that does not split a surrogate pair, then the whole source as final.
@@ -97,7 +97,7 @@ struct StreamingSessionTests {
     private func stream(_ source: String, fast: Bool = true) -> [StreamStep] {
         let session = StreamingSession()
         session.fastPath = fast
-        return prefixes(source).map { session.update($0.0, isFinal: $0.1) }
+        return prefixes(source).map { session.update($0.0, isComplete: $0.1) }
     }
 
     @Test func charByCharRendersOnlyAtStatementBoundaries() {
@@ -105,11 +105,11 @@ struct StreamingSessionTests {
         let session = StreamingSession()
         var renders: [StreamRequest] = []
         for (text, final) in prefixes(source) {
-            if case .render(let r) = session.update(text, isFinal: final) { renders.append(r) }
+            if case .render(let r) = session.update(text, isComplete: final) { renders.append(r) }
         }
         // The empty cut first; the header; each edge line; the final update.
         #expect(renders.map(\.source) == ["", "flowchart TD\n", "flowchart TD\nA-->B\n", source, source])
-        #expect(renders.map(\.isFinal) == [false, false, false, false, true])
+        #expect(renders.map(\.isComplete) == [false, false, false, false, true])
         guard renders.count == 5 else { return }
         #expect(renders[0].model == nil)
         #expect(ids(renders[1]) == [])
@@ -136,7 +136,7 @@ struct StreamingSessionTests {
             var last: [String] = []
             let session = StreamingSession()
             for (text, final) in prefixes(source) {
-                guard case .render(let r) = session.update(text, isFinal: final) else { continue }
+                guard case .render(let r) = session.update(text, isComplete: final) else { continue }
                 if !final {
                     #expect(r.diagnostics.isEmpty, "\(source): diagnostics shown while streaming")
                     #expect(text.utf16.starts(with: r.source.utf16))
@@ -155,7 +155,7 @@ struct StreamingSessionTests {
         for source in samples {
             let session = StreamingSession()
             for (text, final) in prefixes(source) {
-                guard case .render(let r) = session.update(text, isFinal: final) else { continue }
+                guard case .render(let r) = session.update(text, isComplete: final) else { continue }
                 if final || r.source.isEmpty { continue }
                 let full = Merfolk().parse(text).statements
                 let cut = r.parse.statements
@@ -167,88 +167,88 @@ struct StreamingSessionTests {
 
     @Test func aSwallowedBoundaryHoldsTheLastRender() throws {
         let session = StreamingSession()
-        let a = try render(session.update("flowchart TD\nA\n", isFinal: false))
+        let a = try render(session.update("flowchart TD\nA\n", isComplete: false))
         #expect(ids(a) == ["node:A"])
         // "A" then a line starting with a link is one statement: the cut moves back, but A stays.
-        #expect(isUnchanged(session.update("flowchart TD\nA\n-->", isFinal: false)))
-        #expect(isUnchanged(session.update("flowchart TD\nA\n--> B", isFinal: false)))
+        #expect(isUnchanged(session.update("flowchart TD\nA\n-->", isComplete: false)))
+        #expect(isUnchanged(session.update("flowchart TD\nA\n--> B", isComplete: false)))
         session.fastPath = false
-        #expect(isUnchanged(session.update("flowchart TD\nA\n--> B ", isFinal: false)))
-        let b = try render(session.update("flowchart TD\nA\n--> B\n", isFinal: false))
+        #expect(isUnchanged(session.update("flowchart TD\nA\n--> B ", isComplete: false)))
+        let b = try render(session.update("flowchart TD\nA\n--> B\n", isComplete: false))
         #expect(ids(b) == ["node:A", "node:B", "edge:A->B#0"])
     }
 
     @Test func anEditThatRemovesTextDrawsLess() throws {
         let session = StreamingSession()
-        _ = try render(session.update("flowchart TD\nA --> B\nB --> C\n", isFinal: false))
-        let r = try render(session.update("flowchart TD\nA --> B\n", isFinal: false))
+        _ = try render(session.update("flowchart TD\nA --> B\nB --> C\n", isComplete: false))
+        let r = try render(session.update("flowchart TD\nA --> B\n", isComplete: false))
         #expect(ids(r) == ["node:A", "node:B", "edge:A->B#0"])
     }
 
     @Test func theDirectionHoldsUntilTheFinalUpdate() throws {
         let session = StreamingSession()
-        let first = try render(session.update("flowchart TD\nA --> B\n", isFinal: false))
+        let first = try render(session.update("flowchart TD\nA --> B\n", isComplete: false))
         #expect(direction(first.model) == .tb)
-        let rewritten = try render(session.update("flowchart LR\nA --> B\nB --> C\n", isFinal: false))
+        let rewritten = try render(session.update("flowchart LR\nA --> B\nB --> C\n", isComplete: false))
         #expect(direction(rewritten.model) == .tb)
         #expect(rewritten.directionHeld)
         #expect(direction(rewritten.parse.model) == .lr)
-        let final = try render(session.update("flowchart LR\nA --> B\nB --> C\n", isFinal: true))
+        let final = try render(session.update("flowchart LR\nA --> B\nB --> C\n", isComplete: true))
         #expect(direction(final.model) == .lr)
         #expect(!final.directionHeld)
         // A new stream starts with its own direction.
-        let next = try render(session.update("flowchart BT\nX\n", isFinal: false))
+        let next = try render(session.update("flowchart BT\nX\n", isComplete: false))
         #expect(direction(next.model) == .bt)
         #expect(!next.directionHeld)
     }
 
     @Test func problemsAreHeldBackUntilFinal() throws {
         let session = StreamingSession()
-        let streaming = try render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", isFinal: false))
+        let streaming = try render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", isComplete: false))
         #expect(streaming.diagnostics.isEmpty)
         #expect(streaming.heldBack.map(\.code) == [.unsupportedSyntax])
         #expect(ids(streaming) == ["node:C", "node:D", "edge:C->D#0"])
-        let final = try render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", isFinal: true))
+        let final = try render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", isComplete: true))
         #expect(final.diagnostics.map(\.code) == [.unsupportedSyntax])
         #expect(final.heldBack.isEmpty)
     }
 
     @Test func anUnfinishedTailNeverShowsItsError() throws {
         let session = StreamingSession()
-        let r = try render(session.update("flowchart TD\nA --> B\nC[unclosed", isFinal: false))
+        let r = try render(session.update("flowchart TD\nA --> B\nC[unclosed", isComplete: false))
         #expect(ids(r) == ["node:A", "node:B", "edge:A->B#0"])
         #expect(r.heldBack.isEmpty)
-        let fixed = try render(session.update("flowchart TD\nA --> B\nC[unclosed]\n", isFinal: false))
+        let fixed = try render(session.update("flowchart TD\nA --> B\nC[unclosed]\n", isComplete: false))
         #expect(ids(fixed) == ["node:A", "node:B", "node:C", "edge:A->B#0"])
     }
 
     @Test func anotherDiagramTypeFailsOnlyWhenFinal() throws {
         let session = StreamingSession()
-        let r = try render(session.update("info\n", isFinal: false))
+        let r = try render(session.update("info\n", isComplete: false))
         #expect(r.model == nil)
         #expect(r.diagnostics.isEmpty && r.heldBack.isEmpty)
-        let final = try render(session.update("info\n", isFinal: true))
+        let final = try render(session.update("info\n", isComplete: true))
         #expect(final.model == nil)
-        #expect(final.diagnostics.map(\.code) == [.notAFlowchart])
+        #expect(final.diagnostics.map(\.code) == [.unknownDiagramType])
     }
 
     @Test func aRepeatIsUnchangedAndFinalAlwaysRendersOnce() throws {
         let session = StreamingSession()
         let text = "flowchart TD\nA --> B\n"
-        _ = try render(session.update(text, isFinal: false))
-        #expect(isUnchanged(session.update(text, isFinal: false)))
-        let final = try render(session.update(text, isFinal: true))
+        _ = try render(session.update(text, isComplete: false))
+        #expect(isUnchanged(session.update(text, isComplete: false)))
+        let final = try render(session.update(text, isComplete: true))
         #expect(final.source == text)
-        #expect(isUnchanged(session.update(text, isFinal: true)))
+        #expect(isUnchanged(session.update(text, isComplete: true)))
         #expect(same(final, session.current))
     }
 
     @Test func aStreamOverTheLengthLimitKeepsItsLastRender() throws {
         let session = StreamingSession(merfolk: Merfolk(limits: try Limits(maxSourceLength: 30)))
-        let r = try render(session.update("flowchart TD\nA --> B\n", isFinal: false))
-        #expect(isUnchanged(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", isFinal: false)))
+        let r = try render(session.update("flowchart TD\nA --> B\n", isComplete: false))
+        #expect(isUnchanged(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", isComplete: false)))
         #expect(same(r, session.current))
-        let final = try render(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", isFinal: true))
+        let final = try render(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", isComplete: true))
         #expect(final.diagnostics.map(\.code) == [.sourceTooLong])
     }
 
@@ -258,26 +258,26 @@ struct StreamingSessionTests {
         let session = StreamingSession()
         let line = "%% " + String(repeating: "x", count: 96) + "\n"
         var text = "flowchart TD\nA --> B\n" + String(repeating: line, count: 499)
-        let r = try render(session.update(text, isFinal: false))
+        let r = try render(session.update(text, isComplete: false))
         var held = true
         let ms = cpuMillis(5_000) {
             while text.utf8.count < 1_000_000 {
                 text += line
-                let step = session.update(text, isFinal: false)
+                let step = session.update(text, isComplete: false)
                 if text.utf8.count > 50_000 && !isUnchanged(step) { held = false }
             }
         }
         #expect(ms < 5_000, "took \(ms) ms")
         #expect(held)
         #expect(same(r, session.current))
-        let final = try render(session.update(text, isFinal: true))
+        let final = try render(session.update(text, isComplete: true))
         #expect(final.diagnostics.map(\.code) == [.sourceTooLong])
         // An oversized stream from the start has nothing to draw, and draws its error at the end.
         let fresh = StreamingSession()
-        let empty = try render(fresh.update(text, isFinal: false))
+        let empty = try render(fresh.update(text, isComplete: false))
         #expect(empty.source.isEmpty)
         #expect(empty.model == nil)
-        #expect(isUnchanged(fresh.update(text + "A --> C\n", isFinal: false)))
+        #expect(isUnchanged(fresh.update(text + "A --> C\n", isComplete: false)))
     }
 
     @Test func aTrailingCrIsNotCountedAgainstTheLimitWhileStreaming() throws {
@@ -285,12 +285,12 @@ struct StreamingSessionTests {
         // over the limit only by that CR is within it there, and draws its statements.
         let source = "graph TD\nA-->B\nC-->D\r"
         let session = StreamingSession(merfolk: Merfolk(limits: try Limits(maxSourceLength: source.utf16.count - 1)))
-        let r = try render(session.update(source, isFinal: false))
+        let r = try render(session.update(source, isComplete: false))
         #expect(r.source == "graph TD\nA-->B\n")
         #expect(r.parse.statements.count == 2)
         // One more unit is past the limit, CR or not.
         let over = StreamingSession(merfolk: Merfolk(limits: try Limits(maxSourceLength: source.utf16.count - 2)))
-        #expect(try render(over.update(source, isFinal: false)).source.isEmpty)
+        #expect(try render(over.update(source, isComplete: false)).source.isEmpty)
     }
 
     @Test func coloursComeFromTokensAndStayPutAsTheDiagramGrows() throws {
@@ -298,7 +298,7 @@ struct StreamingSessionTests {
         let session = StreamingSession()
         var paints: [String: [String]] = [:]
         for (text, final) in prefixes(source) {
-            guard case .render(let r) = session.update(text, isFinal: final) else { continue }
+            guard case .render(let r) = session.update(text, isComplete: final) else { continue }
             guard let model = r.model, case .flowchart(let flowchart) = model, !flowchart.nodes.isEmpty else { continue }
             let scene = try #require(Merfolk().scene(model, TestTextMeasurer()).scene)
             var byElement: [String: [String]] = [:]

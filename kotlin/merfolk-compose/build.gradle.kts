@@ -10,6 +10,11 @@ plugins {
 
 description = "merfolk for Jetpack Compose: the Mermaid() composable."
 
+// merfolk-android's immutable classes, stable to this module's composables (the file says why).
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 android {
     namespace = "com.makeramen.merfolk.compose"
     compileSdk {
@@ -53,7 +58,9 @@ kotlin {
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
         // Kotlin warns that 2.1 is deprecated; it is the floor on purpose (kotlin-floor).
         freeCompilerArgs.add("-Xsuppress-version-warnings")
-        // The render loop it shares with MermaidView (MermaidRenderLoop) is merfolk-android's internal tier.
+        // Mermaid() draws with merfolk-android's measurer, renderer, streaming session and render loop
+        // (MermaidRenderLoop, shared with MermaidView; internal tier) and offers the hoisted state (preview tier).
+        optIn.add("com.makeramen.merfolk.core.MerfolkPreview")
         optIn.add("com.makeramen.merfolk.core.MerfolkInternal")
     }
 }

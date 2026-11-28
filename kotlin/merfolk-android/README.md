@@ -1,30 +1,40 @@
 # merfolk-android
 
-The Android View layer: `StaticLayoutTextMeasurer`, the `android.graphics.Canvas` renderer, and
-`MermaidView`. The Compose `Mermaid()` in `merfolk-compose` draws through the same measurer and
-renderer and follows every rule below. Plan of record: `docs/design/2026-11-16-native-architecture.md`,
-sections 8 and 9.
+The Android View layer: `MermaidView`, with `StaticLayoutTextMeasurer` and the
+`android.graphics.Canvas` renderer behind it. The Compose `Mermaid()` in `merfolk-compose` draws
+through the same measurer and renderer and follows every rule below. Plan of record:
+`docs/design/2026-11-16-native-architecture.md`, sections 8 and 9.
+
+## API tiers
+
+Stable: `MermaidView`, `Mermaid()`, `MermaidState`, `MermaidDiagram` (with `render`, `toBitmap` and
+`draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
+`MermaidViewport`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
+Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget`, Compose's `rememberMermaidState` and
+`Mermaid(state)`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
+tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the streaming session
+and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the
+views' test counters. iOS keeps the same split with `package` access and `@_spi`.
 
 ## Laid out for the width
 
-By default both views lay the diagram out for their width (`adaptation = MermaidAdaptation.Adaptive`;
-`Mermaid(adaptation = …)`): when it would not be readable at that width, the core's planner tightens
+By default both views lay the diagram out for their width (`MermaidView.options` and
+`Mermaid(options = …)`, a `MermaidOptions` whose `adaptation` is `MermaidAdaptation.ADAPTIVE`): when it would not be readable at that width, the core's planner tightens
 the spacing, wraps long labels narrower and turns a left-to-right flowchart to run down, only as far
 as needed. `MermaidView` reads its content width in `onMeasure`, `Mermaid()` the width inside its
 `modifier`; both plan per width class, so a small resize only rescales, and a diagram seen before
-draws from the cache in the same layout pass. `MermaidAdaptation.AsAuthored` lays it out as the
+draws from the cache in the same layout pass. `MermaidAdaptation.AS_AUTHORED` lays it out as the
 source asks; `MermaidDiagram.adaptations` says what changed. The rules are in
 [docs/design/2026-11-21-phone-fit-planner-tier-1.md](../../docs/design/2026-11-21-phone-fit-planner-tier-1.md).
 Pan and zoom below apply to whatever layout results.
 
 A Gantt chart on a phone keeps its task names in a column at the left and its time axis at the top
-while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PinnedColumn`); both
+while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PINNED_COLUMN`); both
 views draw the pinned column and axis again over the chart as it pans, in the view or in a scrolling
-parent (`SceneRenderer.drawStickyHeader`, then `drawStickyColumn`, for a custom view). merfolk never
+parent. merfolk never
 reads the clock: a Gantt chart's today line shows only when the host passes the time
-(`MermaidView.now`, `Mermaid(now = System.currentTimeMillis())`, or
-`MermaidLayoutTarget.withClock`), read in the device's time zone, and moves when the host passes a
-new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
+(`MermaidOptions(now = System.currentTimeMillis())` for `MermaidView.options` or `Mermaid(options = …)`),
+read in the options' time zone (the device's by default), and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
 
 ## Pan and zoom
 
@@ -42,12 +52,12 @@ rebuild the scene, and the view keeps its size while the user zooms. Tests check
 
 | Option | Default | Meaning |
 |---|---|---|
-| `fit` | `Readable` | The initial fit. `Width`: scaled down to fit the width (and a bounded height), never up past 1x. `Readable`: the same, but never below `minTextSize`. |
+| `fit` | `READABLE` | The initial fit. `WIDTH`: scaled down to fit the width (and a bounded height), never up past 1x. `READABLE`: the same, but never below `minTextSize`. |
 | `minTextSize` | 11 sp | The smallest body text (`MermaidStyle.fontSize`) the readable fit allows. 11 sp is Material's smallest type size. |
-| `maxZoom` | 4 | The most a pinch or double tap enlarges, relative to the natural size (1 = one diagram point per dp). |
-| `gestures` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
+| `maxScale` | 4 | The most a pinch, a double tap or `zoomTo` enlarges, relative to the natural size (1 = one diagram point per dp). |
+| `isEnabled` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
 
-`MermaidZoom.Fixed` is fit width with no gestures, for thumbnails.
+`MermaidZoom.FIXED` is fit width with no gestures, for thumbnails.
 
 Why readable by default: fitting the width shrinks a wide left-to-right chart to about 6 sp on a
 phone, too small to read. With the readable fit the view is never wider than its parent offers;
@@ -63,7 +73,7 @@ diagram's natural size in pixels:
 - **fit** = min(1, w / W, h / H): the whole diagram.
 - **readable** = max(fit, min(1, `minTextSize` / `fontSize`)).
 - **base** (the initial zoom) = readable for `Readable`, fit for `Width`.
-- Pinch stays within [min(fit, base), max(`maxZoom`, base)]. With gestures off, both bounds are base.
+- Pinch stays within [min(fit, base), max(`maxScale`, base)]. With gestures off, both bounds are base.
 
 **Sizing** (`wrap_content` height, or Compose with no height constraint): width = min(offered
 width, W); height = H × max(width / W, `initialFloor`), rounded up, where `initialFloor` is readable
@@ -93,14 +103,14 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 | | Android View | Compose | UIKit | SwiftUI |
 |---|---|---|---|---|
 | Holder | the view | `rememberMermaidViewportState()`, passed as `Mermaid(viewportState = …)` | the view | `MermaidViewportState` (`ObservableObject`), passed as `MermaidView(source, viewport: …)` |
-| Reset | `resetZoom()` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
-| Zoom | (gestures only) | `zoomTo(scale)`, `animateZoomTo(scale)` | `setZoomScale(_:animated:)` | `zoom(to:animated:)` |
-| Read | `diagramFit()` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `zoomScale`, `viewport`, `isTransformed` | `viewport`, `scale`, `isTransformed` (published) |
+| Reset | `resetZoom(animated)` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
+| Zoom | `zoomTo(scale, animated)` | `zoomTo(scale)`, `animateZoomTo(scale)` | `zoom(to:animated:)` | `zoom(to:animated:)` |
+| Read | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `viewport`, `scale`, `isTransformed` (published) |
 | Keep across recreation | not saved | saved by `rememberSaveable`, also with no holder passed | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
 
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
-  pinch range, [min(fit, base), max(`maxZoom`, base)]; with gestures off the range is just the base
+  pinch range, [min(fit, base), max(`maxScale`, base)]; with gestures off the range is just the base
   zoom, so it does nothing. `resetZoom` always returns to the initial fit.
 - **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
   animation, once it is. A source that does not continue the last drops what is waiting. A NaN
@@ -132,7 +142,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   a view SwiftUI makes again. Either way, a source that does not continue the old one drops it.
   One holder belongs to one view at a time.
 - **Known gap (2026-11-21), to close before 1.0.** The surfaces are not yet the same shape. The
-  Android `MermaidView` has `resetZoom()` but no zoom call, no `isTransformed` and no saved state;
+  Android `MermaidView` has `zoomTo`, `isTransformed` and `onViewportChange` (2026-11-27) but no saved state;
   Kotlin has no public snapshot type, so Compose saves only through `rememberSaveable` (a Bundle).
   iOS has `viewportSnapshot` and `restoreViewport(_:)` on UIKit and `snapshot`, `restore(_:)` and
   `init(restoring:)` on SwiftUI. Until Android matches, treat the iOS snapshot API as provisional:
@@ -174,6 +184,10 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   (`DiagramFit.accessibilityBox`; unclipped, a long edge at 4x can pass 32767 px, past what Compose
   constraints hold). An element panned fully out of the view keeps a 1 px sliver at the nearest
   edge, so swiping through the elements still reaches it. On the View, screen-reader or keyboard focus on an element pans it into view.
+- Each element is announced by its label, then its role description (`MermaidStrings.roleDescription`:
+  `node`, `slice`, `message`, or `link` for an element with a `click` link). The View sets the
+  virtual view's role description; Compose has none to set, so the role follows the label in the
+  semantics child's content description (`Stadium, node`), which TalkBack reads the same way.
 - The container is scrollable while the diagram overflows: scroll forward and backward (and left,
   right, up, down on the View) pan by 80 % of the view. Compose exposes the same through `scrollBy`
   and the horizontal and vertical scroll axis ranges.
@@ -187,5 +201,8 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 - Quick scale (double tap and drag) is View-only; Compose's `detectTapGestures` has no equivalent.
 - `MermaidView` does not save the transform across activity recreation; Compose's
   `rememberMermaidViewportState()` does.
-- The accessibility strings (the Zoom in and Zoom out action names, element descriptions and the
-  summary) are English only for now, in both views and on iOS.
+- The words a screen reader hears (the summary, from the core's per-family `DiagramSummary`, the
+  role descriptions, the failure text and the Zoom in and Zoom out action names) are English by
+  default; a host sets its own with `MermaidConfiguration.strings` (`MermaidStrings`), here and on
+  iOS. Elements are clickable only while there is an `onTap`; an element with a `click` link is
+  described as a link.

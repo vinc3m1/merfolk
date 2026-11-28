@@ -32,7 +32,7 @@ Each render (the parse, then measure, layout and scene) has a deadline of **2 se
 
 Past either, the core stops at its next check. A complete source fails: `MF3012` (new, "Stopped after the render deadline of 2000 ms") or the core's `MF3004`. A streaming source keeps what is on screen and tries again with the next text, as errors are held back while streaming. A stopped result (parse or scene) is never cached, and a parse stopped mid-way resets the stream's session, so the next update parses everything again. A complete source whose parse or layout ran out of time is tried again on the next restart (a font change) or when the view is back in a window: time is the device's, not the diagram's. A source over the work budget is not: the same source would stop again.
 
-Both values are internal constants (`RenderLimits`) for now; making them, and the caches, configurable belongs to the host-configuration work (finding 7).
+The work budget is the host's `MermaidConfiguration.workBudget` (the public API work of the same day; 50,000,000 units unless the host sets another, null or nil for none), read at each render; the deadline is an internal constant (`RenderLimits`). `MermaidConfiguration.clearCache()` and new `limits` empty the parse cache as well as the scene cache.
 
 The core checks its `Control` once per statement while parsing, so a single slow statement used to run to its end before the deadline could stop it (the quadratic Markdown emphasis lexing of finding 1), holding the render thread, and on iOS the shared render queue. Since the core's robustness work (merged with this loop on 2026-11-27) that no longer happens: a label is cut at 2,000 UTF-16 units before it is lexed, the lexer is near-linear, and a Markdown label's lexing is charged to the `Control`, whose every charge also checks the deadline. The deadline's code is `MF3012`; on the loop's own branch it was `MF3011`, which the label cap's `LABEL_TOO_LONG` took first.
 
@@ -58,7 +58,7 @@ Without an id, an edit in the middle of the text (an editor) is new content: the
 
 ## Taps on pinned bands
 
-`DiagramFit.hitTest(diagram, x, y, tolerance, visibleLeft, visibleTop)` (both platforms, public, for custom views that draw the bands) maps a tap through the pin transform first: inside the pinned header it hits the header's element at the unshifted position, inside the pinned column the column's, and the corner where they meet hits nothing; what a band covers is never hit through it.
+`DiagramFit.hitTest(diagram, x, y, tolerance, visibleLeft, visibleTop)` (both platforms; internal tier since the public API cleanup, as `DiagramFit` is) maps a tap through the pin transform first: inside the pinned header it hits the header's element at the unshifted position, inside the pinned column the column's, and the corner where they meet hits nothing; what a band covers is never hit through it.
 
 ## Smaller items
 
@@ -87,3 +87,4 @@ The streaming contract, the state model, the scene cache key, the core's arithme
 - 2026-11-27T21:55-08:00 — Written with the change.
 - 2026-11-27T23:10-08:00 — After the branch's review: the deadline counts each phase's own time, not the waits between (and a layout out of time is tried again); streamed prefixes stay out of the shared parse cache; the cached first frame hands the parse in and never waits for the stream's lock; iOS paints its background on a sublayer, never the host's `backgroundColor`; the saved zoom keeps a fingerprint and checks it when applied; Compose has the out-of-memory handler; the caches are no longer emptied on `TRIM_MEMORY_UI_HIDDEN`; tests for pinned Gantt taps, out of memory, low memory, memory warnings and the iOS 16 trait rule.
 - 2026-11-27T23:41-08:00 — Merged with the core's robustness work: the deadline is `MF3012` (the label cap took `MF3011`), and a slow single statement no longer outruns the deadline.
+- 2026-11-28T00:16-08:00 — Merged with the public API cleanup: `MermaidStream`, `MermaidRenderLoop`, `MermaidRendering` and `DiagramFit` (its pinned-band `hitTest` with them) are internal tier; the work budget is `MermaidConfiguration.workBudget`, 50,000,000 by default; clearing the cache or setting new limits empties the parse cache too.

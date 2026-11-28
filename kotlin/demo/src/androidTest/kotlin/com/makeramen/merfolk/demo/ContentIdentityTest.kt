@@ -1,3 +1,5 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
 import android.content.Intent
@@ -23,6 +25,7 @@ import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -170,7 +173,7 @@ class ContentIdentityTest {
         waitFor("ready") { v.state is MermaidState.Ready && v.height > 0 }
         val d = onMain { v.diagram!! }
         assertTrue(d.hasStickyHeader)
-        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.Node }
+        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.NODE }
         // The parent scrolls the participant row out of sight: it is pinned at the top of what shows.
         onMain { scroll!!.scrollTo(0, v.height / 2) }
         instrumentation.waitForIdleSync()
@@ -199,6 +202,6 @@ class ContentIdentityTest {
         }
         compose.waitUntil(30_000) { state is MermaidState.Ready }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Tall").assertExists()
+        compose.onNodeWithContentDescription("Tall", substring = true).assertExists()
     }
 }

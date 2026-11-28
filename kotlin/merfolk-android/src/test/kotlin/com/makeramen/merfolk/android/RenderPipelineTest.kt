@@ -2,6 +2,8 @@ package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.DiagramType
+import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.Line
 import com.makeramen.merfolk.core.Merfolk
@@ -37,8 +39,8 @@ class RenderPipelineTest {
         assertTrue(d.width > 0.0 && d.height > 0.0)
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), d.elements.map { it.id })
         assertEquals(listOf(0, 1, 2), d.elements.map { it.order })
-        assertEquals(MermaidElementKind.Edge, d.elements[2].kind)
-        assertEquals("Flowchart, 2 nodes, 1 connection", d.summary)
+        assertEquals(MermaidElementKind.EDGE, d.elements[2].kind)
+        assertEquals("Flowchart, 2 nodes, 1 connection", d.summary.text)
         assertFalse(d.isPartial)
         // The edge's label box is inside its bounds; nodes have none.
         val label = assertNotNullAnd(d.elements[2].labelBounds)
@@ -46,9 +48,38 @@ class RenderPipelineTest {
         assertTrue(label.left >= edge.left && label.left + label.width <= edge.left + edge.width + 1e-9)
         assertTrue(label.width > 0.0 && label.height > 0.0)
         assertNull(d.elements[0].labelBounds)
-        val tap = MermaidTapEvent.of(edge)
+        val tap = MermaidTapEvent.of(edge, 15f, 25f, 10f, 20f, 30f, 60f)
         assertEquals(label, tap.labelBounds)
         assertEquals(MermaidBounds(edge.left, edge.top, edge.width, edge.height), tap.bounds)
+        assertSame(edge, tap.element)
+        assertEquals(15f, tap.x)
+        assertEquals(MermaidBounds(10.0, 20.0, 20.0, 40.0), tap.viewBounds)
+        val click = MermaidTapEvent.centred(edge, 10f, 20f, 30f, 60f)
+        assertEquals(20f, click.x)
+        assertEquals(40f, click.y)
+    }
+
+    @Test
+    fun aPieChartIsDescribedAsOneWithItsSlices() {
+        // Not "Flowchart, 3 nodes": the type, the roles and the summary come from the core.
+        val result = render("pie\n  \"Dogs\" : 3\n  \"Cats\" : 2\n  \"Fish\" : 1\n")
+        result as RenderResult.Ready
+        val d = result.diagram
+        assertEquals(DiagramType.PIE, d.type)
+        assertEquals(listOf(ElementRole.SLICE), d.elements.map { it.role }.distinct())
+        assertEquals(MermaidElementKind.NODE, d.elements[0].kind)
+        assertEquals("Pie chart, 3 slices", d.summary.text)
+        assertEquals("Pie chart, 3 slices", d.accessibilityLabel)
+        assertEquals(listOf(3), d.summary.counts.map { it.count })
+    }
+
+    @Test
+    fun openValuesKeepNamesThisVersionDoesNotKnow() {
+        assertEquals(MermaidAdaptationKind.PINNED_COLUMN, MermaidAdaptationKind.of("pinnedColumn"))
+        val later = MermaidAdaptationKind.of("collapseClusters")
+        assertEquals("collapseClusters", later.id)
+        assertFalse(later in MermaidAdaptationKind.KNOWN)
+        assertEquals(MermaidElementKind("label"), MermaidElementKind("label"))
     }
 
     @Test
@@ -56,8 +87,8 @@ class RenderPipelineTest {
         val result = render("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n")
         result as RenderResult.Ready
         val d = result.diagram
-        assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.Edge }.map { it.id })
-        assertEquals("Flowchart, 4 nodes, 2 connections", d.summary)
+        assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.EDGE }.map { it.id })
+        assertEquals("Flowchart, 4 nodes, 2 connections", d.summary.text)
     }
 
     @Test
@@ -99,7 +130,7 @@ class RenderPipelineTest {
     fun anErrorFails() {
         val result = render("info\n")
         result as RenderResult.Failed
-        assertEquals(DiagnosticCode.NOT_A_FLOWCHART, result.diagnostics.first().code)
+        assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, result.diagnostics.first().code)
     }
 
     @Test
@@ -142,10 +173,10 @@ class RenderPipelineTest {
         // guessed running down, as the planner will draw it.
         val chain = "flowchart LR\n  A --> B --> C\n"
         val lr = assertNotNullAnd(MermaidStream().update(chain, true))
-        val adapted = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.Adaptive)) as MermaidState.Placeholder
+        val adapted = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.ADAPTIVE)) as MermaidState.Placeholder
         assertEquals(Merfolk().estimatedSize(chain, 284.0), adapted.estimate)
         assertEquals(EstimatedSize(168.0, 212.5), adapted.estimate)
-        val authored = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.AsAuthored)) as MermaidState.Placeholder
+        val authored = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.AS_AUTHORED)) as MermaidState.Placeholder
         assertEquals(Merfolk().estimatedSize(chain), authored.estimate)
     }
 
@@ -154,7 +185,7 @@ class RenderPipelineTest {
         val request = assertNotNullAnd(MermaidStream().update("flowchart TD\n  x\n", true)).core
         val a = MermaidRendering.key(request, measurer, MermaidStyle())
         val b = MermaidRendering.key(request, measurer, MermaidStyle(fontSize = 18.0))
-        val c = MermaidRendering.key(request, measurer, MermaidStyle(colorScheme = MermaidColorScheme.Dark, drawBackground = false))
+        val c = MermaidRendering.key(request, measurer, MermaidStyle(colorScheme = MermaidColorScheme.DARK, drawBackground = false))
         assertTrue(a != b)
         assertEquals(a, c)
         val lr = assertNotNullAnd(MermaidStream().update("flowchart LR\n  x\n", true)).core
@@ -256,21 +287,21 @@ class RenderPipelineTest {
         assertEquals("Build then ship", d.accessibilityDescription)
         assertEquals("Pipeline", d.accessibilityLabel)
         assertEquals("Pipeline. Build then ship", d.contentDescription)
-        val a = MermaidTapEvent.of(d.elements.first { it.id == "node:A" })
+        val a = MermaidTapEvent.centred(d.elements.first { it.id == "node:A" }, 0f, 0f, 10f, 10f)
         assertEquals("https://example.com/", a.link)
         assertEquals("_blank", a.linkTarget)
         assertEquals("Docs", a.tooltip)
         assertNull(a.callback)
-        val b = MermaidTapEvent.of(d.elements.first { it.id == "node:B" })
+        val b = MermaidTapEvent.centred(d.elements.first { it.id == "node:B" }, 0f, 0f, 10f, 10f)
         assertEquals("ship", b.callback)
         assertEquals(listOf("B", "2"), b.callbackArguments)
         assertNull(b.link)
-        val c = MermaidTapEvent.of(d.elements.first { it.id == "node:C" })
+        val c = MermaidTapEvent.centred(d.elements.first { it.id == "node:C" }, 0f, 0f, 10f, 10f)
         assertNull(c.link)
         assertNull(c.callback)
         // Without accTitle the summary is the label.
         val plain = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
-        assertEquals(plain.summary, plain.contentDescription)
+        assertEquals(plain.summary.text, plain.contentDescription)
     }
 
     @Test
@@ -281,14 +312,14 @@ class RenderPipelineTest {
         assertEquals(red, MermaidStyle().palette(false, d).color(line))
         assertEquals(red, MermaidStyle().palette(true, d).color(line))
         // The source is above the host, as in Mermaid.
-        val green = MermaidStyle(colors = mapOf(MermaidToken.LineColor to MermaidColor(0xff00ff00.toInt())))
+        val green = MermaidStyle(colors = mapOf(MermaidToken.LINE_COLOR to MermaidColor(0xff00ff00.toInt())))
         assertEquals(red, green.palette(false, d).color(line))
         // A host that ignores the source theme keeps its own colours.
-        val ignoring = green.copy(sourceTheme = MermaidSourceTheme.Ignore)
+        val ignoring = green.withSourceTheme(MermaidSourceTheme.IGNORE)
         assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, d).color(line))
         assertEquals(
             com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line),
-            MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore).palette(false, d).color(line),
+            MermaidStyle(sourceTheme = MermaidSourceTheme.IGNORE).palette(false, d).color(line),
         )
     }
 
@@ -304,7 +335,7 @@ class RenderPipelineTest {
         assertEquals(com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff), MermaidStyle().palette(true, themed).color(actor))
         assertEquals(com.makeramen.merfolk.core.Rgba(0, 0, 0xff, 0xff), MermaidStyle().palette(true, themed).color(activation))
         // Ignored, the derived fills drop it too, as signalColor does.
-        val ignoring = MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore)
+        val ignoring = MermaidStyle(sourceTheme = MermaidSourceTheme.IGNORE)
         for (dark in listOf(false, true)) {
             val want = if (dark) plain.scene.dark else plain.scene.light
             val got = ignoring.palette(dark, themed)
@@ -315,7 +346,7 @@ class RenderPipelineTest {
         // A host actorBkg reaches the participants' fill, a host mainBkg the activations'.
         val host = MermaidStyle(colors = mapOf(MermaidToken("actorBkg") to MermaidColor(0xff123456.toInt())))
         assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), host.palette(true, plain).color(actor))
-        val main = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(0xff123456.toInt())))
+        val main = MermaidStyle(colors = mapOf(MermaidToken.MAIN_BKG to MermaidColor(0xff123456.toInt())))
         assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), main.palette(true, plain).color(activation))
     }
 

@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 @testable import MerfolkSwiftUI
 
 /// The transform maths: pure functions of sizes.
@@ -183,7 +183,7 @@ struct ZoomViewTests {
     /// As authored: these tests need diagrams wider than the view, to pan and zoom.
     func ready(_ source: String, fit: MermaidFit = .readable) async throws -> (MermaidUIView, UIWindow) {
         let view = MermaidUIView()
-        view.adaptation = .asAuthored
+        view.options.adaptation = .asAuthored
         view.fit = fit
         view.setSource(source)
         let window = host(view)
@@ -205,7 +205,7 @@ struct ZoomViewTests {
         let d = try #require(view.diagram)
         let floor = 11.0 / 14.0
         #expect(d.width * floor > 390, "the sample is wider than the view at the readable floor")
-        #expect(abs(view.zoomScale - floor) < 0.001)
+        #expect(abs(view.scale - floor) < 0.001)
         #expect(view.bounds.width == 390)
         #expect(abs(view.bounds.height - d.height * floor) < 0.5, "the view is as tall as the readable diagram")
         let s = try scroll(view)
@@ -219,7 +219,7 @@ struct ZoomViewTests {
     @Test func fitWidthShowsTheWholeDiagram() async throws {
         let (view, window) = try await ready(Self.wide, fit: .width)
         let d = try #require(view.diagram)
-        #expect(abs(view.zoomScale - 390 / d.width) < 0.001)
+        #expect(abs(view.scale - 390 / d.width) < 0.001)
         let s = try scroll(view)
         #expect(!s.canScrollHorizontally && !s.canScrollVertically)
         // Switching the fit is a new transform and height, not a re-layout.
@@ -228,7 +228,7 @@ struct ZoomViewTests {
         let diagram = view.diagram
         view.fit = .readable
         window.layoutIfNeeded()
-        #expect(abs(view.zoomScale - 11.0 / 14.0) < 0.001)
+        #expect(abs(view.scale - 11.0 / 14.0) < 0.001)
         #expect(abs(view.bounds.height - d.height * 11.0 / 14.0) < 0.5)
         #expect(view.renderCount == renders, "no re-layout")
         #expect(view.diagram === diagram, "the same scene")
@@ -270,16 +270,16 @@ struct ZoomViewTests {
         let d = try #require(view.diagram)
         let c = try #require(d.elements.first { $0.id == "node:C" })
 
-        view.setZoomScale(2, animated: false)
+        view.zoom(to: 2, animated: false)
         window.layoutIfNeeded()
         view.displayNow()
-        #expect(abs(view.zoomScale - 2) < 0.001)
+        #expect(abs(view.scale - 2) < 0.001)
         #expect(view.bounds.height == height, "zoom never resizes the view")
         let s = try scroll(view)
         #expect(s.canScrollVertically, "a zoomed diagram taller than the view pans both ways")
         // Hit testing in diagram points under the zoom: the drawn node, and the tolerance shrinks.
         let fit = try #require(view.diagramFit())
-        #expect(fit.scale == view.zoomScale)
+        #expect(fit.scale == view.scale)
         let onScreen = fit.toView(c.frame)
         if view.bounds.contains(CGPoint(x: onScreen.midX, y: onScreen.midY)) {
             #expect(view.element(at: CGPoint(x: onScreen.midX, y: onScreen.midY), tolerance: 12)?.id == "node:C")
@@ -301,9 +301,9 @@ struct ZoomViewTests {
     @Test func highZoomDrawsTheVisiblePartSharp() async throws {
         let (view, window) = try await ready(Self.wide)
         let d = try #require(view.diagram)
-        view.setZoomScale(10, animated: false)
+        view.zoom(to: 10, animated: false)
         view.displayNow()
-        let z = view.zoomScale
+        let z = view.scale
         #expect(abs(z - 4) < 0.001, "clamped to the default largest zoom")
         let screen = window.screen.scale
         let pixels = d.width * view.backingScale * d.height * view.backingScale
@@ -326,12 +326,12 @@ struct ZoomViewTests {
         view.setSource(first, isComplete: false)
         #expect(await waitUntil { view.diagram != nil })
         window.layoutIfNeeded()
-        view.setZoomScale(2, animated: false)
+        view.zoom(to: 2, animated: false)
         let grown = first + "  zB -->|yes| zC([Done])\n"
         view.setSource(grown, isComplete: false)
         #expect(await waitUntil { view.diagram?.elements.contains { $0.id == "node:zC" } == true })
         window.layoutIfNeeded()
-        #expect(abs(view.zoomScale - 2) < 0.001, "a growing stream keeps the user's zoom")
+        #expect(abs(view.scale - 2) < 0.001, "a growing stream keeps the user's zoom")
         view.setSource("flowchart TD\n  zX --> zY\n%% \(tag)")
         #expect(await waitUntil { view.diagram?.elements.contains { $0.id == "node:zX" } == true })
         window.layoutIfNeeded()
@@ -379,7 +379,7 @@ struct ZoomViewTests {
         let down = CGPoint(x: 0, y: 20)
         #expect(s.takesDrag(CGPoint(x: -20, y: 5)), "sideways: the diagram pans")
         #expect(!s.takesDrag(up) && !s.takesDrag(down), "at rest every vertical drag is the list's")
-        view.setZoomScale(2, animated: false)
+        view.zoom(to: 2, animated: false)
         s.setContentOffset(CGPoint(x: s.contentOffset.x, y: -s.contentInset.top), animated: false)
         #expect(s.takesDrag(up), "zoomed, at the top: up pans the diagram")
         #expect(!s.takesDrag(down), "zoomed, at the top: down goes to the list")
@@ -398,14 +398,14 @@ struct ZoomViewTests {
         #expect(actions.map(\.name) == ["Zoom in", "Zoom out"])
         let zoomIn = try #require(actions[0].actionHandler)
         let zoomOut = try #require(actions[1].actionHandler)
-        let rest = view.zoomScale
+        let rest = view.scale
         #expect(zoomIn(actions[0]))
-        #expect(abs(view.zoomScale - rest * 1.5) < 0.001)
+        #expect(abs(view.scale - rest * 1.5) < 0.001)
         #expect(view.bounds.contains(child.accessibilityFrameInContainerSpace), "the focused element stays on screen")
         var steps = 0
         while zoomOut(actions[1]) && steps < 10 { steps += 1 }
         #expect(steps >= 2)
-        #expect(abs(view.zoomScale - (view.viewport?.levels.minimum ?? 0)) < 0.001, "clamped to the whole diagram")
+        #expect(abs(view.scale - (view.viewport?.minimumScale ?? 0)) < 0.001, "clamped to the whole diagram")
         #expect(!zoomOut(actions[1]), "at the end of the range: false")
         #expect(view.renderCount == renders, "no re-layout")
         view.isZoomEnabled = false
@@ -417,10 +417,10 @@ struct ZoomViewTests {
         let (view, window) = try await ready(Self.wide)
         var viewports: [MermaidViewport] = []
         view.onViewportChange = { viewports.append($0) }
-        view.setZoomScale(1.2, animated: false)
-        view.setZoomScale(1.6, animated: false)
-        view.maximumZoom = 2.5
-        view.setZoomScale(2, animated: false)
+        view.zoom(to: 1.2, animated: false)
+        view.zoom(to: 1.6, animated: false)
+        view.maximumScale = 2.5
+        view.zoom(to: 2, animated: false)
         #expect(viewports.isEmpty, "never called from inside the change")
         #expect(await waitUntil { !viewports.isEmpty })
         try? await Task.sleep(nanoseconds: 50_000_000)
@@ -431,12 +431,12 @@ struct ZoomViewTests {
 
     @Test func zoomCanBeTurnedOff() async throws {
         let (view, window) = try await ready(Self.wide)
-        #expect(view.maximumZoom == 4, "the default, as on Android")
-        view.setZoomScale(2, animated: false)
+        #expect(view.maximumScale == 4, "the default, as on Android")
+        view.zoom(to: 2, animated: false)
         view.isZoomEnabled = false
-        #expect(abs(view.zoomScale - 11.0 / 14.0) < 0.001, "turning zoom off returns to the initial fit")
-        view.setZoomScale(3, animated: false)
-        #expect(abs(view.zoomScale - 11.0 / 14.0) < 0.001)
+        #expect(abs(view.scale - 11.0 / 14.0) < 0.001, "turning zoom off returns to the initial fit")
+        view.zoom(to: 3, animated: false)
+        #expect(abs(view.scale - 11.0 / 14.0) < 0.001)
         // Still pans sideways.
         #expect(try scroll(view).canScrollHorizontally)
         window.isHidden = true

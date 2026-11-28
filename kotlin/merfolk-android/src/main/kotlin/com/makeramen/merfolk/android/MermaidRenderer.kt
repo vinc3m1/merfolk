@@ -7,11 +7,14 @@ import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.DiagramType
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
+import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Severity
@@ -22,19 +25,23 @@ import com.makeramen.merfolk.core.StreamStep
 import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TextMeasurer
 import com.makeramen.merfolk.core.Theme
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
-import java.util.concurrent.locks.ReentrantLock
+import com.makeramen.merfolk.core.diagramType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.ReentrantLock
 
 /**
  * Debug counters for tests and the demo (native architecture doc, section 9: "light to dark switch
  * causes zero re-layouts"). Process-wide; every view and composable counts here.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public object MermaidDebug {
     internal val sceneBuildCounter = AtomicInteger()
     internal val cacheHitCounter = AtomicInteger()
@@ -66,7 +73,10 @@ public object MermaidDebug {
  * @property source the text that will be drawn: all of it once complete, otherwise the text up to
  *   the last complete statement.
  * @property isComplete false while the source is still streaming in.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class MermaidRequest internal constructor(
     internal val core: StreamRequest,
     internal val sequence: Long,
@@ -76,7 +86,7 @@ public class MermaidRequest internal constructor(
     internal val lineage: Long = 0L,
 ) {
     public val source: String get() = core.source
-    public val isComplete: Boolean get() = core.isFinal
+    public val isComplete: Boolean get() = core.isComplete
 
     override fun toString(): String = "MermaidRequest(#$sequence, ${source.length} chars, isComplete=$isComplete)"
 }
@@ -92,7 +102,10 @@ public class MermaidRequest internal constructor(
  * Complete sources' parses are cached by source, process-wide, so a source seen before costs no parse;
  * a streamed prefix's parse is kept by its stream alone (the newest two), so a long streamed reply
  * never pushes the list's rows out of that cache, and its final text is parsed once.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class MermaidStream {
     /** Held by every update; the main thread only ever tries it ([take]). */
     private val lock = ReentrantLock()
@@ -244,15 +257,19 @@ internal object RenderFaults {
 /**
  * How long and how much one render of a view may take: the parse of what changed, then measure,
  * layout and scene. Past either, the render stops (inside the core, at its next check) and the view
- * shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is about 90 times
- * the most any Mermaid corpus diagram uses; the deadline is time spent working on the render thread
- * ([RenderControl.phase]), never time spent waiting for it. [clock] is [System.nanoTime] but in tests.
+ * shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is the host's
+ * [MermaidConfiguration.workBudget], by default [WORK_BUDGET], about 90 times the most any Mermaid
+ * corpus diagram uses; the deadline is time spent working on the render thread ([RenderControl.phase]),
+ * never time spent waiting for it. [clock] is [System.nanoTime] but in tests.
  */
 internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long, val clock: () -> Long = System::nanoTime) {
     companion object {
         const val DEADLINE_MS: Long = 2_000L
         const val WORK_BUDGET: Long = 50_000_000L
-        val DEFAULT = RenderLimits(DEADLINE_MS * 1_000_000L, WORK_BUDGET)
+
+        /** The deadline, and [MermaidConfiguration.workBudget] as it is now (no limit when null). */
+        val DEFAULT: RenderLimits
+            get() = RenderLimits(DEADLINE_MS * 1_000_000L, MermaidConfiguration.workBudget ?: Control.UNLIMITED)
     }
 }
 
@@ -334,7 +351,7 @@ internal data class RenderKey(
     val direction: FlowDirection?,
     val fingerprint: String,
     val fontSize: Double,
-    val target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    val target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     val priorFlipped: Boolean = false,
     val hold: Boolean = false,
 )
@@ -355,14 +372,32 @@ internal sealed class RenderResult {
  * The parse is already done: the request carries it.
  */
 internal object RenderPipeline {
-    /** One shared core instance with the default limits. */
-    val merfolk: Merfolk = Merfolk()
+    /** One shared core instance, with [MermaidConfiguration.limits] (the default limits unless the host set them). */
+    @Volatile
+    var merfolk: Merfolk = Merfolk()
+        private set
 
     /**
      * Process-wide scene cache (section 9), by count and by weight. Failed, cancelled and stopped
      * renders are never cached.
      */
     private val cache = SceneCache(64)
+
+    /** How many scenes [cache] keeps ([MermaidConfiguration.cacheSize]). */
+    var cacheCapacity: Int
+        get() = cache.capacity
+        set(value) {
+            cache.capacity = value
+        }
+
+    /**
+     * New limits for the streams and renders that start from now on; the caches' parses and scenes
+     * were made under the old ones.
+     */
+    fun configure(limits: Limits) {
+        merfolk = Merfolk(limits)
+        clearCache()
+    }
 
     /**
      * Process-wide parse cache of complete sources: a list row scrolled back parses once. Streamed
@@ -403,10 +438,10 @@ internal object RenderPipeline {
         if (request.source.isBlank()) return RenderResult.Empty(EstimatedSize.ZERO)
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
         // is missing or cut short. While streaming, the session has held errors back already.
-        if (request.isFinal && request.parse.hasErrors) return RenderResult.Failed(request.diagnostics)
+        if (request.isComplete && request.parse.hasErrors) return RenderResult.Failed(request.diagnostics)
         if (model == null || model.isEmpty) {
             // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
-            return if (request.isFinal && request.diagnostics.isNotEmpty()) {
+            return if (request.isComplete && request.diagnostics.isNotEmpty()) {
                 RenderResult.Failed(request.diagnostics)
             } else {
                 RenderResult.Empty(EstimatedSize.ZERO)
@@ -435,6 +470,8 @@ internal object RenderPipeline {
         val result = merfolk.scene(model, measurer, theme, control, key.target.viewport(key.hold), key.target.policy, prior, key.target.now)
         val scene = result.scene
         if (scene == null) {
+            // Stopped by the host: the view keeps what it shows. Over the work budget
+            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics.
             if (control.stopReason == StopReason.CANCELLED) {
                 MermaidDebug.cancelledCounter.incrementAndGet()
                 return RenderResult.Cancelled
@@ -450,19 +487,22 @@ internal object RenderPipeline {
     }
 
     private fun diagram(scene: Scene, request: StreamRequest, stream: Long, lineage: Long, prepared: PreparedScene?): MermaidDiagram =
-        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isFinal, stream, lineage).also {
+        MermaidDiagram(
+            scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isComplete, stream, lineage,
+            type = request.model?.diagramType ?: DiagramType("diagram"),
+        ).also {
             it.prepared = prepared
         }
 
-    /** Renders a complete [source] now, on this thread, for [target]. For tests. */
+    /** Renders a complete [source] now, on this thread, for [target]: `MermaidDiagram.render`, and tests. */
     fun renderComplete(
         source: String,
         measurer: TextMeasurer,
         style: MermaidStyle,
         control: Control = Control(),
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): RenderResult {
-        val step = StreamingSession(merfolk).update(source, true) as StreamStep.Render
+        val step = StreamingSession(merfolk).update(source, true) as? StreamStep.Render ?: return RenderResult.Empty(EstimatedSize.ZERO)
         return render(step.request, MermaidRendering.key(step.request, measurer, style, target), measurer, style.theme(), control)
     }
 
@@ -518,8 +558,17 @@ internal object RenderPipeline {
  * limit, 40,800 units), so 64 by count alone could hold a quarter of a gigabyte. A unit is 100 to
  * 130 bytes on the JVM and 160 to 250 in Swift; the default cap keeps the cache near 12 MB here.
  */
-internal class SceneCache(private val capacity: Int, private val maxWeight: Long = MAX_WEIGHT) {
+internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGHT) {
     class Entry(val scene: Scene, val prepared: PreparedScene?, val weight: Int)
+
+    /** At most this many scenes; a smaller value evicts the least recently used at once. */
+    @get:Synchronized
+    @set:Synchronized
+    var capacity: Int = capacity
+        set(value) {
+            field = value
+            trim()
+        }
 
     private val map = LinkedHashMap<RenderKey, Entry>(16, 0.75f, true)
     private var total = 0L
@@ -538,6 +587,11 @@ internal class SceneCache(private val capacity: Int, private val maxWeight: Long
         if (w > maxWeight) return
         map[key] = Entry(value, prepared, w)
         total += w
+        trim()
+    }
+
+    /** Drops the least recently used scenes until both bounds hold. */
+    private fun trim() {
         val eldest = map.entries.iterator()
         while ((map.size > capacity || total > maxWeight) && eldest.hasNext()) {
             total -= eldest.next().value.weight
@@ -642,7 +696,10 @@ internal class ParseCache(private val capacity: Int, private val maxUnits: Long)
  * The render step shared by [MermaidView] and the Compose `Mermaid()`: a synchronous answer when no
  * layout is needed, a cancellable background render, and the rule that turns a result into the next
  * [MermaidState]. Views get requests from a [MermaidStream] and keep one render in flight.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public object MermaidRendering {
     /**
      * The next state if it is known without a layout: a placeholder, an error, or a cached diagram
@@ -657,7 +714,7 @@ public object MermaidRendering {
         measurer: StaticLayoutTextMeasurer,
         style: MermaidStyle,
         current: MermaidState,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): MermaidState? {
         val key = key(request.core, measurer, style, target, prior(request, current))
         val result = RenderPipeline.quick(request.core, key, request.stream, request.lineage) ?: return null
@@ -671,7 +728,7 @@ public object MermaidRendering {
      */
     @JvmStatic
     @JvmOverloads
-    public fun pending(request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored): MermaidState =
+    public fun pending(request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED): MermaidState =
         if (current is MermaidState.Placeholder || !sameContent(current, request.lineage)) {
             MermaidState.Placeholder(EstimatedSize.of(request.core.model, target.viewport(streaming = false), target.policy))
         } else {
@@ -689,7 +746,7 @@ public object MermaidRendering {
         measurer: StaticLayoutTextMeasurer,
         style: MermaidStyle,
         current: MermaidState,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): MermaidState = next(
         renderResult(request.core, measurer, style, target, prior(request, current), request.stream, request.lineage),
         request.isComplete, current, request.lineage,
@@ -705,7 +762,7 @@ public object MermaidRendering {
         request: StreamRequest,
         measurer: TextMeasurer,
         style: MermaidStyle,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
         prior: AdaptationDecision? = null,
         stream: Long = 0L,
         lineage: Long = 0L,
@@ -792,14 +849,14 @@ public object MermaidRendering {
         request: StreamRequest,
         measurer: TextMeasurer,
         style: MermaidStyle,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
         prior: AdaptationDecision? = null,
     ): RenderKey {
         val direction = request.model?.direction
         val canFlip = direction == FlowDirection.LR || direction == FlowDirection.RL
         val priorFlipped = target.adaptive && canFlip && prior != null && prior.flipped
         val keyTarget = if (request.model is GanttModel) target else target.withoutClock()
-        return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isFinal)
+        return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isComplete)
     }
 
     /**

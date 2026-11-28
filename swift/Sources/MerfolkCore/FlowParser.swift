@@ -339,21 +339,27 @@ final class FlowParser: ProblemSink {
     /// The source already preprocessed by `Families.parse`, or nil to preprocess it here.
     private let prepared: MermaidSource?
 
-    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control(), prepared: MermaidSource? = nil) {
+    /// False when no Mermaid detector matched the source (`Families.parse` sends it here anyway): a
+    /// missing header is then an unknown diagram type, not a malformed flowchart header.
+    private let detected: Bool
+
+    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control(), prepared: MermaidSource? = nil, detected: Bool = true) {
         self.source = Array(source.utf16)
         self.mode = mode
         self.limits = limits
         self.control = control
         self.prepared = prepared
+        self.detected = detected
     }
 
     /// The same parser over UTF-16 units `Families.parse` already has.
-    init(units source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, prepared: MermaidSource) {
+    init(units source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, prepared: MermaidSource, detected: Bool = true) {
         self.source = source
         self.mode = mode
         self.limits = limits
         self.control = control
         self.prepared = prepared
+        self.detected = detected
     }
 
     func parse() -> ParseResult {
@@ -649,13 +655,25 @@ final class FlowParser: ProblemSink {
 
     // ---- Header ----
 
+    /// `MF1001`'s message for a source without a flowchart header, `found` being its first line (cut at
+    /// 24 UTF-16 units) or nil when it is empty. With no Mermaid detector matched it is an unknown
+    /// diagram type; a source Mermaid reads as a flowchart (`graphs TD`) has a malformed header.
+    private func headerMessage(_ found: String?) -> String {
+        switch (detected, found) {
+        case (true, let found?): "Expected a 'flowchart' or 'graph' header; found '\(found)'"
+        case (true, nil): "Expected a 'flowchart' or 'graph' header; the source is empty"
+        case (false, let found?): "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '\(found)'"
+        case (false, nil): "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'"
+        }
+    }
+
     private func parseHeader() {
         let graph = peek()
         if !(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != .GRAPH {
             var end = 0
             while end < text.count - 1 && char(end) != ch("\n") { end += 1 }
-            let first = end > 0 ? "found '" + slice(0, codePointEnd(0, min(end, 24))) + "'" : "the source is empty"
-            fatal(.notAFlowchart, "Expected a 'flowchart' or 'graph' header; \(first)", 0, end, true)
+            let found: String? = end > 0 ? slice(0, codePointEnd(0, min(end, 24))) : nil
+            fatal(.unknownDiagramType, headerMessage(found), 0, end, true)
             return
         }
         consume()

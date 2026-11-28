@@ -29,18 +29,19 @@ import os
 ///
 /// A value type holding only `Sendable` values. Every call builds its own fonts and typesetters,
 /// so it is safe to call from any thread at once.
-public struct CoreTextMeasurer: Hashable, Sendable {
-    public let font: MermaidFont
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package struct CoreTextMeasurer: Hashable, Sendable {
+    package let font: MermaidFont
     /// The text-size setting the scale came from.
-    public let contentSizeCategory: UIContentSizeCategory
+    package let contentSizeCategory: UIContentSizeCategory
     /// The text locale, for line breaking and glyph choice.
-    public let locale: Locale
+    package let locale: Locale
     /// Points per design point: the Dynamic Type scale (1 at the default `.large` size).
-    public let fontScale: Double
-    public let fingerprint: String
+    package let fontScale: Double
+    package let fingerprint: String
 
     /// A measurer for `contentSizeCategory` (`.unspecified` counts as the default, `.large`).
-    public init(font: MermaidFont = .system, contentSizeCategory: UIContentSizeCategory = .large, locale: Locale = .current) {
+    package init(font: MermaidFont = .system, contentSizeCategory: UIContentSizeCategory = .large, locale: Locale = .current) {
         let category = contentSizeCategory == .unspecified ? UIContentSizeCategory.large : contentSizeCategory
         let traits = UITraitCollection(preferredContentSizeCategory: category)
         let scale = Double(UIFontMetrics(forTextStyle: .body).scaledValue(for: 1000.0, compatibleWith: traits)) / 1000.0
@@ -48,7 +49,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
     }
 
     /// A measurer with an explicit scale, for tests.
-    public init(font: MermaidFont, contentSizeCategory: UIContentSizeCategory, locale: Locale, fontScale: Double) {
+    package init(font: MermaidFont, contentSizeCategory: UIContentSizeCategory, locale: Locale, fontScale: Double) {
         self.font = font
         self.contentSizeCategory = contentSizeCategory
         self.locale = locale
@@ -60,18 +61,17 @@ public struct CoreTextMeasurer: Hashable, Sendable {
     }
 
     /// A measurer for `traits`' text-size setting and the current locale.
-    public static func make(for traits: UITraitCollection, font: MermaidFont = .system) -> CoreTextMeasurer {
+    package static func make(for traits: UITraitCollection, font: MermaidFont = .system) -> CoreTextMeasurer {
         CoreTextMeasurer(font: font, contentSizeCategory: traits.preferredContentSizeCategory, locale: .current)
     }
 
     /// The font for text of design `size` and `weight`, at its scaled point size. Measuring and
     /// drawing both use this, so drawn lines have the measured widths.
-    public func ctFont(size: Double, weight: Int) -> CTFont { ctFont(size: size, style: TextStyle(weight: weight)) }
+    package func ctFont(size: Double, weight: Int) -> CTFont { ctFont(size: size, style: TextStyle(weight: weight)) }
 
     /// The font for a style run of design `size`: the label font at the style's weight, or the
     /// monospaced system font for code; slanted when italic.
-    @_spi(Preview)
-    public func ctFont(size: Double, style: TextStyle) -> CTFont {
+    package func ctFont(size: Double, style: TextStyle) -> CTFont {
         let pointSize = CGFloat(size * fontScale)
         var result: CTFont
         if style.role == .monospace {
@@ -114,8 +114,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
 
     /// `text` in regular body text of `weight`, with each style run of `spans` in its own font and
     /// the base writing direction of `direction`. Measuring and drawing both use this.
-    @_spi(Preview)
-    public func attributedString(_ text: String, size: Double, weight: Int, spans: [TextSpan], direction: TextDirection) -> CFAttributedString {
+    package func attributedString(_ text: String, size: Double, weight: Int, spans: [TextSpan], direction: TextDirection) -> CFAttributedString {
         let base = ctFont(size: size, weight: weight)
         guard let string = CFAttributedStringCreateMutable(nil, 0) else { return attributedString(text, font: base) }
         CFAttributedStringReplaceString(string, CFRange(location: 0, length: 0), text as CFString)
@@ -147,7 +146,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
 
     /// `text` with `font` and this measurer's language. Colour comes from the context when drawing,
     /// so lines built from this string can be drawn in either palette.
-    public func attributedString(_ text: String, font: CTFont) -> CFAttributedString {
+    package func attributedString(_ text: String, font: CTFont) -> CFAttributedString {
         let attributes: [CFString: Any] = [
             kCTFontAttributeName: font,
             kCTLanguageAttributeName: languageTag as CFString,
@@ -158,8 +157,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
     }
 
     /// Measures every request, in order (the core's `TextMeasurer` contract).
-    @_spi(Preview)
-    public func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+    package func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
         var fonts: [FontKey: CTFont] = [:]
         var result: [TextMeasurement] = []
         result.reserveCapacity(batch.count)
@@ -483,6 +481,5 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         }
     }
 }
-@_spi(Preview)
 extension CoreTextMeasurer: TextMeasurer {}
 #endif

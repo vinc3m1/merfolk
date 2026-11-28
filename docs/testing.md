@@ -8,6 +8,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T19:10-08:00 (the gates in `.github/workflows/gates.yml` instead of steps in ci.yml's jobs; the Swift performance gate on Linux; coverage and the iOS size gate nightly; the first mutation runs' results)
 - **Revised**: 2026-11-27T19:40-08:00 (the gates folded into this document: their rows in the overview table and the CI costs, the stage map's rule for their tools, the four workflows; `MERFOLK_CONFORMANCE_ONLY` beside `MERFOLK_FAMILIES`; the scheduled full CI run is weekly)
 - **Revised**: 2026-11-27T21:15-08:00 (after the first CI run: the iOS golden with Han characters checked only where the simulator draws them; the Gantt fuzz finding fixed, so fuzz triage no longer names it)
+- **Revised**: 2026-11-27T23:45-08:00 (the worst-case timing tests' row: the design review's slow inputs in `AdversarialInputTest` and `AdversarialInputTests`, and as fuzz seeds in `fuzz-regressions`)
 
 ## Overview
 
@@ -16,6 +17,7 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Layer | What it guards | Where it runs | CI minutes (Linux / macOS) | Updating expectations |
 |---|---|---|---|---|
 | Unit tests, both cores | each component's own rules | PR (core code), main | inside the core jobs | edit the test |
+| Worst-case timing tests, both cores | inputs under the limits that once took seconds stay fast, in CPU time so parallel tests do not count: `FlowParserTest`, `GanttSceneTest` and `AdversarialInputTest` (Markdown labels that never close, the label length limit, `classDef` on thousands of elements, journeys with thousands of actors, thousands of sequence activations, a 20,000,000-unit source), each with its Swift twin; the same shapes, small, are `conformance/fixtures/fuzz-regressions` fixtures, so both fuzzers start from them | PR (core code), main | inside the core jobs | none: a slow input is a bug; add each one found |
 | Conformance corpus (~6,180 fixtures) | parse, model, layout, scene, streaming, phone fit and estimate output of both cores, byte for byte the same files, geometry exact | PR (scoped to the changed families), main | Kotlin core job ~8, Swift core job ~13 (with everything below marked "core jobs") | both regenerators, review the diff (fixture-diff) |
 | Regenerators leave git clean | the committed corpus is exactly what each language writes | PR (core code, fixtures), main | in the core jobs | run the regenerator, commit |
 | Scene digests (~4,900 harvested Mermaid diagrams) | real-diagram scenes of every family, phone width and unbounded | PR, main (core jobs) | in the core jobs | the regenerators rewrite `scene-digests.json` |

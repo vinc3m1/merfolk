@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { diffRenderables, renderables } from './scene-svg.mjs';
+import { diffRenderables, pairRenderables, renderables } from './scene-svg.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -65,10 +65,14 @@ export function stageSummary(stage, before, after) {
   const rb = renderables(stage, after);
   const parts = [];
   if (ra.length !== rb.length) parts.push(`${ra.length} → ${rb.length} cases`);
-  for (let i = 0; i < Math.max(ra.length, rb.length); i++) {
-    const a = ra[i];
-    const b = rb[i];
-    if (!a || !b || a.kind !== b.kind) continue;
+  const many = ra.length > 1 || rb.length > 1;
+  let reordered = false;
+  for (const { a, b } of pairRenderables(ra, rb)) {
+    if (a && b && a.index !== b.index) reordered = true;
+    if (!a) { parts.push(`case ${b.index} added`); continue; }
+    if (!b) { parts.push(`case ${a.index} removed`); continue; }
+    const name = many ? (a.index === b.index ? `case ${b.index} ` : `case ${b.index} (was ${a.index}) `) : '';
+    if (a.kind !== b.kind) { parts.push(`${name}drawn as ${b.kind}, was ${a.kind}`); continue; }
     const d = diffRenderables(a, b);
     const bits = [];
     if (d.size) bits.push(`size ${d.size.before.width}×${d.size.before.height} → ${d.size.after.width}×${d.size.after.height}`);
@@ -76,8 +80,9 @@ export function stageSummary(stage, before, after) {
     if (c) bits.push(c);
     if (d.palette.length) bits.push(`${d.palette.length} palette colour${d.palette.length === 1 ? '' : 's'}`);
     if (d.loose) bits.push('ungrouped ops');
-    if (bits.length) parts.push((ra.length > 1 ? `case ${i + 1} ` : '') + bits.join(', '));
+    if (bits.length) parts.push(name + bits.join(', '));
   }
+  if (parts.length === 0 && reordered && ra.length === rb.length) parts.push('cases reordered');
   if (parts.length === 0) parts.push(JSON.stringify(before) === JSON.stringify(after) ? 'unchanged' : 'other fields');
   return `${stage}: ${parts.join('; ')}`;
 }

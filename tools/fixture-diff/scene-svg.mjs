@@ -480,21 +480,71 @@ export function diffLayouts(a, b) {
   return result;
 }
 
-/** The pictures a stage file holds: `[{label, kind: 'scene'|'layout', data}]` (adapt.json: one per viewport case). */
+/**
+ * The pictures a stage file holds: `[{label, kind: 'scene'|'layout', data, key, index}]` (adapt.json: one
+ * per viewport case, `index` its 1-based place in the file). `key` names what the picture is of, so
+ * pairRenderables can match a before picture with its after picture when cases are added, removed or
+ * reordered: an adapt case's widthClass, minTextSize, streaming, policy and prior, with a running count
+ * for cases that share them.
+ */
 export function renderables(stage, json) {
   if (json == null) return [];
-  if (stage === 'scene') return [{ label: 'scene', kind: 'scene', data: json }];
-  if (stage === 'layout') return [{ label: 'layout', kind: 'layout', data: json }];
+  if (stage === 'scene') return [{ label: 'scene', kind: 'scene', data: json, key: 'scene', index: 1 }];
+  if (stage === 'layout') return [{ label: 'layout', kind: 'layout', data: json, key: 'layout', index: 1 }];
   if (stage === 'adapt' && Array.isArray(json)) {
+    const seen = new Map();
     return json.map((c, i) => {
       const width = c.widthClass || '?';
       const label = `case ${i + 1}: ${width}${c.policy ? ', ' + c.policy : ''}${c.streaming ? ', streaming' : ''}${c.prior ? ', prior' : ''}`;
-      if (c.scene) return { label, kind: 'scene', data: c.scene };
-      if (c.layout) return { label, kind: 'layout', data: c.layout };
+      const base = JSON.stringify([c.widthClass ?? null, c.minTextSize ?? null, !!c.streaming, c.policy ?? null, c.prior ?? null]);
+      const n = (seen.get(base) || 0) + 1;
+      seen.set(base, n);
+      const key = `${base}#${n}`;
+      if (c.scene) return { label, kind: 'scene', data: c.scene, key, index: i + 1 };
+      if (c.layout) return { label, kind: 'layout', data: c.layout, key, index: i + 1 };
       return null;
     }).filter(Boolean);
   }
   return [];
+}
+
+/**
+ * Before and after pictures matched by `key`, not by position: `[{a, b}]` with `a` or `b` null for a
+ * case only one side has. In the after side's order, each before-only case placed where it stood.
+ */
+export function pairRenderables(ra, rb) {
+  const byKey = new Map(ra.map((r, i) => [r.key, i]));
+  const afterKeys = new Set(rb.map((r) => r.key));
+  const used = new Set();
+  const pairs = [];
+  let next = 0; // the next before picture not yet placed
+  const flushBefore = (upTo) => {
+    for (; next < upTo; next++) {
+      if (used.has(next) || afterKeys.has(ra[next].key)) continue; // matched, now or later
+      used.add(next);
+      pairs.push({ a: ra[next], b: null });
+    }
+  };
+  for (const b of rb) {
+    const i = byKey.get(b.key);
+    if (i === undefined) { pairs.push({ a: null, b }); continue; }
+    flushBefore(i);
+    used.add(i);
+    pairs.push({ a: ra[i], b });
+  }
+  flushBefore(ra.length);
+  return pairs;
+}
+
+/** A pair's heading: the after side's label, saying where the before case stood when that differs. */
+export function pairLabel(a, b) {
+  const r = b || a;
+  if (r.label === r.kind && r.key === r.kind) return r.label;
+  let label = r.label;
+  if (a && b && a.index !== b.index) label += ` (case ${a.index} before)`;
+  if (!a) label += ', added';
+  if (!b) label += ', removed';
+  return label;
 }
 
 /** One renderable as SVG. */

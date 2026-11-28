@@ -2,7 +2,7 @@
 // (imports and exports dropped), with the data in <script id="data">. Pictures are drawn on demand,
 // when a fixture is opened, so a report of hundreds of fixtures opens at once.
 
-import { diffRenderables, renderables, renderableToSvg } from './scene-svg.mjs';
+import { diffRenderables, pairLabel, pairRenderables, renderables, renderableToSvg } from './scene-svg.mjs';
 
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -301,9 +301,9 @@ function buildDiffBody(fx, body) {
   for (const p of fx.pictures) {
     const ra = renderables(p.stage, p.before);
     const rb = renderables(p.stage, p.after);
-    for (let i = 0; i < Math.max(ra.length, rb.length); i++) {
-      const label = `${p.stage}.json${(ra[i] || rb[i]).label !== p.stage ? ' · ' + (rb[i] || ra[i]).label : ''}`;
-      body.append(pair(label, ra[i] || null, rb[i] || null));
+    for (const { a, b } of pairRenderables(ra, rb)) {
+      const name = pairLabel(a, b);
+      body.append(pair(`${p.stage}.json${name !== p.stage ? ' · ' + name : ''}`, a, b));
     }
   }
   if (fx.picturesOmitted) body.append(h('p', { class: 'muted' }, 'Pictures left out: the report reached its picture limit (--max-pictures). The JSON diffs are below.'));

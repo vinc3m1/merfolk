@@ -8,8 +8,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildDiffData } from '../fixture-diff.mjs';
-import { html, markdownSummary } from '../report.mjs';
-import { diffLayouts, diffScenes, layoutToSvg, renderables, renderableToSvg, sceneToSvg, styleRuns } from '../scene-svg.mjs';
+import { html, markdownSummary, stageSummary } from '../report.mjs';
+import {
+  diffLayouts, diffScenes, layoutToSvg, pairLabel, pairRenderables, renderables, renderableToSvg, sceneToSvg, styleRuns,
+} from '../scene-svg.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -70,6 +72,32 @@ test('every op kind is drawn as the renderers draw it', () => {
   assert.match(svg, /direction="rtl" unicode-bidi="embed"/);
   assert.match(svg, /<g transform="rotate\(-90 20 12.5\)"><text[^>]*>Supercalif-<\/text><text[^>]*>ragilistic<\/text><\/g>/);
   assert.match(sceneToSvg(s, { scheme: 'dark' }), /fill="#000000"\/>/, 'dark palette');
+});
+
+test('adapt cases pair by viewport, not by position', () => {
+  const sc = (w) => scene([rectGroup('node:A', 10, 10)], [el('node:A', 10, 10)], { width: w });
+  const c = (widthClass, policy, w, extra = {}) => ({ widthClass, minTextSize: 11, streaming: false, policy, prior: null, reading: [], report: {}, scene: sc(w), ...extra });
+  const before = [c('w360', 'adaptive', 300), c('w600', 'adaptive', 500), c('w360', 'asAuthored', 400), c('w1000', 'adaptive', 900)];
+
+  // One case inserted at the front: only that case is reported, and the rest pair with themselves.
+  const inserted = [c('w480', 'adaptive', 450), ...before];
+  assert.equal(stageSummary('adapt', before, inserted), 'adapt: 4 → 5 cases; case 1 added');
+  const pairs = pairRenderables(renderables('adapt', before), renderables('adapt', inserted));
+  assert.deepEqual(pairs.map(({ a, b }) => [a && a.index, b && b.index]), [[null, 1], [1, 2], [2, 3], [3, 4], [4, 5]]);
+  assert.equal(pairLabel(pairs[0].a, pairs[0].b), 'case 1: w480, adaptive, added');
+  assert.equal(pairLabel(pairs[1].a, pairs[1].b), 'case 2: w360, adaptive (case 1 before)');
+
+  // One removed from the middle, one changed: the removed one stays where it stood.
+  const removed = [before[0], before[2], { ...before[3], scene: sc(950) }];
+  assert.equal(stageSummary('adapt', before, removed), 'adapt: 4 → 3 cases; case 2 removed; case 3 (was 4) size 900×100 → 950×100');
+  assert.deepEqual(pairRenderables(renderables('adapt', before), renderables('adapt', removed)).map(({ a, b }) => [a && a.index, b && b.index]), [[1, 1], [2, null], [3, 2], [4, 3]]);
+
+  // Reordered: nothing changed. Duplicate keys pair in order.
+  assert.equal(stageSummary('adapt', before, [before[3], before[1], before[0], before[2]]), 'adapt: cases reordered');
+  const twins = [c('w360', 'adaptive', 300), c('w360', 'adaptive', 310)];
+  assert.equal(stageSummary('adapt', twins, [twins[0], c('w360', 'adaptive', 320)]), 'adapt: case 2 size 310×100 → 320×100');
+  // A different prior is a different case.
+  assert.equal(stageSummary('adapt', [c('w360', 'adaptive', 300)], [c('w360', 'adaptive', 300, { prior: { width: 1 } })]), 'adapt: case 1 added; case 1 removed');
 });
 
 test('style runs: the later span wins, and a surrogate pair stays whole', () => {

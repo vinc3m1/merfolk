@@ -1,0 +1,375 @@
+// MermaidUIView's render loop on the iOS Simulator: content identity (a reused cell never shows, reads out
+// or taps the previous diagram; an edit keeps its last good one), the parse off the main thread with a
+// cached first frame, the deadline, taps on pinned labels, culling, the bounded error message, no
+// full-size backing stores for a very tall diagram, and Dynamic Type through a trait override. Mirrors
+// merfolk-android's MermaidViewContentTest.kt and merfolk-compose's MermaidContentTest.kt.
+#if canImport(UIKit)
+import Foundation
+import SwiftUI
+import Testing
+import UIKit
+@_spi(Preview) import MerfolkCore
+@_spi(Preview) @testable import MerfolkUIKit
+@testable import MerfolkSwiftUI
+
+@MainActor
+struct ContentIdentityTests {
+    /// A window with `view` pinned to its top, `width` wide, sized by Auto Layout.
+    func host(_ view: UIView, width: CGFloat = 390) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        view.translatesAutoresizingMaskIntoConstraints = false
+        root.view.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: root.view.topAnchor),
+            view.leadingAnchor.constraint(equalTo: root.view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: root.view.trailingAnchor),
+        ])
+        window.isHidden = false
+        window.layoutIfNeeded()
+        return window
+    }
+
+    func waitUntil(_ seconds: Double = 20, _ condition: () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition() {
+            if Date() > deadline { return false }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        return true
+    }
+
+    func isReady(_ view: MermaidUIView) -> Bool {
+        if case .ready = view.state { return true }
+        return false
+    }
+
+    func isFailed(_ view: MermaidUIView) -> Bool {
+        if case .failed = view.state { return true }
+        return false
+    }
+
+    func unique(_ source: String) -> String { source + "\n%% \(UUID().uuidString)\n" }
+
+    let goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]"
+
+    /// The centre of `element` in view points.
+    func centre(_ view: MermaidUIView, _ element: MermaidElement) throws -> CGPoint {
+        let fit = try #require(view.diagramFit())
+        let r = fit.toView(element.frame)
+        return CGPoint(x: r.midX, y: r.midY)
+    }
+
+    func accessibilityChildren(_ view: MermaidUIView) -> Int { (view.accessibilityElements ?? []).count }
+
+    @Test func aReusedCellNeverShowsOrTapsThePreviousDiagram() async throws {
+        let view = MermaidUIView()
+        var taps: [MermaidTapEvent] = []
+        view.onTap = { taps.append($0) }
+        let window = host(view)
+        defer { window.isHidden = true }
+        view.setSource(unique(goodA))
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let a = try #require(view.diagram?.elements.first { $0.id == "node:A" })
+        let point = try centre(view, a)
+        #expect(view.element(at: point, tolerance: 12)?.id == "node:A")
+        #expect(accessibilityChildren(view) > 0)
+        // Bound to an unrelated message whose diagram is broken: A goes on this turn, before any render.
+        view.setSource(unique("info\n"))
+        #expect(view.diagram == nil, "the previous diagram is gone at once")
+        if case .placeholder = view.state {} else { Issue.record("not a placeholder: \(view.state)") }
+        #expect(view.element(at: point, tolerance: 12) == nil, "no tap reaches the previous diagram")
+        #expect(accessibilityChildren(view) == 0)
+        #expect(view.accessibilityLabel == nil)
+        // Once B has failed, still nothing of A: not behind the error, not read out, not tapped.
+        #expect(await waitUntil { isFailed(view) })
+        guard case .failed(_, let lastGood) = view.state else { return }
+        #expect(lastGood == nil)
+        #expect(view.element(at: point, tolerance: 12) == nil)
+        #expect(accessibilityChildren(view) == 0)
+        #expect(view.accessibilityLabel?.hasPrefix("Diagram error. MF1001") == true)
+        #expect(taps.isEmpty)
+    }
+
+    @Test func anEditToAnIncompleteSourceKeepsItsLastGoodDiagram() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        let source = unique(goodA)
+        view.setSource(source)
+        #expect(await waitUntil { isReady(view) })
+        let good = try #require(view.diagram)
+        // The text goes on with a statement that is not finished yet: what is drawn stays.
+        let incomplete = source + "  C --> D[\"op"
+        view.setSource(incomplete, isComplete: false)
+        #expect(view.diagram === good)
+        #expect(await waitUntil { view.diagram?.isPartial == true })
+        let shownBefore = try #require(view.diagram)
+        #expect(shownBefore.elements.map(\.id) == good.elements.map(\.id))
+        // The text goes on into an error (past the edge limit): the same content, so A stays behind the error.
+        view.setSource(incomplete + "\"]\n" + (0...500).map { "  e\($0) --> f\($0)\n" }.joined())
+        #expect(await waitUntil { isFailed(view) })
+        guard case .failed(let diagnostics, let lastGood) = view.state else { return }
+        #expect(diagnostics.first { $0.severity == .error }?.code == .tooManyEdges)
+        #expect(lastGood === shownBefore)
+        window.layoutIfNeeded()
+        let a = try #require(lastGood?.elements.first { $0.id == "node:A" })
+        #expect(view.element(at: try centre(view, a), tolerance: 12)?.id == "node:A")
+        #expect(accessibilityChildren(view) > 0)
+    }
+
+    @Test func aContentIDKeepsTheLastGoodDiagramAcrossAnEditInTheMiddle() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        let source = unique(goodA)
+        view.setSource(source, contentID: "doc-1")
+        #expect(await waitUntil { isReady(view) })
+        let good = try #require(view.diagram)
+        // An edit in the middle that breaks it: with the id, still the same document.
+        let broken = source.replacingOccurrences(of: "flowchart TD", with: "flowchar TD")
+        view.setSource(broken, contentID: "doc-1")
+        #expect(view.diagram === good)
+        #expect(await waitUntil { isFailed(view) })
+        #expect(view.diagram === good)
+        // Another id is other content, even with the same text.
+        view.setSource(broken, contentID: "doc-2")
+        #expect(view.diagram == nil)
+        #expect(await waitUntil { isFailed(view) })
+        #expect(view.diagram == nil)
+        #expect(view.contentID == AnyHashable("doc-2"))
+        // Cleared for reuse: nothing at all.
+        view.clear()
+        if case .placeholder = view.state {} else { Issue.record("not a placeholder") }
+        #expect(view.source.isEmpty)
+        #expect(view.contentID == nil)
+    }
+
+    @Test func theSwiftUIViewNeverShowsThePreviousContent() async throws {
+        let model = SourceModel()
+        model.source = unique(goodA)
+        var states: [MermaidState] = []
+        let root = SourceHost(model: model).onMermaidStateChange { states.append($0) }
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        #expect(await waitUntil { if case .ready = states.last { true } else { false } })
+        let a = states.last?.diagram
+        let before = states.count
+        model.source = unique("info\n")
+        #expect(await waitUntil { if case .failed = states.last { true } else { false } })
+        let after = states[before...]
+        #expect(after.allSatisfy { $0.diagram == nil || $0.diagram !== a })
+        guard case .failed(_, nil) = states.last else {
+            Issue.record("the previous diagram is kept: \(String(describing: states.last))")
+            return
+        }
+    }
+
+    @Test func theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() async throws {
+        let source = unique(goodA)
+        let first = MermaidUIView()
+        let window = host(first)
+        defer { window.isHidden = true }
+        first.setSource(source)
+        // setSource returned without parsing: the render parses, on the render queue.
+        #expect(!RenderPipeline.hasParse(source))
+        if case .placeholder = first.state {} else { Issue.record("not a placeholder: \(first.state)") }
+        #expect(await waitUntil { isReady(first) })
+        #expect(first.renderCount == 1)
+        // A second cell with the same source: from the parse and scene caches, no render at all. Other
+        // tests render in parallel and can evict both caches meanwhile, so the first view draws it again
+        // (from the caches, or once more) just before: no await between that and the second cell.
+        var attempts = 0
+        var second = MermaidUIView()
+        while attempts < 3 {
+            attempts += 1
+            first.setSource("")
+            first.setSource(source)
+            #expect(await waitUntil { isReady(first) })
+            let builds = MermaidDebug.sceneBuilds
+            second = MermaidUIView()
+            second.setSource(source)
+            _ = second.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity))
+            if isReady(second) || MermaidDebug.sceneBuilds != builds { break }
+        }
+        #expect(isReady(second), "ready when sized: \(second.state)")
+        #expect(second.renderCount == 0)
+        #expect(second.diagram?.elements.map(\.id) == first.diagram?.elements.map(\.id))
+    }
+
+    @Test func aRenderPastItsDeadlineFailsWithMF3011() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        view.renderLimits = RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget)
+        view.setSource(unique(goodA))
+        #expect(await waitUntil { isFailed(view) })
+        guard case .failed(let diagnostics, _) = view.state else { return }
+        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
+        #expect(view.state.message?.hasPrefix("MF3011: Stopped after the render deadline of 0 ms") == true)
+        // With time again, a restart (a new text size) draws it.
+        view.renderLimits = .standard
+        view.contentSizeCategoryOverride = .extraLarge
+        #expect(await waitUntil { isReady(view) })
+    }
+
+    @Test func aTapOnThePinnedParticipantRowHitsTheParticipantNotWhatItCovers() async throws {
+        let messages = (1...40).map { "  Alice->>Bob: message number \($0)" }.joined(separator: "\n")
+        let view = MermaidUIView()
+        var taps: [MermaidTapEvent] = []
+        view.onTap = { taps.append($0) }
+        // In a scrolling parent, as in a list.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        let scroll = UIScrollView(frame: window.bounds)
+        root.view.addSubview(scroll)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            view.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            view.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            view.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+        ])
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.setSource(unique("sequenceDiagram\n  participant Alice\n  participant Bob\n\(messages)"))
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.hasStickyHeader)
+        let header = try #require(d.scene.stickyHeader)
+        let alice = try #require(d.elements.first { $0.label.contains("Alice") && $0.kind == .node })
+        let bob = try #require(d.elements.first { $0.label.contains("Bob") && $0.kind == .node })
+        // Between the two boxes, further from both than a tap's tolerance.
+        let between = (alice.frame.maxX + bob.frame.minX) / 2
+        #expect(bob.frame.minX - alice.frame.maxX > 2 * 12 + 2)
+        let fit = try #require(view.diagramFit())
+        var gap: CGPoint?
+        for by in stride(from: 300, to: 2400, by: 37) {
+            scroll.contentOffset = CGPoint(x: 0, y: CGFloat(by))
+            window.layoutIfNeeded()
+            let y = CGFloat(by) + CGFloat((header.top + header.bottom) / 2) * fit.scale
+            let p = CGPoint(x: fit.offsetX + between * fit.scale, y: y)
+            let under = fit.toDiagram(p)
+            if d.hitTest(x: Double(under.x), y: Double(under.y), tolerance: 0)?.kind == .edge {
+                gap = p
+                break
+            }
+        }
+        let point = try #require(gap, "a message under the pinned row")
+        // The pinned row covers that message: a tap there hits nothing.
+        #expect(view.element(at: point, tolerance: 12) == nil)
+        // A tap on Alice's pinned box hits Alice.
+        let aliceX = fit.toView(alice.frame).midX
+        #expect(view.element(at: CGPoint(x: aliceX, y: point.y), tolerance: 12)?.id == alice.id)
+    }
+
+    @Test func aZoomedInDiagramDrawsOnlyWhatShows() async throws {
+        let source = unique("flowchart TD\n" + (0..<40).map { "  n\($0)[Node \($0)] --> n\($0 + 1)[Node \($0 + 1)]" }.joined(separator: "\n"))
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        view.setSource(source)
+        #expect(await waitUntil { isReady(view) })
+        let d = try #require(view.diagram)
+        let renderer = SceneRenderer(measurer: TestSupport.measurer)
+        // The whole diagram, then a corner of it: far fewer ops drawn.
+        let all = UIGraphicsImageRenderer(size: d.size).image { ctx in renderer.draw(d, in: ctx.cgContext, dark: false) }
+        #expect(all.size.width > 0)
+        let total = renderer.lastDrawnOps
+        _ = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200)).image { ctx in renderer.draw(d, in: ctx.cgContext, dark: false) }
+        #expect(renderer.lastDrawnOps < total / 2, "\(renderer.lastDrawnOps) of \(total)")
+    }
+
+    @Test func theDefaultErrorStaysAFewLinesHoweverLongTheSourceLine() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        // One very long broken line: the error quotes it.
+        view.setSource(unique("info " + String(repeating: "x", count: 20_000)))
+        #expect(await waitUntil { isFailed(view) })
+        window.layoutIfNeeded()
+        let frame = try #require(view.errorMessageFrame)
+        #expect(frame.height <= ErrorMessageView.maxHeight)
+        #expect(view.bounds.height <= 64.5)
+    }
+
+    @Test func aVeryTallDiagramHasNoFullSizeBackingStore() async throws {
+        // About 5,000 points tall at the readable fit, in a scrolling parent.
+        let messages = (1...120).map { "  Alice->>Bob: message number \($0)" }.joined(separator: "\n")
+        let view = MermaidUIView()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        let scroll = UIScrollView(frame: window.bounds)
+        root.view.addSubview(scroll)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            view.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            view.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            view.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+        ])
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.setSource(unique("sequenceDiagram\n  participant Alice\n  participant Bob\n\(messages)"))
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        #expect(view.bounds.height > 3 * window.bounds.height, "tall: \(view.bounds.height)")
+        scroll.contentOffset = CGPoint(x: 0, y: view.bounds.height / 2)
+        window.layoutIfNeeded()
+        view.displayNow()
+        // The view itself draws nothing (its background is a layer colour)...
+        #expect(view.layer.contents == nil)
+        // ...the pinned overlay is only what shows...
+        #expect(view.stickyFrame.height <= window.bounds.height + 1)
+        // ...and the zoomed view, rasterised within its budget, has the sharp part only where it shows.
+        let d = try #require(view.diagram)
+        #expect(view.backingScale * view.backingScale * d.size.width * d.size.height <= DiagramViewport.maxBackingPixels * 1.01)
+        if let detail = view.detailFrame {
+            #expect(detail.width * detail.height * 9 <= DiagramViewport.maxBackingPixels * 1.01)
+        }
+    }
+
+    @Test func aTraitOverrideOfTheTextSizeRendersAgain() async throws {
+        guard #available(iOS 17.0, *) else { return }
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        view.setSource(unique(goodA))
+        #expect(await waitUntil { isReady(view) })
+        let small = try #require(view.diagram)
+        // A parent's trait override, not the app's setting: only this view's traits change.
+        view.superview?.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+        window.layoutIfNeeded()
+        #expect(await waitUntil { view.diagram != nil && view.diagram !== small })
+        let big = try #require(view.diagram)
+        // Short labels sit in nodes at their least width: the text is taller.
+        #expect(big.height > small.height)
+    }
+
+    @Test func memoryWarningsAreObserved() {
+        _ = MermaidUIView()
+        #expect(RenderPipeline.observesMemoryWarnings)
+    }
+}
+
+@MainActor
+final class SourceModel: ObservableObject {
+    @Published var source = ""
+}
+
+struct SourceHost: View {
+    @ObservedObject var model: SourceModel
+
+    var body: some View { MermaidView(model.source) }
+}
+#endif

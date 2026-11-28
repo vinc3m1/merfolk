@@ -61,21 +61,29 @@ struct SceneRendererTests {
             let palette = dark ? Theme.neoLite.dark : Theme.neoLite.light
             #expect(near(rgb(palette.color(Tokens.nodeBorder)), pixels.at(left + 10, top)), "outline dark=\(dark)")
         }
-        // Default colours again: still the same prepared scene.
+        // Default colours again: still the same prepared scene, the one the render made.
         _ = TestSupport.draw(d, dark: false, renderer: renderer)
-        #expect(renderer.prepareCount == 1)
+        #expect(renderer.prepareCount == 0)
     }
 
     @Test func aSchemeSwitchReusesThePreparedPaths() throws {
+        // The render prepared the paths and lines with the scene, off the main thread: the renderer
+        // never builds them.
         let d = try #require(TestSupport.diagram("flowchart LR\n  A --> B\n  B -.-> C\n"))
+        #expect(d.prepared != nil)
         let renderer = SceneRenderer(measurer: TestSupport.measurer)
         let draws = MermaidDebug.draws
         _ = TestSupport.draw(d, dark: false, renderer: renderer)
         _ = TestSupport.draw(d, dark: true, renderer: renderer)
         _ = TestSupport.draw(d, dark: false, renderer: renderer)
-        #expect(renderer.prepareCount == 1)
+        #expect(renderer.prepareCount == 0)
         #expect(renderer.drawCount == 3)
         #expect(MermaidDebug.draws >= draws + 3)
+        // A diagram that came without them is prepared once, on its first draw.
+        let bare = MermaidDiagram(d.scene, d.diagnostics)
+        _ = TestSupport.draw(bare, dark: false, renderer: renderer)
+        _ = TestSupport.draw(bare, dark: true, renderer: renderer)
+        #expect(renderer.prepareCount == 1)
     }
 
     @Test func labelTextIsDrawnInsideTheNode() throws {

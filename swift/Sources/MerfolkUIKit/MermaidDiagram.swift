@@ -96,12 +96,19 @@ public final class MermaidDiagram: Hashable, Sendable {
     public let elements: [MermaidElement]
     /// The stream of the request it answers, for the next render's prior decision.
     let stream: Int
+    /// The content (its ``MermaidStream``) it shows: a view keeps it behind an error only for the same content.
+    let lineage: Int
+    /// The renderer's paths and lines for `scene`, made off the main thread with it by the measurer that
+    /// measured it; nil for a diagram a renderer prepares itself on first draw.
+    let prepared: PreparedScene?
 
-    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0) {
+    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0, lineage: Int = 0, prepared: PreparedScene? = nil) {
         self.scene = scene
         self.diagnostics = diagnostics
         self.isPartial = isPartial
         self.stream = stream
+        self.lineage = lineage
+        self.prepared = prepared
         self.elements = Self.buildElements(scene)
     }
 
@@ -253,6 +260,40 @@ public struct DiagramFit: Hashable, Sendable {
     /// A diagram rectangle in view points.
     public func toView(_ rect: CGRect) -> CGRect {
         CGRect(x: rect.minX * scale + offsetX, y: rect.minY * scale + offsetY, width: rect.width * scale, height: rect.height * scale)
+    }
+
+    /// The element under view point `point` as drawn, with a diagram's pinned header and column
+    /// (``MermaidDiagram/hasStickyHeader``, ``MermaidDiagram/hasStickyColumn``) where
+    /// ``SceneRenderer/drawStickyHeader(_:in:style:dark:fit:shift:width:)`` and
+    /// ``SceneRenderer/drawStickyColumn(_:in:style:dark:fit:shift:headerShift:height:)`` draw them for
+    /// the same `visibleLeft` and `visibleTop` (view points): a tap on a pinned label hits that label's
+    /// element, and what a pinned band covers is never hit through it (the corner where the two meet
+    /// hits nothing). `tolerance` is in points on screen. Mirrors merfolk-android's `DiagramFit.hitTest`.
+    public func hitTest(_ diagram: MermaidDiagram, at point: CGPoint, tolerance: CGFloat, visibleLeft: CGFloat, visibleTop: CGFloat) -> MermaidElement? {
+        let scene = diagram.scene
+        var dy: CGFloat = 0
+        var dx: CGFloat = 0
+        if let h = scene.stickyHeader { dy = SceneRenderer.pin(h.top, h.bottom, scene.height, origin: offsetY, scale: scale, visible: visibleTop) }
+        if let c = scene.stickyColumn { dx = SceneRenderer.pin(c.left, c.right, scene.width, origin: offsetX, scale: scale, visible: visibleLeft) }
+        let p = toDiagram(point)
+        // Screen points to diagram points: divide by the zoom scale.
+        let t = Double(scale > 0 ? tolerance / scale : tolerance)
+        let px = Double(p.x)
+        let py = Double(p.y)
+        var inHeader = false
+        var inColumn = false
+        if let h = scene.stickyHeader, dy > 0 { inHeader = py >= h.top + Double(dy) && py <= h.bottom + Double(dy) }
+        if let c = scene.stickyColumn, dx > 0 { inColumn = px >= c.left + Double(dx) && px <= c.right + Double(dx) }
+        if inHeader && inColumn { return nil }
+        if inHeader, let h = scene.stickyHeader {
+            guard let hit = diagram.hitTest(x: px, y: py - Double(dy), tolerance: t) else { return nil }
+            return Double(hit.frame.minY) <= h.bottom && Double(hit.frame.maxY) >= h.top ? hit : nil
+        }
+        if inColumn, let c = scene.stickyColumn {
+            guard let hit = diagram.hitTest(x: px - Double(dx), y: py, tolerance: t) else { return nil }
+            return Double(hit.frame.minX) <= c.right && Double(hit.frame.maxX) >= c.left ? hit : nil
+        }
+        return diagram.hitTest(x: px, y: py, tolerance: t)
     }
 
     /// The fit of a `width` x `height` diagram into `bounds`.

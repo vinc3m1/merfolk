@@ -239,7 +239,7 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
-    @Test func aNewSourceCancelsTheRenderInFlightAndFailuresKeepTheLastGood() async throws {
+    @Test func aNewSourceCancelsTheRenderInFlightAndNeverKeepsAnotherDiagram() async throws {
         let view = MermaidUIView()
         let window = host(view)
         view.setSource(TestSupport.samples[2].source)
@@ -251,9 +251,21 @@ struct MermaidUIViewTests {
             if case .failed = view.state { return true }
             return false
         })
-        // The first new source never showed: its render was cancelled or ignored.
-        #expect(view.diagram === good)
+        // The first new source never showed (its render was cancelled), and the unrelated failure keeps
+        // nothing of the diagram before it.
+        #expect(view.diagram == nil)
         #expect(view.state.message?.hasPrefix("MF1001") == true)
+        // The same content failing keeps its last good diagram.
+        view.setSource(TestSupport.samples[2].source)
+        #expect(await waitUntil { isReady(view) })
+        let again = try #require(view.diagram)
+        #expect(again.elements.map(\.id) == good.elements.map(\.id))
+        view.setSource(TestSupport.samples[2].source + "\n" + (0...500).map { "  e\($0) --> f\($0)\n" }.joined())
+        #expect(await waitUntil {
+            if case .failed = view.state { return true }
+            return false
+        })
+        #expect(view.diagram === again)
         window.isHidden = true
     }
 

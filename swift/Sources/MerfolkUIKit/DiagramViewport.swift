@@ -119,6 +119,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     let tap = UITapGestureRecognizer()
     let doubleTap = UITapGestureRecognizer()
     private unowned let owner: MermaidUIView
+    /// The owner while it is alive: UIKit calls the scroll view's delegate while the owner is being
+    /// deallocated (the scroll view stops scrolling as it is removed), when `owner` must not be read.
+    private weak var liveOwner: MermaidUIView?
 
     /// The diagram the views are set up for.
     private(set) var shown: MermaidDiagram?
@@ -142,6 +145,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     init(owner: MermaidUIView) {
         self.owner = owner
+        self.liveOwner = owner
         super.init()
         contentView.viewport = self
         detailView.viewport = self
@@ -272,7 +276,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     /// Rasterises the zoomed view at the zoom scale, within the pixel budget, and shows the detail
-    /// view over what is on screen when the budget was not enough.
+    /// view over what is on screen when the budget was not enough. The detail view covers only what
+    /// shows of the view (inside a scrolling parent and the window, for a view taller than the screen),
+    /// grown toward the pixel budget so a little scrolling needs no new drawing.
     func updateBacking() {
         guard let d = shown, !contentView.isHidden else {
             detailView.isHidden = true
@@ -285,17 +291,31 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             contentView.contentScaleFactor = scale
             contentView.setNeedsDisplay()
         }
-        let visible = scrollView.bounds.intersection(contentView.frame)
-        if scale < zoom * screen * 0.99 && !visible.isEmpty {
-            if detailView.frame != visible || detailView.isHidden {
-                detailView.frame = visible
-                detailView.contentScaleFactor = screen
-                detailView.isHidden = false
-                detailView.setNeedsDisplay()
-            }
-        } else {
+        let room = scrollView.bounds.intersection(contentView.frame)
+        let visible = room.intersection(owner.convert(owner.visibleBounds(), to: scrollView))
+        guard scale < zoom * screen * 0.99, !visible.isNull, !visible.isEmpty else {
             detailView.isHidden = true
+            return
         }
+        if detailView.isHidden || !detailView.frame.contains(visible) || detailView.contentScaleFactor != screen {
+            detailView.frame = Self.detailFrame(visible, within: room, screenScale: screen)
+            detailView.contentScaleFactor = screen
+            detailView.isHidden = false
+            detailView.setNeedsDisplay()
+        }
+    }
+
+    /// `visible` grown about its centre, within `room`, to as much as the pixel budget holds at
+    /// `screenScale` (and never less than `visible`).
+    static func detailFrame(_ visible: CGRect, within room: CGRect, screenScale: CGFloat) -> CGRect {
+        let budget = maxBackingPixels / (screenScale * screenScale)
+        let area = visible.width * visible.height
+        guard area > 0, budget > area else { return visible }
+        let grow = (budget / area).squareRoot()
+        let w = visible.width * grow
+        let h = visible.height * grow
+        let grown = CGRect(x: visible.midX - w / 2, y: visible.midY - h / 2, width: w, height: h).intersection(room)
+        return grown.isNull ? visible : grown.union(visible)
     }
 
     private var screenScale: CGFloat {
@@ -492,12 +512,14 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     // MARK: Gestures
 
     @objc private func handleTap(_ recognizer: UITapGestureRecognizer) {
+        guard liveOwner != nil else { return }
         guard recognizer.state == .ended else { return }
         owner.handleTap(at: recognizer.location(in: owner))
     }
 
     /// Fit, readable, zoomed, then back to fit; the tapped point stays under the finger.
     @objc private func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
+        guard liveOwner != nil else { return }
         guard recognizer.state == .ended, owner.isZoomEnabled, let lv = levels else { return }
         let next = lv.nextStop(after: scrollView.zoomScale)
         userMoved()
@@ -506,11 +528,13 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
+        guard liveOwner != nil else { return false }
         // A single tap waits for a possible second one only when double-tap zooms, as in Photos.
-        recognizer === tap && other === doubleTap && owner.isZoomEnabled
+        return recognizer === tap && other === doubleTap && owner.isZoomEnabled
     }
 
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+        guard liveOwner != nil else { return false }
         if recognizer === doubleTap { return owner.isZoomEnabled && levels != nil }
         return true
     }
@@ -522,6 +546,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {
+        guard liveOwner != nil else { return }
         guard !configuring else { return }
         detailView.isHidden = true
         if scrollView.pinchGestureRecognizer?.state == .began || scrollView.pinchGestureRecognizer?.state == .changed {
@@ -530,16 +555,19 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        guard liveOwner != nil else { return }
         owner.updateStickyHeader()
         guard !configuring else { return }
         centre()
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard liveOwner != nil else { return }
         owner.updateStickyHeader()
     }
 
     func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
+        guard liveOwner != nil else { return }
         guard !configuring else { return }
         centre()
         updateBacking()
@@ -547,23 +575,27 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        guard liveOwner != nil else { return }
         guard !configuring else { return }
         userMoved()
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        guard liveOwner != nil else { return }
         guard !configuring, !decelerate else { return }
         updateBacking()
         settle()
     }
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        guard liveOwner != nil else { return }
         guard !configuring else { return }
         updateBacking()
         settle()
     }
 
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        guard liveOwner != nil else { return }
         guard !configuring else { return }
         updateBacking()
         settle()

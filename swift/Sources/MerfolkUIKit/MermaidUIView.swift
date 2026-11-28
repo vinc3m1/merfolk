@@ -5,13 +5,20 @@ import UIKit
 
 /// Draws a Mermaid diagram (native architecture doc, section 8).
 ///
-/// ``setSource(_:isComplete:)`` is cheap: it asks the view's ``MermaidStream`` whether anything
-/// visible changed (a statement completed), and measuring and layout run on a background task. One
-/// render is in flight at a time; when it finishes, the newest request is rendered and anything in
+/// ``setSource(_:isComplete:contentID:)`` is cheap: the parse of what changed (the view's
+/// ``MermaidStream`` decides whether a statement completed), measuring and layout all run on a render
+/// queue of their own, never on the main thread or Swift's shared pool; a source whose diagram was
+/// drawn before (a cell scrolled back) is shown on the same frame from the parse and scene caches. One
+/// render is in flight at a time; when it finishes, the newest source is rendered and anything in
 /// between is skipped. A render is cancelled (inside the core, through its `Control`) when the view
-/// leaves its window or its font or text size changes, and restarts when the view is back in a
-/// window. States are `.placeholder`, `.ready` and `.failed`; a failed render keeps drawing the last
-/// good diagram.
+/// leaves its window or its font or text size changes, and restarts when the view is back in a window;
+/// one that runs past 2 seconds or its work budget fails (`MF3011`, `MF3004`). States are
+/// `.placeholder`, `.ready` and `.failed`; a failed render keeps drawing the last good diagram of the
+/// same content, never another's (see ``setSource(_:isComplete:contentID:)``).
+///
+/// A very tall diagram never gets a backing store of its full size: the view and its pinned bands draw
+/// only what shows of them, and the zoomed diagram is rasterised within a pixel budget, with what is on
+/// screen drawn sharp over it.
 ///
 /// The view's intrinsic size is the diagram's own size at the scale it rests at (``fit``): scaled
 /// down to fit the width it is given, never up, and with `.readable` (the default) never below
@@ -139,21 +146,34 @@ public final class MermaidUIView: UIView {
     public var showsErrorMessage = true {
         didSet {
             // The SwiftUI view sets it on every update, which while streaming is every character.
-            if showsErrorMessage != oldValue { setNeedsDisplay() }
+            if showsErrorMessage != oldValue {
+                updateBackground()
+                updateErrorView()
+            }
         }
     }
 
     /// What the view shows now.
-    public private(set) var state: MermaidState = .placeholder(estimate: .zero)
+    public var state: MermaidState { loop.state }
 
-    /// The source passed to ``setSource(_:isComplete:)``.
-    public private(set) var source = ""
+    /// The source passed to ``setSource(_:isComplete:contentID:)``.
+    public var source: String { loop.source }
 
     /// False while the source is still streaming in.
-    public private(set) var isComplete = true
+    public var isComplete: Bool { loop.isComplete }
 
-    /// Background renders started by this view (cache hits start none). For tests.
-    public private(set) var renderCount = 0
+    /// The content id passed to ``setSource(_:isComplete:contentID:)``, or nil when the source's own
+    /// lineage tells content apart.
+    public var contentID: AnyHashable? { loop.contentID }
+
+    /// Background renders started by this view (a source shown from the caches starts none). For tests.
+    public var renderCount: Int { loop.renderCount }
+
+    /// The render's deadline and work budget, for tests.
+    var renderLimits: RenderLimits {
+        get { loop.limits }
+        set { loop.limits = newValue }
+    }
 
     /// Times this view drew a diagram. For tests.
     public var drawCount: Int { renderer.drawCount }
@@ -173,12 +193,11 @@ public final class MermaidUIView: UIView {
     private var renderer: SceneRenderer
     /// The inner scroll view, drawing views and gestures.
     private lazy var zoom = DiagramViewport(owner: self)
-    private let stream = MermaidStream()
-
-    /// The newest request, and the sequence number of the one whose result is on screen.
-    private var request: MermaidRequest?
-    private var appliedSequence = 0
-    private var appliedTarget: MermaidLayoutTarget?
+    /// Which source to show, its content, and the one render in flight.
+    private lazy var loop = MermaidRenderLoop(host: self)
+    /// The default error message: a view of its own, as tall as the message, so the view itself has no
+    /// backing store (a tall view's would be its full size).
+    private let errorView = ErrorMessageView()
     /// The width the layout is planned for, from the bounds or a proposed size (infinite when
     /// unbounded); nil before either.
     private var availableWidth: Double?
@@ -195,8 +214,6 @@ public final class MermaidUIView: UIView {
     private var stickyShift: CGFloat = 0
     private var stickyColumnShift: CGFloat = 0
 
-    /// The one render in flight, if any.
-    private var task: Task<Void, Never>?
     private var accessibilityChildren: [UIAccessibilityElement]?
     private var lastLayoutSize = CGSize.zero
 
@@ -217,7 +234,8 @@ public final class MermaidUIView: UIView {
     private func commonInit() {
         replaceMeasurer(makeMeasurer())
         isOpaque = false
-        contentMode = .redraw
+        // Not `.redraw`: the view draws nothing itself, and redrawing on a bounds change would give
+        // its layer a backing store as big as the view (70 MB for a diagram 5,000 points tall).
         clipsToBounds = true
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         isAccessibilityElement = false
@@ -226,6 +244,9 @@ public final class MermaidUIView: UIView {
         stickyView.owner = self
         stickyView.isHidden = true
         addSubview(stickyView)
+        errorView.isHidden = true
+        addSubview(errorView)
+        RenderPipeline.observeMemoryWarnings()
         if #available(iOS 17.0, *) {
             registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: MermaidUIView, _: UITraitCollection) in
                 // The scene holds both palettes: a repaint, no new layout.
@@ -234,29 +255,45 @@ public final class MermaidUIView: UIView {
             registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: MermaidUIView, _: UITraitCollection) in
                 view.refreshMeasurer()
             }
-        } else {
-            // iOS 16 redraws views with custom drawing on an appearance change by itself.
-            NotificationCenter.default.addObserver(
-                self, selector: #selector(contentSizeCategoryDidChange), name: UIContentSizeCategory.didChangeNotification, object: nil
-            )
         }
     }
 
-    @objc private func contentSizeCategoryDidChange() {
-        refreshMeasurer()
+    /// iOS 16: this view's own text size and appearance (a parent's trait override included, which the
+    /// app-wide notification never reports). iOS 17 registers for the two traits instead.
+    @available(iOS, introduced: 16.0, deprecated: 17.0, message: "iOS 17 registers for the traits instead")
+    public override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        if #available(iOS 17.0, *) { return }
+        if previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory { refreshMeasurer() }
+        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle { repaint() }
     }
 
     /// Shows `source`. While `isComplete` is false (text still streaming in), only the statements that
     /// are complete are drawn, the drawing changes only when one completes, and errors are held back
     /// with the last good diagram on screen (section 7). Call it with the whole text so far each time.
-    public func setSource(_ source: String, isComplete: Bool = true) {
-        // Text that does not continue the last (not a stream growing) is a new diagram: start at rest.
-        if !source.utf16.starts(with: self.source.utf16) { zoom.forgetTransform(dropPending: true) }
-        self.source = source
-        self.isComplete = isComplete
-        guard let next = stream.update(source, isComplete: isComplete) else { return }
-        request = next
-        submit()
+    ///
+    /// `contentID` says which piece of content this is (a chat message's id, a document's): the last
+    /// good diagram is kept behind an error, and the zoom is kept, only within one content. A new id is
+    /// new content: the previous diagram, its accessibility elements and tap targets go at once, the
+    /// render in flight is dropped, and the zoom goes back to the initial fit, so a reused cell never
+    /// shows the previous message's diagram, even when the new source fails. With no id (nil), a source
+    /// that does not continue the previous one (does not start with it) is new content; streaming text
+    /// that grows is the same content. Pass an id where one content's text changes in the middle (an
+    /// editor), so its last good diagram stays while the text is broken.
+    public func setSource(_ source: String, isComplete: Bool = true, contentID: AnyHashable? = nil) {
+        loop.setSource(source, isComplete: isComplete, contentID: contentID)
+    }
+
+    /// Shows nothing, as a new view: forgets the source, the content id, the diagram and the render in
+    /// flight, and returns to the initial fit. For a cell's `prepareForReuse()`.
+    public func clear() {
+        loop.clear()
+    }
+
+    /// True when `source` with `contentID` is other content than `lastSource` with `lastID`, by the rule
+    /// of ``setSource(_:isComplete:contentID:)``. For the SwiftUI view's viewport state.
+    package static func isNewContent(_ lastSource: String, _ lastID: AnyHashable?, _ source: String, _ contentID: AnyHashable?) -> Bool {
+        MermaidRenderLoop.isNewContent(lastSource, lastID, source, contentID)
     }
 
     /// The diagram's placement in the view's bounds now, zoom and scroll included, or nil before one
@@ -345,79 +382,36 @@ public final class MermaidUIView: UIView {
         }
     }
 
-    /// Shows the newest request for the current width class: at once when no layout is needed, else
-    /// by a render after the one in flight.
+    /// Shows the newest source for the current width class: at once when nothing needs a render.
     private func submit() {
-        guard let req = request else { return }
-        guard let target else {
-            // Laid out for a width not known yet: the placeholder until there is one.
-            let pending = MermaidRendering.pending(req, current: state)
-            if pending != state { setState(pending) }
-            return
-        }
-        if req.sequence <= appliedSequence && target == appliedTarget { return }
-        if let known = MermaidRendering.peek(req, measurer: measurer, style: style, current: state, target: target) {
-            apply(req, target, known)
-            return
-        }
-        let pending = MermaidRendering.pending(req, current: state, target: target)
-        if pending != state { setState(pending) }
-        if task != nil { return }  // one in flight; it submits the newest request when it is done
-        guard window != nil else { return }  // rendered when the view is in a window
-        let m = measurer
-        let st = style
-        let current = state
-        renderCount += 1
-        task = Task { [weak self] in
-            // A cancelled render throws, or finished just before: whoever cancelled it has cleared
-            // `task` (perhaps for a new one) and decides what is next.
-            guard let next = try? await MermaidRendering.render(req, measurer: m, style: st, current: current, target: target) else { return }
-            guard let self, !Task.isCancelled else { return }
-            self.task = nil
-            // A render for a width class the view has left is dropped; the newest one follows.
-            if m.fingerprint == self.measurer.fingerprint && st.fontSize == self.style.fontSize && target == self.target {
-                self.apply(req, target, next)
-            }
-            self.submit()
-        }
-    }
-
-    private func apply(_ req: MermaidRequest, _ target: MermaidLayoutTarget, _ newState: MermaidState) {
-        // A newer request is on screen already, or this one for this width class.
-        if req.sequence < appliedSequence || (req.sequence == appliedSequence && target == appliedTarget) { return }
-        appliedSequence = req.sequence
-        appliedTarget = target
-        if newState != state { setState(newState) }
+        loop.submit()
     }
 
     /// The measurer, font size or adaptation changed: stop the render in flight and render the newest
-    /// request again.
+    /// source again.
     private func restartRender() {
-        task?.cancel()
-        task = nil
-        appliedSequence = 0
-        appliedTarget = nil
-        submit()
+        loop.restart()
     }
 
-    /// Stops the render in flight, if any (inside the core, at its next check). The newest request
+    /// Stops the render in flight, if any (inside the core, at its next check). The newest source
     /// renders when the view is next in a window.
     package func cancelRender() {
-        task?.cancel()
-        task = nil
+        loop.cancel()
     }
 
-    private func setState(_ newState: MermaidState) {
-        let oldState = state
+    /// The loop's state changed from `oldState`: size, accessibility, drawing, and the host.
+    fileprivate func stateChanged(from oldState: MermaidState) {
+        let newState = state
         let oldDiagram = oldState.diagram
-        state = newState
         let d = newState.diagram
         var sizeChanged = d == nil || oldDiagram == nil || d?.width != oldDiagram?.width || d?.height != oldDiagram?.height
         if case .placeholder(let a) = oldState, case .placeholder(let b) = newState, a == b { sizeChanged = false }
         updateAccessibility()
         if sizeChanged { invalidateIntrinsicContentSize() }
-        setNeedsDisplay()
+        updateBackground()
+        updateErrorView()
         zoom.update()
+        updateStickyHeader()
         if window != nil { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
         onStateChange?(newState)
     }
@@ -444,12 +438,12 @@ public final class MermaidUIView: UIView {
     public override func didMoveToWindow() {
         super.didMoveToWindow()
         if window == nil {
-            cancelRender()
+            loop.cancel()
             scrollObservation = nil
             observedScroll = nil
         } else {
             refreshMeasurer()
-            submit()
+            loop.attach()
             zoom.updateBacking()  // the screen scale may differ
             observeScrollingParent()
         }
@@ -465,7 +459,11 @@ public final class MermaidUIView: UIView {
         if scroll === observedScroll { return }
         observedScroll = scroll
         scrollObservation = scroll?.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
-            MainActor.assumeIsolated { self?.updateStickyHeader() }
+            MainActor.assumeIsolated {
+                self?.updateStickyHeader()
+                // What shows of a view taller than the screen moves: the sharp part follows it.
+                self?.zoom.updateBacking()
+            }
         }
     }
 
@@ -499,11 +497,26 @@ public final class MermaidUIView: UIView {
         return left
     }
 
+    /// The part of the view's bounds that shows: inside every scrolling parent and the window. The
+    /// bounds when nothing is cut off; empty when none of it shows.
+    func visibleBounds() -> CGRect {
+        var r = bounds
+        var v = superview
+        while let s = v {
+            if s is UIScrollView || s === window {
+                r = r.intersection(s.convert(s.bounds, to: self))
+            }
+            v = s.superview
+        }
+        return r.isNull ? .zero : r
+    }
+
     /// Shows the pinned header and column where they belong now: hidden while the diagram's own
     /// participant row (or axis) and task names are in sight, else drawn at the top and the left of what
-    /// shows (``StickyHeaderView``).
+    /// shows (``StickyHeaderView``), in an overlay only as big as what shows of the view.
     func updateStickyHeader() {
-        stickyView.frame = bounds
+        let shows = visibleBounds()
+        stickyView.frame = shows.isEmpty ? CGRect(origin: .zero, size: CGSize(width: bounds.width, height: 1)) : shows
         guard let d = diagram, d.hasStickyHeader || d.hasStickyColumn, let fit = diagramFit() else {
             if !stickyView.isHidden { stickyView.isHidden = true }
             return
@@ -521,9 +534,10 @@ public final class MermaidUIView: UIView {
     }
 
     /// Draws the pinned header, then the pinned column and its corner, into the overlay's `context`
-    /// (the view's own points).
+    /// (in the overlay's points; the overlay is the part of the view that shows).
     fileprivate func drawStickyHeader(in context: CGContext) {
         guard let d = diagram, let fit = diagramFit() else { return }
+        context.translateBy(x: -stickyView.frame.minX, y: -stickyView.frame.minY)
         if stickyShift > 0 {
             renderer.drawStickyHeader(d, in: context, style: style, dark: isDark, fit: fit, shift: stickyShift, width: bounds.width)
         }
@@ -590,19 +604,44 @@ public final class MermaidUIView: UIView {
         if widthChanged && (diagram != nil || state.estimatedHeight() != nil) { invalidateIntrinsicContentSize() }
         zoom.update()
         updateStickyHeader()
+        updateErrorView()
     }
 
     // MARK: Drawing
 
-    /// The background, or the error message; the diagram itself is drawn by the inner scroll view's views.
-    public override func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext() else { return }
-        let dark = isDark
-        if let diagram {
-            if style.drawBackground { renderer.drawBackground(style, diagram, in: context, dark: dark, rect: bounds) }
-        } else if case .failed = state, showsErrorMessage {
-            drawError(context, dark: dark)
+    /// The background: the view's background colour (a layer colour, not drawing: the view has no
+    /// backing store); the diagram is drawn by the inner scroll view's views, the error by its own view.
+    private func updateBackground() {
+        guard style.drawBackground else {
+            backgroundColor = nil
+            return
         }
+        let dark = isDark
+        let color: CGColor?
+        if let diagram {
+            color = renderer.palette(style, dark: dark, diagram: diagram).color(Tokens.background).map { SceneRenderer.cgColor($0) }
+        } else if case .failed = state, showsErrorMessage {
+            color = renderer.palette(style, dark: dark).color(Tokens.background).map { SceneRenderer.cgColor($0) }
+        } else {
+            color = nil
+        }
+        backgroundColor = color.map { UIColor(cgColor: $0) }
+    }
+
+    /// Shows the default error message when the view fails with nothing to keep, at the top, as tall as
+    /// the message (at most the view).
+    private func updateErrorView() {
+        guard diagram == nil, case .failed = state, showsErrorMessage, bounds.width > 0 else {
+            if !errorView.isHidden { errorView.isHidden = true }
+            return
+        }
+        let dark = isDark
+        errorView.text = errorText()
+        errorView.color =
+            dark ? UIColor(red: 1.0, green: 0xb4 / 255.0, blue: 0xab / 255.0, alpha: 1) : UIColor(red: 0xb3 / 255.0, green: 0x26 / 255.0, blue: 0x1e / 255.0, alpha: 1)
+        errorView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: min(bounds.height, ErrorMessageView.maxHeight))
+        errorView.isHidden = false
+        errorView.setNeedsDisplay()
     }
 
     /// Draws `diagram` in diagram points into `context`, for the inner scroll view's views.
@@ -612,7 +651,8 @@ public final class MermaidUIView: UIView {
 
     /// Paints everything again: a colour change.
     private func repaint() {
-        setNeedsDisplay()
+        updateBackground()
+        updateErrorView()
         zoom.repaint()
         if !stickyView.isHidden { stickyView.setNeedsDisplay() }
     }
@@ -621,9 +661,22 @@ public final class MermaidUIView: UIView {
     package func displayNow() {
         layoutIfNeeded()
         layer.displayIfNeeded()
+        errorView.layer.displayIfNeeded()
         zoom.contentView.layer.displayIfNeeded()
         zoom.detailView.layer.displayIfNeeded()
     }
+
+    /// The detail view's frame in the scroll view (the sharp part, where shown), for tests.
+    package var detailFrame: CGRect? { zoom.detailView.isHidden ? nil : zoom.detailView.frame }
+
+    /// The pinned overlay's frame, for tests.
+    package var stickyFrame: CGRect { stickyView.frame }
+
+    /// The default error message's view, when shown, for tests.
+    package var errorMessageFrame: CGRect? { errorView.isHidden ? nil : errorView.frame }
+
+    /// Ops the last draw of the zoomed view drew (those inside its clip), for tests.
+    package var drawnOps: Int { renderer.lastDrawnOps }
 
     /// The inner scroll view, for tests.
     package var scrollView: UIScrollView { zoom.scrollView }
@@ -634,36 +687,30 @@ public final class MermaidUIView: UIView {
     /// The zoomed view's backing scale (pixels per diagram point), for tests.
     package var backingScale: CGFloat { zoom.contentView.contentScaleFactor }
 
-    /// The default error UI: the first error and the source line it points at.
-    private func drawError(_ context: CGContext, dark: Bool) {
-        let palette = renderer.palette(style, dark: dark)
-        if style.drawBackground, let background = palette.color(Tokens.background) {
-            context.setFillColor(SceneRenderer.cgColor(background))
-            context.fill(bounds)
-        }
-        let color = dark ? UIColor(red: 1.0, green: 0xb4 / 255.0, blue: 0xab / 255.0, alpha: 1) : UIColor(red: 0xb3 / 255.0, green: 0x26 / 255.0, blue: 0x1e / 255.0, alpha: 1)
-        let font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: UIFont.systemFont(ofSize: 13))
-        (errorText() as NSString).draw(
-            with: bounds.insetBy(dx: 0, dy: 0),
-            options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
-            attributes: [.font: font, .foregroundColor: color],
-            context: nil
-        )
-    }
-
+    /// The default error message: the first error and the source line it points at, each cut short, so
+    /// the message is a few lines however long the line.
     private func errorText() -> String {
         guard case .failed(let diagnostics, _) = state else { return "" }
-        var text = state.message ?? ""
+        var text = Self.clip(state.message ?? "", Self.errorMessageCharacters)
         if let range = diagnostics.first?.range {
             let lines = source.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" || $0 == "\r" })
             let index = range.startLine - 1
             if index >= 0 && index < lines.count {
-                var line = String(lines[index])
+                var line = String(lines[index].prefix(Self.errorLineCharacters + 1))
                 while let last = line.last, last.isWhitespace { line.removeLast() }
-                text += "\n› " + line
+                text += "\n› " + Self.clip(line, Self.errorLineCharacters)
             }
         }
         return text
+    }
+
+    private static let errorMessageCharacters = 300
+    private static let errorLineCharacters = 160
+
+    /// `text` cut to `max` characters with an ellipsis.
+    private static func clip(_ text: String, _ max: Int) -> String {
+        guard text.count > max else { return text }
+        return String(text.prefix(max)) + "…"
     }
 
     // MARK: Taps
@@ -682,14 +729,18 @@ public final class MermaidUIView: UIView {
     }
 
     /// The element under view point `point` (zoom and scroll included), with `tolerance` points of
-    /// slack on screen. Only what is inside the view's bounds can be hit.
+    /// slack on screen. Only what is inside the view's bounds can be hit. A pinned header or column is
+    /// hit where it is drawn, before what it covers.
     public func element(at point: CGPoint, tolerance: CGFloat) -> MermaidElement? {
         guard let d = diagram, let fit = diagramFit() else { return nil }
         guard bounds.contains(point) else { return nil }
-        let p = fit.toDiagram(point)
-        // Screen points to diagram points: divide by the zoom scale.
-        let t = fit.scale > 0 ? tolerance / fit.scale : tolerance
-        return d.hitTest(x: Double(p.x), y: Double(p.y), tolerance: Double(t))
+        if !d.hasStickyHeader && !d.hasStickyColumn {
+            let p = fit.toDiagram(point)
+            // Screen points to diagram points: divide by the zoom scale.
+            let t = fit.scale > 0 ? tolerance / fit.scale : tolerance
+            return d.hitTest(x: Double(p.x), y: Double(p.y), tolerance: Double(t))
+        }
+        return fit.hitTest(d, at: point, tolerance: tolerance, visibleLeft: visibleLeft(), visibleTop: visibleTop())
     }
 
     private func fireTap(_ element: MermaidElement) {
@@ -862,6 +913,68 @@ final class StickyHeaderView: UIView {
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         owner?.drawStickyHeader(in: context)
+    }
+}
+
+/// The default error message: the first error and the line it points at, at most a few lines (cut with
+/// an ellipsis), at the top of the view. A view of its own, as tall as it needs, so the Mermaid view
+/// itself draws nothing.
+final class ErrorMessageView: UIView {
+    /// The most the message takes, in points: four lines of footnote text at the largest sizes.
+    static let maxHeight: CGFloat = 160
+
+    var text = ""
+    var color = UIColor.red
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = nil
+        isUserInteractionEnabled = false
+        contentMode = .redraw
+        isAccessibilityElement = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func draw(_ rect: CGRect) {
+        let font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: UIFont.systemFont(ofSize: 13))
+        (text as NSString).draw(
+            with: bounds, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: [.font: font, .foregroundColor: color], context: nil
+        )
+    }
+}
+
+extension RenderPipeline {
+    @MainActor private static var memoryWarnings: (any NSObjectProtocol)?
+
+    /// True once a view has registered the memory-warning observer, for tests.
+    @MainActor static var observesMemoryWarnings: Bool { memoryWarnings != nil }
+
+    /// Empties the parse and scene caches on a memory warning; registered once, by the first view.
+    @MainActor static func observeMemoryWarnings() {
+        guard memoryWarnings == nil else { return }
+        memoryWarnings = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
+        ) { _ in
+            RenderPipeline.clearCaches()
+        }
+    }
+}
+
+extension MermaidUIView: MermaidRenderLoopHost {
+    var renderMeasurer: CoreTextMeasurer { measurer }
+    var renderStyle: MermaidStyle { style }
+    var renderTarget: MermaidLayoutTarget? { target }
+    var canRender: Bool { window != nil }
+
+    func renderStateChanged(from old: MermaidState) {
+        stateChanged(from: old)
+    }
+
+    func renderContentChanged() {
+        // A new diagram starts at rest, and a zoom waiting for one is dropped.
+        zoom.forgetTransform(dropPending: true)
     }
 }
 #endif

@@ -1,6 +1,7 @@
-// The render step shared by MermaidUIView and the SwiftUI MermaidView: the streaming session, measure,
-// layout and scene off the main thread with core cancellation, a process-wide scene cache, and the
-// state rule. Mirrors merfolk-android's MermaidRenderer.kt.
+// The render step shared by MermaidUIView and the SwiftUI MermaidView: the streaming session's parse,
+// measure, layout and scene on a render queue of their own, with core cancellation, a deadline and a
+// work budget; process-wide parse and scene caches; the state rule with content identity. Mirrors
+// merfolk-android's MermaidRenderer.kt.
 #if canImport(UIKit)
 import Foundation
 import os
@@ -15,6 +16,10 @@ public enum MermaidDebug {
         var cancelledRenders = 0
         var draws = 0
         var lastRenderNanos: UInt64 = 0
+        /// Parses run by the views' streams (not answered from the parse cache).
+        var parses = 0
+        /// Renders stopped at their deadline or over their work budget.
+        var stopped = 0
     }
 
     static let counters = OSAllocatedUnfairLock(initialState: Counters())
@@ -120,8 +125,10 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     /// 1970-01-01. merfolk never reads the clock itself, so a chart draws the same until the host passes
     /// a new time. Other diagrams ignore it. Whole milliseconds, as on Android.
     public func withClock(_ date: Date?, timeZone: TimeZone = .current) -> MermaidLayoutTarget {
-        let local = date.map { d -> Double in
+        // A date that is not a finite time (a NaN interval) is no clock: Android's milliseconds cannot be one.
+        let local = date.flatMap { d -> Double? in
             let ms = (d.timeIntervalSince1970 * 1000).rounded(.down)
+            guard ms.isFinite else { return nil }
             return ms + Double(timeZone.secondsFromGMT(for: d)) * 1000
         }
         if local == now { return self }
@@ -146,7 +153,16 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
         let base =
             transcript ? "transcript, \(widthClassName)" : adaptive ? "\(widthClassName), minimumTextSize=\(minimumTextSize)" : "asAuthored"
         guard let now else { return "MermaidLayoutTarget(\(base))" }
-        return "MermaidLayoutTarget(\(base), now=\(Int64(now)))"
+        return "MermaidLayoutTarget(\(base), now=\(Self.wholeMilliseconds(now)))"
+    }
+
+    /// `ms` as a whole number, as Kotlin's `Double.toLong()` writes it: saturated at the ends, 0 for
+    /// NaN, never a trap.
+    static func wholeMilliseconds(_ ms: Double) -> Int64 {
+        if ms.isNaN { return 0 }
+        if ms >= 9_223_372_036_854_775_807.0 { return Int64.max }
+        if ms <= -9_223_372_036_854_775_808.0 { return Int64.min }
+        return Int64(ms)  // parity: checked above, in range and not NaN, as Kotlin's toLong() saturates
     }
 
     /// No width to fit: the layout the source asks for.
@@ -175,6 +191,8 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
     let sequence: Int
     /// Which stream of its ``MermaidStream`` this is part of: a new one starts after each complete source.
     var stream: Int = 0
+    /// The content its ``MermaidStream`` shows: one per stream object, so another's last good diagram is never kept.
+    var lineage: Int = 0
 
     /// The text that will be drawn: all of it once complete, otherwise the text up to the last
     /// complete statement.
@@ -186,25 +204,72 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
     public var description: String { "MermaidRequest(#\(sequence), \(source.utf16.count) chars, isComplete=\(isComplete))" }
 }
 
-/// The streaming rules for one view (native architecture doc, section 7), over the core's
+/// The streaming rules for one diagram (native architecture doc, section 7), over the core's
 /// `StreamingSession`: redraw only when a statement completes, hold errors and the direction until
-/// the source is complete. Not thread-safe; views call it on the main thread.
-public final class MermaidStream {
-    private let session = StreamingSession(merfolk: RenderPipeline.merfolk)
+/// the source is complete. One stream is one piece of content: a view starts a new stream when it is
+/// given a new content id, or a source that does not continue the last, so a diagram from one stream is
+/// never kept behind another's error (`MermaidRendering.next`).
+///
+/// ``update(_:isComplete:)`` parses, so views call it off the main thread (inside their render), one
+/// call at a time; parses are cached by source, process-wide, so a source seen before costs no parse.
+public final class MermaidStream: @unchecked Sendable {
+    // @unchecked: every field below is read and written under `lock`.
+    private let lock = NSLock()
+    private let control = ControlBox()
+    private let session: StreamingSession
     private var sequence = 0
     private var lastComplete = true
     private var stream = 0
+    private var newest: MermaidRequest?
 
-    /// Stream numbers, process-wide, so no two views share one.
+    /// Stream numbers and contents, process-wide, so no two views share one.
     private static let streams = OSAllocatedUnfairLock(initialState: 0)
+    private static let lineages = OSAllocatedUnfairLock(initialState: 0)
+
+    /// This stream's content, process-wide.
+    let lineage: Int
 
     /// The newest request, or nil before the first.
-    public private(set) var current: MermaidRequest?
+    public var current: MermaidRequest? {
+        lock.lock()
+        defer { lock.unlock() }
+        return newest
+    }
 
-    public init() {}
+    public init() {
+        let box = control
+        session = StreamingSession(merfolk: RenderPipeline.merfolk, parse: { source in RenderPipeline.parse(source, box.control) })
+        lineage = Self.lineages.withLock { n in
+            n += 1
+            return n
+        }
+    }
 
     /// The request for `source`, or nil when what is on screen is still right (nothing to do).
     public func update(_ source: String, isComplete: Bool) -> MermaidRequest? {
+        if case .render(let request) = update(source, isComplete: isComplete, control: nil, afterComplete: false) { return request }
+        return nil
+    }
+
+    /// One step of ``update(_:isComplete:)``, for views.
+    enum Step: Sendable {
+        case unchanged
+        case render(MermaidRequest)
+        /// The control stopped the parse: nothing to show from it.
+        case stopped
+    }
+
+    /// As the public ``update(_:isComplete:)``, charging `control` for the parse. `afterComplete`: an
+    /// update the caller skipped (a newer one came first) was complete, so this one starts a new
+    /// stream. A parse the control stopped (cancelled, past the deadline, or over the budget while
+    /// streaming) leaves the session as new: the next update parses everything again.
+    func update(_ source: String, isComplete: Bool, control: Control?, afterComplete: Bool) -> Step {
+        lock.lock()
+        defer { lock.unlock() }
+        if afterComplete && !lastComplete {
+            session.reset()
+            lastComplete = true
+        }
         // As the core's session: the update after a complete one starts a new stream. The planner's
         // prior decision is only ever one this stream made.
         if lastComplete {
@@ -214,11 +279,119 @@ public final class MermaidStream {
             }
         }
         lastComplete = isComplete
-        guard case .render(let request) = session.update(source, isFinal: isComplete) else { return nil }
+        self.control.control = control
+        let step = session.update(source, isFinal: isComplete)
+        self.control.control = nil
+        if let stopped = control?.stopReason, stopped == .cancelled || !isComplete {
+            session.reset()
+            lastComplete = true
+            return .stopped
+        }
+        guard case .render(let request) = step else { return .unchanged }
         sequence += 1
-        let next = MermaidRequest(core: request, sequence: sequence, stream: stream)
-        current = next
-        return next
+        let next = MermaidRequest(core: request, sequence: sequence, stream: stream, lineage: lineage)
+        newest = next
+        return .render(next)
+    }
+
+    /// The render's control while the session parses (under the stream's lock).
+    private final class ControlBox: @unchecked Sendable {
+        // @unchecked: only read and written under the owning stream's lock.
+        var control: Control?
+    }
+}
+
+/// How long and how much one render of a view may take: the parse of what changed, then measure,
+/// layout and scene. Past either, the render stops (inside the core, at its next check) and the view
+/// shows a failure with `MF3011` (the deadline) or `MF3004` (the budget). The budget is about 90 times
+/// the most any Mermaid corpus diagram uses; the deadline is wall time on the render queue. Mirrors
+/// merfolk-android's `RenderLimits`.
+struct RenderLimits: Sendable {
+    let deadlineNanos: UInt64
+    let workBudget: Int
+
+    static let deadlineMilliseconds: UInt64 = 2_000
+    static let defaultWorkBudget = 50_000_000
+    static let standard = RenderLimits(deadlineNanos: deadlineMilliseconds * 1_000_000, workBudget: defaultWorkBudget)
+}
+
+/// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation), or once
+/// ``RenderLimits/deadlineNanos`` have passed since its work began (``begin()``, on the render queue:
+/// time spent waiting behind other views' renders does not count), which sets ``expired``.
+final class RenderControl: Sendable {
+    private struct Flags {
+        var cancelled = false
+        var expired = false
+        /// When the work began, in uptime nanoseconds; nil before.
+        var start: UInt64?
+    }
+
+    private let flags = OSAllocatedUnfairLock(initialState: Flags())
+    let limits: RenderLimits
+    let control: Control
+
+    init(_ limits: RenderLimits = .standard) {
+        self.limits = limits
+        let flags = self.flags
+        let deadline = limits.deadlineNanos
+        control = Control(workBudget: limits.workBudget) {
+            flags.withLock { f in
+                if f.cancelled { return true }
+                let now = DispatchTime.now().uptimeNanoseconds
+                let start = f.start ?? now
+                if f.start == nil { f.start = now }
+                if now - start >= deadline {
+                    f.expired = true
+                    return true
+                }
+                return false
+            }
+        }
+    }
+
+    /// The work begins (on the render queue): the deadline counts from the first call.
+    func begin() {
+        flags.withLock { f in
+            if f.start == nil { f.start = DispatchTime.now().uptimeNanoseconds }
+        }
+    }
+
+    /// Stops the render at its next check: the host cancelled it.
+    func cancel() {
+        flags.withLock { $0.cancelled = true }
+    }
+
+    /// True when the deadline, not the host, stopped the render.
+    var expired: Bool { flags.withLock { $0.expired && !$0.cancelled } }
+
+    /// The diagnostic for a render this control stopped at its deadline.
+    func deadlineDiagnostic() -> Diagnostic {
+        Diagnostic(
+            code: .deadlineExceeded, severity: .error, message: "Stopped after the render deadline of \(limits.deadlineNanos / 1_000_000) ms",
+            range: SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+        )
+    }
+}
+
+/// The queue every view renders on: its own serial queue, so long synchronous work never holds a
+/// thread of Swift's shared cooperative pool. One render at a time across views; each is bounded by
+/// its deadline and work budget.
+enum RenderQueue {
+    static let queue = DispatchQueue(label: "com.makeramen.merfolk.render", qos: .userInitiated)
+
+    /// `work` on the render queue. Cancelling the calling task cancels `rc`, so the work stops at its
+    /// next check; the result still comes back (callers check for cancellation).
+    static func run<T: Sendable>(_ rc: RenderControl, _ work: @escaping @Sendable () -> T) async -> T {
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<T, Never>) in
+                queue.async {
+                    rc.begin()
+                    continuation.resume(returning: work())
+                }
+            }
+        } onCancel: {
+            rc.cancel()
+        }
     }
 }
 
@@ -254,6 +427,18 @@ struct RenderKey: Hashable, Sendable {
     }
 }
 
+/// A source as a cache key, compared by UTF-16 code units as Kotlin compares strings.
+struct SourceKey: Hashable, Sendable {
+    let source: String
+
+    static func == (lhs: SourceKey, rhs: SourceKey) -> Bool { lhs.source.utf16.elementsEqual(rhs.source.utf16) }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(source.utf16.count)
+        for unit in source.utf16 { hasher.combine(unit) }
+    }
+}
+
 /// The outcome of one render, before a view folds in its last good diagram.
 enum RenderResult: Sendable {
     /// Nothing to draw yet.
@@ -270,15 +455,38 @@ enum RenderPipeline {
     /// One shared core instance with the default limits.
     static let merfolk = Merfolk()
 
-    /// Process-wide scene cache (section 9), by count and by weight. Failed and cancelled renders are
-    /// never cached.
+    /// Process-wide scene cache (section 9), by count and by weight. Failed, cancelled and stopped
+    /// renders are never cached.
     static let cache = SceneCache(capacity: 64)
+
+    /// Process-wide parse cache, by source: a list row scrolled back, or a stream's final text, parses once.
+    static let parses = ParseCache(capacity: 64, maxUnits: ParseCache.maxUnits)
+
+    /// The lenient parse of `source`, from the cache or charged to `control`. A parse `control` cut
+    /// short is not cached.
+    static func parse(_ source: String, _ control: Control?) -> ParseResult {
+        let key = SourceKey(source: source)
+        if let hit = parses[key] { return hit }
+        MermaidDebug.counters.withLock { $0.parses += 1 }
+        let result = merfolk.parse(source, control: control)
+        if control?.stopReason == nil { parses[key] = result }
+        return result
+    }
+
+    /// True when `source`'s parse is cached: a stream can take it on the main thread with no parse.
+    static func hasParse(_ source: String) -> Bool { parses.contains(SourceKey(source: source)) }
+
+    /// Empties both caches (a memory warning, or a render that ran out of memory).
+    static func clearCaches() {
+        cache.removeAll()
+        parses.removeAll()
+    }
 
     /// The answer when no layout is needed: nothing to draw, an error, or a cached scene. Nil otherwise.
     /// `cache` is the shared one except in tests, which pass their own so that tests running in
-    /// parallel cannot evict or clear what another test checks. `stream` is the request's stream,
-    /// which the diagram keeps for the next render's prior decision.
-    static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache, stream: Int = 0) -> RenderResult? {
+    /// parallel cannot evict or clear what another test checks. `stream` and `lineage` are the
+    /// request's, which the diagram keeps.
+    static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache, stream: Int = 0, lineage: Int = 0) -> RenderResult? {
         // No source at all is a placeholder, never an error.
         if isBlank(request.source) { return .empty(.zero) }
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
@@ -288,16 +496,16 @@ enum RenderPipeline {
             // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
             return request.isFinal && !request.diagnostics.isEmpty ? .failed(request.diagnostics) : .empty(.zero)
         }
-        guard let hit = cache[key] else { return nil }
+        guard let hit = cache.entry(key) else { return nil }
         MermaidDebug.counters.withLock { $0.cacheHits += 1 }
-        return .ready(diagram(hit, request, stream))
+        return .ready(diagram(hit.scene, request, stream, lineage, hit.prepared))
     }
 
     static func render(
         _ request: StreamRequest, _ key: RenderKey, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, cache: SceneCache = cache,
-        stream: Int = 0
+        stream: Int = 0, lineage: Int = 0
     ) -> RenderResult {
-        if let known = quick(request, key, cache: cache, stream: stream) { return known }
+        if let known = quick(request, key, cache: cache, stream: stream, lineage: lineage) { return known }
         guard let model = request.model else { return .empty(.zero) }
         let started = DispatchTime.now().uptimeNanoseconds
         MermaidDebug.counters.withLock { $0.sceneBuilds += 1 }
@@ -307,20 +515,25 @@ enum RenderPipeline {
             now: key.target.now
         )
         guard let scene = result.scene else {
-            if control.stopReason != nil {
+            if control.stopReason == .cancelled {
                 MermaidDebug.counters.withLock { $0.cancelledRenders += 1 }
                 return .cancelled
             }
+            if control.stopReason != nil { MermaidDebug.counters.withLock { $0.stopped += 1 } }
             return .failed(request.diagnostics + result.diagnostics)
         }
+        // Paths and lines for the renderer, here off the main thread, kept with the scene.
+        let prepared = (measurer as? CoreTextMeasurer).map { PreparedScene(scene, measurer: $0) }
         let elapsed = DispatchTime.now().uptimeNanoseconds - started
         MermaidDebug.counters.withLock { $0.lastRenderNanos = elapsed }
-        cache[key] = scene
-        return .ready(diagram(scene, request, stream))
+        cache.put(key, scene, prepared: prepared)
+        return .ready(diagram(scene, request, stream, lineage, prepared))
     }
 
-    private static func diagram(_ scene: Scene, _ request: StreamRequest, _ stream: Int) -> MermaidDiagram {
-        MermaidDiagram(scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isFinal, stream: stream)
+    private static func diagram(_ scene: Scene, _ request: StreamRequest, _ stream: Int, _ lineage: Int, _ prepared: PreparedScene?) -> MermaidDiagram {
+        MermaidDiagram(
+            scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isFinal, stream: stream, lineage: lineage, prepared: prepared
+        )
     }
 
     /// Renders a complete `source` now, on this thread, for `target`. For tests.
@@ -340,15 +553,22 @@ enum RenderPipeline {
 }
 
 /// A small thread-safe LRU, by count and by weight: at most `capacity` scenes and `maxWeight` units of
-/// `weight(_:)` in all. A scene heavier than `maxWeight` on its own is not kept.
+/// `weight(_:)` in all. A scene heavier than `maxWeight` on its own is not kept. Each scene keeps the
+/// renderer's paths and lines for it (``PreparedScene``), made off the main thread with the scene.
 ///
 /// Why a weight (performance note, docs/research/2026-11-22-performance.md): scenes range from a few
 /// kilobytes to about 6.7 MB here (a sequence diagram of 3,400 messages at the 50,000-character limit,
 /// 40,800 units), so 64 by count alone could hold 400 MB. A unit is 160 to 250 bytes in Swift and 100
 /// to 130 on the JVM; the default cap keeps the cache near 20 MB here.
 final class SceneCache: Sendable {
+    struct Entry: Sendable {
+        let scene: Scene
+        let prepared: PreparedScene?
+        let weight: Int
+    }
+
     private struct Storage {
-        var map: [RenderKey: (scene: Scene, weight: Int)] = [:]
+        var map: [RenderKey: Entry] = [:]
         /// Least recently used first.
         var order: [RenderKey] = []
         var total = 0
@@ -356,6 +576,9 @@ final class SceneCache: Sendable {
 
     /// About 20 MB of scenes in Swift, 12 MB on the JVM.
     static let maxWeight = 100_000
+
+    /// Text code units per weight unit: the string, its glyphs and its lines.
+    static let textUnitsPerWeight = 16
 
     private let capacity: Int
     private let maxWeight: Int
@@ -369,7 +592,8 @@ final class SceneCache: Sendable {
     /// Units held now, for tests.
     var weight: Int { storage.withLock { $0.total } }
 
-    /// A scene's weight: its draw ops (each group, path command and text line counts) and elements.
+    /// A scene's weight: its draw ops (each group, path command and text line counts), its text (one
+    /// per ``textUnitsPerWeight`` code units) and elements.
     static func weight(_ scene: Scene) -> Int {
         var n = scene.elements.count
         var stack: [[DrawOp]] = [scene.ops]
@@ -384,7 +608,7 @@ final class SceneCache: Sendable {
                 switch op {
                 case .group(let g): stack.append(g.ops)
                 case .path(let p): n += p.commands.count
-                case .text(let t): n += t.lines.count
+                case .text(let t): n += t.lines.count + t.text.utf16.count / textUnitsPerWeight
                 default: break
                 }
             }
@@ -392,29 +616,105 @@ final class SceneCache: Sendable {
         return n
     }
 
+    /// The entry for `key`, now the most recently used.
+    func entry(_ key: RenderKey) -> Entry? {
+        storage.withLock { s in
+            guard let hit = s.map[key] else { return nil }
+            if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
+            s.order.append(key)
+            return hit
+        }
+    }
+
+    /// Keeps `scene` (and its preparation) for `key`, evicting the least recently used past the caps.
+    func put(_ key: RenderKey, _ scene: Scene, prepared: PreparedScene?) {
+        let added = SceneCache.weight(scene)
+        let capacity = self.capacity
+        let maxWeight = self.maxWeight
+        storage.withLock { s in
+            if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
+            if let old = s.map.removeValue(forKey: key) { s.total -= old.weight }
+            guard added <= maxWeight else { return }
+            s.map[key] = Entry(scene: scene, prepared: prepared, weight: added)
+            s.total += added
+            s.order.append(key)
+            while s.order.count > capacity || s.total > maxWeight, !s.order.isEmpty {
+                let eldest = s.order.removeFirst()
+                if let old = s.map.removeValue(forKey: eldest) { s.total -= old.weight }
+            }
+        }
+    }
+
     subscript(key: RenderKey) -> Scene? {
+        get { entry(key)?.scene }
+        set {
+            if let newValue {
+                put(key, newValue, prepared: nil)
+            } else {
+                storage.withLock { s in
+                    if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
+                    if let old = s.map.removeValue(forKey: key) { s.total -= old.weight }
+                }
+            }
+        }
+    }
+
+    func removeAll() {
+        storage.withLock { s in
+            s.map.removeAll()
+            s.order.removeAll()
+            s.total = 0
+        }
+    }
+}
+
+/// A small thread-safe LRU of lenient parses by source, at most `capacity` of them and `maxUnits`
+/// source code units in all (a parse's size follows its source's). Only parses no ``Control`` cut short.
+final class ParseCache: Sendable {
+    private struct Storage {
+        var map: [SourceKey: (result: ParseResult, units: Int)] = [:]
+        /// Least recently used first.
+        var order: [SourceKey] = []
+        var total = 0
+    }
+
+    /// Twice the core's longest source (50,000 code units).
+    static let maxUnits = 100_000
+
+    private let capacity: Int
+    private let maxUnits: Int
+    private let storage = OSAllocatedUnfairLock(initialState: Storage())
+
+    init(capacity: Int, maxUnits: Int) {
+        self.capacity = capacity
+        self.maxUnits = maxUnits
+    }
+
+    func contains(_ key: SourceKey) -> Bool { storage.withLock { $0.map[key] != nil } }
+
+    subscript(key: SourceKey) -> ParseResult? {
         get {
             storage.withLock { s in
                 guard let hit = s.map[key] else { return nil }
                 if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
                 s.order.append(key)
-                return hit.scene
+                return hit.result
             }
         }
         set {
-            let added = newValue.map { SceneCache.weight($0) } ?? 0
+            let units = key.source.utf16.count
             let capacity = self.capacity
-            let maxWeight = self.maxWeight
+            let maxUnits = self.maxUnits
             storage.withLock { s in
                 if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
-                if let old = s.map.removeValue(forKey: key) { s.total -= old.weight }
-                guard let newValue, added <= maxWeight else { return }
-                s.map[key] = (newValue, added)
-                s.total += added
+                if let old = s.map.removeValue(forKey: key) { s.total -= old.units }
+                guard let newValue, units <= maxUnits else { return }
+                s.map[key] = (newValue, units)
+                s.total += units
                 s.order.append(key)
-                while s.order.count > capacity || s.total > maxWeight, !s.order.isEmpty {
+                while s.order.count > capacity || s.total > maxUnits, !s.order.isEmpty {
                     let eldest = s.order.removeFirst()
-                    if let old = s.map.removeValue(forKey: eldest) { s.total -= old.weight }
+                    if let old = s.map.removeValue(forKey: eldest) { s.total -= old.units }
                 }
             }
         }
@@ -441,22 +741,25 @@ public enum MermaidRendering {
         _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget = .asAuthored
     ) -> MermaidState? {
         let key = key(request.core, measurer, style, target, prior(request, current))
-        guard let result = RenderPipeline.quick(request.core, key, stream: request.stream) else { return nil }
-        return next(result, isComplete: request.isComplete, current: current)
+        guard let result = RenderPipeline.quick(request.core, key, stream: request.stream, lineage: request.lineage) else { return nil }
+        return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
     }
 
     /// The state to show while `request` renders: a placeholder with the size estimate for `target`
-    /// (laid out for its width class as the planner would, from the parse alone), or what is shown now.
+    /// (laid out for its width class as the planner would, from the parse alone), or what is shown now
+    /// when it is from `request`'s stream. A diagram from another stream is never shown for it.
     public static func pending(_ request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = .asAuthored) -> MermaidState {
         if case .placeholder = current {
-            return .placeholder(estimate: EstimatedSize.of(request.core.model, viewport: target.viewport(streaming: false), policy: target.policy))
+        } else if sameContent(current, request.lineage) {
+            return current
         }
-        return current
+        return .placeholder(estimate: EstimatedSize.of(request.core.model, viewport: target.viewport(streaming: false), policy: target.policy))
     }
 
-    /// Measures, lays out and builds the scene on a background task, then returns the state that
+    /// Measures, lays out and builds the scene on the render queue, then returns the state that
     /// follows `current`. Cancelling the calling task stops the core's work at its next check (the
-    /// core's `Control`, through `Task.isCancelled`), caches nothing, and throws `CancellationError`.
+    /// core's `Control`), caches nothing, and throws `CancellationError`. A render that runs past its
+    /// deadline (2 seconds) or its work budget stops the same way and fails (`MF3011`, `MF3004`).
     /// `target` and `current` as for ``peek(_:measurer:style:current:target:)``.
     public static func render(
         _ request: MermaidRequest,
@@ -465,29 +768,66 @@ public enum MermaidRendering {
         current: MermaidState,
         target: MermaidLayoutTarget = .asAuthored
     ) async throws(CancellationError) -> MermaidState {
-        let result = try await renderResult(request.core, measurer, style, target, prior(request, current), stream: request.stream)
-        return next(result, isComplete: request.isComplete, current: current)
+        let result = try await renderResult(request.core, measurer, style, target, prior(request, current), stream: request.stream, lineage: request.lineage)
+        return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
     }
 
+    /// `request` measured, laid out and drawn into a scene on the render queue. `rc` is the render's
+    /// control when the caller made it (a view's, which also covered the parse); else one with
+    /// `limits`. Cancelled by the caller: throws. Past the deadline: a failure with `MF3011`.
     static func renderResult(
         _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget = .asAuthored,
-        _ prior: AdaptationDecision? = nil, stream: Int = 0
+        _ prior: AdaptationDecision? = nil, stream: Int = 0, lineage: Int = 0, limits: RenderLimits = .standard, rc: RenderControl? = nil
     ) async throws(CancellationError) -> RenderResult {
         let key = key(request, measurer, style, target, prior)
         let theme = style.theme()
-        let work = Task.detached(priority: .userInitiated) { () -> RenderResult in
-            // Runs on the render thread at every check: this detached task's cancellation.
-            let control = Control(isCancelled: { Task.isCancelled })
-            return RenderPipeline.render(request, key, measurer, theme, control, stream: stream)
+        let control = rc ?? RenderControl(limits)
+        let result = await RenderQueue.run(control) { () -> RenderResult in
+            RenderPipeline.render(request, key, measurer, theme, control.control, stream: stream, lineage: lineage)
         }
-        let result = await withTaskCancellationHandler {
-            await work.value
-        } onCancel: {
-            work.cancel()
-        }
-        if case .cancelled = result { throw CancellationError() }
         if Task.isCancelled { throw CancellationError() }
+        if case .cancelled = result {
+            guard control.expired else { throw CancellationError() }
+            MermaidDebug.counters.withLock { $0.stopped += 1 }
+            return .failed([control.deadlineDiagnostic()])
+        }
         return result
+    }
+
+    /// A view's stream takes `update` on the render queue: its parse, charged to `rc`. Cancelled by
+    /// the caller: throws.
+    static func updateStream(_ stream: MermaidStream, _ update: SourceUpdate, _ rc: RenderControl) async throws(CancellationError) -> MermaidStream.Step {
+        let step = await RenderQueue.run(rc) { () -> MermaidStream.Step in
+            stream.update(update.source, isComplete: update.isComplete, control: rc.control, afterComplete: update.afterComplete)
+        }
+        if Task.isCancelled { throw CancellationError() }
+        if case .stopped = step { MermaidDebug.counters.withLock { $0.stopped += 1 } }
+        return step
+    }
+
+    /// The state after `current` once `request` is laid out for `target` off the main thread, under
+    /// the view's `rc` (its deadline started with the parse). Cancelled by the caller: throws.
+    static func renderState(
+        _ request: MermaidRequest, _ measurer: CoreTextMeasurer, _ style: MermaidStyle, _ current: MermaidState, _ target: MermaidLayoutTarget,
+        _ rc: RenderControl
+    ) async throws(CancellationError) -> MermaidState {
+        let result = try await renderResult(
+            request.core, measurer, style, target, prior(request, current), stream: request.stream, lineage: request.lineage, rc: rc
+        )
+        return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
+    }
+
+    /// The failed state for a complete source that could not be parsed in time, after `current`.
+    static func stopped(_ diagnostics: [Diagnostic], current: MermaidState, lineage: Int) -> MermaidState {
+        .failed(diagnostics: diagnostics, lastGood: lastGood(current, lineage))
+    }
+
+    /// A source a view was given and has not yet passed to its stream. `afterComplete` as for
+    /// `MermaidStream.update(_:isComplete:control:afterComplete:)`.
+    struct SourceUpdate: Sendable {
+        let source: String
+        let isComplete: Bool
+        let afterComplete: Bool
     }
 
     static func key(
@@ -513,14 +853,29 @@ public enum MermaidRendering {
         return shown.decision
     }
 
-    /// Folds a result into the state after `current`. Errors are held back while streaming.
-    static func next(_ result: RenderResult, isComplete: Bool, current: MermaidState) -> MermaidState {
-        let lastGood = current.diagram
+    /// The diagram `current` shows, when it is `lineage`'s: only that one may stay behind an error.
+    private static func lastGood(_ current: MermaidState, _ lineage: Int) -> MermaidDiagram? {
+        guard let shown = current.diagram, shown.lineage == lineage else { return nil }
+        return shown
+    }
+
+    /// True when what `current` shows (if anything) is `lineage`'s.
+    private static func sameContent(_ current: MermaidState, _ lineage: Int) -> Bool {
+        guard let shown = current.diagram else { return true }
+        return shown.lineage == lineage
+    }
+
+    /// Folds a result into the state after `current`. Errors are held back while streaming. The last
+    /// good diagram is kept behind an error only when it is `lineage`'s: another stream's (a reused
+    /// cell's previous message) is never shown for this one.
+    static func next(_ result: RenderResult, isComplete: Bool, current: MermaidState, lineage: Int = 0) -> MermaidState {
         switch result {
         case .empty(let estimate): return .placeholder(estimate: estimate)
         case .ready(let diagram): return .ready(diagram)
-        case .failed(let diagnostics): return isComplete ? .failed(diagnostics: diagnostics, lastGood: lastGood) : current
-        case .cancelled: return current
+        case .failed(let diagnostics):
+            if isComplete { return .failed(diagnostics: diagnostics, lastGood: lastGood(current, lineage)) }
+            return sameContent(current, lineage) ? current : .placeholder(estimate: .zero)
+        case .cancelled: return sameContent(current, lineage) ? current : .placeholder(estimate: .zero)
         }
     }
 }

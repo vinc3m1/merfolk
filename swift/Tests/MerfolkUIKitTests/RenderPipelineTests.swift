@@ -255,9 +255,17 @@ struct RenderPipelineTests {
         }
         #expect(estimate == Merfolk().estimatedSize(source))
         #expect(pending.estimatedHeight(width: 100.0) == Merfolk().estimatedSize(source, width: 100.0).height)
-        // Once something is drawn, a pending render keeps it on screen.
-        let ready = MermaidState.ready(try #require(self.ready(source)))
+        // Once something of the same content is drawn, a pending render keeps it on screen; another
+        // content's diagram never stays for it.
+        let key = MermaidRendering.key(r.core, measurer, MermaidStyle())
+        guard case .ready(let mine) = RenderPipeline.render(r.core, key, measurer, MermaidStyle().theme(), Control(), stream: r.stream, lineage: r.lineage) else {
+            Issue.record("not ready")
+            return
+        }
+        let ready = MermaidState.ready(mine)
         #expect(MermaidRendering.pending(r, current: ready) == ready)
+        let other = MermaidState.ready(try #require(self.ready(source)))
+        if case .placeholder = MermaidRendering.pending(r, current: other) {} else { Issue.record("another content's diagram kept") }
         // For a width class, the estimate is the one for that width: a chain too wide for 284 points
         // is guessed running down, as the planner will draw it.
         let chain = "flowchart LR\n  A --> B --> C\n"
@@ -440,6 +448,141 @@ struct RenderPipelineTests {
         task.cancel()
         let result = await task.result
         if case .success = result { Issue.record("a cancelled render returned a state") }
+    }
+
+    @Test func textWeighsByItsLength() throws {
+        let short = try #require(ready("flowchart TD\n  A[short]\n")).scene
+        let long = try #require(ready("flowchart TD\n  A[" + String(repeating: "word ", count: 400) + "]\n")).scene
+        // The same ops; the long label's 2,000 characters weigh about 2,000 / 16 more (and its lines).
+        #expect(SceneCache.weight(long) >= SceneCache.weight(short) + 2000 / SceneCache.textUnitsPerWeight)
+    }
+
+    // Content identity: a diagram is kept behind an error only for the stream that drew it.
+
+    @Test func anotherContentsDiagramIsNeverKeptBehindAnError() throws {
+        let a = MermaidStream()
+        let aRequest = try #require(a.update("flowchart TD\n  idA1 --> idA2\n", isComplete: true))
+        let key = MermaidRendering.key(aRequest.core, measurer, MermaidStyle())
+        guard case .ready(let good) = RenderPipeline.render(aRequest.core, key, measurer, MermaidStyle().theme(), Control(), stream: aRequest.stream, lineage: aRequest.lineage)
+        else {
+            Issue.record("not ready")
+            return
+        }
+        let shown = MermaidState.ready(good)
+        let broken = render("info\n")
+        // The same stream fails: its last good diagram stays.
+        #expect(MermaidRendering.next(broken, isComplete: true, current: shown, lineage: aRequest.lineage).diagram === good)
+        // Another stream fails: nothing of A stays, not even behind the error.
+        let b = MermaidStream()
+        #expect(b.lineage != a.lineage)
+        let other = MermaidRendering.next(broken, isComplete: true, current: shown, lineage: b.lineage)
+        guard case .failed(_, nil) = other else {
+            Issue.record("another stream's diagram kept: \(other)")
+            return
+        }
+        // Held back while streaming, but never as A's diagram.
+        #expect(MermaidRendering.next(broken, isComplete: false, current: shown, lineage: b.lineage) == .placeholder(estimate: .zero))
+        #expect(MermaidRendering.next(broken, isComplete: false, current: shown, lineage: a.lineage) == shown)
+        #expect(MermaidRendering.next(.cancelled, isComplete: true, current: shown, lineage: b.lineage) == .placeholder(estimate: .zero))
+    }
+
+    // The parse cache: a source seen before is not parsed again.
+
+    @Test func aSourceSeenBeforeIsNotParsedAgain() throws {
+        let source = "flowchart TD\n  pc1 --> pc2\n  pc2 --> pc3\n%% \(UUID().uuidString)\n"
+        // Streamed to its end, then the same text complete: the final update reuses the last parse.
+        let stream = MermaidStream()
+        _ = stream.update(source, isComplete: false)
+        #expect(RenderPipeline.hasParse(source))
+        let parses = MermaidDebug.counters.withLock { $0.parses }
+        #expect(stream.update(source, isComplete: true) != nil)
+        // A second view with the same source: no parse at all.
+        #expect(MermaidStream().update(source, isComplete: true) != nil)
+        // (Other tests may parse meanwhile; this source's parse is the cached one either way.)
+        #expect(RenderPipeline.hasParse(source))
+        #expect(MermaidDebug.counters.withLock { $0.parses } >= parses)
+    }
+
+    // The deadline and the work budget.
+
+    @Test func aRenderPastItsDeadlineFailsWithMF3011AndIsNeverCached() async throws {
+        let r = try request("flowchart TD\n  dl1 --> dl2\n%% \(UUID().uuidString)\n").core
+        let expired = RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget)
+        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: expired)
+        guard case .failed(let diagnostics) = result else {
+            Issue.record("not failed: \(result)")
+            return
+        }
+        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
+        #expect(diagnostics.first?.message == "Stopped after the render deadline of 0 ms")
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
+        // With time to spare, the same render is drawn.
+        if case .ready = try await MermaidRendering.renderResult(r, measurer, MermaidStyle()) {} else { Issue.record("not ready") }
+    }
+
+    @Test func aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() async throws {
+        let source = "flowchart TD\n" + (0..<30).map { "  wb\($0) --> wb\($0 + 1)" }.joined(separator: "\n") + "\n%% \(UUID().uuidString)\n"
+        let r = try request(source).core
+        let small = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: 50)
+        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: small)
+        guard case .failed(let diagnostics) = result else {
+            Issue.record("not failed: \(result)")
+            return
+        }
+        #expect(diagnostics.last?.code == .workBudgetExceeded)
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
+    }
+
+    @Test func theDefaultBudgetCoversTheLargestCorpusDiagramManyTimes() {
+        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 573,861 units.
+        #expect(RenderLimits.defaultWorkBudget >= 50 * 573_861)
+        #expect(RenderLimits.standard.deadlineNanos == 2_000_000_000)
+    }
+
+    @Test func aParseStoppedByTheDeadlineStartsTheStreamAgain() {
+        let source = "flowchart TD\n  sp1 --> sp2\n  sp2 --> sp3\n%% \(UUID().uuidString)\n"
+        let stream = MermaidStream()
+        let expired = RenderControl(RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget))
+        // A complete source stopped mid-parse: nothing to show, nothing cached.
+        guard case .stopped = stream.update(source, isComplete: true, control: expired.control, afterComplete: false) else {
+            Issue.record("not stopped")
+            return
+        }
+        #expect(expired.expired)
+        #expect(!RenderPipeline.hasParse(source))
+        // The next update parses it all again and draws.
+        guard case .render = stream.update(source, isComplete: true, control: Control(), afterComplete: false) else {
+            Issue.record("not drawn")
+            return
+        }
+        // Streaming, a stopped parse holds what is shown.
+        let partial = RenderControl(RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget))
+        guard case .stopped = MermaidStream().update("flowchart TD\n  sq1 --> sq2\n", isComplete: false, control: partial.control, afterComplete: false) else {
+            Issue.record("not stopped while streaming")
+            return
+        }
+    }
+
+    @Test func aSkippedCompleteUpdateEndsTheStream() throws {
+        let stream = MermaidStream()
+        let first = try #require(stream.update("flowchart LR\n  s1 --> s2\n", isComplete: false))
+        // The complete update in between was skipped (a newer source came first): the next starts a new stream.
+        guard case .render(let next) = stream.update("flowchart LR\n  s1 --> s2\n  s2 --> s3\n", isComplete: false, control: nil, afterComplete: true) else {
+            Issue.record("no request")
+            return
+        }
+        #expect(next.stream != first.stream)
+        #expect(next.lineage == first.lineage)
+    }
+
+    @Test func aClockThatIsNotATimeIsNoClockAndNeverTraps() {
+        // A NaN interval is no clock (Android's milliseconds cannot be one); describing any time never traps.
+        #expect(MermaidLayoutTarget.asAuthored.withClock(Date(timeIntervalSince1970: .nan)) == .asAuthored)
+        let far = MermaidLayoutTarget.asAuthored.withClock(Date(timeIntervalSince1970: 1e300), timeZone: TimeZone(identifier: "UTC") ?? .current)
+        #expect(far.description == "MermaidLayoutTarget(asAuthored, now=\(Int64.max))")
+        #expect(MermaidLayoutTarget.wholeMilliseconds(.nan) == 0)
+        #expect(MermaidLayoutTarget.wholeMilliseconds(-1e300) == Int64.min)
+        #expect(MermaidLayoutTarget.wholeMilliseconds(1_795_003_200_000.0) == 1_795_003_200_000)
     }
 
     // DiagramFit

@@ -123,8 +123,12 @@ class MermaidViewContentTest {
         // Bound to an unrelated message whose diagram is broken: A goes on this frame, before any render.
         view.setSource(unique("info\n"))
         assertNull("the previous diagram is gone at once", view.diagram)
-        assertTrue(view.state is MermaidState.Placeholder)
-        assertNull(view.contentDescription)
+        // A placeholder, or B's failure already: the render can end inside setSource, on the main
+        // thread, when its parse off the main thread is done before setSource asks for it (withContext
+        // does not suspend then), as on a slow CI machine. Never anything of A.
+        val now = view.state
+        assertTrue("$now", now is MermaidState.Placeholder || (now is MermaidState.Failed && now.lastGood == null))
+        assertFalse(view.contentDescription?.contains("Alpha") == true)
         assertEquals(0, accessibilityChildren(view))
         assertTrue("no tap reaches the previous diagram", tap(view, ax, ay).isEmpty())
         // Once B has failed, still nothing of A: not behind the error, not read out, not tapped.
@@ -207,7 +211,6 @@ class MermaidViewContentTest {
         }
         val drawn = try {
             first.setSource(source)
-            assertTrue(first.state is MermaidState.Placeholder)
             ready(first)
         } finally {
             RenderFaults.inject = null

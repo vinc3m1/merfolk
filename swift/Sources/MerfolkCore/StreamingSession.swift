@@ -99,9 +99,14 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 /// - A statement that would go over a ``Limits`` value is never in the cut (the parser stops before it),
 ///   so its error shows only with the final update.
 /// - A stream ends at an update with `isFinal` true; the next update starts a new one.
+///
+/// `parse`, when given, parses in place of `merfolk`'s lenient parse: views pass one that caches parses
+/// by source and charges their render's ``Control``. It must return what `merfolk.parse(source)` would,
+/// or a result cut short by a ``Control`` (no model, an `MF3004` or `MF3005` error).
 @_spi(Preview)
 public final class StreamingSession {
     public let merfolk: Merfolk
+    private let parser: ((String) -> ParseResult)?
 
     private var lastSource: [UInt16]?
     private var lastFinal = true
@@ -116,8 +121,9 @@ public final class StreamingSession {
     /// An index was out of range: a bug. Kotlin throws there and `update` reports MF9001.
     private var fault = false
 
-    public init(merfolk: Merfolk = Merfolk()) {
+    public init(merfolk: Merfolk = Merfolk(), parse: ((String) -> ParseResult)? = nil) {
         self.merfolk = merfolk
+        self.parser = parse
     }
 
     /// The step for `source`. Never traps.
@@ -151,7 +157,7 @@ public final class StreamingSession {
         }
 
         if isFinal {
-            let full = merfolk.parse(utf16String(source))
+            let full = parse(utf16String(source))
             heldDirection = nil
             return emit(StreamRequest(source, true, full, full.model, full.diagnostics, [], false))
         }
@@ -159,7 +165,7 @@ public final class StreamingSession {
         // A trailing CR may be the first half of a CRLF: it is not a boundary until the next unit
         // arrives, so "A\r" and then "A\r\n" do not render the same statement twice.
         let visible = source.last == Self.cr ? source.checkedSlice(0, source.count - 1, fault: &fault) : source
-        let full = merfolk.parse(utf16String(visible))
+        let full = parse(utf16String(visible))
         let cut = Self.cutEnd(full.statements)
         let text = cut == source.count ? source : source.checkedSlice(0, cut, fault: &fault)
         if let cur = current, !newStream, !cur.isFinal {
@@ -171,7 +177,7 @@ public final class StreamingSession {
             return emit(StreamRequest([], false, ParseResult(model: nil, diagnostics: [], statements: []), nil, [], [], false))
         }
 
-        let parsed = cut == visible.count ? full : merfolk.parse(utf16String(text))
+        let parsed = cut == visible.count ? full : parse(utf16String(text))
         guard let model = parsed.model else { return .unchanged }
         var shown = model
         var held = false
@@ -186,6 +192,11 @@ public final class StreamingSession {
             }
         }
         return emit(StreamRequest(text, false, parsed, shown, [], parsed.diagnostics, held))
+    }
+
+    private func parse(_ source: String) -> ParseResult {
+        if let parser { return parser(source) }
+        return merfolk.parse(source)
     }
 
     private func emit(_ request: StreamRequest) -> StreamStep {

@@ -80,9 +80,16 @@ public class StreamRequest internal constructor(
  * - A statement that would go over a [Limits] value is never in the cut (the parser stops before it),
  *   so its error shows only with the final update.
  * - A stream ends at an update with `isFinal` true; the next update starts a new one.
+ *
+ * [parse], when given, parses in place of [merfolk]'s lenient parse: views pass one that caches
+ * parses by source and charges their render's [Control]. It must return what `merfolk.parse(source)`
+ * would, or a result cut short by a [Control] (no model, an `MF3004` or `MF3005` error).
  */
 @MerfolkPreview
-public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
+public class StreamingSession @JvmOverloads constructor(
+    public val merfolk: Merfolk = Merfolk(),
+    private val parse: ((String) -> ParseResult)? = null,
+) {
     private var lastSource: String? = null
     private var lastFinal = true
     private var heldDirection: FlowDirection? = null
@@ -128,7 +135,7 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         }
 
         if (isFinal) {
-            val full = merfolk.parse(source)
+            val full = parse(source)
             heldDirection = null
             return emit(StreamRequest(source, true, full, full.model, full.diagnostics, emptyList(), false))
         }
@@ -136,7 +143,7 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         // A trailing CR may be the first half of a CRLF: it is not a boundary until the next unit
         // arrives, so "A\r" and then "A\r\n" do not render the same statement twice.
         val visible = if (source.endsWith('\r')) source.substring(0, source.length - 1) else source
-        val full = merfolk.parse(visible)
+        val full = parse(visible)
         val cut = cutEnd(full.statements)
         val text = if (cut == source.length) source else source.substring(0, cut)
         val cur = current
@@ -149,7 +156,7 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
             return emit(StreamRequest("", false, ParseResult(null, emptyList(), emptyList()), null, emptyList(), emptyList(), false))
         }
 
-        val parsed = if (cut == visible.length) full else merfolk.parse(text)
+        val parsed = if (cut == visible.length) full else parse(text)
         val model = parsed.model ?: return StreamStep.Unchanged
         var shown: DiagramModel = model
         var held = false
@@ -165,6 +172,8 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         }
         return emit(StreamRequest(text, false, parsed, shown, emptyList(), parsed.diagnostics, held))
     }
+
+    private fun parse(source: String): ParseResult = parse?.invoke(source) ?: merfolk.parse(source)
 
     private fun emit(request: StreamRequest): StreamStep {
         current = request

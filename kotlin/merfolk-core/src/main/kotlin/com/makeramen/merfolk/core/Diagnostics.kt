@@ -130,6 +130,12 @@ public class DiagnosticCode private constructor(
         /** A class or entity relationship diagram has more attributes and methods than [Limits.maxMembers]. */
         public val TOO_MANY_MEMBERS: DiagnosticCode = DiagnosticCode("MF3010")
 
+        /**
+         * A view stopped a render that ran past its deadline (wall time, set by the view; the core
+         * never reads a clock). Nothing is drawn and nothing is cached; a later render may finish.
+         */
+        public val DEADLINE_EXCEEDED: DiagnosticCode = DiagnosticCode("MF3011")
+
         /** A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored. */
         public val INVALID_THEME_COLOR: DiagnosticCode = DiagnosticCode("MF4001")
 
@@ -150,6 +156,7 @@ public class DiagnosticCode private constructor(
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
                 CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS,
+                DEADLINE_EXCEEDED,
                 INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
             ) + Families.familyCodes
         }

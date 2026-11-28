@@ -93,6 +93,18 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -app.frame.height * 0.45)), withVelocity: .default, thenHoldForDuration: 0.05)
     }
 
+    /// Waits until `element` stops moving (the same top twice, a quarter of a second apart), up to 5 s.
+    @MainActor
+    private func settle(_ element: XCUIElement) {
+        var last = element.exists ? element.frame.minY : 0
+        for _ in 0..<20 {
+            usleep(250_000)
+            let now = element.exists ? element.frame.minY : 0
+            if now == last { return }
+            last = now
+        }
+    }
+
     @MainActor
     private func diagram(_ app: XCUIApplication, _ key: String) -> XCUIElement {
         app.descendants(matching: .any)["diagram:\(key)"].firstMatch
@@ -258,7 +270,10 @@ final class MerfolkDemoZoomUITests: XCTestCase {
                 hint = found.index
                 let top = found.row.frame.minY
                 dragUp(from: found.row, app)
-                if found.row.exists {
+                // Where the list comes to rest: a drag leaves it gliding, and a slow machine's
+                // snapshot can come while it does. One that ends at the bottom moves the row less.
+                settle(found.row)
+                if found.row.exists && !(end.exists && end.isHittable) {
                     XCTAssertLessThan(found.row.frame.minY, top - 50, "\(variant): a vertical drag on \(found.row.identifier) did not scroll the list")
                 }
                 tries += 1

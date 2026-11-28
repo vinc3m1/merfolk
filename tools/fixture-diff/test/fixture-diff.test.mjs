@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDiffData } from '../fixture-diff.mjs';
 import { html, markdownSummary, stageSummary } from '../report.mjs';
 import {
-  diffLayouts, diffScenes, layoutToSvg, pairLabel, pairRenderables, renderables, renderableToSvg, sceneToSvg, styleRuns,
+  SCENE_FORMAT, diffLayouts, diffScenes, layoutToSvg, pairLabel, pairRenderables, renderables, renderableToSvg, sceneToSvg, styleRuns, unsupportedIn,
 } from '../scene-svg.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -72,6 +72,47 @@ test('every op kind is drawn as the renderers draw it', () => {
   assert.match(svg, /direction="rtl" unicode-bidi="embed"/);
   assert.match(svg, /<g transform="rotate\(-90 20 12.5\)"><text[^>]*>Supercalif-<\/text><text[^>]*>ragilistic<\/text><\/g>/);
   assert.match(sceneToSvg(s, { scheme: 'dark' }), /fill="#000000"\/>/, 'dark palette');
+  assert.ok(!svg.includes('#ff00ff'), 'nothing unsupported');
+
+  // This scene uses every op kind, path command and drawn field SCENE_FORMAT lists, so a new entry
+  // there needs a case here, and the assertions above, before the corpus may use it.
+  assert.deepEqual(unsupportedIn(s), []);
+  const used = {};
+  const note = (where, obj) => { if (obj) for (const k of Object.keys(obj)) (used[where] ??= new Set()).add(k); };
+  const walk = (ops) => {
+    for (const op of ops) {
+      note(op.op, op);
+      if (op.ops) walk(op.ops);
+      for (const c of [op.fill, op.color, op.stroke && op.stroke.color, op.stroke && op.stroke.gradient && op.stroke.gradient.from]) note('color', c);
+      note('stroke', op.stroke);
+      note('gradient', op.stroke && op.stroke.gradient);
+      for (const c of op.commands || []) note(c.cmd, c);
+      for (const l of op.lines || []) note('line', l);
+      for (const sp of op.spans || []) note('span', sp);
+      note('rotation', op.rotation);
+    }
+  };
+  walk(s.ops);
+  for (const where of [...SCENE_FORMAT.ops, ...SCENE_FORMAT.commands, 'stroke', 'gradient', 'color', 'line', 'span', 'rotation']) {
+    assert.deepEqual([...(used[where] || [])].sort(), [...SCENE_FORMAT.keys[where]].sort(), `${where}: every field the writer knows is in this test`);
+  }
+});
+
+test('an op, path command or field the writer does not know is reported and framed, not dropped silently', () => {
+  const s = scene([{ op: 'group', element: 'node:A', ops: [
+    { op: 'polygon', x: 10, y: 10, width: 30, height: 20, points: [] },
+    { op: 'path', commands: [{ cmd: 'M', x: 0, y: 0 }, { cmd: 'Q', x1: 1, y1: 1, x: 2, y: 2 }], fill: null,
+      stroke: { color: { token: 'lineColor' }, width: 1, dash: [], cap: 'round' } },
+    { op: 'text', text: 'a', size: 10, weight: 400, color: { token: 'lineColor', alpha: 0.5 }, box: { x: 0, y: 0, width: 6, height: 12 },
+      lines: [{ start: 0, end: 1, x: 0, baseline: 10, width: 6, indent: 2 }] },
+  ] }], [], { clip: { x: 0, y: 0 } });
+  assert.deepEqual(unsupportedIn(s), ['color.alpha', 'line.indent', 'op polygon', 'path command Q', 'scene.clip', 'stroke.cap']);
+  const svg = sceneToSvg(s);
+  assert.match(svg, /<rect x="10" y="10" width="30" height="20" fill="none" stroke="#ff00ff"[^>]*><title>op polygon: not drawn by fixture-diff<\/title><\/rect>/);
+  assert.match(svg, /<g data-element="fixture-diff:unsupported"><title>[^<]*<\/title><rect x="0" y="0" width="200" height="100" fill="none" stroke="#ff00ff"/);
+  assert.match(svg, />not drawn: color.alpha, line.indent, op polygon, path command Q, scene.clip, stroke.cap<\/text>/);
+  const before = scene([], []);
+  assert.equal(stageSummary('scene', before, s), 'scene: 1 redrawn; not drawn by fixture-diff: color.alpha, line.indent, op polygon, path command Q, scene.clip, stroke.cap');
 });
 
 test('adapt cases pair by viewport, not by position', () => {
@@ -146,6 +187,9 @@ test('every scene, layout and adapt file in the corpus draws', () => {
       else if (/^(scene|layout|adapt)\.json$/.test(e.name)) {
         const stage = e.name.replace('.json', '');
         for (const r of renderables(stage, JSON.parse(fs.readFileSync(p, 'utf8')))) {
+          // Every op kind, path command and field is one the writer knows (SCENE_FORMAT): a change to
+          // the scene format fails here until scene-svg.mjs draws it.
+          if (r.kind === 'scene') assert.deepEqual(unsupportedIn(r.data), [], `${p}: ${r.label}`);
           for (const scheme of ['light', 'dark']) {
             const svg = renderableToSvg(r, { scheme });
             assert.ok(svg.startsWith('<svg ') && svg.endsWith('</svg>'), p);

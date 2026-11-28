@@ -11,7 +11,9 @@
 // - rects with circular corners, ellipses, paths with M/L/C/Z under the non-zero rule;
 // - text line by line at the measured baselines, never re-wrapped: each line's visible run (trailing
 //   whitespace dropped) with a hyphen when it ends inside a broken word, styled by the op's spans
-//   (the later span wins, as TextSpan.styleRuns), in the line's direction, turned by `rotation`.
+//   (the later span wins, as TextSpan.styleRuns), in the line's direction, turned by `rotation`;
+// - anything else (an op, command or field outside SCENE_FORMAT): a magenta dashed frame round the
+//   picture naming what was left out, and a magenta box where an unknown op says it is.
 //
 // Text is the one approximation: the fixtures were measured with the test measurer
 // (TestTextMeasurer, 0.6 em a character), not a real font. Each line is drawn with `textLength` set to
@@ -20,6 +22,100 @@
 
 const BODY_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+/**
+ * The scene format this writer knows: every op kind, path command and field of `scene.json` it draws
+ * or knowingly leaves out (element metadata, the report, the sticky bands' repeat copies, a text op's
+ * box and paragraph direction, which the lines already carry). unsupportedIn reports anything else,
+ * the report says so, and the picture gets a magenta frame; the corpus test fails when a fixture
+ * holds anything outside these lists, so a new op, command or field cannot slip into the pictures
+ * unseen.
+ */
+export const SCENE_FORMAT = {
+  ops: ['group', 'rect', 'path', 'ellipse', 'text'],
+  commands: ['M', 'L', 'C', 'Z'],
+  keys: {
+    scene: ['width', 'height', 'palettes', 'ops', 'elements', 'report', 'accessibility', 'stickyHeader', 'stickyColumn'],
+    palettes: ['light', 'dark'],
+    stickyHeader: ['top', 'bottom', 'ops'],
+    stickyColumn: ['left', 'right', 'ops', 'corner'],
+    group: ['op', 'element', 'ops'],
+    rect: ['op', 'x', 'y', 'width', 'height', 'cornerRadius', 'fill', 'stroke'],
+    path: ['op', 'commands', 'fill', 'stroke'],
+    ellipse: ['op', 'centerX', 'centerY', 'radiusX', 'radiusY', 'fill', 'stroke'],
+    text: ['op', 'text', 'size', 'weight', 'color', 'box', 'lines', 'spans', 'direction', 'rotation'],
+    M: ['cmd', 'x', 'y'],
+    L: ['cmd', 'x', 'y'],
+    C: ['cmd', 'x1', 'y1', 'x2', 'y2', 'x', 'y'],
+    Z: ['cmd'],
+    stroke: ['color', 'width', 'dash', 'gradient'],
+    gradient: ['x1', 'y1', 'x2', 'y2', 'from', 'to'],
+    color: ['token', 'literal'],
+    line: ['start', 'end', 'x', 'baseline', 'width', 'rtl', 'hyphen'],
+    span: ['start', 'end', 'weight', 'italic', 'role'],
+    rotation: ['degrees', 'x', 'y'],
+  },
+};
+
+const KNOWN_KEYS = Object.fromEntries(Object.entries(SCENE_FORMAT.keys).map(([k, v]) => [k, new Set(v)]));
+
+/**
+ * What in `scene` this writer does not know (SCENE_FORMAT), as sorted, de-duplicated strings such as
+ * "op polygon", "path command Q", "stroke.cap". Empty for every scene in the corpus.
+ */
+export function unsupportedIn(scene) {
+  const found = new Set();
+  const keys = (where, obj) => {
+    if (obj == null || typeof obj !== 'object' || Array.isArray(obj)) return;
+    for (const k of Object.keys(obj)) if (!KNOWN_KEYS[where].has(k)) found.add(`${where}.${k}`);
+  };
+  const color = (c) => keys('color', c);
+  const ops = (list) => {
+    for (const op of list || []) {
+      if (op == null || typeof op !== 'object') continue;
+      if (!KNOWN_KEYS[op.op] || !SCENE_FORMAT.ops.includes(op.op)) {
+        found.add(`op ${op.op}`);
+        continue;
+      }
+      keys(op.op, op);
+      if (op.op === 'group') ops(op.ops);
+      color(op.fill);
+      color(op.color);
+      if (op.stroke) {
+        keys('stroke', op.stroke);
+        color(op.stroke.color);
+        if (op.stroke.gradient) {
+          keys('gradient', op.stroke.gradient);
+          color(op.stroke.gradient.from);
+          color(op.stroke.gradient.to);
+        }
+      }
+      for (const c of op.commands || []) {
+        if (SCENE_FORMAT.commands.includes(c.cmd)) keys(c.cmd, c);
+        else found.add(`path command ${c.cmd}`);
+      }
+      for (const l of op.lines || []) keys('line', l);
+      for (const sp of op.spans || []) keys('span', sp);
+      keys('rotation', op.rotation);
+    }
+  };
+  if (scene == null || typeof scene !== 'object') return [];
+  keys('scene', scene);
+  keys('palettes', scene.palettes);
+  ops(scene.ops);
+  if (scene.stickyHeader) {
+    keys('stickyHeader', scene.stickyHeader);
+    ops(scene.stickyHeader.ops);
+  }
+  if (scene.stickyColumn) {
+    keys('stickyColumn', scene.stickyColumn);
+    ops(scene.stickyColumn.ops);
+    ops(scene.stickyColumn.corner);
+  }
+  return [...found].sort();
+}
+
+const UNSUPPORTED_COLOR = '#ff00ff';
 
 /** `#rrggbbaa` (the conformance form) as `{rgb: "#rrggbb", alpha: 0..1}`, or null when not drawn. */
 export function parseColor(hex) {
@@ -87,7 +183,7 @@ function pathData(commands) {
       case 'L': d += `L${num(c.x)} ${num(c.y)}`; break;
       case 'C': d += `C${num(c.x1)} ${num(c.y1)} ${num(c.x2)} ${num(c.y2)} ${num(c.x)} ${num(c.y)}`; break;
       case 'Z': d += 'Z'; break;
-      default: break;
+      default: break; // unsupportedIn reports it, and sceneToSvg frames the picture
     }
   }
   return d;
@@ -223,6 +319,18 @@ function shapeOp(op, palette, ctx, out) {
   }
 }
 
+/** An op kind this writer does not know: a magenta dashed box where it says it is, named on hover. */
+function unknownOp(op, out) {
+  const n = (v) => typeof v === 'number' && Number.isFinite(v);
+  const box = n(op.x) && n(op.y) && n(op.width) && n(op.height) ? op
+    : op.box && n(op.box.x) && n(op.box.y) && n(op.box.width) && n(op.box.height) ? op.box : null;
+  if (!box) return;
+  out.push(
+    `<rect x="${num(box.x)}" y="${num(box.y)}" width="${num(Math.max(0, box.width))}" height="${num(Math.max(0, box.height))}" fill="none"` +
+      ` stroke="${UNSUPPORTED_COLOR}" stroke-width="1.5" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"><title>${xmlText(`op ${op.op}: not drawn by fixture-diff`)}</title></rect>`,
+  );
+}
+
 function drawOps(ops, palette, ctx, out) {
   for (const op of ops || []) {
     if (op.op === 'group') {
@@ -231,8 +339,10 @@ function drawOps(ops, palette, ctx, out) {
       out.push('</g>');
     } else if (op.op === 'text') {
       textOp(op, palette, out);
-    } else {
+    } else if (SCENE_FORMAT.ops.includes(op.op)) {
       shapeOp(op, palette, ctx, out);
+    } else {
+      unknownOp(op, out);
     }
   }
 }
@@ -282,6 +392,17 @@ export function sceneToSvg(scene, options = {}) {
     if (sc) body.push(`<rect x="${num(sc.left)}" y="0" width="${num(sc.right - sc.left)}" height="${num(scene.height)}" ${guide}/>`);
   }
   marksSvg(options.marks, body);
+  const unknown = unsupportedIn(scene);
+  if (unknown.length) {
+    // Something in this scene is not drawn: say so on the picture, not only in the change table.
+    const note = `not drawn: ${unknown.join(', ')}`;
+    body.push(
+      `<g data-element="fixture-diff:unsupported"><title>${xmlText(`fixture-diff's SVG writer does not know ${unknown.join(', ')}; the picture leaves it out.`)}</title>` +
+        `<rect x="0" y="0" width="${num(Math.max(1, scene.width))}" height="${num(Math.max(1, scene.height))}" fill="none" stroke="${UNSUPPORTED_COLOR}"` +
+        ` stroke-width="2" stroke-dasharray="6 3" vector-effect="non-scaling-stroke"/>` +
+        `<text x="3" y="11" font-size="10" fill="${UNSUPPORTED_COLOR}">${xmlText(note)}</text></g>`,
+    );
+  }
   const defs = ctx.gradients.length ? `<defs>${ctx.gradients.join('')}</defs>` : '';
   return svgOpen(scene.width, scene.height, pad, ` font-family="${escapeXml(BODY_FONT)}"`) + defs + body.join('') + '</svg>';
 }
@@ -545,6 +666,11 @@ export function pairLabel(a, b) {
   if (!a) label += ', added';
   if (!b) label += ', removed';
   return label;
+}
+
+/** What a renderable holds that the writer does not draw (unsupportedIn; a layout schematic has nothing). */
+export function unsupportedFor(r) {
+  return r && r.kind === 'scene' ? unsupportedIn(r.data) : [];
 }
 
 /** One renderable as SVG. */

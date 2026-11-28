@@ -2,7 +2,7 @@
 // (imports and exports dropped), with the data in <script id="data">. Pictures are drawn on demand,
 // when a fixture is opened, so a report of hundreds of fixtures opens at once.
 
-import { diffRenderables, pairLabel, pairRenderables, renderables, renderableToSvg } from './scene-svg.mjs';
+import { diffRenderables, pairLabel, pairRenderables, renderables, renderableToSvg, unsupportedFor } from './scene-svg.mjs';
 
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -209,6 +209,13 @@ function onionSkin(a, b, scheme) {
 
 // ---- One picture pair -------------------------------------------------------------------------------
 
+/** A warning that the pictures leave something out (SCENE_FORMAT in scene-svg.mjs), or null. */
+function unsupportedNote(a, b) {
+  const unknown = [...new Set([...unsupportedFor(a), ...unsupportedFor(b)])].sort();
+  if (!unknown.length) return null;
+  return h('p', { class: 'error' }, `Unsupported ops: fixture-diff's SVG writer does not draw ${unknown.join(', ')}. The pictures leave it out (magenta frame), so they can look the same while the scene changed; read the JSON diff, and teach scene-svg.mjs the new op.`);
+}
+
 function changeTable(changes) {
   const rows = changes.elements;
   const extra = [];
@@ -230,6 +237,8 @@ function pair(label, a, b) {
   const changes = a && b && a.kind === b.kind ? diffRenderables(a, b) : null;
   const head = h('div', { class: 'pair-head' }, h('h4', {}, label));
   box.append(head);
+  const unknown = unsupportedNote(a, b);
+  if (unknown) box.append(unknown);
   if (changes) box.append(changeTable(changes));
   const area = h('div', { class: 'area' });
   const modes = a && b && a.kind === b.kind ? ['side', 'overlay', 'onion'] : ['side'];
@@ -436,7 +445,7 @@ function buildViewBody(item, body) {
     for (const r of renderables(p.stage, p.data)) {
       const holder = h('div', { class: 'row' });
       for (const scheme of schemes()) holder.append(figure(`${p.stage === r.label ? p.stage : p.stage + ' · ' + r.label} · ${scheme}`, svgFor(r, scheme, []), null));
-      body.append(h('div', { class: 'pair' }, h('div', { class: 'pair-head' }, h('h4', {}, `${p.stage}.json${r.label !== p.stage ? ' · ' + r.label : ''}`), h('span', { class: 'muted' }, `${r.data.width} × ${r.data.height} pt`)), holder, elementTable(r, holder)));
+      body.append(h('div', { class: 'pair' }, h('div', { class: 'pair-head' }, h('h4', {}, `${p.stage}.json${r.label !== p.stage ? ' · ' + r.label : ''}`), h('span', { class: 'muted' }, `${r.data.width} × ${r.data.height} pt`)), unsupportedNote(r, null), holder, elementTable(r, holder)));
     }
   }
   if (!item.pictures.length && !item.error) body.append(h('p', { class: 'muted' }, 'This fixture has no scene, layout or adapt stage to draw.'));

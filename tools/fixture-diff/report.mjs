@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { diffRenderables, pairRenderables, renderables } from './scene-svg.mjs';
+import { diffRenderables, pairRenderables, renderables, unsupportedFor } from './scene-svg.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -82,6 +82,8 @@ export function stageSummary(stage, before, after) {
     if (d.loose) bits.push('ungrouped ops');
     if (bits.length) parts.push(name + bits.join(', '));
   }
+  const unknown = [...new Set([...ra, ...rb].flatMap(unsupportedFor))].sort();
+  if (unknown.length) parts.push(`not drawn by fixture-diff: ${unknown.join(', ')}`);
   if (parts.length === 0 && reordered && ra.length === rb.length) parts.push('cases reordered');
   if (parts.length === 0) parts.push(JSON.stringify(before) === JSON.stringify(after) ? 'unchanged' : 'other fields');
   return `${stage}: ${parts.join('; ')}`;

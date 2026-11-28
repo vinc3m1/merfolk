@@ -433,11 +433,15 @@ final class ArchitectureParser {
     /// `align` hint, each checked as ArchitectureDB checks it. Nil when strict mode rejects one.
     private func populate(_ reader: ConfigReader?, _ section: ArchitectureConfigSection) -> ArchitectureModel? {
         // What each id is: true for a group, false for a node (Mermaid's registeredIds); lookup only, never iterated.
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var registered: [String: Bool] = [:]
         var groups: [ArchitectureGroup] = []
         var nodes: [ArchitectureNode] = []
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var nodeIndex: [String: Int] = [:] // lookup only, never iterated
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var groupIds = Set<String>() // lookup only, never iterated
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var depth: [String: Int] = [:] // lookup only, never iterated
         for g in groupAsts {
             if !ctx.charge(1) { return nil }
@@ -470,6 +474,7 @@ final class ArchitectureParser {
             }
         }
         var edges: [ArchitectureEdge] = []
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var edgeIdCounts: [String: Int] = [:] // lookup only, never iterated
         for a in edgeAsts {
             if !ctx.charge(1) { return nil }
@@ -492,6 +497,7 @@ final class ArchitectureParser {
         for a in alignAsts {
             if !ctx.charge(a.members.count) { return nil }
             let word = a.row ? "row" : "column"
+            // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
             var seen = Set<String>() // lookup only, never iterated
             var ok = true
             for m in a.members {
@@ -524,6 +530,7 @@ final class ArchitectureParser {
     /// ArchitectureDB's checks of an id and its parent, for `what` (`group`, `service`, `junction`): the
     /// parent to keep (lenient mode drops a bad one), `duplicate` for an id already used (lenient mode
     /// leaves the statement out), or nil when strict mode rejects.
+    // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
     private func checkParent(_ what: String, _ id: String, _ parent: String?, _ registered: [String: Bool], _ s: Int, _ e: Int) -> Holder? {
         if let used = registered[id] {
             ctx.problem(ArchitectureParser.invalidId, "The \(what) id [\(id)] is already in use by another " + (used ? "group" : "node"), s, e)
@@ -545,6 +552,7 @@ final class ArchitectureParser {
     }
 
     /// ArchitectureDB's addEdge checks: both ends exist and are not groups, and `{group}` crosses a group's border.
+    // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
     private func edgeOk(_ a: EdgeAst, _ nodeIndex: [String: Int], _ groupIds: Set<String>, _ nodes: [ArchitectureNode]) -> Bool {
         for k in 0..<2 {
             let id = k == 0 ? a.lhsId : a.rhsId

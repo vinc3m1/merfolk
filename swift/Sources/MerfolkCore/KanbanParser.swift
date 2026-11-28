@@ -31,8 +31,8 @@ final class KanbanParser {
     // A card less indented than the columns (Mermaid's database throws on any node after it), and its label.
     private var misplaced: String?
     private var endReported = false
-    private var idCount: [String: Int] = [:] // lookup only, never iterated
-    private var elementIds: Set<String> = [] // lookup only, never iterated
+    private var idCount: [[UInt16]: Int] = [:] // lookup only, never iterated (UTF-16 keys: Swift's String equality is canonical, Kotlin's is not)
+    private var elementIds = Set<[UInt16]>() // lookup only, never iterated (UTF-16 keys: Swift's String equality is canonical, Kotlin's is not)
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
@@ -420,13 +420,14 @@ final class KanbanParser {
         // `column:<id>` or `card:<id>`, then `#2`, `#3`, … for a repeat; an id may itself end in `#<n>`,
         // so the counter is raised past element ids earlier nodes have, and each id is unique.
         let key = prefix + id
-        var seen = (idCount[key] ?? 0) + 1
+        let keyUnits = Array(key.utf16)
+        var seen = (idCount[keyUnits] ?? 0) + 1
         var elementId = seen == 1 ? key : "\(key)#\(seen)"
-        while !elementIds.insert(elementId).inserted {
+        while !elementIds.insert(Array(elementId.utf16)).inserted {
             seen += 1
             elementId = "\(key)#\(seen)"
         }
-        idCount[key] = seen
+        idCount[keyUnits] = seen
         let label = f?.label ?? utf16String(descr)
         let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)))
         let item = KanbanItem(

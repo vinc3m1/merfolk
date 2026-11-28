@@ -1,0 +1,7 @@
+{
+  "description": "Mermaid's documentation Gantt chart in a 360-point view: the phone layout with its pinned task-name column.",
+  "schemes": [
+    "light"
+  ],
+  "width": 360
+}

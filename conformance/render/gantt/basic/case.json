@@ -1,0 +1,5 @@
+{
+  "description": "Sections, tasks of every state (done, active, critical) and the time axis.",
+  "from": "gantt-scene/basic",
+  "scale": 1
+}

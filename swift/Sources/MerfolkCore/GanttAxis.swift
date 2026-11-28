@@ -260,6 +260,7 @@ enum GanttAxis {
     /// d3's `pad(value, fill, width)`.
     private static func pad(_ value: Int, _ fill: String, _ width: Int) -> String {
         let sign = value < 0 ? "-" : ""
+        // parity: value is an Int.
         let digits = String(value < 0 ? -Int64(value) : Int64(value))
         let count = digits.utf16.count
         if count >= width { return sign + digits }

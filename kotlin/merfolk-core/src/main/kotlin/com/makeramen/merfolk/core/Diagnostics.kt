@@ -197,10 +197,17 @@ public class SourceRange(
 public class Diagnostic(
     public val code: DiagnosticCode,
     public val severity: Severity,
-    /** A short English sentence for developers. Hosts may show their own text keyed by [code]. */
-    public val message: String,
+    message: String,
     public val range: SourceRange,
 ) {
+    /**
+     * A short English sentence for developers. Hosts may show their own text keyed by [code].
+     *
+     * A message that quotes the source can cut a surrogate pair (a lexer's one-unit error token at an
+     * emoji); each lone surrogate is U+FFFD here, as a Swift string holds it, so both languages say the same.
+     */
+    public val message: String = wellFormed(message)
+
     override fun equals(other: Any?): Boolean =
         other is Diagnostic && code == other.code && severity == other.severity && message == other.message &&
             range == other.range
@@ -215,3 +222,34 @@ public class Diagnostic(
 
     override fun toString(): String = "Diagnostic($code, $severity, \"$message\", $range)"
 }
+
+/** [s] with each surrogate that is not half of a pair replaced by U+FFFD, as Swift's UTF-16 decoding does. */
+private fun wellFormed(s: String): String {
+    var i = 0
+    while (i < s.length) {
+        val c = s[i]
+        if (Character.isHighSurrogate(c) && i + 1 < s.length && Character.isLowSurrogate(s[i + 1])) {
+            i += 2
+        } else if (Character.isSurrogate(c)) {
+            break
+        } else {
+            i++
+        }
+    }
+    if (i == s.length) return s
+    val sb = StringBuilder(s.length)
+    var k = 0
+    while (k < s.length) {
+        val c = s[k]
+        if (Character.isHighSurrogate(c) && k + 1 < s.length && Character.isLowSurrogate(s[k + 1])) {
+            sb.append(c).append(s[k + 1])
+            k += 2
+        } else {
+            sb.append(if (Character.isSurrogate(c)) REPLACEMENT else c)
+            k++
+        }
+    }
+    return sb.toString()
+}
+
+private const val REPLACEMENT = 0xFFFD.toChar()

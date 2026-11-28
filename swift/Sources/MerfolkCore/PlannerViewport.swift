@@ -37,6 +37,7 @@ package struct WidthClass: Hashable, Sendable, CustomStringConvertible {
     package var isBounded: Bool { floor != Double.infinity }
 
     /// `w` and the floor in whole points (`w320`), or `unbounded`.
+    // parity: floor is one of the bands' whole floors.
     package var name: String { isBounded ? "w" + String(Int(floor)) : "unbounded" }
 
     package var description: String { name }

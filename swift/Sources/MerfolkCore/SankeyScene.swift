@@ -102,7 +102,11 @@ enum SankeyScene {
         do {
             scene = try build(model, kept, measurer, false, theme, control, viewport, policy)
         } catch {
-            scene = try? build(model, kept, TestTextMeasurer(), true, theme, control, viewport, policy)
+            do {
+                scene = try build(model, kept, TestTextMeasurer(), true, theme, control, viewport, policy)
+            } catch {
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+            }
         }
         guard control.stopReason == nil, let scene else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var diagnostics: [Diagnostic] = []

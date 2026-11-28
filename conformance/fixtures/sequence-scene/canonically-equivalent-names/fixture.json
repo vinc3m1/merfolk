@@ -1,0 +1,11 @@
+{
+  "description": "Two participants whose names differ only by Unicode normalisation (U+00E9, and e with U+0301): each label is measured as written (Swift's measure cache keyed by TextRequest merged them).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

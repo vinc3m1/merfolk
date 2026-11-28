@@ -80,7 +80,7 @@ enum BlockScene {
             } catch Failure.tooDeep {
                 return SceneResult(nil, [tooDeep()])
             } catch {
-                built = nil
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
             }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
@@ -317,6 +317,7 @@ enum BlockScene {
             if c > widest { widest = c }
         }
         if widest > BlockLayout.maxColumns { widest = BlockLayout.maxColumns }
+        // parity: widest is from 1 to maxColumns.
         return Int(widest)
     }
 

@@ -1,0 +1,5 @@
+{
+  "description": "A TCP header: rows of bit fields with bit numbers.",
+  "from": "packet-scene/tcp",
+  "scale": 1
+}

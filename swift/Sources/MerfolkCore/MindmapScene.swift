@@ -623,6 +623,7 @@ enum MindmapScene {
 
     /// The link to node `k`'s element id: `edge:` + node `k`'s, as `MindmapEdge.elementId`.
     private static func edgeId(_ model: MindmapModel, _ k: Int) -> String {
+        // parity: drops the five ASCII scalars of node:, five UTF-16 units.
         "edge:" + String(model.nodes[k].elementId.unicodeScalars.dropFirst(5))
     }
 

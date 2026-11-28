@@ -24,7 +24,7 @@ internal object KanbanConformance : FamilyConformance {
             },
         )
         m.title?.let { members["title"] = JsonString(it) }
-        if (m.sectionWidth != 200.0) members["sectionWidth"] = Json.decimal(m.sectionWidth)
+        if (m.sectionWidth != 200.0) members["sectionWidth"] = Json.decimalOrNull(m.sectionWidth)
         if (m.ticketBaseUrl.isNotEmpty()) members["ticketBaseUrl"] = JsonString(m.ticketBaseUrl)
         Conformance.themeVariables(m.themeVariables, members)
         return JsonObject(members)

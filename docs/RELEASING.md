@@ -6,6 +6,7 @@ How to cut a release later. Nothing has been released yet.
 - **Revised**: 2026-11-21T20:08-08:00 (Dokka for merfolk-core's javadoc jar; Kotlin 2.1 floor)
 - **Revised**: 2026-11-21T20:53-08:00 (Android floor: compileSdk 35 and AGP 8.6, androidx.core 1.16 and Compose 1.11)
 - **Revised**: 2026-11-22T13:30-08:00 (an AGP 8.6 app built against merfolk; kotlinx-coroutines back to 1.10.2 for the Kotlin floor)
+- **Revised**: 2026-11-27T16:32-08:00 (stage-aware CI: the publishing dry run is in the Android modules job; protecting main once public; an API 24 device run before a release)
 
 One version number covers both languages: the Maven version of the Kotlin modules and the git tag that SwiftPM reads are the same.
 
@@ -35,7 +36,7 @@ The Android floor works the same way. The AARs declare `minCompileSdk` 35, and t
 ## Cutting a release
 
 1. **Prepare** on a branch: set `version=X.Y.Z` (no `-SNAPSHOT`) in `kotlin/gradle.properties`; rename the CHANGELOG's Unreleased section to `X.Y.Z (date)`; update the versions in README.md's install snippets (Gradle coordinates, SwiftPM `from: "X.Y.Z"`).
-2. **Check**: `cd kotlin && ./gradlew check`, `swift test`, `tools/swift-api-dump.sh --check`, `bash tools/check-float-ops.sh`, and the iOS Simulator build. For a minor or major release, read the diff of `kotlin/*/api/` and `swift/api/` since the last tag: it is the API change list.
+2. **Check**: `cd kotlin && ./gradlew check`, `swift test`, `tools/swift-api-dump.sh --check`, `bash tools/check-float-ops.sh`, and the iOS Simulator build; a full CI run on the release branch (the `full-ci` label); and the instrumented tests on an API 24 emulator, the minSdk CI does not cover (docs/testing.md, "Android instrumented tests"). For a minor or major release, read the diff of `kotlin/*/api/` and `swift/api/` since the last tag: it is the API change list.
 3. **Merge** to main, then tag that commit and push the tag: `git tag -a X.Y.Z -m "merfolk X.Y.Z" && git push origin X.Y.Z`. Use the bare version (`0.1.0`, not `v0.1.0`) so SwiftPM's version rules read it. **The tag is the SwiftPM release**; nothing else is needed for Swift. (Optionally, add the repository to the Swift Package Index once.)
 4. **Maven Central**, from the tagged commit, with the signing key set:
 
@@ -60,4 +61,8 @@ The Android floor works the same way. The AARs declare `minCompileSdk` 35, and t
 ## Checking the publishing setup without releasing
 
 - `cd kotlin && ./gradlew publishToMavenLocal` puts `0.1.0-SNAPSHOT` (unsigned) in `~/.m2`, for a test app that adds `mavenLocal()`.
-- CI runs `publishAllPublicationsToStagingRepository` on every Kotlin build, unsigned, so a break in the POMs or artifacts shows before a release.
+- CI runs `publishAllPublicationsToStagingRepository`, unsigned, in the Android modules job (every push to main, and pull requests that touch the Android modules, the Kotlin ABI dump or the build), so a break in the POMs or artifacts shows before a release.
+
+## Protecting main once the repository is public
+
+The list of CI checks to make required, and why the stage map's own check matters most, is in [docs/testing.md](testing.md), "Protecting main once the repository is public". Nothing in the repository's settings is changed yet.

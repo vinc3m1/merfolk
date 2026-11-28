@@ -23,6 +23,7 @@ enum ArchitectureIcons {
     /// is filled white, its white outline's width (0 for none), how many numbers follow, then the
     /// numbers: a path's commands (0 move to x y, 1 line to x y, 2 cubic x1 y1 x2 y2 x y, 3 close), a
     /// rectangle's x, y, width, height and corner radius, an ellipse's centre and radii.
+    // parity: fixed icon names, ASCII.
     private static let shapes: [String: [Double]] = [
         "database": [
             0.0, 0.0, 2.0, 17.0, 0.0, 20.0, 57.86, 2.0, 20.0, 61.8, 28.95, 65.0, 40.0, 65.0,

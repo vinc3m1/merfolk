@@ -942,6 +942,7 @@ final class RadarConfigSection: ConfigSection {
     override var key: String { "radar" }
     override var directiveConfigKey: String { "radar" }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var numbers: [String: Double] = [:] // lookup only, never iterated
 
     override func clear() {
@@ -975,6 +976,7 @@ final class RadarConfigSection: ConfigSection {
         )
     }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let keys: Set<String> = [
         "width", "height", "marginTop", "marginRight", "marginBottom", "marginLeft", "axisScaleFactor", "axisLabelFactor", "curveTension",
     ]

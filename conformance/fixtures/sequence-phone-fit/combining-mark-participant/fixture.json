@@ -1,0 +1,12 @@
+{
+  "description": "A participant id that starts with a combining mark: its element id `participant:` + U+0301 still sorts with the participants (Swift's hasPrefix compared Characters, and the colon and the mark are one).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "adapt"
+  ]
+}

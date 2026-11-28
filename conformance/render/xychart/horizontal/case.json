@@ -1,0 +1,5 @@
+{
+  "description": "A horizontal bar chart.",
+  "from": "xychart-scene/horizontal",
+  "scale": 1
+}

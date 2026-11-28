@@ -1,0 +1,5 @@
+{
+  "description": "Every class relation marker: inheritance, composition, aggregation, association, dependency, realization, links.",
+  "from": "class-diagram/relations",
+  "scale": 1
+}

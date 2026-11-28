@@ -1,0 +1,10 @@
+{
+  "description": "Every node shape once, eight to a column joined by invisible links: one scene that the renderer golden images draw (conformance/render/edge-cases/every-shape).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

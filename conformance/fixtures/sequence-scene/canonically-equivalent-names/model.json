@@ -1,0 +1,103 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "é",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 62,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 51,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "hi",
+        "to": "é"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:é",
+        "id": "é",
+        "label": "é",
+        "range": {
+          "end": 32,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:é",
+        "id": "é",
+        "label": "é",
+        "range": {
+          "end": 49,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

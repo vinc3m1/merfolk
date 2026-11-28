@@ -14,6 +14,7 @@ final class C4ConfigSection: ConfigSection {
     override var key: String { "c4" }
     override var directiveConfigKey: String { "c4" }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var numbers: [String: Double] = [:] // lookup only, never iterated
     private var wrap: Bool?
 
@@ -68,7 +69,7 @@ final class C4ConfigSection: ConfigSection {
                 // c4LabelHelper's `config.c4?.wrap ?? true`, tested for truthiness.
                 wrap = v.truthy()
             default:
-                if key.hasSuffix("FontSize") || key.hasSuffix("FontFamily") || key.hasSuffix("FontWeight") {
+                if key.utf16HasSuffix("FontSize") || key.utf16HasSuffix("FontFamily") || key.utf16HasSuffix("FontWeight") {
                     reader.add(ConfigReader.Problem(
                         code: .ignoredConfig, severity: .info, message: "The config key 'c4.\(key)' is ignored: the host sets the font",
                         start: ks, end: ke

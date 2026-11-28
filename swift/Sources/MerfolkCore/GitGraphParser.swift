@@ -516,6 +516,7 @@ final class GitGraphParser {
             let h = UInt32(truncatingIfNeeded: salt) &* GitGraphParser.golden
             var hex = String(h, radix: 16)
             if hex.utf16.count < 8 { hex = String(repeating: "0", count: 8 - hex.utf16.count) + hex }
+            // parity: hex digits, ASCII.
             let id = String(seq) + "-" + String(hex.prefix(7))
             if commits[GitGraphParser.key(id)] == nil { return id }
             salt += GitGraphParser.goldenStep
@@ -671,6 +672,7 @@ final class GitGraphParser {
         var sorted: [Commit] = []
         sorted.reserveCapacity(commits.count)
         for c in commits.values { sorted.append(c) }
+        // parity: seq is unique per commit.
         sorted.sort { $0.seq < $1.seq }
         var list: [GitCommit] = []
         list.reserveCapacity(sorted.count)

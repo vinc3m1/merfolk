@@ -347,7 +347,7 @@ final class MindmapParser {
     // smaller" stack, which finds the same parent as Mermaid's backward search).
     private var open: [Int] = []
     private var idCount: [[UInt16]: Int] = [:] // lookup only, never iterated
-    private var elementIds: Set<String> = [] // lookup only, never iterated
+    private var elementIds = Set<[UInt16]>() // lookup only, never iterated (UTF-16 keys: Swift's String equality is canonical, Kotlin's is not)
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
@@ -648,7 +648,7 @@ final class MindmapParser {
         let idString = utf16String(id)
         var seen = (idCount[id] ?? 0) + 1
         var elementId = seen == 1 ? "node:\(idString)" : "node:\(idString)#\(seen)"
-        while !elementIds.insert(elementId).inserted {
+        while !elementIds.insert(Array(elementId.utf16)).inserted {
             seen += 1
             elementId = "node:\(idString)#\(seen)"
         }

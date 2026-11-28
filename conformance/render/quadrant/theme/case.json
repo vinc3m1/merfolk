@@ -1,0 +1,4 @@
+{
+  "description": "Quadrant colours from theme variables.",
+  "from": "quadrant-scene/theme"
+}

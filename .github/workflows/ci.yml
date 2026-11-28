@@ -1,58 +1,112 @@
-# Both jobs run the shared conformance corpus (conformance/) and both are meant to be required checks.
+# CI for pull requests, pushes to main, a nightly full run and manual runs (docs/testing.md, "CI").
 #
-# Cost note: this repository is private, so Actions minutes are billed. macOS runners are billed at
-# 10x the Linux rate, which is why the Swift job runs only for changes that can affect it (the path
-# filters below), push builds are limited to main, and superseded runs are cancelled.
+# Stage-aware on pull requests: the `changes` job maps the changed files to the jobs they need and the
+# diagram families whose conformance fixtures run (tools/ci/stages.yml, tools/ci/affected.rb), and the
+# run summary lists what ran, what was skipped and why. A job it skips reports as skipped, which branch
+# protection counts as passing, so every job here can be a required check. Pushes to main, the nightly
+# schedule and manual runs (workflow_dispatch) run everything; so does a pull request labelled
+# `full-ci` (adding the label starts a full run) or with `[full-ci]` in its title or head commit message.
 #
-# If these jobs are made required checks, keep in mind that a pull request touching none of the
-# filtered paths does not start this workflow at all.
+# Cost note: this repository is private, so Actions minutes are billed, macOS at 10x the Linux rate.
+# The Swift core's unit and conformance tests run on Linux (MerfolkCore imports no Foundation); macOS
+# runs only what needs the iOS SDK. Superseded runs of the same ref and event are cancelled.
 
 name: CI
 
 on:
   push:
     branches: [main]
-    paths:
-      - "kotlin/**"
-      - "swift/**"
-      - "Package.swift"
-      - "conformance/**"
-      - "tools/check-float-ops.sh"
-      - "tools/swift-api-dump.sh"
-      - ".github/workflows/ci.yml"
   pull_request:
-    paths:
-      - "kotlin/**"
-      - "swift/**"
-      - "Package.swift"
-      - "conformance/**"
-      - "tools/check-float-ops.sh"
-      - "tools/swift-api-dump.sh"
-      - ".github/workflows/ci.yml"
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    # 09:00 UTC, 01:00 Pacific: everything, on main.
+    - cron: "0 9 * * *"
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  kotlin:
-    name: Kotlin (JVM core + Android modules)
+  changes:
+    name: Stage map (what this change runs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      core_kotlin: ${{ steps.affected.outputs.core_kotlin }}
+      core_swift: ${{ steps.affected.outputs.core_swift }}
+      regen: ${{ steps.affected.outputs.regen }}
+      android: ${{ steps.affected.outputs.android }}
+      android_device: ${{ steps.affected.outputs.android_device }}
+      android_demo: ${{ steps.affected.outputs.android_demo }}
+      ios: ${{ steps.affected.outputs.ios }}
+      ios_demo: ${{ steps.affected.outputs.ios_demo }}
+      golden_android: ${{ steps.affected.outputs.golden_android }}
+      golden_ios: ${{ steps.affected.outputs.golden_ios }}
+      oracle: ${{ steps.affected.outputs.oracle }}
+      fuzz: ${{ steps.affected.outputs.fuzz }}
+      xfuzz: ${{ steps.affected.outputs.xfuzz }}
+      fixture_diff: ${{ steps.affected.outputs.fixture_diff }}
+      families: ${{ steps.affected.outputs.families }}
+      full: ${{ steps.affected.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Layout and scene code in both languages may use + - * / and sqrt only (native architecture
+      # doc, section 6.3), in every core file. Every run: it takes a second.
+      - name: No transcendental maths in layout or scene code
+        run: tools/check-float-ops.sh
+
+      # Swift constructs that have made the two cores disagree (String-keyed maps, unstable sorts,
+      # Int(Double), Character-based prefixes), each fixed or annotated with why it is safe. A second.
+      - name: Parity lint of the Swift core
+        run: python3 tools/check-parity.py
+
+      # Also runs the map's guards: an unmapped core file warns (and runs everything), a family's file
+      # that uses another family's code without a `uses` entry fails this job.
+      - name: Select the jobs this change needs
+        id: affected
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: |
+          case "$EVENT" in
+            pull_request)
+              if [ "$FULL_LABEL" = true ]; then
+                ruby tools/ci/affected.rb --all --reason "the pull request is labelled full-ci"
+              elif printf '%s\n%s\n' "$PR_TITLE" "$(git log -1 --format=%B "$HEAD_SHA")" | grep -qF '[full-ci]'; then
+                ruby tools/ci/affected.rb --all --reason "[full-ci] in the pull request title or head commit message"
+              else
+                ruby tools/ci/affected.rb --base "origin/$BASE_REF"
+              fi
+              ;;
+            push) ruby tools/ci/affected.rb --all --reason "a push to main" ;;
+            schedule) ruby tools/ci/affected.rb --all --reason "the nightly run" ;;
+            *) ruby tools/ci/affected.rb --all --reason "a $EVENT run" ;;
+          esac
+
+  kotlin-core:
+    name: Kotlin core (unit tests, conformance, ABI)
+    needs: changes
+    if: needs.changes.outputs.core_kotlin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
         working-directory: kotlin
+    env:
+      # `all`, `none` (the shared fixtures only) or a list such as `pie,gantt` (tools/ci/affected.rb).
+      MERFOLK_FAMILIES: ${{ needs.changes.outputs.families }}
     steps:
       - uses: actions/checkout@v7
-
-      # Layout and scene code in both languages may use + - * / and sqrt only (native architecture
-      # doc, section 6.3). Runs here because this job is the cheap one.
-      - name: No transcendental maths in layout or scene code
-        working-directory: .
-        run: tools/check-float-ops.sh
 
       - uses: actions/setup-java@v6
         with:
@@ -61,37 +115,339 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # compileSdk is 37.1; the runner image may not have that platform yet.
+      # compileSdk is 37.1; the runner image may not have that platform yet, and configuring the build
+      # configures the Android modules too.
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
-      # Runs merfolk-core's unit and conformance tests on the JVM, then builds and lints the Android
-      # modules. Also checks the public API dumps in kotlin/*/api/ (./gradlew updateKotlinAbi rewrites them).
+      # merfolk-core's unit and conformance tests (the corpus scoped by MERFOLK_FAMILIES), its public
+      # API dump (./gradlew updateKotlinAbi rewrites it), the bench compiled; and the Jazzer fuzz
+      # harness compiled so it does not rot (tools/fuzz/README.md).
       - name: Check
-        run: ./gradlew check --console=plain
+        run: ./gradlew :merfolk-core:check :merfolk-core:compileFuzzKotlin --console=plain
 
-      # Compiles the Jazzer fuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzers do not run here.
-      - name: Compile the fuzz harness
-        run: ./gradlew :merfolk-core:compileFuzzKotlin --console=plain
-
-      # Builds the jars, AARs, POMs and Gradle module metadata into a local staging repository, so a
-      # publishing break shows before a release (docs/RELEASING.md). Unsigned; nothing is uploaded.
-      - name: Publish to a local staging repository
-        run: ./gradlew publishAllPublicationsToStagingRepository --console=plain
+      # The regenerator must write back exactly the corpus that is committed (tools/ci/regen-clean.sh).
+      - name: The Kotlin regenerator leaves the corpus unchanged
+        if: needs.changes.outputs.regen == 'true'
+        working-directory: .
+        run: tools/ci/regen-clean.sh kotlin
 
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: kotlin-reports
-          path: kotlin/**/build/reports/
+          name: kotlin-core-reports
+          path: kotlin/merfolk-core/build/reports/
 
-  swift:
-    name: Swift (core tests + iOS Simulator build)
-    runs-on: macos-latest
-    timeout-minutes: 30
+  # The cross-language differential's per-push smoke, Kotlin half (tools/xfuzz/README.md): a fixed
+  # seed's generated diagrams, each run through every stage, as per-stage digests. The swift-core job
+  # runs the same inputs through Swift and compares. A job of its own, so swift-core waits only for
+  # this (a few minutes, while the other jobs run), not for the Kotlin core job.
+  xfuzz-inputs:
+    name: Differential smoke inputs (Kotlin)
+    needs: changes
+    if: needs.changes.outputs.xfuzz == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: kotlin
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # compileSdk is 37.1; the runner image may not have that platform yet (the build configures the
+      # Android modules).
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Seed 1, 1,000 inputs of the families the change touches (every family for shared code or the
+      # tools): about 10 s here after compiling, 20 to 40 s for Swift's debug build.
+      - name: Generate inputs and Kotlin digests
+        env:
+          FAMILIES: ${{ needs.changes.outputs.families }}
+        run: |
+          if [ "$FAMILIES" = none ]; then FAMILIES=all; fi
+          ./gradlew :merfolk-core:xfuzzGenerate :merfolk-core:xfuzzDump --console=plain \
+            -Pxfuzz.dir="$RUNNER_TEMP/xfuzz" -Pxfuzz.seed=1 -Pxfuzz.count=1000 -Pxfuzz.families="$FAMILIES"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-smoke
+          path: |
+            ${{ runner.temp }}/xfuzz/inputs/
+            ${{ runner.temp }}/xfuzz/kotlin.tsv
+          retention-days: 3
+
+  swift-core:
+    name: Swift core on Linux (unit tests, conformance, API, differential smoke)
+    # The differential smoke at the end needs xfuzz-inputs; this job runs without it when that job was
+    # skipped or failed (its own check then shows the failure).
+    needs: [changes, xfuzz-inputs]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.core_swift == 'true' }}
+    runs-on: ubuntu-latest
+    # Swift 6.3.3, the compiler of the macOS image's Xcode 26.6: the oldest Swift the package supports
+    # is the one its tests run on.
+    container: swift:6.3.3-noble
+    timeout-minutes: 30
+    env:
+      MERFOLK_FAMILIES: ${{ needs.changes.outputs.families }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          { echo "### Swift core toolchain"; echo '```'; swift --version 2>&1; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Every target in debug, tests included: MerfolkUIKit and MerfolkSwiftUI build empty here
+      # (canImport(UIKit)), the fuzzer, bench and Pele runner build their portable parts.
+      - name: Build
+        run: swift build --build-tests
+
+      # MerfolkCore's unit and conformance tests (the corpus scoped by MERFOLK_FAMILIES).
+      - name: Test
+        run: swift test --skip-build
+
+      # MerfolkCore's public interface, normalised, against swift/api/MerfolkCore.swiftinterface
+      # (tools/swift-api-dump.sh). The iOS job checks all three modules.
+      - name: MerfolkCore's public API dump is up to date
+        run: tools/swift-api-dump.sh --check
+
+      - name: The Swift regenerator leaves the corpus unchanged
+        if: needs.changes.outputs.regen == 'true'
+        run: tools/ci/regen-clean.sh swift
+
+      # The differential smoke, Swift half: xfuzz-inputs' inputs through the debug build above, every
+      # stage's digest compared with Kotlin's. A divergence fails with the inputs and Swift's JSON
+      # uploaded; `python3 tools/xfuzz/xfuzz.py replay <input>` shows what differs on a machine with both.
+      - name: Get the differential smoke's inputs
+        if: needs.xfuzz-inputs.result == 'success'
+        uses: actions/download-artifact@v7
+        with:
+          name: xfuzz-smoke
+          # In the workspace: in a container job, runner.temp names the host's folder, not the container's.
+          path: .build/xfuzz-smoke
+
+      - name: Differential smoke (Swift against Kotlin)
+        if: needs.xfuzz-inputs.result == 'success'
+        run: |
+          # The image has no Python; the comparison needs only its standard library.
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
+          python3 tools/xfuzz/xfuzz.py --swift-config debug --skip-swift-build check-swift .build/xfuzz-smoke
+
+      - name: Upload differential divergences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-smoke-divergences
+          path: .build/xfuzz-smoke/divergences/
+          if-no-files-found: ignore
+
+      # Every target with the optimiser on, as apps' release builds compile the core.
+      - name: Build (release)
+        run: swift build -c release
+
+  android:
+    name: Android modules (lint, unit tests, golden images, ABI, publishing)
+    needs: changes
+    # golden_android alone (a core change, which can move the view goldens, or a golden image or
+    # renderer case changed) runs just the golden-image tests here, not the whole check.
+    if: needs.changes.outputs.android == 'true' || needs.changes.outputs.golden_android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Robolectric's Android framework jar (about 210 MB), which the golden-image tests download from
+      # Maven Central on first use (docs/testing.md, "Golden images").
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('kotlin/gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
+      # Lint, the JVM unit tests (the view and Compose golden images among them), the renderer golden
+      # images (:merfolk-android:rendererGoldens, the committed scenes of conformance/render/) and the
+      # API dumps of merfolk-android, merfolk-compose and the demo. Then the jars, AARs, POMs and Gradle
+      # module metadata into a local staging repository, so a publishing break shows before a release
+      # (docs/RELEASING.md). Unsigned; nothing is uploaded.
+      - name: Check and publish to a local staging repository
+        if: needs.changes.outputs.android == 'true'
+        run: >-
+          ./gradlew :merfolk-android:check :merfolk-compose:check :demo:check
+          publishAllPublicationsToStagingRepository --console=plain
+
+      # The golden images only: the renderer's (conformance/render/) and the views' (MermaidView and
+      # Mermaid(), through the core).
+      - name: Golden images
+        if: needs.changes.outputs.android != 'true'
+        run: >-
+          ./gradlew :merfolk-android:rendererGoldens
+          :merfolk-android:testDebugUnitTest --tests 'com.makeramen.merfolk.android.golden.*'
+          :merfolk-compose:testDebugUnitTest --tests 'com.makeramen.merfolk.compose.golden.*'
+          --console=plain
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reports
+          path: kotlin/**/build/reports/
+
+      # A golden image that differs leaves <name>_compare.png (golden, difference, actual) and
+      # <name>_actual.png here; to accept a change, record again (docs/testing.md, "Golden images").
+      - name: Upload golden image differences on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-golden-differences
+          path: kotlin/**/build/outputs/goldens/
+          if-no-files-found: ignore
+
+  android-device:
+    name: Android instrumented tests (API 34 emulator)
+    needs: changes
+    if: needs.changes.outputs.android_device == 'true' || needs.changes.outputs.android_demo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # API 34's Automated Test Device image, made for headless CI (docs/testing.md, "Android
+      # instrumented tests"). minSdk is 24, but ATD images start at API 30; run an API 24 emulator
+      # locally before a release.
+      API_LEVEL: "34"
+      AVD_TARGET: aosp_atd
+      AVD_ARCH: x86_64
+      # The render timing test only records numbers to logcat; it is not a check.
+      TEST_ARGS: -Pandroid.testInstrumentationRunnerArguments.notClass=com.makeramen.merfolk.demo.RenderPerfTest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK platform
+        working-directory: kotlin
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      - name: Choose the test tasks
+        env:
+          LIBRARY: ${{ needs.changes.outputs.android_device }}
+          DEMO: ${{ needs.changes.outputs.android_demo }}
+        run: |
+          build=''
+          run=''
+          if [ "$LIBRARY" = true ]; then
+            build="$build :merfolk-android:assembleDebugAndroidTest"
+            run="$run :merfolk-android:connectedDebugAndroidTest"
+          fi
+          if [ "$DEMO" = true ]; then
+            build="$build :demo:assembleDebug :demo:assembleDebugAndroidTest"
+            run="$run :demo:connectedDebugAndroidTest"
+          fi
+          echo "BUILD_TASKS=$build" >> "$GITHUB_ENV"
+          echo "TEST_TASKS=$run" >> "$GITHUB_ENV"
+          echo "Instrumented tests:$run" >> "$GITHUB_STEP_SUMMARY"
+
+      # Before the emulator starts, so it is up only for the tests.
+      - name: Build the app and test APKs
+        working-directory: kotlin
+        run: |
+          # shellcheck disable=SC2086 # one task per word
+          ./gradlew $BUILD_TASKS --console=plain
+
+      # The booted AVD's snapshot, so later runs boot in seconds. Bump the key's last part to start over.
+      - name: Restore the AVD
+        id: avd-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-${{ env.AVD_TARGET }}-${{ env.AVD_ARCH }}-1
+
+      - name: Create the AVD and its snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: ${{ env.AVD_TARGET }}
+          arch: ${{ env.AVD_ARCH }}
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD snapshot created."
+
+      # Headless, software GPU (swiftshader), animations off (the action sets the three scales to 0).
+      - name: Run the instrumented tests
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: ${{ env.AVD_TARGET }}
+          arch: ${{ env.AVD_ARCH }}
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: kotlin
+          script: ./gradlew $TEST_TASKS $TEST_ARGS --console=plain
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-instrumented-results
+          path: |
+            kotlin/*/build/outputs/androidTest-results/
+            kotlin/*/build/reports/androidTests/
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS (Simulator builds, UIKit tests, golden images, API dump, demo)
+    needs: changes
+    if: >-
+      needs.changes.outputs.ios == 'true' || needs.changes.outputs.ios_demo == 'true'
+      || needs.changes.outputs.golden_ios == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      LIBRARY: ${{ needs.changes.outputs.ios }}
+      DEMO: ${{ needs.changes.outputs.ios_demo }}
+      GOLDENS: ${{ needs.changes.outputs.golden_ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The API dump check may build the base revision (tools/swift-api-dump.sh --base).
+          fetch-depth: 0
 
       # Every Swift step below builds with the image's default Xcode, pinned here through DEVELOPER_DIR
       # and written to the run summary. On 2026-11-22 macos-latest's default was Xcode 26.6 (Swift 6.3.3),
@@ -102,7 +458,7 @@ jobs:
           developer_dir=$(xcode-select -p)
           echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
           {
-            echo "### Swift job toolchain"
+            echo "### iOS job toolchain"
             echo '```'
             echo "DEVELOPER_DIR=$developer_dir"
             xcodebuild -version
@@ -110,23 +466,34 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Every target with the optimiser on, as apps' release builds compile it. On the macOS host this
-      # covers MerfolkCore and the tool targets (fuzzer, bench, Pele runner) only: MerfolkUIKit and
-      # MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty here. The iOS Simulator
-      # release build below compiles them with the optimiser.
-      - name: Build the package (release, macOS)
-        run: swift build -c release
-
-      # Runs MerfolkCore's unit and conformance tests on macOS.
-      - name: Test
-        run: swift test
-
-      # Builds the MerfolkFuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzer does not run here.
-      - name: Build the fuzz harness
-        run: swift build --target MerfolkFuzz
+      # An iPhone simulator on the iOS version the golden images were recorded on (swift/Goldens/RUNTIME;
+      # 26.2 is on both the macos-15 and macos-26 images), for the library, golden and demo tests.
+      # CoreGraphics draws some pixels differently on another major version, so the goldens have no
+      # fallback (record them again for a new one); without goldens, any iPhone simulator will do.
+      - name: Pick a simulator
+        run: |
+          runtime=$(tr -d '[:space:]' < swift/Goldens/RUNTIME)
+          devices=$(xcrun simctl list devices available --json)
+          udid=$(jq -r --arg rt "iOS-${runtime//./-}" '[.devices | to_entries[] | select(.key | endswith($rt)) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty' <<< "$devices")
+          if [ -z "$udid" ] && [ "$GOLDENS" = true ]; then
+            echo "::error::no iPhone simulator on iOS $runtime on this image (swift/Goldens/RUNTIME); see docs/testing.md, \"Golden images\""
+            xcrun simctl list runtimes
+            exit 1
+          fi
+          if [ -z "$udid" ]; then
+            echo "::warning::no iPhone simulator on iOS $runtime; using the image's first iPhone"
+            udid=$(jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty' <<< "$devices")
+          fi
+          if [ -z "$udid" ]; then
+            echo "::error::no available iPhone simulator on this image"
+            exit 1
+          fi
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep "$udid" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Builds MerfolkCore, MerfolkUIKit and MerfolkSwiftUI for the iOS Simulator.
       - name: Build for iOS Simulator
+        if: env.LIBRARY == 'true'
         run: >-
           xcodebuild build
           -scheme Merfolk-Package
@@ -136,8 +503,9 @@ jobs:
 
       # The same with the optimiser on: the only step that compiles the UIKit and SwiftUI code (the
       # CoreText measurer, the renderer, the views) in Release with the image's Xcode. Its own
-      # derived data, so the Debug products above stay for the demo build.
+      # derived data, so the Debug products above stay for the tests and the demo.
       - name: Build for iOS Simulator (release)
+        if: env.LIBRARY == 'true'
         run: >-
           xcodebuild build
           -scheme Merfolk-Package
@@ -147,33 +515,49 @@ jobs:
           -quiet
 
       # MerfolkUIKitTests (the render pipeline, the scene cache's caps, fit and zoom, the measurer and
-      # the views) is empty on macOS, so `swift test` above does not run it: run it on a simulator
-      # from the image, the first available iPhone.
-      - name: Test MerfolkUIKit and MerfolkSwiftUI on an iOS Simulator
+      # the views) and MerfolkGoldenTests (the golden images of the renderer, from conformance/render/,
+      # and of the views; docs/testing.md, "Golden images") on the simulator, each when the stage map
+      # asks for it. MerfolkCore's own tests run on Linux (the swift-core job).
+      - name: Test MerfolkUIKit, MerfolkSwiftUI and the golden images on an iOS Simulator
+        if: env.LIBRARY == 'true' || env.GOLDENS == 'true'
         run: |
-          udid=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
-          if [ -z "$udid" ]; then
-            echo "::error::no available iPhone simulator on this image"
-            exit 1
-          fi
-          xcrun simctl list devices available | grep "$udid" | tee -a "$GITHUB_STEP_SUMMARY"
+          only=()
+          if [ "$LIBRARY" = true ]; then only+=(-only-testing:MerfolkUIKitTests); fi
+          if [ "$GOLDENS" = true ]; then only+=(-only-testing:MerfolkGoldenTests); fi
           xcodebuild test \
             -scheme Merfolk-Package \
-            -destination "id=$udid" \
-            -only-testing:MerfolkUIKitTests \
+            -destination "id=$SIMULATOR" \
+            "${only[@]}" \
             -derivedDataPath .build/xcode \
+            -resultBundlePath .build/results/uikit.xcresult \
             -quiet
 
-      # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh --write rewrites it).
-      # The text depends on the Xcode, so the script builds with the one in swift/api/TOOLCHAIN
-      # (/Applications/Xcode_<version>.app) and warns and skips when the runner does not have it.
+      # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh --write rewrites
+      # it). With the image's Xcode rather than the one in swift/api/TOOLCHAIN, the script compares a
+      # normalised form, and if that differs it builds the base revision to tell an API change from a
+      # toolchain difference: the pull request's merge base, or the commit before a push.
       - name: Public API dump is up to date
-        run: tools/swift-api-dump.sh --check
+        if: env.LIBRARY == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=''
+          case "$EVENT" in
+            pull_request) base=$(git merge-base "origin/$BASE_REF" HEAD) ;;
+            push) if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base=$BEFORE; fi ;;
+            *) base=$(git rev-parse HEAD~1 2>/dev/null || true) ;;
+          esac
+          if [ -n "$base" ]; then
+            tools/swift-api-dump.sh --check --base "$base"
+          else
+            tools/swift-api-dump.sh --check
+          fi
 
       # Builds the demo app (swift/Demo) for the iOS Simulator, reusing the package build above.
-      # Build only: its UI tests need a booted simulator and run locally (see swift/Demo/project.yml).
       - name: Build the demo app for iOS Simulator
+        if: env.DEMO == 'true'
         run: >-
           xcodebuild build
           -project swift/Demo/MerfolkDemo.xcodeproj
@@ -182,3 +566,183 @@ jobs:
           -derivedDataPath .build/xcode
           CODE_SIGNING_ALLOWED=NO
           -quiet
+
+      # The demo's UI tests (swift/Demo/MerfolkDemoUITests: the gallery, zoom and pan) on the simulator.
+      - name: Demo UI tests on an iOS Simulator
+        if: env.DEMO == 'true'
+        run: >-
+          xcodebuild test
+          -project swift/Demo/MerfolkDemo.xcodeproj
+          -scheme MerfolkDemo
+          -destination "id=$SIMULATOR"
+          -derivedDataPath .build/xcode
+          -resultBundlePath .build/results/demo.xcresult
+          CODE_SIGNING_ALLOWED=NO
+          -quiet
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-results
+          path: .build/results/
+          if-no-files-found: ignore
+
+      # A golden image that differs leaves <name>_compare.png (golden, difference, actual) and
+      # <name>_actual.png here; to accept a change, record again (docs/testing.md, "Golden images").
+      - name: Upload golden image differences on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-golden-differences
+          path: .build/goldens/
+          if-no-files-found: ignore
+
+  oracle:
+    name: Mermaid oracle (re-verify every recorded verdict)
+    needs: changes
+    if: needs.changes.outputs.oracle == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      # mermaid@12.2.0 and jsdom from tools/oracle's lockfile, then tools/oracle/verify.mjs; the same
+      # as the nightly run (tools/ci/oracle-verify.sh).
+      - name: Re-record Mermaid 12.2.0 for every fixture with a verdict
+        run: tools/ci/oracle-verify.sh "$RUNNER_TEMP/oracle-modules"
+
+  fuzz-kotlin:
+    name: Fuzz smoke (Kotlin, Jazzer)
+    needs: changes
+    if: needs.changes.outputs.fuzz == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Both targets for 15 s each, then every finding checked again without Jazzer's instrumentation
+      # (tools/ci/fuzz-triage.sh): one that passes there is reported but does not fail the job.
+      - name: Fuzz both targets for 15 s each
+        run: tools/ci/fuzz-kotlin.sh 15
+
+      - name: Upload findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-kotlin-smoke-findings
+          path: kotlin/merfolk-core/build/fuzz/findings/
+          if-no-files-found: ignore
+
+  fuzz-swift:
+    name: Fuzz smoke (Swift, MerfolkFuzz)
+    needs: changes
+    if: needs.changes.outputs.fuzz == 'true'
+    # MerfolkFuzz is merfolk's own fuzzer (tools/fuzz/README.md); it runs on macOS and Linux, and Linux
+    # minutes cost a tenth.
+    runs-on: ubuntu-latest
+    container: swift:6.3.3-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fuzz both targets for 30 s, and check the harness catches a crash
+        run: tools/ci/fuzz-swift.sh 30 --self-test
+
+      - name: Upload findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-swift-smoke-findings
+          path: .build/fuzz-ci/findings/
+          if-no-files-found: ignore
+
+  # Behaviour-change review (docs/testing.md, "Reviewing behaviour changes"): every conformance fixture
+  # whose expected output the pull request changes, drawn before and after into one self-contained
+  # HTML page (tools/fixture-diff), uploaded as the `fixture-diff-report` artifact, listed in the run
+  # summary and in one comment on the pull request that each push keeps up to date.
+  #
+  # Every pull request runs this job, whatever the stage map says: once a later push takes the last
+  # fixture change back out, a skipped job would leave the comment saying fixtures changed. The stage
+  # map's fixture_diff flag (the corpus or the tool changed) gates the tool's tests and the upload;
+  # with nothing changed the report takes a second and says so. Linux, Node only: about 10 s for a
+  # pull request that leaves the corpus alone, half a minute for one that changes it.
+  fixture-diff:
+    name: Fixture diff report
+    needs: changes
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.changes.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # the summary comment
+    env:
+      CHANGED: ${{ needs.changes.outputs.fixture_diff }}
+    steps:
+      # The pull request's merge commit and, one deeper, its first parent: the base branch's tip.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Test fixture-diff
+        if: env.CHANGED == 'true'
+        run: node --test tools/fixture-diff/test/fixture-diff.test.mjs
+
+      # The merge commit against the base branch's tip: exactly what merging the pull request changes.
+      # Named after the pull request's head commit, which the reviewer can find. With nothing changed
+      # it takes a second and writes the "no expected output changed" summary the comment step uses.
+      - name: Build the report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tools/fixture-diff/fixture-diff.mjs --base HEAD^1 --head HEAD \
+            --head-label "$HEAD_SHA" \
+            --out fixture-diff/fixture-diff.html \
+            --summary fixture-diff/summary.md \
+            --json fixture-diff/fixtures.json \
+            --run-url "$RUN_URL"
+          cat fixture-diff/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        if: env.CHANGED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: fixture-diff-report
+          path: fixture-diff/
+          retention-days: 30
+
+      # One comment per pull request, edited on each push, including a push that takes the last fixture
+      # change out ("no expected output changed"). None is posted while no fixture has ever changed.
+      # A fork's token cannot comment; its list is in the run summary and the artifact.
+      - name: Comment on the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          count=$(jq '.fixtures | length' fixture-diff/fixtures.json)
+          existing=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- merfolk-fixture-diff -->"))) | .id' | head -n 1)
+          jq -n --rawfile body fixture-diff/summary.md '{body: $body}' > fixture-diff/comment.json
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$existing" --input fixture-diff/comment.json > /dev/null
+          elif [ "$count" -gt 0 ]; then
+            gh api --method POST "repos/$REPO/issues/$PR/comments" --input fixture-diff/comment.json > /dev/null
+          fi

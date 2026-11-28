@@ -65,7 +65,11 @@ internal object SequenceFamily {
         try {
             result = sceneWith(model, Guarded(measurer), false, theme, control, viewport, policy)
         } catch (e: MeasurerFailed) {
-            result = sceneWith(model, Test(), true, theme, control, viewport, policy)
+            result = try {
+                sceneWith(model, Test(), true, theme, control, viewport, policy)
+            } catch (e: MeasurerFailed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+            }
         }
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         return result

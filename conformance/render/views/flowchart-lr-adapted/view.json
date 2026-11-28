@@ -1,0 +1,7 @@
+{
+  "description": "A left-to-right flowchart in a 320-point view, which the adaptive planner fits to the phone width.",
+  "schemes": [
+    "light"
+  ],
+  "width": 320
+}

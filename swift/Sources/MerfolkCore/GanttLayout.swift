@@ -154,6 +154,14 @@ enum GanttLayout {
 
     private static let pad = 8.0
 
+    /// The title as Mermaid's SVG text shows it: each run of white space one space, none at either end
+    /// (`title    Plan` is drawn as `Plan`); nil when nothing is left. The model keeps the source's text.
+    static func shownTitle(_ model: GanttModel) -> String? {
+        guard let title = model.diagramTitle else { return nil }
+        let shown = PieScene.displayText(title)
+        return shown.isEmpty ? nil : shown
+    }
+
     private static func same(_ a: String, _ b: String) -> Bool { a.utf16.elementsEqual(b.utf16) }
 
     private static func indexOf(_ list: [String], _ s: String) -> Int {
@@ -411,7 +419,7 @@ enum GanttLayout {
         }
         let tickRequest = requests.count
         for t in ticks { requests.append(TextRequest(GanttAxis.format(format, t), size: m.axisFont)) }
-        let titleText = model.diagramTitle
+        let titleText = shownTitle(model)
         let titleRequest = requests.count
         if let titleText, !titleText.isEmpty { requests.append(TextRequest(titleText, size: m.titleFont)) }
         let measured = try measure.measure(requests)
@@ -916,7 +924,7 @@ enum GanttLayout {
         let ticks = tickValues(model, domainStart, domainEnd, count)
         var tickRequests: [TextRequest] = []
         for t in ticks { tickRequests.append(TextRequest(GanttAxis.format(format, t), size: m.axisFont)) }
-        let titleText = model.diagramTitle
+        let titleText = shownTitle(model)
         var extra: [TextRequest] = []
         extra.append(contentsOf: tickRequests)
         let titleAt = extra.count

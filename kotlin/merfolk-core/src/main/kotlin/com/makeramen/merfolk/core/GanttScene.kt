@@ -128,7 +128,11 @@ internal object GanttScene {
         try {
             geometry = layout(model, schedule, GanttMeasure(measurer, false), metrics, pinned, width, viewport, now)
         } catch (e: GanttMeasure.Failed) {
-            geometry = layout(model, schedule, GanttMeasure(TestTextMeasurer(), true), metrics, pinned, width, viewport, now)
+            geometry = try {
+                layout(model, schedule, GanttMeasure(TestTextMeasurer(), true), metrics, pinned, width, viewport, now)
+            } catch (e: GanttMeasure.Failed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+            }
         }
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val budget = viewport.budget(theme.metrics.fontSize)
@@ -555,7 +559,7 @@ internal object GanttScene {
         if (policy == LayoutPolicy.ADAPTIVE && bounded && viewport.widthClass.floor < PINNED_BELOW) {
             var sectionRows = 0
             for (s in sections) if (s.isNotEmpty()) sectionRows++
-            val title = if (model.diagramTitle.isNullOrEmpty()) 0.0 else m.titleFont * 1.25 + 8.0
+            val title = if (GanttLayout.shownTitle(model) == null) 0.0 else m.titleFont * 1.25 + 8.0
             return EstimatedSize(viewport.widthClass.floor, 8.0 + title + m.axisFont * 1.25 + 8.0 + (rows + sectionRows) * gap + 8.0)
         }
         val width = model.settings.useWidth ?: if (policy == LayoutPolicy.ADAPTIVE && bounded) viewport.widthClass.floor else GanttLayout.DEFAULT_WIDTH

@@ -207,7 +207,7 @@ enum GanttScene {
         var width = 2.0
         var dash: [Double] = []
         if !marker.isEmpty {
-            let declarations = marker.split(separator: ",", omittingEmptySubsequences: false).map { String($0) }
+            let declarations = marker.utf16Split(ch(","))
             let style = ElementStyles.resolve(declarations)
             if let s = style.stroke { color = .literal(s) }
             if let w = style.strokeWidth { width = w }
@@ -515,6 +515,7 @@ enum GanttScene {
     /// The elements with their reading positions set from `keys` (ties in table order).
     private static func ordered(_ elements: [SceneElement], _ keys: [Int]) -> [SceneElement] {
         let idx = Array(0..<elements.count)
+        // parity: a total order: the index breaks ties.
         let byReading = idx.sorted { a, b in keys[a] != keys[b] ? keys[a] < keys[b] : a < b }
         var reading = [Int](repeating: 0, count: elements.count)
         for (r, i) in byReading.enumerated() { reading[i] = r }
@@ -545,7 +546,7 @@ enum GanttScene {
         if policy == .adaptive && bounded && viewport.widthClass.floor < pinnedBelow {
             var sectionRows = 0
             for s in sections where !s.isEmpty { sectionRows += 1 }
-            let title = model.diagramTitle?.isEmpty ?? true ? 0.0 : m.titleFont * 1.25 + 8.0
+            let title = GanttLayout.shownTitle(model) == nil ? 0.0 : m.titleFont * 1.25 + 8.0
             return EstimatedSize(width: viewport.widthClass.floor, height: 8.0 + title + m.axisFont * 1.25 + 8.0 + Double(rows + sectionRows) * gap + 8.0)
         }
         let width = model.settings.useWidth ?? (policy == .adaptive && bounded ? viewport.widthClass.floor : GanttLayout.defaultWidth)

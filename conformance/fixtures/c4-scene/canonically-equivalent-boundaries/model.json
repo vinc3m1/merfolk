@@ -1,0 +1,210 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:é",
+        "fields": {
+          "alias": "é",
+          "label": {
+            "text": "B1"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 30,
+          "endColumn": 21,
+          "endLine": 2,
+          "start": 12,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "boundary:é",
+        "fields": {
+          "alias": "é",
+          "label": {
+            "text": "B2"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 77,
+          "endColumn": 22,
+          "endLine": 5,
+          "start": 58,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:p1",
+        "fields": {
+          "alias": "p1",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "A"
+          },
+          "parentBoundary": "é",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 51,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "element:p2",
+        "fields": {
+          "alias": "p2",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "A very long name that is wider than its box"
+          },
+          "parentBoundary": "é",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 140,
+          "endColumn": 62,
+          "endLine": 6,
+          "start": 83,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      }
+    ],
+    "rels": [],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 58,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 141,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 83,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 143,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

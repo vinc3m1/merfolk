@@ -8,6 +8,7 @@
 // The x of every route point, by its rounded y: the edges that cross a cluster's top border.
 // Upstream's `Map<number, number[]>`: looked up only, and each list kept in insertion order.
 package final class Crossings {
+    // parity: key(_:) folds -0.0 into 0.0, as a JavaScript Map does; route ys are finite.
     private var byY = [Double: [Double]]() // looked up only
 
     package init() {}

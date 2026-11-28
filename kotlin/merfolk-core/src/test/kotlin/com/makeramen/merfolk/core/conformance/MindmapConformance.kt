@@ -34,7 +34,7 @@ internal object MindmapConformance : FamilyConformance {
             },
         )
         m.title?.let { members["title"] = JsonString(it) }
-        if (m.maxNodeWidth != 200.0) members["maxNodeWidth"] = Json.decimal(m.maxNodeWidth)
+        if (m.maxNodeWidth != 200.0) members["maxNodeWidth"] = Json.decimalOrNull(m.maxNodeWidth)
         if (m.colorByDepth) members["colorByDepth"] = JsonBool(true)
         if (m.themeVariables.isNotEmpty()) {
             members["themeVariables"] = JsonArray(

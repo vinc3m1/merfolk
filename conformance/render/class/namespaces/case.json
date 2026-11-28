@@ -1,0 +1,4 @@
+{
+  "description": "Namespaces as clusters around classes with members.",
+  "from": "class-diagram/namespaces"
+}

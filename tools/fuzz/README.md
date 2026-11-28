@@ -41,6 +41,7 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-22T15:05-08:00 (C4 review fixes: both pipeline checks hold every C4 text on the canvas and, with rows wrapped, each boundary's texts inside its box; 3-minute runs after the fixes, Kotlin `structured` 12,735 inputs and Swift release `both` 203,728 inputs, found nothing)
 - **Revised**: 2026-11-22T14:45-08:00 (performance and compatibility hardening, no generator change: 3-minute runs after it, Kotlin `structured` 18,343 inputs and Swift release `both` 309,198 inputs, found nothing; Kotlin `raw` twice stopped after about 57 s (3,260 inputs, all corpus replay) on the known `gantt-excluded-days-over-millennia` timing finding before `INITED`, which `fuzzRepro` runs in 742 to 925 ms, so it is not a bug)
 - **Revised**: 2026-11-22T17:15-08:00 (round 7 integration, after kanban and requirement, C4 and the hardening merged: 3-minute runs. Swift release `both` 431,516 inputs found a mindmap link id that lost a leading variation selector in Swift (fixed, `fuzz-regressions/mindmap-id-starting-with-a-variation-selector`); after the fix 357,598 inputs, only the known `gantt-excluded-days-over-millennia` seed at 2.16 s while a Kotlin run shared the machine. Kotlin `structured` 19,572 inputs, nothing. Kotlin `raw` stops within a minute on that same seed, which Jazzer's instrumentation takes past libFuzzer's 20 s timeout (0.9 to 1.2 s in `fuzzRepro`); with it left out of the seeds for the run, 14,502 inputs, only the known `gantt-dates/excludes-many-long-tasks` seed over 2 s under Jazzer (0.5 s in `fuzzRepro`))
+- **Revised**: 2026-11-27T16:32-08:00 (CI runs both fuzzers: a smoke on pull requests that touch them and 20 minutes each nightly, with the corpora cached and every finding re-checked before it fails the run (tools/ci/fuzz-kotlin.sh, tools/ci/fuzz-swift.sh, docs/testing.md); MerfolkFuzz builds and runs on Linux too)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 
@@ -61,7 +62,9 @@ There are two targets in each language:
 
 Both are seeded from every `conformance/fixtures/**/source.mmd`.
 
-CI compiles both harnesses (`./gradlew :merfolk-core:compileFuzzKotlin` and `swift build --target MerfolkFuzz`) so they do not rot, but runs neither.
+CI compiles both harnesses (`./gradlew :merfolk-core:compileFuzzKotlin`, and every Swift target on Linux), runs both for a short smoke on pull requests that touch the fuzzers, and for 20 minutes each in the nightly workflow, with the corpora kept in the Actions cache. A finding fails the run only once it is checked again without Jazzer (Kotlin) or with `--repro` (Swift); see docs/testing.md, "Fuzz triage".
+
+These fuzzers check that each core never throws, traps or hangs on its own. Whether the two cores agree is the cross-language differential's job ([tools/xfuzz/README.md](../xfuzz/README.md)), which reuses the Kotlin `FlowchartGenerator` with seeded choices.
 
 ## Kotlin (Jazzer)
 
@@ -80,7 +83,7 @@ Jazzer's instrumentation makes the core about ten times slower, so the 2 s per r
 
 ## Swift (MerfolkFuzz)
 
-Apple's Swift toolchain cannot build libFuzzer targets for macOS (`swiftc -sanitize=fuzzer` reports "unsupported option ... for target arm64-apple-macosx"), so `MerfolkFuzz` (an executable target in the root `Package.swift`, not a product) is a small fuzzer of its own: seeded, libFuzzer-style byte mutation (bit flips, inserts, deletes, repeated chunks, splices, dictionary tokens, growing length limit) plus the structure-aware generator. From the repo root:
+Apple's Swift toolchain cannot build libFuzzer targets for macOS (`swiftc -sanitize=fuzzer` reports "unsupported option ... for target arm64-apple-macosx"), so `MerfolkFuzz` (an executable target in the root `Package.swift`, not a product) is a small fuzzer of its own: seeded, libFuzzer-style byte mutation (bit flips, inserts, deletes, repeated chunks, splices, dictionary tokens, growing length limit) plus the structure-aware generator. It builds and runs on Linux too, the same commands (CI fuzzes there, in the `swift:6.3.3-noble` container: a release build ran about 1,100 inputs a second in a local container). From the repo root:
 
 ```sh
 # Release, exclusivity checks on, no coverage: fastest (about 5,000 inputs a second).

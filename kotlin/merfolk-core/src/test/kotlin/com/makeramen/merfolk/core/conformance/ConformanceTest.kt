@@ -8,7 +8,9 @@ import kotlin.test.fail
 /**
  * Runs every fixture in the shared corpus (`../conformance`, passed in by Gradle) and honours `pendingIn`.
  * With `-Dmerfolk.regenFixtures=true` (`./gradlew :merfolk-core:regenFixtures`) it rewrites the expected
- * files of every fixture not pending in Kotlin instead of comparing them.
+ * files of every fixture not pending in Kotlin instead of comparing them. `MERFOLK_FAMILIES=pie,gantt` (Gradle
+ * passes it in as `merfolk.families`) runs only those families' fixtures and the shared ones (Fixtures.select);
+ * the pendingIn rule holds for every fixture that runs.
  *
  * Port changes line by line to swift/Tests/MerfolkCoreTests/ConformanceTests.swift.
  */
@@ -17,7 +19,8 @@ class ConformanceTest {
     fun corpus() {
         val conformanceDir = File(System.getProperty("merfolk.conformanceDir") ?: fail("merfolk.conformanceDir is not set; run the tests through Gradle"))
         val regen = System.getProperty("merfolk.regenFixtures") == "true"
-        val names = Fixtures.discover(conformanceDir)
+        val families = Fixtures.selectedFamilies(System.getProperty("merfolk.families"))
+        val names = Fixtures.select(Fixtures.discover(conformanceDir), families)
         assertTrue(names.isNotEmpty(), "no fixtures found under $conformanceDir/fixtures")
 
         val maxDiff = LongArray(1)
@@ -85,7 +88,8 @@ class ConformanceTest {
         }
 
         println(
-            "conformance (${Fixtures.LANGUAGE}): ${names.size} fixtures, $passed passed, $pendingCount pending, " +
+            "conformance (${Fixtures.LANGUAGE}${Fixtures.scopeLabel(families)}): " +
+                "${names.size} fixtures, $passed passed, $pendingCount pending, " +
                 "${failures.size} failed; largest decimal difference ${Json.formatDecimal(maxDiff[0].toDouble() / 1000.0)}" +
                 if (regen) "; regenerated $regenerated files" else "",
         )

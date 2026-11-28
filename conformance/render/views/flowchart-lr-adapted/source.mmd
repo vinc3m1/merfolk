@@ -1,0 +1,6 @@
+flowchart LR
+  A[Request] ==> B(Validate)
+  B -->|ok| C([Store])
+  B -.->|invalid| D{Retry?}
+  D --- E[Give up]
+  D -- again --> B

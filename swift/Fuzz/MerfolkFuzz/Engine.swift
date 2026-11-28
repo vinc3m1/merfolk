@@ -1,5 +1,7 @@
 #if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
 #endif
 import MerfolkFuzzCoverage
 
@@ -42,7 +44,16 @@ enum Target: String, CaseIterable {
     }
 }
 
-func nowNanos() -> UInt64 { clock_gettime_nsec_np(CLOCK_UPTIME_RAW) }
+func nowNanos() -> UInt64 {
+    #if canImport(Darwin)
+    clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+    #else
+    // Linux, where CI builds every target to run the core's tests (the fuzzer itself is macOS only).
+    var ts = timespec()
+    clock_gettime(CLOCK_MONOTONIC, &ts)
+    return UInt64(ts.tv_sec) * 1_000_000_000 + UInt64(ts.tv_nsec)
+    #endif
+}
 
 /// FNV-1a, for file names.
 func fnv1a(_ bytes: [UInt8]) -> String {

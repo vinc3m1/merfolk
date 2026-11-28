@@ -49,21 +49,23 @@ struct ConformanceRulesTests {
         #expect(throws: JsonError.self) { try Json.parse("[1] x") }
     }
 
-    private func problems(_ expected: String, _ actual: String) throws -> [String] {
+    private func problems(_ expected: String, _ actual: String, tolerance: Int64 = Fixtures.geometryTolerance) throws -> [String] {
         var problems: [String] = []
         var maxDiff: Int64 = 0
         Fixtures.compare(
-            try Json.parse(expected), try Json.parse(actual), path: "$", tolerance: Fixtures.geometryTolerance,
+            try Json.parse(expected), try Json.parse(actual), path: "$", tolerance: tolerance,
             problems: &problems, maxDiff: &maxDiff
         )
         return problems
     }
 
     @Test func comparisonRules() throws {
-        // Decimals: within two thousandths passes, three fails.
-        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.002}"#) == [])
-        #expect(try problems(#"{"w": -1.000}"#, #"{"w": -0.998}"#) == [])
-        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.003}"#) == ["$.w: expected 1.000, got 1.003"])
+        // Geometry is exact: one thousandth off fails.
+        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.001}"#) == ["$.w: expected 1.000, got 1.001"])
+        // A tolerance, in thousandths, lets that many through and no more.
+        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.002}"#, tolerance: 2) == [])
+        #expect(try problems(#"{"w": -1.000}"#, #"{"w": -0.998}"#, tolerance: 2) == [])
+        #expect(try problems(#"{"w": 1.000}"#, #"{"w": 1.003}"#, tolerance: 2) == ["$.w: expected 1.000, got 1.003"])
         #expect(try problems(#"{"w": 1.5}"#, #"{"w": 1.500}"#) == [])
         // Integers are exact, and an integer never matches a decimal.
         #expect(try problems(#"{"n": 3}"#, #"{"n": 4}"#) == ["$.n: expected 3, got 4"])
@@ -79,7 +81,7 @@ struct ConformanceRulesTests {
         var maxDiff: Int64 = 0
         Fixtures.compare(
             try Json.parse("[1.000, 2.000]"), try Json.parse("[1.001, 2.002]"), path: "$",
-            tolerance: Fixtures.geometryTolerance, problems: &ignored, maxDiff: &maxDiff
+            tolerance: 2, problems: &ignored, maxDiff: &maxDiff
         )
         #expect(maxDiff == 2)
     }
@@ -134,5 +136,38 @@ struct ConformanceRulesTests {
                 #expect(n >= first && n < first + size, "\(code.code) is outside its family's range")
             }
         }
+    }
+
+    @Test func familyScope() throws {
+        #expect(Fixtures.diagramFamilies.count == 21)
+        #expect(Fixtures.familyOf("pie-scene/legend") == "pie")
+        #expect(Fixtures.familyOf("mermaid-pie/docs-pie-1") == "pie")
+        #expect(Fixtures.familyOf("class-diagram/generics") == "class")
+        #expect(Fixtures.familyOf("flowchart-phone-fit/wide") == "flowchart")
+        #expect(Fixtures.familyOf("xychart-parse/x") == "xychart")
+        #expect(Fixtures.familyOf("fuzz-regressions/radar-one-axis-curve") == nil)
+        #expect(Fixtures.familyOf("test-measurer/cjk-wrap") == nil)
+        #expect(Fixtures.familyOf("theme/dark") == nil)
+        #expect(Fixtures.familyOf("diagram-family/pie-after-frontmatter") == nil)
+        #expect(try Fixtures.selectedFamilies(nil) == nil)
+        #expect(try Fixtures.selectedFamilies("") == nil)
+        #expect(try Fixtures.selectedFamilies("all") == nil)
+        #expect(try Fixtures.selectedFamilies("none") == [])
+        #expect(try Fixtures.selectedFamilies(" pie,gantt,,") == ["gantt", "pie"])
+        #expect(throws: (any Error).self) { try Fixtures.selectedFamilies("pie,pies") }
+        let names = ["gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"]
+        #expect(Fixtures.select(names, ["pie"]) == ["mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"])
+        #expect(Fixtures.select(names, nil) == names)
+        // Every corpus folder is a family's or one of the shared four, so a misnamed folder shows here (it would
+        // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
+        let dir = ConformanceTests.conformanceDir().appendingPathComponent("fixtures")
+        let shared = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { name in
+                var isDirectory: ObjCBool = false
+                return FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path, isDirectory: &isDirectory)
+                    && isDirectory.boolValue
+            }
+            .filter { Fixtures.familyOf($0 + "/x") == nil }.sorted()
+        #expect(shared == ["diagram-family", "fuzz-regressions", "test-measurer", "theme"])
     }
 }

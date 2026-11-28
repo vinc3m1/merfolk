@@ -96,7 +96,11 @@ enum PacketScene {
         do {
             scene = try build(model, measurer, false, theme, control, viewport, policy)
         } catch {
-            scene = try? build(model, TestTextMeasurer(), true, theme, control, viewport, policy)
+            do {
+                scene = try build(model, TestTextMeasurer(), true, theme, control, viewport, policy)
+            } catch {
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+            }
         }
         guard control.stopReason == nil, let scene else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         return SceneResult(scene, [])
@@ -330,7 +334,7 @@ enum PacketScene {
     /// A CSS length as Mermaid's packet styles take one: a number with `px` or none, up to 200; else nil.
     private static func cssLength(_ value: String) -> Double? {
         let s = MermaidLexing.jsTrim(value)
-        let body = s.hasSuffix("px") ? String(s.dropLast(2)) : s
+        let body = s.utf16HasSuffix("px") ? s.utf16DropLast(2) : s
         if body.isEmpty { return nil }
         var dot = false
         var digits = 0

@@ -560,7 +560,11 @@ internal object ArchitectureScene {
         try {
             scene = build(model, measurer, false, theme, control, viewport, policy, prior)
         } catch (e: MeasurerFailed) {
-            scene = build(model, TestTextMeasurer(), true, theme, control, viewport, policy, prior)
+            scene = try {
+                build(model, TestTextMeasurer(), true, theme, control, viewport, policy, prior)
+            } catch (e: MeasurerFailed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+            }
         }
         if (control.stopReason != null || scene == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         return SceneResult(scene, emptyList())

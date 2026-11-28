@@ -1,0 +1,93 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "S"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:task1",
+        "end": "10d",
+        "endTime": 1716163200000,
+        "id": "task1",
+        "label": "t ",
+        "order": 0,
+        "range": {
+          "end": 109,
+          "endColumn": 24,
+          "endLine": 5,
+          "start": 90,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "S",
+        "start": "2024-05-10",
+        "startTime": 1715299200000
+      }
+    ],
+    "todayMarker": "stroke-width:5px,́stroke:#f00",
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 86,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 76,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 90,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    }
+  ]
+}

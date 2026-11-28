@@ -1,0 +1,7 @@
+{
+  "description": "Solid, dotted and thick edges, with and without arrowheads.",
+  "from": "flowchart-layout/edge-strokes",
+  "schemes": [
+    "light"
+  ]
+}

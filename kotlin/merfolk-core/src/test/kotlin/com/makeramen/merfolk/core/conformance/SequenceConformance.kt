@@ -62,7 +62,7 @@ internal object SequenceConformance : FamilyConformance {
             for ((k, v) in changed) {
                 c[k] = when (v) {
                     is Boolean -> JsonBool(v)
-                    is Double -> Json.decimal(v)
+                    is Double -> Json.decimalOrNull(v)
                     else -> JsonString(v.toString())
                 }
             }
@@ -84,8 +84,8 @@ internal object SequenceConformance : FamilyConformance {
         e.placement?.let { o["placement"] = JsonString(placementName(it)) }
         e.centralConnection?.let { o["centralConnection"] = JsonString(it.name) }
         if (e.kind == SequenceEventKind.AUTONUMBER) {
-            e.autonumberStart?.let { o["start"] = Json.decimal(it) }
-            e.autonumberStep?.let { o["step"] = Json.decimal(it) }
+            e.autonumberStart?.let { o["start"] = Json.decimalOrNull(it) }
+            e.autonumberStep?.let { o["step"] = Json.decimalOrNull(it) }
             o["visible"] = JsonBool(e.autonumberVisible)
         }
         if (e.implicit) o["implicit"] = JsonBool(true)

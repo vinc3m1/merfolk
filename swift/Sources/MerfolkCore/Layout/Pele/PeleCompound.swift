@@ -258,6 +258,7 @@ private func kotlinToInt(_ x: Double) -> Int {
     if x.isNaN { return 0 }
     if x >= 2147483647.0 { return 2147483647 }
     if x <= -2147483648.0 { return -2147483648 }
+    // parity: the saturating helper itself, after the NaN and range checks.
     return Int(x)
 }
 
@@ -406,6 +407,7 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
     }
     // Count each pair only in the first band shared by both segments.
     // Swift: count >= 1 whenever bottom > top, so the rounded root is a small finite number.
+    // parity: the square root of a node count.
     let bands = bottom > top ? Int(Js.round(Double(count).squareRoot())) : 1
     let scale = bottom > top ? Double(bands) / (bottom - top) : 0.0
     func bandOf(_ y: Double) -> Int { kotlinToInt(Js.min(Double(bands - 1), ((y - top) * scale).rounded(.down))) }

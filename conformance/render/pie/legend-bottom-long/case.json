@@ -1,0 +1,5 @@
+{
+  "description": "A legend below the pie with long, wrapped entries.",
+  "from": "pie-scene/legend-bottom-long",
+  "scale": 1
+}

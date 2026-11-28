@@ -56,6 +56,22 @@ internal class StateParser(private val ctx: ParseContext) {
     private val lexer = StateLexer(text)
     private var ahead: StateToken? = null
 
+    // A line that the next text may still turn into one token (ErParser.heldWordEnd: Mermaid's
+    // `.*direction\s+(TB|BT|RL|LR)`, `accTitle\s*":"` and `accDescr\s*[:{]` match across line breaks, so
+    // `direction L` is two states until an `R` makes it a direction). The statements ending on it, from
+    // [heldStart] to [heldEnd], stay incomplete; [heldEnd] is -1 for none.
+    private val heldEnd: Int = ErParser.heldWordEnd(text, ctx.virtualNewline)
+    private val heldStart: Int
+
+    init {
+        var h = heldEnd - 1
+        while (h >= 0 && text[h] != '\n') h--
+        heldStart = h + 1
+    }
+
+    /** Whether a statement whose content ends at [contentEnd] ends on the held line. */
+    private fun held(contentEnd: Int): Boolean = heldEnd >= 0 && contentEnd > heldStart && contentEnd <= heldEnd
+
     // The open composite states, innermost last.
     private val blocks = ArrayList<Block>()
     private val rootDoc = ArrayList<StateStmt>()
@@ -559,7 +575,7 @@ internal class StateParser(private val ctx: ParseContext) {
     private fun skipFrom(start: Int, reached: Int) {
         val from = if (reached > start) reached - 1 else start
         val lineEnd = lexer.lineEndFrom(if (from > start) from else start)
-        val complete = lineEnd < ctx.virtualNewline
+        val complete = lineEnd < ctx.virtualNewline && !held(minOf(lineEnd, heldEnd))
         val end = if (lineEnd < n) lineEnd + 1 else lineEnd
         ctx.addStatement(start, end, StatementKind.SKIPPED, complete)
         lexer.recover(lineEnd, blocks.size)
@@ -569,20 +585,21 @@ internal class StateParser(private val ctx: ParseContext) {
     /**
      * The statement from [start] whose last token ends at [lastEnd]: its span runs through its separator,
      * the newline after it, and it is complete when the source holds that newline (or, with no newline
-     * before the next token, when that token is in the source).
+     * before the next token, when that token is in the source), unless it ends on the held line.
      */
     private fun finish(start: Int, lastEnd: Int, kind: StatementKind) {
         val la = peek()
+        val free = !held(lastEnd)
         if (la.type == StateTok.NL && la.start >= lastEnd) {
-            ctx.addStatement(start, la.start + 1, kind, la.start < ctx.virtualNewline)
+            ctx.addStatement(start, la.start + 1, kind, la.start < ctx.virtualNewline && free)
             return
         }
         val nl = indexOfNewline(lastEnd, if (la.start > lastEnd) la.start else lastEnd)
         if (nl >= 0) {
-            ctx.addStatement(start, nl + 1, kind, nl < ctx.virtualNewline)
+            ctx.addStatement(start, nl + 1, kind, nl < ctx.virtualNewline && free)
             return
         }
-        ctx.addStatement(start, lastEnd, kind, la.type != StateTok.EOF && la.start < ctx.virtualNewline)
+        ctx.addStatement(start, lastEnd, kind, la.type != StateTok.EOF && la.start < ctx.virtualNewline && free)
     }
 
     private fun indexOfNewline(from: Int, to: Int): Int {

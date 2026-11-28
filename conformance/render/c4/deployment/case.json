@@ -1,0 +1,5 @@
+{
+  "description": "Deployment nodes nested in each other.",
+  "from": "c4-scene/deployment",
+  "scale": 1
+}

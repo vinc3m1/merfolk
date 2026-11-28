@@ -1,0 +1,5 @@
+{
+  "description": "A polygon graticule.",
+  "from": "radar-scene/polygon",
+  "scale": 1
+}

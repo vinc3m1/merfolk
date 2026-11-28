@@ -1,0 +1,10 @@
+{
+  "description": "A Gantt chart on a phone, scrolled right and down: its task names and axis pinned.",
+  "from": "gantt-phone-fit/release-plan",
+  "fromAdapt": 0,
+  "schemes": [
+    "light"
+  ],
+  "scrollX": 120,
+  "scrollY": 150
+}

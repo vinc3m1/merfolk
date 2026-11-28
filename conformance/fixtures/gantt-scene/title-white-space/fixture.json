@@ -1,0 +1,12 @@
+{
+  "description": "The title drawn as SVG text shows it, its runs of white space one space and none at either end, centred on that text (the model keeps the source's text).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

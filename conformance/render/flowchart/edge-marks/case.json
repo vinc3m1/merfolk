@@ -1,0 +1,4 @@
+{
+  "description": "Every flowchart edge end (arrow, cross, circle, both ends), invisible links and dotted and thick lines.",
+  "from": "flowchart-layout/edge-marks"
+}

@@ -1,0 +1,414 @@
+{
+  "demo-radar-001": {
+    "unbounded": "2b8173f1ef5f9377",
+    "w320": "2b8173f1ef5f9377"
+  },
+  "docs-syntax-radar-001": {
+    "unbounded": "71b9cc74c1521850",
+    "w320": "b836f85b9eae3401"
+  },
+  "docs-syntax-radar-002": {
+    "unbounded": "1eac0e392a010631",
+    "w320": "79dbe8e23f8113ca"
+  },
+  "docs-syntax-radar-003": {
+    "unbounded": "3c2161d3d77a9813",
+    "w320": "16bed15c1aa0ca72"
+  },
+  "e2e-platform-dev-diagrams-knsv-knsv2-03-radar": {
+    "unbounded": "c35cab3ea1171792",
+    "w320": "2c9d8210dc77671b"
+  },
+  "e2e-radar-nightly-check-complex-radar-diagram": {
+    "unbounded": "f3b584f2a681a68a",
+    "w320": "6c295cb086f831f3"
+  },
+  "e2e-radar-pr-check-should-handle-radar-diagram-with-radar-style-override": {
+    "unbounded": "823353f2b4ed9d87",
+    "w320": "add220dbd3a8fcb0"
+  },
+  "e2e-radar-pr-check-should-render-a-radar-diagram-with-multiple-curves": {
+    "unbounded": "0b19d423eb429f64",
+    "w320": "a84d60c4a47c89de"
+  },
+  "e2e-radar-pr-check-should-render-a-simple-radar-diagram": {
+    "unbounded": "f28a7c7ffc34405f",
+    "w320": "816db0d5790e70c6"
+  },
+  "e2e-radar-pr-check-should-render-radar-diagram-with-config-override": {
+    "unbounded": "f07c18a834610774",
+    "w320": "cb870a242f88bf6d"
+  },
+  "spec-radar-001": {
+    "unbounded": "d607c191ff198456",
+    "w320": "fa89a2ac80fa833f"
+  },
+  "spec-radar-002": {
+    "unbounded": "6558f3097a2ee0f0",
+    "w320": "0c0ef0b87c886736"
+  },
+  "spec-radar-003": {
+    "unbounded": "177a021639c0ad24",
+    "w320": "3a7106e063452c7c"
+  },
+  "spec-radar-004": {
+    "unbounded": "3221d86594f8197e",
+    "w320": "18cca52208c9e2dd"
+  },
+  "spec-radar-005": {
+    "unbounded": "538aa6511a0892f3",
+    "w320": "dc1d277d28d50f43"
+  },
+  "spec-radar-006": {
+    "unbounded": "1f245bba13598ea5",
+    "w320": "c0a47bf8663ba39a"
+  },
+  "spec-radar-007": {
+    "unbounded": "39dd7982a7ca6172",
+    "w320": "1efddd064ae88490"
+  },
+  "spec-radar-008": {
+    "unbounded": "cf9a581ae7ea29ca",
+    "w320": "03e108bcf172b493"
+  },
+  "spec-radar-009": {
+    "unbounded": "81b9b081cdfc0bf7",
+    "w320": "63c8262b56052fa0"
+  },
+  "spec-radar-010": {
+    "unbounded": "2813fed299f940b2",
+    "w320": "cb5e77313c9f315e"
+  },
+  "spec-radar-011": {
+    "unbounded": "2813fed299f940b2",
+    "w320": "cb5e77313c9f315e"
+  },
+  "spec-radar-012": {
+    "unbounded": "8f1144c3368d5a9e",
+    "w320": "e47d4874eaf8ebf2"
+  },
+  "spec-radar-013": {
+    "unbounded": "5b788168c321f777",
+    "w320": "58616b32af65d6d4"
+  },
+  "test-radar-001": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-002": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-003": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-004": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-005": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-006": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-007": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-008": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-009": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-010": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-011": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-012": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-013": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-014": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-015": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-016": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-017": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-018": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-019": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-020": {
+    "unbounded": "84d8f901ca40790c",
+    "w320": "678792ee69950b4d"
+  },
+  "test-radar-021": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-022": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-023": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-024": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-025": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-026": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-027": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-028": {
+    "unbounded": "5673b071e854d1e8",
+    "w320": "bd3649bcb1d6f5e9"
+  },
+  "test-radar-029": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-030": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-031": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-032": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-033": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-034": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-035": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-036": {
+    "unbounded": "a158798afc947d6d",
+    "w320": "bb5d490c529c2204"
+  },
+  "test-radar-037": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-038": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-039": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-040": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-041": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-042": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-043": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-044": {
+    "unbounded": "edb5f912dbaf0235",
+    "w320": "e768522f0fac70b4"
+  },
+  "test-radar-045": {
+    "unbounded": "075ee047ca58cb7b",
+    "w320": "5ab4c62c9de8a068"
+  },
+  "test-radar-046": {
+    "unbounded": "767504646c62ffbe",
+    "w320": "05c61bce4e21eaa2"
+  },
+  "test-radar-047": {
+    "unbounded": "de9e0346fc1d090f",
+    "w320": "975347110a1071b7"
+  },
+  "test-radar-048": {
+    "unbounded": "780f034049cc7e4f",
+    "w320": "aed5d1b8e6c699bb"
+  },
+  "test-radar-049": {
+    "unbounded": "8f030e1a744b4b97",
+    "w320": "119340ea870451b6"
+  },
+  "test-radar-050": {
+    "unbounded": "74a20cc1b4ab26c7",
+    "w320": "6434f95063da66d5"
+  },
+  "test-radar-051": {
+    "unbounded": "87a6b3281ef4ee97",
+    "w320": "f306d4365106db6f"
+  },
+  "test-radar-052": {
+    "unbounded": "1661e86b92207215",
+    "w320": "c183f3664ffac3b4"
+  },
+  "test-radar-053": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-054": {
+    "unbounded": "b78a6a607806eac3",
+    "w320": "eefefc0ae3db72b4"
+  },
+  "test-radar-055": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-056": {
+    "unbounded": "61c1d3a2011944c7",
+    "w320": "919b8c03689d5250"
+  },
+  "test-radar-057": {
+    "unbounded": "2de5c6301a9fc7bf",
+    "w320": "dba09df8f768a736"
+  },
+  "test-radar-058": {
+    "unbounded": "2de5c6301a9fc7bf",
+    "w320": "dba09df8f768a736"
+  },
+  "test-radar-059": {
+    "unbounded": "6fd02414d5b852e8",
+    "w320": "a4eaff5bb941e793"
+  },
+  "test-radar-060": {
+    "unbounded": "e95f72fe7a6f5b2f",
+    "w320": "d979fd2694a706dd"
+  },
+  "test-radar-061": {
+    "unbounded": "8da94aa3f19c78ed",
+    "w320": "4b000464dddd2cc2"
+  },
+  "test-radar-062": {
+    "unbounded": "e7bb83e17cc58a95",
+    "w320": "d3fe064d88e019dd"
+  },
+  "test-radar-063": {
+    "unbounded": "54e671d0c645ae56",
+    "w320": "9ccfd98e62116f73"
+  },
+  "test-radar-064": {
+    "unbounded": "9620164c6074badf",
+    "w320": "2edbbf0a64968053"
+  },
+  "test-radar-065": {
+    "unbounded": "cd69a3f86a536cc9",
+    "w320": "4e879c16c523d70a"
+  },
+  "test-radar-066": {
+    "unbounded": "f1921384bf81d7aa",
+    "w320": "58b69f156f52a0c2"
+  },
+  "test-radar-067": {
+    "unbounded": "8803339663d2e3df",
+    "w320": "8f69ac20016930fb"
+  },
+  "test-radar-068": {
+    "unbounded": "5282fbd3eebbd567",
+    "w320": "d4ba2700d44adb35"
+  },
+  "test-radar-069": {
+    "unbounded": "729e857d3b6bced7",
+    "w320": "2d84c8b2042fd3fc"
+  },
+  "test-radar-070": {
+    "unbounded": "c143ea8b343c5aa4",
+    "w320": "448010c2db437582"
+  },
+  "test-radar-071": {
+    "unbounded": "b78a6a607806eac3",
+    "w320": "eefefc0ae3db72b4"
+  },
+  "test-radar-072": {
+    "unbounded": "d5043056632d9f67",
+    "w320": "a5bce2be6f2972b1"
+  },
+  "test-radar-073": {
+    "unbounded": "d5043056632d9f67",
+    "w320": "a5bce2be6f2972b1"
+  },
+  "test-radar-074": {
+    "unbounded": "1ba4a0dfcca4bb2d",
+    "w320": "3a2f5e2dfc4418fc"
+  },
+  "test-radar-075": {
+    "unbounded": "9e342069bf79754a",
+    "w320": "9f968274a51718df"
+  },
+  "test-radar-076": {
+    "unbounded": "ca6c232a725360bc",
+    "w320": "43f1a744af0e91dd"
+  },
+  "test-radar-077": {
+    "unbounded": "1ba4a0dfcca4bb2d",
+    "w320": "3a2f5e2dfc4418fc"
+  },
+  "test-radar-078": {
+    "unbounded": "25412d3ad18f1087",
+    "w320": "8187db48554fd66c"
+  },
+  "test-radar-079": {
+    "unbounded": "1ba4a0dfcca4bb2d",
+    "w320": "3a2f5e2dfc4418fc"
+  },
+  "test-radar-080": {
+    "unbounded": "b11d8737d6a53302",
+    "w320": "343c78c56ae2e3f3"
+  }
+}

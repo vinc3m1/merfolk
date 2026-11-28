@@ -4,6 +4,7 @@ plugins {
     id("merfolk.publishing")
     id("merfolk.android-abi")
     alias(libs.plugins.kotlin.compose)
+    id("merfolk.goldens")
 }
 
 description = "merfolk for Jetpack Compose: the Mermaid() composable."
@@ -23,6 +24,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    // The golden-image test runs Compose on Robolectric, which needs the test manifest's activity.
+    testOptions { unitTests.isIncludeAndroidResources = true }
     // The published AAR: the release variant, with sources and javadoc jars (merfolk.publishing).
     publishing {
         singleVariant("release") {
@@ -60,6 +63,14 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.androidx.core)
     implementation(libs.kotlinx.coroutines.android)
+
+    // The golden-image test (src/test/.../golden; docs/testing.md, "Golden images").
+    testImplementation(testFixtures(project(":merfolk-core")))
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

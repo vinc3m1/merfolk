@@ -1,0 +1,577 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Person: A",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 159.571,
+        "width": 216.000,
+        "x": 200.000,
+        "y": 241.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 159.571,
+          "width": 216.000,
+          "x": 200.000,
+          "y": 241.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "element:p1",
+      "kind": "node",
+      "labelBounds": {
+        "height": 33.625,
+        "width": 50.400,
+        "x": 282.800,
+        "y": 346.946
+      },
+      "parent": "boundary:é",
+      "sourceRange": {
+        "end": 51,
+        "endColumn": 20,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Person: A very long name that is wider than its box",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 177.071,
+        "width": 216.000,
+        "x": 566.000,
+        "y": 241.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 177.071,
+          "width": 216.000,
+          "x": 566.000,
+          "y": 241.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "element:p2",
+      "kind": "node",
+      "labelBounds": {
+        "height": 51.125,
+        "width": 175.560,
+        "x": 586.220,
+        "y": 346.946
+      },
+      "parent": "boundary:é",
+      "sourceRange": {
+        "end": 140,
+        "endColumn": 62,
+        "endLine": 6,
+        "start": 83,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "accessibilityLabel": "Boundary: B1 [system]",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 311.571,
+        "width": 316.000,
+        "x": 150.000,
+        "y": 139.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 309.571,
+          "width": 316.000,
+          "x": 150.000,
+          "y": 141.000
+        },
+        "cornerRadius": 2.500,
+        "type": "roundedRect"
+      },
+      "id": "boundary:é",
+      "kind": "cluster",
+      "labelBounds": {
+        "height": 43.750,
+        "width": 67.200,
+        "x": 274.400,
+        "y": 139.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 30,
+        "endColumn": 21,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Boundary: B2 [system]",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 329.071,
+        "width": 316.000,
+        "x": 516.000,
+        "y": 139.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 327.071,
+          "width": 316.000,
+          "x": 516.000,
+          "y": 141.000
+        },
+        "cornerRadius": 2.500,
+        "type": "roundedRect"
+      },
+      "id": "boundary:é",
+      "kind": "cluster",
+      "labelBounds": {
+        "height": 43.750,
+        "width": 67.200,
+        "x": 640.400,
+        "y": 139.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 77,
+        "endColumn": 22,
+        "endLine": 5,
+        "start": 58,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ],
+  "height": 568.071,
+  "ops": [
+    {
+      "element": "boundary:é",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 2.500,
+          "fill": null,
+          "height": 309.571,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "c4BoundaryStroke"
+            },
+            "dash": [
+              7.000,
+              7.000
+            ],
+            "width": 1.000
+          },
+          "width": 316.000,
+          "x": 150.000,
+          "y": 141.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 21.120,
+            "x": 297.440,
+            "y": 139.000
+          },
+          "color": {
+            "token": "c4BoundaryText"
+          },
+          "lines": [
+            {
+              "baseline": 151.800,
+              "end": 2,
+              "start": 0,
+              "width": 21.120,
+              "x": 297.440
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "B1",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 67.200,
+            "x": 274.400,
+            "y": 165.250
+          },
+          "color": {
+            "token": "c4BoundaryText"
+          },
+          "lines": [
+            {
+              "baseline": 176.450,
+              "end": 8,
+              "start": 0,
+              "width": 67.200,
+              "x": 274.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "[system]",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "boundary:é",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 2.500,
+          "fill": null,
+          "height": 327.071,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "c4BoundaryStroke"
+            },
+            "dash": [
+              7.000,
+              7.000
+            ],
+            "width": 1.000
+          },
+          "width": 316.000,
+          "x": 516.000,
+          "y": 141.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 21.120,
+            "x": 663.440,
+            "y": 139.000
+          },
+          "color": {
+            "token": "c4BoundaryText"
+          },
+          "lines": [
+            {
+              "baseline": 151.800,
+              "end": 2,
+              "start": 0,
+              "width": 21.120,
+              "x": 663.440
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "B2",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 67.200,
+            "x": 640.400,
+            "y": 165.250
+          },
+          "color": {
+            "token": "c4BoundaryText"
+          },
+          "lines": [
+            {
+              "baseline": 176.450,
+              "end": 8,
+              "start": 0,
+              "width": 67.200,
+              "x": 640.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "[system]",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "element:p1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 33.131,
+          "fill": {
+            "literal": "#08427bff"
+          },
+          "height": 73.625,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#073b6fff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 216.000,
+          "x": 200.000,
+          "y": 326.946
+        },
+        {
+          "centerX": 308.000,
+          "centerY": 290.680,
+          "fill": {
+            "literal": "#08427bff"
+          },
+          "op": "ellipse",
+          "radiusX": 49.680,
+          "radiusY": 49.680,
+          "stroke": {
+            "color": {
+              "literal": "#073b6fff"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 9.240,
+            "x": 303.380,
+            "y": 346.946
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 358.146,
+              "end": 1,
+              "start": 0,
+              "width": 9.240,
+              "x": 303.380
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "A",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 13.125,
+            "width": 50.400,
+            "x": 282.800,
+            "y": 367.446
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 375.846,
+              "end": 8,
+              "start": 0,
+              "width": 50.400,
+              "x": 282.800
+            }
+          ],
+          "op": "text",
+          "size": 10.500,
+          "text": "[Person]",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "element:p2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 38.232,
+          "fill": {
+            "literal": "#08427bff"
+          },
+          "height": 91.125,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#073b6fff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 216.000,
+          "x": 566.000,
+          "y": 326.946
+        },
+        {
+          "centerX": 674.000,
+          "centerY": 290.680,
+          "fill": {
+            "literal": "#08427bff"
+          },
+          "op": "ellipse",
+          "radiusX": 49.680,
+          "radiusY": 49.680,
+          "stroke": {
+            "color": {
+              "literal": "#073b6fff"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 35.000,
+            "width": 175.560,
+            "x": 586.220,
+            "y": 346.946
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 358.146,
+              "end": 22,
+              "start": 0,
+              "width": 175.560,
+              "x": 586.220
+            },
+            {
+              "baseline": 375.646,
+              "end": 43,
+              "start": 22,
+              "width": 175.560,
+              "x": 586.220
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "A very long name that is wider than its box",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 13.125,
+            "width": 50.400,
+            "x": 648.800,
+            "y": 384.946
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 393.346,
+              "end": 8,
+              "start": 0,
+              "width": 50.400,
+              "x": 648.800
+            }
+          ],
+          "op": "text",
+          "size": 10.500,
+          "text": "[Person]",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "c4Arrow": "#ccccccff",
+      "c4BoundaryStroke": "#ccccccff",
+      "c4BoundaryText": "#ccccccff",
+      "c4RelLine": "#ccccccff",
+      "c4RelText": "#ccccccff",
+      "c4TitleText": "#ccccccff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "c4Arrow": "#000000ff",
+      "c4BoundaryStroke": "#444444ff",
+      "c4BoundaryText": "#444444ff",
+      "c4RelLine": "#444444ff",
+      "c4RelText": "#444444ff",
+      "c4TitleText": "#28253dff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 982.000
+}

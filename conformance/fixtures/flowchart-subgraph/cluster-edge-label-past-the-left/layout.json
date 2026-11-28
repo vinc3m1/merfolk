@@ -1,0 +1,66 @@
+{
+  "clusters": [
+    {
+      "box": {
+        "height": 194.843,
+        "width": 373.343,
+        "x": 82.000,
+        "y": 8.000
+      },
+      "direction": "BT",
+      "id": "cluster:g",
+      "titleOverEdges": false,
+      "titleX": 117.000,
+      "titleY": 24.750
+    }
+  ],
+  "edges": [
+    {
+      "axes": [
+        0,
+        0
+      ],
+      "id": "edge:g->n1#0",
+      "label": {
+        "height": 17.500,
+        "width": 167.600,
+        "x": 8.200,
+        "y": 109.824
+      },
+      "loop": null,
+      "loopSideways": false,
+      "points": [
+        {
+          "x": 82.000,
+          "y": 119.318
+        },
+        {
+          "x": 102.000,
+          "y": 117.830
+        }
+      ],
+      "sides": [
+        -1,
+        -1
+      ]
+    }
+  ],
+  "height": 211.000,
+  "nodes": [
+    {
+      "centerX": 178.000,
+      "centerY": 112.172,
+      "height": 41.500,
+      "id": "node:n1",
+      "width": 152.000
+    },
+    {
+      "centerX": 364.672,
+      "centerY": 112.172,
+      "height": 141.343,
+      "id": "node:n2",
+      "width": 141.343
+    }
+  ],
+  "width": 464.000
+}

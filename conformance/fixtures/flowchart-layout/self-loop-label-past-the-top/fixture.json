@@ -1,0 +1,10 @@
+{
+  "description": "A bottom-to-top self-loop whose label wraps taller than its node and the padding: the diagram moves down to hold it (found by the invariant tests).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

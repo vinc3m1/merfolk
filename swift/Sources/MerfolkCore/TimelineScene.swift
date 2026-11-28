@@ -201,6 +201,7 @@ enum TimelineScene {
             for r in requests {
                 var natural = 0.0
                 var lines = 0.0
+                // parity: splits an array of UTF-16 units, not a String.
                 for line in Array(r.text.utf16).split(separator: ch("\n"), omittingEmptySubsequences: false) {
                     let w = Double(line.count) * 0.6 * r.size
                     let wraps = w > r.maxWidth ? (w / r.maxWidth).rounded(.up) : 1.0
@@ -606,7 +607,9 @@ enum TimelineScene {
         let shadow = ColorRef.token(Tokens.shadowColor)
         let sx = theme.geometry.shadowOffsetX
         let sy = theme.geometry.shadowOffsetY
+        // parity: generated element ids (section:<n>, period:<n>, event:<n>.<m>), ASCII.
         var order: [String: Int] = [:] // lookup only, never iterated
+        // parity: generated element ids (section:<n>, period:<n>, event:<n>.<m>), ASCII.
         var byId: [String: Int] = [:] // lookup only, never iterated
         for k in 0..<laid.items.count {
             let item = laid.items[k]
@@ -621,6 +624,7 @@ enum TimelineScene {
             ops.append(.group(DrawOp.Group(item.elementId, group)))
         }
         // A section's extent: its header and everything in it (its hit shape is the header alone).
+        // parity: generated element ids (section:<n>, period:<n>, event:<n>.<m>), ASCII.
         var extent: [String: Box] = [:] // lookup only, never iterated
         for item in laid.items {
             let key: String

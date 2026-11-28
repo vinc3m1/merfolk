@@ -80,18 +80,20 @@ class ConformanceRulesTest {
         assertFailsWith<JsonException> { Json.parse("[1] x") }
     }
 
-    private fun problems(expected: String, actual: String): List<String> {
+    private fun problems(expected: String, actual: String, tolerance: Long = Fixtures.GEOMETRY_TOLERANCE): List<String> {
         val problems = ArrayList<String>()
-        Fixtures.compare(Json.parse(expected), Json.parse(actual), "$", Fixtures.GEOMETRY_TOLERANCE, problems, LongArray(1))
+        Fixtures.compare(Json.parse(expected), Json.parse(actual), "$", tolerance, problems, LongArray(1))
         return problems
     }
 
     @Test
     fun comparisonRules() {
-        // Decimals: within two thousandths passes, three fails.
-        assertEquals(emptyList(), problems("""{"w": 1.000}""", """{"w": 1.002}"""))
-        assertEquals(emptyList(), problems("""{"w": -1.000}""", """{"w": -0.998}"""))
-        assertEquals(listOf("$.w: expected 1.000, got 1.003"), problems("""{"w": 1.000}""", """{"w": 1.003}"""))
+        // Geometry is exact: one thousandth off fails.
+        assertEquals(listOf("$.w: expected 1.000, got 1.001"), problems("""{"w": 1.000}""", """{"w": 1.001}"""))
+        // A tolerance, in thousandths, lets that many through and no more.
+        assertEquals(emptyList(), problems("""{"w": 1.000}""", """{"w": 1.002}""", tolerance = 2))
+        assertEquals(emptyList(), problems("""{"w": -1.000}""", """{"w": -0.998}""", tolerance = 2))
+        assertEquals(listOf("$.w: expected 1.000, got 1.003"), problems("""{"w": 1.000}""", """{"w": 1.003}""", tolerance = 2))
         assertEquals(emptyList(), problems("""{"w": 1.5}""", """{"w": 1.500}"""))
         // Integers are exact, and an integer never matches a decimal.
         assertEquals(listOf("$.n: expected 3, got 4"), problems("""{"n": 3}""", """{"n": 4}"""))
@@ -104,7 +106,7 @@ class ConformanceRulesTest {
         assertEquals(listOf("$.s: expected \"x\", got \"y\""), problems("""{"s": "x"}""", """{"s": "y"}"""))
         // The largest difference is recorded.
         val maxDiff = LongArray(1)
-        Fixtures.compare(Json.parse("[1.000, 2.000]"), Json.parse("[1.001, 2.002]"), "$", Fixtures.GEOMETRY_TOLERANCE, ArrayList(), maxDiff)
+        Fixtures.compare(Json.parse("[1.000, 2.000]"), Json.parse("[1.001, 2.002]"), "$", 2, ArrayList(), maxDiff)
         assertEquals(2L, maxDiff[0])
     }
 
@@ -163,5 +165,34 @@ class ConformanceRulesTest {
                 assertTrue(n >= first && n < first + size, "${code.code} is outside its family's range")
             }
         }
+    }
+
+    @Test
+    fun familyScope() {
+        assertEquals(21, Fixtures.DIAGRAM_FAMILIES.size)
+        assertEquals("pie", Fixtures.familyOf("pie-scene/legend"))
+        assertEquals("pie", Fixtures.familyOf("mermaid-pie/docs-pie-1"))
+        assertEquals("class", Fixtures.familyOf("class-diagram/generics"))
+        assertEquals("flowchart", Fixtures.familyOf("flowchart-phone-fit/wide"))
+        assertEquals("xychart", Fixtures.familyOf("xychart-parse/x"))
+        assertEquals(null, Fixtures.familyOf("fuzz-regressions/radar-one-axis-curve"))
+        assertEquals(null, Fixtures.familyOf("test-measurer/cjk-wrap"))
+        assertEquals(null, Fixtures.familyOf("theme/dark"))
+        assertEquals(null, Fixtures.familyOf("diagram-family/pie-after-frontmatter"))
+        assertEquals(null, Fixtures.selectedFamilies(null))
+        assertEquals(null, Fixtures.selectedFamilies(""))
+        assertEquals(null, Fixtures.selectedFamilies("all"))
+        assertEquals(emptySet(), Fixtures.selectedFamilies("none"))
+        assertEquals(setOf("gantt", "pie"), Fixtures.selectedFamilies(" pie,gantt,,"))
+        assertFailsWith<IllegalArgumentException> { Fixtures.selectedFamilies("pie,pies") }
+        val names = listOf("gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e")
+        assertEquals(listOf("mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"), Fixtures.select(names, setOf("pie")))
+        assertEquals(names, Fixtures.select(names, null))
+        // Every corpus folder is a family's or one of the shared four, so a misnamed folder shows here (it would
+        // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
+        val dir = File(System.getProperty("merfolk.conformanceDir") ?: return, "fixtures")
+        val shared = dir.listFiles().orEmpty().filter { it.isDirectory }.map { it.name }
+            .filter { Fixtures.familyOf("$it/x") == null }.sorted()
+        assertEquals(listOf("diagram-family", "fuzz-regressions", "test-measurer", "theme"), shared)
     }
 }

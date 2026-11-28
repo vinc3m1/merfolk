@@ -1,0 +1,5 @@
+{
+  "description": "Bars and a line on titled axes.",
+  "from": "xychart-scene/basic",
+  "scale": 1
+}

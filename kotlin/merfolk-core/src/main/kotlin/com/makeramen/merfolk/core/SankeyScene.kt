@@ -104,7 +104,11 @@ internal object SankeyScene {
         try {
             scene = build(model, kept, measurer, false, theme, control, viewport, policy)
         } catch (e: MeasurerFailed) {
-            scene = build(model, kept, TestTextMeasurer(), true, theme, control, viewport, policy)
+            scene = try {
+                build(model, kept, TestTextMeasurer(), true, theme, control, viewport, policy)
+            } catch (e: MeasurerFailed) {
+                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+            }
         }
         if (control.stopReason != null || scene == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val diagnostics = ArrayList<Diagnostic>()

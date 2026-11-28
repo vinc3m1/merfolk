@@ -555,7 +555,7 @@ internal object GanttScene {
         if (policy == LayoutPolicy.ADAPTIVE && bounded && viewport.widthClass.floor < PINNED_BELOW) {
             var sectionRows = 0
             for (s in sections) if (s.isNotEmpty()) sectionRows++
-            val title = if (model.diagramTitle.isNullOrEmpty()) 0.0 else m.titleFont * 1.25 + 8.0
+            val title = if (GanttLayout.shownTitle(model) == null) 0.0 else m.titleFont * 1.25 + 8.0
             return EstimatedSize(viewport.widthClass.floor, 8.0 + title + m.axisFont * 1.25 + 8.0 + (rows + sectionRows) * gap + 8.0)
         }
         val width = model.settings.useWidth ?: if (policy == LayoutPolicy.ADAPTIVE && bounded) viewport.widthClass.floor else GanttLayout.DEFAULT_WIDTH

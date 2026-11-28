@@ -1,0 +1,13 @@
+{
+  "description": "A title of white space only shows nothing, so no title is drawn and the phone size guess leaves no room for one (the model keeps the source's text).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

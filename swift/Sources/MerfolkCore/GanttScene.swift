@@ -545,7 +545,7 @@ enum GanttScene {
         if policy == .adaptive && bounded && viewport.widthClass.floor < pinnedBelow {
             var sectionRows = 0
             for s in sections where !s.isEmpty { sectionRows += 1 }
-            let title = model.diagramTitle?.isEmpty ?? true ? 0.0 : m.titleFont * 1.25 + 8.0
+            let title = GanttLayout.shownTitle(model) == nil ? 0.0 : m.titleFont * 1.25 + 8.0
             return EstimatedSize(width: viewport.widthClass.floor, height: 8.0 + title + m.axisFont * 1.25 + 8.0 + Double(rows + sectionRows) * gap + 8.0)
         }
         let width = model.settings.useWidth ?? (policy == .adaptive && bounded ? viewport.widthClass.floor : GanttLayout.defaultWidth)

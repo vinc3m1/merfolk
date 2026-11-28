@@ -1584,22 +1584,22 @@
           "lines": [
             {
               "baseline": 22.400,
-              "end": 27,
+              "end": 21,
               "start": 0,
-              "width": 237.600,
+              "width": 205.200,
               "x": 8.000
             },
             {
               "baseline": 44.900,
-              "end": 51,
-              "start": 27,
+              "end": 45,
+              "start": 21,
               "width": 248.400,
               "x": 8.000
             }
           ],
           "op": "text",
           "size": 18.000,
-          "text": "      Adding GANTT diagram functionality to mermaid",
+          "text": "Adding GANTT diagram functionality to mermaid",
           "weight": 400
         },
         {
@@ -4307,8 +4307,8 @@
         {
           "box": {
             "height": 22.500,
-            "width": 491.400,
-            "x": 354.300,
+            "width": 459.000,
+            "x": 370.500,
             "y": 10.600
           },
           "color": {
@@ -4317,15 +4317,15 @@
           "lines": [
             {
               "baseline": 25.000,
-              "end": 51,
+              "end": 45,
               "start": 0,
-              "width": 491.400,
-              "x": 354.300
+              "width": 459.000,
+              "x": 370.500
             }
           ],
           "op": "text",
           "size": 18.000,
-          "text": "      Adding GANTT diagram functionality to mermaid",
+          "text": "Adding GANTT diagram functionality to mermaid",
           "weight": 400
         }
       ],
@@ -6303,8 +6303,8 @@
         {
           "box": {
             "height": 22.500,
-            "width": 491.400,
-            "x": 154.300,
+            "width": 459.000,
+            "x": 170.500,
             "y": 10.600
           },
           "color": {
@@ -6313,15 +6313,15 @@
           "lines": [
             {
               "baseline": 25.000,
-              "end": 51,
+              "end": 45,
               "start": 0,
-              "width": 491.400,
-              "x": 154.300
+              "width": 459.000,
+              "x": 170.500
             }
           ],
           "op": "text",
           "size": 18.000,
-          "text": "      Adding GANTT diagram functionality to mermaid",
+          "text": "Adding GANTT diagram functionality to mermaid",
           "weight": 400
         }
       ],
@@ -8043,22 +8043,22 @@
           "lines": [
             {
               "baseline": 22.400,
-              "end": 27,
+              "end": 21,
               "start": 0,
-              "width": 237.600,
+              "width": 205.200,
               "x": 8.000
             },
             {
               "baseline": 44.900,
-              "end": 51,
-              "start": 27,
+              "end": 45,
+              "start": 21,
               "width": 248.400,
               "x": 8.000
             }
           ],
           "op": "text",
           "size": 18.000,
-          "text": "      Adding GANTT diagram functionality to mermaid",
+          "text": "Adding GANTT diagram functionality to mermaid",
           "weight": 400
         },
         {

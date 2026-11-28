@@ -1,0 +1,913 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Parser, 2024-01-01 to 2024-01-03",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 25.000,
+        "width": 1050.000,
+        "x": 75.000,
+        "y": 50.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 1050.000,
+          "x": 75.000,
+          "y": 50.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 96,
+        "endColumn": 31,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "Section Build",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 30.000,
+        "width": 1162.500,
+        "x": 0.000,
+        "y": 48.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 30.000,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 48.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:Build",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 65,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ],
+  "height": 130.000,
+  "ops": [
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 75.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 75.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 163.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 163.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 250.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 250.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 338.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 338.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 425.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 425.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 513.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 513.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 600.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 600.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 688.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 688.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 775.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 775.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 863.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 863.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 950.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 950.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 1038.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 1038.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 1125.000,
+          "y": 80.000
+        },
+        {
+          "cmd": "L",
+          "x": 1125.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 39.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 39.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-01",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 127.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 127.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-01",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 214.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 214.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-01",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 302.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 302.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-01",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 389.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 389.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-02",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 477.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 477.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-02",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 564.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 564.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-02",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 652.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 652.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-02",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 739.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 739.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-03",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 827.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 827.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-03",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 914.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 914.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-03",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 1002.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 1002.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-03",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 1089.000,
+        "y": 85.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 95.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 1089.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-04",
+      "weight": 400
+    },
+    {
+      "element": "section:Build",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[0]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 48.000
+        }
+      ]
+    },
+    {
+      "element": "task:a1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 1050.000,
+          "x": 75.000,
+          "y": 50.000
+        }
+      ]
+    },
+    {
+      "element": "task:a1",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 50.400,
+            "x": 574.800,
+            "y": 56.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 67.500,
+              "end": 7,
+              "start": 0,
+              "width": 50.400,
+              "x": 574.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Parser ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:Build",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 10.000,
+            "y": 58.000
+          },
+          "color": {
+            "token": "titleColor"
+          },
+          "lines": [
+            {
+              "baseline": 69.200,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 10.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Build",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "activeTaskBkgColor": "#595c5cff",
+      "activeTaskBorderColor": "#1f2020ff",
+      "altSectionBkgColor": "#333333ff",
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "critBkgColor": "#ff0000ff",
+      "critBorderColor": "#ff8888ff",
+      "doneTaskBkgColor": "#38383eff",
+      "doneTaskBorderColor": "#808080ff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "excludeBkgColor": "#eeeeeeff",
+      "ganttAxisText": "#cccccccc",
+      "ganttGridLine": "#cccccccc",
+      "ganttSection[0]": "#f4a8ff33",
+      "ganttSection[1]": "#33333333",
+      "ganttSection[2]": "#46ecd533",
+      "ganttSection[3]": "#33333333",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "sectionBkgColor": "#f4a8ffff",
+      "sectionBkgColor2": "#46ecd5ff",
+      "shadowColor": "#0000003d",
+      "taskBkgColor": "#1f2020ff",
+      "taskBorderColor": "#ccccccff",
+      "taskTextClickableColor": "#003163ff",
+      "taskTextColor": "#ccccccff",
+      "taskTextDarkColor": "#ccccccff",
+      "taskTextOutsideColor": "#ccccccff",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff",
+      "todayLineColor": "#ff0000ff",
+      "vertLineColor": "#ccccccff"
+    },
+    "light": {
+      "activeTaskBkgColor": "#ffffffff",
+      "activeTaskBorderColor": "#ececfeff",
+      "altSectionBkgColor": "#ffffffff",
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "critBkgColor": "#ff0000ff",
+      "critBorderColor": "#ff8888ff",
+      "doneTaskBkgColor": "#d3d3d3ff",
+      "doneTaskBorderColor": "#808080ff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "excludeBkgColor": "#eeeeeeff",
+      "ganttAxisText": "#28253dcc",
+      "ganttGridLine": "#28253dcc",
+      "ganttSection[0]": "#f4a8ff33",
+      "ganttSection[1]": "#ffffff33",
+      "ganttSection[2]": "#46ecd533",
+      "ganttSection[3]": "#ffffff33",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "sectionBkgColor": "#f4a8ffff",
+      "sectionBkgColor2": "#46ecd5ff",
+      "shadowColor": "#0000000f",
+      "taskBkgColor": "#ececfeff",
+      "taskBorderColor": "#171717ff",
+      "taskTextClickableColor": "#003163ff",
+      "taskTextColor": "#28253dff",
+      "taskTextDarkColor": "#28253dff",
+      "taskTextOutsideColor": "#28253dff",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff",
+      "todayLineColor": "#ff0000ff",
+      "vertLineColor": "#171717ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 1200.000
+}

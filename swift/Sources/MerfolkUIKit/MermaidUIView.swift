@@ -269,9 +269,25 @@ public final class MermaidUIView: UIView {
     public override func traitCollectionDidChange(_ previous: UITraitCollection?) {
         super.traitCollectionDidChange(previous)
         if #available(iOS 17.0, *) { return }
-        if previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory { refreshMeasurer() }
-        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle { repaint() }
+        traitsChanged(from: previous)
     }
+
+    /// The iOS 16 trait rule: a new text size measures and renders again, a new appearance repaints.
+    /// Its own function so that tests on later runtimes, where the registrations above take over, run it.
+    func traitsChanged(from previous: UITraitCollection?) {
+        if previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            traitRefreshes += 1
+            refreshMeasurer()
+        }
+        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle {
+            traitRepaints += 1
+            repaint()
+        }
+    }
+
+    /// What ``traitsChanged(from:)`` did, for tests: text-size refreshes and repaints.
+    private(set) var traitRefreshes = 0
+    private(set) var traitRepaints = 0
 
     /// Shows `source`. While `isComplete` is false (text still streaming in), only the statements that
     /// are complete are drawn, the drawing changes only when one completes, and errors are held back

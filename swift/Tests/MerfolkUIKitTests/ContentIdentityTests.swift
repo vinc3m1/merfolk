@@ -372,6 +372,29 @@ struct ContentIdentityTests {
         #expect(big.height > small.height)
     }
 
+    @Test func theIOS16TraitRuleMeasuresAgainForATextSizeAndRepaintsForAnAppearance() async throws {
+        // traitCollectionDidChange runs this rule on iOS 16 only; iOS 17 and later register for the traits.
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        view.setSource(unique(goodA))
+        #expect(await waitUntil { isReady(view) })
+        let current = view.traitCollection
+        // Nothing changed: nothing done.
+        view.traitsChanged(from: current)
+        #expect(view.traitRefreshes == 0 && view.traitRepaints == 0)
+        // Another text size before: measured again (the view's own traits, a parent's override included).
+        let otherSize: UIContentSizeCategory = current.preferredContentSizeCategory == .extraSmall ? .extraLarge : .extraSmall
+        view.traitsChanged(from: UITraitCollection(traitsFrom: [current, UITraitCollection(preferredContentSizeCategory: otherSize)]))
+        #expect(view.traitRefreshes == 1 && view.traitRepaints == 0)
+        // Another appearance before: a repaint, no new layout.
+        let builds = view.renderCount
+        let otherStyle: UIUserInterfaceStyle = current.userInterfaceStyle == .dark ? .light : .dark
+        view.traitsChanged(from: UITraitCollection(traitsFrom: [current, UITraitCollection(userInterfaceStyle: otherStyle)]))
+        #expect(view.traitRefreshes == 1 && view.traitRepaints == 1)
+        #expect(view.renderCount == builds)
+    }
+
     @Test func aLayoutThatRanOutOfTimeIsLaidOutAgainWhenTheViewIsBack() async throws {
         let view = MermaidUIView()
         let window = host(view)

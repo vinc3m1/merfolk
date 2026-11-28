@@ -140,6 +140,46 @@ class MermaidContentTest {
     }
 
     @Test
+    fun aTapOnThePinnedParticipantRowHitsTheParticipant() {
+        val messages = (1..40).joinToString("\n") { "  Alice->>Bob: message number $it" }
+        val source = unique("sequenceDiagram\n  participant Alice\n  participant Bob\n$messages")
+        val states = ArrayList<MermaidState>()
+        val taps = ArrayList<MermaidTapEvent>()
+        val viewport = MermaidViewportState()
+        lateinit var scroll: ScrollState
+        compose.setContent {
+            scroll = rememberScrollState()
+            Column(Modifier.verticalScroll(scroll)) {
+                Mermaid(
+                    source, Modifier.fillMaxWidth().testTag("diagram"), viewportState = viewport,
+                    onTap = { taps.add(it) }, onStateChange = { states.add(it) },
+                )
+            }
+        }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        val d = (states.last() as MermaidState.Ready).diagram
+        assertTrue(d.hasStickyHeader)
+        val header = d.scene.stickyHeader!!
+        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.Node }
+        // The column scrolls the participant row's own place out of sight: it is pinned at the top of what shows.
+        compose.waitForIdle()
+        val fit = viewport.viewport.fit()
+        val by = fit.toViewY(header.bottom) + 600f
+        compose.runOnIdle { scroll.dispatchRawDelta(by) }
+        compose.waitForIdle()
+        val visibleTop = scroll.value.toFloat()
+        assertTrue("scrolled: $visibleTop", visibleTop > fit.toViewY(header.bottom))
+        val x = fit.toViewX(alice.left + alice.width / 2)
+        val y = visibleTop + (header.bottom - header.top).toFloat() * fit.scale / 2
+        // Where the pinned box is drawn, the diagram beneath is not Alice's box.
+        assertTrue(fit.hitTest(d, x, y, 0f)?.id != alice.id)
+        // The test's touch positions are from the top-left of what shows of the node.
+        compose.onNodeWithTag("diagram").performTouchInput { click(Offset(x, y - visibleTop)) }
+        compose.waitUntil(5_000) { taps.isNotEmpty() }
+        assertEquals(listOf(alice.id), taps.map { it.id })
+    }
+
+    @Test
     fun runningOutOfMemoryOutsideTheRendersOwnGuardFailsItAndTheComposableGoesOn() {
         // The render loop's fault point, outside the parse's and the layout's own guards: what reaches
         // the holder's exception handler. Set by reflection: merfolk-android's internal test hook.

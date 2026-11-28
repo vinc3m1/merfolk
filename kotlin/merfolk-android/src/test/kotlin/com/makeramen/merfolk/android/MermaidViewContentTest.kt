@@ -497,4 +497,50 @@ class MermaidViewContentTest {
         assertEquals(zoomed, same.zoomLevel, 1e-6)
     }
 
+    @Test
+    fun aTapOnTheGanttPinnedColumnHitsTheTaskAndTheCornerHitsNothing() {
+        val tasks = (1 until 40).joinToString("\n") { "  Task number $it :t$it, after t${it - 1}, 3d" }
+        val source = unique("gantt\n  dateFormat YYYY-MM-DD\n  section Work\n  Task number 0 :t0, 2024-01-01, 3d\n$tasks")
+        val view = MermaidView(activity)
+        val scroll = ScrollView(activity)
+        scroll.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(scroll, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view.setSource(source)
+        val d = ready(view)
+        assertTrue("a pinned column: ${d.adaptations}", d.hasStickyColumn && d.hasStickyHeader)
+        val column = d.scene.stickyColumn!!
+        val header = d.scene.stickyHeader!!
+        // Scrolled sideways, the task names are pinned to the left of what shows, over the timeline.
+        val right = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT.id
+        repeat(2) { view.performAccessibilityAction(right, null) }
+        idle()
+        val fit = view.diagramFit()!!
+        val dx = StickyPin.shift(column.left, column.right, d.scene.width, fit.offsetX, fit.scale, 0f)
+        assertTrue("the column is pinned: $dx", dx > 0f)
+        // A task's name in the column, below the header.
+        val task = d.elements.first { it.top > header.bottom && it.left <= column.right && it.left + it.width >= column.left && it.label.contains("Task number 7") }
+        val cx = (maxOf(task.left, column.left) + minOf(task.left + task.width, column.right)) / 2
+        val cy = task.top + task.height / 2
+        val expected = d.hitTest(cx, cy, 0.0)
+        assertNotNull(expected)
+        val x = fit.toViewX(cx + dx) + view.paddingLeft
+        val y = fit.toViewY(cy) + view.paddingTop
+        assertEquals(listOf(expected!!.id), tap(view, x, y).map { it.id })
+        // The parent scrolls the header out of its place too: it is pinned at the top, and the corner
+        // where it meets the column hits nothing.
+        scroll.scrollTo(0, (fit.toViewY(header.bottom) + 200).toInt())
+        idle()
+        val visibleTop = scroll.scrollY.toFloat() - view.top
+        val dy = StickyPin.shift(header.top, header.bottom, d.scene.height, fit.offsetY, fit.scale, visibleTop)
+        assertTrue("the header is pinned: $dy", dy > 0f)
+        val bandY = fit.toViewY(header.top + dy + (header.bottom - header.top) / 2) + view.paddingTop
+        // The pinned header covers task rows: a tap on it, right of the column, never hits the task beneath.
+        val bandX = fit.toViewX(column.right + dx) + 120f
+        val beneath = d.hitTest(fit.toDiagramX(bandX - view.paddingLeft), fit.toDiagramY(bandY - view.paddingTop), 0.0)
+        assertTrue("a task beneath: $beneath", beneath?.id?.startsWith("task:") == true)
+        assertTrue(tap(view, bandX, bandY).none { it.id.startsWith("task:") })
+        val cornerY = bandY
+        val cornerX = fit.toViewX(column.left + dx + (column.right - column.left) / 2) + view.paddingLeft
+        assertTrue("corner: ${tap(view, cornerX, cornerY)}", tap(view, cornerX, cornerY).isEmpty())
+    }
 }

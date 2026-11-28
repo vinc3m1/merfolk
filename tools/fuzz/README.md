@@ -63,6 +63,8 @@ Both are seeded from every `conformance/fixtures/**/source.mmd`.
 
 CI compiles both harnesses (`./gradlew :merfolk-core:compileFuzzKotlin` and `swift build --target MerfolkFuzz`) so they do not rot, but runs neither.
 
+These fuzzers check that each core never throws, traps or hangs on its own. Whether the two cores agree is the cross-language differential's job ([tools/xfuzz/README.md](../xfuzz/README.md)), which reuses the Kotlin `FlowchartGenerator` with seeded choices.
+
 ## Kotlin (Jazzer)
 
 Jazzer 0.30.0 lives in `merfolk-core`'s own `fuzz` source set, so it is never on the main or test classpath and never in the published artifact. From `kotlin/`:

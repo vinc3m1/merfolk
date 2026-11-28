@@ -190,6 +190,7 @@ public data class MermaidStyle(
     }
 
     /** The core theme for this style: neo-lite with this style's metric tokens. */
+    @MerfolkInternal
     public fun theme(): Theme {
         val base = Theme.NEO_LITE
         if (fontSize == base.metrics.fontSize) return base

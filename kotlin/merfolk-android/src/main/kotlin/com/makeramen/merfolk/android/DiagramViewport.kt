@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import kotlin.math.abs
 
 /**
@@ -10,7 +11,10 @@ import kotlin.math.abs
  * Zoom 1 is the diagram's natural size (one diagram point per dp). The pan is where the diagram's
  * top-left corner sits in the content box, in pixels: 0 or less on an axis the diagram overflows,
  * centred on an axis it does not. The rules are in `kotlin/merfolk-android/README.md`, "Pan and zoom".
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class DiagramViewport {
     private var diagramWidth = 0.0
     private var diagramHeight = 0.0

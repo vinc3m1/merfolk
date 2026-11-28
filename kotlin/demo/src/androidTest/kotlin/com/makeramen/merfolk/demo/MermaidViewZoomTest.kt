@@ -1,5 +1,8 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.android.MermaidAdaptation
 import android.content.Intent
 import android.graphics.Rect

@@ -1,5 +1,8 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

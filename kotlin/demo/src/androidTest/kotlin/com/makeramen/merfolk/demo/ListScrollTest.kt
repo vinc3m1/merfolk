@@ -1,5 +1,8 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import androidx.compose.ui.test.onChild
 import com.makeramen.merfolk.android.MermaidAdaptation
 import android.os.SystemClock

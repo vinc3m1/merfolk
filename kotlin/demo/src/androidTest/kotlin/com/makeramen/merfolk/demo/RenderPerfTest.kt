@@ -1,3 +1,5 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
 import android.graphics.Bitmap

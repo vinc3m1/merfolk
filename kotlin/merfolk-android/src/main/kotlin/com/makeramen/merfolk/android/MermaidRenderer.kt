@@ -8,6 +8,7 @@ import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Severity
 import com.makeramen.merfolk.core.StreamRequest
@@ -25,7 +26,10 @@ import kotlinx.coroutines.withContext
 /**
  * Debug counters for tests and the demo (native architecture doc, section 9: "light to dark switch
  * causes zero re-layouts"). Process-wide; every view and composable counts here.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public object MermaidDebug {
     internal val sceneBuildCounter = AtomicInteger()
     internal val cacheHitCounter = AtomicInteger()
@@ -51,7 +55,10 @@ public object MermaidDebug {
  * @property source the text that will be drawn: all of it once complete, otherwise the text up to
  *   the last complete statement.
  * @property isComplete false while the source is still streaming in.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class MermaidRequest internal constructor(
     internal val core: StreamRequest,
     internal val sequence: Long,
@@ -68,7 +75,10 @@ public class MermaidRequest internal constructor(
  * The streaming rules for one view (native architecture doc, section 7), over the core's
  * `StreamingSession`: redraw only when a statement completes, hold errors and the direction until
  * the source is complete. Not thread-safe; views call it on the main thread.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class MermaidStream {
     private val session = StreamingSession(RenderPipeline.merfolk)
     private var sequence = 0L
@@ -285,7 +295,10 @@ internal class SceneCache(private val capacity: Int, private val maxWeight: Long
  * The render step shared by [MermaidView] and the Compose `Mermaid()`: a synchronous answer when no
  * layout is needed, a cancellable background render, and the rule that turns a result into the next
  * [MermaidState]. Views get requests from a [MermaidStream] and keep one render in flight.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public object MermaidRendering {
     /**
      * The next state if it is known without a layout: a placeholder, an error, or a cached diagram

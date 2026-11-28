@@ -1,5 +1,8 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue

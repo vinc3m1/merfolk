@@ -53,6 +53,10 @@ kotlin {
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
         // Kotlin warns that 2.1 is deprecated; it is the floor on purpose (kotlin-floor).
         freeCompilerArgs.add("-Xsuppress-version-warnings")
+        // Mermaid() draws with merfolk-android's measurer, renderer and streaming session (internal
+        // tier) and offers the hoisted state (preview tier).
+        optIn.add("com.makeramen.merfolk.core.MerfolkPreview")
+        optIn.add("com.makeramen.merfolk.core.MerfolkInternal")
     }
 }
 

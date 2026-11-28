@@ -36,6 +36,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Tokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -214,10 +215,12 @@ public class MermaidView @JvmOverloads constructor(
     private var zoomOutActionId = NO_ID
 
     /** Background renders started by this view (cache hits start none). For tests. */
+    @MerfolkInternal
     public var renderCount: Int = 0
         private set
 
     /** Times this view drew a diagram. For tests. */
+    @MerfolkInternal
     public val drawCount: Int get() = renderer.drawCount
 
     init {
@@ -254,6 +257,7 @@ public class MermaidView @JvmOverloads constructor(
         }
 
     /** The diagram's current placement in the content box, zoom and pan included, or null before one is ready. */
+    @MerfolkInternal
     public fun diagramFit(): DiagramFit? = syncViewport()?.fit()
 
     /** The current zoom, 1 being the diagram's natural size; 1 before a diagram is ready. */

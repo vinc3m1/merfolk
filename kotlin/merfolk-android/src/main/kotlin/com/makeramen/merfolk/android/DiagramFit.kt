@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import kotlin.math.ceil
 
 /**
@@ -11,7 +12,10 @@ import kotlin.math.ceil
  * @property zoom relative to the natural size: at most 1 from [of], up to `MermaidZoom.maxZoom` when zoomed.
  * @property offsetX left edge of the diagram in the content box, in pixels (negative when panned).
  * @property offsetY top edge of the diagram in the content box, in pixels.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class DiagramFit(public val scale: Float, public val zoom: Float, public val offsetX: Float, public val offsetY: Float) {
     /** A content-box x in pixels, in diagram points. */
     public fun toDiagramX(x: Float): Double = ((x - offsetX) / scale).toDouble()

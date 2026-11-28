@@ -1,5 +1,8 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import android.os.SystemClock
 import android.util.Log
 import androidx.recyclerview.widget.LinearLayoutManager

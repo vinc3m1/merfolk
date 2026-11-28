@@ -80,6 +80,7 @@ import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
+import com.makeramen.merfolk.core.MerfolkPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
@@ -150,8 +151,9 @@ public fun Mermaid(
 /**
  * Draws a state from [rememberMermaidState], for hosts that hoist it. It has no source to tell a
  * new diagram by: call [MermaidViewportState.resetZoom], or with the default [viewportState] wrap
- * it in `key()`, to reset the zoom.
+ * it in `key()`, to reset the zoom. Preview tier, with [rememberMermaidState].
  */
+@MerfolkPreview
 @Composable
 public fun Mermaid(
     state: MermaidState,
@@ -214,8 +216,10 @@ private class MermaidHolder(
  * A diagram already in the scene cache is ready on the first frame. Pass the whole text so far each
  * time while it streams in, with [isComplete] false. [target] is the width class and adaptation to
  * lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`, with `withClock` for a Gantt chart's
- * today line); as authored by default.
+ * today line); as authored by default. Preview tier (`@MerfolkPreview`): the layout target may change
+ * in a minor release.
  */
+@MerfolkPreview
 @Composable
 public fun rememberMermaidState(
     source: String,

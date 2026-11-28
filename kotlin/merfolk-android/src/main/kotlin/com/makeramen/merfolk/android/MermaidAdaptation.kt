@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.LayoutPolicy
+import com.makeramen.merfolk.core.MerfolkPreview
 import com.makeramen.merfolk.core.Viewport
 import com.makeramen.merfolk.core.WidthClass
 import java.util.TimeZone
@@ -94,7 +95,10 @@ public enum class MermaidAdaptationKind(public val id: String) {
  * smallest text size; and the host's clock, for a Gantt chart ([withClock]). Values for widths in one
  * class are equal, so a small resize renders nothing new (native architecture doc, section 9). Views
  * make one per render; hosts that hoist the Compose state pass one to `rememberMermaidState`.
+ *
+ * Preview tier (`@MerfolkPreview`): for hosts that hoist the Compose state; it may change in a minor release.
  */
+@MerfolkPreview
 public class MermaidLayoutTarget private constructor(
     internal val widthClass: WidthClass,
     internal val adaptive: Boolean,

@@ -39,8 +39,12 @@ import com.makeramen.merfolk.core.Tokens
  * looked up in the light or dark palette on every draw, so a scheme switch is a repaint; paths are
  * built once per scene and reused.
  *
- * Main thread only (it reuses its paints). One renderer per view.
+ * Main thread only (it reuses its paints). One renderer per view. Hosts draw a diagram with
+ * [MermaidDiagram.draw] instead.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     private var prepared: PreparedScene? = null
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }

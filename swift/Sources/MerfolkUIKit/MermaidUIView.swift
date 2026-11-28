@@ -78,29 +78,26 @@ public final class MermaidUIView: UIView {
             guard minimumTextSize != oldValue else { return }
             zoomOptionsChanged()
             // An adaptive layout is planned for it too.
-            if adaptation == .adaptive { submit() }
+            if options.adaptation == .adaptive { submit() }
         }
     }
 
     /// Whether the diagram is laid out for the view's width (``MermaidAdaptation/adaptive``, the
-    /// default) or exactly as the source asks (``MermaidAdaptation/asAuthored``). Changing it renders
-    /// again. The width is the bounds' or a proposed one (`sizeThatFits(_:)`); an infinite proposed
+    /// default) or exactly as the source asks (``MermaidAdaptation/asAuthored``), and the clock a Gantt
+    /// chart's today line marks (``MermaidOptions/now``; merfolk never reads the clock). A new
+    /// adaptation renders again; a new clock renders a Gantt chart again, and other diagrams ignore
+    /// it. Set one field at a time (`view.options.adaptation = .asAuthored`) or a whole value. The width is the bounds' or a proposed one (`sizeThatFits(_:)`); an infinite proposed
     /// width (SwiftUI's `.fixedSize()`, a horizontal `ScrollView`) is unbounded, laid out as
     /// authored. An adaptive view shows its placeholder until it has one of these. A UIKit layout
     /// that sizes the view from its intrinsic width alone (no width of its own: only a leading or a
     /// centre constraint, say) lays it out as authored, at the diagram's own width, and plans for a
     /// narrower width when the layout caps it there (a `lessThanOrEqual` trailing constraint);
     /// pinning both sides gives the view the width to plan for from the start.
-    public var adaptation: MermaidAdaptation = .adaptive {
-        didSet { if adaptation != oldValue { restartRender() } }
-    }
-
-    /// The time a Gantt chart's today line marks, read in the device's time zone; nil, the default,
-    /// for no today line (``MermaidLayoutTarget/withClock(_:timeZone:)``). merfolk never reads the
-    /// clock: set a new time to move the line. Changing it renders a Gantt chart again; other diagrams
-    /// ignore it.
-    public var now: Date? {
-        didSet { if now != oldValue { submit() } }
+    public var options = MermaidOptions() {
+        didSet {
+            guard options != oldValue else { return }
+            if options.adaptation != oldValue.adaptation { restartRender() } else { submit() }
+        }
     }
 
     /// Pinch and double-tap zoom, and the VoiceOver zoom actions. Panning a diagram wider than the
@@ -307,9 +304,9 @@ public final class MermaidUIView: UIView {
 
     /// What the view's width asks of the layout, or nil while an adaptive layout waits for a width.
     private var target: MermaidLayoutTarget? {
-        if adaptation == .asAuthored { return MermaidLayoutTarget.asAuthored.withClock(now) }
+        if options.adaptation == .asAuthored { return options.target(width: .infinity, minimumTextSize: Double(minimumTextSize)) }
         guard let availableWidth else { return nil }
-        return MermaidLayoutTarget.of(width: availableWidth, adaptation: adaptation, minimumTextSize: Double(minimumTextSize)).withClock(now)
+        return options.target(width: availableWidth, minimumTextSize: Double(minimumTextSize))
     }
 
     /// The width the layout is planned for is now `width`: a new width class re-plans at once, so a

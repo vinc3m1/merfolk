@@ -26,7 +26,7 @@ struct SwiftUIList: View {
             .padding(.vertical, 4)
         }
         .listStyle(.plain)
-        .mermaidAdaptation(model.adaptation)
+        .mermaidOptions(MermaidOptions(adaptation: model.adaptation))
         .accessibilityIdentifier("list")
     }
 }
@@ -127,7 +127,7 @@ final class DiagramCell: UICollectionViewCell {
         diagram.onViewportChange = { [weak model] viewport in
             model?.viewportChanged(key, viewport)
         }
-        diagram.adaptation = model.adaptation
+        diagram.options.adaptation = model.adaptation
         diagram.setSource(sample.source)
         setNeedsLayout()
     }

@@ -202,6 +202,17 @@ public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
 }
+public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
+  public var adaptation: MerfolkUIKit::MermaidAdaptation
+  public var now: Foundation::Date?
+  public var timeZone: Foundation::TimeZone
+  public init(adaptation: MerfolkUIKit::MermaidAdaptation = .adaptive, now: Foundation::Date? = nil, timeZone: Foundation::TimeZone = .current)
+  public static func == (a: MerfolkUIKit::MermaidOptions, b: MerfolkUIKit::MermaidOptions) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 @_spi(Internal) public enum MermaidDebug {
   @_spi(Internal) public static var sceneBuilds: Swift::Int {
     @_spi(Internal) get
@@ -356,11 +367,7 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
     get
     set
   }
-  @_Concurrency::MainActor final public var adaptation: MerfolkUIKit::MermaidAdaptation {
-    get
-    set
-  }
-  @_Concurrency::MainActor final public var now: Foundation::Date? {
+  @_Concurrency::MainActor final public var options: MerfolkUIKit::MermaidOptions {
     get
     set
   }

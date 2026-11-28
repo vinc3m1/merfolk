@@ -132,8 +132,7 @@ struct SwiftUISamples: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
-        .mermaidAdaptation(model.adaptation)
-        .mermaidNow(Samples.ganttNow)
+        .mermaidOptions(MermaidOptions(adaptation: model.adaptation, now: Samples.ganttNow))
     }
 }
 

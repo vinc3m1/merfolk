@@ -64,7 +64,7 @@ struct MermaidUIViewTests {
 
     @Test func aGanttChartPinsItsTaskNamesWhenItPansSideways() async throws {
         let view = MermaidUIView()
-        view.now = Date(timeIntervalSince1970: 1_795_003_200)
+        view.options.now = Date(timeIntervalSince1970: 1_795_003_200)
         view.setSource(
             "gantt\n  dateFormat YYYY-MM-DD\n  section Build\n  Parser :a1, 2026-11-02, 10d\n  Renderer :after a1, 30d\n"
                 + "  section Ship\n  Release :milestone, 2026-12-20, 0d\n%% \(UUID().uuidString)"
@@ -283,7 +283,7 @@ struct MermaidUIViewTests {
 
     @Test func anInfiniteProposedWidthRendersAsAuthored() async throws {
         let view = MermaidUIView()
-        #expect(view.adaptation == .adaptive)
+        #expect(view.options.adaptation == .adaptive)
         view.setSource(wide + "%% \(UUID().uuidString)\n")
         // In a window but sized by nothing: its bounds stay empty.
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))

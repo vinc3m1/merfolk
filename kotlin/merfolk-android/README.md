@@ -183,6 +183,10 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   (`DiagramFit.accessibilityBox`; unclipped, a long edge at 4x can pass 32767 px, past what Compose
   constraints hold). An element panned fully out of the view keeps a 1 px sliver at the nearest
   edge, so swiping through the elements still reaches it. On the View, screen-reader or keyboard focus on an element pans it into view.
+- Each element is announced by its label, then its role description (`MermaidStrings.roleDescription`:
+  `node`, `slice`, `message`, or `link` for an element with a `click` link). The View sets the
+  virtual view's role description; Compose has none to set, so the role follows the label in the
+  semantics child's content description (`Stadium, node`), which TalkBack reads the same way.
 - The container is scrollable while the diagram overflows: scroll forward and backward (and left,
   right, up, down on the View) pan by 80 % of the view. Compose exposes the same through `scrollBy`
   and the horizontal and vertical scroll axis ranges.

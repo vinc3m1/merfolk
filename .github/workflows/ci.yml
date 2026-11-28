@@ -65,8 +65,19 @@ jobs:
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
+      # Robolectric's Android framework jar (about 210 MB), which the golden-image tests download from
+      # Maven Central on first use (docs/testing.md, "Golden images").
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('kotlin/gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       # Runs merfolk-core's unit and conformance tests on the JVM, then builds and lints the Android
       # modules. Also checks the public API dumps in kotlin/*/api/ (./gradlew updateKotlinAbi rewrites them).
+      # The golden images run here too: :merfolk-android:rendererGoldens (the renderer alone, from
+      # conformance/render/) and the view and Compose goldens in the debug unit tests.
       - name: Check
         run: ./gradlew check --console=plain
 
@@ -85,6 +96,16 @@ jobs:
         with:
           name: kotlin-reports
           path: kotlin/**/build/reports/
+
+      # A golden image that differs leaves <name>_compare.png (golden, difference, actual) and
+      # <name>_actual.png here; to accept a change, record again (docs/testing.md, "Golden images").
+      - name: Upload golden image differences on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-golden-differences
+          path: kotlin/**/build/outputs/goldens/
+          if-no-files-found: ignore
 
   swift:
     name: Swift (core tests + iOS Simulator build)
@@ -147,14 +168,20 @@ jobs:
           -quiet
 
       # MerfolkUIKitTests (the render pipeline, the scene cache's caps, fit and zoom, the measurer and
-      # the views) is empty on macOS, so `swift test` above does not run it: run it on a simulator
-      # from the image, the first available iPhone.
-      - name: Test MerfolkUIKit and MerfolkSwiftUI on an iOS Simulator
+      # the views) and MerfolkGoldenTests (the golden images of the renderer and the views, docs/testing.md)
+      # are empty on macOS, so `swift test` above does not run them: run them on a simulator from the
+      # image, an iPhone on the iOS version the goldens were recorded on (swift/Goldens/RUNTIME; 26.2 is
+      # on both the macos-15 and macos-26 images). CoreGraphics draws some pixels differently on another
+      # major version, so there is no fallback: record the goldens again for a new one.
+      # `-only-testing:MerfolkGoldenTests/RendererGoldenTests` alone runs just the renderer goldens.
+      - name: Test MerfolkUIKit, MerfolkSwiftUI and the golden images on an iOS Simulator
         run: |
+          runtime=$(tr -d '[:space:]' < swift/Goldens/RUNTIME)
           udid=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
+            | jq -r --arg rt "iOS-${runtime//./-}" '[.devices | to_entries[] | select(.key | endswith($rt)) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
           if [ -z "$udid" ]; then
-            echo "::error::no available iPhone simulator on this image"
+            echo "::error::no iPhone simulator on iOS $runtime on this image (swift/Goldens/RUNTIME); see docs/testing.md, \"Golden images\""
+            xcrun simctl list runtimes
             exit 1
           fi
           xcrun simctl list devices available | grep "$udid" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -162,8 +189,19 @@ jobs:
             -scheme Merfolk-Package \
             -destination "id=$udid" \
             -only-testing:MerfolkUIKitTests \
+            -only-testing:MerfolkGoldenTests \
             -derivedDataPath .build/xcode \
             -quiet
+
+      # A golden image that differs leaves <name>_compare.png (golden, difference, actual) and
+      # <name>_actual.png here; to accept a change, record again (docs/testing.md, "Golden images").
+      - name: Upload golden image differences on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-golden-differences
+          path: .build/goldens/
+          if-no-files-found: ignore
 
       # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh --write rewrites it).
       # The text depends on the Xcode, so the script builds with the one in swift/api/TOOLCHAIN

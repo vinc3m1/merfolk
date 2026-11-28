@@ -36,30 +36,49 @@ class HeadlessRenderTest {
 
     /**
      * Works [millis] at each measure, as a slow font engine would: busy, not asleep, so an interrupt
-     * is only seen by the render's own checks.
+     * is only seen by the render's own checks. With [holdAt], that measure waits (busy too) for
+     * [release]: the render is part way through when the test cancels it, however late a busy
+     * machine lets the test see that it started.
      */
-    private class Slow(private val millis: Long, private val name: String) : TextMeasurer {
+    private class Slow(private val millis: Long, private val name: String, private val holdAt: Int = 0) : TextMeasurer {
         val calls = AtomicInteger()
         override val fingerprint: String = "slow:$name"
 
-        /** When the first measure started. */
+        /** When the first measure started, and when the one held did. */
         @Volatile private var first = 0L
+        @Volatile private var held = 0L
+        @Volatile private var released = false
+
+        /** True once the measure [holdAt] waits for [release]. */
+        val isHeld: Boolean get() = held != 0L
+
+        /** Lets the measure held go on. */
+        fun release() {
+            released = true
+        }
 
         /**
          * How long the rest of a render of [total] measures would take uncancelled, in milliseconds:
-         * the measures left at the pace of those so far on this machine (each one's work, the core's
-         * between them, and the waits for a busy machine's cores), so a bound made from it holds on a
-         * slow one.
+         * the measures left at the pace of those before the one held on this machine (each one's
+         * work, the core's between them, and the waits for a busy machine's cores), so a bound made
+         * from it holds on a slow one.
          */
         fun rest(total: Int): Long {
-            val done = calls.get()
-            if (done == 0) return total * millis
-            val pace = (System.nanoTime() - first) / 1_000_000.0 / done
+            val heldAt = held
+            val done = if (heldAt != 0L) calls.get() - 1 else calls.get()
+            if (done <= 0) return total * millis
+            val pace = ((if (heldAt != 0L) heldAt else System.nanoTime()) - first) / 1_000_000.0 / done
             return ((total - done).coerceAtLeast(0) * maxOf(pace, millis.toDouble())).toLong()
         }
 
         override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
-            if (calls.getAndIncrement() == 0) first = System.nanoTime()
+            val now = System.nanoTime()
+            val call = calls.incrementAndGet()
+            if (call == 1) first = now
+            if (call == holdAt) {
+                held = now
+                while (!released) Thread.onSpinWait()
+            }
             val until = System.nanoTime() + millis * 1_000_000L
             while (System.nanoTime() < until) Thread.onSpinWait()
             return TestTextMeasurer().measure(batch)
@@ -96,16 +115,21 @@ class HeadlessRenderTest {
     @Test
     fun cancellingTheCoroutineStopsASlowRenderQuicklyAndCachesNothing() {
         val source = sequence("cancelled")
-        val slow = Slow(4, "cancelled")
+        val slow = Slow(4, "cancelled", holdAt = 10)
         val cancelled = MermaidDebug.cancelledRenders
         runBlocking {
             val render = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, transcript) { generous } }
-            waitFor("the layout to start") { slow.calls.get() >= 10 }
+            try {
+                waitFor("the layout to reach its tenth measure") { slow.isHeld }
+            } finally {
+                if (!slow.isHeld) slow.release()
+            }
             // Uncancelled, its 302 measures take more than a second; the rest of them, at this machine's pace.
             val rest = slow.rest(302)
             val started = System.nanoTime()
             render.cancel()
             val atCancel = slow.calls.get()
+            slow.release()
             try {
                 render.await()
                 fail("expected cancellation")
@@ -131,7 +155,7 @@ class HeadlessRenderTest {
     @Test
     fun interruptingABlockingRenderStopsItQuicklyAndCachesNothing() {
         val source = sequence("interrupted")
-        val slow = Slow(4, "interrupted")
+        val slow = Slow(4, "interrupted", holdAt = 10)
         var result: RenderResult? = RenderResult.Cancelled
         var interruptedAfter = false
         val worker = Thread {
@@ -139,11 +163,16 @@ class HeadlessRenderTest {
             interruptedAfter = Thread.currentThread().isInterrupted
         }
         worker.start()
-        waitFor("the layout to start") { slow.calls.get() >= 10 }
+        try {
+            waitFor("the layout to reach its tenth measure") { slow.isHeld }
+        } finally {
+            if (!slow.isHeld) slow.release()
+        }
         val rest = slow.rest(302)
         val started = System.nanoTime()
         worker.interrupt()
         val atInterrupt = slow.calls.get()
+        slow.release()
         worker.join(5_000)
         val tookMs = (System.nanoTime() - started) / 1_000_000
         assertTrue("took $tookMs ms to stop; the rest of the render would take $rest ms", tookMs < rest / 4)

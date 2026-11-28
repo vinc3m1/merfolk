@@ -4,9 +4,10 @@
 usage: tools/readme-families.py --check | --write
 
 The table between `<!-- families:begin -->` and `<!-- families:end -->` in README.md lists every
-family of the cores' family registry (`Families.ALL` in kotlin/merfolk-core/.../Families.kt, each
-family's `diagramType` in its <Name>Family.kt; `Families.all` in swift/Sources/MerfolkCore/Families.swift,
-which must list the same families in the same order),
+family of the cores' family registry (`Families.ALL` in kotlin/merfolk-core/.../families/Families.kt,
+each family's `diagramType` in its <Name>Family.kt; `Families.all` in
+swift/Sources/MerfolkCore/Families/Families.swift, which must list the same families in the same order;
+each file is found by its name anywhere in its core),
 with how many of the family's harvested Mermaid sources (conformance/fixtures/mermaid-<family>/)
 each core agrees with Mermaid 12.2.0 on: a fixture agrees unless it is pending in that language
 (`pendingIn`) or marked as a deliberate difference (`mermaidException`). The words of each row (name,
@@ -76,11 +77,19 @@ FAMILIES = {
 }
 
 
+def core_file(core, name):
+    """The text of the file called `name` in the core under `core`, in whichever folder it is."""
+    found = [os.path.join(d, name) for d, _, files in os.walk(core) if name in files]
+    if len(found) != 1:
+        raise SystemExit("error: %d files named %s under %s" % (len(found), name, os.path.relpath(core, ROOT)))
+    with open(found[0], encoding="utf-8") as f:
+        return f.read()
+
+
 def kotlin_registry():
     """The model types of Families.ALL, in its order: each family object's `diagramType` constant's name."""
     def read(name):
-        with open(os.path.join(KOTLIN_CORE, name), encoding="utf-8") as f:
-            return f.read()
+        return core_file(KOTLIN_CORE, name)
     families = read("Families.kt")
     body = families[families.index("val ALL: List<DiagramFamily<*>> = listOf("):]
     body = body[:body.index("\n    )")]
@@ -96,8 +105,7 @@ def kotlin_registry():
 def swift_registry():
     """The model types of Families.all, in its order: each family enum's `diagramType` constant's name."""
     def read(name):
-        with open(os.path.join(SWIFT_CORE, name), encoding="utf-8") as f:
-            return f.read()
+        return core_file(SWIFT_CORE, name)
     families = read("Families.swift")
     body = families[families.index("static let all: [any DiagramFamily.Type] = ["):]
     body = body[:body.index("\n    ]")]

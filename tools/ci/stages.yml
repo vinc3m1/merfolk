@@ -321,8 +321,8 @@ rules:
     jobs: [android]
 
   # Run in the always-on stage-map job.
-  - name: float-ops check and parity lint
-    paths: ["tools/check-float-ops.sh", "tools/check-parity.py"]
+  - name: float-ops check, parity lint and the README family table
+    paths: ["tools/check-float-ops.sh", "tools/check-parity.py", "tools/readme-families.py"]
     jobs: []
 
   # The performance, size and coverage gates' baselines and scripts, and mutation testing's summary:

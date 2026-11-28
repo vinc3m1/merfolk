@@ -69,6 +69,11 @@ jobs:
       - name: Parity lint of the Swift core
         run: python3 tools/check-parity.py
 
+      # README.md's table of diagram families lists exactly the families of DiagramFamily (both
+      # languages) with each corpus's current agreement with Mermaid. A second.
+      - name: README family table matches the registry and the corpus
+        run: python3 tools/readme-families.py --check
+
       # Also runs the map's guards: an unmapped core file warns (and runs everything), a family's file
       # that uses another family's code without a `uses` entry fails this job.
       - name: Select the jobs this change needs

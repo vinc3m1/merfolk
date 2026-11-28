@@ -535,6 +535,19 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun cachesEmptyOnCriticalMemoryAndInTheBackgroundNotWhenTheUiIsHidden() {
+        @Suppress("DEPRECATION")
+        run {
+            assertFalse(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE))
+            assertFalse(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW))
+            assertTrue(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL))
+            assertFalse(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN))
+            assertTrue(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND))
+            assertTrue(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
+        }
+    }
+
+    @Test
     fun aSkippedCompleteUpdateEndsTheStream() {
         val stream = MermaidStream()
         val first = assertNotNullAnd(stream.update("flowchart LR\n  s1 --> s2\n", false))

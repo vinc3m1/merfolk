@@ -412,4 +412,28 @@ class MermaidViewContentTest {
         ready(view)
     }
 
+    @Test
+    fun lowMemoryEmptiesTheCachesButGoingToTheBackgroundDoesNot() {
+        val source = unique(goodA)
+        val view = view()
+        view.setSource(source)
+        ready(view)
+        assertTrue(RenderPipeline.hasParse(source))
+        @Suppress("DEPRECATION")
+        run {
+            activity.application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+            assertTrue("kept when the UI is hidden", RenderPipeline.hasParse(source))
+            activity.application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+            assertFalse("emptied when memory runs critically low", RenderPipeline.hasParse(source))
+        }
+        // Back in the cache, then the system's low-memory call empties it too.
+        val again = view()
+        again.setSource(source)
+        ready(again)
+        assertTrue(RenderPipeline.hasParse(source))
+        @Suppress("DEPRECATION")
+        activity.application.onLowMemory()
+        assertFalse(RenderPipeline.hasParse(source))
+    }
+
 }

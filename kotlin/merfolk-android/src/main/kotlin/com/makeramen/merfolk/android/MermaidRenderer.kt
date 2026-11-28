@@ -449,16 +449,29 @@ internal object RenderPipeline {
         parses.clear()
     }
 
-    private val trimRegistered = AtomicBoolean(false)
+    /** The application contexts the trim callbacks are registered with: one in an app (tests make one per test). */
+    private val trimRegistered = java.util.WeakHashMap<Context, Boolean>()
 
-    /** Empties both caches when the system runs low on memory; registered once, by the first view. */
+    /**
+     * True for the trim levels that empty both caches: the system is running critically low on memory
+     * while the app runs, or the app is in the background list (where its memory decides how soon it
+     * is killed). Not for `TRIM_MEMORY_UI_HIDDEN`: the app going to the background with memory to
+     * spare keeps its caches, as iOS keeps them until a memory warning.
+     */
+    @Suppress("DEPRECATION")
+    fun clearsCachesAt(level: Int): Boolean =
+        level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+
+    /** Empties both caches when the system runs low on memory ([clearsCachesAt]); registered once per application, by its first view. */
     fun registerTrimCallbacks(context: Context) {
-        if (!trimRegistered.compareAndSet(false, true)) return
-        context.applicationContext.registerComponentCallbacks(
+        val app = context.applicationContext ?: context
+        synchronized(trimRegistered) {
+            if (trimRegistered.put(app, true) != null) return
+        }
+        app.registerComponentCallbacks(
             object : ComponentCallbacks2 {
                 override fun onTrimMemory(level: Int) {
-                    @Suppress("DEPRECATION")
-                    if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) clearCache()
+                    if (clearsCachesAt(level)) clearCache()
                 }
 
                 override fun onConfigurationChanged(newConfig: Configuration) {}

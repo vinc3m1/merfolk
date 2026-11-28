@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.GitCommitType
 import com.makeramen.merfolk.core.GitGraphFamily
 import com.makeramen.merfolk.core.GitGraphModel
 import com.makeramen.merfolk.core.JsNumber
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The git graph family's conformance hooks (see FamilyConformance.kt).
 // Port changes line by line to swift/Tests/MerfolkCoreTests/GitGraphConformance.swift.
@@ -18,6 +19,8 @@ import com.makeramen.merfolk.core.JsNumber
 // string where either side holds `<`, `>` or `&` is `html-label` (Mermaid's DOMPurify, not ported).
 
 internal object GitGraphConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = GitGraphFamily
+
     private val ALWAYS = setOf(
         "diagramType", "commits", "branches", "config", "direction", "currentBranch", "id", "type", "parents", "branch", "seq",
         "name", "mainBranchName", "showBranches", "showCommitLabel", "rotateCommitLabel", "parallelCommits", "mainBranchOrder",

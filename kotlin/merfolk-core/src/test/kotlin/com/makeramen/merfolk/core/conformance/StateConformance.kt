@@ -4,6 +4,8 @@ import com.makeramen.merfolk.core.CharClasses
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.StateModel
 import com.makeramen.merfolk.core.StateShape
+import com.makeramen.merfolk.core.DiagramFamily
+import com.makeramen.merfolk.core.StateFamily
 
 // The state family's conformance hooks (see FamilyConformance.kt): `model.json`, the scene's element
 // ids, and the comparison with Mermaid's database, whose projection (tools/oracle/families.mjs,
@@ -11,6 +13,8 @@ import com.makeramen.merfolk.core.StateShape
 // Port changes line by line to swift/Tests/MerfolkCoreTests/StateConformance.swift.
 
 internal object StateConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = StateFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as StateModel
         val members = LinkedHashMap<String, JsonValue>()

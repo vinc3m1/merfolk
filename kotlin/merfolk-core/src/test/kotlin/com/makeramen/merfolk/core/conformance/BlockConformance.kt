@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.BlockModel
 import com.makeramen.merfolk.core.BlockNode
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.JsNumber
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The block diagram family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's block database as tools/oracle/families.mjs records
@@ -14,6 +15,8 @@ import com.makeramen.merfolk.core.JsNumber
 // Port changes line by line to swift/Tests/MerfolkCoreTests/BlockConformance.swift.
 
 internal object BlockConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = BlockFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as BlockModel
         val members = LinkedHashMap<String, JsonValue>()

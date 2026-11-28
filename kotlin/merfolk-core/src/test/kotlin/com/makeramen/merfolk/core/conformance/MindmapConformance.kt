@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.MindmapFamily
 import com.makeramen.merfolk.core.MindmapModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The mindmap family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's MindmapDB as tools/oracle/families.mjs records it
@@ -10,6 +11,8 @@ import com.makeramen.merfolk.core.MindmapModel
 // changes line by line to swift/Tests/MerfolkCoreTests/MindmapConformance.swift.
 
 internal object MindmapConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = MindmapFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as MindmapModel
         val members = LinkedHashMap<String, JsonValue>()

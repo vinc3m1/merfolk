@@ -4,6 +4,8 @@ import com.makeramen.merfolk.core.ClassMemberModel
 import com.makeramen.merfolk.core.ClassModel
 import com.makeramen.merfolk.core.ClassRelationType
 import com.makeramen.merfolk.core.DiagramModel
+import com.makeramen.merfolk.core.DiagramFamily
+import com.makeramen.merfolk.core.ClassFamily
 
 // The class family's conformance hooks (see FamilyConformance.kt).
 // Port changes line by line to swift/Tests/MerfolkCoreTests/ClassConformance.swift.
@@ -15,6 +17,8 @@ import com.makeramen.merfolk.core.DiagramModel
 // is `html-label` (Mermaid's DOMPurify, not ported); any other is a real difference.
 
 internal object ClassConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = ClassFamily
+
     private val ALWAYS = setOf("diagramType", "classes", "relations", "direction", "id", "label", "id1", "id2", "type1", "type2", "lineType")
 
     override fun modelJson(model: DiagramModel): JsonValue {

@@ -6,6 +6,7 @@ import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.GanttSchedule
 import com.makeramen.merfolk.core.GanttScheduleResult
 import com.makeramen.merfolk.core.JsNumber
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The Gantt family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's ganttDb as tools/oracle/families.mjs records it
@@ -13,6 +14,8 @@ import com.makeramen.merfolk.core.JsNumber
 // clock). Port changes line by line to swift/Tests/MerfolkCoreTests/GanttConformance.swift.
 
 internal object GanttConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = GanttFamily
+
     /**
      * The clock the oracle records Mermaid under (families.mjs, `GANTT_NOW`): 2024-05-16T12:34:56.789
      * in UTC. `model.json` and the `mermaidDb` comparison schedule with it.

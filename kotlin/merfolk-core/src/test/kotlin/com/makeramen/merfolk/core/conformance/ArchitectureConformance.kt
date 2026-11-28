@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.ArchitectureModel
 import com.makeramen.merfolk.core.ArchitectureNodeKind
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.JsNumber
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The architecture diagram family's conformance hooks (see FamilyConformance.kt): its `model.json`
 // model, its element ids, and the comparison with Mermaid's ArchitectureDB as tools/oracle/families.mjs
@@ -13,6 +14,8 @@ import com.makeramen.merfolk.core.JsNumber
 // line by line to swift/Tests/MerfolkCoreTests/ArchitectureConformance.swift.
 
 internal object ArchitectureConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = ArchitectureFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as ArchitectureModel
         val x = Conformance

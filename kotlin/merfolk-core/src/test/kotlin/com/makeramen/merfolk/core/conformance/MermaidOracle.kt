@@ -23,15 +23,11 @@ internal object MermaidOracle {
     const val FAMILY = "mermaid-flowchart"
 
     /**
-     * The harvested corpora, one folder per family (tools/oracle/): their categories make the summary
-     * tables, and the regenerators manage their markers. A family adds its folder here.
+     * The harvested corpora, one folder per family of the registry (`mermaid-` and its corpus name,
+     * tools/oracle/), in registry order: their categories make the summary tables, and the
+     * regenerators manage their markers.
      */
-    val FAMILIES = listOf(
-        FAMILY, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er", "mermaid-pie", "mermaid-gantt",
-        "mermaid-mindmap", "mermaid-timeline", "mermaid-gitgraph", "mermaid-journey", "mermaid-quadrant",
-        "mermaid-xychart", "mermaid-radar", "mermaid-sankey", "mermaid-block", "mermaid-packet", "mermaid-architecture",
-        "mermaid-kanban", "mermaid-requirement", "mermaid-c4",
-    )
+    val FAMILIES: List<String> = Families.ALL.map { "mermaid-" + it.corpusName }
 
     /** The harvested corpus fixture [name] is in, or null for a fixture in no oracle folder. */
     fun familyOf(name: String): String? {

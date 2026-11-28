@@ -1,36 +1,22 @@
 package com.makeramen.merfolk.core.conformance
 
-import com.makeramen.merfolk.core.BlockModel
-import com.makeramen.merfolk.core.ArchitectureModel
-import com.makeramen.merfolk.core.C4Model
-import com.makeramen.merfolk.core.ClassModel
+import com.makeramen.merfolk.core.DiagramFamily
 import com.makeramen.merfolk.core.DiagramModel
-import com.makeramen.merfolk.core.ErModel
+import com.makeramen.merfolk.core.FlowchartFamily
 import com.makeramen.merfolk.core.FlowchartModel
-import com.makeramen.merfolk.core.GanttModel
-import com.makeramen.merfolk.core.GitGraphModel
-import com.makeramen.merfolk.core.JourneyModel
-import com.makeramen.merfolk.core.KanbanModel
-import com.makeramen.merfolk.core.MindmapModel
-import com.makeramen.merfolk.core.PacketModel
-import com.makeramen.merfolk.core.PieModel
-import com.makeramen.merfolk.core.QuadrantModel
-import com.makeramen.merfolk.core.RadarModel
-import com.makeramen.merfolk.core.SankeyModel
-import com.makeramen.merfolk.core.RequirementModel
-import com.makeramen.merfolk.core.SequenceModel
-import com.makeramen.merfolk.core.StateModel
-import com.makeramen.merfolk.core.TimelineModel
-import com.makeramen.merfolk.core.XyChartModel
 
 // What the conformance runner needs from each diagram family, by model type: the `model` object of
 // `model.json`, the element ids of `stream.json`, and the `mermaidDb` comparison with Mermaid's
 // recorded database. The flowchart's are in Fixtures.kt and MermaidOracle.kt (they predate families);
-// each other family has its own file, <Family>Conformance.kt, which its agent fills in.
+// each other family has its own file, <Family>Conformance.kt. FamilyConformance.ALL lists every
+// family's hooks in registry order (Families.ALL's, as FamilyRegistryTest checks).
 // Port changes line by line to swift/Tests/MerfolkCoreTests/FamilyConformance.swift.
 
 /** One family's conformance hooks. */
 internal interface FamilyConformance {
+    /** The family these are the hooks of. */
+    val family: DiagramFamily<*>
+
     /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`). */
     fun modelJson(model: DiagramModel): JsonValue
 
@@ -45,35 +31,45 @@ internal interface FamilyConformance {
     fun compareDb(db: JsonObject, model: DiagramModel, c: MermaidOracle.Comparison)
 
     companion object {
+        /** Every family's hooks, in registry order. */
+        val ALL: List<FamilyConformance> = listOf(
+            FlowchartConformance,
+            SequenceConformance,
+            StateConformance,
+            ClassConformance,
+            ErConformance,
+            PieConformance,
+            GanttConformance,
+            MindmapConformance,
+            TimelineConformance,
+            GitGraphConformance,
+            JourneyConformance,
+            QuadrantConformance,
+            XyChartConformance,
+            RadarConformance,
+            SankeyConformance,
+            BlockConformance,
+            PacketConformance,
+            ArchitectureConformance,
+            KanbanConformance,
+            RequirementConformance,
+            C4Conformance,
+        )
+
         /** The hooks for [model]'s family. */
-        fun of(model: DiagramModel): FamilyConformance = when (model) {
-            is FlowchartModel -> FlowchartConformance
-            is SequenceModel -> SequenceConformance
-            is StateModel -> StateConformance
-            is ClassModel -> ClassConformance
-            is ErModel -> ErConformance
-            is PieModel -> PieConformance
-            is GanttModel -> GanttConformance
-            is MindmapModel -> MindmapConformance
-            is TimelineModel -> TimelineConformance
-            is GitGraphModel -> GitGraphConformance
-            is JourneyModel -> JourneyConformance
-            is QuadrantModel -> QuadrantConformance
-            is XyChartModel -> XyChartConformance
-            is RadarModel -> RadarConformance
-            is SankeyModel -> SankeyConformance
-            is BlockModel -> BlockConformance
-            is PacketModel -> PacketConformance
-            is ArchitectureModel -> ArchitectureConformance
-            is KanbanModel -> KanbanConformance
-            is RequirementModel -> RequirementConformance
-            is C4Model -> C4Conformance
+        fun of(model: DiagramModel): FamilyConformance {
+            for (h in ALL) {
+                if (h.family.model(model) != null) return h
+            }
+            throw IllegalArgumentException("no conformance hooks for a ${model::class.simpleName}: add them to FamilyConformance.ALL")
         }
     }
 }
 
 /** The flowchart's hooks: the code that was there before families. */
 internal object FlowchartConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = FlowchartFamily
+
     override fun modelJson(model: DiagramModel): JsonValue = Fixtures.flowchartModelJson(model as FlowchartModel)
 
     override fun elementIds(model: DiagramModel): List<String> {

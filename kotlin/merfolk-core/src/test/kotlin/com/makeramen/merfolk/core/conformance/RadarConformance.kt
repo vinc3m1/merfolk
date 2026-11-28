@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.RadarFamily
 import com.makeramen.merfolk.core.RadarGraticule
 import com.makeramen.merfolk.core.RadarModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The radar chart family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's radar database as tools/oracle/families.mjs records it
@@ -12,6 +13,8 @@ import com.makeramen.merfolk.core.RadarModel
 // Port changes line by line to swift/Tests/MerfolkCoreTests/RadarConformance.swift.
 
 internal object RadarConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = RadarFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as RadarModel
         val members = LinkedHashMap<String, JsonValue>()

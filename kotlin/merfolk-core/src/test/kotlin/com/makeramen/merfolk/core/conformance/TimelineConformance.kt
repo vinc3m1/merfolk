@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.TimelineFamily
 import com.makeramen.merfolk.core.TimelineModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The timeline family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's timeline DB as tools/oracle/families.mjs records it
@@ -11,6 +12,8 @@ import com.makeramen.merfolk.core.TimelineModel
 // Port changes line by line to swift/Tests/MerfolkCoreTests/TimelineConformance.swift.
 
 internal object TimelineConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = TimelineFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as TimelineModel
         val members = LinkedHashMap<String, JsonValue>()

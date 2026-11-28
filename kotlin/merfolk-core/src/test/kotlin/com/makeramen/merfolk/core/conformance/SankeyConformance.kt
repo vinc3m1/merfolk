@@ -10,6 +10,7 @@ import com.makeramen.merfolk.core.SankeyLayout
 import com.makeramen.merfolk.core.SankeyModel
 import com.makeramen.merfolk.core.SankeyScene
 import com.makeramen.merfolk.core.SankeySettings
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The Sankey family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its element
 // ids, and the comparison with Mermaid's sankey database and drawing as tools/oracle/families.mjs records
@@ -18,6 +19,8 @@ import com.makeramen.merfolk.core.SankeySettings
 // Port changes line by line to swift/Tests/MerfolkCoreTests/SankeyConformance.swift.
 
 internal object SankeyConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = SankeyFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as SankeyModel
         val members = LinkedHashMap<String, JsonValue>()

@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.PacketFamily
 import com.makeramen.merfolk.core.PacketModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The packet diagram family's conformance hooks (see FamilyConformance.kt): its `model.json` model,
 // its element ids, and the comparison with Mermaid's PacketDB as tools/oracle/families.mjs records it
@@ -11,6 +12,8 @@ import com.makeramen.merfolk.core.PacketModel
 // changes line by line to swift/Tests/MerfolkCoreTests/PacketConformance.swift.
 
 internal object PacketConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = PacketFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as PacketModel
         val x = Conformance

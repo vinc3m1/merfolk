@@ -1300,24 +1300,25 @@ enum C4Scene {
     /// Each boundary's bounds grown to hold what is inside it: a name wider than its box (an empty
     /// boundary's box has no size, as in Mermaid) or an element's word wider than the element.
     private static func enclose(_ model: C4Model, _ r: Reach, _ sheet: Sheet) {
-        var bounds: [String: Box] = [:] // lookup only, never iterated
-        for e in sheet.shapeElements { bounds[e.id] = e.bounds }
-        for e in sheet.boundaryElements { bounds[e.id] = e.bounds }
+        // UTF-16 keys: Swift's String equality is canonical, Kotlin's is not (two boundaries `é` and `e\u{301}`).
+        var bounds: [[UInt16]: Box] = [:] // lookup only, never iterated
+        for e in sheet.shapeElements { bounds[Array(e.id.utf16)] = e.bounds }
+        for e in sheet.boundaryElements { bounds[Array(e.id.utf16)] = e.bounds }
         for i in r.boundaries.indices.reversed() {
             let b = r.boundaries[i]
-            let id = model.boundaries[b].elementId
+            let id = Array(model.boundaries[b].elementId.utf16)
             guard var box = bounds[id] else { continue }
             for s in r.members[b] {
-                if let inner = bounds[model.elements[s].elementId] { box = union(box, inner) }
+                if let inner = bounds[Array(model.elements[s].elementId.utf16)] { box = union(box, inner) }
             }
             for c in r.children[b] {
-                if let inner = bounds[model.boundaries[c].elementId] { box = union(box, inner) }
+                if let inner = bounds[Array(model.boundaries[c].elementId.utf16)] { box = union(box, inner) }
             }
             bounds[id] = box
         }
         for k in sheet.boundaryElements.indices {
             let e = sheet.boundaryElements[k]
-            guard let box = bounds[e.id] else { continue }
+            guard let box = bounds[Array(e.id.utf16)] else { continue }
             sheet.boundaryElements[k] = SceneElement(
                 e.id, e.kind, box, e.hitShape, e.labelBounds, e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange
             )

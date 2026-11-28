@@ -176,7 +176,9 @@ final class SequenceLayout {
 
     private func wraps(_ p: SequenceParticipant) -> Bool { p.wrap || forceWrap }
 
-    private var cache: [TextRequest: TextMeasurement] = [:] // lookup only, never iterated
+    // By UTF-16 text, as Kotlin's `TextRequest.equals` compares (a `TextRequest` key would merge canonically
+    // equivalent labels: `é` written precomposed and decomposed measured once, with the wrong offsets).
+    private var cache: [Planner.RequestKey: TextMeasurement] = [:] // lookup only, never iterated
 
     /// A label as Mermaid's `wrapLabel` wraps it to `maxWidth`: a word too wide for a line is broken
     /// with hyphens, and a label with a line break of its own is not wrapped at all. The phone fit's
@@ -188,9 +190,10 @@ final class SequenceLayout {
     }
 
     private func measure(_ r: TextRequest) throws -> TextMeasurement {
-        if let hit = cache[r] { return hit }
+        let key = Planner.RequestKey(r)
+        if let hit = cache[key] { return hit }
         let m = try measurer.measure(r)
-        cache[r] = m
+        cache[key] = m
         return m
     }
 

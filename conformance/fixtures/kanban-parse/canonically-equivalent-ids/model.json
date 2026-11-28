@@ -1,0 +1,101 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:é",
+            "id": "é",
+            "label": "a",
+            "level": 4,
+            "range": {
+              "end": 26,
+              "endColumn": 9,
+              "endLine": 3,
+              "start": 22,
+              "startColumn": 5,
+              "startLine": 3
+            }
+          },
+          {
+            "elementId": "card:é",
+            "id": "é",
+            "label": "b",
+            "level": 4,
+            "range": {
+              "end": 36,
+              "endColumn": 10,
+              "endLine": 4,
+              "start": 31,
+              "startColumn": 5,
+              "startLine": 4
+            }
+          }
+        ],
+        "elementId": "column:col",
+        "id": "col",
+        "label": "Col",
+        "level": 2,
+        "range": {
+          "end": 17,
+          "endColumn": 11,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 18,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

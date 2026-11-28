@@ -1,0 +1,11 @@
+{
+  "description": "Two boundaries whose aliases differ only by Unicode normalisation each grow to hold their own person (Swift's String-keyed bounds merged them).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

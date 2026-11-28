@@ -129,6 +129,12 @@ public class MermaidView @JvmOverloads constructor(
 
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
     public var onTap: ((MermaidTapEvent) -> Unit)? = null
+        set(value) {
+            val clickable = (field != null) != (value != null)
+            field = value
+            // Elements are clickable through accessibility only while there is a handler.
+            if (clickable) accessibility.invalidateRoot()
+        }
 
     /** Called on the main thread whenever [state] changes. */
     public var onStateChange: ((MermaidState) -> Unit)? = null
@@ -1162,8 +1168,11 @@ public class MermaidView @JvmOverloads constructor(
             node.contentDescription = element.label
             node.className = View::class.java.name
             node.roleDescription = MermaidConfiguration.strings.roleDescription(element)
-            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
-            node.isClickable = true
+            // Clickable only when the host listens: TalkBack must not offer a click that does nothing.
+            if (onTap != null) {
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+                node.isClickable = true
+            }
             @Suppress("DEPRECATION")
             node.setBoundsInParent(boundsOf(element))
         }
@@ -1178,7 +1187,7 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || onTap == null) return false
             val element = diagram?.elements?.getOrNull(virtualViewId) ?: return false
             fireTap(element)
             sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)

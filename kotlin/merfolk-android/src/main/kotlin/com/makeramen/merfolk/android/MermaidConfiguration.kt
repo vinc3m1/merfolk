@@ -38,8 +38,11 @@ public open class MermaidStrings {
      */
     public open fun summary(summary: DiagramSummary): String = summary.text
 
-    /** An element's role description (`slice`, `message`, `connection`): by default its role's English `displayName`. */
-    public open fun roleDescription(element: MermaidElement): String = element.role.displayName
+    /**
+     * An element's role description: `link` for an element with a `click` link (TalkBack then
+     * announces it as one), else its role's English `displayName` (`slice`, `message`, `connection`).
+     */
+    public open fun roleDescription(element: MermaidElement): String = if (element.link != null) "link" else element.role.displayName
 
     /** What TalkBack says for a view whose source failed. */
     public open fun failure(failure: MermaidFailure): String = "Diagram error. ${failure.message}"

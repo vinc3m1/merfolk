@@ -24,6 +24,7 @@ import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -222,6 +223,12 @@ class MermaidViewDemoTest {
             v.onTap = { tapped = it }
             provider.performAction(2, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null)
             assertEquals(diagram.elements[2].id, tapped?.id)
+            assertTrue(provider.createAccessibilityNodeInfo(2)!!.isClickable)
+            assertEquals("node", provider.createAccessibilityNodeInfo(2)!!.extras.getCharSequence("AccessibilityNodeInfo.roleDescription")?.toString())
+            // With no handler there is nothing to click: TalkBack is not offered a dead action.
+            v.onTap = null
+            assertFalse(provider.createAccessibilityNodeInfo(2)!!.isClickable)
+            assertFalse(provider.performAction(2, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null))
         }
     }
 

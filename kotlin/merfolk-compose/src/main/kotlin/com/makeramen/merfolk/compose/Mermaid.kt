@@ -370,9 +370,12 @@ private fun MermaidDiagramContent(
                     Modifier.semantics {
                         contentDescription = element.label
                         traversalIndex = element.order.toFloat()
-                        onClick {
-                            fire(element, null)
-                            true
+                        // Clickable only when the host listens: TalkBack must not offer a click that does nothing.
+                        if (onTap != null) {
+                            onClick {
+                                fire(element, null)
+                                true
+                            }
                         }
                     },
                 )

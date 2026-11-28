@@ -334,9 +334,9 @@ enum XyChartScene {
             recalculateScale()
         }
 
-        private func sinRotation() -> Double { PieTrig.sinTurn(rotation / 360.0) }
+        private func sinRotation() -> Double { Trig.sinTurn(rotation / 360.0) }
 
-        private func cosRotation() -> Double { PieTrig.cosTurn(rotation / 360.0) }
+        private func cosRotation() -> Double { Trig.cosTurn(rotation / 360.0) }
 
         private func spaceHorizontally(_ availableWidth: Double, _ availableHeightIn: Double) {
             var availableHeight = availableHeightIn

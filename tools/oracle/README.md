@@ -15,6 +15,7 @@ Records what `mermaid@12.2.0` does with a source, so merfolk can be checked agai
 - **Revised**: 2026-11-22T13:50-08:00 (block diagrams: the `block` projection (`getBlocksFlat()` with each block's children, the edges and the classDefs, Mermaid's made-up ids renamed), `--family block`; corpus `mermaid-block`)
 - **Revised**: 2026-11-22T12:40-08:00 (kanban boards and requirement diagrams: `kanban` and `requirement` projections (the kanban DB's `getData()` and `getSections()`, the requirement DB's maps); corpora `mermaid-kanban` and `mermaid-requirement`)
 - **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams: the `c4` projection (every key of every element, boundary and relationship, the C4 type, title, `accDescr` and row counts), recorded in a fresh process because `c4Db.clear()` leaves `accDescription` alone; corpus `mermaid-c4`)
+- **Revised**: 2026-11-28T04:30-08:00 (`provenance.json`, the pinned versions and what each core folder ports, which `oracle.mjs` takes the Mermaid version from; `upgrade.mjs`, the worklist for an upgrade)
 
 Mermaid and jsdom are never installed in the repo. `package.json` and `package-lock.json` here pin them; install them in a scratch directory and pass that directory with `--modules`:
 
@@ -32,8 +33,32 @@ mkdir -p $SCRATCH && cp tools/oracle/package.json tools/oracle/package-lock.json
 | `node harvest.mjs --mermaid <checkout> [--family f] [--pele <flowchart-docs.json>] --work <scratch> --out harvest.json` | Collects and de-duplicates one family's sources (below). `--family` is `flowchart` (the default), `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitgraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `architecture`, `packet`, `kanban`, `requirement` or `c4`. |
 | `node write-corpus.mjs --modules $SCRATCH --harvest harvest.json --corpus conformance [--family f]` | Writes `fixtures/mermaid-<family>/<name>/` (`source.mmd`, `fixture.json`, `mermaid-db.json`), keeps the `pendingIn`, `pendingReason` and `mermaidException` already there, and removes fixtures no longer harvested. A new fixture of a family merfolk does not parse yet (sequence, state, class, ER until each lands) starts pending in both languages with the reason `unsupported-family`. Sources Mermaid detects as another type are skipped. |
 | `node --stack-size=3900 verify.mjs --modules $SCRATCH --corpus conformance` | Re-records every fixture that has a `mermaid` verdict (all families, with the fixture's `maxEdges`) and fails if a verdict or a `mermaid-db.json` changed. With Node's default stack it overflows in `plain()` on a deeply nested database. CI runs it nightly and on changes here (`tools/ci/oracle-verify.sh`, which also installs the modules; 5,889 fixtures, about 5 minutes). |
+| `node upgrade.mjs --to <version> --mermaid <clone> --work <scratch> [--pele-corpus <flowchart-docs.json>] [--check]` | The worklist for moving to another Mermaid version, made in the scratch directory (below, "Upgrading Mermaid"). `--check-manifest [--clone <upstream>=<dir> ...]` checks `provenance.json` instead. |
 
 After `write-corpus.mjs`, run both regenerators (`cd kotlin && ./gradlew :merfolk-core:regenFixtures`, then `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`): they set `pendingIn` and `pendingReason` from what fails.
+
+## Provenance
+
+[`provenance.json`](provenance.json) is where the versions merfolk follows are pinned, and what each folder of the cores ports:
+
+- `upstreams`: Mermaid (12.2.0, tag `mermaid@12.2.0`, commit `1fb7869`), Pele (`3a2f075`), and the libraries whose code is ported (khroma, marked, js-yaml, dayjs, d3-time, d3-time-format, d3-scale, d3-array, d3-sankey, and Node for V8's date parser and the Unicode tables), each with its repository, version, the git ref of that version and its npm name. `behaviour` lists the npm packages Mermaid's results depend on without merfolk porting their code (the Langium parser package, Chevrotain, DOMPurify) and the oracle's jsdom.
+- `folders`: each folder of the cores, named in both languages (`families/pie` and `Families/Pie`, `parsing` and `Parsing`, …), with, per upstream, the paths in that repository the folder's code ports or follows. A path ending in `/` is a folder.
+
+`oracle.mjs` takes `MERMAID_VERSION` from it, so every script records, names and checks the same version. The version in the file headers' attribution ("Mermaid 12.2.0's …") stays as written: it says what the code was ported from. `node upgrade.mjs --check-manifest` (the stage-map job, every run) fails when a core folder is missing from `folders` or listed there but gone, when a family of `families.mjs` has no folder, or when `package.json` or `package-lock.json` installs another version than the manifest names; with `--clone mermaid=<dir> --clone pele=<dir> …` it also checks that every listed path exists at the pinned ref (on 2026-11-28: 159 paths in 11 clones, all there).
+
+## Upgrading Mermaid
+
+`upgrade.mjs --to <version>` makes the worklist for an upgrade without touching the repo. It needs a clone of mermaid-js/mermaid with both tags (`git clone --filter=blob:none https://github.com/mermaid-js/mermaid.git` is enough; `git fetch --tags` for a newer one) and a scratch directory outside the repo, and:
+
+1. checks out `mermaid@<version>` as a worktree in the scratch directory (or uses the clone if it is there already) and installs `mermaid@<version>` with the oracle's jsdom beside it (the lockfile's install when the version is the pinned one; `--modules <dir>` reuses an install);
+2. harvests every family (`harvest.mjs`; give `--pele-corpus` Pele's `tests/corpus/flowchart-docs.json`, which the flowchart corpus was harvested with) and writes the corpus into a copy of `conformance/fixtures/mermaid-*` (`write-corpus.mjs`, which keeps the pending markers), recording with the new version (`MERFOLK_ORACLE_MERMAID_VERSION`, which only this script sets);
+3. re-records every hand-written fixture with a Mermaid verdict, as `verify.mjs` does;
+4. prints, per family, the fixtures added and removed and those whose verdict, Mermaid error, `mermaid-db.json`, source or description changed (the version in the description and provenance is not counted), then the upstream files that changed under the family's folders' paths (`git diff --name-only mermaid@<old>..mermaid@<new> -- <paths>`, with the command to see the diff), and the same for the shared folders;
+5. lists the libraries the new Mermaid installs another version of (a new marked or khroma, say), with the folders that port them and their paths, and counts the lines outside the fixtures and dated records that name the old version.
+
+The report is also `<scratch>/upgrade-report.json`, and the harvested corpus stays in `<scratch>/corpus`. `--families pie,gantt` narrows it; `--check` exits 1 when anything changed. Adopting a version is then: the version in `provenance.json` and `package.json` (and `npm install` for the lockfile), the harvested folders copied over `conformance/fixtures/`, both regenerators, `verify.mjs`, `tables.mjs`, and the upstream changes ported folder by folder, Kotlin first.
+
+Tried on 2026-11-28 from 12.2.0 to 12.2.0, with Pele's flowchart docs corpus: the 21 harvested corpora came out byte for byte as committed (4,863 fixtures) and the 1,026 hand-written fixtures with a verdict re-recorded the same, so it printed no changes (about 3 minutes on a laptop). A trial run to 12.4.0 for pie and radar only (nothing adopted) showed what a real worklist looks like: two pie documentation examples gone, upstream changes under the parsing, layout and scene folders' paths, and DOMPurify 3.5.0 in place of 3.4.18.
 
 ## Adding a family
 

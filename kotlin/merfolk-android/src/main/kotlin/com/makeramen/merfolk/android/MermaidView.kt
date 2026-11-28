@@ -341,7 +341,7 @@ public class MermaidView @JvmOverloads constructor(
             (oldState is MermaidState.Placeholder && newState is MermaidState.Placeholder && oldState.estimate != newState.estimate)
         contentDescription = when (newState) {
             is MermaidState.Ready -> newState.diagram.contentDescription
-            is MermaidState.Failed -> "Diagram error. ${newState.message}"
+            is MermaidState.Failed -> MermaidConfiguration.strings.failure(newState.failure)
             is MermaidState.Placeholder -> null
         }
         if (d == null) stopMotion()
@@ -849,8 +849,9 @@ public class MermaidView @JvmOverloads constructor(
         zoomInActionId = NO_ID
         zoomOutActionId = NO_ID
         if (!zoom.gestures) return
-        zoomInActionId = ViewCompat.addAccessibilityAction(this, ZOOM_IN_LABEL) { _, _ -> zoomStep(ZOOM_STEP) }
-        zoomOutActionId = ViewCompat.addAccessibilityAction(this, ZOOM_OUT_LABEL) { _, _ -> zoomStep(1.0 / ZOOM_STEP) }
+        val strings = MermaidConfiguration.strings
+        zoomInActionId = ViewCompat.addAccessibilityAction(this, strings.zoomIn) { _, _ -> zoomStep(ZOOM_STEP) }
+        zoomOutActionId = ViewCompat.addAccessibilityAction(this, strings.zoomOut) { _, _ -> zoomStep(1.0 / ZOOM_STEP) }
     }
 
     override fun canScrollHorizontally(direction: Int): Boolean =
@@ -1040,7 +1041,7 @@ public class MermaidView @JvmOverloads constructor(
             }
             node.contentDescription = element.label
             node.className = View::class.java.name
-            node.roleDescription = element.role.displayName
+            node.roleDescription = MermaidConfiguration.strings.roleDescription(element)
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             node.isClickable = true
             @Suppress("DEPRECATION")
@@ -1082,8 +1083,6 @@ public class MermaidView @JvmOverloads constructor(
         const val ZOOM_ANIMATION_MS = 250L
         const val ZOOM_STEP = 1.5
         const val PAGE_FRACTION = 0.8
-        const val ZOOM_IN_LABEL = "Zoom in"
-        const val ZOOM_OUT_LABEL = "Zoom out"
     }
 }
 

@@ -68,8 +68,10 @@ import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
+import com.makeramen.merfolk.android.MermaidFailure
 import com.makeramen.merfolk.android.MermaidLayoutTarget
 import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidRendering
@@ -115,7 +117,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
- * @param error shown when the source fails and there is no earlier diagram to keep.
+ * @param error shown when the source fails and there is no earlier diagram to keep, with why.
  */
 @Composable
 public fun Mermaid(
@@ -130,7 +132,7 @@ public fun Mermaid(
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
-    error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
+    error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     // The layout is planned for the width this composable has, known only inside a subcomposition.
     // The box takes the host's modifier (so its padding, size and parent data apply as before) and
@@ -163,7 +165,7 @@ public fun Mermaid(
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
-    error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
+    error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     MermaidContent(state, modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
 }
@@ -178,7 +180,7 @@ private fun MermaidContent(
     onTap: ((MermaidTapEvent) -> Unit)?,
     tapTolerance: Dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit,
-    error: @Composable (MermaidState.Failed) -> Unit,
+    error: @Composable (MermaidFailure) -> Unit,
 ) {
     when (state) {
         is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, viewportState, onTap, tapTolerance)
@@ -187,7 +189,7 @@ private fun MermaidContent(
             if (lastGood != null) {
                 MermaidDiagramContent(lastGood, modifier, style, zoom, viewportState, onTap, tapTolerance)
             } else {
-                Box(modifier) { error(state) }
+                Box(modifier) { error(state.failure) }
             }
         }
         is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
@@ -381,9 +383,10 @@ private fun MermaidDiagramContent(
                 isTraversalGroup = true
                 contentDescription = diagram.contentDescription
                 if (gestures) {
+                    val strings = MermaidConfiguration.strings
                     customActions = listOf(
-                        CustomAccessibilityAction(ZOOM_IN_LABEL) { zoomStep(ZOOM_STEP) },
-                        CustomAccessibilityAction(ZOOM_OUT_LABEL) { zoomStep(1.0 / ZOOM_STEP) },
+                        CustomAccessibilityAction(strings.zoomIn) { zoomStep(ZOOM_STEP) },
+                        CustomAccessibilityAction(strings.zoomOut) { zoomStep(1.0 / ZOOM_STEP) },
                     )
                     horizontalScrollAxisRange = ScrollAxisRange(
                         value = { sync().scrollX.toFloat() },
@@ -499,12 +502,10 @@ private fun MermaidDiagramContent(
 
 private const val ZOOM_STEP = 1.5
 private const val MIN_A11Y_SIZE_DP = 12f
-private const val ZOOM_IN_LABEL = "Zoom in"
-private const val ZOOM_OUT_LABEL = "Zoom out"
 
 /** The default error UI: the first error message. */
 @Composable
-private fun DefaultMermaidError(failed: MermaidState.Failed, style: MermaidStyle) {
+private fun DefaultMermaidError(failed: MermaidFailure, style: MermaidStyle) {
     val color = if (isDark(style)) Color(0xFFFFB4AB) else Color(0xFFB3261E)
     BasicText(failed.message, style = TextStyle(color = color, fontSize = 13.sp))
 }

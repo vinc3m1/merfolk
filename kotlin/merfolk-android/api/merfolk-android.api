@@ -139,6 +139,19 @@ public final class com/makeramen/merfolk/android/MermaidColorScheme : java/lang/
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidColorScheme;
 }
 
+public final class com/makeramen/merfolk/android/MermaidConfiguration {
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidConfiguration;
+	public static final fun clearCache ()V
+	public final fun getCacheSize ()I
+	public final fun getLimits ()Lcom/makeramen/merfolk/core/Limits;
+	public final fun getStrings ()Lcom/makeramen/merfolk/android/MermaidStrings;
+	public final fun getWorkBudget ()Ljava/lang/Long;
+	public final fun setCacheSize (I)V
+	public final fun setLimits (Lcom/makeramen/merfolk/core/Limits;)V
+	public final fun setStrings (Lcom/makeramen/merfolk/android/MermaidStrings;)V
+	public final fun setWorkBudget (Ljava/lang/Long;)V
+}
+
 public final class com/makeramen/merfolk/android/MermaidDebug {
 	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidDebug;
 	public final fun getCacheHits ()I
@@ -200,6 +213,15 @@ public final class com/makeramen/merfolk/android/MermaidElementKind {
 }
 
 public final class com/makeramen/merfolk/android/MermaidElementKind$Companion {
+}
+
+public final class com/makeramen/merfolk/android/MermaidFailure {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/android/MermaidFit : java/lang/Enum {
@@ -268,6 +290,11 @@ public final class com/makeramen/merfolk/android/MermaidOptions {
 	public static synthetic fun withNow$default (Lcom/makeramen/merfolk/android/MermaidOptions;Ljava/lang/Long;Ljava/util/TimeZone;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidOptions;
 }
 
+public final class com/makeramen/merfolk/android/MermaidRenderException : java/lang/Exception {
+	public fun <init> (Lcom/makeramen/merfolk/android/MermaidFailure;)V
+	public final fun getFailure ()Lcom/makeramen/merfolk/android/MermaidFailure;
+}
+
 public final class com/makeramen/merfolk/android/MermaidRendering {
 	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidRendering;
 	public static final fun peek (Lcom/makeramen/merfolk/android/MermaidRequest;Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidState;)Lcom/makeramen/merfolk/android/MermaidState;
@@ -300,6 +327,7 @@ public abstract class com/makeramen/merfolk/android/MermaidState {
 public final class com/makeramen/merfolk/android/MermaidState$Failed : com/makeramen/merfolk/android/MermaidState {
 	public fun <init> (Ljava/util/List;Lcom/makeramen/merfolk/android/MermaidDiagram;)V
 	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getFailure ()Lcom/makeramen/merfolk/android/MermaidFailure;
 	public final fun getLastGood ()Lcom/makeramen/merfolk/android/MermaidDiagram;
 	public final fun getMessage ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
@@ -325,6 +353,15 @@ public final class com/makeramen/merfolk/android/MermaidStream {
 	public fun <init> ()V
 	public final fun getCurrent ()Lcom/makeramen/merfolk/android/MermaidRequest;
 	public final fun update (Ljava/lang/String;Z)Lcom/makeramen/merfolk/android/MermaidRequest;
+}
+
+public class com/makeramen/merfolk/android/MermaidStrings {
+	public fun <init> ()V
+	public fun failure (Lcom/makeramen/merfolk/android/MermaidFailure;)Ljava/lang/String;
+	public fun getZoomIn ()Ljava/lang/String;
+	public fun getZoomOut ()Ljava/lang/String;
+	public fun roleDescription (Lcom/makeramen/merfolk/android/MermaidElement;)Ljava/lang/String;
+	public fun summary (Lcom/makeramen/merfolk/core/DiagramSummary;)Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/android/MermaidStyle {

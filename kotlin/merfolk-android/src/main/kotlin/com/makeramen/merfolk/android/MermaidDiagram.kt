@@ -227,8 +227,11 @@ public class MermaidDiagram internal constructor(
     /** The source's accessibility description (`accDescr`), or null. */
     public val accessibilityDescription: String? get() = scene.accessibilityDescription
 
-    /** What a screen reader says for the whole diagram: its [accessibilityTitle], else the [summary]'s text. */
-    public val accessibilityLabel: String get() = scene.accessibilityTitle ?: summary.text
+    /**
+     * What a screen reader says for the whole diagram: its [accessibilityTitle], else the [summary] in
+     * [MermaidConfiguration.strings] (its English text by default).
+     */
+    public val accessibilityLabel: String get() = scene.accessibilityTitle ?: MermaidConfiguration.strings.summary(summary)
 
     /**
      * The view's content description: the [accessibilityLabel], then the [accessibilityDescription] when
@@ -304,10 +307,11 @@ public sealed class MermaidState {
 
     /** The source could not be drawn. [lastGood] is the previous diagram, if any, and is still shown. */
     public class Failed(public val diagnostics: List<Diagnostic>, public val lastGood: MermaidDiagram?) : MermaidState() {
-        /** The first error, for a one-line message. */
-        public val message: String
-            get() = diagnostics.firstOrNull()?.let { "${it.code}: ${it.message} (line ${it.range.startLine})" }
-                ?: "Could not draw the diagram"
+        /** Why: the diagnostics, for an error view (`Mermaid()`'s `error` slot gets it). */
+        public val failure: MermaidFailure get() = MermaidFailure(diagnostics)
+
+        /** The first error, for a one-line message ([MermaidFailure.message]). */
+        public val message: String get() = failure.message
 
         override fun toString(): String = "Failed($message, lastGood=${lastGood != null})"
     }

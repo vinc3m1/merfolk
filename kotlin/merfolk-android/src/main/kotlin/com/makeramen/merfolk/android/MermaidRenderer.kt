@@ -8,10 +8,12 @@ import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
+import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Severity
+import com.makeramen.merfolk.core.StopReason
 import com.makeramen.merfolk.core.StreamRequest
 import com.makeramen.merfolk.core.StreamStep
 import com.makeramen.merfolk.core.StreamingSession
@@ -141,14 +143,29 @@ internal sealed class RenderResult {
  * The parse is already done: the request carries it.
  */
 internal object RenderPipeline {
-    /** One shared core instance with the default limits. */
-    val merfolk: Merfolk = Merfolk()
+    /** One shared core instance, with [MermaidConfiguration.limits] (the default limits unless the host set them). */
+    @Volatile
+    var merfolk: Merfolk = Merfolk()
+        private set
 
     /**
      * Process-wide scene cache (section 9), by count and by weight. Failed and cancelled renders are
      * never cached.
      */
     private val cache = SceneCache(64)
+
+    /** How many scenes [cache] keeps ([MermaidConfiguration.cacheSize]). */
+    var cacheCapacity: Int
+        get() = cache.capacity
+        set(value) {
+            cache.capacity = value
+        }
+
+    /** New limits for the streams and renders that start from now on; the cache's scenes were made under the old ones. */
+    fun configure(limits: Limits) {
+        merfolk = Merfolk(limits)
+        cache.clear()
+    }
 
     /**
      * The answer when no layout is needed: nothing to draw, an error, or a cached scene. Null otherwise.
@@ -183,7 +200,9 @@ internal object RenderPipeline {
         val result = merfolk.scene(model, measurer, theme, control, key.target.viewport(key.hold), key.target.policy, prior, key.target.now)
         val scene = result.scene
         if (scene == null) {
-            if (control.stopReason != null) {
+            // Stopped by the host: the view keeps what it shows. Over the work budget
+            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics.
+            if (control.stopReason == StopReason.CANCELLED) {
                 MermaidDebug.cancelledCounter.incrementAndGet()
                 return RenderResult.Cancelled
             }
@@ -227,7 +246,16 @@ internal object RenderPipeline {
  * limit, 40,800 units), so 64 by count alone could hold a quarter of a gigabyte. A unit is 100 to
  * 130 bytes on the JVM and 160 to 250 in Swift; the default cap keeps the cache near 12 MB here.
  */
-internal class SceneCache(private val capacity: Int, private val maxWeight: Long = MAX_WEIGHT) {
+internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGHT) {
+    /** At most this many scenes; a smaller value evicts the least recently used at once. */
+    @get:Synchronized
+    @set:Synchronized
+    var capacity: Int = capacity
+        set(value) {
+            field = value
+            trim()
+        }
+
     private val map = LinkedHashMap<RenderKey, Scene>(16, 0.75f, true)
     private val weights = HashMap<RenderKey, Int>()
     private var total = 0L
@@ -243,6 +271,11 @@ internal class SceneCache(private val capacity: Int, private val maxWeight: Long
         map[key] = value
         weights[key] = w
         total += w
+        trim()
+    }
+
+    /** Drops the least recently used scenes until both bounds hold. */
+    private fun trim() {
         val eldest = map.keys.iterator()
         while ((map.size > capacity || total > maxWeight) && eldest.hasNext()) {
             val k = eldest.next()
@@ -363,7 +396,7 @@ public object MermaidRendering {
         val theme = style.theme()
         return withContext(Dispatchers.Default) {
             val job = coroutineContext[Job]
-            val control = Control(isCancelled = { job != null && !job.isActive })
+            val control = Control(MermaidConfiguration.workBudget ?: Control.UNLIMITED, isCancelled = { job != null && !job.isActive })
             val result = RenderPipeline.render(request, key, measurer, theme, control, stream)
             if (result === RenderResult.Cancelled) ensureActive()
             result

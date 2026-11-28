@@ -1,0 +1,103 @@
+package com.makeramen.merfolk.android
+
+import com.makeramen.merfolk.core.Control
+import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagramSummary
+import com.makeramen.merfolk.core.Limits
+
+/**
+ * Why a source could not be drawn: its diagnostics (the first error first). The payload of
+ * [MermaidState.Failed], of `Mermaid()`'s `error` slot and of a failed [MermaidDiagram.render].
+ * Mirrored by MerfolkUIKit's `MermaidFailure`.
+ */
+public class MermaidFailure(public val diagnostics: List<Diagnostic>) {
+    /** The first error as one line, `MF1001: … (line 1)`, for a developer; hosts that show their own words key them by code. */
+    public val message: String
+        get() = diagnostics.firstOrNull()?.let { "${it.code}: ${it.message} (line ${it.range.startLine})" }
+            ?: "Could not draw the diagram"
+
+    override fun equals(other: Any?): Boolean = other is MermaidFailure && diagnostics == other.diagnostics
+
+    override fun hashCode(): Int = diagnostics.hashCode()
+
+    override fun toString(): String = "MermaidFailure($message)"
+}
+
+/** A failed [MermaidDiagram.render]: [failure] says why. */
+public class MermaidRenderException(public val failure: MermaidFailure) : Exception(failure.message)
+
+/**
+ * The words merfolk's views give TalkBack, in English by default. Subclass it, override what you
+ * translate or reword, and set [MermaidConfiguration.strings]. Mirrored by MerfolkUIKit's
+ * `MermaidStrings`.
+ */
+public open class MermaidStrings {
+    /**
+     * What a diagram is called when its source has no `accTitle` or `title`: by default the core's
+     * English [DiagramSummary.text] (`Pie chart, 3 slices`). Build your own from its `type` and `counts`.
+     */
+    public open fun summary(summary: DiagramSummary): String = summary.text
+
+    /** An element's role description (`slice`, `message`, `connection`): by default its role's English `displayName`. */
+    public open fun roleDescription(element: MermaidElement): String = element.role.displayName
+
+    /** What TalkBack says for a view whose source failed. */
+    public open fun failure(failure: MermaidFailure): String = "Diagram error. ${failure.message}"
+
+    /** The accessibility action that zooms in. */
+    public open val zoomIn: String get() = "Zoom in"
+
+    /** The accessibility action that zooms out. */
+    public open val zoomOut: String get() = "Zoom out"
+}
+
+/**
+ * Settings for every merfolk view in the process, in one place: the core's [limits], the shared
+ * scene cache ([cacheSize], [clearCache]), the default [workBudget] of a render, and the [strings]
+ * TalkBack hears. Set them once at app start, before the first view renders; a change applies to
+ * the renders that start after it. Thread-safe. Mirrored by MerfolkUIKit's `MermaidConfiguration`.
+ */
+public object MermaidConfiguration {
+    /**
+     * The core's limits (source length, nodes, edges, …), for the sources views set from now on. A
+     * new value also empties the scene cache, whose scenes were made under the old one.
+     */
+    public var limits: Limits
+        get() = RenderPipeline.merfolk.limits
+        set(value) {
+            if (value == RenderPipeline.merfolk.limits) return
+            RenderPipeline.configure(value)
+        }
+
+    /**
+     * How many scenes the process-wide cache keeps (64 by default; 0 keeps none). The cache is also
+     * bounded by weight, about 12 MB of scenes. A smaller value evicts the least recently used at once.
+     */
+    public var cacheSize: Int
+        get() = RenderPipeline.cacheCapacity
+        set(value) {
+            require(value >= 0) { "cacheSize must not be negative, was $value" }
+            RenderPipeline.cacheCapacity = value
+        }
+
+    /** Forgets every cached scene; the views on screen keep what they show. */
+    @JvmStatic
+    public fun clearCache() {
+        RenderPipeline.clearCache()
+    }
+
+    /**
+     * The most work one render may do, in the core's work units ([Control.workBudget]), or null (the
+     * default) for no limit. A render that goes over fails with `MF3004` and caches nothing.
+     */
+    @Volatile
+    public var workBudget: Long? = null
+        set(value) {
+            require(value == null || value >= 0) { "workBudget must not be negative, was $value" }
+            field = value
+        }
+
+    /** The words TalkBack hears; English by default. */
+    @Volatile
+    public var strings: MermaidStrings = MermaidStrings()
+}

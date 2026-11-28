@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 @testable import MerfolkSwiftUI
 
 /// The transform maths: pure functions of sizes.
@@ -405,7 +405,7 @@ struct ZoomViewTests {
         var steps = 0
         while zoomOut(actions[1]) && steps < 10 { steps += 1 }
         #expect(steps >= 2)
-        #expect(abs(view.zoomScale - (view.viewport?.levels.minimum ?? 0)) < 0.001, "clamped to the whole diagram")
+        #expect(abs(view.zoomScale - (view.viewport?.minimumScale ?? 0)) < 0.001, "clamped to the whole diagram")
         #expect(!zoomOut(actions[1]), "at the end of the range: false")
         #expect(view.renderCount == renders, "no re-layout")
         view.isZoomEnabled = false

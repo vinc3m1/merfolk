@@ -7,7 +7,9 @@ import os
 @_spi(Preview) import MerfolkCore
 
 /// Debug counters for tests and the demo (native architecture doc, section 9: "light to dark switch
-/// causes zero re-layouts"). Process-wide; every view counts here.
+/// causes zero re-layouts"). Process-wide; every view counts here. Internal tier: the demo reads it
+/// through `@_spi(Internal) import MerfolkUIKit`; apps should not.
+@_spi(Internal)
 public enum MermaidDebug {
     struct Counters {
         var sceneBuilds = 0
@@ -98,7 +100,8 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
 /// smallest text size; and the host's clock, for a Gantt chart (``withClock(_:timeZone:)``). Values
 /// for widths in one class are equal, so a small resize renders nothing new (native architecture doc,
 /// section 9). Views make one per render.
-public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     let widthClass: WidthClass
     let adaptive: Bool
     let minimumTextSize: Double
@@ -119,7 +122,7 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     /// exist, date fields the `dateFormat` leaves out). Nil, the default, draws no today line and takes
     /// 1970-01-01. merfolk never reads the clock itself, so a chart draws the same until the host passes
     /// a new time. Other diagrams ignore it. Whole milliseconds, as on Android.
-    public func withClock(_ date: Date?, timeZone: TimeZone = .current) -> MermaidLayoutTarget {
+    package func withClock(_ date: Date?, timeZone: TimeZone = .current) -> MermaidLayoutTarget {
         let local = date.map { d -> Double in
             let ms = (d.timeIntervalSince1970 * 1000).rounded(.down)
             return ms + Double(timeZone.secondsFromGMT(for: d)) * 1000
@@ -134,7 +137,7 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// The width class planned for, such as `w320`, or `unbounded` (as authored).
-    public var widthClassName: String { widthClass.name }
+    package var widthClassName: String { widthClass.name }
 
     /// The core's policy.
     var policy: LayoutPolicy { transcript ? .transcript : adaptive ? .adaptive : .asAuthored }
@@ -142,7 +145,7 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     /// The core's viewport; `streaming` holds a flip until the source is complete.
     func viewport(streaming: Bool) -> Viewport { Viewport(widthClass, minTextSize: minimumTextSize, streaming: streaming) }
 
-    public var description: String {
+    package var description: String {
         let base =
             transcript ? "transcript, \(widthClassName)" : adaptive ? "\(widthClassName), minimumTextSize=\(minimumTextSize)" : "asAuthored"
         guard let now else { return "MermaidLayoutTarget(\(base))" }
@@ -150,14 +153,14 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// No width to fit: the layout the source asks for.
-    public static let asAuthored = MermaidLayoutTarget(.unbounded, false, 0.0)
+    package static let asAuthored = MermaidLayoutTarget(.unbounded, false, 0.0)
 
     /// For a view `width` points wide (infinite when it can grow sideways), laid out per
     /// `adaptation`, readable when body text is at least `minimumTextSize` (``MermaidUIView/minimumTextSize``).
     /// ``asAuthored`` when nothing could adapt: the adaptation is off, the width unbounded, or any
     /// text size is readable. A transcript is laid out for the width class, or for a phone's width when
     /// the width is unbounded.
-    public static func of(width: Double, adaptation: MermaidAdaptation, minimumTextSize: Double = 11.0) -> MermaidLayoutTarget {
+    package static func of(width: Double, adaptation: MermaidAdaptation, minimumTextSize: Double = 11.0) -> MermaidLayoutTarget {
         if adaptation == .asAuthored { return asAuthored }
         let widthClass = WidthClass.of(width)
         if adaptation == .transcript {
@@ -170,7 +173,8 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
 }
 
 /// What a view asks to draw: one step of its ``MermaidStream``. Opaque; hand it to ``MermaidRendering``.
-public struct MermaidRequest: Sendable, CustomStringConvertible {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package struct MermaidRequest: Sendable, CustomStringConvertible {
     let core: StreamRequest
     let sequence: Int
     /// Which stream of its ``MermaidStream`` this is part of: a new one starts after each complete source.
@@ -178,18 +182,19 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
 
     /// The text that will be drawn: all of it once complete, otherwise the text up to the last
     /// complete statement.
-    public var source: String { core.source }
+    package var source: String { core.source }
 
     /// False while the source is still streaming in.
-    public var isComplete: Bool { core.isComplete }
+    package var isComplete: Bool { core.isComplete }
 
-    public var description: String { "MermaidRequest(#\(sequence), \(source.utf16.count) chars, isComplete=\(isComplete))" }
+    package var description: String { "MermaidRequest(#\(sequence), \(source.utf16.count) chars, isComplete=\(isComplete))" }
 }
 
 /// The streaming rules for one view (native architecture doc, section 7), over the core's
 /// `StreamingSession`: redraw only when a statement completes, hold errors and the direction until
 /// the source is complete. Not thread-safe; views call it on the main thread.
-public final class MermaidStream {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package final class MermaidStream {
     private let session = StreamingSession(merfolk: RenderPipeline.merfolk)
     private var sequence = 0
     private var lastComplete = true
@@ -199,12 +204,12 @@ public final class MermaidStream {
     private static let streams = OSAllocatedUnfairLock(initialState: 0)
 
     /// The newest request, or nil before the first.
-    public private(set) var current: MermaidRequest?
+    package private(set) var current: MermaidRequest?
 
-    public init() {}
+    package init() {}
 
     /// The request for `source`, or nil when what is on screen is still right (nothing to do).
-    public func update(_ source: String, isComplete: Bool) -> MermaidRequest? {
+    package func update(_ source: String, isComplete: Bool) -> MermaidRequest? {
         // As the core's session: the update after a complete one starts a new stream. The planner's
         // prior decision is only ever one this stream made.
         if lastComplete {
@@ -432,12 +437,13 @@ final class SceneCache: Sendable {
 /// The render step shared by ``MermaidUIView`` and the SwiftUI `MermaidView`: a synchronous answer
 /// when no layout is needed, a cancellable background render, and the rule that turns a result into
 /// the next ``MermaidState``. Views get requests from a ``MermaidStream`` and keep one render in flight.
-public enum MermaidRendering {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package enum MermaidRendering {
     /// The next state if it is known without a layout: a placeholder, an error, or a cached diagram
     /// (so a diagram seen before draws on its first frame). Nil when a render is needed. `target` is
     /// the view's width class and adaptation; the diagram in `current`, when it is from the same
     /// stream, gives the planner its prior decision.
-    public static func peek(
+    package static func peek(
         _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget = .asAuthored
     ) -> MermaidState? {
         let key = key(request.core, measurer, style, target, prior(request, current))
@@ -447,7 +453,7 @@ public enum MermaidRendering {
 
     /// The state to show while `request` renders: a placeholder with the size estimate for `target`
     /// (laid out for its width class as the planner would, from the parse alone), or what is shown now.
-    public static func pending(_ request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = .asAuthored) -> MermaidState {
+    package static func pending(_ request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = .asAuthored) -> MermaidState {
         if case .placeholder = current {
             return .placeholder(estimate: EstimatedSize.of(request.core.model, viewport: target.viewport(streaming: false), policy: target.policy))
         }
@@ -458,7 +464,7 @@ public enum MermaidRendering {
     /// follows `current`. Cancelling the calling task stops the core's work at its next check (the
     /// core's `Control`, through `Task.isCancelled`), caches nothing, and throws `CancellationError`.
     /// `target` and `current` as for ``peek(_:measurer:style:current:target:)``.
-    public static func render(
+    package static func render(
         _ request: MermaidRequest,
         measurer: CoreTextMeasurer,
         style: MermaidStyle,

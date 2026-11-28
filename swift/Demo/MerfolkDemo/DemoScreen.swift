@@ -1,5 +1,5 @@
 import MerfolkSwiftUI
-import MerfolkUIKit
+@_spi(Internal) import MerfolkUIKit
 import SwiftUI
 
 /// The demo: a header with the dark toggle, the variant picker, the last tap and the debug

@@ -20,8 +20,9 @@ import UIKit
 ///
 /// Not thread-safe (it caches CoreText layout objects, which stay on the thread that made them):
 /// use one renderer per view, on one thread.
-public final class SceneRenderer {
-    public let measurer: CoreTextMeasurer
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package final class SceneRenderer {
+    package let measurer: CoreTextMeasurer
     private var prepared: PreparedScene?
     /// A diagram's pinned header, prepared on first use.
     private var preparedSticky: PreparedScene?
@@ -45,23 +46,23 @@ public final class SceneRenderer {
     private var sourceDark = Theme.neoLite.dark
 
     /// Times a `draw` method ran, for tests.
-    public private(set) var drawCount = 0
+    package private(set) var drawCount = 0
 
     /// Times this renderer built paths and lines for a new diagram, for tests.
-    public private(set) var prepareCount = 0
+    package private(set) var prepareCount = 0
 
-    public init(measurer: CoreTextMeasurer) {
+    package init(measurer: CoreTextMeasurer) {
         self.measurer = measurer
     }
 
     /// Draws `diagram` with the scene's dark palette when `dark`, else its light one.
-    public func draw(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool) {
+    package func draw(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool) {
         draw(diagram, in: context, palette: dark ? diagram.scene.dark : diagram.scene.light)
     }
 
     /// Draws `diagram` with `style`'s colours for the light or `dark` scheme: neo-lite's, with
     /// `MermaidStyle.colors` applied. A colour change is a repaint: the scene and its paths are reused.
-    public func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
+    package func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
         draw(diagram, in: context, palette: palette(style, dark: dark, diagram: diagram))
     }
 
@@ -101,7 +102,7 @@ public final class SceneRenderer {
     /// a Gantt chart's axis on a phone) is drawn so it shows at `visibleTop` (view points) with the
     /// diagram placed by `fit`, or 0 when its own row is in sight or it has none. It stops when the
     /// diagram's bottom comes up to it.
-    public func stickyShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleTop: CGFloat) -> CGFloat {
+    package func stickyShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleTop: CGFloat) -> CGFloat {
         guard let sticky = diagram.scene.stickyHeader else { return 0 }
         return Self.pin(sticky.top, sticky.bottom, diagram.scene.height, origin: fit.offsetY, scale: fit.scale, visible: visibleTop)
     }
@@ -110,7 +111,7 @@ public final class SceneRenderer {
     /// phone) is drawn so it shows at `visibleLeft` (view points) with the diagram placed by `fit`, or 0
     /// when its own column is in sight or it has none. It stops when the diagram's right edge comes up
     /// to it.
-    public func stickyColumnShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleLeft: CGFloat) -> CGFloat {
+    package func stickyColumnShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleLeft: CGFloat) -> CGFloat {
         guard let column = diagram.scene.stickyColumn else { return 0 }
         return Self.pin(column.left, column.right, diagram.scene.width, origin: fit.offsetX, scale: fit.scale, visible: visibleLeft)
     }
@@ -132,7 +133,7 @@ public final class SceneRenderer {
     /// view (`height` points), moving up and down with the diagram placed by `fit`; then the corner
     /// where it meets the pinned header, `headerShift` points down (``stickyShift(_:fit:visibleTop:)``),
     /// so draw it after ``drawStickyHeader(_:in:style:dark:fit:shift:width:)``. `context` is in the view's points.
-    public func drawStickyColumn(
+    package func drawStickyColumn(
         _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat,
         headerShift: CGFloat, height: CGFloat
     ) {
@@ -169,7 +170,7 @@ public final class SceneRenderer {
     /// Draws `diagram`'s pinned header `shift` diagram points below its own place (``stickyShift(_:fit:visibleTop:)``),
     /// over a band of the background colour as wide as the view (`width` points), moving sideways with
     /// the diagram placed by `fit`. `context` is in the view's points.
-    public func drawStickyHeader(
+    package func drawStickyHeader(
         _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat, width: CGFloat
     ) {
         guard let sticky = diagram.scene.stickyHeader, shift > 0, fit.scale > 0 else { return }
@@ -258,28 +259,28 @@ public final class SceneRenderer {
     }
 
     /// The colour for the view background: the palette's `background` token.
-    public func backgroundColor(for diagram: MermaidDiagram, dark: Bool) -> CGColor? {
+    package func backgroundColor(for diagram: MermaidDiagram, dark: Bool) -> CGColor? {
         let palette = dark ? diagram.scene.dark : diagram.scene.light
         return palette.color(Tokens.background).map(Self.cgColor)
     }
 
     /// `style`'s `background` colour for the light or `dark` scheme.
-    public func backgroundColor(_ style: MermaidStyle, dark: Bool) -> CGColor? {
+    package func backgroundColor(_ style: MermaidStyle, dark: Bool) -> CGColor? {
         palette(style, dark: dark).color(Tokens.background).map(Self.cgColor)
     }
 
     /// Fills `rect` with the background colour.
-    public func drawBackground(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
+    package func drawBackground(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
         fillBackground(backgroundColor(for: diagram, dark: dark), context, rect)
     }
 
     /// Fills `rect` with `style`'s background colour for the light or `dark` scheme.
-    public func drawBackground(_ style: MermaidStyle, in context: CGContext, dark: Bool, rect: CGRect) {
+    package func drawBackground(_ style: MermaidStyle, in context: CGContext, dark: Bool, rect: CGRect) {
         fillBackground(backgroundColor(style, dark: dark), context, rect)
     }
 
     /// Fills `rect` with `style`'s background colour over `diagram`'s source `themeVariables`.
-    public func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
+    package func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
         let color = palette(style, dark: dark, diagram: diagram).color(Tokens.background).map { Self.cgColor($0) }
         fillBackground(color, context, rect)
     }

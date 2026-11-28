@@ -4,18 +4,33 @@
 import UIKit
 
 /// Where a diagram is on screen now, reported by ``MermaidUIView/onViewportChange`` after it settles.
+/// Mirrored by merfolk-android's `MermaidViewport`.
 public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
-    /// View points per diagram point.
+    /// View points per diagram point: the zoom, 1 at the diagram's natural size.
     public let scale: CGFloat
     /// The part of the diagram inside the view, in diagram points.
     public let visibleRect: CGRect
-    /// The diagram's fit, readable, rest and zoom range in this view.
-    public let levels: MermaidZoomLevels
+    /// The smallest ``scale`` a pinch or ``MermaidUIView/zoom(to:animated:)`` reaches (the initial fit
+    /// when zoom is off).
+    public let minimumScale: CGFloat
+    /// The largest: ``MermaidUIView/maximumScale``, never below the initial fit.
+    public let maximumScale: CGFloat
     /// True once a gesture or a call moved the diagram from its initial fit; a reset and a new source clear it.
     public let isTransformed: Bool
+    /// The scale the view rests at (its ``MermaidUIView/fit``).
+    let restScale: CGFloat
+
+    package init(scale: CGFloat, visibleRect: CGRect, levels: MermaidZoomLevels, isTransformed: Bool) {
+        self.scale = scale
+        self.visibleRect = visibleRect
+        self.minimumScale = levels.minimum
+        self.maximumScale = levels.maximum
+        self.isTransformed = isTransformed
+        self.restScale = levels.rest
+    }
 
     /// True at the scale the view rests at (``MermaidUIView/fit``), within 1%.
-    public var isAtRest: Bool { scale <= levels.rest * MermaidZoomLevels.sameScale && scale * MermaidZoomLevels.sameScale >= levels.rest }
+    public var isAtRest: Bool { scale <= restScale * MermaidZoomLevels.sameScale && scale * MermaidZoomLevels.sameScale >= restScale }
 
     public var description: String {
         func f(_ v: CGFloat) -> String { String(format: "%.2f", Double(v)) }

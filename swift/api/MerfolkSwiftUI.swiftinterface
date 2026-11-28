@@ -28,7 +28,7 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func mermaidFit(_ fit: MerfolkUIKit::MermaidFit, minimumTextSize: CoreFoundation::CGFloat = 11) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func mermaidZoom(_ isEnabled: Swift::Bool = true, maximumScale: CoreFoundation::CGFloat = MermaidZoomLevels.defaultMaximumZoom) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func mermaidZoom(_ isEnabled: Swift::Bool = true, maximumScale: CoreFoundation::CGFloat = MermaidUIView.defaultMaximumScale) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func mermaidAdaptation(_ adaptation: MerfolkUIKit::MermaidAdaptation) -> some SwiftUICore::View
   

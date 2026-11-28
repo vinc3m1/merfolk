@@ -5,7 +5,7 @@ import Foundation
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 
 struct RenderPipelineTests {
     let measurer = TestTextMeasurer()

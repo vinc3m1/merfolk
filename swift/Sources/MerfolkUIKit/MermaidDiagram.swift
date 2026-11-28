@@ -236,27 +236,28 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
 
 /// How a diagram sits in a view's bounds: scaled down to fit, never up past 1x, and centred.
 /// Scaling is a view transform, never a re-layout (native architecture doc, section 8, "Sizing").
-public struct DiagramFit: Hashable, Sendable {
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package struct DiagramFit: Hashable, Sendable {
     /// View points per diagram point, at most 1.
-    public let scale: CGFloat
+    package let scale: CGFloat
     /// Left edge of the diagram in the view, in points.
-    public let offsetX: CGFloat
+    package let offsetX: CGFloat
     /// Top edge of the diagram in the view, in points.
-    public let offsetY: CGFloat
+    package let offsetY: CGFloat
 
     /// A view point in diagram points.
-    public func toDiagram(_ point: CGPoint) -> CGPoint {
+    package func toDiagram(_ point: CGPoint) -> CGPoint {
         let s = scale > 0 ? scale : 1
         return CGPoint(x: (point.x - offsetX) / s, y: (point.y - offsetY) / s)
     }
 
     /// A diagram rectangle in view points.
-    public func toView(_ rect: CGRect) -> CGRect {
+    package func toView(_ rect: CGRect) -> CGRect {
         CGRect(x: rect.minX * scale + offsetX, y: rect.minY * scale + offsetY, width: rect.width * scale, height: rect.height * scale)
     }
 
     /// The fit of a `width` x `height` diagram into `bounds`.
-    public static func of(width: Double, height: Double, in bounds: CGSize) -> DiagramFit {
+    package static func of(width: Double, height: Double, in bounds: CGSize) -> DiagramFit {
         var zoom = 1.0
         if width > 0.0 && Double(bounds.width) < width { zoom = Double(bounds.width) / width }
         if height > 0.0 && Double(bounds.height) < height * zoom { zoom = Double(bounds.height) / height }
@@ -268,7 +269,7 @@ public struct DiagramFit: Hashable, Sendable {
 
     /// The size a diagram asks for: its natural width capped at `maxWidth` (unbounded when nil),
     /// and the height that follows from that width.
-    public static func desiredSize(width: Double, height: Double, maxWidth: CGFloat?) -> CGSize {
+    package static func desiredSize(width: Double, height: Double, maxWidth: CGFloat?) -> CGSize {
         var w = width
         if let maxWidth, maxWidth.isFinite, Double(maxWidth) < w { w = Double(maxWidth) }
         if w < 0 { w = 0 }

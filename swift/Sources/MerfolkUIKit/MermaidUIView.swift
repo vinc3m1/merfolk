@@ -115,7 +115,7 @@ public final class MermaidUIView: UIView {
 
     /// The largest pinch or double-tap zoom, in view points per diagram point (1 is the diagram's
     /// natural size). Default 4, as on Android.
-    public var maximumZoom: CGFloat = MermaidZoomLevels.defaultMaximumZoom {
+    public var maximumZoom: CGFloat = MermaidUIView.defaultMaximumScale {
         didSet { if maximumZoom != oldValue { zoomOptionsChanged() } }
     }
 
@@ -127,6 +127,9 @@ public final class MermaidUIView: UIView {
 
     /// Also called on every settle, after ``onViewportChange``: the SwiftUI view's viewport state.
     package var onViewportSettle: ((MermaidViewport) -> Void)?
+
+    /// The largest zoom by default, relative to the natural size: 4, as on Android.
+    nonisolated public static let defaultMaximumScale: CGFloat = MermaidZoomLevels.defaultMaximumZoom
 
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { zoom.viewport }
@@ -153,10 +156,10 @@ public final class MermaidUIView: UIView {
     public private(set) var isComplete = true
 
     /// Background renders started by this view (cache hits start none). For tests.
-    public private(set) var renderCount = 0
+    package private(set) var renderCount = 0
 
     /// Times this view drew a diagram. For tests.
-    public var drawCount: Int { renderer.drawCount }
+    package var drawCount: Int { renderer.drawCount }
 
     /// The diagram on screen: the ready one, or the last good one behind an error.
     public var diagram: MermaidDiagram? { state.diagram }
@@ -261,7 +264,7 @@ public final class MermaidUIView: UIView {
 
     /// The diagram's placement in the view's bounds now, zoom and scroll included, or nil before one
     /// is ready. Maps view points to diagram points and back.
-    public func diagramFit() -> DiagramFit? {
+    package func diagramFit() -> DiagramFit? {
         guard let d = diagram else { return nil }
         if let placed = zoom.placement { return placed }
         return DiagramFit.of(width: d.width, height: d.height, in: bounds.size)

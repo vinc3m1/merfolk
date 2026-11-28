@@ -191,7 +191,7 @@ extension View {
 
     /// Pinch and double-tap zoom (and the VoiceOver zoom actions) for Mermaid views inside this view,
     /// up to `maximumScale` view points per diagram point. Default on, up to 4, as on Android.
-    public func mermaidZoom(_ isEnabled: Bool = true, maximumScale: CGFloat = MermaidZoomLevels.defaultMaximumZoom) -> some View {
+    public func mermaidZoom(_ isEnabled: Bool = true, maximumScale: CGFloat = MermaidUIView.defaultMaximumScale) -> some View {
         transformEnvironment(\.mermaidZoomOptions) {
             $0.isEnabled = isEnabled
             $0.maximumScale = maximumScale
@@ -224,7 +224,7 @@ struct MermaidZoomOptions: Hashable {
     var fit: MermaidFit = .readable
     var minimumTextSize: CGFloat = 11
     var isEnabled = true
-    var maximumScale: CGFloat = MermaidZoomLevels.defaultMaximumZoom
+    var maximumScale: CGFloat = MermaidUIView.defaultMaximumScale
 }
 
 struct MermaidViewportAction {

@@ -4,6 +4,8 @@ import Testing
 /// Runs every fixture in the shared corpus (`conformance/` at the repo root) and honours `pendingIn`.
 /// With `MERFOLK_REGEN_FIXTURES=1` in the environment it rewrites the expected files of every fixture
 /// not pending in Swift instead of comparing them. `MERFOLK_CONFORMANCE_DIR` overrides the corpus location.
+/// With `MERFOLK_CONFORMANCE_ONLY=pie-,mermaid-pie/` it runs only the fixtures whose names start with one
+/// of the prefixes, separated by commas or semicolons (a quicker loop while working on one family).
 ///
 /// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ConformanceTest.kt.
 struct ConformanceTests {
@@ -23,8 +25,10 @@ struct ConformanceTests {
     @Test func corpus() throws {
         let conformanceDir = Self.conformanceDir()
         let regen = ProcessInfo.processInfo.environment["MERFOLK_REGEN_FIXTURES"] == "1"
-        let names = Fixtures.discover(conformanceDir)
-        try #require(!names.isEmpty, "no fixtures found under \(conformanceDir.path)/fixtures")
+        let only = (ProcessInfo.processInfo.environment["MERFOLK_CONFORMANCE_ONLY"] ?? "").split(whereSeparator: { $0 == "," || $0 == ";" }).map(String.init)
+        let names = Fixtures.discover(conformanceDir).filter { name in only.isEmpty || only.contains { name.hasPrefix($0) } }
+        let filtered = only.isEmpty ? "" : " starting with \(only)"
+        try #require(!names.isEmpty, "no fixtures found under \(conformanceDir.path)/fixtures\(filtered)")
 
         var maxDiff: Int64 = 0
         var failures: [String] = []

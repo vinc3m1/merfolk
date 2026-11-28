@@ -67,6 +67,8 @@ tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    // -Pconformance.only=pie-,mermaid-pie/ runs only the fixtures whose names start with these prefixes.
+    providers.gradleProperty("conformance.only").orNull?.let { systemProperty("merfolk.conformanceOnly", it) }
     testLogging {
         showStandardStreams = true
         events("failed")

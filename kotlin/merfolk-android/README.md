@@ -1,9 +1,20 @@
 # merfolk-android
 
-The Android View layer: `StaticLayoutTextMeasurer`, the `android.graphics.Canvas` renderer, and
-`MermaidView`. The Compose `Mermaid()` in `merfolk-compose` draws through the same measurer and
-renderer and follows every rule below. Plan of record: `docs/design/2026-11-16-native-architecture.md`,
-sections 8 and 9.
+The Android View layer: `MermaidView`, with `StaticLayoutTextMeasurer` and the
+`android.graphics.Canvas` renderer behind it. The Compose `Mermaid()` in `merfolk-compose` draws
+through the same measurer and renderer and follows every rule below. Plan of record:
+`docs/design/2026-11-16-native-architecture.md`, sections 8 and 9.
+
+## API tiers
+
+Stable: `MermaidView`, `Mermaid()`, `MermaidState`, `MermaidDiagram` (with `render`, `toBitmap` and
+`draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
+`MermaidViewport`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
+Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget`, Compose's `rememberMermaidState` and
+`Mermaid(state)`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
+tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the streaming session
+and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the
+views' test counters. iOS keeps the same split with `package` access and `@_spi`.
 
 ## Laid out for the width
 
@@ -185,5 +196,8 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 - Quick scale (double tap and drag) is View-only; Compose's `detectTapGestures` has no equivalent.
 - `MermaidView` does not save the transform across activity recreation; Compose's
   `rememberMermaidViewportState()` does.
-- The accessibility strings (the Zoom in and Zoom out action names, element descriptions and the
-  summary) are English only for now, in both views and on iOS.
+- The words a screen reader hears (the summary, from the core's per-family `DiagramSummary`, the
+  role descriptions, the failure text and the Zoom in and Zoom out action names) are English by
+  default; a host sets its own with `MermaidConfiguration.strings` (`MermaidStrings`), here and on
+  iOS. Elements are clickable only while there is an `onTap`; an element with a `click` link is
+  described as a link.

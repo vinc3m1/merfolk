@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.library)
     id("merfolk.publishing")
     id("merfolk.android-abi")
+    id("merfolk.goldens")
 }
 
 description = "merfolk for Android Views: MermaidView, a StaticLayout text measurer and an android.graphics.Canvas renderer."
@@ -60,9 +61,32 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    // The golden-image tests (src/test/.../golden; docs/testing.md, "Golden images").
+    testImplementation(testFixtures(project(":merfolk-core")))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.androidx.test.core)
 
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
 }
+
+// The renderer golden images alone (docs/testing.md, "Golden images"): committed scenes from
+// conformance/render/ drawn by SceneRenderer, without the parser or layout. CI runs this for a change
+// to the renderer; `check` runs it too. The debug unit tests run everything else, the view goldens
+// included. Add -Pmerfolk.recordGoldens to rewrite the goldens that changed.
+val rendererGoldenTest = "com.makeramen.merfolk.android.golden.RendererGoldenTest"
+val rendererGoldens = tasks.register<Test>("rendererGoldens") {
+    description = "Draws conformance/render/ with SceneRenderer and compares with src/test/goldens/renderer/."
+    group = "verification"
+    val unit = provider { tasks.getByName<Test>("testDebugUnitTest") }
+    testClassesDirs = files(unit.map { it.testClassesDirs })
+    classpath = files(unit.map { it.classpath })
+    filter.includeTestsMatching(rendererGoldenTest)
+}
+tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach {
+    filter.excludeTestsMatching(rendererGoldenTest)
+}
+tasks.named("check") { dependsOn(rendererGoldens) }

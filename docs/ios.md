@@ -1,0 +1,178 @@
+# merfolk on iOS
+
+How to use merfolk's Swift package in an iOS app: the SwiftUI `MermaidView`, the UIKit `MermaidUIView`, and `MerfolkCore` without a view. The behaviour (fit, pan and zoom, streaming, adaptation) is the same as on Android; [kotlin/merfolk-android/README.md](../kotlin/merfolk-android/README.md) has the full rules and [the pan and zoom design](design/2026-11-21-pan-and-zoom.md) the iOS details. Every snippet here was compiled against the package on 2026-11-27 (Xcode 27.2, iOS Simulator).
+
+## Install
+
+iOS 16 or newer; Swift tools 6.0 (Xcode 26.6 or newer); apps in Swift 5 or Swift 6 language mode.
+
+```swift
+// Package.swift, or File > Add Package Dependencies in Xcode
+.package(url: "https://github.com/vinc3m1/merfolk", from: "0.1.0"),
+
+.target(name: "App", dependencies: [
+    .product(name: "MerfolkSwiftUI", package: "merfolk"), // MermaidView (SwiftUI); brings MerfolkUIKit
+    .product(name: "MerfolkUIKit", package: "merfolk"),   // MermaidUIView, MermaidStyle, MermaidTapEvent, MermaidState
+]),
+```
+
+| Product | What | Adds to an app (arm64, stripped) |
+|---|---|---|
+| `MerfolkCore` | parser, layout, scene; no UI; also macOS 13 and Linux | about 4.9 MB |
+| `MerfolkUIKit` | `MermaidUIView`, CoreText measurement and the CoreGraphics renderer | about 5.2 MB with the core |
+| `MerfolkSwiftUI` | `MermaidView` | about 5.3 MB with both |
+
+App Store builds need nothing more: no resources, no entitlements, no network.
+
+## SwiftUI
+
+```swift
+import MerfolkSwiftUI
+import MerfolkUIKit // MermaidStyle, MermaidTapEvent, MermaidState and the other shared types
+
+MermaidView("flowchart LR\n  A --> B")
+```
+
+`MermaidView` takes the diagram's height for the width it is offered, so put it in a `VStack`, `List` or `ScrollView` and give it the width. The modifiers apply to every `MermaidView` inside them, like other SwiftUI environment values:
+
+```swift
+struct ReplyDiagram: View {
+    let textSoFar: String
+    let done: Bool
+
+    var body: some View {
+        MermaidView(textSoFar, isComplete: done) { estimatedHeight in
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.quaternary)
+                .frame(height: estimatedHeight)
+        } error: { failed in
+            Text(failed.message ?? "This diagram could not be drawn.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .mermaidStyle(MermaidStyle(fontSize: 15))
+        .mermaidFit(.readable, minimumTextSize: 12)
+        .mermaidZoom(true, maximumScale: 3)
+        .mermaidAdaptation(.adaptive)
+        .onMermaidStateChange { state in
+            if case .ready(let diagram) = state, diagram.isPartial == false {
+                print("drawn:", diagram.elements.count, "elements")
+            }
+        }
+    }
+}
+```
+
+| Modifier | Default | |
+|---|---|---|
+| `mermaidStyle(_:)` | neo-lite, following the system's light or dark | colours, font, size, background (README, "Theming") |
+| `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest |
+| `mermaidZoom(_:maximumScale:)` | on, 4x | pinch, double tap, pan; off for thumbnails |
+| `mermaidAdaptation(_:)` | `.adaptive` | `.asAuthored` lays the diagram out as written; `.transcript` lists a sequence diagram's messages |
+| `mermaidNow(_:)` | nil | the time for a Gantt chart's today line; merfolk never reads the clock |
+| `onMermaidTap(_:)` | | a tapped element: id, kind, label, frame, and a `click` link or callback as data |
+| `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |
+| `onMermaidViewportChange(_:)` | | where the diagram settled after a pan or zoom |
+
+Zoom from code, and the zoom kept across launches through the `Codable` `snapshot`:
+
+```swift
+struct ZoomableDiagram: View {
+    let source: String
+    @StateObject private var viewport = MermaidViewportState()
+
+    var body: some View {
+        VStack {
+            MermaidView(source, viewport: viewport)
+            Button("Reset zoom") { viewport.resetZoom(animated: true) }
+                .disabled(!viewport.isTransformed)
+        }
+    }
+}
+```
+
+## UIKit
+
+```swift
+import MerfolkUIKit
+
+let view = MermaidUIView()
+view.setSource("sequenceDiagram\n  Alice->>Bob: Hello")
+view.onTap = { event in print("tapped", event.id) }
+view.onStateChange = { state in print(state) }
+```
+
+`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. When a diagram's height changes (it finished rendering, or a streamed diagram grew), ask the table to measure again:
+
+```swift
+final class DiagramCell: UITableViewCell {
+    let diagram = MermaidUIView()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        diagram.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(diagram)
+        NSLayoutConstraint.activate([
+            diagram.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+            diagram.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+            diagram.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
+            diagram.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
+        ])
+        diagram.onStateChange = { [weak self] _ in
+            // The diagram's height changed: let the table measure the row again.
+            guard let table = self?.superview as? UITableView else { return }
+            table.performBatchUpdates(nil)
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func show(_ source: String, isComplete: Bool) {
+        diagram.setSource(source, isComplete: isComplete)
+    }
+}
+```
+
+The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumZoom`, `adaptation`, `now`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `zoomScale` and `isTransformed` to read. Zoom from code with `setZoomScale(_:animated:)` and `resetZoom(animated:)`; keep it across launches with `viewportSnapshot` and `restoreViewport(_:)`.
+
+## Streaming
+
+Pass the whole text so far each time, with `isComplete` false, then once more with true:
+
+```swift
+MermaidView(textSoFar, isComplete: done)        // SwiftUI
+view.setSource(textSoFar, isComplete: done)     // UIKit
+```
+
+Only complete statements are drawn, the drawing changes only when one completes, and errors wait until `isComplete` is true, with the last good diagram on screen. Before the first diagram the view reserves an estimated height. Rendering runs off the main thread, one render at a time; a newer text replaces one that is waiting. For a ```` ```mermaid ```` fence inside a Markdown message, see the recipes for [MarkdownUI](recipes/ios-markdownui.md), [Textual](recipes/ios-textual.md) and [Down](recipes/ios-down.md).
+
+## Taps and links
+
+`MermaidTapEvent` carries the element's `id`, `kind`, `label`, `sourceRange`, `frame` and `labelFrame`, and for an element with a `click` statement its `link`, `linkTarget`, `tooltip`, `callback` and `callbackArguments`. merfolk never opens the link or calls the callback; open links through a scheme allow-list, as the README's "Opening a tapped link safely" shows.
+
+## Light, dark and Dynamic Type
+
+With `colorScheme: .automatic` (the default) a view follows its trait collection, and a change of appearance only repaints. `fontSize` scales with the user's preferred content size category, which changes the layout. Host colours take a light and a dark value each (`MermaidColor(light:dark:)`).
+
+## Accessibility
+
+Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. The strings are English only for now.
+
+## The core without a view
+
+`MerfolkCore` parses, lays out and builds the scene with no UI, on iOS, macOS and Linux, for example to check a model's diagram before showing it:
+
+```swift
+import MerfolkCore
+
+func diagnosticsOf(_ source: String) -> [String] {
+    let result = Merfolk().parse(source, mode: .strict)
+    return result.diagnostics.map { "\($0.code): \($0.message)" }
+}
+```
+
+`Merfolk(limits:)` sets the size limits, `estimatedSize(_:width:)` guesses a diagram's size from the parse alone, and a `Control` passed to `parse` gives the work a budget and a way to cancel it. Each family's model types are preview API: `@_spi(Preview) import MerfolkCore`.
+
+## Documentation
+
+DocC for the three modules: `xcodebuild docbuild -scheme Merfolk-Package -destination 'generic/platform=iOS Simulator'` ([docs/RELEASING.md](RELEASING.md), "API documentation").

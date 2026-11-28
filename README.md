@@ -123,6 +123,7 @@ view.setSource("sequenceDiagram\n  Alice->>Bob: Hello")
 
 ```swift
 import MerfolkSwiftUI
+import MerfolkUIKit // MermaidStyle, MermaidTapEvent and the other shared types
 
 MermaidView("""
 pie title Pets adopted

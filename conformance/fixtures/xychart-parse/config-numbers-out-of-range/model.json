@@ -1,0 +1,105 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "a",
+            "1"
+          ],
+          [
+            "b",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 280,
+          "endColumn": 13,
+          "endLine": 18,
+          "start": 270,
+          "startColumn": 3,
+          "startLine": 18
+        },
+        "title": ""
+      }
+    ],
+    "settings": {
+      "height": "10000",
+      "legendPadding": "1000",
+      "plotReservedSpacePercent": "100",
+      "titleFontSize": "1",
+      "width": "1",
+      "xAxis.labelFontSize": "200",
+      "xAxis.tickWidth": "100",
+      "yAxis.titlePadding": "0"
+    },
+    "title": "Sales",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "a",
+        "b"
+      ],
+      "kind": "band",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 236,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 228,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 238,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 268,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 254,
+        "startColumn": 3,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 281,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 270,
+        "startColumn": 3,
+        "startLine": 18
+      }
+    }
+  ]
+}

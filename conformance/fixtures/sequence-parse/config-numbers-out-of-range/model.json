@@ -1,0 +1,84 @@
+{
+  "model": {
+    "config": {
+      "actorMargin": 0.000,
+      "boxMargin": 1000.000,
+      "width": 10000.000
+    },
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "Alice",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 120,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 101,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "text": "Hello",
+        "to": "Bob"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:Alice",
+        "id": "Alice",
+        "label": "Alice",
+        "range": {
+          "end": 120,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 101,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:Bob",
+        "id": "Bob",
+        "label": "Bob",
+        "range": {
+          "end": 120,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 101,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 101,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

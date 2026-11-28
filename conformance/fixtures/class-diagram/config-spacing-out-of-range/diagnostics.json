@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'class.nodeSpacing' is outside 0 to 2,000; merfolk uses 2,000",
+      "range": {
+        "end": 42,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 38,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'class.rankSpacing' is outside 0 to 2,000; merfolk uses 0",
+      "range": {
+        "end": 62,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 60,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'class.nodeSpacing' is outside 0 to 2,000; merfolk uses 2,000",
+      "range": {
+        "end": 42,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 38,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'class.rankSpacing' is outside 0 to 2,000; merfolk uses 0",
+      "range": {
+        "end": 62,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 60,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ]
+}

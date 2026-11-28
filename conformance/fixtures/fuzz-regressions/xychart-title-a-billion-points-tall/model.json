@@ -26,7 +26,7 @@
       }
     ],
     "settings": {
-      "titleFontSize": "1000000000"
+      "titleFontSize": "200"
     },
     "title": "Sales",
     "type": "xychart",

@@ -87,8 +87,10 @@ final class MindmapConfigSection: ConfigSection {
                 // MindmapDB tests `colorBy === 'depth'`.
                 colorByDepth = v.kind == ConfigValue.string && v.text == Array("depth".utf16)
             case "maxNodeWidth":
-                if let d = ConfigReader.number(v), d > 0.0, d < Double.infinity {
-                    maxNodeWidth = d > 2000.0 ? 2000.0 : d
+                // merfolk wraps labels at up to 2,000 points.
+                let n = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
+                if let n, n > 0.0 {
+                    maxNodeWidth = reader.clamped("mindmap.\(key)", v, 0.0, 2000.0) ?? n
                 } else {
                     reader.ignored("mindmap.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
                 }

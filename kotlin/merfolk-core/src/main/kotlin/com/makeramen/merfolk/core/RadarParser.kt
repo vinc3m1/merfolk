@@ -948,8 +948,9 @@ internal class RadarConfigSection : ConfigSection() {
                 reader.ignored("radar.$key", map.keyStarts[i], map.keyEnds[i])
                 continue
             }
-            val d = if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null
-            if (d == null || d.isNaN() || d.isInfinite()) reader.ignored("radar.$key", map.keyStarts[i], map.keyEnds[i]) else numbers[key] = d
+            val range = RANGES.getValue(key)
+            val d = reader.clamped("radar.$key", v, range[0], range[1])
+            if (d == null) reader.ignored("radar.$key", map.keyStarts[i], map.keyEnds[i]) else numbers[key] = d
         }
     }
 
@@ -960,5 +961,18 @@ internal class RadarConfigSection : ConfigSection() {
 
     private companion object {
         val KEYS = setOf("width", "height", "marginTop", "marginRight", "marginBottom", "marginLeft", "axisScaleFactor", "axisLabelFactor", "curveTension")
+
+        /** The range each number is taken in: the factors scale the radius, the tension bends the curves. */
+        val RANGES: Map<String, DoubleArray> = mapOf(
+            "width" to doubleArrayOf(1.0, ConfigLimits.MAX_EXTENT),
+            "height" to doubleArrayOf(1.0, ConfigLimits.MAX_EXTENT),
+            "marginTop" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "marginRight" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "marginBottom" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "marginLeft" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "axisScaleFactor" to doubleArrayOf(0.0, 10.0),
+            "axisLabelFactor" to doubleArrayOf(0.0, 10.0),
+            "curveTension" to doubleArrayOf(0.0, 1.0),
+        )
     }
 }

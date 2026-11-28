@@ -1300,7 +1300,25 @@ internal class IgnoredConfigSection(override val key: String, override val direc
 }
 
 /** The `flowchart:` settings merfolk draws with: [FlowConfig]'s, apart from `themeVariables` and `markdownAutoWrap`. */
+/**
+ * The ranges merfolk takes a config number in ([ConfigReader.clamped]), shared by the families: a font
+ * size (an element style's `font-size` has the same bound), a padding, margin or gap, a stroke, and the
+ * width or height of a chart, a shape or a wrapped line.
+ */
+internal object ConfigLimits {
+    const val MIN_FONT = 1.0
+    const val MAX_FONT = 200.0
+    const val MAX_GAP = 1000.0
+    const val MAX_STROKE = 100.0
+    const val MAX_EXTENT = 10000.0
+}
+
 internal class FlowchartConfigSection : ConfigSection() {
+    private companion object {
+        /** Mermaid's `nodeSpacing` and `rankSpacing`, at most: as class diagrams take them. */
+        const val MAX_SPACING = 2000.0
+    }
+
     override val key: String get() = "flowchart"
     override val directiveConfigKey: String get() = "flowchart"
 
@@ -1342,9 +1360,9 @@ internal class FlowchartConfigSection : ConfigSection() {
                         )
                     }
                 }
-                "nodeSpacing" -> ConfigReader.number(v)?.let { nodeSpacing = it }
-                "rankSpacing" -> ConfigReader.number(v)?.let { rankSpacing = it }
-                "wrappingWidth" -> ConfigReader.number(v)?.let { wrappingWidth = it }
+                "nodeSpacing" -> reader.clamped("flowchart.$key", v, 0.0, MAX_SPACING)?.let { nodeSpacing = it }
+                "rankSpacing" -> reader.clamped("flowchart.$key", v, 0.0, MAX_SPACING)?.let { rankSpacing = it }
+                "wrappingWidth" -> reader.clamped("flowchart.$key", v, 0.0, ConfigLimits.MAX_EXTENT)?.let { wrappingWidth = it }
                 "inheritDir" -> inheritDir = v.truthy()
                 else -> reader.ignored("flowchart.$key", map.keyStarts[i], map.keyEnds[i])
             }
@@ -1404,6 +1422,27 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
     /** An `MF2008` info: merfolk ignores the value of the config key [name], because [why], between [start] and [end]. */
     fun ignoredValue(name: String, why: String, start: Int, end: Int) {
         problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The value of '$name' is ignored: $why", start, end))
+    }
+
+    /**
+     * [v]'s number when it is a number (infinite ones too), else null, for the caller to report. A
+     * number outside [min] to [max] is the nearer end, with an `MF2008` warning on the value: no setting
+     * reaches the measurer or the layout as a size they cannot take (`titleFontSize: 1e9`, a negative
+     * padding).
+     */
+    fun clamped(name: String, v: ConfigValue, min: Double, max: Double): Double? {
+        if (v.kind != ConfigValue.NUMBER) return null
+        val d = v.text.toDoubleOrNull() ?: return null
+        if (d.isNaN()) return null
+        if (d >= min && d <= max) return d
+        val c = if (d < min) min else max
+        problems.add(
+            Problem(
+                DiagnosticCode.IGNORED_CONFIG, Severity.WARNING,
+                "The value of '$name' is outside ${amount(min)} to ${amount(max)}; merfolk uses ${amount(c)}", v.start, v.end,
+            ),
+        )
+        return c
     }
 
     /** An `MF2008` info: merfolk does not use the config key [name], between [start] and [end]. */
@@ -1718,6 +1757,19 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
 
     companion object {
         fun curveMessage(name: String): String = "The curve '$name' is drawn as merfolk's default curve"
+
+        /** [d] for a message: a whole number with its thousands grouped (`10,000`), else as JavaScript prints it. */
+        fun amount(d: Double): String {
+            if (d != kotlin.math.floor(d) || d >= 1e15 || d <= -1e15) return JsNumber.string(d)
+            val digits = JsNumber.string(if (d < 0.0) -d else d)
+            val out = StringBuilder()
+            if (d < 0.0) out.append('-')
+            for (k in digits.indices) {
+                if (k > 0 && (digits.length - k) % 3 == 0) out.append(',')
+                out.append(digits[k])
+            }
+            return out.toString()
+        }
 
         /** A positive finite number, or null. Mermaid's spacings and widths are numbers. */
         fun number(v: ConfigValue): Double? {

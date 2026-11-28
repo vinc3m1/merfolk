@@ -104,10 +104,10 @@ internal class KanbanConfigSection : ConfigSection() {
             }
             when (key) {
                 "sectionWidth" -> {
-                    // Mermaid's renderer takes `sectionWidth || 200`; merfolk draws a number from 80 to 2000.
-                    val d = ConfigReader.number(v)
-                    if (d != null && d > 0.0) {
-                        sectionWidth = if (d < 80.0) 80.0 else if (d > 2000.0) 2000.0 else d
+                    // Mermaid's renderer takes `sectionWidth || 200` ; merfolk draws a number from 80 to 2000.
+                    val n = if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null
+                    if (n != null && n > 0.0) {
+                        sectionWidth = reader.clamped("kanban.$key", v, 80.0, 2000.0) ?: n
                     } else {
                         reader.ignored("kanban.$key", map.keyStarts[i], map.keyEnds[i])
                     }

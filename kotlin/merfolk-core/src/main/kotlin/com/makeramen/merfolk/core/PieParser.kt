@@ -817,8 +817,13 @@ internal class PieConfigSection : ConfigSection() {
             }
             when (key) {
                 "textPosition", "donutHole" -> {
-                    val d = if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null
-                    if (d == null || d.isNaN() || d.isInfinite()) {
+                    // The labels' radius is 185 × textPosition; the scene draws a hole only from 0 to 0.9.
+                    val d = if (key == "textPosition") {
+                        reader.clamped("pie.$key", v, 0.0, 10.0)
+                    } else {
+                        (if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null)?.takeIf { !it.isNaN() && !it.isInfinite() }
+                    }
+                    if (d == null) {
                         reader.ignored("pie.$key", map.keyStarts[i], map.keyEnds[i])
                     } else if (key == "textPosition") {
                         textPosition = d

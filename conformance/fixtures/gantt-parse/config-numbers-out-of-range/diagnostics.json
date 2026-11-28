@@ -1,0 +1,110 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.barHeight' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 39,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 16,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.leftPadding' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 59,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.useWidth' is outside 1 to 10,000; merfolk uses 1",
+      "range": {
+        "end": 75,
+        "endColumn": 16,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 15,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.numberSectionStyles' is outside 1 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 104,
+        "endColumn": 29,
+        "endLine": 7,
+        "start": 101,
+        "startColumn": 26,
+        "startLine": 7
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.barHeight' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 39,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 16,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.leftPadding' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 59,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.useWidth' is outside 1 to 10,000; merfolk uses 1",
+      "range": {
+        "end": 75,
+        "endColumn": 16,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 15,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'gantt.numberSectionStyles' is outside 1 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 104,
+        "endColumn": 29,
+        "endLine": 7,
+        "start": 101,
+        "startColumn": 26,
+        "startLine": 7
+      },
+      "severity": "warning"
+    }
+  ]
+}

@@ -39,7 +39,14 @@ final class GanttConfigSection: ConfigSection {
             switch key {
             case "barHeight", "barGap", "topPadding", "rightPadding", "leftPadding", "gridLineStartPadding", "numberSectionStyles",
                  "useWidth", "titleTopMargin":
-                if let d = ConfigReader.number(v), !(key == "numberSectionStyles" && d < 1.0) {
+                // The chart's width up to 10,000, the section colours 1 to 1,000, the rest up to 1,000.
+                let d: Double?
+                switch key {
+                case "useWidth": d = reader.clamped("gantt." + key, v, 1.0, ConfigLimits.maxExtent)
+                case "numberSectionStyles": d = reader.clamped("gantt." + key, v, 1.0, 1000.0)
+                default: d = reader.clamped("gantt." + key, v, 0.0, ConfigLimits.maxGap)
+                }
+                if let d {
                     numbers[key] = d
                 } else {
                     reader.ignored("gantt." + key, ks, ke)

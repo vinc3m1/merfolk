@@ -31,10 +31,11 @@ struct XyChartSceneTests {
         return out
     }
 
-    @Test func barValuesOnAVastChartAreLeftOut() throws {
-        // The value's size search would start past 9e15, where Mermaid's step-by-one loop never ends.
+    @Test func barValuesOnAVastChartAreDrawnAtTheLargestSize() throws {
+        // The value's size search would start past 9e15, where Mermaid's step-by-one loop never ends (the
+        // scene leaves such values out); the config's width and height are taken up to 10,000.
         for (key, horizontal) in [("width", ""), ("height", " horizontal")] {
-            for (size, values) in [("100000000000000000000", 0), ("1e300", 0), ("700", 1)] {
+            for (size, values) in [("100000000000000000000", 1), ("1e300", 1), ("700", 1)] {
                 let source = "---\nconfig:\n  xyChart:\n    \(key): \(size)\n    showDataLabel: true\n---\nxychart-beta\(horizontal)\n  x-axis [a]\n  bar [5]\n"
                 let drawn = texts(try scene(source, Double.infinity).ops).filter { $0.color == ColorRef.token(XyChartScene.dataLabel) }.count
                 #expect(drawn == values, "\(key) \(size)")

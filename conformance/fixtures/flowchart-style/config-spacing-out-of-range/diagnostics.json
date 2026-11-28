@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'flowchart.nodeSpacing' is outside 0 to 2,000; merfolk uses 2,000",
+      "range": {
+        "end": 45,
+        "endColumn": 21,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'flowchart.rankSpacing' is outside 0 to 2,000; merfolk uses 0",
+      "range": {
+        "end": 65,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 63,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'flowchart.wrappingWidth' is outside 0 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 88,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 85,
+        "startColumn": 20,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'flowchart.nodeSpacing' is outside 0 to 2,000; merfolk uses 2,000",
+      "range": {
+        "end": 45,
+        "endColumn": 21,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'flowchart.rankSpacing' is outside 0 to 2,000; merfolk uses 0",
+      "range": {
+        "end": 65,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 63,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'flowchart.wrappingWidth' is outside 0 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 88,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 85,
+        "startColumn": 20,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ]
+}

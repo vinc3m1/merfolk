@@ -1,0 +1,116 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "A",
+        "name": "A",
+        "range": {
+          "end": 123,
+          "endColumn": 9,
+          "endLine": 10,
+          "start": 122,
+          "startColumn": 8,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "B",
+        "name": "B",
+        "range": {
+          "end": 126,
+          "endColumn": 12,
+          "endLine": 10,
+          "start": 125,
+          "startColumn": 11,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "C",
+        "name": "C",
+        "range": {
+          "end": 129,
+          "endColumn": 15,
+          "endLine": 10,
+          "start": 128,
+          "startColumn": 14,
+          "startLine": 10
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "1",
+          "2",
+          "3"
+        ],
+        "label": "c",
+        "name": "c",
+        "range": {
+          "end": 148,
+          "endColumn": 19,
+          "endLine": 11,
+          "start": 138,
+          "startColumn": 9,
+          "startLine": 11
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "settings": {
+      "axisScaleFactor": "10",
+      "curveTension": "1",
+      "marginTop": "0",
+      "width": "10000"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 104,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 149,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 132,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    }
+  ]
+}

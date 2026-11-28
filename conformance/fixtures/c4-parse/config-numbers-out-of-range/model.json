@@ -1,0 +1,94 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Customer"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 93,
+          "endColumn": 24,
+          "endLine": 8,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 8
+        }
+      }
+    ],
+    "rels": [],
+    "settings": {
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "60",
+      "nextLinePaddingX": "0",
+      "shapeMargin": "50",
+      "shapePadding": "0",
+      "width": "10000",
+      "wrap": true
+    },
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 60,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

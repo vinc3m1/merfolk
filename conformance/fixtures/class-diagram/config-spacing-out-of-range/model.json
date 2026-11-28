@@ -1,0 +1,94 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 89,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 88,
+          "startColumn": 9,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "class:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 99,
+          "endColumn": 10,
+          "endLine": 9,
+          "start": 98,
+          "startColumn": 9,
+          "startLine": 9
+        }
+      }
+    ],
+    "config": {
+      "nodeSpacing": 2000.000,
+      "rankSpacing": 0.000
+    },
+    "direction": "TB",
+    "relations": [
+      {
+        "elementId": "edge:A->B#0",
+        "id1": "A",
+        "id2": "B",
+        "line": "solid",
+        "range": {
+          "end": 99,
+          "endColumn": 10,
+          "endLine": 9,
+          "start": 92,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 67,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 82,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 92,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

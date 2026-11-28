@@ -486,8 +486,15 @@ final class XyChartConfigSection: ConfigSection {
             let numberKeys = prefix.isEmpty ? XyChartConfigSection.numberKeys : XyChartConfigSection.axisNumberKeys
             let flagKeys = prefix.isEmpty ? XyChartConfigSection.flagKeys : XyChartConfigSection.axisFlagKeys
             if numberKeys.contains(key) {
-                let d = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
-                if let d, !d.isNaN, !d.isInfinite { numbers[name] = d } else { reader.ignored("xyChart." + name, ks, ke) }
+                let d: Double?
+                if let range = XyChartConfigSection.ranges[key] {
+                    d = reader.clamped("xyChart." + name, v, range.0, range.1)
+                } else {
+                    // labelRotation: an angle; the scene keeps only -90 to 90.
+                    let n = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
+                    d = n.flatMap { $0.isNaN || $0.isInfinite ? nil : $0 }
+                }
+                if let d { numbers[name] = d } else { reader.ignored("xyChart." + name, ks, ke) }
             } else if flagKeys.contains(key) {
                 if v.kind == ConfigValue.bool { flags[name] = v.text == Array("true".utf16) } else { reader.ignored("xyChart." + name, ks, ke) }
             } else if prefix.isEmpty && key == "chartOrientation" {
@@ -535,4 +542,21 @@ final class XyChartConfigSection: ConfigSection {
     ]
     // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let axisFlagKeys: Set<String> = ["showLabel", "showTitle", "showTick", "showAxisLine"]
+
+    /// The range each number is taken in (the axes' and the chart's keys share names).
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
+    private static let ranges: [String: (Double, Double)] = [
+        "width": (1.0, ConfigLimits.maxExtent),
+        "height": (1.0, ConfigLimits.maxExtent),
+        "titleFontSize": (ConfigLimits.minFont, ConfigLimits.maxFont),
+        "legendFontSize": (ConfigLimits.minFont, ConfigLimits.maxFont),
+        "labelFontSize": (ConfigLimits.minFont, ConfigLimits.maxFont),
+        "titlePadding": (0.0, ConfigLimits.maxGap),
+        "legendPadding": (0.0, ConfigLimits.maxGap),
+        "labelPadding": (0.0, ConfigLimits.maxGap),
+        "tickLength": (0.0, ConfigLimits.maxGap),
+        "tickWidth": (0.0, ConfigLimits.maxStroke),
+        "axisLineWidth": (0.0, ConfigLimits.maxStroke),
+        "plotReservedSpacePercent": (0.0, 100.0),
+    ]
 }

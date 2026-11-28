@@ -1212,8 +1212,9 @@ internal class ClassConfigSection : ConfigSection() {
             when (key) {
                 "hideEmptyMembersBox" -> hideEmptyMembersBox = v.kind == ConfigValue.BOOL && v.truthy()
                 "hierarchicalNamespaces" -> hierarchicalNamespaces = !(v.kind == ConfigValue.BOOL && !v.truthy())
-                "nodeSpacing" -> ConfigReader.number(v)?.let { nodeSpacing = it }
-                "rankSpacing" -> ConfigReader.number(v)?.let { rankSpacing = it }
+                // The scene takes up to 2,000 (and 0 as unset).
+                "nodeSpacing" -> reader.clamped("class.$key", v, 0.0, 2000.0)?.let { nodeSpacing = it }
+                "rankSpacing" -> reader.clamped("class.$key", v, 0.0, 2000.0)?.let { rankSpacing = it }
                 else -> reader.ignored("class.$key", map.keyStarts[i], map.keyEnds[i])
             }
         }

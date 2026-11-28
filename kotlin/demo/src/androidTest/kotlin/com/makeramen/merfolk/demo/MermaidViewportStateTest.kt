@@ -73,9 +73,9 @@ class MermaidViewportStateTest {
                 // As authored: the wide sample then opens at its readable fit, and zooms and pans.
                 Mermaid(
                     source = source,
-                    style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                    style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
                     zoom = zoom,
-                    adaptation = MermaidAdaptation.AsAuthored,
+                    adaptation = MermaidAdaptation.AS_AUTHORED,
                     viewportState = v,
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),
@@ -239,8 +239,8 @@ class MermaidViewportStateTest {
         tester.setContent {
             Mermaid(
                 source = source,
-                style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
-                adaptation = MermaidAdaptation.AsAuthored,
+                style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
+                adaptation = MermaidAdaptation.AS_AUTHORED,
                 onStateChange = { state = it },
                 modifier = Modifier.fillMaxWidth().testTag("diagram"),
             )
@@ -296,7 +296,7 @@ class MermaidViewportStateTest {
 
     @Test
     fun withGesturesOffZoomToDoesNothing() {
-        zoom = MermaidZoom.Fixed
+        zoom = MermaidZoom.FIXED
         setUp()
         val scale = v().scale
         rule.runOnIdle { v().zoomTo(2f) }
@@ -442,7 +442,7 @@ class MermaidViewportStateTest {
         rule.waitForIdle()
         assertTrue(v().isTransformed)
         // A new fit returns to the initial fit too, as on iOS.
-        rule.runOnIdle { zoom = MermaidZoom(fit = MermaidFit.Width) }
+        rule.runOnIdle { zoom = MermaidZoom(fit = MermaidFit.WIDTH) }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(v().minScale, v().scale, 0.0001f)
@@ -463,7 +463,7 @@ class MermaidViewportStateTest {
             viewport = restored
             Mermaid(
                 source = source,
-                adaptation = MermaidAdaptation.AsAuthored,
+                adaptation = MermaidAdaptation.AS_AUTHORED,
                 viewportState = restored,
                 onStateChange = { state = it },
                 modifier = Modifier.fillMaxWidth().testTag("diagram"),

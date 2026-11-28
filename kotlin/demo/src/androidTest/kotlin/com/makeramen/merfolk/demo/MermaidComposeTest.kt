@@ -50,7 +50,7 @@ class MermaidComposeTest {
         rule.setContent {
             Mermaid(
                 source = source,
-                style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.Dark else MermaidColorScheme.Light),
+                style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.DARK else MermaidColorScheme.LIGHT),
                 onTap = { tapped = it },
                 onStateChange = { state = it },
                 modifier = Modifier.testTag("diagram"),

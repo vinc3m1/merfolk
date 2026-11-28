@@ -20,17 +20,17 @@ public enum class MermaidAdaptation {
      * timeline scrolls sideways. Node and edge sets, labels, shapes, subgraphs and the directions
      * written inside them never change. The default.
      */
-    Adaptive,
+    ADAPTIVE,
 
-    /** As the source asks, at any width: a wide diagram pans ([MermaidFit.Readable]) or shrinks ([MermaidFit.Width]). */
-    AsAuthored,
+    /** As the source asks, at any width: a wide diagram pans ([MermaidFit.READABLE]) or shrinks ([MermaidFit.WIDTH]). */
+    AS_AUTHORED,
 
     /**
      * A sequence diagram as a transcript: its participants, then one row per message (`Alice → Bob:
      * Hello`), notes in place and blocks as indented sections, wrapped to the view's width. Other
-     * diagrams are drawn as with [Adaptive].
+     * diagrams are drawn as with [ADAPTIVE].
      */
-    Transcript,
+    TRANSCRIPT,
 }
 
 /**
@@ -41,46 +41,46 @@ public enum class MermaidAdaptation {
  */
 public enum class MermaidAdaptationKind(public val id: String) {
     /** Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less; sequence participants closer and narrower. */
-    CompactSpacing("compactSpacing"),
+    COMPACT_SPACING("compactSpacing"),
 
     /** Long node and edge labels (a sequence diagram's messages, notes and names) wrapped onto more, narrower lines. */
-    WrapLabels("wrapLabels"),
+    WRAP_LABELS("wrapLabels"),
 
     /** Nodes narrower than Mermaid's 120-point minimum, down to the wrap width. */
-    NarrowNodes("narrowNodes"),
+    NARROW_NODES("narrowNodes"),
 
     /** A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top. */
-    FlipDirection("flipDirection"),
+    FLIP_DIRECTION("flipDirection"),
 
     /** A sequence diagram without its bottom row of participants: the top row stays in sight instead. */
-    HideFooter("hideFooter"),
+    HIDE_FOOTER("hideFooter"),
 
     /** A pie chart's legend below the pie instead of beside it; a radar chart's legend below the chart. */
-    LegendBelow("legendBelow"),
+    LEGEND_BELOW("legendBelow"),
     /** A Gantt chart's task names in a column that stays in sight while its timeline, wider than the view, scrolls sideways. */
-    PinnedColumn("pinnedColumn"),
+    PINNED_COLUMN("pinnedColumn"),
 
     /** A user journey's tasks stacked as cards down the width, each with its face and people. */
-    StackTasks("stackTasks"),
+    STACK_TASKS("stackTasks"),
 
     /**
      * A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
      * XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
      * Sankey diagram with its labels wrapped between the columns.
      */
-    FitChart("fitChart"),
+    FIT_CHART("fitChart"),
 
     /** A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view. */
-    ReflowColumns("reflowColumns"),
+    REFLOW_COLUMNS("reflowColumns"),
     /** A packet diagram's fields in rows of fewer bits, so the rows fit the view. */
-    SplitRows("splitRows"),
+    SPLIT_ROWS("splitRows"),
 
     /** An architecture diagram's grid turned across its diagonal, so a row of services runs down. */
-    TurnGrid("turnGrid"),
+    TURN_GRID("turnGrid"),
     /** A kanban board's columns folded into rows as wide as the view: on a phone, one column after another. */
-    StackColumns("stackColumns"),
+    STACK_COLUMNS("stackColumns"),
     /** A C4 diagram's elements wrapped into rows as wide as the view, its boundaries one to a row with tighter margins. */
-    WrapRows("wrapRows"),
+    WRAP_ROWS("wrapRows"),
     ;
 
     public companion object {
@@ -162,25 +162,25 @@ public class MermaidLayoutTarget private constructor(
     public companion object {
         /** No width to fit: the layout the source asks for. */
         @JvmField
-        public val AsAuthored: MermaidLayoutTarget = MermaidLayoutTarget(WidthClass.UNBOUNDED, false, 0.0)
+        public val AS_AUTHORED: MermaidLayoutTarget = MermaidLayoutTarget(WidthClass.UNBOUNDED, false, 0.0)
 
         /**
          * For a view whose content is [widthDp] dp wide (infinite when it can grow sideways), laid out
          * per [adaptation], readable when body text is at least [minTextSize] (`MermaidZoom.minTextSize`).
-         * [AsAuthored] when nothing could adapt: the adaptation is off, the width unbounded, or any
+         * [AS_AUTHORED] when nothing could adapt: the adaptation is off, the width unbounded, or any
          * text size is readable. A transcript is laid out for the width class, or for a phone's width
          * when the width is unbounded.
          */
         @JvmStatic
         @JvmOverloads
         public fun of(widthDp: Double, adaptation: MermaidAdaptation, minTextSize: Double = Viewport.DEFAULT_MIN_TEXT_SIZE): MermaidLayoutTarget {
-            if (adaptation == MermaidAdaptation.AsAuthored) return AsAuthored
+            if (adaptation == MermaidAdaptation.AS_AUTHORED) return AS_AUTHORED
             val widthClass = WidthClass.of(widthDp)
-            if (adaptation == MermaidAdaptation.Transcript) {
+            if (adaptation == MermaidAdaptation.TRANSCRIPT) {
                 val readable = if (minTextSize > 0.0) minTextSize else Viewport.DEFAULT_MIN_TEXT_SIZE
                 return MermaidLayoutTarget(widthClass, widthClass.isBounded, readable, true)
             }
-            if (!widthClass.isBounded || !(minTextSize > 0.0)) return AsAuthored
+            if (!widthClass.isBounded || !(minTextSize > 0.0)) return AS_AUTHORED
             return MermaidLayoutTarget(widthClass, true, minTextSize)
         }
     }

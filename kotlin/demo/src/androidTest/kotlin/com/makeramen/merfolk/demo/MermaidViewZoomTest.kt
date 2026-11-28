@@ -66,7 +66,7 @@ class MermaidViewZoomTest {
             .putExtra(MainActivity.EXTRA_DARK, false)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
             // As authored, so that it is wider than a phone and pans.
-            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AsAuthored.name)
+            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AS_AUTHORED.name)
         val s = ActivityScenario.launch<MainActivity>(intent).also { scenario = it }
         var view: MermaidView? = null
         waitFor("lr view") {
@@ -130,7 +130,7 @@ class MermaidViewZoomTest {
         onMain { v.onTap = { tapped = it } }
         val target = onMain {
             val fit = v.diagramFit()!!
-            v.diagram!!.elements.filter { it.kind == MermaidElementKind.Node }.map { e ->
+            v.diagram!!.elements.filter { it.kind == MermaidElementKind.NODE }.map { e ->
                 Triple(e, fit.toViewX(e.left + e.width / 2), fit.toViewY(e.top + e.height / 2))
             }.first { (_, x, y) -> x > 20 && x < v.width - 20 && y > 20 && y < v.height - 20 }
         }
@@ -215,7 +215,7 @@ class MermaidViewZoomTest {
     @Test
     fun withGesturesOffTheFitIsFixedAndATapFiresAtOnce() {
         val v = launchWide()
-        onMain { v.zoom = MermaidZoom.Fixed }
+        onMain { v.zoom = MermaidZoom.FIXED }
         waitFor("fit width") { !v.canScrollHorizontally(1) && v.zoomLevel < 0.6 }
         var tapped: MermaidTapEvent? = null
         val p = onMain {

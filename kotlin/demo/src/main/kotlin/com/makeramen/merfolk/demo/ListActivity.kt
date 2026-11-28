@@ -61,12 +61,12 @@ class ListActivity : ComponentActivity() {
     var lazyState: LazyListState? = null
         private set
 
-    private var adaptation = MermaidAdaptation.Adaptive
+    private var adaptation = MermaidAdaptation.ADAPTIVE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
-        adaptation = MermaidAdaptation.valueOf(intent?.getStringExtra(EXTRA_ADAPTATION) ?: MermaidAdaptation.Adaptive.name)
+        adaptation = MermaidAdaptation.valueOf(intent?.getStringExtra(EXTRA_ADAPTATION) ?: MermaidAdaptation.ADAPTIVE.name)
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -160,7 +160,7 @@ class ListActivity : ComponentActivity() {
 
         fun rowTag(id: String): String = "row:$id"
 
-        fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive): Intent =
+        fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE): Intent =
             Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.name)
 
         private fun dp(context: Context, value: Float): Int =

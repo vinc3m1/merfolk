@@ -34,7 +34,7 @@ public class DiagramViewport {
     public var readableZoom: Double = 1.0
         private set
 
-    /** The initial fit: [readableZoom] for [MermaidFit.Readable], [fitZoom] for [MermaidFit.Width]. */
+    /** The initial fit: [readableZoom] for [MermaidFit.READABLE], [fitZoom] for [MermaidFit.WIDTH]. */
     public var baseZoom: Double = 1.0
         private set
 
@@ -73,7 +73,7 @@ public class DiagramViewport {
 
     /**
      * Sets what the transform depends on: the diagram's natural size (dp), the display density, the
-     * content box (px), the body font size (for [MermaidFit.Readable]), the options, and the anchor
+     * content box (px), the body font size (for [MermaidFit.READABLE]), the options, and the anchor
      * (diagram points) the initial fit centres on when the diagram overflows: views pass the centre of
      * the first element in reading order, so the chart opens where it starts. Before the first
      * gesture, a change re-places the initial fit; after one, the zoom and pan are kept, clamped,
@@ -142,7 +142,7 @@ public class DiagramViewport {
         options: MermaidZoom,
     ): Boolean {
         val elements = diagram.elements
-        val first = elements.firstOrNull { it.kind == MermaidElementKind.Node } ?: elements.firstOrNull()
+        val first = elements.firstOrNull { it.kind == MermaidElementKind.NODE } ?: elements.firstOrNull()
         val column = diagram.scene.stickyColumn
         val anchorX = when {
             column != null -> (column.left + column.right) / 2.0
@@ -164,7 +164,7 @@ public class DiagramViewport {
         var readable = options.readableZoom(fontSize)
         if (readable < fit) readable = fit
         readableZoom = readable
-        baseZoom = if (options.fit == MermaidFit.Readable) readable else fit
+        baseZoom = if (options.fit == MermaidFit.READABLE) readable else fit
     }
 
     /** Back to the initial fit, as before the first gesture. */
@@ -272,26 +272,26 @@ public class DiagramViewport {
     /** Who takes a one-finger drag: decided once it passes the touch slop, then kept to the end. */
     public enum class Drag {
         /** Still inside the touch slop. */
-        Undecided,
+        UNDECIDED,
 
         /** Mostly sideways, and the diagram is wider than the view: the view pans (edge glow at the ends). */
-        Horizontal,
+        HORIZONTAL,
 
         /** Mostly up or down, and the zoomed diagram can move that way: the view pans until the edge. */
-        Vertical,
+        VERTICAL,
 
         /** Anything else, such as a vertical drag at the readable fit: the parent list scrolls. */
-        Parent,
+        PARENT,
     }
 
     /** The owner of a one-finger drag that has moved ([dx], [dy]) pixels from where it went down. */
     public fun dragOwner(dx: Double, dy: Double, touchSlop: Double): Drag {
         val ax = abs(dx)
         val ay = abs(dy)
-        if (ax <= touchSlop && ay <= touchSlop) return Drag.Undecided
-        if (ax >= ay) return if (overflowsHorizontally) Drag.Horizontal else Drag.Parent
+        if (ax <= touchSlop && ay <= touchSlop) return Drag.UNDECIDED
+        if (ax >= ay) return if (overflowsHorizontally) Drag.HORIZONTAL else Drag.PARENT
         // A finger moving up (dy < 0) brings in what is below.
-        return if (canPanVertically(if (dy < 0.0) 1 else -1)) Drag.Vertical else Drag.Parent
+        return if (canPanVertically(if (dy < 0.0) 1 else -1)) Drag.VERTICAL else Drag.PARENT
     }
 
     /** How far the content can scroll right (down) from its left (top) edge, in pixels: a fling's range. */

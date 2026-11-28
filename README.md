@@ -141,7 +141,7 @@ Rendering runs off the main thread, one render at a time; a newer text replaces 
 One look for now (neo-lite, after Mermaid 12.2.0's neo look, in light and dark), set through `MermaidStyle`:
 
 ```kotlin
-Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.Dark, fontSize = 16.0))
+Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.DARK, fontSize = 16.0))
 view.style = MermaidStyle(drawBackground = false)
 ```
 
@@ -155,7 +155,7 @@ view.style = MermaidStyle(font: .named("Avenir Next"))
 Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed Mermaid's own theme derivation (a port of Mermaid 12.2.0 and its colour library, khroma), so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning and the default stays.
 
 ```kotlin
-MermaidStyle(colors = mapOf(MermaidToken.PrimaryColor to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
+MermaidStyle(colors = mapOf(MermaidToken.PRIMARY_COLOR to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
 ```
 
 ```swift

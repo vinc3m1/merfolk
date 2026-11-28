@@ -47,7 +47,7 @@ class ListScrollTest {
     private fun launch(kind: ListActivity.Kind): ActivityScenario<ListActivity> =
         ActivityScenario.launch<ListActivity>(
             // As authored, so that the wide rows pan sideways.
-            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AsAuthored),
+            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED),
         ).also { scenario = it }
 
     private fun <T> onMain(block: () -> T): T {

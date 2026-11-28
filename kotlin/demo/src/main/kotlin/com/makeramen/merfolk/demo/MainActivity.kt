@@ -65,10 +65,10 @@ class MainActivity : ComponentActivity() {
     var variant by mutableStateOf(Variant.Both)
 
     /** The initial fit of every diagram on this screen: readable (the default) or the whole diagram. */
-    var fit by mutableStateOf(MermaidFit.Readable)
+    var fit by mutableStateOf(MermaidFit.READABLE)
 
     /** Whether every diagram on this screen is laid out for its width (the default) or as authored. */
-    var adaptation by mutableStateOf(MermaidAdaptation.Adaptive)
+    var adaptation by mutableStateOf(MermaidAdaptation.ADAPTIVE)
 
     /** When set, only the sample with this id is shown (tests and screenshots). */
     var only: String? = null
@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun DemoScreen() {
         val dark = darkOverride ?: isSystemInDarkTheme()
-        val style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.Dark else MermaidColorScheme.Light)
+        val style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.DARK else MermaidColorScheme.LIGHT)
         val zoom = MermaidZoom(fit = fit)
         MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
             Surface(Modifier.fillMaxSize()) {
@@ -132,14 +132,14 @@ class MainActivity : ComponentActivity() {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (f in MermaidFit.entries) {
-                            FilterChip(selected = fit == f, onClick = { fit = f }, label = { Text(if (f == MermaidFit.Readable) "Readable" else "Fit width") })
+                            FilterChip(selected = fit == f, onClick = { fit = f }, label = { Text(if (f == MermaidFit.READABLE) "Readable" else "Fit width") })
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (a in MermaidAdaptation.entries) {
                             FilterChip(
                                 selected = adaptation == a, onClick = { adaptation = a },
-                                label = { Text(when (a) { MermaidAdaptation.Adaptive -> "Adapt to width"; MermaidAdaptation.AsAuthored -> "As authored"; MermaidAdaptation.Transcript -> "Transcript" }) },
+                                label = { Text(when (a) { MermaidAdaptation.ADAPTIVE -> "Adapt to width"; MermaidAdaptation.AS_AUTHORED -> "As authored"; MermaidAdaptation.TRANSCRIPT -> "Transcript" }) },
                                 modifier = Modifier.testTag("adaptation:${a.name}"),
                             )
                         }
@@ -294,20 +294,20 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ADAPTATION = "adaptation"
 
         private fun note(kind: MermaidAdaptationKind): String = when (kind) {
-            MermaidAdaptationKind.CompactSpacing -> "tighter spacing"
-            MermaidAdaptationKind.WrapLabels -> "narrower labels"
-            MermaidAdaptationKind.NarrowNodes -> "narrower nodes"
-            MermaidAdaptationKind.FlipDirection -> "runs down"
-            MermaidAdaptationKind.HideFooter -> "participants pinned on top"
-            MermaidAdaptationKind.LegendBelow -> "legend below"
-            MermaidAdaptationKind.PinnedColumn -> "task names pinned on the left"
-            MermaidAdaptationKind.StackTasks -> "tasks stacked"
-            MermaidAdaptationKind.FitChart -> "chart fitted to the width"
-            MermaidAdaptationKind.ReflowColumns -> "fewer columns"
-            MermaidAdaptationKind.SplitRows -> "rows split to fewer bits"
-            MermaidAdaptationKind.TurnGrid -> "grid turned to run down"
-            MermaidAdaptationKind.StackColumns -> "columns stacked"
-            MermaidAdaptationKind.WrapRows -> "rows wrapped to the width"
+            MermaidAdaptationKind.COMPACT_SPACING -> "tighter spacing"
+            MermaidAdaptationKind.WRAP_LABELS -> "narrower labels"
+            MermaidAdaptationKind.NARROW_NODES -> "narrower nodes"
+            MermaidAdaptationKind.FLIP_DIRECTION -> "runs down"
+            MermaidAdaptationKind.HIDE_FOOTER -> "participants pinned on top"
+            MermaidAdaptationKind.LEGEND_BELOW -> "legend below"
+            MermaidAdaptationKind.PINNED_COLUMN -> "task names pinned on the left"
+            MermaidAdaptationKind.STACK_TASKS -> "tasks stacked"
+            MermaidAdaptationKind.FIT_CHART -> "chart fitted to the width"
+            MermaidAdaptationKind.REFLOW_COLUMNS -> "fewer columns"
+            MermaidAdaptationKind.SPLIT_ROWS -> "rows split to fewer bits"
+            MermaidAdaptationKind.TURN_GRID -> "grid turned to run down"
+            MermaidAdaptationKind.STACK_COLUMNS -> "columns stacked"
+            MermaidAdaptationKind.WRAP_ROWS -> "rows wrapped to the width"
         }
 
         fun viewTag(id: String): String = "view:$id"

@@ -76,11 +76,11 @@ class ZoomScreenshots {
             .putExtra(MainActivity.EXTRA_DARK, false)
             .putExtra(MainActivity.EXTRA_FIT, fit.name)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
-            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AsAuthored.name)
+            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AS_AUTHORED.name)
         ActivityScenario.launch<MainActivity>(intent).use { s ->
             Thread.sleep(2_000)
             shot("$prefix-1-initial")
-            if (fit == MermaidFit.Width || variant == Variant.Compose) return
+            if (fit == MermaidFit.WIDTH || variant == Variant.Compose) return
             var view: View? = null
             s.onActivity { a ->
                 view = if (variant == Variant.View) a.window.decorView.findViewWithTag(MainActivity.viewTag("lr")) else a.window.decorView
@@ -108,17 +108,17 @@ class ZoomScreenshots {
     @Test
     fun mainScreenShots() {
         assumeTrue(requested())
-        mainScreen(Variant.View, MermaidFit.Width, "view-before-fit-width")
-        mainScreen(Variant.View, MermaidFit.Readable, "view-after-readable")
-        mainScreen(Variant.Compose, MermaidFit.Width, "compose-before-fit-width")
-        mainScreen(Variant.Compose, MermaidFit.Readable, "compose-after-readable")
+        mainScreen(Variant.View, MermaidFit.WIDTH, "view-before-fit-width")
+        mainScreen(Variant.View, MermaidFit.READABLE, "view-after-readable")
+        mainScreen(Variant.Compose, MermaidFit.WIDTH, "compose-before-fit-width")
+        mainScreen(Variant.Compose, MermaidFit.READABLE, "compose-after-readable")
     }
 
     @Test
     fun listShots() {
         assumeTrue(requested())
         for (kind in ListActivity.Kind.entries) {
-            ActivityScenario.launch<ListActivity>(ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AsAuthored)).use { s ->
+            ActivityScenario.launch<ListActivity>(ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED)).use { s ->
                 Thread.sleep(2_500)
                 touch.swipe(540f, 1900f, 540f, 1300f, hold = true)
                 shot("list-${kind.name}-1-scrolled")

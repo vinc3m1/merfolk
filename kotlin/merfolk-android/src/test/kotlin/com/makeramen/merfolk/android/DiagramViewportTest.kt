@@ -11,7 +11,7 @@ import org.junit.Test
 // Pan and zoom maths, and hit testing and accessibility bounds under a transform, on the JVM.
 class DiagramViewportTest {
     private val readable = MermaidZoom()
-    private val width = MermaidZoom(fit = MermaidFit.Width)
+    private val width = MermaidZoom(fit = MermaidFit.WIDTH)
 
     /** A 1000 x 200 dp diagram at density 2 in a 400 x [h] px box, anchored at its left middle. */
     private fun wide(options: MermaidZoom = readable, h: Int = 400): DiagramViewport = DiagramViewport().apply {
@@ -149,7 +149,7 @@ class DiagramViewportTest {
 
     @Test
     fun withGesturesOffTheFitIsFixed() {
-        val v = wide(MermaidZoom.Fixed)
+        val v = wide(MermaidZoom.FIXED)
         assertEquals(v.fitZoom, v.minZoom, 0.0)
         assertEquals(v.fitZoom, v.maxZoom, 0.0)
         v.zoomBy(2.0, 0.0, 0.0)
@@ -215,17 +215,17 @@ class DiagramViewportTest {
     @Test
     fun dragsPickAnOwnerOnceTheyPassTheSlop() {
         val v = wide()
-        assertEquals(DiagramViewport.Drag.Undecided, v.dragOwner(5.0, 5.0, 8.0))
-        assertEquals(DiagramViewport.Drag.Horizontal, v.dragOwner(-20.0, 5.0, 8.0))
+        assertEquals(DiagramViewport.Drag.UNDECIDED, v.dragOwner(5.0, 5.0, 8.0))
+        assertEquals(DiagramViewport.Drag.HORIZONTAL, v.dragOwner(-20.0, 5.0, 8.0))
         // At the readable fit nothing overflows vertically: the list scrolls.
-        assertEquals(DiagramViewport.Drag.Parent, v.dragOwner(2.0, -20.0, 8.0))
+        assertEquals(DiagramViewport.Drag.PARENT, v.dragOwner(2.0, -20.0, 8.0))
         // Zoomed in, the view pans vertically until the edge in that direction.
         v.zoomTo(2.0, 0.0, 0.0)
-        assertEquals(DiagramViewport.Drag.Vertical, v.dragOwner(2.0, -20.0, 8.0))
-        assertEquals(DiagramViewport.Drag.Parent, v.dragOwner(2.0, 20.0, 8.0)) // already at the top
+        assertEquals(DiagramViewport.Drag.VERTICAL, v.dragOwner(2.0, -20.0, 8.0))
+        assertEquals(DiagramViewport.Drag.PARENT, v.dragOwner(2.0, 20.0, 8.0)) // already at the top
         // Fit width: nothing overflows, every drag goes to the parent.
         val f = wide(width)
-        assertEquals(DiagramViewport.Drag.Parent, f.dragOwner(-20.0, 5.0, 8.0))
+        assertEquals(DiagramViewport.Drag.PARENT, f.dragOwner(-20.0, 5.0, 8.0))
     }
 
     @Test
@@ -247,7 +247,7 @@ class DiagramViewportTest {
             fun open(direction: String): DiagramViewport {
                 val body = if (wrapped) "  subgraph S[Everything]\n    $chain\n  end\n" else "  $chain\n"
                 val d = diagram("flowchart $direction\n$body")
-                if (wrapped) assertEquals(MermaidElementKind.Cluster, d.elements.first().kind)
+                if (wrapped) assertEquals(MermaidElementKind.CLUSTER, d.elements.first().kind)
                 return DiagramViewport().apply { update(d, 2f, 400, 2000, 14.0, readable) }
             }
             val lr = open("LR")
@@ -267,7 +267,7 @@ class DiagramViewportTest {
         v.zoomTo(2.5, 150.0, 100.0)
         v.panBy(-200.0, -40.0)
         val fit = v.fit()
-        for (e in d.elements.filter { it.kind == MermaidElementKind.Node }) {
+        for (e in d.elements.filter { it.kind == MermaidElementKind.NODE }) {
             val x = fit.toViewX(e.left + e.width / 2)
             val y = fit.toViewY(e.top + e.height / 2)
             assertEquals(e.id, fit.hitTest(d, x, y, 0f)?.id)
@@ -293,7 +293,7 @@ class DiagramViewportTest {
         assertEquals((before[2] - before[0]) * 2f, after[2] - after[0], 1e-3f)
         assertEquals(v.panX.toFloat() + (a.left * v.scale).toFloat(), after[0], 1e-3f)
         // A straight edge still gets 12 dp on screen across it, at any zoom.
-        val edge = d.elements.first { it.kind == MermaidElementKind.Edge }
+        val edge = d.elements.first { it.kind == MermaidElementKind.EDGE }
         val b = v.fit().viewBounds(edge, 12f)
         assertTrue(b[3] - b[1] >= 12f * 2f - 1e-3f)
     }

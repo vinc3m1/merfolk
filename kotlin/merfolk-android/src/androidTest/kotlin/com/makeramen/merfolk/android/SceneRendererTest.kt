@@ -207,7 +207,7 @@ class SceneRendererTest {
         val renderer = SceneRenderer(measurer)
         val red = Color.rgb(0xd0, 0x20, 0x20)
         val blue = Color.rgb(0x20, 0x40, 0xd0)
-        val styled = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(red, blue)))
+        val styled = MermaidStyle(colors = mapOf(MermaidToken.MAIN_BKG to MermaidColor(red, blue)))
         for (dark in listOf(false, true, false)) {
             val bitmap = Bitmap.createBitmap(d.width.toInt() + 1, d.height.toInt() + 1, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
@@ -392,7 +392,7 @@ class SceneRendererTest {
             assertEquals(2, texts.getValue("Bold and code").spans.size)
             assertTrue(texts.getValue("שלום עולם").lines.all { it.rtl })
             for (element in d.elements) {
-                if (element.kind != MermaidElementKind.Node) continue
+                if (element.kind != MermaidElementKind.NODE) continue
                 var text = 0
                 var red = 0
                 for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {

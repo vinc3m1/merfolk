@@ -62,10 +62,10 @@ class MermaidComposeZoomTest {
             Column(Modifier.padding(16.dp)) {
                 Mermaid(
                     source = source,
-                    style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                    style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
                     zoom = zoom,
                     // As authored, so that it is wider than a phone and pans.
-                    adaptation = MermaidAdaptation.AsAuthored,
+                    adaptation = MermaidAdaptation.AS_AUTHORED,
                     onTap = { tapped = it },
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),
@@ -164,7 +164,7 @@ class MermaidComposeZoomTest {
     @Test
     fun withGesturesOffTheWholeDiagramShowsAndATapIsImmediate() {
         setUp()
-        rule.runOnIdle { zoom = MermaidZoom.Fixed }
+        rule.runOnIdle { zoom = MermaidZoom.FIXED }
         rule.waitForIdle()
         // No pan, no scroll range, no zoom actions.
         val config = diagramNode.fetchSemanticsNode().config

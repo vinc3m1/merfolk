@@ -102,7 +102,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
  *   resets the zoom and pan.
  * @param adaptation whether the diagram is laid out for the width the composable is given
- *   ([MermaidAdaptation.Adaptive], the default: tighter spacing, narrower labels and a left-to-right
+ *   ([MermaidAdaptation.ADAPTIVE], the default: tighter spacing, narrower labels and a left-to-right
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
  *   source asks. The width is read inside [modifier], so padding there is left out of it.
  * @param now the time a Gantt chart's today line marks, in milliseconds since the epoch
@@ -124,7 +124,7 @@ public fun Mermaid(
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
-    adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
+    adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE,
     now: Long? = null,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
@@ -225,7 +225,7 @@ public fun rememberMermaidState(
     source: String,
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
-    target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
 ): MermaidState {
     val measurer = rememberMeasurer(style)
     val holder = remember {
@@ -292,9 +292,9 @@ public fun MermaidColor(light: Color, dark: Color = light): MermaidColor = Merma
 
 @Composable
 private fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
-    MermaidColorScheme.Automatic -> isSystemInDarkTheme()
-    MermaidColorScheme.Light -> false
-    MermaidColorScheme.Dark -> true
+    MermaidColorScheme.AUTOMATIC -> isSystemInDarkTheme()
+    MermaidColorScheme.LIGHT -> false
+    MermaidColorScheme.DARK -> true
 }
 
 @Composable

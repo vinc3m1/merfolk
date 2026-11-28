@@ -102,7 +102,7 @@ public class MermaidView @JvmOverloads constructor(
     public var zoom: MermaidZoom = MermaidZoom()
         set(value) {
             if (field == value) return
-            val replan = field.minTextSize != value.minTextSize && adaptation == MermaidAdaptation.Adaptive
+            val replan = field.minTextSize != value.minTextSize && adaptation == MermaidAdaptation.ADAPTIVE
             field = value
             if (replan) submit()
             stopMotion()
@@ -114,10 +114,10 @@ public class MermaidView @JvmOverloads constructor(
         }
 
     /**
-     * Whether the diagram is laid out for the view's width ([MermaidAdaptation.Adaptive], the default)
-     * or exactly as the source asks ([MermaidAdaptation.AsAuthored]). Changing it renders again.
+     * Whether the diagram is laid out for the view's width ([MermaidAdaptation.ADAPTIVE], the default)
+     * or exactly as the source asks ([MermaidAdaptation.AS_AUTHORED]). Changing it renders again.
      */
-    public var adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive
+    public var adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE
         set(value) {
             if (field == value) return
             field = value
@@ -194,7 +194,7 @@ public class MermaidView @JvmOverloads constructor(
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val maxFlingVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity
-    private var drag = DiagramViewport.Drag.Undecided
+    private var drag = DiagramViewport.Drag.UNDECIDED
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
     private var downY = 0f
@@ -283,7 +283,7 @@ public class MermaidView @JvmOverloads constructor(
      * measure to know the width.
      */
     private fun target(): MermaidLayoutTarget? = when {
-        adaptation == MermaidAdaptation.AsAuthored -> MermaidLayoutTarget.AsAuthored.withClock(now)
+        adaptation == MermaidAdaptation.AS_AUTHORED -> MermaidLayoutTarget.AS_AUTHORED.withClock(now)
         availableWidthDp.isNaN() -> null
         else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize).withClock(now)
     }
@@ -604,7 +604,7 @@ public class MermaidView @JvmOverloads constructor(
             scaledThisGesture = false
             multiTouch = false
             inDoubleTap = false
-            drag = DiagramViewport.Drag.Undecided
+            drag = DiagramViewport.Drag.UNDECIDED
             activePointerId = event.getPointerId(0)
             downX = event.x
             downY = event.y
@@ -647,10 +647,10 @@ public class MermaidView @JvmOverloads constructor(
                     lastY = event.getY(active)
                 }
                 // The finger left after a pinch keeps panning.
-                if (scaledThisGesture) drag = DiagramViewport.Drag.Horizontal
+                if (scaledThisGesture) drag = DiagramViewport.Drag.HORIZONTAL
             }
             MotionEvent.ACTION_UP -> {
-                val owned = drag == DiagramViewport.Drag.Horizontal || drag == DiagramViewport.Drag.Vertical
+                val owned = drag == DiagramViewport.Drag.HORIZONTAL || drag == DiagramViewport.Drag.VERTICAL
                 val tracker = velocityTracker
                 if (owned && tracker != null && !scaledThisGesture) {
                     tracker.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
@@ -716,20 +716,20 @@ public class MermaidView @JvmOverloads constructor(
         if (index < 0) return
         val x = event.getX(index)
         val y = event.getY(index)
-        if (drag == DiagramViewport.Drag.Undecided) {
+        if (drag == DiagramViewport.Drag.UNDECIDED) {
             drag = v.dragOwner((x - downX).toDouble(), (y - downY).toDouble(), touchSlop.toDouble())
-            if (drag == DiagramViewport.Drag.Horizontal || drag == DiagramViewport.Drag.Vertical) {
+            if (drag == DiagramViewport.Drag.HORIZONTAL || drag == DiagramViewport.Drag.VERTICAL) {
                 // Ours from here: the list must not take it.
                 parent?.requestDisallowInterceptTouchEvent(true)
                 lastX = x
                 lastY = y
-            } else if (drag == DiagramViewport.Drag.Parent) {
+            } else if (drag == DiagramViewport.Drag.PARENT) {
                 // Held back on the way down; the list takes it on the next move.
                 parent?.requestDisallowInterceptTouchEvent(false)
             }
             return
         }
-        if (drag != DiagramViewport.Drag.Horizontal && drag != DiagramViewport.Drag.Vertical) return
+        if (drag != DiagramViewport.Drag.HORIZONTAL && drag != DiagramViewport.Drag.VERTICAL) return
         var dx = x - lastX
         var dy = y - lastY
         lastX = x
@@ -749,7 +749,7 @@ public class MermaidView @JvmOverloads constructor(
                 EdgeEffectCompat.onPullDistance(edgeRight, -restX / width, y / height.coerceAtLeast(1))
             }
         }
-        if (drag == DiagramViewport.Drag.Vertical && abs(restY) >= 1f && abs(used[1]) < 0.5) {
+        if (drag == DiagramViewport.Drag.VERTICAL && abs(restY) >= 1f && abs(used[1]) < 0.5) {
             // At the edge: hand the rest of the drag to a scrolling parent, or glow if there is none.
             parent?.requestDisallowInterceptTouchEvent(false)
             if (restY > 0f) {
@@ -776,7 +776,7 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     private fun endDrag() {
-        drag = DiagramViewport.Drag.Undecided
+        drag = DiagramViewport.Drag.UNDECIDED
         activePointerId = MotionEvent.INVALID_POINTER_ID
         var glowing = false
         for (edge in arrayOf(edgeLeft, edgeRight, edgeTop, edgeBottom)) {
@@ -1037,9 +1037,9 @@ public class MermaidView @JvmOverloads constructor(
             node.contentDescription = element.label
             node.className = View::class.java.name
             node.roleDescription = when (element.kind) {
-                MermaidElementKind.Node -> "node"
-                MermaidElementKind.Edge -> "connection"
-                MermaidElementKind.Cluster -> "group"
+                MermaidElementKind.NODE -> "node"
+                MermaidElementKind.EDGE -> "connection"
+                MermaidElementKind.CLUSTER -> "group"
             }
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             node.isClickable = true

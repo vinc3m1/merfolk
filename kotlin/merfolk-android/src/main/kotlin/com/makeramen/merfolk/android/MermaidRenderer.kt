@@ -118,7 +118,7 @@ internal data class RenderKey(
     val direction: FlowDirection?,
     val fingerprint: String,
     val fontSize: Double,
-    val target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    val target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     val priorFlipped: Boolean = false,
     val hold: Boolean = false,
 )
@@ -201,7 +201,7 @@ internal object RenderPipeline {
         measurer: TextMeasurer,
         style: MermaidStyle,
         control: Control = Control(),
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): RenderResult {
         val step = StreamingSession(merfolk).update(source, true) as StreamStep.Render
         return render(step.request, MermaidRendering.key(step.request, measurer, style, target), measurer, style.theme(), control)
@@ -313,7 +313,7 @@ public object MermaidRendering {
         measurer: StaticLayoutTextMeasurer,
         style: MermaidStyle,
         current: MermaidState,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): MermaidState? {
         val key = key(request.core, measurer, style, target, prior(request, current))
         val result = RenderPipeline.quick(request.core, key, request.stream) ?: return null
@@ -326,7 +326,7 @@ public object MermaidRendering {
      */
     @JvmStatic
     @JvmOverloads
-    public fun pending(request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored): MermaidState =
+    public fun pending(request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED): MermaidState =
         if (current is MermaidState.Placeholder) {
             MermaidState.Placeholder(EstimatedSize.of(request.core.model, target.viewport(streaming = false), target.policy))
         } else {
@@ -343,14 +343,14 @@ public object MermaidRendering {
         measurer: StaticLayoutTextMeasurer,
         style: MermaidStyle,
         current: MermaidState,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): MermaidState = next(renderResult(request.core, measurer, style, target, prior(request, current), request.stream), request.isComplete, current)
 
     internal suspend fun renderResult(
         request: StreamRequest,
         measurer: TextMeasurer,
         style: MermaidStyle,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
         prior: AdaptationDecision? = null,
         stream: Long = 0L,
     ): RenderResult {
@@ -369,7 +369,7 @@ public object MermaidRendering {
         request: StreamRequest,
         measurer: TextMeasurer,
         style: MermaidStyle,
-        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
         prior: AdaptationDecision? = null,
     ): RenderKey {
         val direction = request.model?.direction

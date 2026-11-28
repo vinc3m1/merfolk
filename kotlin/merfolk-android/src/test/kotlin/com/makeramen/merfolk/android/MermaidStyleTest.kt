@@ -18,7 +18,7 @@ class MermaidStyleTest {
 
     @Test
     fun aHostColourSetsItsTokenPerScheme() {
-        val style = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(0xffff0000.toInt(), 0x800000ff.toInt())))
+        val style = MermaidStyle(colors = mapOf(MermaidToken.MAIN_BKG to MermaidColor(0xffff0000.toInt(), 0x800000ff.toInt())))
         assertEquals("#ff0000ff", hex(style, false, "mainBkg"))
         assertEquals("#0000ff80", hex(style, true, "mainBkg"))
         // The rest is neo-lite's.
@@ -31,14 +31,14 @@ class MermaidStyleTest {
     @Test
     fun aHostSeedChangesDerivedTokens() {
         // lineColor is invert(background) in Mermaid's derivation.
-        val style = MermaidStyle(colors = mapOf(MermaidToken.Background to MermaidColor(0xff000000.toInt())))
+        val style = MermaidStyle(colors = mapOf(MermaidToken.BACKGROUND to MermaidColor(0xff000000.toInt())))
         assertEquals("#000000ff", hex(style, false, "background"))
         assertEquals("#ffffffff", hex(style, false, "lineColor"))
     }
 
     @Test
     fun theShadowCanBeTurnedOff() {
-        val style = MermaidStyle(colors = mapOf(MermaidToken.ShadowColor to MermaidColor(0)))
+        val style = MermaidStyle(colors = mapOf(MermaidToken.SHADOW_COLOR to MermaidColor(0)))
         assertEquals("#00000000", hex(style, false, "shadowColor"))
         assertEquals("#00000000", hex(style, true, "shadowColor"))
     }

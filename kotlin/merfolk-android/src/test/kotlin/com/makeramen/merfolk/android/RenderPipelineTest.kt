@@ -37,7 +37,7 @@ class RenderPipelineTest {
         assertTrue(d.width > 0.0 && d.height > 0.0)
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), d.elements.map { it.id })
         assertEquals(listOf(0, 1, 2), d.elements.map { it.order })
-        assertEquals(MermaidElementKind.Edge, d.elements[2].kind)
+        assertEquals(MermaidElementKind.EDGE, d.elements[2].kind)
         assertEquals("Flowchart, 2 nodes, 1 connection", d.summary)
         assertFalse(d.isPartial)
         // The edge's label box is inside its bounds; nodes have none.
@@ -56,7 +56,7 @@ class RenderPipelineTest {
         val result = render("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n")
         result as RenderResult.Ready
         val d = result.diagram
-        assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.Edge }.map { it.id })
+        assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.EDGE }.map { it.id })
         assertEquals("Flowchart, 4 nodes, 2 connections", d.summary)
     }
 
@@ -136,10 +136,10 @@ class RenderPipelineTest {
         // guessed running down, as the planner will draw it.
         val chain = "flowchart LR\n  A --> B --> C\n"
         val lr = assertNotNullAnd(MermaidStream().update(chain, true))
-        val adapted = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.Adaptive)) as MermaidState.Placeholder
+        val adapted = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.ADAPTIVE)) as MermaidState.Placeholder
         assertEquals(Merfolk().estimatedSize(chain, 284.0), adapted.estimate)
         assertEquals(EstimatedSize(168.0, 212.5), adapted.estimate)
-        val authored = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.AsAuthored)) as MermaidState.Placeholder
+        val authored = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.AS_AUTHORED)) as MermaidState.Placeholder
         assertEquals(Merfolk().estimatedSize(chain), authored.estimate)
     }
 
@@ -148,7 +148,7 @@ class RenderPipelineTest {
         val request = assertNotNullAnd(MermaidStream().update("flowchart TD\n  x\n", true)).core
         val a = MermaidRendering.key(request, measurer, MermaidStyle())
         val b = MermaidRendering.key(request, measurer, MermaidStyle(fontSize = 18.0))
-        val c = MermaidRendering.key(request, measurer, MermaidStyle(colorScheme = MermaidColorScheme.Dark, drawBackground = false))
+        val c = MermaidRendering.key(request, measurer, MermaidStyle(colorScheme = MermaidColorScheme.DARK, drawBackground = false))
         assertTrue(a != b)
         assertEquals(a, c)
         val lr = assertNotNullAnd(MermaidStream().update("flowchart LR\n  x\n", true)).core
@@ -275,14 +275,14 @@ class RenderPipelineTest {
         assertEquals(red, MermaidStyle().palette(false, d).color(line))
         assertEquals(red, MermaidStyle().palette(true, d).color(line))
         // The source is above the host, as in Mermaid.
-        val green = MermaidStyle(colors = mapOf(MermaidToken.LineColor to MermaidColor(0xff00ff00.toInt())))
+        val green = MermaidStyle(colors = mapOf(MermaidToken.LINE_COLOR to MermaidColor(0xff00ff00.toInt())))
         assertEquals(red, green.palette(false, d).color(line))
         // A host that ignores the source theme keeps its own colours.
-        val ignoring = green.copy(sourceTheme = MermaidSourceTheme.Ignore)
+        val ignoring = green.copy(sourceTheme = MermaidSourceTheme.IGNORE)
         assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, d).color(line))
         assertEquals(
             com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line),
-            MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore).palette(false, d).color(line),
+            MermaidStyle(sourceTheme = MermaidSourceTheme.IGNORE).palette(false, d).color(line),
         )
     }
 
@@ -298,7 +298,7 @@ class RenderPipelineTest {
         assertEquals(com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff), MermaidStyle().palette(true, themed).color(actor))
         assertEquals(com.makeramen.merfolk.core.Rgba(0, 0, 0xff, 0xff), MermaidStyle().palette(true, themed).color(activation))
         // Ignored, the derived fills drop it too, as signalColor does.
-        val ignoring = MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore)
+        val ignoring = MermaidStyle(sourceTheme = MermaidSourceTheme.IGNORE)
         for (dark in listOf(false, true)) {
             val want = if (dark) plain.scene.dark else plain.scene.light
             val got = ignoring.palette(dark, themed)
@@ -309,7 +309,7 @@ class RenderPipelineTest {
         // A host actorBkg reaches the participants' fill, a host mainBkg the activations'.
         val host = MermaidStyle(colors = mapOf(MermaidToken("actorBkg") to MermaidColor(0xff123456.toInt())))
         assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), host.palette(true, plain).color(actor))
-        val main = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(0xff123456.toInt())))
+        val main = MermaidStyle(colors = mapOf(MermaidToken.MAIN_BKG to MermaidColor(0xff123456.toInt())))
         assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), main.palette(true, plain).color(activation))
     }
 

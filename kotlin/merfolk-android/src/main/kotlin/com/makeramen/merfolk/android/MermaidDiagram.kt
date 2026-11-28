@@ -10,8 +10,8 @@ import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 
-/** What kind of element was tapped or focused. A [Cluster] is a subgraph's box. */
-public enum class MermaidElementKind { Node, Edge, Cluster }
+/** What kind of element was tapped or focused. A [CLUSTER] is a subgraph's box. */
+public enum class MermaidElementKind { NODE, EDGE, CLUSTER }
 
 /** A rectangle in diagram points (dp), unscaled; [left], [top] is the top-left corner. */
 public class MermaidBounds(public val left: Double, public val top: Double, public val width: Double, public val height: Double) {
@@ -131,7 +131,7 @@ public class MermaidDiagram internal constructor(
     /**
      * What the view's adaptation changed to fit its width, in the order of [MermaidAdaptationKind].
      * Empty when the diagram is as authored. A host can offer "Show as authored" with
-     * [MermaidAdaptation.AsAuthored].
+     * [MermaidAdaptation.AS_AUTHORED].
      */
     public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.mapNotNull { MermaidAdaptationKind.of(it) }
 
@@ -199,9 +199,9 @@ public class MermaidDiagram internal constructor(
     /** A short description of the whole diagram for the container's content description. */
     public val summary: String
         get() {
-            val nodes = elements.count { it.kind == MermaidElementKind.Node }
-            val edges = elements.count { it.kind == MermaidElementKind.Edge }
-            val groups = elements.count { it.kind == MermaidElementKind.Cluster }
+            val nodes = elements.count { it.kind == MermaidElementKind.NODE }
+            val edges = elements.count { it.kind == MermaidElementKind.EDGE }
+            val groups = elements.count { it.kind == MermaidElementKind.CLUSTER }
             return "Flowchart, $nodes ${if (nodes == 1) "node" else "nodes"}, " +
                 "$edges ${if (edges == 1) "connection" else "connections"}" +
                 (if (groups == 0) "" else ", $groups ${if (groups == 1) "group" else "groups"}")
@@ -212,9 +212,9 @@ public class MermaidDiagram internal constructor(
             MermaidElement(
                 it.id,
                 when (it.kind) {
-                    ElementKind.NODE -> MermaidElementKind.Node
-                    ElementKind.EDGE -> MermaidElementKind.Edge
-                    ElementKind.CLUSTER -> MermaidElementKind.Cluster
+                    ElementKind.NODE -> MermaidElementKind.NODE
+                    ElementKind.EDGE -> MermaidElementKind.EDGE
+                    ElementKind.CLUSTER -> MermaidElementKind.CLUSTER
                 },
                 it.accessibilityLabel,
                 it.bounds.x, it.bounds.y, it.bounds.width, it.bounds.height,

@@ -7,18 +7,18 @@ sections 8 and 9.
 
 ## Laid out for the width
 
-By default both views lay the diagram out for their width (`adaptation = MermaidAdaptation.Adaptive`;
+By default both views lay the diagram out for their width (`adaptation = MermaidAdaptation.ADAPTIVE`;
 `Mermaid(adaptation = …)`): when it would not be readable at that width, the core's planner tightens
 the spacing, wraps long labels narrower and turns a left-to-right flowchart to run down, only as far
 as needed. `MermaidView` reads its content width in `onMeasure`, `Mermaid()` the width inside its
 `modifier`; both plan per width class, so a small resize only rescales, and a diagram seen before
-draws from the cache in the same layout pass. `MermaidAdaptation.AsAuthored` lays it out as the
+draws from the cache in the same layout pass. `MermaidAdaptation.AS_AUTHORED` lays it out as the
 source asks; `MermaidDiagram.adaptations` says what changed. The rules are in
 [docs/design/2026-11-21-phone-fit-planner-tier-1.md](../../docs/design/2026-11-21-phone-fit-planner-tier-1.md).
 Pan and zoom below apply to whatever layout results.
 
 A Gantt chart on a phone keeps its task names in a column at the left and its time axis at the top
-while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PinnedColumn`); both
+while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PINNED_COLUMN`); both
 views draw the pinned column and axis again over the chart as it pans, in the view or in a scrolling
 parent (`SceneRenderer.drawStickyHeader`, then `drawStickyColumn`, for a custom view). merfolk never
 reads the clock: a Gantt chart's today line shows only when the host passes the time
@@ -47,7 +47,7 @@ rebuild the scene, and the view keeps its size while the user zooms. Tests check
 | `maxZoom` | 4 | The most a pinch or double tap enlarges, relative to the natural size (1 = one diagram point per dp). |
 | `gestures` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
 
-`MermaidZoom.Fixed` is fit width with no gestures, for thumbnails.
+`MermaidZoom.FIXED` is fit width with no gestures, for thumbnails.
 
 Why readable by default: fitting the width shrinks a wide left-to-right chart to about 6 sp on a
 phone, too small to read. With the readable fit the view is never wider than its parent offers;

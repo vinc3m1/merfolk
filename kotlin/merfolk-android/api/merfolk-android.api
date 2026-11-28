@@ -62,40 +62,40 @@ public final class com/makeramen/merfolk/android/DiagramViewport {
 }
 
 public final class com/makeramen/merfolk/android/DiagramViewport$Drag : java/lang/Enum {
-	public static final field Horizontal Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
-	public static final field Parent Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
-	public static final field Undecided Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
-	public static final field Vertical Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field HORIZONTAL Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field PARENT Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field UNDECIDED Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field VERTICAL Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
 	public static fun values ()[Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
 }
 
 public final class com/makeramen/merfolk/android/MermaidAdaptation : java/lang/Enum {
-	public static final field Adaptive Lcom/makeramen/merfolk/android/MermaidAdaptation;
-	public static final field AsAuthored Lcom/makeramen/merfolk/android/MermaidAdaptation;
-	public static final field Transcript Lcom/makeramen/merfolk/android/MermaidAdaptation;
+	public static final field ADAPTIVE Lcom/makeramen/merfolk/android/MermaidAdaptation;
+	public static final field AS_AUTHORED Lcom/makeramen/merfolk/android/MermaidAdaptation;
+	public static final field TRANSCRIPT Lcom/makeramen/merfolk/android/MermaidAdaptation;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptation;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidAdaptation;
 }
 
 public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/lang/Enum {
-	public static final field CompactSpacing Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field COMPACT_SPACING Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidAdaptationKind$Companion;
-	public static final field FitChart Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field FlipDirection Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field HideFooter Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field LegendBelow Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field NarrowNodes Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field PinnedColumn Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field ReflowColumns Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field SplitRows Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field StackColumns Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field StackTasks Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field TurnGrid Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field WrapLabels Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static final field WrapRows Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field FIT_CHART Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field FLIP_DIRECTION Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field HIDE_FOOTER Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field LEGEND_BELOW Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field NARROW_NODES Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field PINNED_COLUMN Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field REFLOW_COLUMNS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field SPLIT_ROWS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field STACK_COLUMNS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field STACK_TASKS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field TURN_GRID Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field WRAP_LABELS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field WRAP_ROWS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getId ()Ljava/lang/String;
 	public static final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
@@ -133,9 +133,9 @@ public final class com/makeramen/merfolk/android/MermaidColor {
 }
 
 public final class com/makeramen/merfolk/android/MermaidColorScheme : java/lang/Enum {
-	public static final field Automatic Lcom/makeramen/merfolk/android/MermaidColorScheme;
-	public static final field Dark Lcom/makeramen/merfolk/android/MermaidColorScheme;
-	public static final field Light Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static final field AUTOMATIC Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static final field DARK Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static final field LIGHT Lcom/makeramen/merfolk/android/MermaidColorScheme;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidColorScheme;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidColorScheme;
@@ -188,17 +188,17 @@ public final class com/makeramen/merfolk/android/MermaidElement {
 }
 
 public final class com/makeramen/merfolk/android/MermaidElementKind : java/lang/Enum {
-	public static final field Cluster Lcom/makeramen/merfolk/android/MermaidElementKind;
-	public static final field Edge Lcom/makeramen/merfolk/android/MermaidElementKind;
-	public static final field Node Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static final field CLUSTER Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static final field EDGE Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static final field NODE Lcom/makeramen/merfolk/android/MermaidElementKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidElementKind;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidElementKind;
 }
 
 public final class com/makeramen/merfolk/android/MermaidFit : java/lang/Enum {
-	public static final field Readable Lcom/makeramen/merfolk/android/MermaidFit;
-	public static final field Width Lcom/makeramen/merfolk/android/MermaidFit;
+	public static final field READABLE Lcom/makeramen/merfolk/android/MermaidFit;
+	public static final field WIDTH Lcom/makeramen/merfolk/android/MermaidFit;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidFit;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidFit;
@@ -225,7 +225,7 @@ public final class com/makeramen/merfolk/android/MermaidFont$System : com/makera
 }
 
 public final class com/makeramen/merfolk/android/MermaidLayoutTarget {
-	public static final field AsAuthored Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
+	public static final field AS_AUTHORED Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidLayoutTarget$Companion;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getWidthClassName ()Ljava/lang/String;
@@ -263,8 +263,8 @@ public final class com/makeramen/merfolk/android/MermaidRequest {
 }
 
 public final class com/makeramen/merfolk/android/MermaidSourceTheme : java/lang/Enum {
-	public static final field Honor Lcom/makeramen/merfolk/android/MermaidSourceTheme;
-	public static final field Ignore Lcom/makeramen/merfolk/android/MermaidSourceTheme;
+	public static final field HONOR Lcom/makeramen/merfolk/android/MermaidSourceTheme;
+	public static final field IGNORE Lcom/makeramen/merfolk/android/MermaidSourceTheme;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidSourceTheme;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidSourceTheme;
@@ -371,21 +371,21 @@ public final class com/makeramen/merfolk/android/MermaidToken {
 public final class com/makeramen/merfolk/android/MermaidToken$Companion {
 	public final fun borderColor-m0UUiC4 (I)Ljava/lang/String;
 	public final fun clusterFill-m0UUiC4 (I)Ljava/lang/String;
-	public final fun getBackground-bOZCMG8 ()Ljava/lang/String;
-	public final fun getClusterBkg-bOZCMG8 ()Ljava/lang/String;
-	public final fun getClusterBorder-bOZCMG8 ()Ljava/lang/String;
-	public final fun getEdgeLabelBackground-bOZCMG8 ()Ljava/lang/String;
-	public final fun getLineColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getMainBkg-bOZCMG8 ()Ljava/lang/String;
-	public final fun getNodeBorder-bOZCMG8 ()Ljava/lang/String;
-	public final fun getNodeTextColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getPrimaryBorderColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getPrimaryColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getPrimaryTextColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getSecondaryColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getShadowColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getTertiaryColor-bOZCMG8 ()Ljava/lang/String;
-	public final fun getTitleColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getBACKGROUND-bOZCMG8 ()Ljava/lang/String;
+	public final fun getCLUSTER_BKG-bOZCMG8 ()Ljava/lang/String;
+	public final fun getCLUSTER_BORDER-bOZCMG8 ()Ljava/lang/String;
+	public final fun getEDGE_LABEL_BACKGROUND-bOZCMG8 ()Ljava/lang/String;
+	public final fun getLINE_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getMAIN_BKG-bOZCMG8 ()Ljava/lang/String;
+	public final fun getNODE_BORDER-bOZCMG8 ()Ljava/lang/String;
+	public final fun getNODE_TEXT_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getPRIMARY_BORDER_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getPRIMARY_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getPRIMARY_TEXT_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getSECONDARY_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getSHADOW_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getTERTIARY_COLOR-bOZCMG8 ()Ljava/lang/String;
+	public final fun getTITLE_COLOR-bOZCMG8 ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/android/MermaidView : android/view/View {
@@ -431,7 +431,7 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 
 public final class com/makeramen/merfolk/android/MermaidZoom {
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidZoom$Companion;
-	public static final field Fixed Lcom/makeramen/merfolk/android/MermaidZoom;
+	public static final field FIXED Lcom/makeramen/merfolk/android/MermaidZoom;
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZ)V
 	public synthetic fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZILkotlin/jvm/internal/DefaultConstructorMarker;)V

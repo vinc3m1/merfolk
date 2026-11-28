@@ -16,7 +16,7 @@ class LayoutTargetTest {
     private val wide = "flowchart LR\n  A[Write the code] --> B[Open a pull request] --> C{Review passes?}\n" +
         "  C -->|yes| D[Merge to main] --> E([Build the release]) --> F[Ship to the store]\n" +
         "  C -->|no| G(Fix the comments) --> B\n  F --> H((Done))\n"
-    private val phone = MermaidLayoutTarget.of(358.0, MermaidAdaptation.Adaptive)
+    private val phone = MermaidLayoutTarget.of(358.0, MermaidAdaptation.ADAPTIVE)
 
     private fun ready(result: RenderResult): MermaidDiagram = (result as RenderResult.Ready).diagram
 
@@ -24,14 +24,14 @@ class LayoutTargetTest {
 
     @Test
     fun targetsAreEqualWithinAWidthClass() {
-        assertEquals(MermaidLayoutTarget.of(358.0, MermaidAdaptation.Adaptive), MermaidLayoutTarget.of(340.0, MermaidAdaptation.Adaptive))
-        assertNotEquals(MermaidLayoutTarget.of(358.0, MermaidAdaptation.Adaptive), MermaidLayoutTarget.of(360.0, MermaidAdaptation.Adaptive))
+        assertEquals(MermaidLayoutTarget.of(358.0, MermaidAdaptation.ADAPTIVE), MermaidLayoutTarget.of(340.0, MermaidAdaptation.ADAPTIVE))
+        assertNotEquals(MermaidLayoutTarget.of(358.0, MermaidAdaptation.ADAPTIVE), MermaidLayoutTarget.of(360.0, MermaidAdaptation.ADAPTIVE))
         assertEquals("w320", phone.widthClassName)
         // Nothing to adapt is as authored, whatever the width.
-        assertEquals(MermaidLayoutTarget.AsAuthored, MermaidLayoutTarget.of(358.0, MermaidAdaptation.AsAuthored))
-        assertEquals(MermaidLayoutTarget.AsAuthored, MermaidLayoutTarget.of(Double.POSITIVE_INFINITY, MermaidAdaptation.Adaptive))
-        assertEquals(MermaidLayoutTarget.AsAuthored, MermaidLayoutTarget.of(358.0, MermaidAdaptation.Adaptive, minTextSize = 0.0))
-        assertNotEquals(phone, MermaidLayoutTarget.of(358.0, MermaidAdaptation.Adaptive, minTextSize = 13.0))
+        assertEquals(MermaidLayoutTarget.AS_AUTHORED, MermaidLayoutTarget.of(358.0, MermaidAdaptation.AS_AUTHORED))
+        assertEquals(MermaidLayoutTarget.AS_AUTHORED, MermaidLayoutTarget.of(Double.POSITIVE_INFINITY, MermaidAdaptation.ADAPTIVE))
+        assertEquals(MermaidLayoutTarget.AS_AUTHORED, MermaidLayoutTarget.of(358.0, MermaidAdaptation.ADAPTIVE, minTextSize = 0.0))
+        assertNotEquals(phone, MermaidLayoutTarget.of(358.0, MermaidAdaptation.ADAPTIVE, minTextSize = 13.0))
     }
 
     @Test
@@ -39,8 +39,8 @@ class LayoutTargetTest {
         // MeasureSpec.UNSPECIFIED (a horizontal scroll view, wrap_content in a row): as authored.
         val unbounded = availableWidth(true, 0, 2.625)
         assertEquals(Double.POSITIVE_INFINITY, unbounded!!, 0.0)
-        val target = MermaidLayoutTarget.of(unbounded, MermaidAdaptation.Adaptive)
-        assertEquals(MermaidLayoutTarget.AsAuthored, target)
+        val target = MermaidLayoutTarget.of(unbounded, MermaidAdaptation.ADAPTIVE)
+        assertEquals(MermaidLayoutTarget.AS_AUTHORED, target)
         val d = ready(RenderPipeline.renderComplete(wide, measurer, style, target = target))
         assertTrue(d.adaptations.isEmpty())
         // A 0dp pass is no width at all, not the narrowest class.
@@ -53,7 +53,7 @@ class LayoutTargetTest {
     fun theWideSampleRunsDownOnAPhoneAndIsReadable() {
         val adapted = ready(RenderPipeline.renderComplete(wide, measurer, style, target = phone))
         val authored = ready(RenderPipeline.renderComplete(wide, measurer, style))
-        assertEquals(listOf(MermaidAdaptationKind.CompactSpacing, MermaidAdaptationKind.FlipDirection), adapted.adaptations)
+        assertEquals(listOf(MermaidAdaptationKind.COMPACT_SPACING, MermaidAdaptationKind.FLIP_DIRECTION), adapted.adaptations)
         assertEquals(emptyList<MermaidAdaptationKind>(), authored.adaptations)
         // Readable at 358 dp without panning: the readable fit's zoom is at least 11 / 14.
         assertTrue(adapted.width <= 358.0 * 14.0 / 11.0)
@@ -65,9 +65,9 @@ class LayoutTargetTest {
     fun theTargetIsPartOfTheCacheKey() {
         val request = need(MermaidStream().update(wide, true)).core
         val authored = MermaidRendering.key(request, measurer, style)
-        assertEquals(authored, MermaidRendering.key(request, measurer, style, MermaidLayoutTarget.AsAuthored))
+        assertEquals(authored, MermaidRendering.key(request, measurer, style, MermaidLayoutTarget.AS_AUTHORED))
         assertNotEquals(authored, MermaidRendering.key(request, measurer, style, phone))
-        assertEquals(MermaidRendering.key(request, measurer, style, phone), MermaidRendering.key(request, measurer, style, MermaidLayoutTarget.of(330.0, MermaidAdaptation.Adaptive)))
+        assertEquals(MermaidRendering.key(request, measurer, style, phone), MermaidRendering.key(request, measurer, style, MermaidLayoutTarget.of(330.0, MermaidAdaptation.ADAPTIVE)))
     }
 
     @Test
@@ -105,7 +105,7 @@ class LayoutTargetTest {
     @Test
     fun aGanttChartOnAPhoneKeepsItsTaskNamesInAPinnedColumn() {
         val d = ready(RenderPipeline.renderComplete(gantt, measurer, style, target = phone))
-        assertEquals(listOf(MermaidAdaptationKind.PinnedColumn), d.adaptations)
+        assertEquals(listOf(MermaidAdaptationKind.PINNED_COLUMN), d.adaptations)
         assertTrue(d.hasStickyColumn)
         assertTrue(d.hasStickyHeader)
         val authored = ready(RenderPipeline.renderComplete(gantt, measurer, style))
@@ -143,7 +143,7 @@ class LayoutTargetTest {
         val shown = MermaidState.Ready(ready(RenderPipeline.render(partial.core, key, measurer, style.theme(), com.makeramen.merfolk.core.Control(), partial.stream)))
         assertTrue(shown.diagram.decision.flipped)
         // At a width where it would fit as authored, the stream keeps the flip until it is complete.
-        val roomy = MermaidLayoutTarget.of(2048.0, MermaidAdaptation.Adaptive)
+        val roomy = MermaidLayoutTarget.of(2048.0, MermaidAdaptation.ADAPTIVE)
         val held = MermaidRendering.key(partial.core, measurer, style, roomy, MermaidRendering.prior(partial, shown))
         assertTrue(held.priorFlipped && held.hold)
         assertTrue(ready(RenderPipeline.render(partial.core, held, measurer, style.theme(), com.makeramen.merfolk.core.Control(), partial.stream)).decision.flipped)

@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import Testing
 
@@ -65,7 +64,7 @@ struct DifferentialTests {
 
     /// The first 16 hex digits of the SHA-256 of `text`'s UTF-8 bytes.
     static func digest(_ text: String) -> String {
-        SHA256.hash(data: Data(text.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+        Sha256.hex(text, bytes: 8)
     }
 
     /// Every stage's output for the input in `inputDir`, as one object keyed by stage.

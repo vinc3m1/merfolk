@@ -3,6 +3,7 @@
 - **Status**: Proposed
 - **Date**: 2026-11-16T00:58-08:00
 - **Revised**: 2026-11-27T23:45-08:00 (section 10: the label length limit as built, the source length check, and the bounds on work that no input may exceed)
+- **Revised**: 2026-11-27T23:25-08:00 (section 10: a Markdown label's drawn text and its accessibility label are cut, not kept whole; only the source text is)
 - **Decisions this builds on**: [two native implementations (ADR 0009)](../decisions/0009-two-native-implementations.md), [owner scope decisions (ADR 0008)](../decisions/0008-owner-scope-decisions-2026-11-15.md)
 - **Evidence**: [design review](2026-11-10-design-review.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
 - **Replaces**: the Rust-specific parts of the [2026-11-01 architecture](2026-11-01-architecture.md) and [platform strategy](2026-11-01-platform-strategy.md) docs (the C interface, JNI, FlatBuffers scene bytes, the resumable measurement job, crate layout, `.so` size budgets). Those docs will be edited separately.
@@ -341,14 +342,19 @@ Each stage caches its output under a key made of its own inputs plus the key of 
 | Edges | 500 (Mermaid's `maxEdges`) |
 | Nodes | 2,000 |
 | Subgraph nesting | 64 |
-| Label length | 2,000 UTF-16 units, fixed (not a `Limits` value); a longer label is drawn as its first 1,999 units and `…`, with an `MF3011` warning, and the full text kept in the model for accessibility, ids and links (decided 2026-11-27, below) |
+| Label length | 2,000 UTF-16 units, fixed (not a `Limits` value); a longer label is drawn as its first 1,999 units and `…`, with an `MF3011` warning; the model keeps the source text whole, and a plain label's accessibility label, ids and links with it; a Markdown label's drawn text, and the accessibility label built from it, are cut (decided 2026-11-27, below) |
 | Layout iteration caps | fixed per phase, deterministic |
 | Render time | host's choice, enforced by cancellation (view default proposal: 2 s, then the error state) |
 
-- **The label length limit, as built (2026-11-27).** The cut is made where text is drawn, not in the
-  model: every `TextRequest` cuts its text, and a Markdown label is cut before it is lexed, so no label
-  costs the lexer, the measurer or the layout more than the limit, in any family, and a name that is
-  also an id (a participant, an actor, a class) keeps its identity. The parse warns of each element
+- **The label length limit, as built (2026-11-27).** The cut is made where text is drawn: every
+  `TextRequest` cuts its text, and a Markdown label is cut before it is lexed, so no label costs the
+  lexer, the measurer or the layout more than the limit, in any family, and a name that is also an id
+  (a participant, an actor, a class) keeps its identity. The model keeps the source text whole; for a
+  plain label that is also the text accessibility labels are built from. A Markdown label is lexed
+  where it is parsed, so the model's drawn text for it (a flowchart's Markdown string as `label`, beside
+  the whole `labelMarkdown`; a mindmap node's or a kanban item's `text`, beside the whole `label`) is the
+  cut one, and so are the accessibility labels built from it, there and in a state diagram (corrected
+  2026-11-27 after review: this said accessibility labels kept the whole text everywhere). The parse warns of each element
   with a text past the limit (`MF3011`, conformance/diagnostics.md), from one list of every family's
   drawn texts. Rejecting the label instead was the other choice: it would drop a whole element, and a
   pasted log or a generated description is better drawn short than not at all. The limit is fixed, as

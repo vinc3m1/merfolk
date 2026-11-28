@@ -4,14 +4,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Pins the invariant tests' generators (InvariantSources.kt): each family's sources, at its default
-// count, add up to the UTF-16 length below, the same in the Swift twin
-// (swift/Tests/MerfolkCoreTests/InvariantSourcesTests.swift), so both languages test the same sources.
-// A change to a generator changes its total here and there alike; the failure lists every total.
+// count, add up to the UTF-16 length below and hash to the FNV-1a value beside it, the same in the
+// Swift twin (swift/Tests/MerfolkCoreTests/InvariantSourcesTests.swift), so both languages test the
+// same sources. The hash catches a drift the length cannot (two words of one length swapped, a list
+// reordered). A change to a generator changes its pin here and there alike; the failure lists every pin.
 class InvariantSourcesTest {
     @Test
     fun theGeneratorsArePinned() {
-        val actual = InvariantSources.families.associate { f -> f.name to f.sources(f.count).sumOf { it.length } }
-        assertEquals(TOTAL_LENGTHS, actual, "actual totals:\n" + actual.entries.joinToString("\n") { "\"${it.key}\" to ${it.value}," })
+        val actual = InvariantSources.families.associate { f -> f.name to pin(f.sources(f.count)) }
+        assertEquals(PINS, actual, "actual pins:\n" + actual.entries.joinToString("\n") { "\"${it.key}\" to \"${it.value}\"," })
     }
 
     @Test
@@ -20,28 +21,43 @@ class InvariantSourcesTest {
     }
 
     private companion object {
-        val TOTAL_LENGTHS = mapOf(
-            "flowchart" to 15859,
-            "sequence" to 13559,
-            "state" to 11549,
-            "class" to 13562,
-            "er" to 13649,
-            "pie" to 7854,
-            "gantt" to 17164,
-            "mindmap" to 9463,
-            "timeline" to 9587,
-            "gitGraph" to 9051,
-            "journey" to 10633,
-            "quadrant" to 10885,
-            "xychart" to 7226,
-            "radar" to 9466,
-            "sankey" to 2313,
-            "block" to 7923,
-            "packet" to 5955,
-            "architecture" to 9768,
-            "kanban" to 12233,
-            "requirement" to 15850,
-            "c4" to 14216,
+        /**
+         * "<total UTF-16 length> <hash>": the hash FNV-1a (32 bits) over the sources' UTF-16 code
+         * units in order, each source followed by the unit 0xFFFF, in unpadded lower-case hex.
+         */
+        fun pin(sources: List<String>): String {
+            var h = 0x811c9dc5.toInt()
+            var length = 0
+            for (s in sources) {
+                length += s.length
+                for (c in s) h = (h xor c.code) * 16777619
+                h = (h xor 0xFFFF) * 16777619
+            }
+            return "$length ${Integer.toHexString(h)}"
+        }
+
+        val PINS = mapOf(
+            "flowchart" to "15859 9c576645",
+            "sequence" to "13559 6a9a7e17",
+            "state" to "11549 a6d6bd2f",
+            "class" to "13562 3561d97b",
+            "er" to "13649 27b0a544",
+            "pie" to "7854 1187cd12",
+            "gantt" to "17164 1f4df322",
+            "mindmap" to "9463 c0cac578",
+            "timeline" to "9587 c8a2dcb6",
+            "gitGraph" to "9051 4c352909",
+            "journey" to "10633 d34c583c",
+            "quadrant" to "10885 401095d0",
+            "xychart" to "7226 555a575f",
+            "radar" to "9466 71d00170",
+            "sankey" to "2313 b00f9c5b",
+            "block" to "7923 226cfe86",
+            "packet" to "5955 2ba13f2",
+            "architecture" to "9768 701e56e6",
+            "kanban" to "12233 62860d03",
+            "requirement" to "15850 c8bf413f",
+            "c4" to "14216 debaf720",
         )
     }
 }

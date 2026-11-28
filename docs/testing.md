@@ -49,7 +49,7 @@ Each family also has its own checks (`FamilyInvariantsTest.kt`, `FamilyInvariant
 
 Where a family keeps a universal check its own way, `InvariantExceptions` (both languages) says so in one place: an empty sequence block is not drawn (as in Mermaid); a sequence `else`/`and`/`option` section is drawn by its block's frame; a Gantt task label placed left of its bar may run past the canvas's left edge (as Mermaid's view box cuts it). Two exceptions are open questions: on a phone a user journey's stacked cards drop the actor legend's `actor:` elements, and the sequence transcript drops `box:` elements.
 
-The sources come from one seeded generator per family (`InvariantSources.kt`, `InvariantSources.swift`). Both draw from Kotlin's `Random` (`KotlinRandom` in Swift), so the two languages test the same sources; `InvariantSourcesTest` pins each family's total source length in both, which catches a generator that drifts in one language.
+The sources come from one seeded generator per family (`InvariantSources.kt`, `InvariantSources.swift`). Both draw from Kotlin's `Random` (`KotlinRandom` in Swift), so the two languages test the same sources; `InvariantSourcesTest` pins each family's total source length and an FNV-1a hash of its sources in both, so a generator that drifts in one language fails, even by a change that keeps the length (two words of one length swapped, a list reordered).
 
 ### Running
 
@@ -62,7 +62,7 @@ Each family writes 50 sources by default. `MERFOLK_INVARIANT_COUNT=2000` runs mo
 
 ### When a check fails
 
-There are no recorded expectations to regenerate. A failure is either a bug (fix it in both languages and add the source, reduced, as a conformance fixture) or an intended change to a property (change the check, or add the case to `InvariantExceptions` with its reason, in both languages). Changing a generator changes its pinned total: the Kotlin failure prints every family's new total, ready to paste into both `InvariantSourcesTest.kt` and `InvariantSourcesTests.swift`.
+There are no recorded expectations to regenerate. A failure is either a bug (fix it in both languages and add the source, reduced, as a conformance fixture) or an intended change to a property (change the check, or add the case to `InvariantExceptions` with its reason, in both languages). Changing a generator changes its pin (length and hash): the Kotlin failure prints every family's new pin, ready to paste into both `InvariantSourcesTest.kt` and `InvariantSourcesTests.swift`.
 
 ### Cost in CI
 

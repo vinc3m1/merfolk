@@ -8,25 +8,26 @@ package com.makeramen.merfolk.core
 // (Pele's), its geometry and scene ArchitectureScene.kt, its built-in icons ArchitectureIcons.kt.
 // [Families] and [DiagramModel] call only what is below.
 
-internal object ArchitectureFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object ArchitectureFamily : DiagramFamily<ArchitectureModel> {
+    override val diagramType: DiagramType = DiagramType.ARCHITECTURE
+    override val corpusName: String = "architecture"
+    override val mermaidIds: List<String> = listOf("architecture")
+    override val displayName: String = "Architecture diagram"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(720, 20)
 
-    /**
-     * The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-     * MF1720-MF1739, MF2720-MF2739, MF3720-MF3739, MF4720-MF4739.
-     */
-    val CODES: List<DiagnosticCode>
+    override fun model(model: DiagramModel): ArchitectureModel? = model as? ArchitectureModel
+
+    override val codes: List<DiagnosticCode>
         get() = listOf(ArchitectureParser.INVALID_ID, ArchitectureParser.INVALID_EDGE, ArchitectureParser.INVALID_ALIGNMENT)
 
     /** The family's settings: the `architecture:` object of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = ArchitectureConfigSection()
+    override fun configSection(): ConfigSection = ArchitectureConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as an architecture diagram. */
-    fun parse(context: ParseContext): ParseResult = ArchitectureParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = ArchitectureParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
-    fun scene(
+    override fun scene(
         model: ArchitectureModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -34,10 +35,11 @@ internal object ArchitectureFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = ArchitectureScene.scene(model, measurer, theme, control, viewport, policy, prior)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: no text measured. */
-    fun estimate(model: ArchitectureModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
+    override fun estimate(model: ArchitectureModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
         ArchitectureScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: the nodes, the edges, then the groups. */
@@ -47,5 +49,12 @@ internal object ArchitectureFamily {
         for (e in model.edges) ids.add(e.elementId)
         for (g in model.groups) ids.add(g.elementId)
         return ids
+    }
+
+    override fun longLabels(model: ArchitectureModel, labels: LongLabels) {
+        for (g in model.groups) labels.check(g.range, g.title)
+        for (n in model.nodes) labels.check(n.range, n.title, n.iconText)
+        for (e in model.edges) labels.check(e.range, e.title)
+        labels.check(null, model.title, model.frontmatterTitle)
     }
 }

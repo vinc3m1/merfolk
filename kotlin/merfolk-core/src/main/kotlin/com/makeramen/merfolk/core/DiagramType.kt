@@ -15,30 +15,7 @@ public class DiagramType(
 ) {
     /** What the type is called in English, capitalised (`Pie chart`); `Diagram` for a name merfolk does not know. */
     public val displayName: String
-        get() = when (name) {
-            "flowchart" -> "Flowchart"
-            "sequence" -> "Sequence diagram"
-            "state" -> "State diagram"
-            "class" -> "Class diagram"
-            "er" -> "Entity relationship diagram"
-            "pie" -> "Pie chart"
-            "gantt" -> "Gantt chart"
-            "mindmap" -> "Mindmap"
-            "timeline" -> "Timeline"
-            "gitGraph" -> "Git graph"
-            "journey" -> "User journey"
-            "quadrant" -> "Quadrant chart"
-            "xychart" -> "XY chart"
-            "radar" -> "Radar chart"
-            "sankey" -> "Sankey diagram"
-            "block" -> "Block diagram"
-            "packet" -> "Packet diagram"
-            "architecture" -> "Architecture diagram"
-            "kanban" -> "Kanban board"
-            "requirement" -> "Requirement diagram"
-            "c4" -> "C4 diagram"
-            else -> "Diagram"
-        }
+        get() = Families.of(this)?.displayName ?: "Diagram"
 
     override fun equals(other: Any?): Boolean = other is DiagramType && name == other.name
 
@@ -73,29 +50,8 @@ public class DiagramType(
 
 /** The type of this diagram. */
 public val DiagramModel.diagramType: DiagramType
-    get() = when (this) {
-        is FlowchartModel -> DiagramType.FLOWCHART
-        is SequenceModel -> DiagramType.SEQUENCE
-        is StateModel -> DiagramType.STATE
-        is ClassModel -> DiagramType.CLASS
-        is ErModel -> DiagramType.ER
-        is PieModel -> DiagramType.PIE
-        is GanttModel -> DiagramType.GANTT
-        is MindmapModel -> DiagramType.MINDMAP
-        is TimelineModel -> DiagramType.TIMELINE
-        is GitGraphModel -> DiagramType.GIT_GRAPH
-        is JourneyModel -> DiagramType.JOURNEY
-        is QuadrantModel -> DiagramType.QUADRANT
-        is XyChartModel -> DiagramType.XY_CHART
-        is RadarModel -> DiagramType.RADAR
-        is SankeyModel -> DiagramType.SANKEY
-        is BlockModel -> DiagramType.BLOCK
-        is PacketModel -> DiagramType.PACKET
-        is ArchitectureModel -> DiagramType.ARCHITECTURE
-        is KanbanModel -> DiagramType.KANBAN
-        is RequirementModel -> DiagramType.REQUIREMENT
-        is C4Model -> DiagramType.C4
-    }
+    // Never the empty name: every model is a family's.
+    get() = Families.of(this)?.diagramType ?: DiagramType("")
 
 /**
  * What an element is in its diagram, such as [SLICE] in a pie chart or [MESSAGE] in a sequence

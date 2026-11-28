@@ -7,18 +7,23 @@ package com.makeramen.merfolk.core
 // SequenceScene.kt, and SequenceTranscript.kt the transcript a host can ask for instead
 // ([LayoutPolicy.TRANSCRIPT]). [Families] and [DiagramModel] call only what is below.
 
-internal object SequenceFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object SequenceFamily : DiagramFamily<SequenceModel> {
+    override val diagramType: DiagramType = DiagramType.SEQUENCE
+    override val corpusName: String = "sequence"
+    override val mermaidIds: List<String> = listOf("sequence")
+    override val displayName: String = "Sequence diagram"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(100, 100)
+    override val hasTranscript: Boolean get() = true
 
-    /** The family's own diagnostic codes (conformance/diagnostics.md, "Sequence diagrams"). */
-    val CODES: List<DiagnosticCode> = SequenceParser.CODES
+    override fun model(model: DiagramModel): SequenceModel? = model as? SequenceModel
+
+    override val codes: List<DiagnosticCode> = SequenceParser.CODES
 
     /** The `sequence:` settings of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = SequenceConfigSection()
+    override fun configSection(): ConfigSection = SequenceConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a sequence diagram. */
-    fun parse(context: ParseContext): ParseResult = SequenceParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = SequenceParser(context).parse()
 
     /** Thrown inside a layout when the host's measurer fails, to measure everything again with the test measurer. */
     private class MeasurerFailed : RuntimeException()
@@ -52,7 +57,7 @@ internal object SequenceFamily {
      * move closer together and narrower (layout strategy doc, section 4.4). [LayoutPolicy.TRANSCRIPT]:
      * the messages as a list ([SequenceTranscript]).
      */
-    fun scene(
+    override fun scene(
         model: SequenceModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -60,6 +65,7 @@ internal object SequenceFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         @Suppress("UNUSED_PARAMETER") prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult {
         var result: SceneResult
         try {
@@ -140,7 +146,7 @@ internal object SequenceFamily {
      * Mermaid's participant width and spacing across, and a row per message and note down, the
      * participant rows above and (unless the adaptive layout leaves it out) below.
      */
-    fun estimate(model: SequenceModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
+    override fun estimate(model: SequenceModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
         val conf = model.config
         val n = if (model.participants.isEmpty()) 1 else model.participants.size
@@ -171,5 +177,15 @@ internal object SequenceFamily {
 
     /** Sequence diagrams have no direction: the model as it is. */
     @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: SequenceModel, direction: FlowDirection): SequenceModel = model
+    override fun withDirection(model: SequenceModel, direction: FlowDirection): SequenceModel = model
+
+    override fun longLabels(model: SequenceModel, labels: LongLabels) {
+        for (p in model.participants) labels.check(p.range, p.label)
+        for (b in model.boxes) labels.check(b.range, b.name)
+        for (e in model.events) labels.check(e.range, e.text)
+        labels.check(null, model.title, model.frontmatterTitle)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        SequenceScene.derived(resolved, dark)
 }

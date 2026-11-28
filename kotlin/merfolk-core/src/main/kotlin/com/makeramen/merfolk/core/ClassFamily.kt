@@ -8,35 +8,33 @@ package com.makeramen.merfolk.core
 // ClassEntityText.kt), and the layout, scene and size guess (ClassScene.kt, with [SceneMarkers] and
 // [SceneText]). Its config section is in ClassParser.kt, and its diagnostic codes are listed here.
 
-internal object ClassFamily {
-    /**
-     * The family parses its diagrams: the conformance runners compare its oracle fixtures with
-     * Mermaid's database instead of counting them as `unsupported-family`.
-     */
-    const val SUPPORTED: Boolean = true
+internal object ClassFamily : DiagramFamily<ClassModel> {
+    override val diagramType: DiagramType = DiagramType.CLASS
+    override val corpusName: String = "class"
+    override val mermaidIds: List<String> = listOf("classDiagram")
+    override val displayName: String = "Class diagram"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(300, 100)
 
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1300-MF1399, MF2300-MF2399, MF3300-MF3399, MF4300-MF4399.
-     */
-    val CODES: List<DiagnosticCode>
+    override fun model(model: DiagramModel): ClassModel? = model as? ClassModel
+
+    override val codes: List<DiagnosticCode>
         get() = listOf(ClassParser.CLASS_NOT_DECLARED, ClassParser.INVALID_METHOD)
 
     /**
      * The family's settings: the `class:` object of the frontmatter `config:` and of directives.
      * Mermaid moves a directive's top-level `config` to `classDiagram`.
      */
-    fun configSection(): ConfigSection = ClassConfigSection()
+    override fun configSection(): ConfigSection = ClassConfigSection()
 
     /**
      * Parses [context]'s source, which Mermaid detects as a class diagram ([ParseContext.detected]
      * has the header word). Strict mode must accept and reject as Mermaid 12.2.0 does; lenient mode
      * skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = ClassParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = ClassParser(context).parse()
 
     /** [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. */
-    fun scene(
+    override fun scene(
         model: ClassModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -44,11 +42,28 @@ internal object ClassFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = ClassScene.scene(model, measurer, theme, control, viewport, policy, prior)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    fun estimate(model: ClassModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = ClassScene.estimate(model, viewport, policy)
+    override fun estimate(model: ClassModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = ClassScene.estimate(model, viewport, policy)
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
-    fun withDirection(model: ClassModel, direction: FlowDirection): ClassModel = model.withDirection(direction)
+    override fun withDirection(model: ClassModel, direction: FlowDirection): ClassModel = model.withDirection(direction)
+
+    override fun longLabels(model: ClassModel, labels: LongLabels) {
+        for (c in model.classes) {
+            val texts = ArrayList<String?>()
+            texts.add(c.label)
+            for (m in c.members) texts.add(m.displayText)
+            for (m in c.methods) texts.add(m.displayText)
+            texts.addAll(c.annotations)
+            labels.check(c.range, *texts.toTypedArray())
+        }
+        for (r in model.relations) labels.check(r.range, r.title, r.title1, r.title2)
+        for (n in model.notes) labels.check(n.range, n.text)
+        for (n in model.namespaces) labels.check(n.range, n.label)
+        for (i in model.interfaces) labels.check(i.range, i.label)
+        labels.check(null, model.title)
+    }
 }

@@ -6,9 +6,14 @@ package com.makeramen.merfolk.core
 // C4Config.kt, its model C4Model.kt, its layout and scene C4Scene.kt. [Families] and [DiagramModel]
 // call only what is below.
 
-internal object C4Family {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object C4Family : DiagramFamily<C4Model> {
+    override val diagramType: DiagramType = DiagramType.C4
+    override val corpusName: String = "c4"
+    override val mermaidIds: List<String> = listOf("c4")
+    override val displayName: String = "C4 diagram"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(800, 20)
+
+    override fun model(model: DiagramModel): C4Model? = model as? C4Model
 
     /**
      * A `direction` line: Mermaid's C4 lexer reads `direction TB` (or `BT`, `RL`, `LR`) anywhere in a line
@@ -17,21 +22,17 @@ internal object C4Family {
      */
     val DIRECTION_STATEMENT: DiagnosticCode get() = DiagnosticCode.family("MF1801")
 
-    /**
-     * The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-     * MF1800-MF1819, MF2800-MF2819, MF3800-MF3819, MF4800-MF4819.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(DIRECTION_STATEMENT)
+    override val codes: List<DiagnosticCode> get() = listOf(DIRECTION_STATEMENT)
 
     /** The family's settings: the `c4:` object of the frontmatter `config:` and of directives ([C4ConfigSection]). */
-    fun configSection(): ConfigSection = C4ConfigSection()
+    override fun configSection(): ConfigSection = C4ConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a C4 diagram. */
-    fun parse(context: ParseContext): ParseResult = C4Parser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = C4Parser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: C4Model,
         measurer: TextMeasurer,
         theme: Theme,
@@ -39,11 +40,24 @@ internal object C4Family {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = C4Scene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width. */
-    fun estimate(model: C4Model, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = C4Scene.estimate(model, viewport, policy)
+    override fun estimate(model: C4Model, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = C4Scene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order. */
     fun elementIds(model: C4Model): List<String> = C4Scene.elementIds(model)
+
+    override fun longLabels(model: C4Model, labels: LongLabels) {
+        for (e in model.elements) labels.check(e.range, *texts(e))
+        for (b in model.boundaries) labels.check(b.range, *texts(b))
+        for (r in model.rels) labels.check(r.range, *texts(r))
+        labels.check(null, model.title, model.frontmatterTitle)
+    }
+
+    private fun texts(r: C4Record): Array<String?> = Array(r.fields.size) { r.fields[it].value.text }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        C4Scene.derived(resolved, dark)
 }

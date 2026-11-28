@@ -1166,7 +1166,7 @@ internal class ClassParser(private val ctx: ParseContext) {
     }
 
     companion object {
-        // Getters, not stored values: DiagnosticCode.ALL reads ClassFamily.CODES while it initializes.
+        // Getters, not stored values: DiagnosticCode.ALL reads ClassFamily.codes while it initializes.
 
         /** `MF1301`: an annotation statement names a class not declared before it (Mermaid's database throws). */
         val CLASS_NOT_DECLARED: DiagnosticCode

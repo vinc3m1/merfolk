@@ -6,9 +6,14 @@ package com.makeramen.merfolk.core
 // BlockShapes.kt, its layout BlockLayout.kt and its scene BlockScene.kt. [Families] and
 // [DiagramModel] call only what is below.
 
-internal object BlockFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object BlockFamily : DiagramFamily<BlockModel> {
+    override val diagramType: DiagramType = DiagramType.BLOCK
+    override val corpusName: String = "block"
+    override val mermaidIds: List<String> = listOf("block")
+    override val displayName: String = "Block diagram"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(700, 20)
+
+    override fun model(model: DiagramModel): BlockModel? = model as? BlockModel
 
     /**
      * A `style` statement for a block Mermaid's database does not hold yet (not declared before it, or
@@ -24,24 +29,20 @@ internal object BlockFamily {
      */
     val NOT_DRAWN_BY_MERMAID: DiagnosticCode get() = DiagnosticCode.family("MF2701")
 
-    /**
-     * The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-     * MF1700-MF1719, MF2700-MF2719, MF3700-MF3719, MF4700-MF4719.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(STYLE_UNKNOWN_BLOCK, NOT_DRAWN_BY_MERMAID)
+    override val codes: List<DiagnosticCode> get() = listOf(STYLE_UNKNOWN_BLOCK, NOT_DRAWN_BY_MERMAID)
 
     /**
      * The family's settings: the `block:` object of the frontmatter `config:` and of directives, where
      * Mermaid moves a directive's top-level `config`. merfolk reads `padding`.
      */
-    fun configSection(): ConfigSection = BlockConfigSection()
+    override fun configSection(): ConfigSection = BlockConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a block diagram. */
-    fun parse(context: ParseContext): ParseResult = BlockParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = BlockParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: BlockModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -49,11 +50,18 @@ internal object BlockFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = BlockScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width. */
-    fun estimate(model: BlockModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = BlockScene.estimate(model, viewport, policy)
+    override fun estimate(model: BlockModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = BlockScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order (the drawn blocks, then the drawn edges). */
     fun elementIds(model: BlockModel): List<String> = BlockScene.elementIds(model)
+
+    override fun longLabels(model: BlockModel, labels: LongLabels) {
+        for (n in model.nodes) labels.check(n.range, n.label)
+        for (e in model.edges) labels.check(e.range, e.label)
+        labels.check(null, model.frontmatterTitle)
+    }
 }

@@ -6,25 +6,26 @@ package com.makeramen.merfolk.core
 // XyChartScale.kt, its layout and scene XyChartScene.kt. [Families] and [DiagramModel] call only what
 // is below.
 
-internal object XyChartFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object XyChartFamily : DiagramFamily<XyChartModel> {
+    override val diagramType: DiagramType = DiagramType.XY_CHART
+    override val corpusName: String = "xychart"
+    override val mermaidIds: List<String> = listOf("xychart")
+    override val displayName: String = "XY chart"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(640, 20)
 
-    /**
-     * The family's own diagnostic codes, in registry order: none (it reports the shared ones). Its
-     * range in conformance/diagnostics.md is MF1640-MF1659, MF2640-MF2659, MF3640-MF3659, MF4640-MF4659.
-     */
-    val CODES: List<DiagnosticCode> get() = emptyList()
+    override fun model(model: DiagramModel): XyChartModel? = model as? XyChartModel
+
+    override val codes: List<DiagnosticCode> get() = emptyList()
 
     /** The family's settings: the `xyChart:` object of the frontmatter `config:` and of `%%{init}%%` directives. */
-    fun configSection(): ConfigSection = XyChartConfigSection()
+    override fun configSection(): ConfigSection = XyChartConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as an XY chart. */
-    fun parse(context: ParseContext): ParseResult = XyChartParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = XyChartParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: XyChartModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -32,10 +33,11 @@ internal object XyChartFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = XyChartScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width. */
-    fun estimate(model: XyChartModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = XyChartScene.estimate(model, viewport, policy)
+    override fun estimate(model: XyChartModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = XyChartScene.estimate(model, viewport, policy)
 
     /**
      * The element ids of [model]'s scene, in its element-table order: the x-axis and the y-axis, then
@@ -54,5 +56,11 @@ internal object XyChartFamily {
             }
         }
         return ids
+    }
+
+    override fun longLabels(model: XyChartModel, labels: LongLabels) {
+        for (p in model.plots) labels.check(p.range, p.title)
+        labels.check(null, model.xAxis.title, model.yAxis.title, *model.xAxis.categories.toTypedArray())
+        labels.check(null, model.title, model.frontmatterTitle)
     }
 }

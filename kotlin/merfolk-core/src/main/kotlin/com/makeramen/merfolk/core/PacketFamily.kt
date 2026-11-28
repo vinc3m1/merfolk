@@ -6,25 +6,26 @@ package com.makeramen.merfolk.core
 // populate), its model PacketModel.kt, its layout and scene PacketScene.kt (Mermaid's packet
 // renderer). [Families] and [DiagramModel] call only what is below.
 
-internal object PacketFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object PacketFamily : DiagramFamily<PacketModel> {
+    override val diagramType: DiagramType = DiagramType.PACKET
+    override val corpusName: String = "packet"
+    override val mermaidIds: List<String> = listOf("packet")
+    override val displayName: String = "Packet diagram"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(740, 20)
 
-    /**
-     * The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-     * MF1740-MF1759, MF2740-MF2759, MF3740-MF3759, MF4740-MF4759.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(PacketParser.INVALID_FIELD)
+    override fun model(model: DiagramModel): PacketModel? = model as? PacketModel
+
+    override val codes: List<DiagnosticCode> get() = listOf(PacketParser.INVALID_FIELD)
 
     /** The family's settings: the `packet:` object of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = PacketConfigSection()
+    override fun configSection(): ConfigSection = PacketConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a packet diagram. */
-    fun parse(context: ParseContext): ParseResult = PacketParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = PacketParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: PacketModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -32,10 +33,11 @@ internal object PacketFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = PacketScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: no text measured. */
-    fun estimate(model: PacketModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = PacketScene.estimate(model, viewport, policy)
+    override fun estimate(model: PacketModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = PacketScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: one per field. */
     fun elementIds(model: PacketModel): List<String> {
@@ -43,4 +45,12 @@ internal object PacketFamily {
         for (f in model.fields) ids.add(f.elementId)
         return ids
     }
+
+    override fun longLabels(model: PacketModel, labels: LongLabels) {
+        for (f in model.fields) labels.check(f.range, f.label)
+        labels.check(null, model.title, model.frontmatterTitle)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        PacketScene.derived(resolved, dark)
 }

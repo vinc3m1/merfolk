@@ -5,28 +5,29 @@ package com.makeramen.merfolk.core
 // Its parser is JourneyParser.kt, its model JourneyModel.kt, its layout and scene JourneyScene.kt.
 // [Families] and [DiagramModel] call only what is below.
 
-internal object JourneyFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object JourneyFamily : DiagramFamily<JourneyModel> {
+    override val diagramType: DiagramType = DiagramType.JOURNEY
+    override val corpusName: String = "journey"
+    override val mermaidIds: List<String> = listOf("journey")
+    override val displayName: String = "User journey"
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(620, 20)
 
-    /**
-     * The family's own diagnostic codes, in registry order: none (every problem is a shared code). Its
-     * range in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
-     */
-    val CODES: List<DiagnosticCode> get() = emptyList()
+    override fun model(model: DiagramModel): JourneyModel? = model as? JourneyModel
+
+    override val codes: List<DiagnosticCode> get() = emptyList()
 
     /**
      * The family's settings: the `journey:` object of the frontmatter `config:` and of directives,
      * where Mermaid moves a directive's top-level `config`. merfolk reads none of them yet (`MF2008`).
      */
-    fun configSection(): ConfigSection = IgnoredConfigSection("journey", "journey")
+    override fun configSection(): ConfigSection = IgnoredConfigSection("journey", "journey")
 
     /** Parses [context]'s source, which Mermaid detects as a user journey. */
-    fun parse(context: ParseContext): ParseResult = JourneyParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = JourneyParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: JourneyModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -34,11 +35,12 @@ internal object JourneyFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = JourneyScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
     @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: JourneyModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = JourneyScene.estimate(model, viewport, policy)
+    override fun estimate(model: JourneyModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = JourneyScene.estimate(model, viewport, policy)
 
     /**
      * The element ids of [model]'s scene as authored, in its element-table order: the tasks, the
@@ -61,5 +63,11 @@ internal object JourneyFamily {
             }
         }
         return ids
+    }
+
+    override fun longLabels(model: JourneyModel, labels: LongLabels) {
+        for (t in model.tasks) labels.check(t.range, t.name, *t.people.toTypedArray())
+        labels.check(null, *model.sections.toTypedArray())
+        labels.check(null, model.title, model.frontmatterTitle)
     }
 }

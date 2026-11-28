@@ -108,15 +108,16 @@ enum Families {
     }
 
     /// `MF3011` warnings for `model`'s texts past the label length limit (``LabelLength``), which are drawn
-    /// cut: one per element with such a text, over the element's range, in model order, then one over
-    /// 0..0 for each diagram-level text (a title, an axis or a quadrant's name, a section).
+    /// cut (a Markdown label's text as its lexer is given it, `lexed`): one per element with such a text,
+    /// over the element's range, in model order, then one over 0..0 for each diagram-level text (a
+    /// title, an axis or a quadrant's name, a section).
     static func longLabels(_ model: DiagramModel) -> [Diagnostic] {
         var w = LongLabels()
         switch model {
         case .flowchart(let m):
-            for n in m.nodes { w.check(n.range, n.labelMarkdown ?? n.label) }
-            for e in m.edges { w.check(e.range, e.labelMarkdown ?? e.label) }
-            for c in m.clusters { w.check(c.range, c.titleMarkdown ?? c.title) }
+            for n in m.nodes { w.check(n.range, n.labelMarkdown.map(lexed) ?? n.label) }
+            for e in m.edges { w.check(e.range, e.labelMarkdown.map(lexed) ?? e.label) }
+            for c in m.clusters { w.check(c.range, c.titleMarkdown.map(lexed) ?? c.title) }
         case .sequence(let m):
             for p in m.participants { w.check(p.range, p.label) }
             for b in m.boxes { w.check(b.range, b.name) }
@@ -160,7 +161,7 @@ enum Families {
             w.check(nil, m.sections)
             w.check(nil, m.title, m.diagramTitle)
         case .mindmap(let m):
-            for n in m.nodes { w.check(n.range, n.label, n.text) }
+            for n in m.nodes { w.check(n.range, lexed(n.label)) }
             w.check(nil, m.title)
         case .timeline(let m):
             for s in m.sections { w.check(s.range, s.name) }
@@ -170,7 +171,8 @@ enum Families {
             }
             w.check(nil, m.title, m.frontmatterTitle)
         case .gitGraph(let m):
-            for c in m.commits { w.check(c.range, [c.message] + c.tags) }
+            // A commit's message is not drawn; its id is, unless Mermaid leaves it out.
+            for c in m.commits { w.check(c.range, [GitGraphScene.labelled(m, c) ? c.id : nil] + c.tags) }
             for b in m.branches { w.check(b.range, b.name) }
             w.check(nil, m.title, m.frontmatterTitle)
         case .journey(let m):
@@ -207,8 +209,8 @@ enum Families {
             w.check(nil, m.title, m.frontmatterTitle)
         case .kanban(let m):
             for c in m.columns {
-                w.check(c.item.range, c.item.label)
-                for card in c.cards { w.check(card.range, card.label, card.ticket, card.assigned) }
+                w.check(c.item.range, lexed(c.item.label))
+                for card in c.cards { w.check(card.range, lexed(card.label), card.ticket, card.assigned) }
             }
             w.check(nil, m.title)
         case .requirement(let m):
@@ -223,6 +225,13 @@ enum Families {
             w.check(nil, m.title, m.frontmatterTitle)
         }
         return w.diagnostics
+    }
+
+    /// What `MarkdownLabel.parse` is given for a Markdown label written `raw`, trimmed and with `<br>` a
+    /// line break, which is what its cut is made on: a label past the limit only by its `<br>`s is drawn
+    /// whole. Never longer than `raw`, so a short one is `raw` itself.
+    private static func lexed(_ raw: String) -> String {
+        LabelLength.isLong(raw) ? MermaidLexing.breakLines(MermaidLexing.jsTrim(raw)) : raw
     }
 
     /// `longLabels`' list: one warning per call that has a text past the limit.

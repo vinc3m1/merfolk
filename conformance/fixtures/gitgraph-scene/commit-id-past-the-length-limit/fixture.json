@@ -1,0 +1,11 @@
+{
+  "description": "A commit id of 2,100 units, past the 2,000-unit label length limit: drawn as its first 1,999 and `…`, with an `MF3011` warning over the commit. A message of 2,100 units, which a git graph does not draw, warns of nothing.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

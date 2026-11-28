@@ -1,0 +1,11 @@
+{
+  "description": "Markdown labels and the label length limit, checked on the text the lexer is given: A is 2,001 units as written but 1,998 once `<br>` is a line break, drawn whole with no warning; B is 2,100 units, drawn cut with an `MF3011` warning.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

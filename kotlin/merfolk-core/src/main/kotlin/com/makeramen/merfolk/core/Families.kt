@@ -60,16 +60,17 @@ internal object Families {
 
     /**
      * `MF3011` warnings for [model]'s texts past the label length limit ([LabelLength]), which are
-     * drawn cut: one per element with such a text, over the element's range, in model order, then one
-     * over 0..0 for each diagram-level text (a title, an axis or a quadrant's name, a section).
+     * drawn cut (a Markdown label's text as its lexer is given it, [lexed]): one per element with such a
+     * text, over the element's range, in model order, then one over 0..0 for each diagram-level text (a
+     * title, an axis or a quadrant's name, a section).
      */
     fun longLabels(model: DiagramModel): List<Diagnostic> {
         val w = LongLabels()
         when (model) {
             is FlowchartModel -> {
-                for (n in model.nodes) w.check(n.range, n.labelMarkdown ?: n.label)
-                for (e in model.edges) w.check(e.range, e.labelMarkdown ?: e.label)
-                for (c in model.clusters) w.check(c.range, c.titleMarkdown ?: c.title)
+                for (n in model.nodes) w.check(n.range, if (n.labelMarkdown != null) lexed(n.labelMarkdown) else n.label)
+                for (e in model.edges) w.check(e.range, if (e.labelMarkdown != null) lexed(e.labelMarkdown) else e.label)
+                for (c in model.clusters) w.check(c.range, if (c.titleMarkdown != null) lexed(c.titleMarkdown) else c.title)
             }
             is SequenceModel -> {
                 for (p in model.participants) w.check(p.range, p.label)
@@ -122,7 +123,7 @@ internal object Families {
                 w.check(null, model.title, model.diagramTitle)
             }
             is MindmapModel -> {
-                for (n in model.nodes) w.check(n.range, n.label, n.text)
+                for (n in model.nodes) w.check(n.range, lexed(n.label))
                 w.check(null, model.title)
             }
             is TimelineModel -> {
@@ -134,7 +135,8 @@ internal object Families {
                 w.check(null, model.title, model.frontmatterTitle)
             }
             is GitGraphModel -> {
-                for (c in model.commits) w.check(c.range, c.message, *c.tags.toTypedArray())
+                // A commit's message is not drawn; its id is, unless Mermaid leaves it out.
+                for (c in model.commits) w.check(c.range, if (GitGraphScene.labelled(model, c)) c.id else null, *c.tags.toTypedArray())
                 for (b in model.branches) w.check(b.range, b.name)
                 w.check(null, model.title, model.frontmatterTitle)
             }
@@ -180,8 +182,8 @@ internal object Families {
             }
             is KanbanModel -> {
                 for (c in model.columns) {
-                    w.check(c.item.range, c.item.label)
-                    for (card in c.cards) w.check(card.range, card.label, card.ticket, card.assigned)
+                    w.check(c.item.range, lexed(c.item.label))
+                    for (card in c.cards) w.check(card.range, lexed(card.label), card.ticket, card.assigned)
                 }
                 w.check(null, model.title)
             }
@@ -202,6 +204,14 @@ internal object Families {
     }
 
     private fun c4Texts(r: C4Record): Array<String?> = Array(r.fields.size) { r.fields[it].value.text }
+
+    /**
+     * What [MarkdownLabel.parse] is given for a Markdown label written [raw], trimmed and with `<br>` a
+     * line break, which is what its cut is made on: a label past the limit only by its `<br>`s is drawn
+     * whole. Never longer than [raw], so a short one is [raw] itself.
+     */
+    private fun lexed(raw: String): String =
+        if (raw.length <= LabelLength.MAX_LENGTH) raw else MermaidLexing.breakLines(MermaidLexing.jsTrim(raw))
 
     /** [longLabels]' list: one warning per call that has a text past the limit. */
     private class LongLabels {

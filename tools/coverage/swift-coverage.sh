@@ -40,7 +40,17 @@ fi
 export_json=$(swift test --show-codecov-path)
 [ -f "$export_json" ] || { echo "swift-coverage: $export_json is missing; run swift test --enable-code-coverage first" >&2; exit 1; }
 profdata="$(dirname "$export_json")/default.profdata"
-binary="$(swift build --show-bin-path)/MerfolkCoreTests.xctest/Contents/MacOS/MerfolkCoreTests"
+# The test bundle is MerfolkCoreTests.xctest with SwiftPM's newer build system and
+# MerfolkPackageTests.xctest (all test targets in one) with the older one, which Xcode 26 uses.
+bin=$(swift build --show-bin-path)
+binary=''
+for name in MerfolkCoreTests MerfolkPackageTests; do
+    if [ -f "$bin/$name.xctest/Contents/MacOS/$name" ]; then
+        binary="$bin/$name.xctest/Contents/MacOS/$name"
+        break
+    fi
+done
+[ -n "$binary" ] || { echo "swift-coverage: no test bundle in $bin" >&2; exit 1; }
 
 mkdir -p "$out"
 cp "$export_json" "$out/core.json"

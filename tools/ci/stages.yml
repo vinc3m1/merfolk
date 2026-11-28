@@ -116,6 +116,7 @@ shared_stems:
   - Control
   - Diagnostics
   - DiagramFamily
+  - DiagramType
   - EdgeData
   - ElementStyles
   - EstimatedSize

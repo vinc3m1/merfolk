@@ -477,6 +477,71 @@ public abstract interface class com/makeramen/merfolk/core/DiagramModel {
 	public abstract fun isEmpty ()Z
 }
 
+public final class com/makeramen/merfolk/core/DiagramSummary {
+	public static final field Companion Lcom/makeramen/merfolk/core/DiagramSummary$Companion;
+	public fun <init> (Lcom/makeramen/merfolk/core/DiagramType;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCounts ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getType ()Lcom/makeramen/merfolk/core/DiagramType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/DiagramSummary$Companion {
+	public final fun of (Lcom/makeramen/merfolk/core/DiagramType;Lcom/makeramen/merfolk/core/Scene;)Lcom/makeramen/merfolk/core/DiagramSummary;
+}
+
+public final class com/makeramen/merfolk/core/DiagramSummary$Count {
+	public fun <init> (Lcom/makeramen/merfolk/core/ElementRole;ILjava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getPlural ()Ljava/lang/String;
+	public final fun getRole ()Lcom/makeramen/merfolk/core/ElementRole;
+	public final fun getSingular ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/DiagramType {
+	public static final field ARCHITECTURE Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field BLOCK Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field C4 Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field CLASS Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field Companion Lcom/makeramen/merfolk/core/DiagramType$Companion;
+	public static final field ER Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field FLOWCHART Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field GANTT Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field GIT_GRAPH Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field JOURNEY Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field KANBAN Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field MINDMAP Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field PACKET Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field PIE Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field QUADRANT Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field RADAR Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field REQUIREMENT Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field SANKEY Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field SEQUENCE Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field STATE Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field TIMELINE Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field XY_CHART Lcom/makeramen/merfolk/core/DiagramType;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/DiagramType$Companion {
+}
+
+public final class com/makeramen/merfolk/core/DiagramTypeKt {
+	public static final fun getDiagramType (Lcom/makeramen/merfolk/core/DiagramModel;)Lcom/makeramen/merfolk/core/DiagramType;
+}
+
 public abstract interface class com/makeramen/merfolk/core/DrawOp {
 }
 
@@ -555,6 +620,60 @@ public final class com/makeramen/merfolk/core/ElementKind : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/ElementKind;
 	public static fun values ()[Lcom/makeramen/merfolk/core/ElementKind;
+}
+
+public final class com/makeramen/merfolk/core/ElementRole {
+	public static final field ACTOR Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field AXIS Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field BLOCK Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field BOUNDARY Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field BOX Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field BRANCH Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field CARD Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field CLASS Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field COLUMN Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field COMMIT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field COMPOSITE_STATE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field CURVE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field Companion Lcom/makeramen/merfolk/core/ElementRole$Companion;
+	public static final field EDGE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field ELEMENT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field ENTITY Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field EVENT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field FIELD Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field GROUP Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field INTERFACE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field LINE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field LINK Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field MESSAGE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field NAMESPACE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field NODE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field NOTE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field PARTICIPANT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field PERIOD Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field POINT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field QUADRANT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field REL Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field RELATION Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field RELATIONSHIP Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field REQUIREMENT Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field SECTION Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field SERVICE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field SLICE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field STATE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field SUBGRAPH Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field TASK Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field TRANSITION Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field VALUE Lcom/makeramen/merfolk/core/ElementRole;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ElementRole$Companion {
+	public final fun of (Lcom/makeramen/merfolk/core/DiagramType;Lcom/makeramen/merfolk/core/ElementKind;Ljava/lang/String;)Lcom/makeramen/merfolk/core/ElementRole;
 }
 
 public final class com/makeramen/merfolk/core/ElementStyles {

@@ -15,7 +15,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import com.makeramen.merfolk.android.MermaidElementKind
 import com.makeramen.merfolk.android.MermaidState
@@ -43,6 +43,10 @@ import java.util.UUID
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class MermaidContentTest {
+    // The v2 rule (here and in the other Compose tests): effects run on a StandardTestDispatcher, on
+    // the main thread, as the composition's dispatcher runs them in an app. The v1 rule's unconfined
+    // dispatcher resumed the render loop (main thread only) on the worker thread of its last parse or
+    // layout, which Robolectric's thread check caught on a slow machine (CalledFromWrongThreadException).
     @get:Rule
     val compose = createComposeRule()
 

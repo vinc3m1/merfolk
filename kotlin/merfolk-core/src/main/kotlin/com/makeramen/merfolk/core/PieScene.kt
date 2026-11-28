@@ -495,10 +495,10 @@ internal object PieScene {
         val elements = ArrayList<SceneElement>(n)
         for (k in 0 until n) {
             val section = model.sections[k]
-            val legend = movedBox(legendBoxes[k] ?: Box(0.0, 0.0, 0.0, 0.0), dx, dy)
+            val legend = BoxMath.moved(legendBoxes[k] ?: Box(0.0, 0.0, 0.0, 0.0), dx, dy)
             val sliceBox = sliceBoxes[k]
             val shape = sliceShapes[k]
-            val bounds = if (sliceBox == null) legend else movedBox(sliceBox, dx, dy)
+            val bounds = if (sliceBox == null) legend else BoxMath.moved(sliceBox, dx, dy)
             val hit = if (shape == null) HitShape.RoundedRect(legend, 0.0) else movedShape(shape, dx, dy)
             val spoken = LabelText.displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
             elements.add(SceneElement(section.elementId, ElementKind.NODE, bounds, hit, legend, spoken, k, null, section.range))
@@ -607,12 +607,10 @@ internal object PieScene {
         return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
-    private fun movedBox(b: Box, dx: Double, dy: Double): Box = Box(b.x + dx, b.y + dy, b.width, b.height)
-
     private fun movedShape(s: HitShape, dx: Double, dy: Double): HitShape = when (s) {
         is HitShape.Ellipse -> HitShape.Ellipse(s.centerX + dx, s.centerY + dy, s.radiusX, s.radiusY)
         is HitShape.Polygon -> HitShape.Polygon(s.points.map { Point(it.x + dx, it.y + dy) })
-        is HitShape.RoundedRect -> HitShape.RoundedRect(movedBox(s.box, dx, dy), s.cornerRadius)
+        is HitShape.RoundedRect -> HitShape.RoundedRect(BoxMath.moved(s.box, dx, dy), s.cornerRadius)
         is HitShape.Polyline -> HitShape.Polyline(s.points.map { Point(it.x + dx, it.y + dy) }, s.halfWidth)
     }
 
@@ -632,7 +630,7 @@ internal object PieScene {
         is DrawOp.Rect -> DrawOp.Rect(op.x + dx, op.y + dy, op.width, op.height, op.cornerRadius, op.fill, op.stroke)
         is DrawOp.Ellipse -> DrawOp.Ellipse(op.centerX + dx, op.centerY + dy, op.radiusX, op.radiusY, op.fill, op.stroke)
         is DrawOp.Text -> DrawOp.Text(
-            op.text, op.size, op.weight, op.color, movedBox(op.box, dx, dy),
+            op.text, op.size, op.weight, op.color, BoxMath.moved(op.box, dx, dy),
             op.lines.map { TextLine(it.start, it.end, it.x + dx, it.baseline + dy, it.width, it.rtl) }, op.spans, op.direction,
         )
     }

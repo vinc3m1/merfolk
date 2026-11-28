@@ -658,7 +658,7 @@ internal object BlockScene {
             if (e.label.isNotEmpty()) said += ": " + speakable(e.label)
             elements.add(
                 SceneElement(
-                    e.elementId, ElementKind.EDGE, BoxMath.boundsOf(points), HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0), labelBox,
+                    e.elementId, ElementKind.EDGE, Boxes.boundsOf(points), HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0), labelBox,
                     said, elements.size, null, e.range,
                 ),
             )

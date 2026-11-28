@@ -338,7 +338,7 @@ internal object SankeyScene {
                 labelOps.add(DrawOp.Group(node.elementId, ops))
             }
             val rect = Box(x, y, if (w > 0.0) w else 0.0, if (h > 0.0) h else 0.0)
-            val bounds = if (labelBox == null) rect else BoxMath.union(rect, labelBox)
+            val bounds = if (labelBox == null) rect else Boxes.union(rect, labelBox)
             val spoken = node.id + ", " + s.prefix + valueText(l.nodeValue[i]) + s.suffix
             nodeElements[i] = SceneElement(node.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(rect, 0.0), labelBox, spoken, 0, null, node.range)
         }

@@ -847,7 +847,7 @@ enum SceneEr {
             if !r.role.isEmpty { spoken += ": " + speakable(r.role, false) }
             edgeElements.append(
                 SceneElement(
-                    r.elementId, .edge, BoxMath.boundsOf(bounds), .polyline(HitShape.Polyline(hit, width / 2.0)), labelBox, spoken,
+                    r.elementId, .edge, Boxes.boundsOf(bounds), .polyline(HitShape.Polyline(hit, width / 2.0)), labelBox, spoken,
                     reading[nn + nc + e], nil, r.range
                 )
             )

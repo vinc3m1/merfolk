@@ -689,7 +689,7 @@ enum BlockScene {
             if !e.label.isEmpty { said += ": " + speakable(e.label) }
             elements.append(
                 SceneElement(
-                    e.elementId, .edge, BoxMath.boundsOf(points), .polyline(HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0)), labelBox,
+                    e.elementId, .edge, Boxes.boundsOf(points), .polyline(HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0)), labelBox,
                     said, elements.count, nil, e.range
                 )
             )

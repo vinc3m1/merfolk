@@ -1,12 +1,12 @@
 // Box arithmetic that the scenes share: the bounds of a set of points and of two boxes, and a box
 // moved, for the elements' bounds and hit areas. Internal. Port changes line by line to
-// BoxMath.kt. Comparisons and arithmetic only (tools/check-float-ops.sh).
+// Boxes.kt. Comparisons and arithmetic only (tools/check-float-ops.sh).
 //
 // The bounds compare with `<` and `>`, keeping the first value on a tie or a NaN, as the scenes that
 // share them always have; the scenes that take min and max instead (their results differ for NaN
 // and signed zeros) keep their own.
 
-enum BoxMath {
+enum Boxes {
     /// The smallest box around `points`, from the first point on; an empty box at 0, 0 for none.
     static func boundsOf(_ points: [Point]) -> Box {
         guard let first = points.first else { return Box(0.0, 0.0, 0.0, 0.0) }

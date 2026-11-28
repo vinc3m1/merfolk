@@ -211,7 +211,7 @@ enum StateScene {
             if let l = edge.label, !l.isEmpty { said = said + ": " + LabelText.oneLine(l) }
             edgeElements.append(
                 SceneElement(
-                    edge.elementId, .edge, BoxMath.boundsOf(bounds), .polyline(HitShape.Polyline(hitPoints, g.strokeWidth / 2.0)), labelBox, said, 0, nil,
+                    edge.elementId, .edge, Boxes.boundsOf(bounds), .polyline(HitShape.Polyline(hitPoints, g.strokeWidth / 2.0)), labelBox, said, 0, nil,
                     edge.range
                 )
             )

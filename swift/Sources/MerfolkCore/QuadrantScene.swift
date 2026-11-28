@@ -478,7 +478,7 @@ enum QuadrantScene {
 
     private static func union(_ a: Box?, _ b: Box) -> Box {
         guard let a else { return b }
-        return BoxMath.union(a, b)
+        return Boxes.union(a, b)
     }
 
     /// A colour SVG reads from Mermaid's checked value: `#rgb` or `#rrggbb` (without `#` it is no colour), else nil.

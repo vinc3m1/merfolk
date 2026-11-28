@@ -301,7 +301,7 @@ enum SankeyScene {
                 labelOps.append(.group(DrawOp.Group(node.elementId, ops)))
             }
             let rect = Box(x, y, w > 0.0 ? w : 0.0, h > 0.0 ? h : 0.0)
-            let bounds = labelBox.map { BoxMath.union(rect, $0) } ?? rect
+            let bounds = labelBox.map { Boxes.union(rect, $0) } ?? rect
             let spoken = node.id + ", " + s.prefix + valueText(l.nodeValue[i]) + s.suffix
             nodeElements[i] = SceneElement(node.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(rect, 0.0)), labelBox, spoken, 0, nil, node.range)
         }

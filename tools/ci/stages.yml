@@ -74,7 +74,7 @@ families:
 # the flowchart's LayoutFlowchart and LayoutSpacing, and the requirement scene with those and the ER
 # scene's drawing (SceneEr). The helpers that other families borrowed from one family's files until
 # 2026-11-28 (the trims and clean-ups, displayText, the trig-free sine and cosine, the mindmap lexer,
-# the JavaScript min and max) are shared files now (Js, LabelText, Trig, OutlineLexer, BoxMath, and
+# the JavaScript min and max) are shared files now (Js, LabelText, Trig, OutlineLexer, Boxes, and
 # MermaidLexing and LangiumTerminals), so they are no longer listed here.
 uses:
   er: [flowchart]
@@ -95,7 +95,7 @@ shared_stems:
   # the entity decoder).
   - FlowchartModel
   - ClassEntityText
-  - BoxMath
+  - Boxes
   - CharClasses
   - CheckedAccess
   - ConfigReader

@@ -210,7 +210,7 @@ package enum SceneBuilder {
             if let edgeLabel = edge.label { spoken = spoken + ": " + LabelText.oneLine(edgeLabel) }
             edgeElements.append(
                 SceneElement(
-                    edge.elementId, .edge, BoxMath.boundsOf(boundsPoints),
+                    edge.elementId, .edge, Boxes.boundsOf(boundsPoints),
                     .polyline(HitShape.Polyline(hitPoints, width / 2.0)), label, spoken,
                     reading[nn + nc + e], nil, edge.range
                 )

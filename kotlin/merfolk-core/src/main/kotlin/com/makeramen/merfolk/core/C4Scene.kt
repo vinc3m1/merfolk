@@ -1115,7 +1115,7 @@ internal object C4Scene {
             for (e in elements) {
                 els.add(
                     SceneElement(
-                        e.id, e.kind, BoxMath.moved(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds?.let { BoxMath.moved(it, mx, my) },
+                        e.id, e.kind, Boxes.moved(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds?.let { Boxes.moved(it, mx, my) },
                         e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange,
                     ),
                 )
@@ -1128,7 +1128,7 @@ internal object C4Scene {
     private fun movedShape(s: HitShape, dx: Double, dy: Double): HitShape = when (s) {
         is HitShape.Ellipse -> HitShape.Ellipse(s.centerX + dx, s.centerY + dy, s.radiusX, s.radiusY)
         is HitShape.Polygon -> HitShape.Polygon(s.points.map { Point(it.x + dx, it.y + dy) })
-        is HitShape.RoundedRect -> HitShape.RoundedRect(BoxMath.moved(s.box, dx, dy), s.cornerRadius)
+        is HitShape.RoundedRect -> HitShape.RoundedRect(Boxes.moved(s.box, dx, dy), s.cornerRadius)
         is HitShape.Polyline -> HitShape.Polyline(s.points.map { Point(it.x + dx, it.y + dy) }, s.halfWidth)
     }
 
@@ -1136,7 +1136,7 @@ internal object C4Scene {
         val lines = ArrayList<TextLine>(op.lines.size)
         for (line in op.lines) lines.add(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen))
         val r = op.rotation?.let { TextRotation(it.degrees, it.pivotX + dx, it.pivotY + dy) }
-        return DrawOp.Text(op.text, op.size, op.weight, op.color, BoxMath.moved(op.box, dx, dy), lines, op.spans, op.direction, r)
+        return DrawOp.Text(op.text, op.size, op.weight, op.color, Boxes.moved(op.box, dx, dy), lines, op.spans, op.direction, r)
     }
 
     /** [op] moved by ([dx], [dy]); a group's ops one level down (a C4 scene's groups hold no groups). */
@@ -1699,7 +1699,7 @@ internal object C4Scene {
     private fun union(a: Box?, b: Box?): Box {
         if (a == null) return b ?: Box(0.0, 0.0, 0.0, 0.0)
         if (b == null) return a
-        return BoxMath.union(a, b)
+        return Boxes.union(a, b)
     }
 
     private val GREY_LUMINANCE = ThemeColor.luminance(GREY)

@@ -447,7 +447,7 @@ internal object QuadrantScene {
         return Box(cx - b.height / 2.0, cy - b.width / 2.0, b.height, b.width)
     }
 
-    private fun union(a: Box?, b: Box): Box = if (a == null) b else BoxMath.union(a, b)
+    private fun union(a: Box?, b: Box): Box = if (a == null) b else Boxes.union(a, b)
 
     /** A colour SVG reads from Mermaid's checked value: `#rgb` or `#rrggbb` (without `#` it is no colour), else null. */
     private fun hex(s: String?): Rgba? {

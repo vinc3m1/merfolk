@@ -774,7 +774,7 @@ enum XyChartScene {
                     try flush(&items, texts, &group)
                 }
                 ops.append(.group(DrawOp.Group(plot.elementId, group)))
-                let bounds = BoxMath.boundsOf(pts)
+                let bounds = Boxes.boundsOf(pts)
                 let hit: HitShape = pts.count >= 2 ? .polyline(HitShape.Polyline(pts, lineWidth / 2.0)) : .roundedRect(HitShape.RoundedRect(bounds, 0.0))
                 var parts: [String] = []
                 for d in plot.data { parts.append(d.x + " " + (d.value.map { JsNumber.string($0) } ?? "no value")) }

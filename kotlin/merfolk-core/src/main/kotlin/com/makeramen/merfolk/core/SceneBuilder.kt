@@ -207,7 +207,7 @@ public object SceneBuilder {
             if (edge.label != null) spoken = spoken + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
                 SceneElement(
-                    edge.elementId, ElementKind.EDGE, BoxMath.boundsOf(boundsPoints),
+                    edge.elementId, ElementKind.EDGE, Boxes.boundsOf(boundsPoints),
                     HitShape.Polyline(hitPoints, width / 2.0), label, spoken,
                     reading[nn + nc + e], null, edge.range,
                 ),

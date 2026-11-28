@@ -469,7 +469,7 @@ enum RequirementScene {
             let spoken = speakable(names[key(edge.from)] ?? r.source) + " " + r.type + " " + speakable(names[key(edge.to)] ?? r.target)
             edgeElements.append(
                 SceneElement(
-                    r.elementId, .edge, BoxMath.boundsOf(bounds), .polyline(HitShape.Polyline(hit, lineWidth / 2.0)), labelBox, spoken, reading[nn + e],
+                    r.elementId, .edge, Boxes.boundsOf(bounds), .polyline(HitShape.Polyline(hit, lineWidth / 2.0)), labelBox, spoken, reading[nn + e],
                     nil, r.range
                 )
             )

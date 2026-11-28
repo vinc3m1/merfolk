@@ -212,7 +212,7 @@ internal object StateScene {
             var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
             if (!edge.label.isNullOrEmpty()) said = said + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
-                SceneElement(edge.elementId, ElementKind.EDGE, BoxMath.boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
+                SceneElement(edge.elementId, ElementKind.EDGE, Boxes.boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
             )
         }
 

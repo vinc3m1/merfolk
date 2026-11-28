@@ -820,7 +820,7 @@ internal object SceneEr {
             if (!r.identifying) spoken += ", non-identifying"
             if (r.role.isNotEmpty()) spoken += ": " + speakable(r.role, false)
             edgeElements.add(
-                SceneElement(r.elementId, ElementKind.EDGE, BoxMath.boundsOf(bounds), HitShape.Polyline(hit, width / 2.0), label, spoken, reading[nn + nc + e], null, r.range),
+                SceneElement(r.elementId, ElementKind.EDGE, Boxes.boundsOf(bounds), HitShape.Polyline(hit, width / 2.0), label, spoken, reading[nn + nc + e], null, r.range),
             )
         }
 

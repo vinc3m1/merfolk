@@ -1147,7 +1147,7 @@ enum C4Scene {
             for e in elements {
                 els.append(
                     SceneElement(
-                        e.id, e.kind, BoxMath.moved(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds.map { BoxMath.moved($0, mx, my) },
+                        e.id, e.kind, Boxes.moved(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds.map { Boxes.moved($0, mx, my) },
                         e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange
                     )
                 )
@@ -1161,7 +1161,7 @@ enum C4Scene {
         switch s {
         case .ellipse(let e): .ellipse(HitShape.Ellipse(e.centerX + dx, e.centerY + dy, e.radiusX, e.radiusY))
         case .polygon(let p): .polygon(HitShape.Polygon(p.points.map { Point($0.x + dx, $0.y + dy) }))
-        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(BoxMath.moved(r.box, dx, dy), r.cornerRadius))
+        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(Boxes.moved(r.box, dx, dy), r.cornerRadius))
         case .polyline(let p): .polyline(HitShape.Polyline(p.points.map { Point($0.x + dx, $0.y + dy) }, p.halfWidth))
         }
     }
@@ -1170,7 +1170,7 @@ enum C4Scene {
         var lines: [TextLine] = []
         for line in t.lines { lines.append(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen)) }
         let r = t.rotation.map { TextRotation($0.degrees, $0.pivotX + dx, $0.pivotY + dy) }
-        return DrawOp.Text(t.text, t.size, t.weight, t.color, BoxMath.moved(t.box, dx, dy), lines, t.spans, t.direction, rotation: r)
+        return DrawOp.Text(t.text, t.size, t.weight, t.color, Boxes.moved(t.box, dx, dy), lines, t.spans, t.direction, rotation: r)
     }
 
     /// `op` moved by (`dx`, `dy`); a group's ops one level down (a C4 scene's groups hold no groups).
@@ -1743,7 +1743,7 @@ enum C4Scene {
     private static func union(_ a: Box?, _ b: Box?) -> Box {
         guard let a else { return b ?? Box(0.0, 0.0, 0.0, 0.0) }
         guard let b else { return a }
-        return BoxMath.union(a, b)
+        return Boxes.union(a, b)
     }
 
     private static let greyLuminance = ThemeColor.luminance(grey)

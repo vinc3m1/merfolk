@@ -726,7 +726,7 @@ internal object XyChartScene {
                     flush(items, texts, group)
                 }
                 ops.add(DrawOp.Group(plot.elementId, group))
-                val bounds = BoxMath.boundsOf(pts)
+                val bounds = Boxes.boundsOf(pts)
                 val hit: HitShape = if (pts.size >= 2) HitShape.Polyline(pts, LINE_WIDTH / 2.0) else HitShape.RoundedRect(bounds, 0.0)
                 val parts = ArrayList<String>()
                 for (d in plot.data) parts.add(d.x + " " + (d.value?.let { JsNumber.string(it) } ?: "no value"))

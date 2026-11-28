@@ -2283,7 +2283,7 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
 }
 @_spi(Preview) public struct StreamRequest : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let source: Swift::String
-  @_spi(Preview) public let isFinal: Swift::Bool
+  @_spi(Preview) public let isComplete: Swift::Bool
   @_spi(Preview) public let parse: MerfolkCore::ParseResult
   @_spi(Preview) public let model: MerfolkCore::DiagramModel?
   @_spi(Preview) public let diagnostics: [MerfolkCore::Diagnostic]
@@ -2299,7 +2299,7 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
     get
   }
   @_spi(Preview) public init(merfolk: MerfolkCore::Merfolk = Merfolk())
-  @_spi(Preview) final public func update(_ source: Swift::String, isFinal: Swift::Bool) -> MerfolkCore::StreamStep
+  @_spi(Preview) final public func update(_ source: Swift::String, isComplete: Swift::Bool) -> MerfolkCore::StreamStep
   @_spi(Preview) final public func reset()
   @_spi(Preview) @objc deinit
 }

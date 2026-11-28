@@ -59,7 +59,7 @@ public class MermaidRequest internal constructor(
     internal val stream: Long = 0L,
 ) {
     public val source: String get() = core.source
-    public val isComplete: Boolean get() = core.isFinal
+    public val isComplete: Boolean get() = core.isComplete
 
     override fun toString(): String = "MermaidRequest(#$sequence, ${source.length} chars, isComplete=$isComplete)"
 }
@@ -148,10 +148,10 @@ internal object RenderPipeline {
         if (request.source.isBlank()) return RenderResult.Empty(EstimatedSize.ZERO)
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
         // is missing or cut short. While streaming, the session has held errors back already.
-        if (request.isFinal && request.parse.hasErrors) return RenderResult.Failed(request.diagnostics)
+        if (request.isComplete && request.parse.hasErrors) return RenderResult.Failed(request.diagnostics)
         if (model == null || model.isEmpty) {
             // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
-            return if (request.isFinal && request.diagnostics.isNotEmpty()) {
+            return if (request.isComplete && request.diagnostics.isNotEmpty()) {
                 RenderResult.Failed(request.diagnostics)
             } else {
                 RenderResult.Empty(EstimatedSize.ZERO)
@@ -183,7 +183,7 @@ internal object RenderPipeline {
     }
 
     private fun diagram(scene: Scene, request: StreamRequest, stream: Long): MermaidDiagram =
-        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isFinal, stream)
+        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isComplete, stream)
 
     /** Renders a complete [source] now, on this thread, for [target]. For tests. */
     fun renderComplete(
@@ -363,7 +363,7 @@ public object MermaidRendering {
         val canFlip = direction == FlowDirection.LR || direction == FlowDirection.RL
         val priorFlipped = target.adaptive && canFlip && prior != null && prior.flipped
         val keyTarget = if (request.model is GanttModel) target else target.withoutClock()
-        return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isFinal)
+        return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isComplete)
     }
 
     /**

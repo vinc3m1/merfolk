@@ -471,7 +471,7 @@ enum Fixtures {
         // cluster of a subgraph with its id, `flowchart-subgraph/stream-node-becomes-a-cluster`).
         var before: [String] = []
         return .array(try readSteps(fixture).map { input in
-            switch session.update(input.source, isFinal: input.isFinal) {
+            switch session.update(input.source, isComplete: input.isFinal) {
             case .unchanged: return .object(["step": .string("unchanged")])
             case .render(let request):
                 var ids: [String] = []
@@ -496,7 +496,7 @@ enum Fixtures {
         }
         return .object([
             "step": .string("render"),
-            "isFinal": .bool(r.isFinal),
+            "isFinal": .bool(r.isComplete),
             "cut": Json.integer(r.source.utf16.count),
             "statements": Json.integer(r.parse.statements.count),
             "direction": direction,

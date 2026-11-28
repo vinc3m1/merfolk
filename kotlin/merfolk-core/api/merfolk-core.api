@@ -2429,7 +2429,7 @@ public final class com/makeramen/merfolk/core/StreamRequest {
 	public final fun getModel ()Lcom/makeramen/merfolk/core/DiagramModel;
 	public final fun getParse ()Lcom/makeramen/merfolk/core/ParseResult;
 	public final fun getSource ()Ljava/lang/String;
-	public final fun isFinal ()Z
+	public final fun isComplete ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

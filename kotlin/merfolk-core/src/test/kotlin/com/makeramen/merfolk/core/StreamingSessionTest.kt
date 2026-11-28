@@ -93,7 +93,7 @@ class StreamingSessionTest {
         }
         // The empty cut first; the header; each edge line; the final update.
         assertEquals(listOf("", "flowchart TD\n", "flowchart TD\nA-->B\n", source, source), renders.map { it.source })
-        assertEquals(listOf(false, false, false, false, true), renders.map { it.isFinal })
+        assertEquals(listOf(false, false, false, false, true), renders.map { it.isComplete })
         assertNull(renders[0].model)
         assertEquals(emptyList(), ids(renders[1]))
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(renders[2]))

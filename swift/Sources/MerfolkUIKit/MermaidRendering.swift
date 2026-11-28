@@ -181,7 +181,7 @@ public struct MermaidRequest: Sendable, CustomStringConvertible {
     public var source: String { core.source }
 
     /// False while the source is still streaming in.
-    public var isComplete: Bool { core.isFinal }
+    public var isComplete: Bool { core.isComplete }
 
     public var description: String { "MermaidRequest(#\(sequence), \(source.utf16.count) chars, isComplete=\(isComplete))" }
 }
@@ -214,7 +214,7 @@ public final class MermaidStream {
             }
         }
         lastComplete = isComplete
-        guard case .render(let request) = session.update(source, isFinal: isComplete) else { return nil }
+        guard case .render(let request) = session.update(source, isComplete: isComplete) else { return nil }
         sequence += 1
         let next = MermaidRequest(core: request, sequence: sequence, stream: stream)
         current = next
@@ -283,10 +283,10 @@ enum RenderPipeline {
         if isBlank(request.source) { return .empty(.zero) }
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
         // is missing or cut short. While streaming, the session has held errors back already.
-        if request.isFinal && request.parse.hasErrors { return .failed(request.diagnostics) }
+        if request.isComplete && request.parse.hasErrors { return .failed(request.diagnostics) }
         if request.model.map(isEmpty) ?? true {
             // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
-            return request.isFinal && !request.diagnostics.isEmpty ? .failed(request.diagnostics) : .empty(.zero)
+            return request.isComplete && !request.diagnostics.isEmpty ? .failed(request.diagnostics) : .empty(.zero)
         }
         guard let hit = cache[key] else { return nil }
         MermaidDebug.counters.withLock { $0.cacheHits += 1 }
@@ -320,7 +320,7 @@ enum RenderPipeline {
     }
 
     private static func diagram(_ scene: Scene, _ request: StreamRequest, _ stream: Int) -> MermaidDiagram {
-        MermaidDiagram(scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isFinal, stream: stream)
+        MermaidDiagram(scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isComplete, stream: stream)
     }
 
     /// Renders a complete `source` now, on this thread, for `target`. For tests.
@@ -328,7 +328,7 @@ enum RenderPipeline {
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ control: Control = Control(), cache: SceneCache = cache,
         target: MermaidLayoutTarget = .asAuthored
     ) -> RenderResult {
-        guard case .render(let request) = StreamingSession(merfolk: merfolk).update(source, isFinal: true) else { return .empty(.zero) }
+        guard case .render(let request) = StreamingSession(merfolk: merfolk).update(source, isComplete: true) else { return .empty(.zero) }
         return render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), control, cache: cache)
     }
 
@@ -501,7 +501,7 @@ public enum MermaidRendering {
         if case .gantt = request.model { keyTarget = target }
         return RenderKey(
             source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize, target: keyTarget,
-            priorFlipped: priorFlipped, hold: priorFlipped && !request.isFinal
+            priorFlipped: priorFlipped, hold: priorFlipped && !request.isComplete
         )
     }
 

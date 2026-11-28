@@ -191,7 +191,7 @@ conformance/
             ├── layout.json       # expected positioned layout under the test measurer
             ├── scene.json        # expected scene: ops, palettes, element table
             ├── hits.json         # optional: points and the element each should hit
-            └── stream.json       # optional: a list of update(source, isFinal) steps and the ids after each
+            └── stream.json       # optional: a list of update(source, isComplete) steps and the ids after each
 ```
 
 A fixture may stop at any stage. A parser-only fixture has `diagnostics.json` and `model.json` and nothing else. Mermaid's MIT end-to-end fixtures are the main source; each fixture records where it came from.
@@ -237,17 +237,17 @@ Chat apps receive Mermaid text a few tokens at a time. The view redraws as state
 
 ```kotlin
 class StreamingSession {                                     // preview; views own one internally
-    fun update(source: String, isFinal: Boolean): StreamStep // Unchanged | Render(request)
+    fun update(source: String, isComplete: Boolean): StreamStep // Unchanged | Render(request)
 }
 ```
 ```swift
-public struct StreamingSession { public mutating func update(_ source: String, isFinal: Bool) -> StreamStep }
+public struct StreamingSession { public mutating func update(_ source: String, isComplete: Bool) -> StreamStep }
 ```
 
 - **Statement boundary.** A statement ends at a newline or `;` that is not inside quotes, brackets (`[ ( {`) or an edge label `|…|`.
-- **While `isFinal` is false**, everything after the last boundary is ignored. The incomplete last statement is dropped, not guessed at. If the text up to the last boundary has not changed, nothing re-renders.
+- **While `isComplete` is false**, everything after the last boundary is ignored. The incomplete last statement is dropped, not guessed at. If the text up to the last boundary has not changed, nothing re-renders.
 - **One render in flight.** When it finishes, the newest pending text is rendered; anything in between is skipped.
-- **Errors are held back** until `isFinal` is true. Until then the view keeps the last good render. With only the header line so far, it shows the placeholder.
+- **Errors are held back** until `isComplete` is true. Until then the view keeps the last good render. With only the header line so far, it shows the placeholder.
 - **Ids stay stable as nodes appear.** Ids come from the source, and `#n` only counts earlier edges, so appending never renumbers.
 - **Colours stay stable.** v1 colours come from tokens by element kind and class, never by position. Later families that colour by order (pie) assign by first appearance.
 - **Layout settles monotonically.** Declaration order breaks ties, so new nodes tend to land below or to the right. Once the planner flips direction during a stream, it keeps it until `isFinal`, then settles once. With milestone 1's simple layout, existing nodes may still shift; soft pins on earlier positions come with the Pele port (est.).

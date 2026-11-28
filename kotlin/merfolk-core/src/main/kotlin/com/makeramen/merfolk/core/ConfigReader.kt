@@ -2,8 +2,10 @@ package com.makeramen.merfolk.core
 
 // Source configuration: YAML frontmatter and `%%{init: …}%%` directives, read as Mermaid 12.2.0 reads
 // them (js-yaml's JSON schema for the frontmatter, JSON.parse for directives), and the settings merfolk
-// takes from them. Port changes line by line to FlowConfig.swift. No recursion on input depth: both
-// readers keep an explicit stack.
+// takes from them: the reader every family uses ([ConfigReader], the JSON and YAML readers and the
+// [ConfigSection] each family reads its own object with), and the flowchart's settings ([FlowConfig],
+// preview API, so it keeps its name). Port changes line by line to ConfigReader.swift. No recursion
+// on input depth: both readers keep an explicit stack.
 
 /**
  * One source `themeVariables` entry, for the theme resolver (theming doc, section 4, level 3).

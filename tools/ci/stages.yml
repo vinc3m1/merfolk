@@ -114,6 +114,7 @@ shared_stems:
   - BoxMath
   - CharClasses
   - CheckedAccess
+  - ConfigReader
   - Control
   - Diagnostics
   - DiagramFamily

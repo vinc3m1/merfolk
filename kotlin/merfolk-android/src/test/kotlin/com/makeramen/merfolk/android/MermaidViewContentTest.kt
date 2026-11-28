@@ -192,13 +192,28 @@ class MermaidViewContentTest {
     fun theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() {
         val source = unique(goodA)
         val first = view()
-        first.setSource(source)
-        // setSource returned without parsing: the render parses, off the main thread. (Not the
-        // process-wide parse counter: a render an earlier test cancelled may still be finishing its
-        // parse, off the main thread, until its next check.)
-        assertFalse(RenderPipeline.hasParse(source))
-        assertTrue(first.state is MermaidState.Placeholder)
-        val drawn = ready(first)
+        // Every parse, on whichever thread runs it: none on the main thread, in setSource or after.
+        // (Not "no parse yet when setSource returns": the render's parse, off the main thread, may
+        // finish before the main thread reads it; nor the process-wide parse counter, which a render
+        // an earlier test cancelled may move as it finishes its parse.)
+        val main = Looper.getMainLooper().thread
+        val parsedOnMain = java.util.concurrent.atomic.AtomicBoolean()
+        val parses = java.util.concurrent.atomic.AtomicInteger()
+        RenderFaults.inject = {
+            if (it == RenderFaults.PARSE) {
+                parses.incrementAndGet()
+                if (Thread.currentThread() === main) parsedOnMain.set(true)
+            }
+        }
+        val drawn = try {
+            first.setSource(source)
+            assertTrue(first.state is MermaidState.Placeholder)
+            ready(first)
+        } finally {
+            RenderFaults.inject = null
+        }
+        assertTrue("no parse seen", parses.get() > 0)
+        assertFalse("parsed on the main thread", parsedOnMain.get())
         assertEquals(1, first.renderCount)
         // A second row with the same source: from the parse and scene caches, no render at all.
         val second = MermaidView(activity)

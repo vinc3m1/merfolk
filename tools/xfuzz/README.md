@@ -3,7 +3,7 @@
 Kotlin and Swift must give byte-identical results for every input, not only for the conformance corpus. This runs generated diagrams of every family through both cores, every stage the conformance runner has, and compares the canonical JSON.
 
 - **Date**: 2026-11-27T16:30-08:00
-- **Revised**: 2026-11-27T18:40-08:00 (the 35-minute run, the findings table)
+- **Revised**: 2026-11-27T17:50-08:00 (the 35-minute run: 255,000 inputs, one more divergence, the test-measurer fallback; the Kotlin dump given 4 GB)
 
 ## How it works
 
@@ -48,8 +48,17 @@ Speed on a 10-core Mac: a round of 5,000 inputs takes 25 to 60 s, most of it Gra
 | 2026-11-27 | sequence | Two participants `é` and `e` + U+0301: the layout's measure cache keyed by `TextRequest` (canonical `String ==`) measured the second as the first | keyed by `Planner.RequestKey` (UTF-16) | `sequence-scene/canonically-equivalent-names` |
 | 2026-11-27 | kanban, mindmap | Two ids `é` and `e` + U+0301: Swift's String-keyed counter made the second `card:é#2` / `node:é#2` | `[[UInt16]: Int]`, `Set<[UInt16]>` | `kanban-parse/canonically-equivalent-ids`, `mindmap-parse/canonically-equivalent-ids` |
 | 2026-11-27 | C4 | Two boundaries `é` and `e` + U+0301: Swift's String-keyed bounds grew the wrong one | `[[UInt16]: Box]` | `c4-scene/canonically-equivalent-boundaries` |
+| 2026-11-27 | XY chart (and, by the same code, kanban, Sankey, quadrant, architecture, packet, radar, journey, C4, block, Gantt, sequence) | `titleFontSize: 1e9`: the test measurer's fallback failed too (measures past the 1,000,000-point cap); Kotlin's exception reached the catch-all (`MF9001` naming the exception class), Swift's `try?` said "Cancelled by the host" (`MF3005`) | both say "Internal error in merfolk: the test measurer failed", as Swift's Gantt and sequence code did | `xychart-scene/test-measurer-fails` |
 
 The normalisation-pair rows were found by probing each family with such a pair after the first finding of the kind; the generator's `normalisationPair` mutation now makes them.
+
+## Runs
+
+| Date | Inputs | Time | Result |
+|---|---|---|---|
+| 2026-11-27 | 10,000 (2 rounds) | 1 minute | the first nine divergences (the writer, message and sequence ordering rows above) |
+| 2026-11-27 | 255,000 (51 rounds of 5,000, seeds 100 to 150, every family about 9,000, flowcharts 73,000) | 35 minutes | one divergence (the test-measurer row) and one Kotlin dump out of memory (two inputs in flight looked divergent; their full outputs agree) |
+| 2026-11-27, after the fixes | 180,000 (36 rounds, seeds 200 to 235, every family about 6,300, flowcharts 52,000) | 12 minutes | none |
 
 ## Not covered
 

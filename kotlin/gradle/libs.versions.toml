@@ -30,6 +30,9 @@ androidx-test-ext-junit = "1.3.0"
 androidx-test-espresso = "3.7.0"
 # Fuzzing only: merfolk-core's fuzz source set. Never a dependency of a published module.
 jazzer = "0.30.0"
+# Test tooling only (docs/testing.md): code coverage (Kover).
+# Never a dependency of a published module.
+kover = "0.9.11"
 
 [libraries]
 # core-ktx: before 1.17 the Kotlin extensions (withTranslation, withClip, ...) are a separate artifact.
@@ -64,3 +67,4 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

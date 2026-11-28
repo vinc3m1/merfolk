@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.dokka)
     id("merfolk.publishing")
+    alias(libs.plugins.kover)
 }
 
 description = "merfolk's pure Kotlin/JVM core: Mermaid parser, layout and scene, no dependencies beyond the Kotlin stdlib."
@@ -58,6 +59,15 @@ dependencies {
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+// Code coverage (docs/testing.md): the library's own code only, not the bench and fuzz tools. The
+// fixture rewrite is a test task too; it needs no coverage.
+kover {
+    currentProject {
+        sources { excludedSourceSets.addAll("bench", "fuzz") }
+        instrumentation { disabledForTestTasks.add("regenFixtures") }
+    }
 }
 
 // The shared conformance corpus at the repo root (see conformance/README.md).

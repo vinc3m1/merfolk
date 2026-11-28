@@ -21,6 +21,7 @@ on:
       - "tools/swift-api-dump.sh"
       - "tools/perf/**"
       - "tools/size/**"
+      - "tools/coverage/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -32,6 +33,7 @@ on:
       - "tools/swift-api-dump.sh"
       - "tools/perf/**"
       - "tools/size/**"
+      - "tools/coverage/**"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -73,6 +75,20 @@ jobs:
       # modules. Also checks the public API dumps in kotlin/*/api/ (./gradlew updateKotlinAbi rewrites them).
       - name: Check
         run: ./gradlew check --console=plain
+
+      # Line and branch coverage of the tests `check` just ran (Kover, docs/testing.md): the merged XML
+      # and HTML reports as an artifact, the per-family table in the run summary. The tests are up to
+      # date, so this only writes reports: seconds. Android coverage here is the unit tests' only.
+      - name: Code coverage report
+        run: |
+          ./gradlew koverXmlReport koverHtmlReport --console=plain
+          python3 -I ../tools/coverage/coverage-table.py --kotlin build/reports/kover/report.xml | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-kotlin
+          path: kotlin/build/reports/kover/
 
       # Work units (exact, shared with Swift) and calibrated wall time against tools/perf/ (docs/testing.md,
       # "Performance, size, coverage and mutation gates"). About 15 seconds. What it measured is uploaded,
@@ -168,13 +184,15 @@ jobs:
           path: ${{ runner.temp }}/perf/
           if-no-files-found: ignore
 
-      # Runs MerfolkCore's unit and conformance tests on macOS.
+      # Runs MerfolkCore's unit and conformance tests on macOS, measuring code coverage (the report is
+      # written after the simulator tests below).
       - name: Test
-        run: swift test
+        run: swift test --enable-code-coverage
 
       # Builds the MerfolkFuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzer does not run here.
+      # With the coverage flags of the test build above, so MerfolkCore is not compiled again.
       - name: Build the fuzz harness
-        run: swift build --target MerfolkFuzz
+        run: swift build --target MerfolkFuzz --enable-code-coverage
 
       # Builds MerfolkCore, MerfolkUIKit and MerfolkSwiftUI for the iOS Simulator.
       - name: Build for iOS Simulator
@@ -232,7 +250,21 @@ jobs:
             -destination "id=$udid" \
             -only-testing:MerfolkUIKitTests \
             -derivedDataPath .build/xcode \
+            -enableCodeCoverage YES \
+            -resultBundlePath .build/uikit-tests.xcresult \
             -quiet
+
+      # MerfolkCore's coverage from `swift test` and the view layers' from the simulator run
+      # (tools/coverage/swift-coverage.sh): reports as an artifact, the per-family table in the run
+      # summary. Under a minute: llvm-cov and xccov read what the tests wrote.
+      - name: Code coverage report
+        run: tools/coverage/swift-coverage.sh --xcresult .build/uikit-tests.xcresult "$RUNNER_TEMP/coverage-swift" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-swift
+          path: ${{ runner.temp }}/coverage-swift/
 
       # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh --write rewrites it).
       # The text depends on the Xcode, so the script builds with the one in swift/api/TOOLCHAIN

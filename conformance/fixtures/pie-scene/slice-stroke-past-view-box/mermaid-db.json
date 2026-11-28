@@ -1,0 +1,17 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "a",
+      "value": "1"
+    },
+    {
+      "label": "b",
+      "value": "1"
+    },
+    {
+      "label": "c",
+      "value": "1"
+    }
+  ]
+}

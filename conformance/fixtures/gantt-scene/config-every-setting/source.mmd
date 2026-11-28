@@ -1,0 +1,25 @@
+---
+config:
+  gantt:
+    barHeight: 24
+    barGap: 2
+    topPadding: 60
+    rightPadding: 40
+    leftPadding: 90
+    gridLineStartPadding: 50
+    numberSectionStyles: 2
+    useWidth: 900
+    titleTopMargin: 10
+    tickInterval: 1week
+    topAxis: true
+---
+%%{init: {"gantt": {"barGap": null, "rightPadding": null, "topAxis": null, "numberSectionStyles": 0.5, "useWidth": -1, "axisFormat": 7}}}%%
+gantt
+    title Every setting
+    dateFormat YYYY-MM-DD
+    section One
+    A :a, 2024-01-01, 3d
+    section Two
+    B :b, 2024-01-02, 3d
+    section Three
+    C :c, after b, 2d

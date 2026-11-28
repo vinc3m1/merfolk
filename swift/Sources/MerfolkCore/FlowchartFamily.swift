@@ -1,6 +1,6 @@
 // The flowchart family's entry points: internal. Port changes line by line to FlowchartFamily.kt.
 //
-// The lexer is FlowLexer.swift, the parser FlowParser.swift with FlowConfig.swift, the model
+// The lexer is FlowLexer.swift, the parser FlowParser.swift with ConfigReader.swift, the model
 // FlowchartModel.swift, the planner Planner.swift (PlannerAdapt.swift and PlannerViewport.swift for
 // phone fit), the layout LayoutFlowchart.swift and the scene SceneBuilder.swift. `Families` calls only
 // what is below.

@@ -2,7 +2,7 @@ package com.makeramen.merfolk.core
 
 // The flowchart family's entry points: internal. Port changes line by line to FlowchartFamily.swift.
 //
-// The lexer is FlowLexer.kt, the parser FlowParser.kt with FlowConfig.kt, the model FlowchartModel.kt,
+// The lexer is FlowLexer.kt, the parser FlowParser.kt with ConfigReader.kt, the model FlowchartModel.kt,
 // the planner Planner.kt (PlannerAdapt.kt and PlannerViewport.kt for phone fit), the layout
 // LayoutFlowchart.kt and the scene SceneBuilder.kt. [Families] calls only what is below.
 

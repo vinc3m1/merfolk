@@ -107,9 +107,17 @@ function checkManifest() {
     for (const f of listed) {
       if (!fs.existsSync(path.join(CORES[lang], f))) problems.push(`provenance.json lists ${lang} folder ${f}, which does not exist`);
     }
+    // A folder is covered by its own entry, or by its parent's when the parent lists it
+    // under "includes" (layout's pele); any other subfolder, a family's among them, needs its own.
+    const covered = new Set(listed);
+    for (const f of folders) for (const sub of f.includes?.[lang] ?? []) covered.add(`${f[lang]}/${sub}`);
+    for (const f of folders) {
+      for (const sub of f.includes?.[lang] ?? []) {
+        if (!fs.existsSync(path.join(CORES[lang], f[lang], sub))) problems.push(`provenance.json includes ${lang} folder ${f[lang]}/${sub}, which does not exist`);
+      }
+    }
     for (const f of sourceFolders(CORES[lang], EXT[lang])) {
-      // A folder is covered by its own entry or its parent's (layout/pele is layout's).
-      if (!listed.some((l) => f === l || f.startsWith(l + '/'))) {
+      if (!covered.has(f)) {
         problems.push(`${lang} folder ${f || '(the core root)'} holds source files but provenance.json has no folder for it`);
       }
     }

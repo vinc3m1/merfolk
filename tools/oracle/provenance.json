@@ -4,7 +4,7 @@
     "tools/oracle reads the Mermaid version from here (oracle.mjs, MERMAID_VERSION); upgrade.mjs reads the folders' paths for the worklist of an upgrade.",
     "File headers keep their attribution and name the version they followed; when a version here changes, upgrade.mjs lists the lines that still name the old one.",
     "folders: each core folder, the same in both languages (kotlin under kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/, swift under swift/Sources/MerfolkCore/), and per upstream the paths in that upstream's repository at its pinned version that the folder's code ports or follows (a path ending in / is a directory).",
-    "upgrade.mjs --check-manifest checks that every core folder is listed, and, given clones (--clone name=dir), that every path exists at the pinned version; node's paths are not checked. See tools/oracle/README.md, \"Upgrading Mermaid\"."
+    "upgrade.mjs --check-manifest checks that every core folder is listed (a subfolder only through its parent's includes, which lists layout's pele; any other subfolder needs its own entry), and, given clones (--clone name=dir), that every path exists at the pinned version; node's paths are not checked. See tools/oracle/README.md, \"Upgrading Mermaid\"."
   ],
   "upstreams": {
     "mermaid": {
@@ -196,6 +196,7 @@
       "kotlin": "layout",
       "swift": "Layout",
       "what": "the planner (measure and plan, phone fit), the layout graph and node shapes; layout/pele (Layout/Pele) is the Pele port",
+      "includes": { "kotlin": ["pele"], "swift": ["Pele"] },
       "ports": {
         "mermaid": [
           "packages/mermaid/src/rendering-util/rendering-elements/shapes/",

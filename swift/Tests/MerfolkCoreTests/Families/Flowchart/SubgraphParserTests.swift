@@ -244,11 +244,11 @@ struct SubgraphParserTests {
             let shown = String(input.prefix(30))
             #expect(input.utf16.count <= Limits().maxSourceLength, "input starting \(shown) is too long")
             var r: ParseResult?
-            let ms = cpuMillis(2000) {
+            let (ms, bound) = cpuTime(bound: 2000) {
                 r = lenient(input)
                 _ = strict(input)
             }
-            #expect(ms < 2000, "took \(ms) ms on input starting \(shown)")
+            #expect(ms < bound, "took \(ms) ms on input starting \(shown), bound \(bound)")
             guard let r else { continue }
             #expect(!r.diagnostics.contains { $0.code == .internalError }, "\(r.diagnostics)")
             let m = try model(r)

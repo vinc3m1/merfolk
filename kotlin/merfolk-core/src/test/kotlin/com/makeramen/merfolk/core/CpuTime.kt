@@ -3,8 +3,9 @@ package com.makeramen.merfolk.core
 import java.lang.management.ManagementFactory
 import kotlin.math.ceil
 
-// Same as swift/Tests/MerfolkCoreTests/CpuTime.swift, but for cpuBound (Kotlin only: the Swift
-// bounds, set for a debug build under load, are two or three times what CI's runners take).
+// Same as swift/Tests/MerfolkCoreTests/CpuTime.swift, but for the bound's calibration: measured once
+// here, where the test JVM runs one test at a time; Swift's cpuTime measures it again for a case over
+// its bound, since Swift Testing runs suites in parallel and the load beside a case comes and goes.
 
 /**
  * The CPU time the calling thread spends in [block], in milliseconds; while that is [limitMs] or

@@ -260,14 +260,14 @@ struct StreamingSessionTests {
         var text = "flowchart TD\nA --> B\n" + String(repeating: line, count: 499)
         let r = try render(session.update(text, isComplete: false))
         var held = true
-        let ms = cpuMillis(5_000) {
+        let (ms, bound) = cpuTime(bound: 5_000) {
             while text.utf8.count < 1_000_000 {
                 text += line
                 let step = session.update(text, isComplete: false)
                 if text.utf8.count > 50_000 && !isUnchanged(step) { held = false }
             }
         }
-        #expect(ms < 5_000, "took \(ms) ms")
+        #expect(ms < bound, "took \(ms) ms, bound \(bound)")
         #expect(held)
         #expect(same(r, session.current))
         let final = try render(session.update(text, isComplete: true))

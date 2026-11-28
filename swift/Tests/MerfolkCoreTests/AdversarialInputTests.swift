@@ -116,10 +116,10 @@ struct AdversarialInputTests {
         for c in Self.cases {
             #expect(c.source.utf16.count <= 50_000, "\(c.name): \(c.source.utf16.count) units")
             var problem: String?
-            let ms = cpuMillis(c.boundMs) { problem = run(c.source) }
+            let (ms, bound) = cpuTime(bound: c.boundMs) { problem = run(c.source) }
             print("adversarial input: \(ms) ms for \(c.name)")
             #expect(problem == nil, "\(c.name): \(problem ?? "")")
-            #expect(ms < c.boundMs, "took \(ms) ms on \(c.name), bound \(c.boundMs)")
+            #expect(ms < bound, "took \(ms) ms on \(c.name), bound \(bound)")
         }
     }
 
@@ -152,8 +152,7 @@ struct AdversarialInputTests {
             #expect((40_000...50_000).contains(units.count), "\(name): \(units.count) units")
             var out: [UInt16] = []
             var styles: [Int] = []
-            let bound = name == "nested emphasis" ? 2_000 : 500
-            let ms = cpuMillis(bound) {
+            let (ms, bound) = cpuTime(bound: name == "nested emphasis" ? 2_000 : 500) {
                 out = []
                 styles = []
                 MarkedInline.lex(units, &out, &styles)
@@ -232,8 +231,8 @@ struct AdversarialInputTests {
     @Test func anOversizedSourceIsRejectedReadingOnlyTheLimit() throws {
         let huge = "graph TD\n" + Self.rep("x", 20_000_000)
         var diagnostics: [Diagnostic] = []
-        let ms = cpuMillis(200) { diagnostics = Merfolk().parse(huge).diagnostics }
-        #expect(ms < 200, "took \(ms) ms")
+        let (ms, bound) = cpuTime(bound: 200) { diagnostics = Merfolk().parse(huge).diagnostics }
+        #expect(ms < bound, "took \(ms) ms, bound \(bound)")
         #expect(diagnostics.map(\.code) == [.sourceTooLong])
         let d = try #require(diagnostics.first)
         #expect(d.message == "The source is longer than the limit of 50000 characters")

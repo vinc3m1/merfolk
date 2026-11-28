@@ -34,7 +34,7 @@ struct ContentIdentityTests {
         return window
     }
 
-    func waitUntil(_ seconds: Double = 20, _ condition: () -> Bool) async -> Bool {
+    func waitUntil(_ seconds: Double = TestSupport.patience, _ condition: () -> Bool) async -> Bool {
         let deadline = Date().addingTimeInterval(seconds)
         while !condition() {
             if Date() > deadline { return false }

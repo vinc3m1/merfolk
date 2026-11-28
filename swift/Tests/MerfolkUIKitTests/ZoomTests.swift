@@ -171,7 +171,7 @@ struct ZoomViewTests {
         return window
     }
 
-    func waitUntil(_ seconds: Double = 5, _ condition: () -> Bool) async -> Bool {
+    func waitUntil(_ seconds: Double = TestSupport.patience, _ condition: () -> Bool) async -> Bool {
         let deadline = Date().addingTimeInterval(seconds)
         while !condition() {
             if Date() > deadline { return false }
@@ -478,7 +478,7 @@ struct ZoomViewTests {
         }
         var views: [MermaidUIView] = []
         // Rows take their real height once SwiftUI hears the diagram is ready, a turn later.
-        let settled = await waitUntil(10) {
+        let settled = await waitUntil {
             views = rowsOnScreen()
             return !views.isEmpty && views.allSatisfy(atRest)
         }
@@ -501,7 +501,7 @@ struct ZoomViewTests {
         for row in 1..<12 {
             list.scrollToItem(at: IndexPath(item: row, section: 0), at: .top, animated: false)
             let tag = "list \(row)"
-            let rested = await waitUntil(10) {
+            let rested = await waitUntil {
                 views = rowsOnScreen()
                 return views.contains { $0.source.hasSuffix(tag) } && views.allSatisfy(atRest)
             }

@@ -44,6 +44,19 @@ final class MerfolkDemoUITests: XCTestCase {
         }
     }
 
+    /// The counters in `label` once it has stopped changing: the same twice a second apart (up to 30 s).
+    @MainActor
+    private func settled(_ label: XCUIElement) throws -> Counters {
+        var last = label.label
+        for _ in 0..<30 {
+            sleep(1)
+            let now = label.label
+            if now == last { break }
+            last = now
+        }
+        return try Counters(last)
+    }
+
     @MainActor
     func testATapReportsTheElementId() {
         for (variant, title) in [("uikit", "UIKit"), ("swiftui", "SwiftUI")] {
@@ -92,17 +105,36 @@ final class MerfolkDemoUITests: XCTestCase {
                 XCTAssertTrue(waitForLabel(app.staticTexts["status:\(variant):\(id)"], prefix: variant == "uikit" ? "MermaidUIView · ready" : "MermaidView · ready"))
             }
             let counters = app.staticTexts["debug-counters"]
-            // Let the counters label refresh after the last render.
-            sleep(1)
-            let before = try Counters(counters.label)
+            // The counters once every render has landed: the label (refreshed four times a second)
+            // the same twice a second apart.
+            let before = try settled(counters)
             let toggle = app.switches["dark-switch"]
             XCTAssertTrue(toggle.exists)
-            // A SwiftUI Toggle's switch sits at the trailing edge of its row.
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-            sleep(1)
-            let after = try Counters(counters.label)
+            // On: a tap on the switch inside the Toggle (its label is beside it), again until the
+            // Toggle says it is on. On GitHub's runner (Xcode 26.6) a tap at the switch's trailing
+            // edge left it off; the screen did not change at all.
+            let on = NSPredicate(format: "value == '1' OR value == 1")
+            for attempt in 0..<3 where !on.evaluate(with: toggle) {
+                let inner = toggle.switches.firstMatch
+                if attempt == 0 && inner.exists {
+                    inner.tap()
+                } else {
+                    // A SwiftUI Toggle's switch sits at the trailing edge of its row.
+                    toggle.coordinate(withNormalizedOffset: CGVector(dx: attempt == 1 ? 0.9 : 0.75, dy: 0.5)).tap()
+                }
+                _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: on, object: toggle)], timeout: 5)
+            }
+            XCTAssertTrue(on.evaluate(with: toggle), "\(variant): the dark switch did not turn on: \(toggle.debugDescription)")
+            // The repaint, however long a slow machine takes to show it; then the counters once
+            // settled, so a layout the switch started late would count.
+            var waited = 0
+            while try Counters(counters.label).draws <= before.draws && waited < 30 {
+                sleep(1)
+                waited += 1
+            }
+            XCTAssertGreaterThan(try Counters(counters.label).draws, before.draws, "\(variant): a dark switch did not repaint")
+            let after = try settled(counters)
             XCTAssertEqual(after.builds, before.builds, "\(variant): a dark switch re-ran layout: \(counters.label)")
-            XCTAssertGreaterThan(after.draws, before.draws, "\(variant): a dark switch did not repaint")
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "\(variant)-dark"
             shot.lifetime = .keepAlways
@@ -202,12 +234,16 @@ final class MerfolkDemoStreamingUITests: XCTestCase {
 
     @MainActor
     func testTheStreamCanBeRestartedMidway() throws {
-        let app = launch(["-variant", "uikit", "-streamDelayMs", "10"])
+        // 60 ms a character, about 14 s for the whole text: midway lasts long enough for the
+        // accessibility snapshots a slow machine takes (about one a second) to see it.
+        let app = launch(["-variant", "uikit", "-streamDelayMs", "60"])
         let button = app.buttons["stream-button"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         let check = app.staticTexts["stream-check:uikit"]
-        XCTAssertTrue(wait(check, labelContains: "steps 2 "), check.label)
+        // Midway: drawn twice or more, and still partial.
+        let midway = NSPredicate(format: "label CONTAINS 'partial yes' AND NOT (label BEGINSWITH 'steps 0 ') AND NOT (label BEGINSWITH 'steps 1 ')")
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: midway, object: check)], timeout: 40), .completed, check.label)
         button.tap()
         XCTAssertTrue(wait(check, labelContains: "partial no"), check.label)
         XCTAssertTrue(check.label.contains("violations none"), check.label)

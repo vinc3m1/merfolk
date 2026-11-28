@@ -123,8 +123,12 @@ class MermaidViewContentTest {
         // Bound to an unrelated message whose diagram is broken: A goes on this frame, before any render.
         view.setSource(unique("info\n"))
         assertNull("the previous diagram is gone at once", view.diagram)
-        assertTrue(view.state is MermaidState.Placeholder)
-        assertNull(view.contentDescription)
+        // A placeholder, or B's failure already: the render can end inside setSource, on the main
+        // thread, when its parse off the main thread is done before setSource asks for it (withContext
+        // does not suspend then), as on a slow CI machine. Never anything of A.
+        val now = view.state
+        assertTrue("$now", now is MermaidState.Placeholder || (now is MermaidState.Failed && now.lastGood == null))
+        assertFalse(view.contentDescription?.contains("Alpha") == true)
         assertEquals(0, accessibilityChildren(view))
         assertTrue("no tap reaches the previous diagram", tap(view, ax, ay).isEmpty())
         // Once B has failed, still nothing of A: not behind the error, not read out, not tapped.
@@ -192,15 +196,29 @@ class MermaidViewContentTest {
     fun theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() {
         val source = unique(goodA)
         val first = view()
-        val parses = MermaidDebug.parseCounter.get()
-        first.setSource(source)
-        // setSource returned without parsing: the render parses, off the main thread.
-        assertEquals(parses, MermaidDebug.parseCounter.get())
-        assertTrue(first.state is MermaidState.Placeholder)
-        val drawn = ready(first)
+        // Every parse, on whichever thread runs it: none on the main thread, in setSource or after.
+        // (Not "no parse yet when setSource returns": the render's parse, off the main thread, may
+        // finish before the main thread reads it; nor the process-wide parse counter, which a render
+        // an earlier test cancelled may move as it finishes its parse.)
+        val main = Looper.getMainLooper().thread
+        val parsedOnMain = java.util.concurrent.atomic.AtomicBoolean()
+        val parses = java.util.concurrent.atomic.AtomicInteger()
+        RenderFaults.inject = {
+            if (it == RenderFaults.PARSE) {
+                parses.incrementAndGet()
+                if (Thread.currentThread() === main) parsedOnMain.set(true)
+            }
+        }
+        val drawn = try {
+            first.setSource(source)
+            ready(first)
+        } finally {
+            RenderFaults.inject = null
+        }
+        assertTrue("no parse seen", parses.get() > 0)
+        assertFalse("parsed on the main thread", parsedOnMain.get())
         assertEquals(1, first.renderCount)
         // A second row with the same source: from the parse and scene caches, no render at all.
-        val builds = MermaidDebug.sceneBuilds
         val second = MermaidView(activity)
         val frame = FrameLayout(activity)
         frame.addView(second, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -209,7 +227,8 @@ class MermaidViewContentTest {
         second.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         assertTrue("ready in the measure pass: ${second.state}", second.state is MermaidState.Ready)
         assertEquals(0, second.renderCount)
-        assertEquals(builds, MermaidDebug.sceneBuilds)
+        // The first row's scene itself, from the scene cache: none was built.
+        assertSame(drawn.scene, second.diagram!!.scene)
         assertEquals(drawn.elements.map { it.id }, second.diagram!!.elements.map { it.id })
     }
 

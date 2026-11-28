@@ -44,9 +44,10 @@ class GanttSceneTest {
         )
         // Each takes under 60 ms here, both scenes.
         for (input in inputs) {
-            val ms = cpuMillis(500) { render(input) }
+            val bound = cpuBound(500)
+            val ms = cpuMillis(bound) { render(input) }
             println("gantt worst case: $ms ms for ${input.take(60).replace('\n', ' ')}")
-            assertTrue(ms < 500, "took $ms ms on input starting ${input.take(60)}")
+            assertTrue(ms < bound, "took $ms ms on input starting ${input.take(60)}, bound $bound")
         }
     }
 }

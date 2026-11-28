@@ -38,11 +38,11 @@ struct GanttSceneTests {
         // A debug build: the slowest takes about 0.9 s here (a release build: under 60 ms a scene).
         for input in inputs {
             var drawn = true
-            let ms = cpuMillis(5000) { drawn = render(input) }
+            let (ms, bound) = cpuTime(bound: 5000) { drawn = render(input) }
             let start = (String(input.utf16.prefix(60)) ?? "").split(separator: "\n", omittingEmptySubsequences: false).joined(separator: " ")
             print("gantt worst case: \(ms) ms for \(start)")
             #expect(drawn, "no scene for input starting \(start)")
-            #expect(ms < 5000, "took \(ms) ms on input starting \(start)")
+            #expect(ms < bound, "took \(ms) ms on input starting \(start), bound \(bound)")
         }
     }
 }

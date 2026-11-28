@@ -256,14 +256,15 @@ class StreamingSessionTest {
         val line = "%% " + "x".repeat(96) + "\n"
         val sb = StringBuilder("flowchart TD\nA --> B\n" + line.repeat(499))
         val r = render(session.update(sb.toString(), false))
-        val ms = cpuMillis(2_000) {
+        val bound = cpuBound(2_000)
+        val ms = cpuMillis(bound) {
             while (sb.length < 1_000_000) {
                 sb.append(line)
                 val step = session.update(sb.toString(), false)
                 if (sb.length > 50_000) assertSame(StreamStep.Unchanged, step)
             }
         }
-        assertTrue(ms < 2_000, "took $ms ms")
+        assertTrue(ms < bound, "took $ms ms, bound $bound")
         assertSame(r, session.current)
         val final = render(session.update(sb.toString(), true))
         assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), final.diagnostics.map { it.code })

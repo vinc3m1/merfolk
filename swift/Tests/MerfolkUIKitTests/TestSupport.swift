@@ -6,6 +6,15 @@ import UIKit
 @_spi(Preview) @testable import MerfolkUIKit
 
 enum TestSupport {
+    /// The longest a view test waits for a view to get somewhere (ready, failed, its rest height), in
+    /// seconds. Every view renders on the one serial render queue, and Swift Testing runs the suite's
+    /// tests at once, so a view's render waits behind the others' and behind the tests that hold the
+    /// queue on purpose: views became ready about 4 s into the suite on an M5 Pro and 8 to 11 s on
+    /// GitHub's macOS runners, where 5 s waits failed half the view tests. A wait ends as soon as its
+    /// condition holds, so a long limit costs a passing test nothing; how fast a render must be is the
+    /// deadline, budget and cancellation tests' to check.
+    static let patience: Double = 60
+
     static let measurer = CoreTextMeasurer(font: .system, contentSizeCategory: .large, locale: Locale(identifier: "en_US"))
 
     /// Renders a complete `source` synchronously with `measurer`; nil unless it is ready.

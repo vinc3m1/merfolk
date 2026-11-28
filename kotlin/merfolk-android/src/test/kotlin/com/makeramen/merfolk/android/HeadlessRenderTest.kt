@@ -29,20 +29,40 @@ class HeadlessRenderTest {
 
     /**
      * A sequence diagram as a transcript measures each message on its own, after a check of the
-     * render's control: with [Slow], a render slow by its length that stops at the next message.
+     * render's control: with [Slow], a render slow by its length that stops at the next message. One
+     * measure for each participant (two) and each message.
      */
     private val transcript = MermaidLayoutTarget.of(360.0, MermaidAdaptation.TRANSCRIPT)
 
     /**
      * Works [millis] at each measure, as a slow font engine would: busy, not asleep, so an interrupt
-     * is only seen by the render's own checks.
+     * is only seen by the render's own checks. With [holdAt], that measure waits (busy too) for
+     * [release]: the render is part way through when the test cancels it, however late a busy
+     * machine lets the test see that it started.
      */
-    private class Slow(private val millis: Long, private val name: String) : TextMeasurer {
+    private class Slow(private val millis: Long, private val name: String, private val holdAt: Int = 0) : TextMeasurer {
         val calls = AtomicInteger()
         override val fingerprint: String = "slow:$name"
 
+        @Volatile private var held = false
+        @Volatile private var released = false
+
+        /** True once the measure [holdAt] waits for [release]. */
+        val isHeld: Boolean get() = held
+
+        /** Lets the measure held go on. */
+        fun release() {
+            released = true
+        }
+
+        /** The least time the measures after [done] of a render of [total] take, in milliseconds: their own work alone, on any machine. */
+        fun rest(total: Int, done: Int): Long = (total - done).coerceAtLeast(0) * millis
+
         override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
-            calls.incrementAndGet()
+            if (calls.incrementAndGet() == holdAt) {
+                held = true
+                while (!released) Thread.onSpinWait()
+            }
             val until = System.nanoTime() + millis * 1_000_000L
             while (System.nanoTime() < until) Thread.onSpinWait()
             return TestTextMeasurer().measure(batch)
@@ -79,25 +99,33 @@ class HeadlessRenderTest {
     @Test
     fun cancellingTheCoroutineStopsASlowRenderQuicklyAndCachesNothing() {
         val source = sequence("cancelled")
-        val slow = Slow(4, "cancelled")
+        val slow = Slow(4, "cancelled", holdAt = 10)
         val cancelled = MermaidDebug.cancelledRenders
         runBlocking {
             val render = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, transcript) { generous } }
-            waitFor("the layout to start") { slow.calls.get() >= 10 }
-            val started = System.nanoTime()
+            try {
+                waitFor("the layout to reach its tenth measure") { slow.isHeld }
+            } finally {
+                if (!slow.isHeld) slow.release()
+            }
             render.cancel()
+            val atCancel = slow.calls.get()
+            // Uncancelled, the measures after the one held would take at least this long on any machine.
+            val rest = slow.rest(302, atCancel)
+            val started = System.nanoTime()
+            slow.release()
             try {
                 render.await()
                 fail("expected cancellation")
             } catch (e: CancellationException) {
                 // expected
             }
-            // Uncancelled, its 300 measures take more than a second.
             val tookMs = (System.nanoTime() - started) / 1_000_000
-            assertTrue("took $tookMs ms to stop", tookMs < 250)
+            assertTrue("took $tookMs ms to stop; the rest of the render takes at least $rest ms", tookMs < rest)
+            // The core stops at its next check: once the measure held goes on, no other measure of the 302.
+            val measured = slow.calls.get()
+            assertEquals("measured $measured of 302, $atCancel when cancelled", atCancel, measured)
         }
-        val measured = slow.calls.get()
-        assertTrue("measured $measured of 300 labels", measured < 100)
         assertEquals(cancelled + 1, MermaidDebug.cancelledRenders)
         assertTrue(HeadlessRender.idle())
         // Nothing of it is cached: the next render lays it out again, in full.
@@ -111,7 +139,7 @@ class HeadlessRenderTest {
     @Test
     fun interruptingABlockingRenderStopsItQuicklyAndCachesNothing() {
         val source = sequence("interrupted")
-        val slow = Slow(4, "interrupted")
+        val slow = Slow(4, "interrupted", holdAt = 10)
         var result: RenderResult? = RenderResult.Cancelled
         var interruptedAfter = false
         val worker = Thread {
@@ -119,16 +147,23 @@ class HeadlessRenderTest {
             interruptedAfter = Thread.currentThread().isInterrupted
         }
         worker.start()
-        waitFor("the layout to start") { slow.calls.get() >= 10 }
-        val started = System.nanoTime()
+        try {
+            waitFor("the layout to reach its tenth measure") { slow.isHeld }
+        } finally {
+            if (!slow.isHeld) slow.release()
+        }
         worker.interrupt()
+        val atInterrupt = slow.calls.get()
+        val rest = slow.rest(302, atInterrupt)
+        val started = System.nanoTime()
+        slow.release()
         worker.join(5_000)
         val tookMs = (System.nanoTime() - started) / 1_000_000
-        assertTrue("took $tookMs ms to stop", tookMs < 250)
+        assertTrue("took $tookMs ms to stop; the rest of the render takes at least $rest ms", tookMs < rest)
         assertNull(result)
         // HeadlessRender leaves the status set; renderBlocking clears it as it throws.
         assertTrue(interruptedAfter)
-        assertTrue(slow.calls.get() < 100)
+        assertEquals("measured ${slow.calls.get()} of 302, $atInterrupt when interrupted", atInterrupt, slow.calls.get())
         assertNull(HeadlessRender.cached(source, slow, style, transcript))
         assertTrue(HeadlessRender.idle())
     }

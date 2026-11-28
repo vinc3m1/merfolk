@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
@@ -28,6 +30,7 @@ import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -45,13 +48,14 @@ class MermaidComposeTest {
     private var dark by mutableStateOf(false)
     private var state: MermaidState? = null
     private var tapped: MermaidTapEvent? = null
+    private var listens by mutableStateOf(true)
 
     private fun setUp() {
         rule.setContent {
             Mermaid(
                 source = source,
                 style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.DARK else MermaidColorScheme.LIGHT),
-                onTap = { tapped = it },
+                onTap = if (listens) { { tapped = it } } else null,
                 onStateChange = { state = it },
                 modifier = Modifier.testTag("diagram"),
             )
@@ -103,6 +107,9 @@ class MermaidComposeTest {
         else -> "A node label that is long enough to wrap onto more lines"
     }
 
+    /** A node's semantics description: its label, then its role (Compose has no role description). */
+    private fun node(label: String): String = "$label, node"
+
     @Test
     fun semanticsListEveryElementInReadingOrderAndClickThrough() {
         setUp()
@@ -110,11 +117,15 @@ class MermaidComposeTest {
         val diagram = (state as MermaidState.Ready).diagram
         rule.onNodeWithContentDescription("Flowchart, 5 nodes, 5 connections").assertExists()
         for (element in diagram.elements) {
-            val node = rule.onNodeWithContentDescription(element.label).fetchSemanticsNode()
+            val node = rule.onNodeWithContentDescription("${element.label}, ${MermaidConfiguration.strings.roleDescription(element)}").fetchSemanticsNode()
             assertEquals(element.label, element.order.toFloat(), node.config[SemanticsProperties.TraversalIndex])
         }
-        rule.onNodeWithContentDescription("Stadium").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithContentDescription(node("Stadium")).performSemanticsAction(SemanticsActions.OnClick)
         rule.runOnIdle { assertEquals("node:C", tapped?.id) }
+        // With no handler there is nothing to click: TalkBack is not offered a dead action.
+        rule.runOnIdle { listens = false }
+        rule.waitForIdle()
+        assertNull(rule.onNodeWithContentDescription(node("Stadium")).fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick))
     }
 
     @Test
@@ -142,6 +153,6 @@ class MermaidComposeTest {
         val failed = state as MermaidState.Failed
         assertTrue(failed.lastGood === good)
         // The last good diagram is still on screen and tappable.
-        rule.onNodeWithContentDescription("Rectangle").assertExists()
+        rule.onNodeWithContentDescription(node("Rectangle")).assertExists()
     }
 }

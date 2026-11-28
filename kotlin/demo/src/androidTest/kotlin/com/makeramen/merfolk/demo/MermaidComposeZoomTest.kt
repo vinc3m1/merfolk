@@ -81,11 +81,14 @@ class MermaidComposeZoomTest {
 
     private fun maxScrollX(): Float = diagramNode.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].maxValue()
 
-    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot.width
+    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode().boundsInRoot.width
+
+    /** A node's semantics description: its label, then its role (Compose has no role description). */
+    private fun node(label: String): String = "$label, node"
 
     /** The centre of an element's semantics box, in the diagram's own coordinates. */
     private fun centreOf(label: String): Offset {
-        val box = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot
+        val box = rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         return Offset(box.center.x - root.left, box.center.y - root.top)
     }
@@ -171,7 +174,7 @@ class MermaidComposeZoomTest {
         val config = diagramNode.fetchSemanticsNode().config
         assertNull(config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange))
         assertNull(config.getOrNull(SemanticsActions.CustomActions))
-        val box = rule.onNodeWithContentDescription("Request").fetchSemanticsNode().boundsInRoot
+        val box = rule.onNodeWithContentDescription(node("Request")).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         diagramNode.performTouchInput { click(Offset(box.center.x - root.left, box.center.y - root.top)) }
         rule.runOnIdle { assertEquals("node:A", tapped?.id) }
@@ -186,7 +189,7 @@ class MermaidComposeZoomTest {
         assertTrue(widthOf("Validate") > validate * 2f)
         // A different chart (not a continuation) starts again from its own fit...
         rule.runOnIdle { source = Samples.all[1].source }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Zed").fetchSemanticsNode() }.isFailure }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Zed")).fetchSemanticsNode() }.isFailure }
         rule.waitForIdle()
         assertEquals(validate, widthOf("Validate"), 1f)
         // ...and the gestures drive the new transform, not the one before the reset.
@@ -224,6 +227,6 @@ class MermaidComposeZoomTest {
         }
         // Before the boxes were clipped, measuring this one threw (Constraints cannot hold its size).
         val edge = (state as MermaidState.Ready).diagram.elements.first { it.id.startsWith("edge:C59->K54") }
-        assertTrue(rule.onNodeWithContentDescription(edge.label).fetchSemanticsNode().boundsInRoot.width > 0f)
+        assertTrue(rule.onNodeWithContentDescription("${edge.label}, connection").fetchSemanticsNode().boundsInRoot.width > 0f)
     }
 }

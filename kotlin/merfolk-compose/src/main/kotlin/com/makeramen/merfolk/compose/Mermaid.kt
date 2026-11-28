@@ -365,10 +365,13 @@ private fun MermaidDiagramContent(
     Layout(
         content = {
             // Invisible semantics children, one per element, in reading order.
+            val strings = MermaidConfiguration.strings
             for (element in diagram.elements) {
                 Box(
                     Modifier.semantics {
-                        contentDescription = element.label
+                        // Compose has no role description, so the role (or `link`) follows the label:
+                        // TalkBack says what it says on MermaidView's virtual views.
+                        contentDescription = elementDescription(element.label, strings.roleDescription(element))
                         traversalIndex = element.order.toFloat()
                         // Clickable only when the host listens: TalkBack must not offer a click that does nothing.
                         if (onTap != null) {
@@ -504,6 +507,17 @@ private fun MermaidDiagramContent(
 }
 
 private const val ZOOM_STEP = 1.5
+
+/**
+ * An element's content description: its label, then its role description (`Stadium, node`), as
+ * TalkBack reads a MermaidView virtual view's label and role description. Either may be empty (a
+ * host's [com.makeramen.merfolk.android.MermaidStrings] can return "" to drop the role).
+ */
+internal fun elementDescription(label: String, role: String): String = when {
+    role.isEmpty() -> label
+    label.isEmpty() -> role
+    else -> "$label, $role"
+}
 private const val MIN_A11Y_SIZE_DP = 12f
 
 /** The default error UI: the first error message. */

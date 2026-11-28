@@ -41,6 +41,9 @@ public open class MermaidStrings {
     /**
      * An element's role description: `link` for an element with a `click` link (TalkBack then
      * announces it as one), else its role's English `displayName` (`slice`, `message`, `connection`).
+     * MermaidView sets it as the virtual view's role description; Compose's `Mermaid()`, which has
+     * no role description, puts it after the label in the element's content description
+     * (`Stadium, node`). An empty string leaves the label alone.
      */
     public open fun roleDescription(element: MermaidElement): String = if (element.link != null) "link" else element.role.displayName
 

@@ -25,6 +25,7 @@ import com.makeramen.merfolk.core.Theme
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.ReentrantLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -87,13 +88,21 @@ public class MermaidRequest internal constructor(
  * given a new content id, or a source that does not continue the last, so a diagram from one stream
  * is never kept behind another's error ([MermaidRendering.next]).
  *
- * [update] parses, so views call it off the main thread (inside their render), one call at a time;
- * parses are cached by source, process-wide, so a source seen before costs no parse.
+ * [update] parses, so views call it off the main thread (inside their render), one call at a time.
+ * Complete sources' parses are cached by source, process-wide, so a source seen before costs no parse;
+ * a streamed prefix's parse is kept by its stream alone (the newest two), so a long streamed reply
+ * never pushes the list's rows out of that cache, and its final text is parsed once.
  */
 public class MermaidStream {
-    @Volatile
+    /** Held by every update; the main thread only ever tries it ([take]). */
+    private val lock = ReentrantLock()
+
+    // Read and written under [lock], by the session's parse hook.
     private var control: Control? = null
-    private val session = StreamingSession(RenderPipeline.merfolk) { source -> RenderPipeline.parse(source, control) }
+    private var parsingComplete = false
+    private val recent = ArrayDeque<Pair<String, ParseResult>>(RECENT)
+
+    private val session = StreamingSession(RenderPipeline.merfolk) { source -> parse(source) }
     private var sequence = 0L
     private var lastComplete = true
     private var stream = 0L
@@ -101,7 +110,7 @@ public class MermaidStream {
     /** This stream's content, process-wide, so no two streams share one. */
     internal val lineage: Long = LINEAGES.incrementAndGet()
 
-    /** The newest request, or null before the first. */
+    /** The newest request, or null before the first. Never waits for an update in progress. */
     @Volatile
     public var current: MermaidRequest? = null
         private set
@@ -116,8 +125,31 @@ public class MermaidStream {
      * control stopped (cancelled, past the deadline or over the budget while streaming) leaves the
      * session as new: the next update parses everything again.
      */
-    @Synchronized
     internal fun update(source: String, isComplete: Boolean, control: Control?, afterComplete: Boolean): Step {
+        lock.lock()
+        try {
+            return updateLocked(source, isComplete, control, afterComplete)
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    /**
+     * The complete [source] with its [parsed] result, which the caller has (from the parse cache): on
+     * the main thread, with no parse and no wait. Null, and nothing done, when an update is in
+     * progress (a cancelled render's parse may still hold the stream): the render takes it instead.
+     */
+    internal fun take(source: String, parsed: ParseResult, afterComplete: Boolean): Step? {
+        if (!lock.tryLock()) return null
+        try {
+            remember(source, parsed)
+            return updateLocked(source, true, null, afterComplete)
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    private fun updateLocked(source: String, isComplete: Boolean, control: Control?, afterComplete: Boolean): Step {
         if (afterComplete && !lastComplete) {
             session.reset()
             lastComplete = true
@@ -127,6 +159,7 @@ public class MermaidStream {
         if (lastComplete) stream = STREAMS.incrementAndGet()
         lastComplete = isComplete
         this.control = control
+        parsingComplete = isComplete
         val step = try {
             session.update(source, isComplete)
         } finally {
@@ -141,6 +174,28 @@ public class MermaidStream {
         if (step !is StreamStep.Render) return Step.Unchanged
         sequence++
         return Step.Render(MermaidRequest(step.request, sequence, stream, lineage).also { current = it })
+    }
+
+    /**
+     * The session's parse of [source] (under [lock]): this stream's newest parses first, then the
+     * process-wide cache, which keeps only complete sources' parses.
+     */
+    private fun parse(source: String): ParseResult {
+        val mine = recent.firstOrNull { it.first == source }?.second
+        if (mine != null) {
+            if (parsingComplete) RenderPipeline.share(source, mine)
+            return mine
+        }
+        val c = control
+        val result = RenderPipeline.parse(source, c, share = parsingComplete)
+        if (c?.stopReason == null) remember(source, result)
+        return result
+    }
+
+    private fun remember(source: String, result: ParseResult) {
+        recent.removeAll { it.first == source }
+        if (recent.size >= RECENT) recent.removeFirst()
+        recent.addLast(source to result)
     }
 
     internal sealed class Step {
@@ -159,6 +214,9 @@ public class MermaidStream {
         /** Stream numbers, process-wide, so no two views share one. */
         val STREAMS = AtomicLong()
         val LINEAGES = AtomicLong()
+
+        /** Parses a stream keeps: an update's streamed text and its cut. */
+        const val RECENT = 2
     }
 }
 
@@ -285,22 +343,33 @@ internal object RenderPipeline {
      */
     private val cache = SceneCache(64)
 
-    /** Process-wide parse cache, by source: a list row scrolled back, or a stream's final text, parses once. */
+    /**
+     * Process-wide parse cache of complete sources: a list row scrolled back parses once. Streamed
+     * prefixes stay with their stream ([MermaidStream]), so one long reply cannot evict every row.
+     */
     private val parses = ParseCache(64, ParseCache.MAX_UNITS)
 
     /**
-     * The lenient parse of [source], from the cache or charged to [control]. A parse [control] cut
-     * short is not cached.
+     * The lenient parse of [source], from the cache or charged to [control]. Kept in the cache when
+     * [share] (a complete source) and [control] did not cut it short.
      */
-    fun parse(source: String, control: Control?): ParseResult {
+    fun parse(source: String, control: Control?, share: Boolean = true): ParseResult {
         parses[source]?.let { return it }
         MermaidDebug.parseCounter.incrementAndGet()
         val result = merfolk.parse(source, control = control)
-        if (control?.stopReason == null) parses[source] = result
+        if (share && control?.stopReason == null) parses[source] = result
         return result
     }
 
-    /** True when [source]'s parse is cached: a stream can take it on the main thread with no parse. */
+    /** Keeps a complete [source]'s [result], parsed earlier by its stream, in the process-wide cache. */
+    fun share(source: String, result: ParseResult) {
+        if (!parses.contains(source)) parses[source] = result
+    }
+
+    /** [source]'s parse when it is cached: a stream can take it on the main thread with no parse ([MermaidStream.take]). */
+    fun cachedParse(source: String): ParseResult? = parses[source]
+
+    /** True when [source]'s parse is cached. */
     fun hasParse(source: String): Boolean = parses.contains(source)
 
     /**

@@ -360,6 +360,34 @@ class MermaidViewContentTest {
     // and taps on a Gantt chart's pinned column.
 
     @Test
+    fun aStreamedReplyDoesNotPushAListRowsParseOutOfTheCache() {
+        val row = unique(goodA)
+        val first = view()
+        first.setSource(row)
+        ready(first)
+        // Another view streams a long reply, each update rendered, then its final text.
+        val reply = view()
+        val sb = StringBuilder("flowchart TD\n")
+        for (i in 0 until 55) {
+            sb.append("  r$i[\"").append("label number $i for a long streamed reply ".repeat(3)).append("\"] --> r${i + 1}\n")
+            reply.setSource(sb.toString(), isComplete = false)
+            val next = "node:r${i + 1}"
+            idleUntil("$next drawn") { reply.diagram?.elements?.any { it.id == next } == true }
+        }
+        reply.setSource(sb.toString(), isComplete = true)
+        ready(reply)
+        // A fresh row with the first source, measured: drawn on its first frame, with no render.
+        val again = MermaidView(activity)
+        val frame = FrameLayout(activity)
+        frame.addView(again, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(frame)
+        again.setSource(row)
+        again.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        assertTrue("ready on the first measure: ${again.state}", again.state is MermaidState.Ready)
+        assertEquals(0, again.renderCount)
+    }
+
+    @Test
     fun aLayoutThatRanOutOfTimeIsLaidOutAgainWhenTheViewIsBack() {
         val view = view()
         // The device is slow once the parse is done: the layout's own time passes the deadline.

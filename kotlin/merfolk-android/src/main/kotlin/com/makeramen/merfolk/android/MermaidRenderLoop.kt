@@ -143,12 +143,17 @@ public class MermaidRenderLoop(private val host: Host) {
      */
     public fun submit() {
         if (job != null) return // one in flight; it submits again when it is done
-        // A complete source whose parse is cached: the stream takes it here, with no parse, so a
-        // diagram seen before draws on this frame.
+        // A complete source whose parse is cached: the stream takes it here, with that parse and no
+        // wait (unless a cancelled render still holds the stream), so a diagram seen before draws on
+        // this frame. Anything else is the render's, off the main thread.
         val u = update
-        if (u != null && u.isComplete && RenderPipeline.hasParse(u.source)) {
-            update = null
-            (stream.update(u.source, true, null, u.afterComplete) as? MermaidStream.Step.Render)?.let { request = it.request }
+        val parsed = if (u != null && u.isComplete) RenderPipeline.cachedParse(u.source) else null
+        if (u != null && parsed != null) {
+            val step = stream.take(u.source, parsed, u.afterComplete)
+            if (step != null) {
+                update = null
+                (step as? MermaidStream.Step.Render)?.let { request = it.request }
+            }
         }
         if (update == null && !showKnown()) return
         val str = stream

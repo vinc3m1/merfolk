@@ -481,6 +481,60 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aStreamedReplyKeepsItsPrefixesOutOfTheSharedParseCache() {
+        // A list row's complete source, parsed once.
+        val row = "flowchart TD\n  rowA --> rowB\n  %% ${java.util.UUID.randomUUID()}\n"
+        assertNotNull(MermaidStream().update(row, true))
+        assertTrue(RenderPipeline.hasParse(row))
+        // A long streamed reply: 80 updates of about 2,000 code units each, far over the cache's 100,000 units.
+        val reply = MermaidStream()
+        val sb = StringBuilder("flowchart TD\n")
+        var text = ""
+        for (i in 0 until 80) {
+            sb.append("  sr$i[\"").append("a long label for statement number $i ".repeat(2)).append("\"] --> sr${i + 1}\n")
+            text = sb.toString()
+            reply.update(text, false)
+            assertFalse("no streamed prefix in the shared cache", RenderPipeline.hasParse(text))
+        }
+        // The row's parse is still there: scrolled back, it draws on its first frame.
+        assertTrue(RenderPipeline.hasParse(row))
+        // The reply's final text is the last streamed one: no second parse, and now shared.
+        val parses = MermaidDebug.parseCounter.get()
+        assertNotNull(reply.update(text, true))
+        assertEquals(parses, MermaidDebug.parseCounter.get())
+        assertTrue(RenderPipeline.hasParse(text))
+    }
+
+    @Test
+    fun theMainThreadNeverWaitsForAStreamThatIsParsing() {
+        val source = "flowchart TD\n  mt1 --> mt2\n  mt2 --> mt3\n"
+        val parsed = Merfolk().parse(source)
+        val stream = MermaidStream()
+        val inParse = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        // A render's parse that holds the stream (a cancelled one, until its next check).
+        val holding = Control(RenderLimits.WORK_BUDGET) {
+            inParse.countDown()
+            release.await()
+            false
+        }
+        val worker = Thread { stream.update("flowchart TD\n  mt0 --> mt1\n", true, holding, false) }
+        worker.start()
+        assertTrue(inParse.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        // The main thread's peek does not wait: it leaves the source to the render.
+        assertNull(stream.take(source, parsed, false))
+        assertNull(stream.current)
+        release.countDown()
+        worker.join(10_000)
+        // Free again: it takes the cached parse, with no parse of its own.
+        val parses = MermaidDebug.parseCounter.get()
+        val step = stream.take(source, parsed, false) as MermaidStream.Step.Render
+        assertSame(parsed, step.request.core.parse)
+        assertEquals(parses, MermaidDebug.parseCounter.get())
+        assertSame(step.request, stream.current)
+    }
+
+    @Test
     fun aSkippedCompleteUpdateEndsTheStream() {
         val stream = MermaidStream()
         val first = assertNotNullAnd(stream.update("flowchart LR\n  s1 --> s2\n", false))

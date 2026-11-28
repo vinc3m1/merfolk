@@ -18,9 +18,9 @@ iOS 16 or newer; Swift tools 6.0 (Xcode 26.6 or newer); apps in Swift 5 or Swift
 
 | Product | What | Adds to an app (arm64, stripped) |
 |---|---|---|
-| `MerfolkCore` | parser, layout, scene; no UI; also macOS 13 and Linux | about 4.9 MB |
-| `MerfolkUIKit` | `MermaidUIView`, CoreText measurement and the CoreGraphics renderer | about 5.2 MB with the core |
-| `MerfolkSwiftUI` | `MermaidView` | about 5.3 MB with both |
+| `MerfolkCore` | parser, layout, scene; no UI; also macOS 13 and Linux | about 5.0 MB |
+| `MerfolkUIKit` | `MermaidUIView`, CoreText measurement and the CoreGraphics renderer | about 5.5 MB with the core |
+| `MerfolkSwiftUI` | `MermaidView` | about 5.6 MB with both |
 
 App Store builds need nothing more: no resources, no entitlements, no network.
 

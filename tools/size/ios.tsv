@@ -1,5 +1,5 @@
 # Bytes an iOS app's Release executable (arm64, stripped) grows by with each module (tools/size/ios-size.sh).
 toolchain	Xcode 27.2
-MerfolkCore	4838712
-MerfolkCore+MerfolkUIKit	5230936
-MerfolkCore+MerfolkUIKit+MerfolkSwiftUI	5323672
+MerfolkCore	5030824
+MerfolkCore+MerfolkUIKit	5532800
+MerfolkCore+MerfolkUIKit+MerfolkSwiftUI	5625328

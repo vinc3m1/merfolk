@@ -83,7 +83,7 @@ dependencies {
 
 `MerfolkCore` (the parser, layout and scene, no UI) is a product too.
 
-**What it adds to an app**, measured on 2026-11-27: about **+0.85 MB** to an Android release APK (R8 and resource shrinking on; a Compose app using `Mermaid()` and `MermaidView` against the same app without them: 1,607,357 against 758,536 bytes), and about **+4.9 MB** to an iOS app's stripped arm64 executable with `MerfolkCore`, 5.2 MB with `MerfolkUIKit` and 5.3 MB with `MerfolkSwiftUI` (`tools/size/ios-size.sh`). Every family is linked in; the size gates in CI keep these from growing unnoticed ([docs/testing.md](docs/testing.md), "Size gate").
+**What it adds to an app**, measured on 2026-11-28: about **+0.88 MB** to an Android release APK (R8 and resource shrinking on; a Compose app using `Mermaid()` and `MermaidView` against the same app without them: 1,580,826 against 699,193 bytes), and about **+5.0 MB** to an iOS app's stripped arm64 executable with `MerfolkCore`, 5.5 MB with `MerfolkUIKit` and 5.6 MB with `MerfolkSwiftUI` (`tools/size/ios-size.sh`). Every family is linked in; the size gates in CI keep these from growing unnoticed ([docs/testing.md](docs/testing.md), "Size gate").
 
 ## Quick start
 

@@ -20,7 +20,7 @@ The first release, 0.1.0: Mermaid diagrams drawn natively on Android and iOS, wi
 
 ### Requirements
 
-Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugin 8.6 and Kotlin 2.1 or newer. iOS 16 or newer; Swift tools 6.0, Xcode 26.6 or newer. App size: about +0.85 MB on Android with R8, about +4.9 to 5.3 MB on iOS.
+Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugin 8.6 and Kotlin 2.1 or newer. iOS 16 or newer; Swift tools 6.0, Xcode 26.6 or newer. App size: about +0.88 MB on Android with R8, about +5.0 to 5.6 MB on iOS.
 
 ### Known gaps
 

@@ -1,34 +1,63 @@
 // Rendering without a view: a source to a MermaidDiagram, an image or a host's CGContext. Stable
-// tier. Mirrors merfolk-android's MermaidDiagram.render, toBitmap and draw.
+// tier. Mirrors merfolk-android's MermaidDiagram.render, renderBlocking, bitmap and draw.
 #if canImport(UIKit)
 import UIKit
+import os
 @_spi(Preview) import MerfolkCore
 
 extension MermaidDiagram {
-    /// Renders `source` now, on this thread, with no view: a complete source, laid out for content
-    /// `width` points wide (infinite, the default, lays it out as authored) with `style` and
-    /// `options`, measured with the system's fonts at `contentSizeCategory` (Dynamic Type). Uses the
-    /// views' scene cache and ``MermaidConfiguration``'s limits and work budget. Draw the result with
+    /// Renders `source` with no view: a complete source, laid out for content `width` points wide
+    /// (infinite, the default, lays it out as authored) with `style` and `options`, measured with the
+    /// system's fonts at `contentSizeCategory` (Dynamic Type). Draw the result with
     /// ``draw(in:style:dark:)`` or ``image(style:dark:scale:)``, or read its elements.
     ///
-    /// Blocking and synchronous: a large diagram can take a while, so call it off the main thread.
-    /// Throws a ``MermaidFailure`` when the source cannot be drawn or has nothing to draw.
+    /// Call it from anywhere, the main actor included: the work runs where the views render, on
+    /// their serial render queue (never a thread of Swift's cooperative pool), with their parse and
+    /// scene caches, so a diagram already cached (one a view shows at the same width class, style and
+    /// text size) returns at once with no parse or layout. Each render has the views' limits: a
+    /// 2-second deadline for its own work (`MF3012`; time waiting for the queue does not count) and
+    /// ``MermaidConfiguration/workBudget`` (`MF3004`). Concurrent calls for the same diagram render it
+    /// once: the queue runs them in turn, and the later ones find it cached.
+    ///
+    /// Cancelling the calling task stops the work at the core's next check, or before it starts, and
+    /// throws a ``MermaidFailure`` whose ``MermaidFailure/isCancelled`` is true (its diagnostic is
+    /// `MF3005`); nothing of a cancelled render is cached.
+    ///
+    /// Throws a ``MermaidFailure`` when the source cannot be drawn (its diagnostics, such as `MF1001`,
+    /// `MF3004` or `MF3012`), has nothing to draw (no diagnostics), or the task was cancelled.
     public static func render(
         _ source: String,
         width: Double = .infinity,
         style: MermaidStyle = MermaidStyle(),
         options: MermaidOptions = MermaidOptions(),
         contentSizeCategory: UIContentSizeCategory = .large
-    ) throws(MermaidFailure) -> MermaidDiagram {
+    ) async throws(MermaidFailure) -> MermaidDiagram {
         let measurer = CoreTextMeasurer(font: style.font, contentSizeCategory: contentSizeCategory, locale: .current)
-        let control = Control(workBudget: MermaidConfiguration.workBudget ?? Control.unlimited)
         let target = options.target(width: width, minimumTextSize: Viewport.defaultMinTextSize)
-        switch RenderPipeline.renderComplete(source, measurer, style, control, target: target) {
-        case .ready(let d):
-            return MermaidDiagram(d.scene, d.diagnostics, isPartial: false, stream: 0, prepared: d.prepared, type: d.type, measuredWith: measurer)
-        case .failed(let diagnostics): throw MermaidFailure(diagnostics: diagnostics)
-        case .empty, .cancelled: throw MermaidFailure(diagnostics: [])
-        }
+        let result = await HeadlessRender.render(source, measurer, style, target)
+        return try HeadlessRender.diagram(result, measurer)
+    }
+
+    /// ``render(_:width:style:options:contentSizeCategory:)`` on this thread, blocking it until the
+    /// diagram is ready: for a caller already on a thread of its own (an `OperationQueue`, a
+    /// `DispatchQueue`), never on the main thread, where a large diagram can block it up to the
+    /// 2-second deadline (a debug build logs a warning there). Unavailable from async code: await
+    /// ``render(_:width:style:options:contentSizeCategory:)`` instead. The same caches, limits and
+    /// failures; called from inside a task, it stops when that task is cancelled. It does not wait
+    /// for the render queue, so it is not shared with an identical render in progress.
+    @available(*, noasync, message: "renderSync blocks its thread; from async code, await MermaidDiagram.render")
+    public static func renderSync(
+        _ source: String,
+        width: Double = .infinity,
+        style: MermaidStyle = MermaidStyle(),
+        options: MermaidOptions = MermaidOptions(),
+        contentSizeCategory: UIContentSizeCategory = .large
+    ) throws(MermaidFailure) -> MermaidDiagram {
+        if Thread.isMainThread { HeadlessRender.warnMainThread() }
+        let measurer = CoreTextMeasurer(font: style.font, contentSizeCategory: contentSizeCategory, locale: .current)
+        let target = options.target(width: width, minimumTextSize: Viewport.defaultMinTextSize)
+        let result = HeadlessRender.renderSync(source, measurer, style, target)
+        return try HeadlessRender.diagram(result, measurer)
     }
 
     /// Draws the diagram into `context` at its origin, in diagram points, with UIKit's coordinates
@@ -36,9 +65,13 @@ extension MermaidDiagram {
     /// Scale the context first for more pixels per point, and clip it if it must not draw past
     /// ``size``. The background (the theme's `background` colour) is drawn when
     /// ``MermaidStyle/drawBackground``; `dark` picks the palette, by default the one `style` picks for
-    /// the current trait collection. Text is drawn as ``render(_:width:style:options:contentSizeCategory:)``
-    /// measured it (a view's diagram, with the default text size). Any thread: each call draws with a
-    /// renderer of its own.
+    /// the current trait collection (`UITraitCollection.current`: pass `dark` off the main thread).
+    /// Text is drawn as ``render(_:width:style:options:contentSizeCategory:)`` measured it (a view's
+    /// diagram, with the default text size).
+    ///
+    /// Any thread, and synchronous: each call draws with a renderer of its own. It costs about what a
+    /// view's first frame of the diagram costs: fine on the main thread into a host's context; for a
+    /// large diagram drawn offscreen, prefer ``image(style:dark:scale:)``.
     public func draw(in context: CGContext, style: MermaidStyle = MermaidStyle(), dark: Bool? = nil) {
         let isDark = dark ?? style.isDark(UITraitCollection.current)
         let renderer = SceneRenderer(measurer: measuredWith ?? CoreTextMeasurer(font: style.font))
@@ -49,9 +82,35 @@ extension MermaidDiagram {
     }
 
     /// The whole diagram as an image at its natural size, ``size`` points rounded up, `scale` pixels per
-    /// point (the main screen's by default, 0), in 8-bit sRGB with transparency where nothing is drawn.
-    /// As ``draw(in:style:dark:)``; mind the memory a tall diagram takes (4 bytes a pixel). Any thread.
-    public func image(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0) -> UIImage {
+    /// point (the main screen's by default, 0), in 8-bit sRGB with transparency where nothing is drawn,
+    /// drawn by ``draw(in:style:dark:)`` off the calling thread, on a queue of merfolk's own (never a
+    /// thread of the cooperative pool, nor the render queue). `dark` nil, the default, takes the main
+    /// thread's trait collection, read on the main actor. Mind the memory a tall diagram takes (4 bytes
+    /// a pixel). Drawing is not interrupted: a task cancelled meanwhile still gets the image.
+    public func image(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0) async -> UIImage {
+        let isDark: Bool
+        if let dark {
+            isDark = dark
+        } else {
+            isDark = await MainActor.run { style.isDark(UITraitCollection.current) }
+        }
+        let pixels: CGFloat
+        if scale > 0 {
+            pixels = scale
+        } else {
+            pixels = await MainActor.run { UIGraphicsImageRendererFormat.preferred().scale }
+        }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage, Never>) in
+            HeadlessRender.imageQueue.async {
+                continuation.resume(returning: self.imageSync(style: style, dark: isDark, scale: pixels))
+            }
+        }
+    }
+
+    /// ``image(style:dark:scale:)`` on this thread: any thread, blocking it while it draws, so for a
+    /// large diagram call it off the main thread, or await ``image(style:dark:scale:)``. `dark` nil
+    /// takes `UITraitCollection.current`: pass it off the main thread.
+    public func imageSync(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         if scale > 0 { format.scale = scale }
         format.opaque = false
@@ -60,6 +119,149 @@ extension MermaidDiagram {
         let canvas = CGSize(width: max(1, size.width.rounded(.up)), height: max(1, size.height.rounded(.up)))
         return UIGraphicsImageRenderer(size: canvas, format: format).image { ctx in
             self.draw(in: ctx.cgContext, style: style, dark: dark)
+        }
+    }
+}
+
+extension MermaidFailure {
+    /// True when the render was cancelled (its task was), not refused: the diagnostic is `MF3005`
+    /// (`DiagnosticCode.cancelled`). A host usually shows nothing for it.
+    public var isCancelled: Bool { diagnostics.first?.code == .cancelled }
+
+    /// The failure of a cancelled render.
+    static let cancelled = MermaidFailure(diagnostics: [
+        Diagnostic(
+            code: .cancelled, severity: .error, message: "The render was cancelled",
+            range: SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+        )
+    ])
+}
+
+/// `MermaidDiagram.render` and `renderSync`: one complete source, with no view, on the views' render
+/// queue. The same caches as the views (a source whose parse and scene are cached, such as one on
+/// screen, is answered on the calling thread with no work), the same deadline (2 seconds of the
+/// render's own work) and ``MermaidConfiguration/workBudget``. Cancelled: the core stops at its next
+/// check, nothing is cached, and the result is `.cancelled`. Mirrors merfolk-android's `HeadlessRender`.
+enum HeadlessRender {
+    /// The queue ``MermaidDiagram/image(style:dark:scale:)`` draws on: concurrent, so images do not
+    /// wait for each other, and not the render queue, so they never hold up a view's render.
+    static let imageQueue = DispatchQueue(label: "com.makeramen.merfolk.image", qos: .userInitiated, attributes: .concurrent)
+
+    private static let log = Logger(subsystem: "com.makeramen.merfolk", category: "render")
+
+    /// The warning a debug build logs for ``MermaidDiagram/renderSync(_:width:style:options:contentSizeCategory:)`` on the main thread.
+    static let mainThreadWarning = "MermaidDiagram.renderSync blocks the main thread; await MermaidDiagram.render instead"
+
+    /// A blocking render on the main thread: counted, and in a debug build logged.
+    static func warnMainThread() {
+        MermaidDebug.counters.withLock { $0.mainThreadBlockingCalls += 1 }
+        #if DEBUG
+        log.warning("\(mainThreadWarning, privacy: .public)")
+        #endif
+    }
+
+    /// `source` for `target` from a task: the parse, then measure, layout and scene, each on the
+    /// render queue. `.cancelled` when the task was cancelled, at once (it does not wait for the queue).
+    static func render(
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
+        cache: SceneCache = RenderPipeline.cache
+    ) async -> RenderResult {
+        if let known = cached(source, measurer, style, target, cache: cache) { return known }
+        if Task.isCancelled { return .cancelled }
+        let rc = RenderControl(limits)
+        guard let step = await RenderQueue.runUnlessCancelled(rc, { parse(source, rc) }) else { return .cancelled }
+        guard case .request(let request) = step else { return step.result }
+        let theme = style.theme()
+        guard let result = await RenderQueue.runUnlessCancelled(rc, { layout(request, measurer, style, theme, target, rc, cache) }) else {
+            return .cancelled
+        }
+        return result
+    }
+
+    /// `source` for `target` on this thread, each phase timed as on the render queue. Stopped by the
+    /// cancellation of the task it is called from, if any.
+    static func renderSync(
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
+        cache: SceneCache = RenderPipeline.cache
+    ) -> RenderResult {
+        if let known = cached(source, measurer, style, target, cache: cache) { return known }
+        let rc = RenderControl(limits, isCancelled: { Task.isCancelled })
+        rc.begin()
+        let step = parse(source, rc)
+        rc.end()
+        guard case .request(let request) = step else { return step.result }
+        rc.begin()
+        defer { rc.end() }
+        return layout(request, measurer, style, style.theme(), target, rc, cache)
+    }
+
+    /// The answer when `source`'s parse and scene are both cached (or its parse says there is nothing
+    /// to draw): on the calling thread, with no parse and no layout, as a view's first frame. Nil
+    /// when a render is needed.
+    static func cached(
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, cache: SceneCache = RenderPipeline.cache
+    ) -> RenderResult? {
+        guard let parsed = RenderPipeline.cachedParse(source) else { return nil }
+        guard let request = request(source, { _ in parsed }) else { return .empty(.zero) }
+        return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target), cache: cache)
+    }
+
+    /// The parse's outcome: a request to lay out, or the render's result already.
+    enum ParseStep: Sendable {
+        case request(StreamRequest)
+        case done(RenderResult)
+
+        var result: RenderResult {
+            switch self {
+            case .request: .cancelled
+            case .done(let result): result
+            }
+        }
+    }
+
+    /// The complete `source`'s parse, from the parse cache or charged to `rc` (and cached unless it
+    /// was cut short).
+    private static func parse(_ source: String, _ rc: RenderControl) -> ParseStep {
+        let request = self.request(source) { RenderPipeline.parse($0, rc.control) }
+        if rc.control.stopReason == .cancelled { return .done(stopped(rc)) }
+        guard let request else { return .done(.empty(.zero)) }
+        return .request(request)
+    }
+
+    /// Measure, layout and scene of `request`, charged to `rc`.
+    private static func layout(
+        _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ theme: Theme, _ target: MermaidLayoutTarget, _ rc: RenderControl,
+        _ cache: SceneCache
+    ) -> RenderResult {
+        let key = MermaidRendering.key(request, measurer, style, target)
+        let result = RenderPipeline.render(request, key, measurer, theme, rc.control, cache: cache)
+        if case .cancelled = result { return stopped(rc) }
+        return result
+    }
+
+    /// A render `rc` stopped: a failure at its deadline, else `.cancelled` (the host cancelled it).
+    private static func stopped(_ rc: RenderControl) -> RenderResult {
+        guard rc.expired else { return .cancelled }
+        MermaidDebug.counters.withLock { $0.stopped += 1 }
+        return .failed([rc.deadlineDiagnostic()])
+    }
+
+    /// The complete `source`'s request, parsed by `parse`; nil when there is nothing to draw.
+    private static func request(_ source: String, _ parse: @escaping @Sendable (String) -> ParseResult) -> StreamRequest? {
+        guard case .render(let request) = StreamingSession(merfolk: RenderPipeline.merfolk, parse: parse).update(source, isComplete: true) else {
+            return nil
+        }
+        return request
+    }
+
+    /// `result` as the caller's diagram, its text drawn later as `measurer` measured it; a failure throws.
+    static func diagram(_ result: RenderResult, _ measurer: CoreTextMeasurer) throws(MermaidFailure) -> MermaidDiagram {
+        switch result {
+        case .ready(let d):
+            return MermaidDiagram(d.scene, d.diagnostics, isPartial: false, stream: 0, prepared: d.prepared, type: d.type, measuredWith: measurer)
+        case .failed(let diagnostics): throw MermaidFailure(diagnostics: diagnostics)
+        case .empty: throw MermaidFailure(diagnostics: [])
+        case .cancelled: throw MermaidFailure.cancelled
         }
     }
 }

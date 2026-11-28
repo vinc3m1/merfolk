@@ -22,6 +22,8 @@ public enum MermaidDebug {
         var parses = 0
         /// Renders stopped at their deadline or over their work budget.
         var stopped = 0
+        /// `MermaidDiagram.renderSync` calls made on the main thread.
+        var mainThreadBlockingCalls = 0
     }
 
     static let counters = OSAllocatedUnfairLock(initialState: Counters())
@@ -40,6 +42,12 @@ public enum MermaidDebug {
 
     /// Wall time of the most recent measure + layout + scene, in nanoseconds.
     public static var lastRenderNanos: UInt64 { counters.withLock { $0.lastRenderNanos } }
+
+    /// Parses run (not answered from the parse cache), by the views' streams and `MermaidDiagram.render`.
+    public static var parses: Int { counters.withLock { $0.parses } }
+
+    /// `MermaidDiagram.renderSync` calls made on the main thread (a debug build warns of each).
+    public static var mainThreadBlockingCalls: Int { counters.withLock { $0.mainThreadBlockingCalls } }
 }
 
 /// Whether a view lays a diagram out for the width it has (the adaptive planner's first tier: layout
@@ -408,11 +416,11 @@ struct RenderLimits: Sendable {
     }
 }
 
-/// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation), or once its
-/// work has taken ``RenderLimits/deadlineNanos``, which sets ``expired``. Only time inside a phase
-/// counts (``begin()`` to ``end()``: the parse, then the layout, each on the render queue): the hop back
-/// to the main thread between them, and the wait behind other views' renders, do not. A check outside
-/// any phase starts one that runs to the end.
+/// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation) or by its
+/// `isCancelled` check, or once its work has taken ``RenderLimits/deadlineNanos``, which sets
+/// ``expired``. Only time inside a phase counts (``begin()`` to ``end()``: the parse, then the layout,
+/// each on the render queue): the hop back to the main thread between them, and the wait behind other
+/// views' renders, do not. A check outside any phase starts one that runs to the end.
 final class RenderControl: Sendable {
     private struct Flags {
         var cancelled = false
@@ -427,12 +435,15 @@ final class RenderControl: Sendable {
     let limits: RenderLimits
     let control: Control
 
-    init(_ limits: RenderLimits = .standard) {
+    /// `isCancelled`, when given, is read at each of the core's checks, on the thread doing the work
+    /// (`{ Task.isCancelled }` for a render on its caller's thread, inside a task).
+    init(_ limits: RenderLimits = .standard, isCancelled: (@Sendable () -> Bool)? = nil) {
         self.limits = limits
         let flags = self.flags
         let deadline = limits.deadlineNanos
         let clock = limits.clock
         control = Control(workBudget: limits.workBudget) {
+            if isCancelled?() == true { flags.withLock { $0.cancelled = true } }
             let now = clock()
             return flags.withLock { f in
                 if f.cancelled { return true }
@@ -472,6 +483,9 @@ final class RenderControl: Sendable {
     /// True when the deadline, not the host, stopped the render.
     var expired: Bool { flags.withLock { $0.expired && !$0.cancelled } }
 
+    /// True once the host cancelled the render.
+    var isCancelled: Bool { flags.withLock { $0.cancelled } }
+
     /// The diagnostic for a render this control stopped at its deadline.
     func deadlineDiagnostic() -> Diagnostic {
         Diagnostic(
@@ -502,6 +516,41 @@ enum RenderQueue {
             }
         } onCancel: {
             rc.cancel()
+        }
+    }
+
+    /// `work` on the render queue, or nil once the calling task is cancelled: at once, without waiting
+    /// for the queue (a render queued behind another view's is not waited for), and the work, if it
+    /// has started, stops at its next check. Work whose turn comes after the cancellation is skipped.
+    static func runUnlessCancelled<T: Sendable>(_ rc: RenderControl, _ work: @escaping @Sendable () -> T) async -> T? {
+        let pending = OSAllocatedUnfairLock<CheckedContinuation<T?, Never>?>(initialState: nil)
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<T?, Never>) in
+                pending.withLock { $0 = continuation }
+                // Cancelled before the continuation was stored: the handler found nothing to resume.
+                if rc.isCancelled { claim(pending)?.resume(returning: nil) }
+                queue.async {
+                    var result: T?
+                    if !rc.isCancelled {
+                        rc.begin()
+                        result = work()
+                        rc.end()
+                    }
+                    claim(pending)?.resume(returning: result)
+                }
+            }
+        } onCancel: {
+            rc.cancel()
+            claim(pending)?.resume(returning: nil)
+        }
+    }
+
+    /// The continuation in `pending`, taken so that only one caller resumes it.
+    private static func claim<T>(_ pending: OSAllocatedUnfairLock<CheckedContinuation<T?, Never>?>) -> CheckedContinuation<T?, Never>? {
+        pending.withLock { slot in
+            let continuation = slot
+            slot = nil
+            return continuation
         }
     }
 }

@@ -144,8 +144,8 @@ shared_stems:
   - Trig
   # The Pele layout, which the graph families share.
   - "Pele[A-Z]*"
-  # Test support: JourneyConformance also holds the Conformance helpers ten families' runners use.
-  - JourneyConformance
+  # Test support: the helpers the families' conformance hooks share.
+  - Conformance
 shared_dirs:
   - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/{name}.kt"
   - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/{name}.kt"

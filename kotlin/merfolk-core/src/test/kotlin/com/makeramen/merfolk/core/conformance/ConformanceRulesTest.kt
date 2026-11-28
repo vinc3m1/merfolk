@@ -127,7 +127,7 @@ class ConformanceRulesTest {
 
     @Test
     fun familyScope() {
-        assertEquals(21, Fixtures.DIAGRAM_FAMILIES.size)
+        assertEquals(Families.ALL.map { it.corpusName }, Fixtures.DIAGRAM_FAMILIES)
         assertEquals("pie", Fixtures.familyOf("pie-scene/legend"))
         assertEquals("pie", Fixtures.familyOf("mermaid-pie/docs-pie-1"))
         assertEquals("class", Fixtures.familyOf("class-diagram/generics"))

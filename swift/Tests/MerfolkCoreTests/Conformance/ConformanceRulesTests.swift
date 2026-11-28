@@ -116,7 +116,7 @@ struct ConformanceRulesTests {
     }
 
     @Test func familyScope() throws {
-        #expect(Fixtures.diagramFamilies.count == 21)
+        #expect(Fixtures.diagramFamilies == Families.all.map { $0.corpusName })
         #expect(Fixtures.familyOf("pie-scene/legend") == "pie")
         #expect(Fixtures.familyOf("mermaid-pie/docs-pie-1") == "pie")
         #expect(Fixtures.familyOf("class-diagram/generics") == "class")

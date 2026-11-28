@@ -12,34 +12,51 @@ import UIKit
 @_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 
 /// Works `milliseconds` at each measure, as a slow font engine would (busy, not asleep), and counts.
+/// With `holdAt`, that measure waits for ``release()``: the render is part way through when the test
+/// cancels it, however late a busy machine lets the test see that it started.
 final class SlowMeasurer: TextMeasurer {
     let fingerprint: String
     private let milliseconds: UInt64
-    /// The measures so far, and when the first one started.
-    private let counter = OSAllocatedUnfairLock(initialState: (calls: 0, first: UInt64(0)))
+    private let holdAt: Int
+    private let released = DispatchSemaphore(value: 0)
+    /// The measures so far, when the first one started, and when the one held started.
+    private let counter = OSAllocatedUnfairLock(initialState: (calls: 0, first: UInt64(0), held: UInt64(0)))
 
-    init(_ milliseconds: UInt64, _ name: String) {
+    init(_ milliseconds: UInt64, _ name: String, holdAt: Int = 0) {
         self.milliseconds = milliseconds
         self.fingerprint = "slow:\(name)"
+        self.holdAt = holdAt
     }
 
     var calls: Int { counter.withLock { $0.calls } }
 
+    /// True once the measure `holdAt` waits for ``release()``.
+    var isHeld: Bool { counter.withLock { $0.held != 0 } }
+
+    /// Lets the measure held go on (and any later one at `holdAt`, which there is not).
+    func release() { released.signal() }
+
     /// How long the rest of a render of `total` measures would take uncancelled, in milliseconds: the
-    /// measures left at the pace of those so far on this machine (each one's work, the core's between
-    /// them, and the waits for a busy machine's cores), so a bound made from it holds on a slow one.
+    /// measures left at the pace of those before the one held on this machine (each one's work, the
+    /// core's between them, and the waits for a busy machine's cores), so a bound made from it holds
+    /// on a slow one.
     func rest(of total: Int) -> UInt64 {
-        let (calls, first) = counter.withLock { ($0.calls, $0.first) }
-        guard calls > 0 else { return UInt64(total) * milliseconds }
-        let pace = Double(DispatchTime.now().uptimeNanoseconds - first) / 1_000_000 / Double(calls)
-        return UInt64(Double(max(total - calls, 0)) * max(pace, Double(milliseconds)))
+        let (calls, first, held) = counter.withLock { ($0.calls, $0.first, $0.held) }
+        let done = held != 0 ? calls - 1 : calls
+        guard done > 0 else { return UInt64(total) * milliseconds }
+        let pace = Double((held != 0 ? held : DispatchTime.now().uptimeNanoseconds) - first) / 1_000_000 / Double(done)
+        return UInt64(Double(max(total - done, 0)) * max(pace, Double(milliseconds)))
     }
 
     func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
-        counter.withLock {
-            if $0.calls == 0 { $0.first = DispatchTime.now().uptimeNanoseconds }
+        let hold = counter.withLock {
+            let now = DispatchTime.now().uptimeNanoseconds
+            if $0.calls == 0 { $0.first = now }
             $0.calls += 1
+            if $0.calls == holdAt { $0.held = now }
+            return $0.calls == holdAt
         }
+        if hold { released.wait() }
         let until = DispatchTime.now().uptimeNanoseconds + milliseconds * 1_000_000
         while DispatchTime.now().uptimeNanoseconds < until {}
         return TestTextMeasurer().measure(batch)
@@ -110,15 +127,17 @@ enum Headless {
 struct HeadlessRenderTests {
     @Test func cancellingTheTaskStopsASlowRenderQuicklyAndCachesNothing() async throws {
         let source = Headless.sequence()
-        let slow = SlowMeasurer(4, "cancelled")
+        let slow = SlowMeasurer(4, "cancelled", holdAt: 10)
+        defer { slow.release() }
         let cache = SceneCache(capacity: 8)
         let render = Task { await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache) }
-        try await Headless.waitFor("the layout to start") { slow.calls >= 10 }
+        try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
         // Uncancelled, its 302 measures take more than a second; the rest of them, at this machine's pace.
         let rest = slow.rest(of: 302)
         let start = DispatchTime.now().uptimeNanoseconds
         render.cancel()
         let atCancel = slow.calls
+        slow.release()
         let result = await render.value
         let took = Headless.milliseconds(since: start)
         #expect(took < rest / 4, "took \(took) ms to stop; the rest of the render would take \(rest) ms")
@@ -132,12 +151,13 @@ struct HeadlessRenderTests {
 
     @Test func aRenderCancelledWhileQueuedReturnsWithoutWaitingForTheQueue() async throws {
         // A slow render holds the render queue; a second one, queued behind it, is cancelled.
-        let slow = SlowMeasurer(4, "holder")
+        let slow = SlowMeasurer(4, "holder", holdAt: 5)
+        defer { slow.release() }
         let cache = SceneCache(capacity: 8)
         let holder = Task {
             await HeadlessRender.render(Headless.sequence(), slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache)
         }
-        try await Headless.waitFor("the first render to hold the queue") { slow.calls >= 5 }
+        try await Headless.waitFor("the first render to hold the queue") { slow.isHeld }
         let queued = SlowMeasurer(0, "queued")
         let second = Task {
             await HeadlessRender.render(Headless.sequence(10), queued, Headless.style, Headless.asAuthored, limits: Headless.generous, cache: cache)
@@ -152,6 +172,7 @@ struct HeadlessRenderTests {
         #expect(took < held / 4, "waited \(took) ms for a queue held \(held) ms more")
         #expect(queued.calls == 0)
         holder.cancel()
+        slow.release()
         _ = await holder.value
         // Its turn on the queue comes after the cancellation: skipped, nothing measured.
         #expect(queued.calls == 0)
@@ -159,16 +180,18 @@ struct HeadlessRenderTests {
 
     @Test func renderSyncStopsWhenItsTaskIsCancelled() async throws {
         let source = Headless.sequence()
-        let slow = SlowMeasurer(4, "sync")
+        let slow = SlowMeasurer(4, "sync", holdAt: 10)
+        defer { slow.release() }
         let cache = SceneCache(capacity: 8)
         let render = Task.detached {
             HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache)
         }
-        try await Headless.waitFor("the layout to start") { slow.calls >= 10 }
+        try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
         let rest = slow.rest(of: 302)
         let start = DispatchTime.now().uptimeNanoseconds
         render.cancel()
         let atCancel = slow.calls
+        slow.release()
         let result = await render.value
         let took = Headless.milliseconds(since: start)
         #expect(took < rest / 4, "took \(took) ms to stop; the rest of the render would take \(rest) ms")

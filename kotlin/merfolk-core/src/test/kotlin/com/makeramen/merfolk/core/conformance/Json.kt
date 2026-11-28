@@ -28,6 +28,12 @@ internal object Json {
     /** A decimal, rounded to three decimals: `r = sign(x) * floor(abs(x) * 1000 + 0.5)`. */
     fun decimal(x: Double): JsonNumber = JsonNumber(formatDecimal(x))
 
+    /**
+     * [decimal], or `null` for a value the writer cannot write (not finite, or 1e15 or more): for numbers
+     * a source sets, such as a shape's `w: 1e29`. Swift's writers do the same (`(try? Json.decimal(x)) ?? .null`).
+     */
+    fun decimalOrNull(x: Double): JsonValue = if (x.isFinite() && abs(x) < 1e15) decimal(x) else JsonNull
+
     /** An integer, written without a decimal point. */
     fun integer(n: Int): JsonNumber = JsonNumber(n.toString())
 

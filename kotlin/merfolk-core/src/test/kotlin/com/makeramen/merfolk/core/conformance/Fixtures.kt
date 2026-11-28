@@ -677,8 +677,8 @@ internal object Fixtures {
         a.form?.let { m["form"] = JsonString(it) }
         a.pos?.let { m["pos"] = JsonString(it) }
         a.constraint?.let { m["constraint"] = JsonString(it) }
-        a.width?.let { m["width"] = Json.decimal(it) }
-        a.height?.let { m["height"] = Json.decimal(it) }
+        a.width?.let { m["width"] = Json.decimalOrNull(it) }
+        a.height?.let { m["height"] = Json.decimalOrNull(it) }
         return JsonObject(m)
     }
 
@@ -881,9 +881,9 @@ internal object Fixtures {
             )
         }
         config.curve?.let { m["curve"] = JsonString(it) }
-        config.nodeSpacing?.let { m["nodeSpacing"] = Json.decimal(it) }
-        config.rankSpacing?.let { m["rankSpacing"] = Json.decimal(it) }
-        config.wrappingWidth?.let { m["wrappingWidth"] = Json.decimal(it) }
+        config.nodeSpacing?.let { m["nodeSpacing"] = Json.decimalOrNull(it) }
+        config.rankSpacing?.let { m["rankSpacing"] = Json.decimalOrNull(it) }
+        config.wrappingWidth?.let { m["wrappingWidth"] = Json.decimalOrNull(it) }
         if (!config.markdownAutoWrap) m["markdownAutoWrap"] = JsonBool(false)
         if (config.inheritDir) m["inheritDir"] = JsonBool(true)
         return JsonObject(m)

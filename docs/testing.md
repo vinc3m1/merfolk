@@ -17,7 +17,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-28T03:46-08:00 (the render without a view, async and cancellable: its tests beside the render loop's)
 - **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: a family is its folders in the stage map (`families/<family>/` in Kotlin, `Families/<Family>/` in Swift, for code, unit tests and conformance hooks), shared code is the shared folders (`shared_dirs`), and `shared_stems` is gone; the provenance manifest's check in the stage-map job)
 - **Revised**: 2026-11-28T04:36-08:00 (the family registry checks also hold `pitFamilies` in kotlin/merfolk-core/build.gradle.kts and tools/coverage/coverage-table.py's families to `Families.ALL`; the provenance manifest's check needs an entry for every core subfolder but layout's pele)
-- **Revised**: 2026-11-28T09:00-08:00 (after the first CI run on the public repository: the iOS view tests' waits as long as the serial render queue needs, the headless cancellation bounds from the render's own pace, the Kotlin worst-case bounds scaled by a machine calibration, the Compose tests on the v2 test rule, and the Android size baseline with the async render without a view)
+- **Revised**: 2026-11-28T09:00-08:00 (after the first CI run on the public repository: the iOS view tests' waits as long as the serial render queue needs, the headless cancellation bounds from the render's own pace, the worst-case bounds of both cores scaled by a machine calibration, the Compose tests on the v2 test rule, the demo UI tests' dark switch and stream restart waiting as long as a slow machine needs, and the Android size baseline with the async render without a view)
 
 ## Overview
 

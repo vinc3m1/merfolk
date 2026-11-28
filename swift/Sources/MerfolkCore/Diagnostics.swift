@@ -114,6 +114,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// A class or entity relationship diagram has more attributes and methods than ``Limits/maxMembers``.
     public static let tooManyMembers = DiagnosticCode("MF3010")
 
+    /// A label is longer than the label length limit (2,000 UTF-16 units); it is drawn cut to its first
+    /// 1,999 and `…`. A warning, in both modes; the model keeps the whole text.
+    public static let labelTooLong = DiagnosticCode("MF3011")
+
     /// A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored.
     public static let invalidThemeColor = DiagnosticCode("MF4001")
 
@@ -129,7 +133,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         unknownShape, invalidShapeData, invalidFrontmatter, linkStyleOutOfRange,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, ignoredConfig, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
-        cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers,
+        cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers, labelTooLong,
         invalidThemeColor, invalidStyleValue, internalError,
     ] + Families.familyCodes
 

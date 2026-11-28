@@ -782,7 +782,8 @@ public object SceneBuilder {
         val direction = request?.direction ?: TextDirection.AUTO
         val weight = request?.weight ?: LABEL_WEIGHT
         val size = request?.size ?: theme.metrics.fontSize
-        return DrawOp.Text(value, size, weight, color, box, lines, spans, direction)
+        // The request's text: the label, cut when it is past the length limit, as it was measured.
+        return DrawOp.Text(request?.text ?: value, size, weight, color, box, lines, spans, direction)
     }
 
     private fun polygon(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {

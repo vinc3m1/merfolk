@@ -987,7 +987,7 @@ internal class FlowParser(
         val styleClass = parseStyleClass()
         if (failure != null) return null
         if (markdown != null) {
-            val drawn = MarkdownLabel.parse(cleanLabel(markdown))
+            val drawn = MarkdownLabel.parse(cleanLabel(markdown), control)
             return VertexRef(id, drawn.text, shape, start, end, null, markdown, drawn.spans, styleClass)
         }
         return VertexRef(id, label, shape, start, end, null, null, emptyList(), styleClass)
@@ -1414,7 +1414,7 @@ internal class FlowParser(
         if (label != null) {
             if (data.markdown) {
                 // Kept as written, as Mermaid holds it; drawn as its Markdown says.
-                val drawn = MarkdownLabel.parse(cleanLabel(label))
+                val drawn = MarkdownLabel.parse(cleanLabel(label), control)
                 entry.label = drawn.text
                 entry.markdown = label
                 entry.spans = drawn.spans
@@ -1533,7 +1533,7 @@ internal class FlowParser(
                 spans = emptyList()
                 if (link.markdown && raw != null) {
                     val source = if (link.labelStart < 0) raw else jsTrim(slice(link.labelStart, link.labelEnd))
-                    val drawn = MarkdownLabel.parse(cleanLabel(source))
+                    val drawn = MarkdownLabel.parse(cleanLabel(source), control)
                     markdown = source
                     label = drawn.text.ifEmpty { null }
                     spans = drawn.spans
@@ -2282,7 +2282,7 @@ internal class FlowParser(
         if (markdown == null) {
             blocks.add(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
         } else {
-            val drawn = MarkdownLabel.parse(cleanLabel(markdown))
+            val drawn = MarkdownLabel.parse(cleanLabel(markdown), control)
             blocks.add(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
         }
         openDepth++

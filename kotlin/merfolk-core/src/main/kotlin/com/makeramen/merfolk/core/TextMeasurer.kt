@@ -163,6 +163,8 @@ public class TextSpan(
  * @property direction the base direction of each paragraph (text between `\n`s).
  * @property reportBreaks asks for [TextMeasurement.breaks]. Off by default: platform measurers pay
  *   for them with one extra width measurement per break opportunity.
+ * @property text the text, cut to its first 1,999 UTF-16 units and `…` when it is longer than 2,000
+ *   (the label length limit, native architecture doc, section 10), never inside a surrogate pair.
  * @property breakWords what happens to a word (the text between two break opportunities, without
  *   its trailing spaces) wider than [maxWidth]. False: the text wraps at the widest such word
  *   instead, so no word is split, as a Mermaid HTML label's box (a CSS table) grows to its widest
@@ -172,7 +174,7 @@ public class TextSpan(
  */
 @MerfolkPreview
 public class TextRequest(
-    public val text: String,
+    text: String,
     public val size: Double,
     public val maxWidth: Double = Double.POSITIVE_INFINITY,
     weight: Int = 400,
@@ -181,6 +183,8 @@ public class TextRequest(
     public val reportBreaks: Boolean = false,
     public val breakWords: Boolean = false,
 ) {
+    public val text: String = LabelLength.cut(text)
+
     public val weight: Int = clampWeight(weight)
 
     /** [TextSpan.styleRuns] of this request. */
@@ -206,6 +210,31 @@ public class TextRequest(
     override fun toString(): String =
         "TextRequest(text=$text, size=$size, maxWidth=$maxWidth, weight=$weight, spans=$spans, " +
             "direction=$direction, reportBreaks=$reportBreaks, breakWords=$breakWords)"
+}
+
+/**
+ * The label length limit (native architecture doc, section 10): a text longer than [MAX_LENGTH] UTF-16
+ * units is drawn as its first [MAX_LENGTH] - 1 and [MARKER] (one unit fewer when that would split a
+ * surrogate pair). Every [TextRequest] is cut so, and a Markdown label before it is lexed, so no label
+ * costs the measurer, the layout or the lexer more than the limit. The model keeps the whole text, so
+ * accessibility labels, ids and links do; the parse warns of each (`MF3011`).
+ */
+internal object LabelLength {
+    const val MAX_LENGTH: Int = 2_000
+
+    /** What ends a cut text. */
+    const val MARKER: String = "\u2026"
+
+    /** The part of [text] a cut keeps: all of it when it is within the limit. */
+    fun head(text: String): String {
+        if (text.length <= MAX_LENGTH) return text
+        var keep = MAX_LENGTH - 1
+        if (Character.isHighSurrogate(text[keep - 1]) && Character.isLowSurrogate(text[keep])) keep--
+        return text.substring(0, keep)
+    }
+
+    /** [text] as drawn: cut, with [MARKER], when it is longer than the limit. */
+    fun cut(text: String): String = if (text.length <= MAX_LENGTH) text else head(text) + MARKER
 }
 
 /**

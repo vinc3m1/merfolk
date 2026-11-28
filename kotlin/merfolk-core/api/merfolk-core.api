@@ -449,6 +449,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getINVALID_SHAPE_DATA ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_STYLE_VALUE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_THEME_COLOR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getLABEL_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getLINK_STYLE_OUT_OF_RANGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getNOT_A_FLOWCHART ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getREJECTED_BY_MERMAID ()Lcom/makeramen/merfolk/core/DiagnosticCode;

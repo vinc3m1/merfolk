@@ -124,9 +124,48 @@ public struct TextSpan: Hashable, Sendable {
     }
 }
 
+/// The label length limit (native architecture doc, section 10): a text longer than ``maxLength`` UTF-16
+/// units is drawn as its first ``maxLength`` - 1 and ``marker`` (one unit fewer when that would split a
+/// surrogate pair). Every ``TextRequest`` is cut so, and a Markdown label before it is lexed, so no label
+/// costs the measurer, the layout or the lexer more than the limit. The model keeps the whole text, so
+/// accessibility labels, ids and links do; the parse warns of each (`MF3011`).
+enum LabelLength {
+    static let maxLength = 2_000
+
+    /// What ends a cut text.
+    static let marker = "\u{2026}"
+
+    /// Whether `text` is longer than the limit, reading no more of it than the limit and a unit.
+    static func isLong(_ text: String) -> Bool {
+        if text.utf8.count <= maxLength { return false }
+        var n = 0
+        for _ in text.utf16 {
+            n += 1
+            if n > maxLength { return true }
+        }
+        return false
+    }
+
+    /// The part of `units` a cut keeps: all of them when they are within the limit.
+    static func head(_ units: [UInt16]) -> [UInt16] {
+        if units.count <= maxLength { return units }
+        var keep = maxLength - 1
+        if UTF16.isLeadSurrogate(units[keep - 1]) && UTF16.isTrailSurrogate(units[keep]) { keep -= 1 }
+        return Array(units[0..<keep])
+    }
+
+    /// `text` as drawn: cut, with ``marker``, when it is longer than the limit.
+    static func cut(_ text: String) -> String {
+        if !isLong(text) { return text }
+        return utf16String(head(Array(text.utf16.prefix(maxLength + 1)))) + marker
+    }
+}
+
 /// One piece of text to measure.
 @_spi(Preview)
 public struct TextRequest: Hashable, Sendable {
+    /// The text, cut to its first 1,999 UTF-16 units and `…` when it is longer than 2,000 (the label
+    /// length limit, native architecture doc, section 10), never inside a surrogate pair.
     public let text: String
     /// Font size in design points, before any font scaling.
     public let size: Double
@@ -155,7 +194,7 @@ public struct TextRequest: Hashable, Sendable {
         _ text: String, size: Double, maxWidth: Double = .infinity, weight: Int = 400, spans: [TextSpan] = [],
         direction: TextDirection = .auto, reportBreaks: Bool = false, breakWords: Bool = false
     ) {
-        self.text = text
+        self.text = LabelLength.cut(text)
         self.size = size
         self.maxWidth = maxWidth
         self.weight = clampWeight(weight)

@@ -1115,7 +1115,7 @@ final class FlowParser: ProblemSink {
         let styleClass = parseStyleClass()
         if failure != nil { return nil }
         if let markdown {
-            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)), control)
             return VertexRef(
                 id: id, key: key, label: drawn.text, shape: shape, start: start, end: end, markdown: markdown, spans: drawn.spans,
                 styleClass: styleClass
@@ -1625,7 +1625,7 @@ final class FlowParser: ProblemSink {
                 spans = []
                 if link.markdown, let raw {
                     let source = link.labelStart < 0 ? raw : utf16String(FlowParser.jsTrim(units(link.labelStart, link.labelEnd)))
-                    let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)))
+                    let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)), control)
                     markdown = source
                     label = drawn.text.isEmpty ? nil : drawn.text
                     spans = drawn.spans
@@ -2382,7 +2382,7 @@ final class FlowParser: ProblemSink {
         if let label = data.label {
             if data.markdown {
                 // Kept as written, as Mermaid holds it; drawn as its Markdown says.
-                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(label))
+                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(label), control)
                 entry.label = drawn.text
                 entry.markdown = utf16String(label)
                 entry.spans = drawn.spans
@@ -2423,7 +2423,7 @@ final class FlowParser: ProblemSink {
             return
         }
         if let markdown = pendingTitleMarkdown {
-            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)), control)
             blocks.append(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
         } else {
             blocks.append(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))

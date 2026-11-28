@@ -1,0 +1,12 @@
+flowchart TD
+  A([Order placed]) --> checkout
+  subgraph checkout [Checkout]
+    pay[Take payment] --> ok{Paid?}
+    ok -->|no| pay
+  end
+  subgraph fulfil [Fulfilment]
+    direction LR
+    pick[Pick] --> pack(Pack) --> ship[Ship]
+  end
+  checkout -->|paid| fulfil
+  fulfil --> done((Done))

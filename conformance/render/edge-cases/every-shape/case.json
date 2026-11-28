@@ -1,0 +1,8 @@
+{
+  "description": "Every flowchart node shape once.",
+  "from": "flowchart-shapes/every-shape",
+  "schemes": [
+    "light"
+  ],
+  "scale": 1
+}

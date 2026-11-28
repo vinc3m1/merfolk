@@ -1,0 +1,8 @@
+{
+  "description": "Self loops and edge marks drawn four times larger (a zoomed-in view).",
+  "from": "flowchart-layout/edge-marks-self-loops",
+  "schemes": [
+    "light"
+  ],
+  "scale": 4
+}

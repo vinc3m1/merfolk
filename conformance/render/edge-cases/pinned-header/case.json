@@ -1,0 +1,6 @@
+{
+  "description": "The participant row pinned at the top of a view scrolled down 200 points.",
+  "from": "sequence-scene/basic",
+  "scale": 1,
+  "scrollY": 200
+}

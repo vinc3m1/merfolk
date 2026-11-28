@@ -1,0 +1,8 @@
+{
+  "description": "The demo apps' subgraph sample in a 360-point view, light and dark: source to pixels through the platform measurer, the planner and the view.",
+  "schemes": [
+    "light",
+    "dark"
+  ],
+  "width": 360
+}

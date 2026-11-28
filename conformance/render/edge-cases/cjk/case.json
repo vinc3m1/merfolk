@@ -1,0 +1,7 @@
+{
+  "description": "Chinese, Korean and Japanese labels.",
+  "from": "flowchart-layout/wide-labels",
+  "schemes": [
+    "light"
+  ]
+}

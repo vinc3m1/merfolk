@@ -1,0 +1,4 @@
+{
+  "description": "Composite states with concurrent regions and their dashed dividers.",
+  "from": "state-scene/composite-regions"
+}

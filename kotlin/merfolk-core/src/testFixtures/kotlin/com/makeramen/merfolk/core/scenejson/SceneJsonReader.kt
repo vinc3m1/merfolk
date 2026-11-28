@@ -291,13 +291,13 @@ public object SceneJsonReader {
  * A minimal JSON reader: objects become insertion-ordered maps, arrays lists, numbers [Number]
  * (the token as written, so an integer and a decimal stay apart), and `null` Kotlin's null.
  */
-internal object MiniJson {
-    class Number(val token: String) {
-        val value: Double = token.toDouble()
-        val integer: Boolean = token.none { it == '.' || it == 'e' || it == 'E' }
+public object MiniJson {
+    public class Number(public val token: String) {
+        public val value: Double = token.toDouble()
+        public val integer: Boolean = token.none { it == '.' || it == 'e' || it == 'E' }
     }
 
-    fun describe(v: Any?): String = when (v) {
+    public fun describe(v: Any?): String = when (v) {
         null -> "null"
         is Map<*, *> -> "an object"
         is List<*> -> "an array"
@@ -306,7 +306,7 @@ internal object MiniJson {
         else -> v.toString()
     }
 
-    fun parse(text: String): Any? {
+    public fun parse(text: String): Any? {
         val p = Parser(text)
         p.ws()
         val v = p.value()

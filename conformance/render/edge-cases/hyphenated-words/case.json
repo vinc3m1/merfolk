@@ -1,0 +1,8 @@
+{
+  "description": "Words too long for a line, broken with a hyphen.",
+  "from": "sequence-scene/wrap-long-words",
+  "schemes": [
+    "light"
+  ],
+  "scale": 1
+}

@@ -1,0 +1,4 @@
+{
+  "description": "Every mindmap node shape: square, rounded, circle, bang, cloud, hexagon.",
+  "from": "mindmap-scene/shapes"
+}

@@ -1,0 +1,8 @@
+{
+  "description": "An emoji and symbols inside bold Markdown labels.",
+  "from": "flowchart-style/markdown-marked-flanking",
+  "schemes": [
+    "light"
+  ],
+  "scale": 1
+}

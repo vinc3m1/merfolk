@@ -1,0 +1,4 @@
+{
+  "description": "Markdown in entity names and relationship labels (bold and italic spans).",
+  "from": "er-scene/markdown"
+}

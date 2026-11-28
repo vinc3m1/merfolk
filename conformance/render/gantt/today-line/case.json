@@ -1,0 +1,5 @@
+{
+  "description": "The today line from the fixture's clock.",
+  "from": "gantt-scene/today-line",
+  "scale": 1
+}

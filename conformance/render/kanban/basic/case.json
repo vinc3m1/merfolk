@@ -1,0 +1,5 @@
+{
+  "description": "Columns and tickets with their metadata.",
+  "from": "kanban-scene/basic",
+  "scale": 1
+}

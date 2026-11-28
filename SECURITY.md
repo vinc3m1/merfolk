@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report it privately, through GitHub's private vulnerability reporting: the repository's **Security** tab, **Report a vulnerability**. Do not open a public issue, pull request or discussion for it.
+Please report it privately, through GitHub's private vulnerability reporting: the repository's **Security** tab, **Report a vulnerability**. If that button is not there, write to the maintainer, Vince Mi ([@vinc3m1](https://github.com/vinc3m1) on GitHub), by the contact details on that profile, and say it is a security report. Do not open a public issue, pull request or discussion for it.
 
 Include what you can: the merfolk version or commit, the platform (Android or iOS, OS version, view), and the diagram source or steps that show the problem. A report is acknowledged within a week; a fix goes into a patch release of the latest minor version, with credit in the CHANGELOG unless you ask otherwise.
 

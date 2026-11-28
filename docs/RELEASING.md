@@ -125,6 +125,9 @@ For hosting later (GitHub Pages, say); nothing is hosted yet.
 
 The DocC commands need no package plugin (merfolk adds no dependency for its docs). Checked on 2026-11-27 with Xcode 27.2: the build passes, with warnings for a few symbol links in the doc comments that DocC cannot resolve. A Pages workflow would run these on a tag and publish `kotlin/merfolk-core/build/dokka/html` and the DocC sites side by side.
 
-## Protecting main once the repository is public
+## Going public
 
-The list of CI checks to make required, and why the stage map's own check matters most, is in [docs/testing.md](testing.md), "Protecting main once the repository is public". Nothing in the repository's settings is changed yet.
+Nothing in the repository's settings is changed yet. When the repository goes public:
+
+1. **Turn on private vulnerability reporting** (Settings, Code security, Private vulnerability reporting). SECURITY.md and the issue chooser's "Report a security vulnerability" link (`.github/ISSUE_TEMPLATE/config.yml`, `/security/advisories/new`) send reporters there, and it is off by default; until it is on, the link leads nowhere and reporters fall back to the maintainer's profile contact.
+2. **Protect main**: the list of CI checks to make required, and why the stage map's own check matters most, is in [docs/testing.md](testing.md), "Protecting main once the repository is public".

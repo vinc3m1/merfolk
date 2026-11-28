@@ -182,6 +182,8 @@ The differential's nightly run and the deep Swift invariants run on Linux: on ma
 
 ### Protecting main once the repository is public
 
+(The other going-public setting, private vulnerability reporting, is in [RELEASING.md](RELEASING.md), "Going public".)
+
 Make these CI checks required (Settings, Branches, the rule for `main`, "Require status checks to pass"); a check its job skipped counts as passing:
 
 - `Stage map (what this change runs)` (required above all: if it fails, the jobs after it are skipped, and skipped would pass)

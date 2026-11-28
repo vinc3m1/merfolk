@@ -79,6 +79,8 @@ class ContentIdentityTest {
         s.onActivity { a ->
             val view = MermaidView(a)
             val group = parent?.invoke(a) ?: FrameLayout(a)
+            // Below the status bar: the app draws edge to edge, and a tap under the bar goes to the bar's window.
+            group.fitsSystemWindows = true
             group.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             a.setContentView(group)
             v = view
@@ -176,8 +178,9 @@ class ContentIdentityTest {
             val fit = v.diagramFit()!!
             val at = IntArray(2)
             scroll!!.getLocationOnScreen(at)
-            // 20 points into the pinned row, which starts at the top of what shows: inside Alice's box.
-            floatArrayOf(at[0] + fit.toViewX(alice.left + alice.width / 2), at[1] + 20f * fit.scale)
+            // 20 points into the pinned row, which starts at the top of what shows (below the scroll view's
+            // status-bar padding): inside Alice's box.
+            floatArrayOf(at[0] + fit.toViewX(alice.left + alice.width / 2), at[1] + scroll!!.paddingTop + 20f * fit.scale)
         }
         assertEquals(listOf(alice.id), tap(v, p).map { it.id })
     }

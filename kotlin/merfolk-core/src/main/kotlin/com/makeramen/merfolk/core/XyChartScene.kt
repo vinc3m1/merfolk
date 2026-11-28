@@ -282,9 +282,9 @@ internal object XyChartScene {
             recalculateScale()
         }
 
-        private fun sinRotation(): Double = PieTrig.sinTurn(rotation / 360.0)
+        private fun sinRotation(): Double = Trig.sinTurn(rotation / 360.0)
 
-        private fun cosRotation(): Double = PieTrig.cosTurn(rotation / 360.0)
+        private fun cosRotation(): Double = Trig.cosTurn(rotation / 360.0)
 
         private fun spaceHorizontally(availableWidth: Double, availableHeightIn: Double) {
             var availableHeight = availableHeightIn

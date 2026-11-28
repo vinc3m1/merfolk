@@ -152,6 +152,7 @@ shared_stems:
   - ThemeColor
   - ThemeDerivation
   - ThemeResolver
+  - Trig
   # The Pele layout, which the graph families share.
   - "Pele[A-Z]*"
   # Test support: JourneyConformance also holds the Conformance helpers ten families' runners use.

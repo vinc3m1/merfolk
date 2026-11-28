@@ -14,7 +14,7 @@ package com.makeramen.merfolk.core
 // three quarters of the way to the top-right corner, the title at the top.
 //
 // No trigonometry: axis i of n points at `i / n` of a turn from twelve o'clock, so its direction is
-// (sin, −cos) of that turn, which PieTrig.sinCosFraction gives: the quarter turns counted exactly in
+// (sin, −cos) of that turn, which Trig.sinCosFraction gives: the quarter turns counted exactly in
 // whole numbers and the rest by the pie chart's polynomials (exact 0 and ±1 at the quarter turns; for
 // any other axis count Mermaid's JavaScript cosines and sines differ from these in the last bits only).
 //
@@ -530,7 +530,7 @@ internal object RadarScene {
     private fun directions(cosA: DoubleArray, sinA: DoubleArray) {
         val n = cosA.size
         for (i in 0 until n) {
-            val sc = PieTrig.sinCosFraction(i, n)
+            val sc = Trig.sinCosFraction(i, n)
             cosA[i] = sc[0]
             sinA[i] = -sc[1]
         }

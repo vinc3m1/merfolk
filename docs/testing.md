@@ -518,9 +518,9 @@ On 2026-11-27 (the jar and AARs since they carry the licences and notices, about
 
 | Artifact | Bytes |
 |---|---|
-| `merfolk-core` jar | 2,591,538 (5,425,215 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28; the file includes the licences and notices) |
-| `merfolk-android` AAR | 251,799 (543,202 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28) |
-| `merfolk-compose` AAR | 90,745 (213,573 of classes) |
+| `merfolk-core` jar | 2,630,343 (5,591,795 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28, the family registry and the per-family folders 2026-11-28T16:40; the file includes the licences and notices) |
+| `merfolk-android` AAR | 270,282 (592,924 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28, the async render without a view (`MermaidHeadless.kt`, `MermaidDiagram.render` and `bitmap`; 49,722 bytes of classes) 2026-11-28T16:40) |
+| `merfolk-compose` AAR | 90,750 (213,573 of classes) |
 | iOS app growth with `MerfolkCore` (Xcode 27.2) | 5,030,824 (4,838,712 before the robustness, render loop and API work of 2026-11-27 and 28) |
 | with `MerfolkUIKit` (and the core) | 5,532,800 (5,230,936) |
 | with `MerfolkSwiftUI` (and both) | 5,625,328 (5,323,672) |

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   FIXTURES, changedFiles, defaultBase, describe, readAtRev, readWorkingTree, repoRoot, resolveRev, unifiedDiffs, wholeFileDiff,
 } from './git.mjs';
-import { PICTURE_STAGES, collectFixtures, html, markdownSummary } from './report.mjs';
+import { DEFAULT_MAX_PICTURES, PICTURE_STAGES, collectFixtures, html, markdownSummary } from './report.mjs';
 import { renderableToSvg, renderables } from './scene-svg.mjs';
 
 const HELP = `fixture-diff: before-and-after pictures of the conformance fixtures a change touches.
@@ -25,7 +25,8 @@ Usage:
         --summary FILE        also write a Markdown summary (the pull request comment)
         --json FILE           also write the list of changed fixtures as JSON
         --run-url URL         link the summary to this CI run
-        --max-pictures N      draw at most N fixtures (default 400); the rest get diffs only
+        --max-pictures N      draw at most N fixtures (default 5000, more than the corpus has); the
+                              rest get diffs only, and the report and summary say how many
         --max-diff-lines N    keep at most N lines of each file's diff (default 800)
         --open                open the report in the browser
 
@@ -101,7 +102,7 @@ export function buildDiffData(root, opts = {}) {
   const fixtures = collectFixtures({
     changes, before, after, diffs,
     maxDiffLines: intOpt(opts.maxDiffLines, 800),
-    maxPictures: intOpt(opts.maxPictures, 400),
+    maxPictures: intOpt(opts.maxPictures, DEFAULT_MAX_PICTURES),
     fixturesDir: FIXTURES,
   });
   const label = (side) => (side ? `${side.rev} (${describe(root, side.sha)})` : 'working tree');
@@ -125,8 +126,9 @@ function runDiff(root, opts) {
     write(path.resolve(opts.json), JSON.stringify({ base: data.base, head: data.head, fixtures: list }, null, 2) + '\n');
   }
   const pictured = data.fixtures.filter((f) => f.pictures.length).length;
+  const omitted = data.fixtures.filter((f) => f.picturesOmitted).length;
   if (!opts.quiet) {
-    console.log(`fixture-diff: ${data.base.short} -> ${data.head.short}: ${data.fixtures.length} fixtures changed (${pictured} drawn)`);
+    console.log(`fixture-diff: ${data.base.short} -> ${data.head.short}: ${data.fixtures.length} fixtures changed (${pictured} drawn${omitted ? `, ${omitted} without pictures: --max-pictures` : ''})`);
     for (const f of data.fixtures.slice(0, 40)) console.log(`  ${f.name}: ${f.summary.join('; ')}`);
     if (data.fixtures.length > 40) console.log(`  ... and ${data.fixtures.length - 40} more`);
     console.log(`report: ${out} (${(fs.statSync(out).size / 1024).toFixed(0)} KB)`);

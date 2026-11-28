@@ -393,13 +393,15 @@ function renderDiff(app) {
     families.get(f.family).push(f);
   }
   const expected = fixtures.filter((f) => f.expectedChanged).length;
+  const omitted = fixtures.filter((f) => f.picturesOmitted).length;
   app.append(
     h('header', {},
       h('h1', {}, 'Conformance fixture diff'),
       h('p', { class: 'muted' }, 'Base ', h('code', {}, DATA.base.label), ' → head ', h('code', {}, DATA.head.label)),
       h('p', {}, fixtures.length === 0
         ? 'No conformance fixture changed.'
-        : `${expected} fixture${expected === 1 ? '' : 's'} with new expected output${fixtures.length > expected ? `, ${fixtures.length - expected} with inputs only` : ''}, in ${families.size} famil${families.size === 1 ? 'y' : 'ies'}.`)),
+        : `${expected} fixture${expected === 1 ? '' : 's'} with new expected output${fixtures.length > expected ? `, ${fixtures.length - expected} with inputs only` : ''}, in ${families.size} famil${families.size === 1 ? 'y' : 'ies'}.`),
+      omitted ? h('p', { class: 'error' }, `${omitted} fixture${omitted === 1 ? '' : 's'} shown without pictures (--max-pictures): JSON diffs only.`) : null),
   );
   if (fixtures.length === 0) return;
   const filter = h('input', { type: 'search', placeholder: 'Filter fixtures', 'aria-label': 'Filter fixtures' });

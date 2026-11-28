@@ -13,6 +13,13 @@ export const EXPECTED_FILES = new Set([
   'measure.json', 'diagnostics.json', 'model.json', 'layout.json', 'scene.json', 'sceneDiagnostics.json',
   'hits.json', 'stream.json', 'estimate.json', 'theme.json', 'adapt.json', 'mermaid-db.json',
 ]);
+/**
+ * How many fixtures get pictures by default. Pictures are drawn in the browser only when a fixture is
+ * opened, so the bound is on the page's size, not its speed; it is far above the corpus's drawable
+ * fixtures (about 400), so a change to a shared theme token is drawn everywhere.
+ */
+export const DEFAULT_MAX_PICTURES = 5000;
+
 /** The stages fixture-diff draws. */
 export const PICTURE_STAGES = ['scene', 'layout', 'adapt'];
 
@@ -94,7 +101,7 @@ export function stageSummary(stage, before, after) {
  * `readBefore`/`readAfter`: Map path -> text; `diffs`: Map path -> unified hunks.
  * Returns fixtures sorted by name, each `{name, family, status, files, pictures, summary, source}`.
  */
-export function collectFixtures({ changes, before, after, diffs, maxDiffLines = 800, maxPictures = 400, fixturesDir = 'conformance/fixtures' }) {
+export function collectFixtures({ changes, before, after, diffs, maxDiffLines = 800, maxPictures = DEFAULT_MAX_PICTURES, fixturesDir = 'conformance/fixtures' }) {
   const byFixture = new Map();
   for (const c of changes) {
     const rel = c.path.slice(fixturesDir.length + 1);
@@ -183,6 +190,8 @@ export function markdownSummary(data, { runUrl, maxListed = 150 } = {}) {
   const fam = familyCounts(fixtures);
   lines.push(`### Conformance fixtures changed: ${expected.length} with new expected output${fixtures.length > expected.length ? `, ${fixtures.length - expected.length} with inputs only` : ''} (${fam.size} famil${fam.size === 1 ? 'y' : 'ies'})`, '');
   lines.push(`Base \`${data.base.short}\` → head \`${data.head.short}\`. Before-and-after pictures, overlays and JSON diffs: ${where} (download, unzip, open \`fixture-diff.html\`).`, '');
+  const omitted = fixtures.filter((f) => f.picturesOmitted).length;
+  if (omitted) lines.push(`**${omitted} fixture${omitted === 1 ? '' : 's'} shown without pictures** (the report's \`--max-pictures\` limit): only their JSON diffs are in the report.`, '');
   lines.push('| Family | Fixtures | Expected files changed |', '|---|---:|---|');
   for (const [name, e] of [...fam.entries()].sort()) {
     const stages = [...e.stages.entries()].map(([s, n]) => `${s} ${n}`).join(', ') || 'inputs only';

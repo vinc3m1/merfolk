@@ -272,6 +272,12 @@ test('a report from a scratch repository: modified, added, removed and input-onl
     assert.ok(!/<\/script/i.test(json));
     assert.ok(!/^\s*(import|export) /m.test(page), 'the inlined module has no imports or exports left');
 
+    // A picture limit below the changed fixtures: the rest are named, not dropped quietly.
+    assert.doesNotMatch(md, /without pictures/);
+    const capped = buildDiffData(root, { base: 'HEAD~1', head: 'HEAD', maxPictures: '1' });
+    assert.deepEqual(capped.fixtures.filter((f) => f.picturesOmitted).map((f) => f.name), ['fam-a/one', 'fam-c/new']);
+    assert.match(markdownSummary(capped), /\*\*2 fixtures shown without pictures\*\* \(the report's `--max-pictures` limit\)/);
+
     const none = buildDiffData(root, { base: 'HEAD', head: 'HEAD' });
     assert.match(markdownSummary(none), /no expected output changed/);
   } finally {

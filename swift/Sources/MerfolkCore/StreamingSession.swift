@@ -152,7 +152,7 @@ public final class StreamingSession {
         if newStream { heldDirection = nil }
 
         if !isFinal, !newStream, fastPath, let previous, input.utf8.count > previous.utf8.count,
-           previous.utf8.last != Self.cr8, Self.hasPrefix(input, previous), !Self.mayComplete(input, previous.utf8.count) {
+           previous.utf8.last != Self.cr8, Self.bytesStart(input, previous), !Self.mayComplete(input, previous.utf8.count) {
             return .unchanged
         }
 
@@ -206,7 +206,7 @@ public final class StreamingSession {
         lastSource = nil
         lastFinal = false
         if newStream { heldDirection = nil }
-        if let cur = current, !newStream, !cur.isFinal, Self.hasPrefix(text, cur.source) { return .unchanged }
+        if let cur = current, !newStream, !cur.isFinal, Self.bytesStart(text, cur.source) { return .unchanged }
         return emit(Self.empty)
     }
 
@@ -225,11 +225,11 @@ public final class StreamingSession {
 
     /// Whether `a` and `b` are the same code units: their UTF-8 bytes are the same.
     private static func same(_ a: String, _ b: String) -> Bool {
-        a.utf8.count == b.utf8.count && hasPrefix(a, b)
+        a.utf8.count == b.utf8.count && bytesStart(a, b)
     }
 
     /// Whether `text` starts with `prefix`, in code units: in UTF-8 bytes, compared in place.
-    private static func hasPrefix(_ text: String, _ prefix: String) -> Bool {
+    private static func bytesStart(_ text: String, _ prefix: String) -> Bool {
         let n = prefix.utf8.count
         if text.utf8.count < n { return false }
         let fast = text.utf8.withContiguousStorageIfAvailable { t in

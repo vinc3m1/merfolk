@@ -62,6 +62,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams: the `mermaid-c4` corpus, recorded one source per process; `c4-parse`, `c4-scene`, `c4-stream`, `c4-phone-fit`; the section "C4 diagrams"; both languages)
 - **Revised**: 2026-11-22T15:05-08:00 (C4 review fixes: `c4-scene/config-colors` and `c4-scene/boundary-fill-text`, `settings.colors` in the C4 `model.json`; `c4-phone-fit/boundary-text-wider`, `labels-clear-context`, `labels-clear-container` and `huge-offset`; `c4-scene/context` reads its `Rel_Back` the way it points and `c4-phone-fit/wrap-rows` moves its labels and boundary texts; `c4-scene/self-nested` described as Mermaid draws it; both languages)
 - **Revised**: 2026-11-22T16:50-08:00 (round 7 integration: kanban boards, requirement diagrams and C4 diagrams merged after the XY, radar, Sankey, block, architecture and packet families, then the performance hardening; their family codes moved to the next free blocks (kanban `MFx760`, requirement `MFx780`, C4 `MFx800`), the two kanban and one C4 diagnostics fixtures with them; 6,133 fixtures, 6,108 passing and 25 pending in both languages, every earlier corpus unchanged)
+- **Revised**: 2026-11-27T16:32-08:00 (`MERFOLK_FAMILIES` scopes both runners to some families' fixtures and the shared ones, for stage-aware CI; no fixture changed)
 
 ## Running
 
@@ -73,6 +74,8 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 Each runner prints one summary line, for example `conformance (kotlin): 23 fixtures, 23 passed, 0 pending, 0 failed; largest decimal difference 0.000`. The largest difference is printed even when everything passes, so drift shows before it fails.
 
 The Gradle test task gets the corpus path as the system property `merfolk.conformanceDir`. The Swift runner finds it from its own source path; `MERFOLK_CONFORMANCE_DIR` overrides that.
+
+`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
 
 ## Layout
 

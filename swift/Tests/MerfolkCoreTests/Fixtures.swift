@@ -52,6 +52,55 @@ enum Fixtures {
         return .failed
     }
 
+    /// The diagram families, named as their harvested corpora are (`mermaid-<family>`).
+    static let diagramFamilies: [String] = MermaidOracle.families.map { String($0.dropFirst("mermaid-".count)) }
+
+    /// The diagram family fixture `name` belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
+    /// or `<family>-<anything>`. Nil for the shared folders (`test-measurer`, `theme`, `diagram-family`,
+    /// `fuzz-regressions`) and any other folder not named for a family: those run in every scoped run. The
+    /// same rule is in tools/ci/affected.rb.
+    static func familyOf(_ name: String) -> String? {
+        let top = name.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? name
+        let family: String
+        if top.hasPrefix("mermaid-") {
+            family = String(top.dropFirst("mermaid-".count))
+        } else if top == "class-diagram" {
+            family = "class"
+        } else {
+            family = top.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? top
+        }
+        return diagramFamilies.contains(family) ? family : nil
+    }
+
+    /// The families a run is scoped to, from `MERFOLK_FAMILIES` (comma-separated, such as `pie,gantt`; CI sets
+    /// it on pull requests from tools/ci/affected.rb). Nil, for every family, when it is unset, empty or
+    /// `all`; empty for `none` (the shared fixtures only). A name that is not a family throws, so a typo
+    /// cannot skip the corpus.
+    static func selectedFamilies(_ value: String?) throws -> Set<String>? {
+        let names = (value ?? "").split(separator: ",", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if names.isEmpty || names == ["all"] { return nil }
+        if names == ["none"] { return [] }
+        let unknown = names.filter { !diagramFamilies.contains($0) }
+        if !unknown.isEmpty {
+            throw JsonError("MERFOLK_FAMILIES: not a diagram family: \(unknown.joined(separator: ", ")); use some of \(diagramFamilies.joined(separator: ","))")
+        }
+        return Set(names)
+    }
+
+    /// How the summary line names a scoped run: empty for every family.
+    static func scopeLabel(_ families: Set<String>?) -> String {
+        guard let families else { return "" }
+        if families.isEmpty { return "; the shared fixtures only" }
+        return "; families \(families.sorted().joined(separator: ",")) and the shared fixtures"
+    }
+
+    /// The fixtures of `names` that a run scoped to `families` runs: theirs and every shared one (all when nil).
+    static func select(_ names: [String], _ families: Set<String>?) -> [String] {
+        guard let families else { return names }
+        return names.filter { name in familyOf(name).map { families.contains($0) } ?? true }
+    }
+
     /// Every directory under `fixtures/` that holds a `fixture.json`, sorted by relative path.
     static func discover(_ conformanceDir: URL) -> [String] {
         let root = conformanceDir.appendingPathComponent("fixtures")

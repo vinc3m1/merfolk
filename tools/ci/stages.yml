@@ -1,0 +1,280 @@
+# Stage-aware CI: which jobs a pull request's changes need. tools/ci/affected.rb reads this file;
+# docs/testing.md ("Stage-aware CI") explains it.
+#
+# Only pull requests use it. Pushes to main, the nightly run and manual runs run everything, and so
+# does a pull request labelled full-ci or with [full-ci] in its title or head commit message.
+#
+# How a changed file is mapped: the FIRST rule below that matches it wins. Globs are Ruby's
+# File.fnmatch with FNM_PATHNAME, FNM_EXTGLOB and FNM_DOTMATCH: * stays inside one folder, **/ crosses
+# folders, {a,b} is either, [A-Z] one capital; a trailing /** means every file below. The jobs of
+# every matched rule run (their union). A file no rule matches runs everything, as does a rule with
+# `all: true`: when in doubt, everything runs.
+#
+# Conformance families: a per-family rule adds the file's family (and every family that `uses` it) to
+# MERFOLK_FAMILIES, which scopes both conformance runners to those families' fixtures plus the shared
+# ones; `families: all` runs every family, `families: none` the shared fixtures only.
+#
+# The guards (affected.rb --lint, also on every run):
+# - every core source file (core_sources) must belong to a family or be named in shared_stems; one
+#   that is not is a warning, and a change to it runs everything;
+# - a per-family file must not use a declaration (type, top-level function or property) that only
+#   another family declares, unless `uses` below says so; otherwise a change to that other family
+#   would skip this family's tests. That one is an error.
+
+# Each job flag affected.rb writes (true or false), and what it gates in .github/workflows/ci.yml.
+jobs:
+  core_kotlin: Kotlin core unit tests, conformance corpus, ABI dump, bench and fuzz harness compile (Linux)
+  core_swift: Swift core unit tests, conformance corpus, release build and MerfolkCore API dump (Linux)
+  regen: both fixture regenerators leave git clean (Linux, in the two core jobs)
+  android: Android modules' lint, unit tests and ABI dumps, and the publishing dry run (Linux)
+  android_device: merfolk-android instrumented tests on an API 34 emulator (Linux)
+  android_demo: demo app instrumented tests on the same emulator (Linux)
+  ios: iOS Simulator builds, MerfolkUIKit and MerfolkSwiftUI tests on a simulator, the Swift API dump (macOS)
+  ios_demo: demo app build and UI tests on the simulator (macOS)
+  golden_android: Android golden images (Linux; the golden-image jobs read this flag)
+  golden_ios: iOS golden images (macOS; the golden-image jobs read this flag)
+  oracle: tools/oracle re-verified against Mermaid 12.2.0 (Linux)
+  fuzz: fuzz smoke, both fuzzers for a short run (Linux and macOS)
+
+# The diagram families and the names of their own files (patterns without the extension). A family's
+# files are these names in each of family_dirs. The family names are the conformance folders' (see
+# Fixtures.familyOf in either runner).
+families:
+  flowchart: ["Flow[A-Z]*", "Flowchart[A-Z]*", LayoutFlowchart]
+  sequence: ["Sequence[A-Z]*"]
+  state: ["State[A-Z]*"]
+  class: ["Class[A-Z]*"]
+  er: ["Er[A-Z]*", SceneEr]
+  pie: ["Pie[A-Z]*"]
+  gantt: ["Gantt[A-Z]*"]
+  mindmap: ["Mindmap[A-Z]*"]
+  timeline: ["Timeline[A-Z]*"]
+  gitgraph: ["GitGraph[A-Z]*"]
+  journey: ["Journey[A-Z]*"]
+  quadrant: ["Quadrant[A-Z]*"]
+  xychart: ["XyChart[A-Z]*"]
+  radar: ["Radar[A-Z]*"]
+  sankey: ["Sankey[A-Z]*"]
+  block: ["Block[A-Z]*"]
+  packet: ["Packet[A-Z]*"]
+  architecture: ["Architecture[A-Z]*"]
+  kanban: ["Kanban[A-Z]*"]
+  requirement: ["Requirement[A-Z]*"]
+  c4: ["C4[A-Z]*"]
+
+# family: [families whose declarations its code uses]. A change to one of those runs this family too
+# (transitively). What each uses, as the guard found it on 2026-11-27 (Swift and Kotlin unless noted):
+# FlowParser's jsTrim (Swift; journey in Kotlin), LayoutFlowchart and LayoutSpacing (er, requirement),
+# PieParser's attributeQuotes and single (Swift), PieScene and PieTrig, SequenceLexer.encodedView
+# (Swift), the mindmap lexer's tokens, XyChartParser (Swift), ErParser (Swift) and SceneEr. Moving such
+# helpers to shared files would let a change to the family that hosts them run fewer families.
+uses:
+  architecture: [pie]
+  block: [flowchart]
+  class: [flowchart]
+  er: [flowchart]
+  gantt: [flowchart, sequence]
+  gitgraph: [flowchart]
+  journey: [flowchart]
+  kanban: [mindmap]
+  packet: [pie]
+  pie: [flowchart]
+  radar: [pie, xychart]
+  requirement: [er, flowchart]
+  sankey: [flowchart, pie]
+  sequence: [flowchart]
+  timeline: [flowchart]
+  xychart: [pie]
+
+# Where per-family files live: {name} is replaced by each family's patterns.
+family_dirs:
+  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/{name}.kt"
+  - "swift/Sources/MerfolkCore/{name}.swift"
+  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/{name}.kt"
+  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/conformance/{name}.kt"
+  - "swift/Tests/MerfolkCoreTests/{name}.swift"
+
+# The core's shared code: every family uses it, so a change to it runs every family. A name here wins
+# over a family's pattern.
+shared_stems:
+  # Named for the family that came first, used by every family since (the config reader, DiagramModel
+  # and FlowDirection, the entity decoder).
+  - FlowConfig
+  - FlowchartModel
+  - ClassEntityText
+  - CharClasses
+  - CheckedAccess
+  - Control
+  - Diagnostics
+  - DiagramFamily
+  - EdgeData
+  - ElementStyles
+  - EstimatedSize
+  - Families
+  - HitTest
+  - JsNumber
+  - LangiumTerminals
+  - LayoutGraph
+  - MarkdownLabel
+  - MarkedInline
+  - Merfolk
+  - MerfolkInternal
+  - MerfolkPreview
+  - MermaidLexing
+  - MermaidSource
+  - MermaidTables
+  - NodeShapes
+  - ParseContext
+  - ParseResult
+  - Planner
+  - PlannerAdapt
+  - PlannerViewport
+  - Scene
+  - SceneBuilder
+  - SceneMarkers
+  - SceneText
+  - ShapeData
+  - StreamingSession
+  - TestTextMeasurer
+  - TextMeasurer
+  - Theme
+  - ThemeColor
+  - ThemeDerivation
+  - ThemeResolver
+  # The Pele layout, which the graph families share.
+  - "Pele[A-Z]*"
+  # Test support: JourneyConformance also holds the Conformance helpers ten families' runners use.
+  - JourneyConformance
+shared_dirs:
+  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/{name}.kt"
+  - "kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/{name}.kt"
+  - "swift/Sources/MerfolkCore/{name}.swift"
+  - "swift/Sources/MerfolkCore/Layout/Pele/{name}.swift"
+  - "kotlin/merfolk-core/src/test/kotlin/com/makeramen/merfolk/core/conformance/{name}.kt"
+  - "swift/Tests/MerfolkCoreTests/{name}.swift"
+
+# The core's source files, for the guards: each must be a family's or shared.
+core_sources:
+  - "kotlin/merfolk-core/src/main/**/*.kt"
+  - "swift/Sources/MerfolkCore/**/*.swift"
+# The core's tests: linted like the sources (a family's tests must not use another family's code),
+# but a test file in no family is shared test support, not a warning.
+test_sources:
+  - "kotlin/merfolk-core/src/test/**/*.kt"
+  - "swift/Tests/MerfolkCoreTests/**/*.swift"
+
+rules:
+  # Read by the core tests (the diagnostics table, Mermaid's tables), so not documentation.
+  - name: conformance inputs the core tests read
+    paths: ["conformance/diagnostics.md", "conformance/tables/**"]
+    jobs: [core_kotlin, core_swift, regen]
+    families: all
+
+  - name: documentation
+    paths: ["docs/**", "**/*.md", "LICENSE-*"]
+    jobs: []
+
+  # Anything that changes how CI or the build itself works: run everything.
+  - name: CI, build files and this map
+    paths:
+      - ".github/**"
+      - "tools/ci/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - "kotlin/*.gradle.kts"
+      - "kotlin/*/build.gradle.kts"
+      - "kotlin/build-logic/**"
+      - "kotlin/gradle/**"
+      - "kotlin/gradle.properties"
+      - "kotlin/gradlew"
+      - "kotlin/gradlew.bat"
+      - ".gitattributes"
+      - ".gitignore"
+    all: true
+
+  - name: a family's core code
+    match: family_files
+    jobs: [core_kotlin, core_swift, regen, golden_android]
+
+  - name: shared core code
+    match: shared_files
+    jobs: [core_kotlin, core_swift, regen, golden_android]
+    families: all
+
+  # A core source file in no family and not in shared_stems: the guard warns; run everything.
+  - name: core code the map does not know
+    paths: ["kotlin/merfolk-core/src/main/**", "swift/Sources/MerfolkCore/**"]
+    all: true
+    warning: core code that tools/ci/stages.yml does not map to a family or to shared_stems, so everything runs; add it to one
+
+  # Test support (runners, JSON, fixtures loading, shared unit tests).
+  - name: shared core tests
+    paths: ["kotlin/merfolk-core/src/test/**", "swift/Tests/MerfolkCoreTests/**"]
+    jobs: [core_kotlin, core_swift, regen]
+    families: all
+
+  - name: a family's conformance fixtures
+    match: family_fixtures
+    jobs: [core_kotlin, core_swift, regen]
+
+  # test-measurer, theme, diagram-family and fuzz-regressions: every scoped run has them.
+  - name: shared conformance fixtures
+    paths: ["conformance/fixtures/**"]
+    jobs: [core_kotlin, core_swift, regen]
+    families: none
+
+  # The public API listings. The platform modules compile against the core's API, so a change to it
+  # builds and tests them too.
+  - name: Kotlin core ABI dump
+    paths: ["kotlin/merfolk-core/api/**"]
+    jobs: [core_kotlin, android]
+    families: none
+  - name: Swift core API dump
+    paths: ["swift/api/MerfolkCore.swiftinterface", "swift/api/TOOLCHAIN", "tools/swift-api-dump.sh"]
+    jobs: [core_swift, ios]
+    families: none
+
+  - name: Android renderer, measurer and views
+    paths:
+      - "kotlin/merfolk-android/**"
+      - "kotlin/merfolk-compose/**"
+    jobs: [android, android_device, android_demo, golden_android]
+  - name: Android demo
+    paths: ["kotlin/demo/**"]
+    jobs: [android, android_demo]
+
+  - name: iOS renderer, measurer and views
+    paths:
+      - "swift/Sources/MerfolkUIKit/**"
+      - "swift/Sources/MerfolkSwiftUI/**"
+      - "swift/Tests/MerfolkUIKitTests/**"
+      - "swift/api/MerfolkUIKit.swiftinterface"
+      - "swift/api/MerfolkSwiftUI.swiftinterface"
+    jobs: [ios, ios_demo, golden_ios]
+  - name: iOS demo
+    paths: ["swift/Demo/**"]
+    jobs: [ios_demo]
+
+  - name: Mermaid oracle tools
+    paths: ["tools/oracle/**"]
+    jobs: [oracle]
+
+  - name: fuzzers
+    paths: ["tools/fuzz/**", "swift/Fuzz/**", "kotlin/merfolk-core/src/fuzz/**"]
+    jobs: [fuzz]
+
+  # Built by the core jobs (Kotlin's check compiles the bench; swift build builds every target).
+  - name: bench and the Pele differential runner
+    paths: ["kotlin/merfolk-core/src/bench/**", "swift/Bench/**", "swift/PeleDiff/**"]
+    jobs: [core_kotlin, core_swift]
+    families: none
+
+  # Runs in the always-on stage-map job.
+  - name: float-ops check
+    paths: ["tools/check-float-ops.sh"]
+    jobs: []
+
+  # The layout bake-off is research tooling that CI does not run.
+  - name: layout bake-off
+    paths: ["tools/layout-bakeoff/**"]
+    jobs: []

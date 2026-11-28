@@ -95,6 +95,53 @@ internal object Fixtures {
         else -> Outcome.FAILED
     }
 
+    /** The diagram families, named as their harvested corpora are (`mermaid-<family>`). */
+    val DIAGRAM_FAMILIES: List<String> = MermaidOracle.FAMILIES.map { it.removePrefix("mermaid-") }
+
+    /**
+     * The diagram family fixture [name] belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
+     * or `<family>-<anything>`. Null for the shared folders (`test-measurer`, `theme`, `diagram-family`,
+     * `fuzz-regressions`) and any other folder not named for a family: those run in every scoped run. The
+     * same rule is in tools/ci/affected.rb.
+     */
+    fun familyOf(name: String): String? {
+        val top = name.substringBefore('/')
+        val family = when {
+            top.startsWith("mermaid-") -> top.removePrefix("mermaid-")
+            top == "class-diagram" -> "class"
+            else -> top.substringBefore('-')
+        }
+        return family.takeIf { it in DIAGRAM_FAMILIES }
+    }
+
+    /**
+     * The families a run is scoped to, from `MERFOLK_FAMILIES` (comma-separated, such as `pie,gantt`; CI sets
+     * it on pull requests from tools/ci/affected.rb). Null, for every family, when it is unset, empty or
+     * `all`; empty for `none` (the shared fixtures only). A name that is not a family throws, so a typo
+     * cannot skip the corpus.
+     */
+    fun selectedFamilies(value: String?): Set<String>? {
+        val names = value.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        if (names.isEmpty() || names == listOf("all")) return null
+        if (names == listOf("none")) return emptySet()
+        val unknown = names.filter { it !in DIAGRAM_FAMILIES }
+        require(unknown.isEmpty()) {
+            "MERFOLK_FAMILIES: not a diagram family: ${unknown.joinToString()}; use some of ${DIAGRAM_FAMILIES.joinToString(",")}"
+        }
+        return names.toSortedSet()
+    }
+
+    /** How the summary line names a scoped run: empty for every family. */
+    fun scopeLabel(families: Set<String>?): String = when {
+        families == null -> ""
+        families.isEmpty() -> "; the shared fixtures only"
+        else -> "; families ${families.joinToString(",")} and the shared fixtures"
+    }
+
+    /** The fixtures of [names] that a run scoped to [families] runs: theirs and every shared one (all when null). */
+    fun select(names: List<String>, families: Set<String>?): List<String> =
+        if (families == null) names else names.filter { familyOf(it).let { f -> f == null || f in families } }
+
     /** Every directory under `fixtures/` that holds a `fixture.json`, sorted by relative path. */
     fun discover(conformanceDir: File): List<String> {
         val root = File(conformanceDir, "fixtures")

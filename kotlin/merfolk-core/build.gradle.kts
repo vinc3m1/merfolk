@@ -63,10 +63,15 @@ dependencies {
 // The shared conformance corpus at the repo root (see conformance/README.md).
 val conformanceDir: File = rootDir.resolve("../conformance").normalize()
 
+// MERFOLK_FAMILIES=pie,gantt scopes the corpus to those families and the shared fixtures (CI sets it on pull
+// requests: tools/ci/affected.rb). A system property, so it is an input of the test task and of its cache key.
+val conformanceFamilies: String = providers.environmentVariable("MERFOLK_FAMILIES").getOrElse("")
+
 tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    systemProperty("merfolk.families", conformanceFamilies)
     testLogging {
         showStandardStreams = true
         events("failed")
@@ -84,6 +89,7 @@ tasks.register<Test>("regenFixtures") {
     filter { includeTestsMatching("com.makeramen.merfolk.core.conformance.ConformanceTest") }
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
     systemProperty("merfolk.regenFixtures", "true")
+    systemProperty("merfolk.families", conformanceFamilies)
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
     testLogging { showStandardStreams = true }

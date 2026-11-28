@@ -14,7 +14,7 @@
 //   MerfolkFuzz --repro FILE [--target raw|structured]
 //   MerfolkFuzz --seconds 30 --self-test crash|hang   (checks that a trap or a hang is caught and saved)
 
-#if os(macOS)
+#if os(macOS) || os(Linux)
 import Foundation
 
 struct Options {
@@ -100,7 +100,7 @@ func runChild(_ o: Options) -> Never {
         let corpus = engine.targets.map { "\($0.rawValue) \(engine.corpora[$0]?.count ?? 0)" }.joined(separator: ", ")
         let coverage = engine.coverageEnabled ? "cov: \(engine.edges)/\(engine.coverageCount) ft: \(engine.features)" : "cov: off"
         print("#\(engine.execs) \(label) seed: \(o.seed) \(coverage) corp: \(corpus) exec/s: \(Int(Double(engine.execs) / max(elapsed, 0.001))) findings: \(engine.findings)")
-        fflush(stdout)
+        fflush(nil) // every stream: Glibc's stdout is a global var, which Swift 6 will not touch here
         Files.write(Array("\(engine.execs) \(engine.findings) \(engine.edges) \(engine.features)\n".utf8), to: "\(o.outDir)/child-stats")
     }
     report("INITED")

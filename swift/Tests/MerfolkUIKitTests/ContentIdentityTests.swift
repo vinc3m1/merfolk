@@ -403,6 +403,26 @@ struct ContentIdentityTests {
         #expect(await waitUntil { isReady(view) })
     }
 
+    @Test func theHostsBackgroundColourIsNeverChanged() async throws {
+        for draws in [true, false] {
+            let view = MermaidUIView()
+            view.style = MermaidStyle(drawBackground: draws)
+            view.backgroundColor = .systemTeal
+            let window = host(view)
+            defer { window.isHidden = true }
+            view.setSource(unique(goodA))
+            #expect(view.backgroundColor == .systemTeal)
+            #expect(await waitUntil { isReady(view) })
+            window.layoutIfNeeded()
+            #expect(view.backgroundColor == .systemTeal, "drawBackground \(draws)")
+            // The palette's background is a layer of its own, over the host's colour, when drawn.
+            #expect((view.paletteBackground != nil) == draws)
+            view.setSource(unique("info\n"))
+            #expect(await waitUntil { isFailed(view) })
+            #expect(view.backgroundColor == .systemTeal)
+        }
+    }
+
 }
 
 @MainActor

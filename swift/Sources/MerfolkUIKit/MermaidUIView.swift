@@ -198,6 +198,9 @@ public final class MermaidUIView: UIView {
     /// The default error message: a view of its own, as tall as the message, so the view itself has no
     /// backing store (a tall view's would be its full size).
     private let errorView = ErrorMessageView()
+    /// The palette's background: a layer of its own under everything (a colour, no backing store). The
+    /// view's own `backgroundColor` is the host's, and the view never sets it.
+    private let backgroundLayer = CALayer()
     /// The width the layout is planned for, from the bounds or a proposed size (infinite when
     /// unbounded); nil before either.
     private var availableWidth: Double?
@@ -240,6 +243,8 @@ public final class MermaidUIView: UIView {
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         isAccessibilityElement = false
         accessibilityContainerType = .semanticGroup
+        backgroundLayer.actions = ["backgroundColor": NSNull(), "bounds": NSNull(), "position": NSNull()]
+        layer.insertSublayer(backgroundLayer, at: 0)
         addSubview(zoom.scrollView)
         stickyView.owner = self
         stickyView.isHidden = true
@@ -596,6 +601,7 @@ public final class MermaidUIView: UIView {
         super.layoutSubviews()
         // Laid out with no width: a UIKit host that sizes the view from its intrinsic width alone.
         if bounds.width <= 0 && window != nil { planUnbounded() }
+        if backgroundLayer.frame != bounds { backgroundLayer.frame = bounds }
         guard bounds.size != lastLayoutSize else { return }
         let widthChanged = bounds.width != lastLayoutSize.width
         lastLayoutSize = bounds.size
@@ -609,11 +615,12 @@ public final class MermaidUIView: UIView {
 
     // MARK: Drawing
 
-    /// The background: the view's background colour (a layer colour, not drawing: the view has no
-    /// backing store); the diagram is drawn by the inner scroll view's views, the error by its own view.
+    /// The background: the palette's colour on a layer of its own (not drawing: the view has no backing
+    /// store), over the host's `backgroundColor`; the diagram is drawn by the inner scroll view's views,
+    /// the error by its own view.
     private func updateBackground() {
         guard style.drawBackground else {
-            backgroundColor = nil
+            backgroundLayer.backgroundColor = nil
             return
         }
         let dark = isDark
@@ -625,7 +632,7 @@ public final class MermaidUIView: UIView {
         } else {
             color = nil
         }
-        backgroundColor = color.map { UIColor(cgColor: $0) }
+        backgroundLayer.backgroundColor = color
     }
 
     /// Shows the default error message when the view fails with nothing to keep, at the top, as tall as
@@ -665,6 +672,9 @@ public final class MermaidUIView: UIView {
         zoom.contentView.layer.displayIfNeeded()
         zoom.detailView.layer.displayIfNeeded()
     }
+
+    /// The palette background's colour now (nil for none), for tests.
+    package var paletteBackground: CGColor? { backgroundLayer.backgroundColor }
 
     /// The detail view's frame in the scroll view (the sharp part, where shown), for tests.
     package var detailFrame: CGRect? { zoom.detailView.isHidden ? nil : zoom.detailView.frame }

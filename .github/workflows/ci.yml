@@ -19,9 +19,6 @@ on:
       - "conformance/**"
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
-      - "tools/perf/**"
-      - "tools/size/**"
-      - "tools/coverage/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -31,9 +28,6 @@ on:
       - "conformance/**"
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
-      - "tools/perf/**"
-      - "tools/size/**"
-      - "tools/coverage/**"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -76,36 +70,6 @@ jobs:
       - name: Check
         run: ./gradlew check --console=plain
 
-      # Line and branch coverage of the tests `check` just ran (Kover, docs/testing.md): the merged XML
-      # and HTML reports as an artifact, the per-family table in the run summary. The tests are up to
-      # date, so this only writes reports: seconds. Android coverage here is the unit tests' only.
-      - name: Code coverage report
-        run: |
-          ./gradlew koverXmlReport koverHtmlReport --console=plain
-          python3 -I ../tools/coverage/coverage-table.py --kotlin build/reports/kover/report.xml | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload the coverage report
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-kotlin
-          path: kotlin/build/reports/kover/
-
-      # Work units (exact, shared with Swift) and calibrated wall time against tools/perf/ (docs/testing.md,
-      # "Performance, size, coverage and mutation gates"). About 15 seconds. What it measured is uploaded,
-      # so a wall-time baseline can be taken from this machine.
-      - name: Performance gate
-        env:
-          MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
-        run: ./gradlew :merfolk-core:perfGate --console=plain
-
-      - name: Upload the performance measurements
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: perf-kotlin
-          path: ${{ runner.temp }}/perf/
-          if-no-files-found: ignore
-
       # Compiles the Jazzer fuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzers do not run here.
       - name: Compile the fuzz harness
         run: ./gradlew :merfolk-core:compileFuzzKotlin --console=plain
@@ -114,21 +78,6 @@ jobs:
       # publishing break shows before a release (docs/RELEASING.md). Unsigned; nothing is uploaded.
       - name: Publish to a local staging repository
         run: ./gradlew publishAllPublicationsToStagingRepository --console=plain
-
-      # The jar and AARs just built against tools/size/android.tsv: fails if one grew more than 5%
-      # (docs/testing.md). A few seconds.
-      - name: Size gate (Android artifacts)
-        env:
-          MERFOLK_SIZE_OUT: ${{ runner.temp }}/size
-        run: python3 -I ../tools/size/android-size.py --check --no-build
-
-      - name: Upload the size measurements
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: size-android
-          path: ${{ runner.temp }}/size/
-          if-no-files-found: ignore
 
       - name: Upload reports on failure
         if: failure()
@@ -163,36 +112,18 @@ jobs:
 
       # Every target with the optimiser on, as apps' release builds compile it. On the macOS host this
       # covers MerfolkCore and the tool targets (fuzzer, bench, Pele runner) only: MerfolkUIKit and
-      # MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty here. The iOS device
+      # MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty here. The iOS Simulator
       # release build below compiles them with the optimiser.
       - name: Build the package (release, macOS)
         run: swift build -c release
 
-      # The Swift half of the performance gate, with the release build above: the same work units as
-      # Kotlin's (one shared tools/perf/work-units.tsv, so a change in one language only fails the other's
-      # gate) and calibrated wall time against tools/perf/time-swift.tsv. About 10 seconds.
-      - name: Performance gate
-        env:
-          MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
-        run: swift run -c release MerfolkBench gate tools/perf
-
-      - name: Upload the performance measurements
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: perf-swift
-          path: ${{ runner.temp }}/perf/
-          if-no-files-found: ignore
-
-      # Runs MerfolkCore's unit and conformance tests on macOS, measuring code coverage (the report is
-      # written after the simulator tests below).
+      # Runs MerfolkCore's unit and conformance tests on macOS.
       - name: Test
-        run: swift test --enable-code-coverage
+        run: swift test
 
       # Builds the MerfolkFuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzer does not run here.
-      # With the coverage flags of the test build above, so MerfolkCore is not compiled again.
       - name: Build the fuzz harness
-        run: swift build --target MerfolkFuzz --enable-code-coverage
+        run: swift build --target MerfolkFuzz
 
       # Builds MerfolkCore, MerfolkUIKit and MerfolkSwiftUI for the iOS Simulator.
       - name: Build for iOS Simulator
@@ -203,35 +134,17 @@ jobs:
           -derivedDataPath .build/xcode
           -quiet
 
-      # The same with the optimiser on, for iOS devices (arm64), as an app's Release build compiles
-      # it: the only step that compiles the UIKit and SwiftUI code (the CoreText measurer, the
-      # renderer, the views) in Release with the image's Xcode. CLANG_COVERAGE_MAPPING=NO because
-      # xcodebuild otherwise instruments the package scheme for code coverage, which apps do not.
-      # Its own derived data, so the Debug products above stay for the demo build.
-      - name: Build for iOS devices (release)
+      # The same with the optimiser on: the only step that compiles the UIKit and SwiftUI code (the
+      # CoreText measurer, the renderer, the views) in Release with the image's Xcode. Its own
+      # derived data, so the Debug products above stay for the demo build.
+      - name: Build for iOS Simulator (release)
         run: >-
           xcodebuild build
           -scheme Merfolk-Package
           -configuration Release
-          -destination 'generic/platform=iOS'
+          -destination 'generic/platform=iOS Simulator'
           -derivedDataPath .build/xcode-release
-          CLANG_COVERAGE_MAPPING=NO
           -quiet
-
-      # How much an app grows with MerfolkCore, MerfolkUIKit and MerfolkSwiftUI, from the release
-      # objects above, against tools/size/ios.tsv (docs/testing.md). Links four small probes: seconds.
-      - name: Size gate (iOS app growth)
-        env:
-          MERFOLK_SIZE_OUT: ${{ runner.temp }}/size
-        run: tools/size/ios-size.sh --check --products .build/xcode-release/Build/Products/Release-iphoneos
-
-      - name: Upload the size measurements
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: size-ios
-          path: ${{ runner.temp }}/size/
-          if-no-files-found: ignore
 
       # MerfolkUIKitTests (the render pipeline, the scene cache's caps, fit and zoom, the measurer and
       # the views) is empty on macOS, so `swift test` above does not run it: run it on a simulator
@@ -250,21 +163,7 @@ jobs:
             -destination "id=$udid" \
             -only-testing:MerfolkUIKitTests \
             -derivedDataPath .build/xcode \
-            -enableCodeCoverage YES \
-            -resultBundlePath .build/uikit-tests.xcresult \
             -quiet
-
-      # MerfolkCore's coverage from `swift test` and the view layers' from the simulator run
-      # (tools/coverage/swift-coverage.sh): reports as an artifact, the per-family table in the run
-      # summary. Under a minute: llvm-cov and xccov read what the tests wrote.
-      - name: Code coverage report
-        run: tools/coverage/swift-coverage.sh --xcresult .build/uikit-tests.xcresult "$RUNNER_TEMP/coverage-swift" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload the coverage report
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-swift
-          path: ${{ runner.temp }}/coverage-swift/
 
       # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh --write rewrites it).
       # The text depends on the Xcode, so the script builds with the one in swift/api/TOOLCHAIN

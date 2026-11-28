@@ -1,5 +1,6 @@
 // The performance gate (docs/testing.md, "Performance, size, coverage and mutation gates"): the Swift
-// twin of Gate.kt in merfolk-core's bench source set. Port changes line by line.
+// twin of Gate.kt in merfolk-core's bench source set. Port changes line by line. Runs on macOS and
+// Linux (CI runs it on Linux).
 //
 // Two checks against baselines committed in tools/perf/:
 //
@@ -15,7 +16,7 @@
 //   swift run -c release MerfolkBench gate tools/perf            check
 //   swift run -c release MerfolkBench gate tools/perf update     rewrite work-units.tsv and time-swift.tsv
 
-#if os(macOS)
+#if os(macOS) || os(Linux)
 import Foundation
 @_spi(Preview) import MerfolkCore
 
@@ -258,9 +259,9 @@ enum Gate {
             let ratio = us / expected
             print("perf gate (\(language)): " + pad(family, 12) + String(format: " %10.0f %12.0f %7.2f", us, expected, ratio))
             if ratio > timeFamilyMargin && us - expected > timeFloorUs {
-                failures.append(String(format: "time: family %@ took %.0f us, %.1fx the baseline's %.0f us on this machine (limit %.1fx)", family, us, ratio, expected, timeFamilyMargin))
+                failures.append("time: family \(family) took " + String(format: "%.0f us, %.1fx the baseline's %.0f us on this machine (limit %.1fx)", us, ratio, expected, timeFamilyMargin))
             } else if ratio > 1.5 && us - expected > timeFloorUs {
-                notes.append(String(format: "time: family %@ is %.1fx the baseline (fails above %.1fx)", family, ratio, timeFamilyMargin))
+                notes.append("time: family \(family) is " + String(format: "%.1fx the baseline (fails above %.1fx)", ratio, timeFamilyMargin))
             }
         }
         let ratio = total / totalExpected

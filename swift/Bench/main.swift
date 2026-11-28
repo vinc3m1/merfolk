@@ -12,8 +12,11 @@
 //
 // Each round runs every fixture once, in corpus order; the warm-up rounds are not timed. The TSV
 // holds each fixture's median per stage, in microseconds. Not a product: never built for apps.
+//
+// Runs on macOS and Linux (CI runs the gate on Linux); `memory` reads the malloc zone's statistics
+// and runs on macOS only.
 
-#if os(macOS)
+#if os(macOS) || os(Linux)
 import Foundation
 @_spi(Preview) import MerfolkCore
 
@@ -147,6 +150,8 @@ func opCount(_ scene: Scene) -> Int {
     return n
 }
 
+// macOS only: the malloc zone's statistics.
+#if os(macOS)
 func heapInUse() -> Int {
     var stats = malloc_statistics_t()
     malloc_zone_statistics(nil, &stats)
@@ -176,6 +181,8 @@ func memory(_ count: Int, _ files: [String] = []) {
         held.removeAll()
     }
 }
+
+#endif
 
 /// One-time costs: in a fresh process, the first parse and scene of each family's first corpus source
 /// that has a model, then the same again. Run it once per process.
@@ -209,7 +216,13 @@ let usage = """
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first ?? "time" {
 case "time": time(Array(args.dropFirst()))
-case "memory": memory(args.count > 1 ? Int(args[1]) ?? 10 : 10, Array(args.dropFirst(2)))
+case "memory":
+    #if os(macOS)
+    memory(args.count > 1 ? Int(args[1]) ?? 10 : 10, Array(args.dropFirst(2)))
+    #else
+    FileHandle.standardError.write(Data("MerfolkBench memory runs on macOS only\n".utf8))
+    exit(2)
+    #endif
 case "cold": cold()
 case "gate" where args.count > 1:
     let update = args.count > 2 && args[2] == "update"
@@ -223,5 +236,5 @@ default:
 }
 if sink == -1 { print(sink) }
 #else
-print("MerfolkBench runs on macOS only")
+print("MerfolkBench runs on macOS and Linux only")
 #endif

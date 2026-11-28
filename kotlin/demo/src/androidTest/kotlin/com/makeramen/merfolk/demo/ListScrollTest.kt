@@ -124,10 +124,10 @@ class ListScrollTest {
         assertTrue(onMain { row.diagramFit()!!.offsetX } < -200f)
         assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
         // A pinch zooms the diagram, not the list.
-        val zoom = onMain { row.zoomLevel }
+        val zoom = onMain { row.scale }
         touch.pinch(c[0], c[1], 480f, 940f)
         Thread.sleep(300)
-        assertTrue(onMain { row.zoomLevel } > zoom * 1.5)
+        assertTrue(onMain { row.scale } > zoom * 1.5)
         assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
         assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
         assertEquals(height, onMain { row.height })
@@ -146,13 +146,13 @@ class ListScrollTest {
         val (list, row) = recyclerAndRow(launch(ListActivity.Kind.RecyclerView), "row2")
         val offset = onMain { list.computeVerticalScrollOffset() }
         val builds = MermaidDebug.sceneBuilds
-        val zoom = onMain { row.zoomLevel }
+        val zoom = onMain { row.scale }
         val c = centreOnScreen(row)
         // Fingers 120 px apart (well under the platform scale detector's ~27 mm), spread up and down.
         touch.pinch(c[0], c[1], 120f, 900f, vertical = true)
         Thread.sleep(300)
         assertEquals("the list stays put", offset, onMain { list.computeVerticalScrollOffset() })
-        assertTrue("zoom $zoom -> ${onMain { row.zoomLevel }}", onMain { row.zoomLevel } > zoom * 2.0)
+        assertTrue("zoom $zoom -> ${onMain { row.scale }}", onMain { row.scale } > zoom * 2.0)
         assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
     }
 

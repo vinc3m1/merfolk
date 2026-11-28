@@ -431,7 +431,7 @@ class MermaidViewportStateTest {
         rule.runOnIdle { v().zoomTo(2f) }
         rule.waitForIdle()
         assertTrue(v().isTransformed)
-        rule.runOnIdle { zoom = MermaidZoom(gestures = false) }
+        rule.runOnIdle { zoom = MermaidZoom(isEnabled = false) }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(base, v().scale, 0.0001f)

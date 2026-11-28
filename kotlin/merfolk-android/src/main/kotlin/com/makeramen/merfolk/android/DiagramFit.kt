@@ -9,7 +9,7 @@ import kotlin.math.ceil
  * Scaling is a view transform, never a re-layout (native architecture doc, section 8, "Sizing").
  *
  * @property scale pixels per diagram point (density times [zoom]).
- * @property zoom relative to the natural size: at most 1 from [of], up to `MermaidZoom.maxZoom` when zoomed.
+ * @property zoom relative to the natural size: at most 1 from [of], up to `MermaidZoom.maxScale` when zoomed.
  * @property offsetX left edge of the diagram in the content box, in pixels (negative when panned).
  * @property offsetY top edge of the diagram in the content box, in pixels.
  *

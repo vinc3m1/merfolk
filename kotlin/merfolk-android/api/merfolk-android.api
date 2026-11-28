@@ -494,28 +494,51 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun getDrawCount ()I
 	public final fun getOnStateChange ()Lkotlin/jvm/functions/Function1;
 	public final fun getOnTap ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnViewportChange ()Lkotlin/jvm/functions/Function1;
 	public final fun getOptions ()Lcom/makeramen/merfolk/android/MermaidOptions;
 	public final fun getRenderCount ()I
+	public final fun getScale ()D
+	public final fun getShowsErrorMessage ()Z
 	public final fun getSource ()Ljava/lang/String;
 	public final fun getState ()Lcom/makeramen/merfolk/android/MermaidState;
 	public final fun getStyle ()Lcom/makeramen/merfolk/android/MermaidStyle;
 	public final fun getTapToleranceDp ()F
+	public final fun getViewport ()Lcom/makeramen/merfolk/android/MermaidViewport;
 	public final fun getZoom ()Lcom/makeramen/merfolk/android/MermaidZoom;
-	public final fun getZoomLevel ()D
 	public final fun isComplete ()Z
+	public final fun isTransformed ()Z
 	public fun onTouchEvent (Landroid/view/MotionEvent;)Z
 	public fun performAccessibilityAction (ILandroid/os/Bundle;)Z
 	public fun performClick ()Z
 	public final fun resetZoom ()V
+	public final fun resetZoom (Z)V
+	public static synthetic fun resetZoom$default (Lcom/makeramen/merfolk/android/MermaidView;ZILjava/lang/Object;)V
 	public final fun setOnStateChange (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
+	public final fun setOnViewportChange (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOptions (Lcom/makeramen/merfolk/android/MermaidOptions;)V
+	public final fun setShowsErrorMessage (Z)V
 	public final fun setSource (Ljava/lang/String;)V
 	public final fun setSource (Ljava/lang/String;Z)V
 	public static synthetic fun setSource$default (Lcom/makeramen/merfolk/android/MermaidView;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun setStyle (Lcom/makeramen/merfolk/android/MermaidStyle;)V
 	public final fun setTapToleranceDp (F)V
 	public final fun setZoom (Lcom/makeramen/merfolk/android/MermaidZoom;)V
+	public final fun zoomTo (D)V
+	public final fun zoomTo (DZ)V
+	public static synthetic fun zoomTo$default (Lcom/makeramen/merfolk/android/MermaidView;DZILjava/lang/Object;)V
+}
+
+public final class com/makeramen/merfolk/android/MermaidViewport {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxScale ()D
+	public final fun getMinScale ()D
+	public final fun getScale ()D
+	public final fun getVisibleBounds ()Lcom/makeramen/merfolk/android/MermaidBounds;
+	public fun hashCode ()I
+	public final fun isAtRest ()Z
+	public final fun isTransformed ()Z
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/android/MermaidZoom {
@@ -529,16 +552,16 @@ public final class com/makeramen/merfolk/android/MermaidZoom {
 	public synthetic fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFit ()Lcom/makeramen/merfolk/android/MermaidFit;
-	public final fun getGestures ()Z
-	public final fun getMaxZoom ()D
+	public final fun getMaxScale ()D
 	public final fun getMinTextSize ()D
 	public fun hashCode ()I
 	public final fun initialFloor (D)D
+	public final fun isEnabled ()Z
 	public final fun readableZoom (D)D
 	public fun toString ()Ljava/lang/String;
+	public final fun withEnabled (Z)Lcom/makeramen/merfolk/android/MermaidZoom;
 	public final fun withFit (Lcom/makeramen/merfolk/android/MermaidFit;)Lcom/makeramen/merfolk/android/MermaidZoom;
-	public final fun withGestures (Z)Lcom/makeramen/merfolk/android/MermaidZoom;
-	public final fun withMaxZoom (D)Lcom/makeramen/merfolk/android/MermaidZoom;
+	public final fun withMaxScale (D)Lcom/makeramen/merfolk/android/MermaidZoom;
 	public final fun withMinTextSize (D)Lcom/makeramen/merfolk/android/MermaidZoom;
 }
 

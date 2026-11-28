@@ -41,10 +41,10 @@ rebuild the scene, and the view keeps its size while the user zooms. Tests check
 
 | Option | Default | Meaning |
 |---|---|---|
-| `fit` | `Readable` | The initial fit. `Width`: scaled down to fit the width (and a bounded height), never up past 1x. `Readable`: the same, but never below `minTextSize`. |
+| `fit` | `READABLE` | The initial fit. `WIDTH`: scaled down to fit the width (and a bounded height), never up past 1x. `READABLE`: the same, but never below `minTextSize`. |
 | `minTextSize` | 11 sp | The smallest body text (`MermaidStyle.fontSize`) the readable fit allows. 11 sp is Material's smallest type size. |
-| `maxZoom` | 4 | The most a pinch or double tap enlarges, relative to the natural size (1 = one diagram point per dp). |
-| `gestures` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
+| `maxScale` | 4 | The most a pinch, a double tap or `zoomTo` enlarges, relative to the natural size (1 = one diagram point per dp). |
+| `isEnabled` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
 
 `MermaidZoom.FIXED` is fit width with no gestures, for thumbnails.
 
@@ -62,7 +62,7 @@ diagram's natural size in pixels:
 - **fit** = min(1, w / W, h / H): the whole diagram.
 - **readable** = max(fit, min(1, `minTextSize` / `fontSize`)).
 - **base** (the initial zoom) = readable for `Readable`, fit for `Width`.
-- Pinch stays within [min(fit, base), max(`maxZoom`, base)]. With gestures off, both bounds are base.
+- Pinch stays within [min(fit, base), max(`maxScale`, base)]. With gestures off, both bounds are base.
 
 **Sizing** (`wrap_content` height, or Compose with no height constraint): width = min(offered
 width, W); height = H × max(width / W, `initialFloor`), rounded up, where `initialFloor` is readable
@@ -91,14 +91,14 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 | | Android View | Compose | UIKit | SwiftUI |
 |---|---|---|---|---|
 | Holder | the view | `rememberMermaidViewportState()`, passed as `Mermaid(viewportState = …)` | the view | `MermaidViewportState` (`ObservableObject`), passed as `MermaidView(source, viewport: …)` |
-| Reset | `resetZoom()` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
-| Zoom | (gestures only) | `zoomTo(scale)`, `animateZoomTo(scale)` | `setZoomScale(_:animated:)` | `zoom(to:animated:)` |
-| Read | `diagramFit()` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `zoomScale`, `viewport`, `isTransformed` | `viewport`, `scale`, `isTransformed` (published) |
+| Reset | `resetZoom(animated)` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
+| Zoom | `zoomTo(scale, animated)` | `zoomTo(scale)`, `animateZoomTo(scale)` | `zoom(to:animated:)` | `zoom(to:animated:)` |
+| Read | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `viewport`, `scale`, `isTransformed` (published) |
 | Keep across recreation | not saved | saved by `rememberSaveable`, also with no holder passed | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
 
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
-  pinch range, [min(fit, base), max(`maxZoom`, base)]; with gestures off the range is just the base
+  pinch range, [min(fit, base), max(`maxScale`, base)]; with gestures off the range is just the base
   zoom, so it does nothing. `resetZoom` always returns to the initial fit.
 - **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
   animation, once it is. A source that does not continue the last drops what is waiting. A NaN
@@ -130,7 +130,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   a view SwiftUI makes again. Either way, a source that does not continue the old one drops it.
   One holder belongs to one view at a time.
 - **Known gap (2026-11-21), to close before 1.0.** The surfaces are not yet the same shape. The
-  Android `MermaidView` has `resetZoom()` but no zoom call, no `isTransformed` and no saved state;
+  Android `MermaidView` has `zoomTo`, `isTransformed` and `onViewportChange` (2026-11-27) but no saved state;
   Kotlin has no public snapshot type, so Compose saves only through `rememberSaveable` (a Bundle).
   iOS has `viewportSnapshot` and `restoreViewport(_:)` on UIKit and `snapshot`, `restore(_:)` and
   `init(restoring:)` on SwiftUI. Until Android matches, treat the iOS snapshot API as provisional:

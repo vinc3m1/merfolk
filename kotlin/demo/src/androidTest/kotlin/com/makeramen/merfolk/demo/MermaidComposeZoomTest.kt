@@ -210,7 +210,7 @@ class MermaidComposeZoomTest {
         setUp()
         val actions = diagramNode.fetchSemanticsNode().config[SemanticsActions.CustomActions]
         val zoomIn = actions.first { it.label == "Zoom in" }
-        assertEquals(4.0, MermaidZoom().maxZoom, 0.0)
+        assertEquals(4.0, MermaidZoom().maxScale, 0.0)
         repeat(6) {
             rule.runOnIdle { zoomIn.action() }
             rule.mainClock.advanceTimeBy(1_000)

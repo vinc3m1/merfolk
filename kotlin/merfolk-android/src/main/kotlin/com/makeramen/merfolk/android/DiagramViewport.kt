@@ -55,10 +55,10 @@ public class DiagramViewport {
         private set
 
     /** Pinch and double tap stop here: the whole diagram ([fitZoom]), or [baseZoom] when gestures are off. */
-    public val minZoom: Double get() = if (options.gestures && fitZoom < baseZoom) fitZoom else baseZoom
+    public val minZoom: Double get() = if (options.isEnabled && fitZoom < baseZoom) fitZoom else baseZoom
 
-    /** Pinch and double tap stop here: [MermaidZoom.maxZoom], but never below [baseZoom]. */
-    public val maxZoom: Double get() = if (options.gestures && options.maxZoom > baseZoom) options.maxZoom else baseZoom
+    /** Pinch and double tap stop here: [MermaidZoom.maxScale], but never below [baseZoom]. */
+    public val maxZoom: Double get() = if (options.isEnabled && options.maxScale > baseZoom) options.maxScale else baseZoom
 
     /** Pixels per diagram point now. */
     public val scale: Double get() = density * zoom
@@ -77,7 +77,7 @@ public class DiagramViewport {
      * (diagram points) the initial fit centres on when the diagram overflows: views pass the centre of
      * the first element in reading order, so the chart opens where it starts. Before the first
      * gesture, a change re-places the initial fit; after one, the zoom and pan are kept, clamped,
-     * except that a new [MermaidZoom.fit] or turning [MermaidZoom.gestures] off returns to the
+     * except that a new [MermaidZoom.fit] or turning [MermaidZoom.isEnabled] off returns to the
      * initial fit and clears [isUserTransformed].
      *
      * @return true when anything changed.
@@ -103,7 +103,7 @@ public class DiagramViewport {
             return false
         }
         // Turning gestures off or a new fit goes back to the initial fit, as on iOS.
-        val dropTransform = (this.options.gestures && !options.gestures) || this.options.fit != options.fit
+        val dropTransform = (this.options.isEnabled && !options.isEnabled) || this.options.fit != options.fit
         this.diagramWidth = diagramWidth
         this.diagramHeight = diagramHeight
         this.density = d

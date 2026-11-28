@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
             Caption("Mermaid()" + adaptedNote(adapted))
             // Hoisted and saved: the zoom survives rotation, and the bar zooms and resets from code.
             val viewport = rememberMermaidViewportState()
-            ViewportBar(sample.id, viewport, zoom.gestures)
+            ViewportBar(sample.id, viewport, zoom.isEnabled)
             Mermaid(
                 source = sample.source,
                 style = style,

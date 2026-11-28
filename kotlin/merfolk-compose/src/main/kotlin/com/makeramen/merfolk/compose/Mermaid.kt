@@ -323,7 +323,7 @@ private fun MermaidDiagramContent(
         holder.animationScope = scope
         onDispose { holder.detach() }
     }
-    val gestures = zoom.gestures
+    val gestures = zoom.isEnabled
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
     val visibleTop = remember { mutableFloatStateOf(0f) }
@@ -343,7 +343,7 @@ private fun MermaidDiagramContent(
         return holder.launchZoomAnimation(scope, target, focus.x, focus.y) != null
     }
     fun zoomStep(factor: Double): Boolean {
-        if (!currentZoom.gestures) return false
+        if (!currentZoom.isEnabled) return false
         val v = sync()
         return animateZoomTo(v.zoom * factor, Offset(holder.width / 2f, holder.height / 2f))
     }

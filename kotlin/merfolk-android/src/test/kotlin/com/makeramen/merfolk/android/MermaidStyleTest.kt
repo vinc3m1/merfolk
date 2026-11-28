@@ -53,8 +53,8 @@ class MermaidStyleTest {
         assertEquals(MermaidSourceTheme.IGNORE, style.withSourceTheme(MermaidSourceTheme.IGNORE).sourceTheme)
         assertEquals(16.0, style.withDrawBackground(false).fontSize, 0.0)
         assertEquals(MermaidColor(1, 1), MermaidColor(1))
-        val zoom = MermaidZoom.FIXED.withGestures(true).withMaxZoom(2.0)
-        assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, maxZoom = 2.0), zoom)
+        val zoom = MermaidZoom.FIXED.withEnabled(true).withMaxScale(2.0)
+        assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, maxScale = 2.0), zoom)
         assertEquals(MermaidFit.READABLE, zoom.withFit(MermaidFit.READABLE).fit)
         assertEquals(14.0, zoom.withMinTextSize(14.0).minTextSize, 0.0)
     }

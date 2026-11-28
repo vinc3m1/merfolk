@@ -61,13 +61,13 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     public var minScale: Float by mutableFloatStateOf(1f)
         private set
 
-    /** The largest [scale] a pinch or [zoomTo] reaches: `MermaidZoom.maxZoom`, never below the initial fit. */
+    /** The largest [scale] a pinch or [zoomTo] reaches: `MermaidZoom.maxScale`, never below the initial fit. */
     public var maxScale: Float by mutableFloatStateOf(1f)
         private set
 
     /**
      * True once a gesture or a call moved away from the initial fit; [resetZoom], a new source, a new
-     * `MermaidZoom.fit` and turning `MermaidZoom.gestures` off clear it.
+     * `MermaidZoom.fit` and turning `MermaidZoom.isEnabled` off clear it.
      */
     public var isTransformed: Boolean by mutableStateOf(false)
         private set
@@ -83,7 +83,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     /**
      * Zooms to [scale] (clamped to [minScale]..[maxScale]) about the centre of the view, at once.
      * Before the diagram is laid out, it is applied when it is. Does nothing with gestures off
-     * (`MermaidZoom.gestures` false), where the initial fit is fixed, or for NaN.
+     * (`MermaidZoom.isEnabled` false), where the initial fit is fixed, or for NaN.
      */
     public fun zoomTo(scale: Float) {
         if (scale.isNaN()) return
@@ -153,7 +153,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         // A new fit or gestures turned off went back to the initial fit: the restore is over too.
         if (!viewport.isUserTransformed) restoredTo = null
         val r = restoredTo
-        if (moved && r != null && laidOut && zoom.gestures) place(r)
+        if (moved && r != null && laidOut && zoom.isEnabled) place(r)
         if (!laidOut && width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0) {
             laidOut = true
             if (applyPending(zoom)) moved = true
@@ -215,7 +215,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     private fun applyPending(zoom: MermaidZoom): Boolean {
         val p = pending ?: return false
         pending = null
-        if (!zoom.gestures) return false
+        if (!zoom.isEnabled) return false
         return when (p) {
             is Pending.Zoom -> viewport.zoomTo(p.scale.toDouble(), width / 2.0, height / 2.0)
             is Pending.Restore -> {

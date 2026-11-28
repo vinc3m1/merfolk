@@ -48,6 +48,15 @@ let package = Package(
             dependencies: ["MerfolkUIKit", "MerfolkSwiftUI"],
             path: "swift/Tests/MerfolkUIKitTests"
         ),
+        // Golden images (docs/testing.md, "Golden images"), on the iOS Simulator only, like
+        // MerfolkUIKitTests: RendererGoldenTests draws the committed scenes in conformance/render/ with
+        // SceneRenderer (`-only-testing:MerfolkGoldenTests/RendererGoldenTests` runs just these);
+        // ViewGoldenTests draws conformance/render/views/ sources through the real views.
+        .testTarget(
+            name: "MerfolkGoldenTests",
+            dependencies: ["MerfolkUIKit", "MerfolkSwiftUI", "MerfolkGoldenSupport"],
+            path: "swift/Tests/MerfolkGoldenTests"
+        ),
         // The fuzzer (tools/fuzz/README.md). Not a product: never built for apps that use the package.
         .executableTarget(
             name: "MerfolkFuzz",

@@ -724,14 +724,14 @@ enum GitGraphText {
     /// `title([\t ][^\n\r]*|)`, its value trimmed with runs of tabs and spaces made one space.
     static func title(_ token: [UInt16]) -> String {
         let at = MermaidSource.indexOf(token, "title", 0)
-        return single(slice(token, at + 5, token.count))
+        return LangiumTerminals.single(slice(token, at + 5, token.count))
     }
 
     /// `accTitle[\t ]*:([^\n\r]*)`, trimmed and collapsed; setAccTitle then drops leading white space.
     static func accTitle(_ token: [UInt16]) -> String {
         let at = MermaidSource.indexOf(token, "accTitle", 0)
         let colon = MermaidSource.indexOf(token, ch(":"), at + 8)
-        return MermaidLexing.accTitle(single(slice(token, colon + 1, token.count)))
+        return MermaidLexing.accTitle(LangiumTerminals.single(slice(token, colon + 1, token.count)))
     }
 
     /// `accDescr(?:[\t ]*:([^\n\r]*)|\s*{([^}]*)})`: the line form as `accTitle`; the block form's lines cleaned.
@@ -741,11 +741,11 @@ enum GitGraphText {
         while p < token.count && (token[p] == ch(" ") || token[p] == ch("\t")) { p += 1 }
         let value: String
         if p < token.count && token[p] == ch(":") {
-            value = single(slice(token, p + 1, token.count))
+            value = LangiumTerminals.single(slice(token, p + 1, token.count))
         } else {
             let open = MermaidSource.indexOf(token, ch("{"), at + 8)
             let close = MermaidSource.indexOf(token, ch("}"), open + 1)
-            value = block(slice(token, open + 1, close))
+            value = LangiumTerminals.block(slice(token, open + 1, close))
         }
         return MermaidLexing.accDescription(value)
     }
@@ -753,96 +753,6 @@ enum GitGraphText {
     private static func slice(_ s: [UInt16], _ from: Int, _ to: Int) -> [UInt16] {
         if from < 0 || to > s.count || from > to { return [] }
         return Array(s[from..<to])
-    }
-
-    /// `.trim().replace(/[\t ]{2,}/gm, ' ')`.
-    private static func single(_ s: [UInt16]) -> String { utf16String(collapseBlanks(MermaidLexing.jsTrim(s))) }
-
-    /// The block form's clean-up: `/^\s*\/gm`, `/\s+$/gm` and `/[\t ]{2,}/gm` removed or made one space, `/[\n\r]{2,}/gm` one `\n`.
-    private static func block(_ s: [UInt16]) -> String {
-        // `^\s*` (multiline): white space right after a line terminator (or at the start) goes, with any line breaks in it.
-        var a: [UInt16] = []
-        a.reserveCapacity(s.count)
-        var i = 0
-        while i < s.count {
-            if (i == 0 || isLineTerminator(s[i - 1])) && CharClasses.isJsSpace(s[i]) {
-                while i < s.count && CharClasses.isJsSpace(s[i]) { i += 1 }
-                continue
-            }
-            a.append(s[i])
-            i += 1
-        }
-        // `\s+$` (multiline): in each run of white space, everything before its last line terminator
-        // (after its first character), or the whole run at the end of the text.
-        var b: [UInt16] = []
-        b.reserveCapacity(a.count)
-        i = 0
-        while i < a.count {
-            if !CharClasses.isJsSpace(a[i]) {
-                b.append(a[i])
-                i += 1
-                continue
-            }
-            var e = i
-            while e < a.count && CharClasses.isJsSpace(a[e]) { e += 1 }
-            var cut = -1
-            if e == a.count {
-                cut = e
-            } else {
-                var j = e - 1
-                while j > i {
-                    if isLineTerminator(a[j]) {
-                        cut = j
-                        break
-                    }
-                    j -= 1
-                }
-            }
-            if cut < 0 {
-                b.append(contentsOf: a[i..<e])
-            } else {
-                b.append(contentsOf: a[cut..<e])
-            }
-            i = e
-        }
-        let c = collapseBlanks(b)
-        // `[\n\r]{2,}` → `\n`.
-        var d: [UInt16] = []
-        d.reserveCapacity(c.count)
-        i = 0
-        while i < c.count {
-            if c[i] == ch("\n") || c[i] == ch("\r") {
-                var e = i
-                while e < c.count && (c[e] == ch("\n") || c[e] == ch("\r")) { e += 1 }
-                d.append(e - i >= 2 ? ch("\n") : c[i])
-                i = e
-                continue
-            }
-            d.append(c[i])
-            i += 1
-        }
-        return utf16String(d)
-    }
-
-    private static func isLineTerminator(_ c: UInt16) -> Bool { c == ch("\n") || c == ch("\r") || c == 0x2028 || c == 0x2029 }
-
-    /// `/[\t ]{2,}/g` → one space.
-    private static func collapseBlanks(_ s: [UInt16]) -> [UInt16] {
-        var out: [UInt16] = []
-        out.reserveCapacity(s.count)
-        var i = 0
-        while i < s.count {
-            if s[i] == ch(" ") || s[i] == ch("\t") {
-                var e = i
-                while e < s.count && (s[e] == ch(" ") || s[e] == ch("\t")) { e += 1 }
-                out.append(e - i >= 2 ? ch(" ") : s[i])
-                i = e
-                continue
-            }
-            out.append(s[i])
-            i += 1
-        }
-        return out
     }
 }
 

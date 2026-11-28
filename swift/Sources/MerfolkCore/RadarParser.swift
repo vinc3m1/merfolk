@@ -84,7 +84,7 @@ final class RadarParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        enc = ClassEntityText(PieParser.attributeQuotes(ctx.text))
+        enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
         text = enc.text
         n = text.count
         var last = -1
@@ -530,22 +530,22 @@ final class RadarParser {
     }
 
     /// TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space.
-    private func titleValue(_ s: Int, _ e: Int) -> String { ClassEntityText.decode(PieParser.single(slice(after(s, RadarParser.titleWord), e))) }
+    private func titleValue(_ s: Int, _ e: Int) -> String { ClassEntityText.decode(LangiumTerminals.single(slice(after(s, RadarParser.titleWord), e))) }
 
     /// ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as `titleValue`.
     private func accTitleValue(_ s: Int, _ e: Int) -> String {
         var i = after(s, RadarParser.accTitleWord)
         while i < e && at(i) != ch(":") { i += 1 }
-        return ClassEntityText.decode(PieParser.single(slice(i + 1, e)))
+        return ClassEntityText.decode(LangiumTerminals.single(slice(i + 1, e)))
     }
 
     /// ACC_DESCR's value: a line as `titleValue`; a block with Langium's line clean-ups.
     private func accDescrValue(_ s: Int, _ e: Int) -> String {
         var i = after(s, RadarParser.accDescrWord)
         while i < e && (at(i) == ch(" ") || at(i) == ch("\t")) { i += 1 }
-        if at(i) == ch(":") { return ClassEntityText.decode(PieParser.single(slice(i + 1, e))) }
+        if at(i) == ch(":") { return ClassEntityText.decode(LangiumTerminals.single(slice(i + 1, e))) }
         while i < e && at(i) != ch("{") { i += 1 }
-        return ClassEntityText.decode(PieParser.block(slice(i + 1, e - 1)))
+        return ClassEntityText.decode(LangiumTerminals.block(slice(i + 1, e - 1)))
     }
 
     // MARK: Lexer

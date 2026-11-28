@@ -53,7 +53,7 @@ final class XyChartParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        enc = ClassEntityText(PieParser.attributeQuotes(ctx.text))
+        enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
         t = enc.text
     }
 

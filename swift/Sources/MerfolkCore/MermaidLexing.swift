@@ -120,6 +120,41 @@ enum MermaidLexing {
         return utf16String(out)
     }
 
+    /// Mermaid's cleanupText: in each `<tag …>` (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`. The
+    /// length stays the same.
+    static func attributeQuotes(_ s: [UInt16]) -> [UInt16] {
+        if !s.contains(ch("<")) || MermaidSource.indexOf(s, "=\"", 0) < 0 { return s }
+        var chars = s
+        var i = 0
+        while i + 1 < chars.count {
+            if chars[i] != ch("<") || !CharClasses.isWord(chars[i + 1]) {
+                i += 1
+                continue
+            }
+            // The tag runs to the next `>` (a word character is never one); with none, no tag
+            // starts here or later.
+            var gt = i + 2
+            while gt < s.count && s[gt] != ch(">") { gt += 1 }
+            if gt >= s.count { break }
+            var k = i + 2
+            while k < gt {
+                if chars[k] == ch("=") && chars[k + 1] == ch("\"") {
+                    // `="([^"]*)"`: with no closing quote before the `>`, no later `="` has one.
+                    var close = k + 2
+                    while close < s.count && s[close] != ch("\"") { close += 1 }
+                    if close >= s.count || close >= gt { break }
+                    chars[k + 1] = ch("'")
+                    chars[close] = ch("'")
+                    k = close + 1
+                    continue
+                }
+                k += 1
+            }
+            i = gt + 1
+        }
+        return chars
+    }
+
     /// Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`, as the drawn labels of every family do.
     static func breakLines(_ s: [UInt16]) -> String {
         if !s.contains(ch("<")) { return utf16String(s) }

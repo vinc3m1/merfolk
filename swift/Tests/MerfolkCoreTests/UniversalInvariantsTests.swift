@@ -229,7 +229,7 @@ struct UniversalInvariantsTests {
     }
 
     private static func streamingOnlyGrows(_ c: InvariantCase, _ f: Failures) throws {
-        guard let final = c.authored else { return }
+        guard let authored = c.authored else { return }
         let session = StreamingSession()
         var last: Scene?
         var lastIds: [String] = []
@@ -263,8 +263,8 @@ struct UniversalInvariantsTests {
         }
         guard let model = request.model else { return }
         let scene = Merfolk().scene(model, TestTextMeasurer()).scene
-        f.check(c, try scene.map { try InvariantChecks.sceneJson($0) } == (try InvariantChecks.sceneJson(final)), "streaming: the final scene is not the authored one")
-        let finalIds = Set(final.elements.map(\.id))
+        f.check(c, try scene.map { try InvariantChecks.sceneJson($0) } == (try InvariantChecks.sceneJson(authored)), "streaming: the final scene is not the authored one")
+        let finalIds = Set(authored.elements.map(\.id))
         f.check(c, lastIds.allSatisfy { finalIds.contains($0) }, "streaming: ids \(lastIds.filter { !finalIds.contains($0) }) are gone from the final scene")
     }
 }

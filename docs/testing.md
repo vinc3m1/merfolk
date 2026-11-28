@@ -1,0 +1,75 @@
+# Testing
+
+How merfolk is tested, one section per kind of check. The conformance corpus (`conformance/README.md`) locks behaviour; the sections here say what else guards it.
+
+## Invariant tests
+
+- **Date**: 2026-11-27T16:25-08:00
+
+Rules that must hold for every diagram, checked on seeded random diagrams of all 21 families in both languages. Where the conformance corpus pins exact output for hand-picked sources, these tests pin properties for thousands of sources nobody wrote by hand, so a refactor that breaks a property anywhere fails even when no fixture covers that case.
+
+### What it guards
+
+Every family gets the same thirteen checks (`UniversalInvariantsTest.kt`, `UniversalInvariantsTests.swift`):
+
+1. The source parses without errors, to a model of its family.
+2. The scene is drawn, with no error.
+3. Element ids are unique, and they are the model's element ids in the model's order.
+4. Every element has an accessibility label that is not blank, and the reading order is a permutation.
+5. Every number drawn is finite, and every element's bounds are on the canvas.
+6. An element's parent is a cluster that holds it.
+7. Every element is drawn by a draw group, and every draw group belongs to an element.
+8. Hit testing a point inside each element (and inside its label box) finds that element, or one that hit testing's documented priority puts first (a node before a label, a label before a line, a line before a cluster; among equals the nearer, among clusters the smaller).
+9. Two runs give byte-identical scenes and models; so do two phone fits.
+10. Light and dark palettes have the same tokens, every token painted has a colour in both, and swapping the theme's palettes changes nothing but the palettes.
+11. The size estimate is finite, at most the width asked for, and not zero for a diagram with elements.
+12. Fitting to a phone (358 points, adaptive), to a narrow streaming view with the turn held, and (sequence diagrams) the transcript keeps every element; the phone report says it fits exactly when its text stays readable, and a diagram readable as authored is not adapted.
+13. Streaming the source one character at a time never loses an id or changes an element's kind, and the final update draws the authored scene.
+
+Each family also has its own checks (`FamilyInvariantsTest.kt`, `FamilyInvariantsTests.swift`):
+
+| Family | Checks |
+|---|---|
+| Flowchart, state, ER, mindmap | Nodes do not overlap; each edge ends on its two ends' outlines (within 0.5) |
+| Class, requirement | Boxes do not overlap; every edge end is on some box's outline |
+| Block | Siblings do not overlap; edges end on their blocks' outlines (within 1) |
+| Architecture | Services do not overlap; each edge leaves and enters at the side it names |
+| C4 | Elements do not overlap; each relationship's ends are on or inside its two boxes |
+| Git graph | Commit dots do not overlap; commits run in order along the flow; each branch keeps one lane |
+| Sequence | Participants left to right; messages top to bottom, each between its lifelines; activations on their lifeline; notes left of, right of or over what they say; block frames hold their messages |
+| Pie | Slices of at least 1% sweep angles in proportion to their values and add up to the full turn; smaller ones have no slice; legend rows in order |
+| Gantt | Rows top to bottom; bars map time to x by one straight line (within d3's rounding) and stay on the axis; a task `after` another starts where that one ends |
+| XY chart | Bar lengths and line points follow their values by one straight line; points in category order |
+| Radar | Curve points' distances from the centre follow their values by one line |
+| Quadrant | Each point's dot sits exactly where its x and y put it |
+| Sankey | Node heights and link widths are proportional to the flow; links run from the source's right side to the target's left side |
+| Packet | Pieces do not overlap, follow bit order and are as wide as their bits |
+| Timeline, journey, kanban | Periods, tasks and columns left to right; events and cards below in order, inside their column; journey faces higher for higher scores; reading order follows |
+| Mindmap, packet | Reading order follows the model (depth first, bit order) |
+
+Where a family keeps a universal check its own way, `InvariantExceptions` (both languages) says so in one place: an empty sequence block is not drawn (as in Mermaid); a sequence `else`/`and`/`option` section is drawn by its block's frame; a Gantt task label placed left of its bar may run past the canvas's left edge (as Mermaid's view box cuts it). Two exceptions are open questions: on a phone a user journey's stacked cards drop the actor legend's `actor:` elements, and the sequence transcript drops `box:` elements.
+
+The sources come from one seeded generator per family (`InvariantSources.kt`, `InvariantSources.swift`). Both draw from Kotlin's `Random` (`KotlinRandom` in Swift), so the two languages test the same sources; `InvariantSourcesTest` pins each family's total source length in both, which catches a generator that drifts in one language.
+
+### Running
+
+| Language | Command |
+|---|---|
+| Kotlin | `cd kotlin && ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*'` (also part of `./gradlew check`) |
+| Swift | `swift test --filter 'InvariantSourcesTests\|UniversalInvariantsTests\|FamilyInvariantsTests'` (also part of `swift test`) |
+
+Each family writes 50 sources by default. `MERFOLK_INVARIANT_COUNT=2000` runs more (the first 50 stay the same); `MERFOLK_INVARIANT_MESSAGES=100` lists more failures than the default 12. A failure prints the family, the source's index and the source itself, ready to paste into a fixture.
+
+### When a check fails
+
+There are no recorded expectations to regenerate. A failure is either a bug (fix it in both languages and add the source, reduced, as a conformance fixture) or an intended change to a property (change the check, or add the case to `InvariantExceptions` with its reason, in both languages). Changing a generator changes its pinned total: the Kotlin failure prints every family's new total, ready to paste into both `InvariantSourcesTest.kt` and `InvariantSourcesTests.swift`.
+
+### Cost in CI
+
+- **Per push** (inside the existing `./gradlew check` and `swift test` steps): about 7 seconds of the Kotlin job, and about 50 CPU-seconds of the Swift job (about 8 seconds on an 18-core Mac, perhaps 20 seconds on GitHub's 3-core macOS runner).
+- **Nightly** (`.github/workflows/invariants.yml`): 2,000 sources a family in Kotlin on Linux, about 2 minutes of tests (5 with setup).
+- **Weekly or by hand**: 500 a family in Swift on macOS, about 8 minutes (billed at 10x). The two languages draw the same scenes (the corpus checks them byte for byte), so the nightly Kotlin run is the one that finds layout bugs.
+
+### Found so far
+
+The first runs found one bug, fixed in both languages with three fixtures (`flowchart-layout/self-loop-label-past-the-top`, `flowchart-layout/self-loop-label-past-the-left`, `flowchart-subgraph/cluster-edge-label-past-the-left`): a self-loop's label, or the label of an edge between a subgraph and its own member, could reach past the diagram's left or top edge and be cut off.

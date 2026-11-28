@@ -9,6 +9,8 @@ enum RequirementConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { RequirementFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .requirement(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

@@ -9,6 +9,8 @@ enum PacketConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { PacketFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .packet(let m) = model else { return .null }
             typealias X = Conformance

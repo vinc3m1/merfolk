@@ -3,11 +3,15 @@
 // What the conformance runner needs from each diagram family, by model type: the `model` object of
 // `model.json`, the element ids of `stream.json`, and the `mermaidDb` comparison with Mermaid's
 // recorded database. The flowchart's are in Fixtures.swift and MermaidOracle.swift (they predate
-// families); each other family has its own file, <Family>Conformance.swift, which its agent fills in.
+// families); each other family has its own file, <Family>Conformance.swift. FamilyConformanceHooks.all
+// lists every family's hooks in registry order (Families.all's, as FamilyRegistryTests checks).
 // Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/FamilyConformance.kt.
 
 /// One family's conformance hooks.
-protocol FamilyConformance {
+protocol FamilyConformance: Sendable {
+    /// The family these are the hooks of.
+    var family: any DiagramFamily.Type { get }
+
     /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`).
     func modelJson(_ model: DiagramModel) -> JsonValue
 
@@ -21,36 +25,42 @@ protocol FamilyConformance {
 }
 
 enum FamilyConformanceHooks {
-    /// The hooks for `model`'s family.
+    /// Every family's hooks, in registry order.
+    static let all: [any FamilyConformance] = [
+        FlowchartConformance(),
+        SequenceConformance.hooks,
+        StateConformance.hooks,
+        ClassConformance.hooks,
+        ErConformance.hooks,
+        PieConformance.hooks,
+        GanttConformance.hooks,
+        MindmapConformance.hooks,
+        TimelineConformance.hooks,
+        GitGraphConformance.hooks,
+        JourneyConformance.hooks,
+        QuadrantConformance.hooks,
+        XyChartConformance.hooks,
+        RadarConformance.hooks,
+        SankeyConformance.hooks,
+        BlockConformance.hooks,
+        PacketConformance.hooks,
+        ArchitectureConformance.hooks,
+        KanbanConformance.hooks,
+        RequirementConformance.hooks,
+        C4Conformance.hooks,
+    ]
+
+    /// The hooks for `model`'s family; a stub's for a family with none in `all` (FamilyRegistryTests fails then).
     static func of(_ model: DiagramModel) -> any FamilyConformance {
-        switch model {
-        case .flowchart: FlowchartConformance()
-        case .sequence: SequenceConformance.hooks
-        case .state: StateConformance.hooks
-        case .classDiagram: ClassConformance.hooks
-        case .er: ErConformance.hooks
-        case .pie: PieConformance.hooks
-        case .gantt: GanttConformance.hooks
-        case .mindmap: MindmapConformance.hooks
-        case .timeline: TimelineConformance.hooks
-        case .gitGraph: GitGraphConformance.hooks
-        case .journey: JourneyConformance.hooks
-        case .quadrant: QuadrantConformance.hooks
-        case .xyChart: XyChartConformance.hooks
-        case .radar: RadarConformance.hooks
-        case .sankey: SankeyConformance.hooks
-        case .block: BlockConformance.hooks
-        case .packet: PacketConformance.hooks
-        case .architecture: ArchitectureConformance.hooks
-        case .kanban: KanbanConformance.hooks
-        case .requirement: RequirementConformance.hooks
-        case .c4: C4Conformance.hooks
-        }
+        for h in all where h.family.owns(model) { return h }
+        return StubConformance(family: Families.of(model) ?? FlowchartFamily.self)
     }
 }
 
 /// The flowchart's hooks: the code that was there before families.
 struct FlowchartConformance: FamilyConformance {
+    var family: any DiagramFamily.Type { FlowchartFamily.self }
+
     func modelJson(_ model: DiagramModel) -> JsonValue {
         guard case .flowchart(let m) = model else { return .null }
         return Fixtures.flowchartModelJson(m)
@@ -77,7 +87,9 @@ struct FlowchartConformance: FamilyConformance {
 /// The hooks of a family that does not parse yet: no parser makes its model, so none of these runs;
 /// a model that did appear would be written as its type alone and differ from any database.
 struct StubConformance: FamilyConformance {
-    let type: String
+    let family: any DiagramFamily.Type
+
+    var type: String { family.diagramType.name }
 
     func modelJson(_ model: DiagramModel) -> JsonValue { .object(["type": .string(type)]) }
 

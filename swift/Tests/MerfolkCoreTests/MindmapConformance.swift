@@ -9,6 +9,8 @@ enum MindmapConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { MindmapFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .mindmap(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

@@ -9,6 +9,8 @@ enum QuadrantConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { QuadrantFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .quadrant(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

@@ -2,6 +2,7 @@ package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.DiagramFamily
 import com.makeramen.merfolk.core.DiagramModel
+import com.makeramen.merfolk.core.Families
 import com.makeramen.merfolk.core.FlowchartFamily
 import com.makeramen.merfolk.core.FlowchartModel
 
@@ -56,12 +57,12 @@ internal interface FamilyConformance {
             C4Conformance,
         )
 
-        /** The hooks for [model]'s family. */
+        /** The hooks for [model]'s family; a stub's for a family with none in [ALL] (FamilyRegistryTest fails then). */
         fun of(model: DiagramModel): FamilyConformance {
             for (h in ALL) {
                 if (h.family.model(model) != null) return h
             }
-            throw IllegalArgumentException("no conformance hooks for a ${model::class.simpleName}: add them to FamilyConformance.ALL")
+            return StubConformance(Families.of(model) ?: FlowchartFamily)
         }
     }
 }
@@ -90,7 +91,9 @@ internal object FlowchartConformance : FamilyConformance {
  * The hooks of a family that does not parse yet: no parser makes its model, so none of these runs;
  * a model that did appear would be written as its type alone and differ from any database.
  */
-internal abstract class StubConformance(private val type: String) : FamilyConformance {
+internal class StubConformance(override val family: DiagramFamily<*>) : FamilyConformance {
+    private val type: String get() = family.diagramType.name
+
     override fun modelJson(model: DiagramModel): JsonValue = JsonObject(mapOf("type" to JsonString(type)))
 
     override fun elementIds(model: DiagramModel): List<String> = emptyList()

@@ -10,6 +10,8 @@ enum ArchitectureConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { ArchitectureFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .architecture(let m) = model else { return .null }
             typealias X = Conformance

@@ -9,6 +9,8 @@ enum TimelineConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { TimelineFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .timeline(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

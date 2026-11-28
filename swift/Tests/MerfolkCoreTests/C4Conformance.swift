@@ -9,6 +9,8 @@ enum C4Conformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { C4Family.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .c4(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

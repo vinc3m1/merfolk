@@ -9,6 +9,8 @@ enum ErConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { ErFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .er(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

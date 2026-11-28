@@ -9,6 +9,8 @@ enum JourneyConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { JourneyFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .journey(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

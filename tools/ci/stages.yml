@@ -137,6 +137,7 @@ shared_stems:
   - MermaidSource
   - MermaidTables
   - NodeShapes
+  - OutlineLexer
   - ParseContext
   - ParseResult
   - Planner

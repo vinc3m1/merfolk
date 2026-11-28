@@ -4,7 +4,7 @@ package com.makeramen.merfolk.core
 //
 // After Mermaid 12.2.0's kanban.jison and its kanban database (diagrams/kanban/, MIT License,
 // Copyright (c) 2014 - 2022 Knut Sveidqvist; see THIRD_PARTY_NOTICES.md), whose grammar is the
-// mindmap's with `kanban` for `mindmap` and shape data after a node: the tokens are MindmapLexer's in
+// mindmap's with `kanban` for `mindmap` and shape data after a node: the tokens are OutlineLexer's in
 // its kanban mode, and the statements are MindmapParser's. What the database does with them:
 //
 // - The first node's indentation is the column level: a node as indented is a column, any other node
@@ -21,7 +21,7 @@ package com.makeramen.merfolk.core
 
 internal class KanbanParser(private val ctx: ParseContext) {
     private val text = ctx.text
-    private lateinit var tokens: MindmapTokens
+    private lateinit var tokens: OutlineTokens
 
     // The database, as Mermaid's kanban database keeps it: the columns, each with its cards.
     private val columns = ArrayList<KanbanItem>()
@@ -39,13 +39,13 @@ internal class KanbanParser(private val ctx: ParseContext) {
         val section = KanbanConfigSection()
         val reader = ctx.readConfig(section)
         if (ctx.stopped) return ctx.result(null)
-        tokens = MindmapLexer(text, true).tokenize()
+        tokens = OutlineLexer(text, true).tokenize()
         var i = header()
         while (!ctx.stopped) {
             if (!ctx.charge(1)) break
             val t = type(i)
-            if (t == MindmapTok.END) {
-                if (tokens.endState != MindmapLexer.INITIAL) problem(i, "")
+            if (t == OutlineTok.END) {
+                if (tokens.endState != OutlineLexer.INITIAL) problem(i, "")
                 break
             }
             i = statement(i)
@@ -56,7 +56,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
 
     // ---- Tokens ----
 
-    private fun type(i: Int): Int = if (i < tokens.size) tokens.types[i] else MindmapTok.END
+    private fun type(i: Int): Int = if (i < tokens.size) tokens.types[i] else OutlineTok.END
 
     private fun start(i: Int): Int = if (i < tokens.size) tokens.starts[i] else text.length
 
@@ -64,19 +64,19 @@ internal class KanbanParser(private val ctx: ParseContext) {
 
     private fun tokenText(i: Int): String = text.substring(start(i), end(i))
 
-    private fun isStop(t: Int): Boolean = t == MindmapTok.SPACELINE || t == MindmapTok.NL || t == MindmapTok.EOF
+    private fun isStop(t: Int): Boolean = t == OutlineTok.SPACELINE || t == OutlineTok.NL || t == OutlineTok.EOF
 
     private fun isShapeData(t: Int): Boolean =
-        t == MindmapTok.SHAPE_DATA_START || t == MindmapTok.SHAPE_DATA || t == MindmapTok.SHAPE_DATA_STR || t == MindmapTok.SHAPE_DATA_END
+        t == OutlineTok.SHAPE_DATA_START || t == OutlineTok.SHAPE_DATA || t == OutlineTok.SHAPE_DATA_STR || t == OutlineTok.SHAPE_DATA_END
 
     private fun hasComment(i: Int): Boolean = text.indexOf("%%", start(i)) in start(i) until end(i)
 
     private fun describe(i: Int): String = when (type(i)) {
-        MindmapTok.NL -> "a line break"
-        MindmapTok.SPACELINE -> if (hasComment(i)) "a comment" else "a blank line"
-        MindmapTok.EOF, MindmapTok.END -> "the end of the input"
-        MindmapTok.SPACELIST -> "white space"
-        MindmapTok.SHAPE_DATA_START -> "shape data"
+        OutlineTok.NL -> "a line break"
+        OutlineTok.SPACELINE -> if (hasComment(i)) "a comment" else "a blank line"
+        OutlineTok.EOF, OutlineTok.END -> "the end of the input"
+        OutlineTok.SPACELIST -> "white space"
+        OutlineTok.SHAPE_DATA_START -> "shape data"
         else -> "'" + ctx.quote(tokenText(i)) + "'"
     }
 
@@ -85,9 +85,9 @@ internal class KanbanParser(private val ctx: ParseContext) {
         var k = i
         while (true) {
             val t = type(k)
-            if (t == MindmapTok.END || t == MindmapTok.EOF || t == MindmapTok.NL) return k
+            if (t == OutlineTok.END || t == OutlineTok.EOF || t == OutlineTok.NL) return k
             // A SPACELINE with a line break in it; a comment alone runs to the line break that follows.
-            if (t == MindmapTok.SPACELINE && text.indexOf('\n', start(k)) in start(k) until end(k)) return k
+            if (t == OutlineTok.SPACELINE && text.indexOf('\n', start(k)) in start(k) until end(k)) return k
             k++
         }
     }
@@ -99,30 +99,30 @@ internal class KanbanParser(private val ctx: ParseContext) {
     private fun problem(i: Int, message: String) {
         val t = type(i)
         when {
-            t == MindmapTok.ERROR -> {
+            t == OutlineTok.ERROR -> {
                 val s = start(i)
                 ctx.problem(DiagnosticCode.UNRECOGNIZED_TEXT, "Unrecognized text '" + text.substring(s, s + 1) + "'", s, s + 1)
             }
-            t == MindmapTok.END && tokens.endState != MindmapLexer.INITIAL -> {
+            t == OutlineTok.END && tokens.endState != OutlineLexer.INITIAL -> {
                 // The input ended in a state with no `<<EOF>>` rule: inside brackets, a string, an icon or
                 // shape data. Reported once, by the statement it cuts short or else at the end.
                 if (endReported) return
                 endReported = true
                 val what = when (tokens.endState) {
-                    MindmapLexer.NSTR -> "A quoted text is not closed with '\"'"
-                    MindmapLexer.NSTR2 -> "A Markdown text is not closed with '`\"'"
-                    MindmapLexer.ICON -> "An icon is not closed with ')'"
-                    MindmapLexer.SHAPE_DATA -> "Shape data is not closed with '}'"
-                    MindmapLexer.SHAPE_DATA_STR -> "A quoted text in shape data is not closed with '\"'"
+                    OutlineLexer.NSTR -> "A quoted text is not closed with '\"'"
+                    OutlineLexer.NSTR2 -> "A Markdown text is not closed with '`\"'"
+                    OutlineLexer.ICON -> "An icon is not closed with ')'"
+                    OutlineLexer.SHAPE_DATA -> "Shape data is not closed with '}'"
+                    OutlineLexer.SHAPE_DATA_STR -> "A quoted text in shape data is not closed with '\"'"
                     else -> "A node's text is not closed with a bracket"
                 }
                 var s = i - 1
-                while (s > 0 && type(s) != MindmapTok.NODE_DSTART && type(s) != MindmapTok.SHAPE_DATA_START &&
-                    type(s) != MindmapTok.NL && type(s) != MindmapTok.SPACELINE
+                while (s > 0 && type(s) != OutlineTok.NODE_DSTART && type(s) != OutlineTok.SHAPE_DATA_START &&
+                    type(s) != OutlineTok.NL && type(s) != OutlineTok.SPACELINE
                 ) {
                     s--
                 }
-                val opened = s >= 0 && (type(s) == MindmapTok.NODE_DSTART || type(s) == MindmapTok.SHAPE_DATA_START)
+                val opened = s >= 0 && (type(s) == OutlineTok.NODE_DSTART || type(s) == OutlineTok.SHAPE_DATA_START)
                 val from = if (opened) start(s) else if (s >= 0) end(s) else 0
                 ctx.problem(DiagnosticCode.UNTERMINATED, what, from, maxOf(from, ctx.virtualNewline))
             }
@@ -140,7 +140,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
         // Shape data runs over lines in SHAPE_DATA tokens, never NL ones: it goes with the statement.
         val e = lineEndToken(at)
         val t = type(e)
-        if (t == MindmapTok.END) {
+        if (t == OutlineTok.END) {
             ctx.addStatement(start(first), maxOf(start(first), ctx.virtualNewline), StatementKind.SKIPPED, false)
             return e
         }
@@ -159,7 +159,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
     /** Whether the source holds the line break of the stop at token [i] (not the appended one). */
     private fun complete(i: Int): Boolean {
         val t = type(i)
-        if (t == MindmapTok.END || t == MindmapTok.EOF) return false
+        if (t == OutlineTok.END || t == OutlineTok.EOF) return false
         val nl = text.indexOf('\n', start(i))
         return nl in start(i) until end(i) && nl < ctx.virtualNewline
     }
@@ -169,18 +169,18 @@ internal class KanbanParser(private val ctx: ParseContext) {
     /** `spaceLines? KANBAN NL?`: the index of the first statement token. */
     private fun header(): Int {
         var i = 0
-        if (type(0) == MindmapTok.SPACELINE) {
+        if (type(0) == OutlineTok.SPACELINE) {
             i++
-            while (type(i) == MindmapTok.SPACELINE || type(i) == MindmapTok.NL) i++
+            while (type(i) == OutlineTok.SPACELINE || type(i) == OutlineTok.NL) i++
         }
-        if (type(i) != MindmapTok.MINDMAP) {
+        if (type(i) != OutlineTok.MINDMAP) {
             // Mermaid's detector takes `kanbanX`; its lexer does not.
             problem(i, "Expected 'kanban', found ${describe(i)}")
             return skip(i, i)
         }
         val keyword = i
         i++
-        if (type(i) == MindmapTok.NL) {
+        if (type(i) == OutlineTok.NL) {
             ctx.addStatement(start(keyword), end(i), StatementKind.HEADER, start(i) < ctx.virtualNewline)
             return i + 1
         }
@@ -195,30 +195,30 @@ internal class KanbanParser(private val ctx: ParseContext) {
     private fun statement(first: Int): Int {
         var i = first
         var level = 0
-        val indented = type(i) == MindmapTok.SPACELIST
+        val indented = type(i) == OutlineTok.SPACELIST
         if (indented) {
             level = end(i) - start(i)
             i++
         }
         val t = type(i)
-        if (t == MindmapTok.NODE_ID || t == MindmapTok.NODE_DSTART) {
+        if (t == OutlineTok.NODE_ID || t == OutlineTok.NODE_DSTART) {
             val nodeStart = start(i)
             var id: String? = null
-            if (t == MindmapTok.NODE_ID) {
+            if (t == OutlineTok.NODE_ID) {
                 id = tokenText(i)
                 i++
             }
             val descr: String
-            if (type(i) == MindmapTok.NODE_DSTART) {
+            if (type(i) == OutlineTok.NODE_DSTART) {
                 val opener = tokenText(i)
                 i++
-                if (type(i) != MindmapTok.NODE_DESCR) {
+                if (type(i) != OutlineTok.NODE_DESCR) {
                     problem(i, "Expected the node's text after '$opener', found ${describe(i)}")
                     return skip(first, i)
                 }
                 descr = tokenText(i)
                 i++
-                if (type(i) != MindmapTok.NODE_DEND) {
+                if (type(i) != OutlineTok.NODE_DEND) {
                     problem(i, "Expected a closing bracket after the node's text, found ${describe(i)}")
                     return skip(first, i)
                 }
@@ -229,12 +229,12 @@ internal class KanbanParser(private val ctx: ParseContext) {
             val nodeEnd = end(i - 1)
             // `shapeData`: SHAPE_DATA tokens, joined. Jison drops the `}`, so blocks one after another join.
             var metadata: String? = null
-            if (type(i) == MindmapTok.SHAPE_DATA_START) {
+            if (type(i) == OutlineTok.SHAPE_DATA_START) {
                 val b = StringBuilder()
                 while (isShapeData(type(i))) {
                     val k = type(i)
-                    if (k == MindmapTok.SHAPE_DATA) b.append(tokenText(i))
-                    if (k == MindmapTok.SHAPE_DATA_STR) b.append(lineBreaksAsBr(tokenText(i)))
+                    if (k == OutlineTok.SHAPE_DATA) b.append(tokenText(i))
+                    if (k == OutlineTok.SHAPE_DATA_STR) b.append(lineBreaksAsBr(tokenText(i)))
                     i++
                 }
                 metadata = b.toString()
@@ -247,7 +247,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
             if (!addNode(level, id ?: descr, descr, metadata, nodeStart, nodeEnd, end(i - 1))) return skipStatement(first, i)
             return finish(first, i, StatementKind.DECLARATION)
         }
-        if (t == MindmapTok.ICON || t == MindmapTok.CLASS) {
+        if (t == OutlineTok.ICON || t == OutlineTok.CLASS) {
             val value = tokenText(i)
             i++
             if (!isStop(type(i))) {
@@ -255,11 +255,11 @@ internal class KanbanParser(private val ctx: ParseContext) {
                 return skip(first, i)
             }
             if (count == 0) {
-                val what = if (t == MindmapTok.ICON) "An icon" else "A class"
+                val what = if (t == OutlineTok.ICON) "An icon" else "A class"
                 ctx.problem(KanbanFamily.DECORATION_WITHOUT_NODE, "$what needs a node before it", start(first), end(i - 1))
                 return skipStatement(first, i)
             }
-            decorateLast(if (t == MindmapTok.ICON) value else null, if (t == MindmapTok.CLASS) value else null)
+            decorateLast(if (t == OutlineTok.ICON) value else null, if (t == OutlineTok.CLASS) value else null)
             return finish(first, i, StatementKind.STYLE)
         }
         if (indented) {
@@ -270,11 +270,11 @@ internal class KanbanParser(private val ctx: ParseContext) {
             }
             return after(i)
         }
-        if (t == MindmapTok.SPACELINE) {
+        if (t == OutlineTok.SPACELINE) {
             // A blank line (or a comment) as a statement needs a stop after it: so Mermaid rejects a
             // blank line right after `kanban`. Lenient mode goes on with the next statement.
             if (!isStop(type(i + 1))) {
-                val afterHeader = i > 0 && (type(i - 1) == MindmapTok.MINDMAP || type(i - 1) == MindmapTok.NL)
+                val afterHeader = i > 0 && (type(i - 1) == OutlineTok.MINDMAP || type(i - 1) == OutlineTok.NL)
                 val what = if (hasComment(i)) "a comment" else "a blank line"
                 val where = if (afterHeader) "right after 'kanban'" else "before ${describe(i + 1)}"
                 ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, "Mermaid does not allow $what $where", start(i), end(i))
@@ -302,7 +302,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
     /** After the stop [stop]: the `stop NL` and `stop EOF` tokens that extend it, then the next statement. */
     private fun after(stop: Int): Int {
         var i = stop + 1
-        while (type(i) == MindmapTok.NL || type(i) == MindmapTok.EOF) i++
+        while (type(i) == OutlineTok.NL || type(i) == OutlineTok.EOF) i++
         return i
     }
 

@@ -1096,13 +1096,15 @@ internal object MarkedInline {
                 var e = q
                 while (e < end && !CharClasses.isJsSpace(s[e]) && s[e] != '<') e++
                 // _backpedal until it stops changing, at most MAX_BACKPEDAL times.
-                var text = s.substring(i, e)
+                // Each pass over the text's first `length` units, the part kept so far.
+                val text = s.substring(i, e)
+                var length = text.length
                 for (pass in 0 until MAX_BACKPEDAL) {
-                    val back = backpedal(text)
-                    if (back == text.length) break
-                    text = text.substring(0, back)
+                    val back = backpedal(text, length)
+                    if (back == length) break
+                    length = back
                 }
-                return text.length
+                return length
             }
             // ^[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])
             var p = i
@@ -1134,24 +1136,22 @@ internal object MarkedInline {
         }
 
         /**
-         * One pass of marked's `_backpedal` over [t]:
+         * One pass of marked's `_backpedal` over the first [n] units of [t]:
          * `(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+`, from the start; the
          * length of the match (0 when none).
          */
-        private fun backpedal(t: String): Int {
-            val n = t.length
-            val stops = "?!.,:;*_'\"~()&"
-            val trailing = "?!.,:;*_'\"~)"
+        private fun backpedal(t: String, n: Int): Int {
             var p = 0
             while (p < n) {
                 val c = t[p]
-                if (stops.indexOf(c) < 0) {
-                    while (p < n && stops.indexOf(t[p]) < 0) p++
+                if (!isBackpedalStop(c)) {
+                    while (p < n && !isBackpedalStop(t[p])) p++
                     continue
                 }
                 if (c == '(') {
-                    val r = t.indexOf(')', p + 1)
-                    if (r < 0) break
+                    var r = p + 1
+                    while (r < n && t[r] != ')') r++
+                    if (r >= n) break
                     p = r + 1
                     continue
                 }
@@ -1163,12 +1163,21 @@ internal object MarkedInline {
                     continue
                 }
                 var r = p
-                while (r < n && trailing.indexOf(t[r]) >= 0) r++
+                while (r < n && isBackpedalTrailing(t[r])) r++
                 if (r >= n) r = n - 1
                 if (r <= p) break
                 p = r
             }
             return p
+        }
+
+        /** `?!.,:;*_'"~()&`, which `_backpedal`'s plain run stops at. */
+        private fun isBackpedalStop(c: Char): Boolean = c == '(' || c == '&' || isBackpedalTrailing(c)
+
+        /** `?!.,:;*_'"~)`, the punctuation `_backpedal` drops at the end. */
+        private fun isBackpedalTrailing(c: Char): Boolean = when (c) {
+            '?', '!', '.', ',', ':', ';', '*', '_', '\'', '"', '~', ')' -> true
+            else -> false
         }
 
         /** marked's GFM `text`: text up to the next character that may start another token. */

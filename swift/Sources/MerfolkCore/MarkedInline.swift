@@ -1177,13 +1177,15 @@ private final class MarkedLexer {
             var e = q
             while e < end && !CharClasses.isJsSpace(at(e)) && at(e) != ch("<") { e += 1 }
             // _backpedal until it stops changing, at most maxBackpedal times.
-            var text = i < e ? Array(s[i..<e]) : []
+            // Each pass over the text's first `length` units, the part kept so far.
+            let text = i < e ? Array(s[i..<e]) : []
+            var length = text.count
             for _ in 0..<MarkedInline.maxBackpedal {
-                let back = backpedal(text)
-                if back == text.count { break }
-                text = Array(text[0..<back])
+                let back = backpedal(text, length)
+                if back == length { break }
+                length = back
             }
-            return text.count
+            return length
         }
         // ^[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])
         var p = i
@@ -1216,18 +1218,15 @@ private final class MarkedLexer {
         return 0
     }
 
-    /// One pass of marked's `_backpedal` over `t`:
+    /// One pass of marked's `_backpedal` over the first `n` units of `t`:
     /// `(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+`, from the start; the
     /// length of the match (0 when none).
-    private func backpedal(_ t: [UInt16]) -> Int {
-        let n = t.count
-        let stops = Array("?!.,:;*_'\"~()&".utf16)
-        let trailing = Array("?!.,:;*_'\"~)".utf16)
+    private func backpedal(_ t: [UInt16], _ n: Int) -> Int {
         var p = 0
         while p < n {
             let c = t[p]
-            if !stops.contains(c) {
-                while p < n && !stops.contains(t[p]) { p += 1 }
+            if !Self.isBackpedalStop(c) {
+                while p < n && !Self.isBackpedalStop(t[p]) { p += 1 }
                 continue
             }
             if c == ch("(") {
@@ -1245,12 +1244,23 @@ private final class MarkedLexer {
                 continue
             }
             var r = p
-            while r < n && trailing.contains(t[r]) { r += 1 }
+            while r < n && Self.isBackpedalTrailing(t[r]) { r += 1 }
             if r >= n { r = n - 1 }
             if r <= p { break }
             p = r
         }
         return p
+    }
+
+    /// `?!.,:;*_'"~()&`, which `_backpedal`'s plain run stops at.
+    private static func isBackpedalStop(_ c: UInt16) -> Bool { c == ch("(") || c == ch("&") || isBackpedalTrailing(c) }
+
+    /// `?!.,:;*_'"~)`, the punctuation `_backpedal` drops at the end.
+    private static func isBackpedalTrailing(_ c: UInt16) -> Bool {
+        switch c {
+        case ch("?"), ch("!"), ch("."), ch(","), ch(":"), ch(";"), ch("*"), ch("_"), ch("'"), ch("\""), ch("~"), ch(")"): return true
+        default: return false
+        }
     }
 
     /// marked's GFM `text`: text up to the next character that may start another token.

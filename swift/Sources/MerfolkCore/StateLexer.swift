@@ -468,13 +468,11 @@ final class StateLexer {
     private func startsWithIgnoreCase(_ lower: String, _ p: Int) -> Bool {
         let units = Array(lower.utf16)
         if p < 0 || p + units.count > n { return false }
-        for k in 0..<units.count where asciiLowerUnit(text[p + k]) != units[k] {
+        for k in 0..<units.count where asciiLower(text[p + k]) != units[k] {
             return false
         }
         return true
     }
-
-    private func asciiLowerUnit(_ c: UInt16) -> UInt16 { c >= ch("A") && c <= ch("Z") ? c + 32 : c }
 
     private func indexOfIgnoreCase(_ lower: String, _ from: Int) -> Int {
         let len = lower.utf16.count

@@ -847,7 +847,7 @@ enum SceneEr {
             if !r.role.isEmpty { spoken += ": " + speakable(r.role, false) }
             edgeElements.append(
                 SceneElement(
-                    r.elementId, .edge, boundsOf(bounds), .polyline(HitShape.Polyline(hit, width / 2.0)), labelBox, spoken,
+                    r.elementId, .edge, BoxMath.boundsOf(bounds), .polyline(HitShape.Polyline(hit, width / 2.0)), labelBox, spoken,
                     reading[nn + nc + e], nil, r.range
                 )
             )
@@ -1123,21 +1123,6 @@ enum SceneEr {
             }
         }
         return out
-    }
-
-    static func boundsOf(_ points: [Point]) -> Box {
-        guard let firstPoint = points.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var minX = firstPoint.x
-        var minY = firstPoint.y
-        var maxX = firstPoint.x
-        var maxY = firstPoint.y
-        for p in points {
-            if p.x < minX { minX = p.x }
-            if p.y < minY { minY = p.y }
-            if p.x > maxX { maxX = p.x }
-            if p.y > maxY { maxY = p.y }
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     /// The size guess for `model` before anything is measured (EstimatedSize): entities as boxes of

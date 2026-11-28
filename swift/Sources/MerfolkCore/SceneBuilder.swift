@@ -210,7 +210,7 @@ package enum SceneBuilder {
             if let edgeLabel = edge.label { spoken = spoken + ": " + LabelText.oneLine(edgeLabel) }
             edgeElements.append(
                 SceneElement(
-                    edge.elementId, .edge, boundsOf(boundsPoints),
+                    edge.elementId, .edge, BoxMath.boundsOf(boundsPoints),
                     .polyline(HitShape.Polyline(hitPoints, width / 2.0)), label, spoken,
                     reading[nn + nc + e], nil, edge.range
                 )
@@ -823,21 +823,6 @@ package enum SceneBuilder {
         points.append(Point(cx, cy + hh))
         points.append(Point(cx - hw, cy))
         return points
-    }
-
-    private static func boundsOf(_ points: [Point]) -> Box {
-        if points.isEmpty { return Box(0.0, 0.0, 0.0, 0.0) }
-        var minX = points[0].x
-        var minY = points[0].y
-        var maxX = points[0].x
-        var maxY = points[0].y
-        for p in points {
-            if p.x < minX { minX = p.x }
-            if p.y < minY { minY = p.y }
-            if p.x > maxX { maxX = p.x }
-            if p.y > maxY { maxY = p.y }
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     /// What an edge end is read as: a node's label or a cluster's title.

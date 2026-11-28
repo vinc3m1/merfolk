@@ -1745,11 +1745,7 @@ enum C4Scene {
     private static func union(_ a: Box?, _ b: Box?) -> Box {
         guard let a else { return b ?? Box(0.0, 0.0, 0.0, 0.0) }
         guard let b else { return a }
-        let x0 = a.x < b.x ? a.x : b.x
-        let y0 = a.y < b.y ? a.y : b.y
-        let x1 = a.x + a.width > b.x + b.width ? a.x + a.width : b.x + b.width
-        let y1 = a.y + a.height > b.y + b.height ? a.y + a.height : b.y + b.height
-        return Box(x0, y0, x1 - x0, y1 - y0)
+        return BoxMath.union(a, b)
     }
 
     private static let greyLuminance = ThemeColor.luminance(grey)

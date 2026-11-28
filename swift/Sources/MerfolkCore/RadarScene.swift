@@ -483,7 +483,7 @@ enum RadarScene {
             var hit: HitShape?
             if let pts = curvePoints[k], finite(pts), curveCommands[k] != nil {
                 let moved = pts.map { Point($0.x + ox, $0.y + oy) }
-                bounds = boundsOf(moved)
+                bounds = BoxMath.boundsOf(moved)
                 hit = moved.count >= 3 ? .polygon(HitShape.Polygon(moved)) : moved.count == 2 ? .polyline(HitShape.Polyline(moved, style.curveStroke / 2.0)) : nil
             }
             let b = bounds ?? legendRow ?? Box(ox, oy, 0.0, 0.0)
@@ -600,21 +600,6 @@ enum RadarScene {
         for (k, p) in points.enumerated() { out.append(k == 0 ? .moveTo(x: p.x, y: p.y) : .lineTo(x: p.x, y: p.y)) }
         out.append(.close)
         return out
-    }
-
-    private static func boundsOf(_ pts: [Point]) -> Box {
-        guard let first = pts.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var x0 = first.x
-        var y0 = first.y
-        var x1 = x0
-        var y1 = y0
-        for p in pts {
-            if p.x < x0 { x0 = p.x }
-            if p.y < y0 { y0 = p.y }
-            if p.x > x1 { x1 = p.x }
-            if p.y > y1 { y1 = p.y }
-        }
-        return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
     /// `EstimatedSize.of` for `model`, with each text's width guessed at 0.6 em a character and its height

@@ -211,7 +211,7 @@ enum StateScene {
             if let l = edge.label, !l.isEmpty { said = said + ": " + LabelText.oneLine(l) }
             edgeElements.append(
                 SceneElement(
-                    edge.elementId, .edge, boundsOf(bounds), .polyline(HitShape.Polyline(hitPoints, g.strokeWidth / 2.0)), labelBox, said, 0, nil,
+                    edge.elementId, .edge, BoxMath.boundsOf(bounds), .polyline(HitShape.Polyline(hitPoints, g.strokeWidth / 2.0)), labelBox, said, 0, nil,
                     edge.range
                 )
             )
@@ -342,21 +342,6 @@ enum StateScene {
 
     private static func diamond(_ cx: Double, _ cy: Double, _ hw: Double, _ hh: Double) -> [Point] {
         [Point(cx, cy - hh), Point(cx + hw, cy), Point(cx, cy + hh), Point(cx - hw, cy)]
-    }
-
-    private static func boundsOf(_ points: [Point]) -> Box {
-        guard let first = points.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var minX = first.x
-        var minY = first.y
-        var maxX = first.x
-        var maxY = first.y
-        for p in points {
-            if p.x < minX { minX = p.x }
-            if p.y < minY { minY = p.y }
-            if p.x > maxX { maxX = p.x }
-            if p.y > maxY { maxY = p.y }
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     /// `path` as scene commands; `hit` gets its points, each curve as `curvePieces` straight pieces.

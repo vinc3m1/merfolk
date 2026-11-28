@@ -15,6 +15,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidElementKind
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
@@ -285,14 +286,20 @@ class MermaidViewZoomTest {
 
     @Test
     fun theDefaultErrorMessageCanBeTurnedOff() {
-        val v = launchWide()
-        onMain { v.setSource("info\n  showInfo") }
-        waitFor("failed") { v.state is MermaidState.Failed && (v.state as MermaidState.Failed).lastGood == null }
-        val drawn = onMain { snapshot(v) }
-        onMain { v.showsErrorMessage = false }
-        instrumentation.waitForIdleSync()
-        val blank = onMain { snapshot(v) }
-        assertTrue("the message should be drawn, then not", drawn.sameAs(blank).not())
+        // A view of its own, laid out as authored so the failure is known at once, with no earlier diagram to keep.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val (drawn, blank) = onMain {
+            val v = MermaidView(context)
+            v.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+            v.setSource("info\n  showInfo")
+            assertTrue("failed: ${v.state}", v.state is MermaidState.Failed)
+            v.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
+            v.layout(0, 0, 600, 200)
+            val withMessage = snapshot(v)
+            v.showsErrorMessage = false
+            withMessage to snapshot(v)
+        }
+        assertFalse("the message should be drawn, then not", drawn.sameAs(blank))
     }
 
     private fun snapshot(v: View): android.graphics.Bitmap {

@@ -1,0 +1,4 @@
+{
+  "description": "Nodes and links painted with source-to-target gradients.",
+  "from": "sankey-scene/basic"
+}

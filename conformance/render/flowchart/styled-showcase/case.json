@@ -1,0 +1,5 @@
+{
+  "description": "classDef, style and linkStyle colours (literal colours, the same in both schemes), a bold and italic Markdown cluster title and node label.",
+  "from": "flowchart-style/styled-showcase",
+  "scale": 1
+}

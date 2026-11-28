@@ -1,0 +1,4 @@
+{
+  "description": "Every commit symbol: dots, crossed dots, squares, merge rings and a cherry-pick, with tags.",
+  "from": "gitgraph-scene/symbols"
+}

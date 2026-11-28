@@ -1,0 +1,1314 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "x-axis: Day, Monday to Wednesday",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 112.832,
+        "width": 657.800,
+        "x": 42.200,
+        "y": 387.168
+      },
+      "hitShape": {
+        "box": {
+          "height": 112.832,
+          "width": 657.800,
+          "x": 42.200,
+          "y": 387.168
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:x",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "y-axis: 2 to 5",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 387.168,
+        "width": 42.200,
+        "x": 0.000,
+        "y": 0.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 387.168,
+          "width": 42.200,
+          "x": 0.000,
+          "y": 0.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:y",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "Monday: 3",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 131.973,
+        "width": 127.300,
+        "x": 45.550,
+        "y": 255.196
+      },
+      "hitShape": {
+        "box": {
+          "height": 131.973,
+          "width": 127.300,
+          "x": 45.550,
+          "y": 255.196
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "plot:0:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 134,
+        "endColumn": 16,
+        "endLine": 9,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Tuesday: 5",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 378.418,
+        "width": 127.300,
+        "x": 307.450,
+        "y": 8.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 378.418,
+          "width": 127.300,
+          "x": 307.450,
+          "y": 8.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "plot:0:1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 134,
+        "endColumn": 16,
+        "endLine": 9,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Wednesday: 2",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 8.750,
+        "width": 127.300,
+        "x": 569.350,
+        "y": 378.418
+      },
+      "hitShape": {
+        "box": {
+          "height": 8.750,
+          "width": 127.300,
+          "x": 569.350,
+          "y": 378.418
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "plot:0:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 134,
+        "endColumn": 16,
+        "endLine": 9,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ],
+  "height": 500.000,
+  "ops": [
+    {
+      "element": "plot:0:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#fff4ddff"
+          },
+          "height": 131.973,
+          "op": "rect",
+          "stroke": null,
+          "width": 127.300,
+          "x": 45.550,
+          "y": 255.196
+        }
+      ]
+    },
+    {
+      "element": "plot:0:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#fff4ddff"
+          },
+          "height": 378.418,
+          "op": "rect",
+          "stroke": null,
+          "width": 127.300,
+          "x": 307.450,
+          "y": 8.750
+        }
+      ]
+    },
+    {
+      "element": "plot:0:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#fff4ddff"
+          },
+          "height": 8.750,
+          "op": "rect",
+          "stroke": null,
+          "width": 127.300,
+          "x": 569.350,
+          "y": 378.418
+        }
+      ]
+    },
+    {
+      "element": "axis:x",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 42.200,
+              "y": 388.168
+            },
+            {
+              "cmd": "L",
+              "x": 700.000,
+              "y": 388.168
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.xAxisLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 109.200,
+              "y": 389.168
+            },
+            {
+              "cmd": "L",
+              "x": 109.200,
+              "y": 394.168
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.xAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 371.100,
+              "y": 389.168
+            },
+            {
+              "cmd": "L",
+              "x": 371.100,
+              "y": 394.168
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.xAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 633.000,
+              "y": 389.168
+            },
+            {
+              "cmd": "L",
+              "x": 633.000,
+              "y": 394.168
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.xAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 50.400,
+            "x": 90.187,
+            "y": 425.897
+          },
+          "color": {
+            "token": "xyChart.xAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 437.097,
+              "end": 6,
+              "start": 0,
+              "width": 50.400,
+              "x": 90.187
+            }
+          ],
+          "op": "text",
+          "rotation": {
+            "degrees": 45.000,
+            "x": 115.387,
+            "y": 425.897
+          },
+          "size": 14.000,
+          "text": "Monday",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 58.800,
+            "x": 347.887,
+            "y": 425.897
+          },
+          "color": {
+            "token": "xyChart.xAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 437.097,
+              "end": 7,
+              "start": 0,
+              "width": 58.800,
+              "x": 347.887
+            }
+          ],
+          "op": "text",
+          "rotation": {
+            "degrees": 45.000,
+            "x": 377.287,
+            "y": 425.897
+          },
+          "size": 14.000,
+          "text": "Tuesday",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 75.600,
+            "x": 601.387,
+            "y": 425.897
+          },
+          "color": {
+            "token": "xyChart.xAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 437.097,
+              "end": 9,
+              "start": 0,
+              "width": 75.600,
+              "x": 601.387
+            }
+          ],
+          "op": "text",
+          "rotation": {
+            "degrees": 45.000,
+            "x": 639.187,
+            "y": 425.897
+          },
+          "size": 14.000,
+          "text": "Wednesday",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 28.800,
+            "x": 356.700,
+            "y": 475.000
+          },
+          "color": {
+            "token": "xyChart.xAxisTitleColor"
+          },
+          "lines": [
+            {
+              "baseline": 487.800,
+              "end": 3,
+              "start": 0,
+              "width": 28.800,
+              "x": 356.700
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Day",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:y",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 41.200,
+              "y": 0.000
+            },
+            {
+              "cmd": "L",
+              "x": 41.200,
+              "y": 387.168
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 8.750
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 8.750
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 33.395
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 33.395
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 58.039
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 58.039
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 82.684
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 82.684
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 107.328
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 107.328
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 131.973
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 131.973
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 156.617
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 156.617
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 181.262
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 181.262
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 205.906
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 205.906
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 230.551
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 230.551
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 255.196
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 255.196
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 279.840
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 279.840
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 304.485
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 304.485
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 329.129
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 329.129
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 353.774
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 353.774
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 40.200,
+              "y": 378.418
+            },
+            {
+              "cmd": "L",
+              "x": 35.200,
+              "y": 378.418
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "xyChart.yAxisTickColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 21.800,
+            "y": 0.000
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 11.200,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 21.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "5",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 24.645
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 35.845,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "4.8",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 49.289
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 60.489,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "4.6",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 73.934
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 85.134,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "4.4",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 98.578
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 109.778,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "4.2",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 21.800,
+            "y": 123.223
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 134.423,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 21.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "4",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 147.867
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 159.067,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "3.8",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 172.512
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 183.712,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "3.6",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 197.156
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 208.356,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "3.4",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 221.801
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 233.001,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "3.2",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 21.800,
+            "y": 246.446
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 257.646,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 21.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "3",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 271.090
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 282.290,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2.8",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 295.735
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 306.935,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2.6",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 320.379
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 331.579,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2.4",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 5.000,
+            "y": 345.024
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 356.224,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 5.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2.2",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 21.800,
+            "y": 369.668
+          },
+          "color": {
+            "token": "xyChart.yAxisLabelColor"
+          },
+          "lines": [
+            {
+              "baseline": 380.868,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 21.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff",
+      "xyChart.backgroundColor": "#333333ff",
+      "xyChart.dataLabelColor": "#131300ff",
+      "xyChart.legendTextColor": "#e0dfdfff",
+      "xyChart.titleColor": "#e0dfdfff",
+      "xyChart.xAxisLabelColor": "#e0dfdfff",
+      "xyChart.xAxisLineColor": "#e0dfdfff",
+      "xyChart.xAxisTickColor": "#e0dfdfff",
+      "xyChart.xAxisTitleColor": "#e0dfdfff",
+      "xyChart.yAxisLabelColor": "#e0dfdfff",
+      "xyChart.yAxisLineColor": "#e0dfdfff",
+      "xyChart.yAxisTickColor": "#e0dfdfff",
+      "xyChart.yAxisTitleColor": "#e0dfdfff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff",
+      "xyChart.backgroundColor": "#ffffffff",
+      "xyChart.dataLabelColor": "#131300ff",
+      "xyChart.legendTextColor": "#28253dff",
+      "xyChart.titleColor": "#28253dff",
+      "xyChart.xAxisLabelColor": "#28253dff",
+      "xyChart.xAxisLineColor": "#28253dff",
+      "xyChart.xAxisTickColor": "#28253dff",
+      "xyChart.xAxisTitleColor": "#28253dff",
+      "xyChart.yAxisLabelColor": "#28253dff",
+      "xyChart.yAxisLineColor": "#28253dff",
+      "xyChart.yAxisTickColor": "#28253dff",
+      "xyChart.yAxisTitleColor": "#28253dff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 700.000
+}

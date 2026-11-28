@@ -1,0 +1,7 @@
+{
+  "description": "A sequence diagram in a 320-point view: scaled to fit no smaller than readable text, the rest panned sideways.",
+  "schemes": [
+    "light"
+  ],
+  "width": 320
+}

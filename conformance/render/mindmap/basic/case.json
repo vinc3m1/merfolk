@@ -1,0 +1,5 @@
+{
+  "description": "A mindmap with branch colours and curved links.",
+  "from": "mindmap-scene/basic",
+  "scale": 1
+}

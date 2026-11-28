@@ -1,0 +1,4 @@
+{
+  "description": "Branches, merges and commit labels left to right.",
+  "from": "gitgraph-scene/basic-lr"
+}

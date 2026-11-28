@@ -30,9 +30,16 @@ let package = Package(
             dependencies: ["MerfolkCore", "MerfolkUIKit"],
             path: "swift/Sources/MerfolkSwiftUI"
         ),
+        // Test support for the renderer golden-image tests (docs/testing.md, "Golden images"): the
+        // scene.json reader and the image comparison. Not a product: never built for apps.
+        .target(
+            name: "MerfolkGoldenSupport",
+            dependencies: ["MerfolkCore"],
+            path: "swift/TestSupport/MerfolkGoldenSupport"
+        ),
         .testTarget(
             name: "MerfolkCoreTests",
-            dependencies: ["MerfolkCore"],
+            dependencies: ["MerfolkCore", "MerfolkGoldenSupport"],
             path: "swift/Tests/MerfolkCoreTests"
         ),
         // Runs on the iOS Simulator (xcodebuild test, in CI too); empty on macOS.
@@ -40,6 +47,15 @@ let package = Package(
             name: "MerfolkUIKitTests",
             dependencies: ["MerfolkUIKit", "MerfolkSwiftUI"],
             path: "swift/Tests/MerfolkUIKitTests"
+        ),
+        // Golden images (docs/testing.md, "Golden images"), on the iOS Simulator only, like
+        // MerfolkUIKitTests: RendererGoldenTests draws the committed scenes in conformance/render/ with
+        // SceneRenderer (`-only-testing:MerfolkGoldenTests/RendererGoldenTests` runs just these);
+        // ViewGoldenTests draws conformance/render/views/ sources through the real views.
+        .testTarget(
+            name: "MerfolkGoldenTests",
+            dependencies: ["MerfolkUIKit", "MerfolkSwiftUI", "MerfolkGoldenSupport"],
+            path: "swift/Tests/MerfolkGoldenTests"
         ),
         // The fuzzer (tools/fuzz/README.md). Not a product: never built for apps that use the package.
         .executableTarget(

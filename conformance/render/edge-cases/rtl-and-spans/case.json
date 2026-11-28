@@ -1,0 +1,4 @@
+{
+  "description": "A Hebrew label drawn right to left, bold, italic and monospace spans.",
+  "from": "flowchart-layout/styled-labels"
+}

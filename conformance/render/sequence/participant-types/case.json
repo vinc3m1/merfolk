@@ -1,0 +1,5 @@
+{
+  "description": "Every participant type: actor, boundary, control, entity, database, collections, queue.",
+  "from": "sequence-scene/participant-types",
+  "scale": 1
+}

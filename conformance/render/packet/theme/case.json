@@ -1,0 +1,5 @@
+{
+  "description": "Packet colours from theme variables.",
+  "from": "packet-scene/theme",
+  "scale": 1
+}

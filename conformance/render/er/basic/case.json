@@ -1,0 +1,4 @@
+{
+  "description": "Entities with attribute tables and crow's-foot relationships.",
+  "from": "er-scene/basic"
+}

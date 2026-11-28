@@ -1,0 +1,5 @@
+{
+  "description": "Radar axes, the circular graticule and curves with a legend.",
+  "from": "radar-scene/basic",
+  "scale": 1
+}

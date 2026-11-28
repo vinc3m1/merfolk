@@ -1806,8 +1806,8 @@
     {
       "box": {
         "height": 22.500,
-        "width": 491.400,
-        "x": 354.300,
+        "width": 459.000,
+        "x": 370.500,
         "y": 10.600
       },
       "color": {
@@ -1816,15 +1816,15 @@
       "lines": [
         {
           "baseline": 25.000,
-          "end": 51,
+          "end": 45,
           "start": 0,
-          "width": 491.400,
-          "x": 354.300
+          "width": 459.000,
+          "x": 370.500
         }
       ],
       "op": "text",
       "size": 18.000,
-      "text": "      Adding GANTT diagram functionality to mermaid",
+      "text": "Adding GANTT diagram functionality to mermaid",
       "weight": 400
     }
   ],

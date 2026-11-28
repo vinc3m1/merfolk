@@ -174,9 +174,11 @@ jobs:
         run: swift build -c release
 
   android:
-    name: Android modules (lint, unit tests, ABI, publishing)
+    name: Android modules (lint, unit tests, golden images, ABI, publishing)
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    # golden_android alone (a core change, which can move the view goldens, or a golden image or
+    # renderer case changed) runs just the golden-image tests here, not the whole check.
+    if: needs.changes.outputs.android == 'true' || needs.changes.outputs.golden_android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -195,13 +197,35 @@ jobs:
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
-      # Lint, the JVM unit tests and the API dumps of merfolk-android, merfolk-compose and the demo.
-      # Then the jars, AARs, POMs and Gradle module metadata into a local staging repository, so a
-      # publishing break shows before a release (docs/RELEASING.md). Unsigned; nothing is uploaded.
+      # Robolectric's Android framework jar (about 210 MB), which the golden-image tests download from
+      # Maven Central on first use (docs/testing.md, "Golden images").
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('kotlin/gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
+      # Lint, the JVM unit tests (the view and Compose golden images among them), the renderer golden
+      # images (:merfolk-android:rendererGoldens, the committed scenes of conformance/render/) and the
+      # API dumps of merfolk-android, merfolk-compose and the demo. Then the jars, AARs, POMs and Gradle
+      # module metadata into a local staging repository, so a publishing break shows before a release
+      # (docs/RELEASING.md). Unsigned; nothing is uploaded.
       - name: Check and publish to a local staging repository
+        if: needs.changes.outputs.android == 'true'
         run: >-
           ./gradlew :merfolk-android:check :merfolk-compose:check :demo:check
           publishAllPublicationsToStagingRepository --console=plain
+
+      # The golden images only: the renderer's (conformance/render/) and the views' (MermaidView and
+      # Mermaid(), through the core).
+      - name: Golden images
+        if: needs.changes.outputs.android != 'true'
+        run: >-
+          ./gradlew :merfolk-android:rendererGoldens
+          :merfolk-android:testDebugUnitTest --tests 'com.makeramen.merfolk.android.golden.*'
+          :merfolk-compose:testDebugUnitTest --tests 'com.makeramen.merfolk.compose.golden.*'
+          --console=plain
 
       - name: Upload reports on failure
         if: failure()
@@ -209,6 +233,16 @@ jobs:
         with:
           name: android-reports
           path: kotlin/**/build/reports/
+
+      # A golden image that differs leaves <name>_compare.png (golden, difference, actual) and
+      # <name>_actual.png here; to accept a change, record again (docs/testing.md, "Golden images").
+      - name: Upload golden image differences on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-golden-differences
+          path: kotlin/**/build/outputs/goldens/
+          if-no-files-found: ignore
 
   android-device:
     name: Android instrumented tests (API 34 emulator)
@@ -317,14 +351,17 @@ jobs:
           if-no-files-found: ignore
 
   ios:
-    name: iOS (Simulator builds, UIKit tests, API dump, demo)
+    name: iOS (Simulator builds, UIKit tests, golden images, API dump, demo)
     needs: changes
-    if: needs.changes.outputs.ios == 'true' || needs.changes.outputs.ios_demo == 'true'
+    if: >-
+      needs.changes.outputs.ios == 'true' || needs.changes.outputs.ios_demo == 'true'
+      || needs.changes.outputs.golden_ios == 'true'
     runs-on: macos-latest
     timeout-minutes: 45
     env:
       LIBRARY: ${{ needs.changes.outputs.ios }}
       DEMO: ${{ needs.changes.outputs.ios_demo }}
+      GOLDENS: ${{ needs.changes.outputs.golden_ios }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -348,11 +385,24 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # The first available iPhone simulator on the image, for the library and demo tests.
+      # An iPhone simulator on the iOS version the golden images were recorded on (swift/Goldens/RUNTIME;
+      # 26.2 is on both the macos-15 and macos-26 images), for the library, golden and demo tests.
+      # CoreGraphics draws some pixels differently on another major version, so the goldens have no
+      # fallback (record them again for a new one); without goldens, any iPhone simulator will do.
       - name: Pick a simulator
         run: |
-          udid=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
+          runtime=$(tr -d '[:space:]' < swift/Goldens/RUNTIME)
+          devices=$(xcrun simctl list devices available --json)
+          udid=$(jq -r --arg rt "iOS-${runtime//./-}" '[.devices | to_entries[] | select(.key | endswith($rt)) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty' <<< "$devices")
+          if [ -z "$udid" ] && [ "$GOLDENS" = true ]; then
+            echo "::error::no iPhone simulator on iOS $runtime on this image (swift/Goldens/RUNTIME); see docs/testing.md, \"Golden images\""
+            xcrun simctl list runtimes
+            exit 1
+          fi
+          if [ -z "$udid" ]; then
+            echo "::warning::no iPhone simulator on iOS $runtime; using the image's first iPhone"
+            udid=$(jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty' <<< "$devices")
+          fi
           if [ -z "$udid" ]; then
             echo "::error::no available iPhone simulator on this image"
             exit 1
@@ -384,17 +434,22 @@ jobs:
           -quiet
 
       # MerfolkUIKitTests (the render pipeline, the scene cache's caps, fit and zoom, the measurer and
-      # the views) on the simulator. MerfolkCore's own tests run on Linux (the swift-core job).
-      - name: Test MerfolkUIKit and MerfolkSwiftUI on an iOS Simulator
-        if: env.LIBRARY == 'true'
-        run: >-
-          xcodebuild test
-          -scheme Merfolk-Package
-          -destination "id=$SIMULATOR"
-          -only-testing:MerfolkUIKitTests
-          -derivedDataPath .build/xcode
-          -resultBundlePath .build/results/uikit.xcresult
-          -quiet
+      # the views) and MerfolkGoldenTests (the golden images of the renderer, from conformance/render/,
+      # and of the views; docs/testing.md, "Golden images") on the simulator, each when the stage map
+      # asks for it. MerfolkCore's own tests run on Linux (the swift-core job).
+      - name: Test MerfolkUIKit, MerfolkSwiftUI and the golden images on an iOS Simulator
+        if: env.LIBRARY == 'true' || env.GOLDENS == 'true'
+        run: |
+          only=()
+          if [ "$LIBRARY" = true ]; then only+=(-only-testing:MerfolkUIKitTests); fi
+          if [ "$GOLDENS" = true ]; then only+=(-only-testing:MerfolkGoldenTests); fi
+          xcodebuild test \
+            -scheme Merfolk-Package \
+            -destination "id=$SIMULATOR" \
+            "${only[@]}" \
+            -derivedDataPath .build/xcode \
+            -resultBundlePath .build/results/uikit.xcresult \
+            -quiet
 
       # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh --write rewrites
       # it). With the image's Xcode rather than the one in swift/api/TOOLCHAIN, the script compares a
@@ -450,6 +505,16 @@ jobs:
         with:
           name: ios-test-results
           path: .build/results/
+          if-no-files-found: ignore
+
+      # A golden image that differs leaves <name>_compare.png (golden, difference, actual) and
+      # <name>_actual.png here; to accept a change, record again (docs/testing.md, "Golden images").
+      - name: Upload golden image differences on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-golden-differences
+          path: .build/goldens/
           if-no-files-found: ignore
 
   oracle:

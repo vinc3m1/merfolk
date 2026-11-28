@@ -1,0 +1,7 @@
+{
+  "description": "Icon and image nodes: the placeholders merfolk draws.",
+  "from": "flowchart-shapes/icons",
+  "schemes": [
+    "light"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "Fork and join bars, a choice diamond, start and end states.",
+  "from": "state-scene/fork-join-choice"
+}

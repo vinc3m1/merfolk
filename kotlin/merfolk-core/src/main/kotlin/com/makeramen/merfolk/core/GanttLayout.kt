@@ -123,6 +123,12 @@ internal object GanttLayout {
 
     private const val PAD = 8.0
 
+    /**
+     * The title as Mermaid's SVG text shows it: each run of white space one space, none at either end
+     * (`title    Plan` is drawn as `Plan`); null when nothing is left. The model keeps the source's text.
+     */
+    fun shownTitle(model: GanttModel): String? = model.diagramTitle?.let { PieScene.displayText(it) }?.ifEmpty { null }
+
     /** JavaScript's `Object.keys` order: array-index keys (canonical integers below 2^32 - 1) ascending, then the rest in insertion order. */
     fun objectKeyOrder(keys: List<String>): List<Int> {
         val index = ArrayList<Int>()
@@ -344,7 +350,7 @@ internal object GanttLayout {
         }
         val tickRequest = requests.size
         for (t in ticks) requests.add(TextRequest(GanttAxis.format(format, t), m.axisFont))
-        val titleText = model.diagramTitle
+        val titleText = shownTitle(model)
         val titleRequest = requests.size
         if (!titleText.isNullOrEmpty()) requests.add(TextRequest(titleText, m.titleFont))
         val measured = measure.measure(requests)
@@ -834,7 +840,7 @@ internal object GanttLayout {
         val ticks = tickValues(model, domainStart, domainEnd, count)
         val tickRequests = ArrayList<TextRequest>(ticks.size)
         for (t in ticks) tickRequests.add(TextRequest(GanttAxis.format(format, t), m.axisFont))
-        val titleText = model.diagramTitle
+        val titleText = shownTitle(model)
         val extra = ArrayList<TextRequest>()
         extra.addAll(tickRequests)
         val titleAt = extra.size

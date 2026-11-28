@@ -1,0 +1,5 @@
+{
+  "description": "Turned x-axis labels.",
+  "from": "xychart-scene/turned-labels",
+  "scale": 1
+}

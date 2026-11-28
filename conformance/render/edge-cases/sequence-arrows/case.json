@@ -1,0 +1,7 @@
+{
+  "description": "Every sequence message arrow, numbered.",
+  "from": "sequence-scene/arrows-numbered",
+  "schemes": [
+    "light"
+  ]
+}

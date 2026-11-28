@@ -31,8 +31,8 @@ jobs:
   android_demo: demo app instrumented tests on the same emulator (Linux)
   ios: iOS Simulator builds, MerfolkUIKit and MerfolkSwiftUI tests on a simulator, the Swift API dump (macOS)
   ios_demo: demo app build and UI tests on the simulator (macOS)
-  golden_android: Android golden images (Linux; the golden-image jobs read this flag)
-  golden_ios: iOS golden images (macOS; the golden-image jobs read this flag)
+  golden_android: Android golden images, the renderer's (conformance/render/) and the views' (Linux, in the Android modules job)
+  golden_ios: iOS golden images, the renderer's and the views' (macOS, in the iOS job)
   oracle: tools/oracle re-verified against Mermaid 12.2.0 (Linux)
   fuzz: fuzz smoke, both fuzzers for a short run (Linux and macOS)
 
@@ -65,7 +65,7 @@ families:
 # family: [families whose declarations its code uses]. A change to one of those runs this family too
 # (transitively). What each uses, as the guard found it on 2026-11-27 (Swift and Kotlin unless noted):
 # FlowParser's jsTrim (Swift; journey in Kotlin), LayoutFlowchart and LayoutSpacing (er, requirement),
-# PieParser's attributeQuotes and single (Swift), PieScene and PieTrig, SequenceLexer.encodedView
+# PieParser's attributeQuotes and single (Swift), PieScene (its displayText in gantt too) and PieTrig, SequenceLexer.encodedView
 # (Swift), the mindmap lexer's tokens, XyChartParser (Swift), ErParser (Swift) and SceneEr. Moving such
 # helpers to shared files would let a change to the family that hosts them run fewer families.
 uses:
@@ -73,7 +73,7 @@ uses:
   block: [flowchart]
   class: [flowchart]
   er: [flowchart]
-  gantt: [flowchart, sequence]
+  gantt: [flowchart, pie, sequence]
   gitgraph: [flowchart]
   journey: [flowchart]
   kanban: [mindmap]
@@ -234,6 +234,26 @@ rules:
     jobs: [core_swift, ios]
     families: none
 
+  # Golden images (docs/testing.md, "Golden images"). The images and their tests alone run only the
+  # golden-image tests.
+  - name: Android golden images
+    paths: ["kotlin/merfolk-android/src/test/goldens/**", "kotlin/merfolk-compose/src/test/goldens/**"]
+    jobs: [golden_android]
+  - name: iOS golden images and their tests
+    paths: ["swift/Goldens/**", "swift/Tests/MerfolkGoldenTests/**"]
+    jobs: [golden_ios]
+  # The renderer's test set: frozen scenes the goldens draw, and view sources. The core jobs read them
+  # too (the scene.json readers' round trip).
+  - name: the renderer's test set
+    paths: ["conformance/render/**"]
+    jobs: [core_kotlin, core_swift, golden_android, golden_ios]
+    families: none
+  # The scene.json readers and render-case loaders the goldens and that round trip use.
+  - name: golden-image test support
+    paths: ["kotlin/merfolk-core/src/testFixtures/**", "swift/TestSupport/**"]
+    jobs: [core_kotlin, core_swift, golden_android, golden_ios]
+    families: none
+
   - name: Android renderer, measurer and views
     paths:
       - "kotlin/merfolk-android/**"
@@ -274,7 +294,7 @@ rules:
     paths: ["tools/check-float-ops.sh"]
     jobs: []
 
-  # The layout bake-off is research tooling that CI does not run.
-  - name: layout bake-off
-    paths: ["tools/layout-bakeoff/**"]
+  # Tools for people that CI does not run: the layout bake-off (research), the render-case manager.
+  - name: tools CI does not run
+    paths: ["tools/layout-bakeoff/**", "tools/render-cases.sh"]
     jobs: []

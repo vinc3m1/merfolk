@@ -1,0 +1,5 @@
+{
+  "description": "A system context diagram: people, systems, boundaries, relationships.",
+  "from": "c4-scene/context",
+  "scale": 1
+}

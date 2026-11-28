@@ -1,0 +1,1139 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "System Context"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "External Software System: E-mail system. Microsoft Exchange",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 90.975,
+        "width": 216.000,
+        "x": 150.000,
+        "y": 240.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 90.975,
+          "width": 216.000,
+          "x": 150.000,
+          "y": 240.500
+        },
+        "cornerRadius": 12.000,
+        "type": "roundedRect"
+      },
+      "id": "element:mail",
+      "kind": "node",
+      "labelBounds": {
+        "height": 50.975,
+        "width": 120.540,
+        "x": 197.730,
+        "y": 260.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 236,
+        "endColumn": 56,
+        "endLine": 7,
+        "start": 181,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Person: Customer. A customer of the bank",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 176.921,
+        "width": 216.000,
+        "x": 200.000,
+        "y": 541.975
+      },
+      "hitShape": {
+        "box": {
+          "height": 176.921,
+          "width": 216.000,
+          "x": 200.000,
+          "y": 541.975
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "element:customer",
+      "kind": "node",
+      "labelBounds": {
+        "height": 50.975,
+        "width": 137.760,
+        "x": 239.120,
+        "y": 647.921
+      },
+      "parent": "boundary:b0",
+      "sourceRange": {
+        "end": 121,
+        "endColumn": 57,
+        "endLine": 4,
+        "start": 67,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Software System: Internet Banking. Lets customers pay",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 90.975,
+        "width": 216.000,
+        "x": 516.000,
+        "y": 541.975
+      },
+      "hitShape": {
+        "box": {
+          "height": 90.975,
+          "width": 216.000,
+          "x": 516.000,
+          "y": 541.975
+        },
+        "cornerRadius": 12.000,
+        "type": "roundedRect"
+      },
+      "id": "element:bank",
+      "kind": "node",
+      "labelBounds": {
+        "height": 50.975,
+        "width": 143.220,
+        "x": 552.390,
+        "y": 561.975
+      },
+      "parent": "boundary:b0",
+      "sourceRange": {
+        "end": 178,
+        "endColumn": 57,
+        "endLine": 5,
+        "start": 124,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "Boundary: Bank [ENTERPRISE]",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 328.921,
+        "width": 632.000,
+        "x": 150.000,
+        "y": 439.975
+      },
+      "hitShape": {
+        "box": {
+          "height": 326.921,
+          "width": 632.000,
+          "x": 150.000,
+          "y": 441.975
+        },
+        "cornerRadius": 2.500,
+        "type": "roundedRect"
+      },
+      "id": "boundary:b0",
+      "kind": "cluster",
+      "labelBounds": {
+        "height": 43.750,
+        "width": 100.800,
+        "x": 415.600,
+        "y": 439.975
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 63,
+        "endColumn": 33,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Customer to Internet Banking: Uses",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 33.339,
+        "width": 181.622,
+        "x": 339.378,
+        "y": 597.150
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 344.378,
+            "y": 625.489
+          },
+          {
+            "x": 516.000,
+            "y": 602.150
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "rel:0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 28.800,
+        "x": 430.189,
+        "y": 606.319
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 264,
+        "endColumn": 28,
+        "endLine": 8,
+        "start": 237,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "Internet Banking and E-mail system: Sends e-mails [SMTP]",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 220.500,
+        "width": 265.554,
+        "x": 308.223,
+        "y": 326.475
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 568.777,
+            "y": 541.975
+          },
+          {
+            "x": 550.808,
+            "y": 515.662
+          },
+          {
+            "x": 528.847,
+            "y": 489.350
+          },
+          {
+            "x": 502.892,
+            "y": 463.037
+          },
+          {
+            "x": 472.944,
+            "y": 436.725
+          },
+          {
+            "x": 439.003,
+            "y": 410.412
+          },
+          {
+            "x": 401.070,
+            "y": 384.100
+          },
+          {
+            "x": 359.143,
+            "y": 357.788
+          },
+          {
+            "x": 313.223,
+            "y": 331.475
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "rel:1",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 32.000,
+        "width": 90.000,
+        "x": 441.000,
+        "y": 429.225
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 307,
+        "endColumn": 43,
+        "endLine": 9,
+        "start": 265,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Customer to E-mail system: Notifies",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 222.126,
+        "width": 77.996,
+        "x": 259.603,
+        "y": 326.475
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 264.603,
+            "y": 331.475
+          },
+          {
+            "x": 266.768,
+            "y": 357.991
+          },
+          {
+            "x": 269.414,
+            "y": 384.506
+          },
+          {
+            "x": 272.542,
+            "y": 411.022
+          },
+          {
+            "x": 276.150,
+            "y": 437.538
+          },
+          {
+            "x": 280.240,
+            "y": 464.054
+          },
+          {
+            "x": 284.810,
+            "y": 490.569
+          },
+          {
+            "x": 289.862,
+            "y": 517.085
+          },
+          {
+            "x": 295.395,
+            "y": 543.601
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "rel:2",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 57.600,
+        "x": 279.999,
+        "y": 430.038
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 344,
+        "endColumn": 37,
+        "endLine": 10,
+        "start": 308,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ],
+  "height": 868.896,
+  "ops": [
+    {
+      "element": "boundary:b0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 2.500,
+          "fill": null,
+          "height": 326.921,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "c4BoundaryStroke"
+            },
+            "dash": [
+              7.000,
+              7.000
+            ],
+            "width": 1.000
+          },
+          "width": 632.000,
+          "x": 150.000,
+          "y": 441.975
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 42.240,
+            "x": 444.880,
+            "y": 439.975
+          },
+          "color": {
+            "token": "c4BoundaryText"
+          },
+          "lines": [
+            {
+              "baseline": 452.775,
+              "end": 4,
+              "start": 0,
+              "width": 42.240,
+              "x": 444.880
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Bank",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 100.800,
+            "x": 415.600,
+            "y": 466.225
+          },
+          "color": {
+            "token": "c4BoundaryText"
+          },
+          "lines": [
+            {
+              "baseline": 477.425,
+              "end": 12,
+              "start": 0,
+              "width": 100.800,
+              "x": 415.600
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "[ENTERPRISE]",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "element:mail",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "literal": "#999999ff"
+          },
+          "height": 90.975,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#8a8a8aff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 216.000,
+          "x": 150.000,
+          "y": 240.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 115.500,
+            "x": 200.250,
+            "y": 260.500
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 271.700,
+              "end": 13,
+              "start": 0,
+              "width": 115.500,
+              "x": 200.250
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "E-mail system",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 13.125,
+            "width": 103.950,
+            "x": 206.025,
+            "y": 281.000
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 289.400,
+              "end": 17,
+              "start": 0,
+              "width": 103.950,
+              "x": 206.025
+            }
+          ],
+          "op": "text",
+          "size": 10.500,
+          "text": "[Software System]",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 14.350,
+            "width": 120.540,
+            "x": 197.730,
+            "y": 297.125
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 306.309,
+              "end": 18,
+              "start": 0,
+              "width": 120.540,
+              "x": 197.730
+            }
+          ],
+          "op": "text",
+          "size": 11.480,
+          "text": "Microsoft Exchange",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "element:customer",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 38.232,
+          "fill": {
+            "literal": "#08427bff"
+          },
+          "height": 90.975,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#073b6fff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 216.000,
+          "x": 200.000,
+          "y": 627.921
+        },
+        {
+          "centerX": 308.000,
+          "centerY": 591.655,
+          "fill": {
+            "literal": "#08427bff"
+          },
+          "op": "ellipse",
+          "radiusX": 49.680,
+          "radiusY": 49.680,
+          "stroke": {
+            "color": {
+              "literal": "#073b6fff"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 73.920,
+            "x": 271.040,
+            "y": 647.921
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 659.121,
+              "end": 8,
+              "start": 0,
+              "width": 73.920,
+              "x": 271.040
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Customer",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 13.125,
+            "width": 50.400,
+            "x": 282.800,
+            "y": 668.421
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 676.821,
+              "end": 8,
+              "start": 0,
+              "width": 50.400,
+              "x": 282.800
+            }
+          ],
+          "op": "text",
+          "size": 10.500,
+          "text": "[Person]",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 14.350,
+            "width": 137.760,
+            "x": 239.120,
+            "y": 684.546
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 693.730,
+              "end": 22,
+              "start": 0,
+              "width": 137.760,
+              "x": 239.120
+            }
+          ],
+          "op": "text",
+          "size": 11.480,
+          "text": "A customer of the bank",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "element:bank",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "literal": "#1168bdff"
+          },
+          "height": 90.975,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#3c7fc0ff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 216.000,
+          "x": 516.000,
+          "y": 541.975
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 143.220,
+            "x": 552.390,
+            "y": 561.975
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 573.175,
+              "end": 16,
+              "start": 0,
+              "width": 143.220,
+              "x": 552.390
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Internet Banking",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 13.125,
+            "width": 103.950,
+            "x": 572.025,
+            "y": 582.475
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 590.875,
+              "end": 17,
+              "start": 0,
+              "width": 103.950,
+              "x": 572.025
+            }
+          ],
+          "op": "text",
+          "size": 10.500,
+          "text": "[Software System]",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 14.350,
+            "width": 117.096,
+            "x": 565.452,
+            "y": 598.600
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 607.784,
+              "end": 18,
+              "start": 0,
+              "width": 117.096,
+              "x": 565.452
+            }
+          ],
+          "op": "text",
+          "size": 11.480,
+          "text": "Lets customers pay",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "rel:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 344.378,
+              "y": 625.489
+            },
+            {
+              "cmd": "L",
+              "x": 516.000,
+              "y": 602.150
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "c4RelLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 507.756,
+              "y": 608.317
+            },
+            {
+              "cmd": "L",
+              "x": 516.991,
+              "y": 602.015
+            },
+            {
+              "cmd": "L",
+              "x": 506.408,
+              "y": 598.408
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "c4Arrow"
+          },
+          "op": "path",
+          "stroke": null
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 430.189,
+            "y": 606.319
+          },
+          "color": {
+            "token": "c4RelText"
+          },
+          "lines": [
+            {
+              "baseline": 615.919,
+              "end": 4,
+              "start": 0,
+              "width": 28.800,
+              "x": 430.189
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Uses",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "rel:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 568.777,
+              "y": 541.975
+            },
+            {
+              "cmd": "C",
+              "x": 313.223,
+              "x1": 526.185,
+              "x2": 441.000,
+              "y": 331.475,
+              "y1": 471.808,
+              "y2": 401.642
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "c4RelLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 323.519,
+              "y": 331.424
+            },
+            {
+              "cmd": "L",
+              "x": 312.347,
+              "y": 330.994
+            },
+            {
+              "cmd": "L",
+              "x": 318.705,
+              "y": 340.190
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "c4Arrow"
+          },
+          "op": "path",
+          "stroke": null
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 559.832,
+              "y": 536.876
+            },
+            {
+              "cmd": "L",
+              "x": 569.296,
+              "y": 542.830
+            },
+            {
+              "cmd": "L",
+              "x": 568.381,
+              "y": 531.687
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "c4Arrow"
+          },
+          "op": "path",
+          "stroke": null
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 90.000,
+            "x": 441.000,
+            "y": 429.225
+          },
+          "color": {
+            "token": "c4RelText"
+          },
+          "lines": [
+            {
+              "baseline": 438.825,
+              "end": 13,
+              "start": 0,
+              "width": 90.000,
+              "x": 441.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Sends e-mails",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 43.200,
+            "x": 464.400,
+            "y": 446.225
+          },
+          "color": {
+            "token": "c4RelText"
+          },
+          "lines": [
+            {
+              "baseline": 455.825,
+              "end": 6,
+              "start": 0,
+              "width": 43.200,
+              "x": 464.400
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "spans": [
+            {
+              "end": 6,
+              "italic": true,
+              "role": "body",
+              "start": 0,
+              "weight": 400
+            }
+          ],
+          "text": "[SMTP]",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "rel:2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 264.603,
+              "y": 331.475
+            },
+            {
+              "cmd": "C",
+              "x": 295.395,
+              "x1": 269.735,
+              "x2": 279.999,
+              "y": 543.601,
+              "y1": 402.184,
+              "y2": 472.892
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "c4RelLine"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 270.241,
+              "y": 340.089
+            },
+            {
+              "cmd": "L",
+              "x": 264.531,
+              "y": 330.478
+            },
+            {
+              "cmd": "L",
+              "x": 260.268,
+              "y": 340.813
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "c4Arrow"
+          },
+          "op": "path",
+          "stroke": null
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 57.600,
+            "x": 279.999,
+            "y": 430.038
+          },
+          "color": {
+            "token": "c4RelText"
+          },
+          "lines": [
+            {
+              "baseline": 439.638,
+              "end": 8,
+              "start": 0,
+              "width": 57.600,
+              "x": 279.999
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Notifies",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "box": {
+        "height": 20.000,
+        "width": 129.600,
+        "x": 216.000,
+        "y": 77.200
+      },
+      "color": {
+        "token": "c4TitleText"
+      },
+      "lines": [
+        {
+          "baseline": 90.000,
+          "end": 14,
+          "start": 0,
+          "width": 129.600,
+          "x": 216.000
+        }
+      ],
+      "op": "text",
+      "size": 16.000,
+      "text": "System Context",
+      "weight": 400
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "c4Arrow": "#ccccccff",
+      "c4BoundaryStroke": "#ccccccff",
+      "c4BoundaryText": "#ccccccff",
+      "c4RelLine": "#ccccccff",
+      "c4RelText": "#ccccccff",
+      "c4TitleText": "#ccccccff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "c4Arrow": "#000000ff",
+      "c4BoundaryStroke": "#444444ff",
+      "c4BoundaryText": "#444444ff",
+      "c4RelLine": "#444444ff",
+      "c4RelText": "#444444ff",
+      "c4TitleText": "#28253dff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 932.000
+}

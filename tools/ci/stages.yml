@@ -106,9 +106,8 @@ family_dirs:
 # The core's shared code: every family uses it, so a change to it runs every family. A name here wins
 # over a family's pattern.
 shared_stems:
-  # Named for the family that came first, used by every family since (the config reader, DiagramModel
-  # and FlowDirection, the entity decoder).
-  - FlowConfig
+  # Named for the family that came first, used by every family since (DiagramModel and FlowDirection,
+  # the entity decoder).
   - FlowchartModel
   - ClassEntityText
   - BoxMath

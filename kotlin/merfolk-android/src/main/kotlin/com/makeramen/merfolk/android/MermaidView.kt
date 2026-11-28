@@ -195,8 +195,8 @@ public class MermaidView @JvmOverloads constructor(
             loop.limits = value
         }
 
-    /** A zoom and centre (diagram points) from saved instance state, put back once the diagram is laid out. */
-    private var pendingRestore: DoubleArray? = null
+    /** A zoom and centre from saved instance state, put back once the diagram is laid out, if it is the same content. */
+    private var pendingRestore: SavedZoom? = null
 
     /** The content width in dp from the last measure (infinite when unbounded); NaN before the first. */
     private var availableWidthDp = Double.NaN
@@ -319,36 +319,41 @@ public class MermaidView @JvmOverloads constructor(
         val r = pendingRestore
         if (r != null && contentWidth() > 0 && contentHeight() > 0) {
             pendingRestore = null
-            if (zoom.gestures) {
+            // Only for the content it was saved with, however late the host set the source.
+            if (zoom.gestures && r.isFor(source, contentId)) {
                 // The saved zoom, clamped, with the saved diagram point at the centre of the view.
-                viewport.zoomTo(r[0], 0.0, 0.0)
+                val t = r.transform
+                viewport.zoomTo(t[0], 0.0, 0.0)
                 val s = viewport.scale
-                viewport.panTo(contentWidth() / 2.0 - r[1] * s, contentHeight() / 2.0 - r[2] * s)
+                viewport.panTo(contentWidth() / 2.0 - t[1] * s, contentHeight() / 2.0 - t[2] * s)
             }
         }
         return viewport
     }
 
-    /** The zoom and the diagram point at the centre of the view, or null at the initial fit (nothing to keep). */
-    private fun savedTransform(): DoubleArray? {
+    /** The zoom and the diagram point at the centre of the view, for this content, or null at the initial fit (nothing to keep). */
+    private fun savedZoom(): SavedZoom? {
         pendingRestore?.let { return it }
         val v = syncViewport() ?: return null
         val s = v.scale
         if (!v.isUserTransformed || contentWidth() <= 0 || contentHeight() <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
-        return doubleArrayOf(v.zoom, (contentWidth() / 2.0 - v.panX) / s, (contentHeight() / 2.0 - v.panY) / s)
+        val t = doubleArrayOf(v.zoom, (contentWidth() / 2.0 - v.panX) / s, (contentHeight() / 2.0 - v.panY) / s)
+        return SavedZoom.of(t, source, contentId)
     }
 
     /**
      * Saves the zoom and pan (the zoom and the diagram point at the centre of the view), so they come
      * back after the activity is recreated. As for any view, the view needs an id for the system to
-     * save it. The source is the host's to set again; a different one starts at the initial fit.
+     * save it. The source is the host's to set again, before or after the state comes back; a
+     * different one starts at the initial fit. Only a fingerprint of the content is saved (the
+     * source's length and hash, the content id's hash), never its text.
      */
     override fun onSaveInstanceState(): Parcelable {
         val bundle = Bundle()
         bundle.putParcelable(STATE_SUPER, super.onSaveInstanceState())
-        savedTransform()?.let {
-            bundle.putDoubleArray(STATE_TRANSFORM, it)
-            bundle.putString(STATE_SOURCE, source)
+        savedZoom()?.let {
+            bundle.putDoubleArray(STATE_TRANSFORM, it.transform)
+            bundle.putLongArray(STATE_CONTENT, it.fingerprint)
         }
         return bundle
     }
@@ -361,11 +366,10 @@ public class MermaidView @JvmOverloads constructor(
         @Suppress("DEPRECATION")
         super.onRestoreInstanceState(state.getParcelable(STATE_SUPER))
         val t = state.getDoubleArray(STATE_TRANSFORM) ?: return
-        // Only for the same content: a source that does not continue the saved one is another diagram.
-        val saved = state.getString(STATE_SOURCE) ?: ""
-        if (t.size != 3 || !(t[0] > 0.0) || !t[1].isFinite() || !t[2].isFinite()) return
-        if (!source.startsWith(saved) && !saved.startsWith(source)) return
-        pendingRestore = t
+        val content = state.getLongArray(STATE_CONTENT) ?: return
+        if (t.size != 3 || !(t[0] > 0.0) || !t[1].isFinite() || !t[2].isFinite() || content.size != SavedZoom.FINGERPRINT_SIZE) return
+        // Checked against the content when it is put back (the host may set the source later).
+        pendingRestore = SavedZoom(t, content)
         invalidate()
         accessibility.invalidateRoot()
     }
@@ -1164,7 +1168,7 @@ public class MermaidView @JvmOverloads constructor(
         const val ERROR_MAX_LINES = 4
         const val STATE_SUPER = "merfolk:super"
         const val STATE_TRANSFORM = "merfolk:transform"
-        const val STATE_SOURCE = "merfolk:source"
+        const val STATE_CONTENT = "merfolk:content"
 
         /** [text] cut to [max] characters with an ellipsis, never inside a surrogate pair. */
         fun clip(text: String, max: Int): String {
@@ -1192,4 +1196,39 @@ internal fun availableWidth(unbounded: Boolean, contentPx: Int, density: Double)
     unbounded -> Double.POSITIVE_INFINITY
     contentPx <= 0 -> null
     else -> contentPx / density
+}
+
+/**
+ * A saved zoom ([transform]: the zoom and the diagram point at the centre of the view) and the content
+ * it was saved for, as a [fingerprint]: the source's length and 64-bit hash, and whether there was a
+ * content id and its hash. Small in a `Parcel` whatever the source's length.
+ */
+internal class SavedZoom(val transform: DoubleArray, val fingerprint: LongArray) {
+    /**
+     * True when [source] with [contentId] is the content this was saved for: the same content id, or
+     * with none saved, a source that is the saved one or continues it (more of the same streaming text).
+     */
+    fun isFor(source: String, contentId: Any?): Boolean {
+        if (fingerprint[2] != 0L) return contentId != null && contentId.hashCode().toLong() == fingerprint[3]
+        val length = fingerprint[0]
+        return length in 0..source.length.toLong() && hash(source, length.toInt()) == fingerprint[1]
+    }
+
+    companion object {
+        const val FINGERPRINT_SIZE = 4
+
+        fun of(transform: DoubleArray, source: String, contentId: Any?): SavedZoom = SavedZoom(
+            transform,
+            longArrayOf(source.length.toLong(), hash(source, source.length), if (contentId != null) 1L else 0L, contentId?.hashCode()?.toLong() ?: 0L),
+        )
+
+        /** FNV-1a over the first [length] UTF-16 code units of [source]. */
+        fun hash(source: String, length: Int): Long {
+            var h = -0x340d631b7bdddcdbL // 0xcbf29ce484222325
+            for (i in 0 until length) {
+                h = (h xor source[i].code.toLong()) * 0x100000001b3L
+            }
+            return h
+        }
+    }
 }

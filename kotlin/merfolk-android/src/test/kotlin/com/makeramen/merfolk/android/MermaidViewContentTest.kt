@@ -436,4 +436,45 @@ class MermaidViewContentTest {
         assertFalse(RenderPipeline.hasParse(source))
     }
 
+    @Test
+    fun aSavedZoomIsPutBackOnlyForItsOwnContentWhenTheSourceComesAfterIt() {
+        val source = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
+        val view = view()
+        view.id = 4243
+        view.adaptation = MermaidAdaptation.AsAuthored
+        view.setSource(source)
+        ready(view)
+        val zoomIn = view.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
+        assertTrue(view.performAccessibilityAction(zoomIn.id, null))
+        looper.idleFor(Duration.ofMillis(400))
+        val zoomed = view.zoomLevel
+        assertTrue(zoomed > 1.0)
+        val saved = SparseArray<android.os.Parcelable>()
+        view.saveHierarchyState(saved)
+        // Only a fingerprint of the content is saved, never its text.
+        val bundle = saved[4243] as android.os.Bundle
+        assertTrue(bundle.keySet().none { @Suppress("DEPRECATION") (bundle.get(it) as? String)?.contains("Seven") == true })
+        // The state comes back first, then the host loads another diagram: it starts at the initial fit.
+        val otherSource = unique("flowchart LR\n  P[Uno] --> Q[Dos] --> R[Tres] --> S[Cuatro] --> T[Cinco] --> U[Seis] --> V[Siete]")
+        val pristine = view()
+        pristine.adaptation = MermaidAdaptation.AsAuthored
+        pristine.setSource(otherSource)
+        ready(pristine)
+        val other = view()
+        other.id = 4243
+        other.adaptation = MermaidAdaptation.AsAuthored
+        other.restoreHierarchyState(saved)
+        other.setSource(otherSource)
+        ready(other)
+        assertEquals(pristine.zoomLevel, other.zoomLevel, 1e-9)
+        // The state first, then the same source: the zoom comes back.
+        val same = view()
+        same.id = 4243
+        same.adaptation = MermaidAdaptation.AsAuthored
+        same.restoreHierarchyState(saved)
+        same.setSource(source)
+        ready(same)
+        assertEquals(zoomed, same.zoomLevel, 1e-6)
+    }
+
 }

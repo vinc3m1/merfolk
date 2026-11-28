@@ -110,8 +110,21 @@ final class MerfolkDemoUITests: XCTestCase {
             let before = try settled(counters)
             let toggle = app.switches["dark-switch"]
             XCTAssertTrue(toggle.exists)
-            // A SwiftUI Toggle's switch sits at the trailing edge of its row.
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            // On: a tap on the switch inside the Toggle (its label is beside it), again until the
+            // Toggle says it is on. On GitHub's runner (Xcode 26.6) a tap at the switch's trailing
+            // edge left it off; the screen did not change at all.
+            let on = NSPredicate(format: "value == '1' OR value == 1")
+            for attempt in 0..<3 where !on.evaluate(with: toggle) {
+                let inner = toggle.switches.firstMatch
+                if attempt == 0 && inner.exists {
+                    inner.tap()
+                } else {
+                    // A SwiftUI Toggle's switch sits at the trailing edge of its row.
+                    toggle.coordinate(withNormalizedOffset: CGVector(dx: attempt == 1 ? 0.9 : 0.75, dy: 0.5)).tap()
+                }
+                _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: on, object: toggle)], timeout: 5)
+            }
+            XCTAssertTrue(on.evaluate(with: toggle), "\(variant): the dark switch did not turn on: \(toggle.debugDescription)")
             // The repaint, however long a slow machine takes to show it; then the counters once
             // settled, so a layout the switch started late would count.
             var waited = 0

@@ -453,6 +453,34 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun timeSpentWaitingBetweenTheParseAndTheLayoutDoesNotCountTowardTheDeadline() {
+        val stream = MermaidStream()
+        val rc = RenderControl(RenderLimits(1_000_000_000L, RenderLimits.WORK_BUDGET)) { false }
+        val update = MermaidRendering.SourceUpdate("flowchart TD\n  dw1 --> dw2\n", true, false)
+        val step = runBlocking { MermaidRendering.updateStream(stream, update, rc) } as MermaidStream.Step.Render
+        // The render goes back to the main thread and waits behind other views' renders, longer than the deadline.
+        Thread.sleep(1_500)
+        val result = runBlocking { MermaidRendering.renderResult(step.request.core, measurer, style, rc = rc) }
+        assertTrue("$result", result is RenderResult.Ready)
+        assertFalse(rc.expired)
+    }
+
+    @Test
+    fun onlyTheTimeInsideThePhasesCounts() {
+        var now = 0L
+        val rc = RenderControl(RenderLimits(100L, RenderLimits.WORK_BUDGET, clock = { now })) { false }
+        rc.phase { now += 60L }
+        now += 1_000L // between the phases
+        rc.phase {
+            now += 30L
+            assertTrue(rc.control.charge(1L))
+            now += 20L
+            assertFalse(rc.control.charge(1L))
+        }
+        assertTrue(rc.expired)
+    }
+
+    @Test
     fun aSkippedCompleteUpdateEndsTheStream() {
         val stream = MermaidStream()
         val first = assertNotNullAnd(stream.update("flowchart LR\n  s1 --> s2\n", false))

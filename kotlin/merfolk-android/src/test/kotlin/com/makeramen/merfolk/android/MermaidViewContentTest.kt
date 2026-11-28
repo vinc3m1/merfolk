@@ -354,4 +354,34 @@ class MermaidViewContentTest {
         view.draw(Canvas(bitmap))
         assertTrue("${view.errorLines} lines", view.errorLines in 1..4)
     }
+
+    // The review of the render loop: the deadline counts work only, the shared parse cache keeps
+    // the rows', the saved zoom checks its content when it is put back, out of memory, low memory,
+    // and taps on a Gantt chart's pinned column.
+
+    @Test
+    fun aLayoutThatRanOutOfTimeIsLaidOutAgainWhenTheViewIsBack() {
+        val view = view()
+        // The device is slow once the parse is done: the layout's own time passes the deadline.
+        val slow = java.util.concurrent.atomic.AtomicBoolean(false)
+        val offset = java.util.concurrent.atomic.AtomicLong(0L)
+        view.limits = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, RenderLimits.WORK_BUDGET) {
+            if (slow.get()) offset.addAndGet(3_000_000_000L)
+            System.nanoTime() + offset.get()
+        }
+        // The placeholder with the parse's estimate shows between the parse and the layout.
+        view.onStateChange = { if (it is MermaidState.Placeholder) slow.set(true) }
+        view.setSource(unique(goodA))
+        idleUntil("failed") { view.state is MermaidState.Failed }
+        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, (view.state as MermaidState.Failed).diagnostics.single().code)
+        // Back in a window (a list row scrolled back) with time to spare: laid out again, and drawn.
+        slow.set(false)
+        view.onStateChange = null
+        val parent = view.parent as ViewGroup
+        parent.removeView(view)
+        idle()
+        parent.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        ready(view)
+    }
+
 }

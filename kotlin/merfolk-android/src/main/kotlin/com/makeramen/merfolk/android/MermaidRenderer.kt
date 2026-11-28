@@ -166,9 +166,10 @@ public class MermaidStream {
  * How long and how much one render of a view may take: the parse of what changed, then measure,
  * layout and scene. Past either, the render stops (inside the core, at its next check) and the view
  * shows a failure with `MF3011` (the deadline) or `MF3004` (the budget). The budget is about 90 times
- * the most any Mermaid corpus diagram uses; the deadline is wall time on the render thread.
+ * the most any Mermaid corpus diagram uses; the deadline is time spent working on the render thread
+ * ([RenderControl.phase]), never time spent waiting for it. [clock] is [System.nanoTime] but in tests.
  */
-internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long) {
+internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long, val clock: () -> Long = System::nanoTime) {
     companion object {
         const val DEADLINE_MS: Long = 2_000L
         const val WORK_BUDGET: Long = 50_000_000L
@@ -177,20 +178,23 @@ internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long) {
 }
 
 /**
- * One render's [Control]: cancelled when [cancelled] says so (the coroutine's job), or once
- * [RenderLimits.deadlineNanos] have passed since its work began ([begin], on the render thread: time
- * spent waiting for a thread does not count), which sets [expired].
+ * One render's [Control]: cancelled when [cancelled] says so (the coroutine's job), or once its work
+ * has taken [RenderLimits.deadlineNanos], which sets [expired]. Only time inside a [phase] counts (the
+ * parse, then the layout, each on the render thread): the hop back to the main thread between them,
+ * and any wait for a thread, do not. A check outside any phase starts one that runs to the end.
  */
 internal class RenderControl(private val limits: RenderLimits, private val cancelled: () -> Boolean) {
-    /** When the work began ([System.nanoTime]); [NOT_STARTED] before. */
-    private val start = AtomicLong(NOT_STARTED)
+    /** Time spent in the phases that have ended, in nanoseconds. */
+    private val spent = AtomicLong(0L)
+
+    /** When the phase in progress began ([RenderLimits.clock]); [NOT_STARTED] between phases. */
+    private val phaseStart = AtomicLong(NOT_STARTED)
     private val expiredFlag = AtomicBoolean(false)
 
     val control = Control(limits.workBudget) {
-        begin()
         when {
             cancelled() -> true
-            System.nanoTime() - start.get() >= limits.deadlineNanos -> {
+            active() >= limits.deadlineNanos -> {
                 expiredFlag.set(true)
                 true
             }
@@ -198,9 +202,32 @@ internal class RenderControl(private val limits: RenderLimits, private val cance
         }
     }
 
-    /** The work begins: the deadline counts from the first call. */
+    /** Time worked so far: the ended phases and the one in progress. */
+    private fun active(): Long {
+        val now = limits.clock()
+        phaseStart.compareAndSet(NOT_STARTED, now)
+        return spent.get() + (now - phaseStart.get())
+    }
+
+    /** Runs [block] (one phase of the render, on the render thread), counting its time toward the deadline. */
+    inline fun <T> phase(block: () -> T): T {
+        begin()
+        try {
+            return block()
+        } finally {
+            end()
+        }
+    }
+
+    /** A phase begins. */
     fun begin() {
-        start.compareAndSet(NOT_STARTED, System.nanoTime())
+        phaseStart.set(limits.clock())
+    }
+
+    /** The phase ends: its time is added to what the render has spent. */
+    fun end() {
+        val started = phaseStart.getAndSet(NOT_STARTED)
+        if (started != NOT_STARTED) spent.addAndGet(limits.clock() - started)
     }
 
     private companion object {
@@ -582,8 +609,7 @@ public object MermaidRendering {
         return withContext(Dispatchers.Default) {
             val job = coroutineContext[Job]
             val control = rc ?: RenderControl(limits) { job != null && !job.isActive }
-            control.begin()
-            val result = guarded { RenderPipeline.render(request, key, measurer, theme, control.control, stream, lineage) }
+            val result = control.phase { guarded { RenderPipeline.render(request, key, measurer, theme, control.control, stream, lineage) } }
             if (result === RenderResult.Cancelled) {
                 ensureActive()
                 if (control.expired) {
@@ -601,12 +627,13 @@ public object MermaidRendering {
      */
     internal suspend fun updateStream(stream: MermaidStream, update: SourceUpdate, rc: RenderControl): MermaidStream.Step =
         withContext(Dispatchers.Default) {
-            rc.begin()
-            val step = try {
-                stream.update(update.source, update.isComplete, rc.control, update.afterComplete)
-            } catch (e: OutOfMemoryError) {
-                RenderPipeline.clearCache()
-                MermaidStream.Step.Failed(outOfMemory())
+            val step = rc.phase {
+                try {
+                    stream.update(update.source, update.isComplete, rc.control, update.afterComplete)
+                } catch (e: OutOfMemoryError) {
+                    RenderPipeline.clearCache()
+                    MermaidStream.Step.Failed(outOfMemory())
+                }
             }
             if (step === MermaidStream.Step.Stopped) {
                 ensureActive()

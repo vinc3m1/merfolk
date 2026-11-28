@@ -80,6 +80,9 @@ public class MermaidRenderLoop(private val host: Host) {
     /** A complete source whose parse ran out of time: tried again on the next restart or attach. */
     private var stalled: MermaidRendering.SourceUpdate? = null
 
+    /** The request on screen failed because its layout ran out of time: laid out again on the next restart or attach. */
+    private var layoutStalled = false
+
     /** The newest request, and the sequence number and layout target of the one whose result is on screen. */
     private var request: MermaidRequest? = null
     private var appliedSequence = 0L
@@ -125,6 +128,7 @@ public class MermaidRenderLoop(private val host: Host) {
         update = null
         inFlight = null
         stalled = null
+        layoutStalled = false
         request = null
         appliedSequence = 0L
         appliedTarget = null
@@ -157,6 +161,7 @@ public class MermaidRenderLoop(private val host: Host) {
     /** The measurer, font size or adaptation changed: stop the render in flight and render the newest source again. */
     public fun restart() {
         cancel()
+        layoutStalled = false
         appliedSequence = 0L
         appliedTarget = null
         submit()
@@ -168,6 +173,12 @@ public class MermaidRenderLoop(private val host: Host) {
         if (back != null && update == null) {
             stalled = null
             update = back
+        }
+        if (layoutStalled) {
+            // The layout that ran out of time is on screen as a failure: it is laid out again.
+            layoutStalled = false
+            appliedSequence = 0L
+            appliedTarget = null
         }
         submit()
     }
@@ -266,7 +277,11 @@ public class MermaidRenderLoop(private val host: Host) {
                     val st = host.style
                     val next = MermaidRendering.renderState(req, m, st, state, target, rc)
                     // A render for a width class the view has left is dropped; the newest one follows.
-                    if (next != null && m === host.measurer && st.fontSize == host.style.fontSize && target == host.target()) apply(req, target, next)
+                    if (next != null && m === host.measurer && st.fontSize == host.style.fontSize && target == host.target()) {
+                        apply(req, target, next)
+                        // Out of time (a busy device, not the diagram): tried again on the next restart or attach.
+                        layoutStalled = rc.expired
+                    }
                 }
             }
         } finally {

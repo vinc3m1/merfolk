@@ -5,8 +5,8 @@ usage: tools/readme-families.py --check | --write
 
 The table between `<!-- families:begin -->` and `<!-- families:end -->` in README.md lists every
 family of the cores' family registry (`Families.ALL` in kotlin/merfolk-core/.../Families.kt, each
-family's `diagramType` in its <Name>Family.kt; swift/Sources/MerfolkCore/DiagramFamily.swift, which
-must list the same families in the same order),
+family's `diagramType` in its <Name>Family.kt; `Families.all` in swift/Sources/MerfolkCore/Families.swift,
+which must list the same families in the same order),
 with how many of the family's harvested Mermaid sources (conformance/fixtures/mermaid-<family>/)
 each core agrees with Mermaid 12.2.0 on: a fixture agrees unless it is pending in that language
 (`pendingIn`) or marked as a deliberate difference (`mermaidException`). The words of each row (name,
@@ -24,7 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
 KOTLIN_CORE = os.path.join(ROOT, "kotlin", "merfolk-core", "src", "main", "kotlin", "com", "makeramen", "merfolk", "core")
-SWIFT = os.path.join(ROOT, "swift", "Sources", "MerfolkCore", "DiagramFamily.swift")
+SWIFT_CORE = os.path.join(ROOT, "swift", "Sources", "MerfolkCore")
 FIXTURES = os.path.join(ROOT, "conformance", "fixtures")
 BEGIN = "<!-- families:begin -->"
 END = "<!-- families:end -->"
@@ -93,13 +93,26 @@ def kotlin_registry():
     return types
 
 
+def swift_registry():
+    """The model types of Families.all, in its order: each family enum's `diagramType` constant's name."""
+    def read(name):
+        with open(os.path.join(SWIFT_CORE, name), encoding="utf-8") as f:
+            return f.read()
+    families = read("Families.swift")
+    body = families[families.index("static let all: [any DiagramFamily.Type] = ["):]
+    body = body[:body.index("\n    ]")]
+    names = re.findall(r"^\s+(\w+Family)\.self,$", body, re.M)
+    constants = dict(re.findall(r'public static let (\w+) = DiagramType\("([^"]+)"\)', read("DiagramType.swift")))
+    types = []
+    for n in names:
+        m = re.search(r"static let diagramType = DiagramType\.(\w+)", read(n + ".swift"))
+        types.append(constants[m.group(1)] if m else "?" + n)
+    return types
+
+
 def registry():
     kotlin = kotlin_registry()
-    with open(SWIFT, encoding="utf-8") as f:
-        text = f.read()
-    body = text[text.index("enum DiagramFamily"):]
-    body = body[:body.index("var modelType")]
-    swift = re.findall(r'^\s+case \w+ = "([^"]+)"', body, re.M)
+    swift = swift_registry()
     problems = []
     if kotlin != swift:
         problems.append(f"the family registry differs between Kotlin {kotlin} and Swift {swift}")

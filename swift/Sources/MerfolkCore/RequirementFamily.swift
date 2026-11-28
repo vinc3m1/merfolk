@@ -6,11 +6,24 @@
 // RequirementScene.swift (Mermaid's requirementBox shape and markers on Pele's compound layout).
 // `Families` and `DiagramModel` call only what is below.
 
-enum RequirementFamily {
-    static let supported = true
+enum RequirementFamily: DiagramFamily {
+    typealias Model = RequirementModel
 
-    /// The family's own diagnostic codes, in registry order: none, every problem is a shared code. Its
-    /// range in conformance/diagnostics.md is MF1780-MF1799, MF2780-MF2799, MF3780-MF3799, MF4780-MF4799.
+    static let diagramType = DiagramType.requirement
+    static let corpusName = "requirement"
+    static let mermaidIds: [String] = ["requirement"]
+    static let displayName = "Requirement diagram"
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.requirement, "requirement", "requirements"),
+        SummaryNoun(.element, "element", "elements"),
+        SummaryNoun(.relationship, "relationship", "relationships"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(780, 20)
+
+    static func model(_ model: DiagramModel) -> RequirementModel? { if case .requirement(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: RequirementModel) -> DiagramModel { .requirement(model) }
+
     static var codes: [DiagnosticCode] { [] }
 
     /// The family's settings: the `requirement:` object of the frontmatter `config:` and of directives,
@@ -26,7 +39,7 @@ enum RequirementFamily {
     /// (`prior`) the turn is kept.
     static func scene(
         _ model: RequirementModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         RequirementScene.scene(model, measurer, theme, control, viewport, policy, prior)
     }
@@ -53,5 +66,12 @@ enum RequirementFamily {
             direction, model.requirements, model.elements, model.relationships, classDefs: model.classDefs, accTitle: model.accTitle,
             accDescr: model.accDescr, title: model.title, themeVariables: model.themeVariables
         )
+    }
+
+    static func longLabels(_ model: RequirementModel, _ labels: inout LongLabels) {
+        for r in model.requirements { labels.check(r.range, r.name, r.type, r.requirementId, r.text, r.risk, r.verifyMethod) }
+        for e in model.elements { labels.check(e.range, e.name, e.type, e.docRef) }
+        for r in model.relationships { labels.check(r.range, r.type) }
+        labels.check(nil, model.title)
     }
 }

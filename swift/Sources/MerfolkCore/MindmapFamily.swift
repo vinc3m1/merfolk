@@ -4,17 +4,26 @@
 // MindmapModel.swift, the layout and scene MindmapScene.swift (Pele's tree layout, Mermaid's
 // redux-color shapes and colours). `Families` and `DiagramModel` call only what is below.
 
-enum MindmapFamily {
+enum MindmapFamily: DiagramFamily {
+    typealias Model = MindmapModel
+
+    static let diagramType = DiagramType.mindmap
+    static let corpusName = "mindmap"
+    static let mermaidIds: [String] = ["mindmap"]
+    static let displayName = "Mindmap"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.node, "node", "nodes")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(540, 20)
+
+    static func model(_ model: DiagramModel) -> MindmapModel? { if case .mindmap(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: MindmapModel) -> DiagramModel { .mindmap(model) }
+
     /// `MF1541`: a node no more indented than the root (Mermaid: "There can be only one root").
     static var secondRoot: DiagnosticCode { DiagnosticCode.family("MF1541") }
 
     /// `MF1542`: `::icon(…)` or `:::class` before any node, which is a TypeError in Mermaid's MindmapDB.
     static var decorationWithoutNode: DiagnosticCode { DiagnosticCode.family("MF1542") }
 
-    static let supported = true
-
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
     static var codes: [DiagnosticCode] { [secondRoot, decorationWithoutNode] }
 
     /// The family's settings: the `mindmap:` object of the frontmatter `config:` and of directives.
@@ -29,7 +38,7 @@ enum MindmapFamily {
     /// when that is narrower (Pele's `turnToFit`); after that (`prior`) the narrower of the two is kept.
     static func scene(
         _ model: MindmapModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         MindmapScene.scene(model, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
     }
@@ -52,6 +61,11 @@ enum MindmapFamily {
 
     /// `s` on one line, for messages: each line break as a space.
     static func oneLine(_ s: [UInt16]) -> [UInt16] { s.map { $0 == ch("\n") ? ch(" ") : $0 } }
+
+    static func longLabels(_ model: MindmapModel, _ labels: inout LongLabels) {
+        for n in model.nodes { labels.check(n.range, LongLabels.lexed(n.label)) }
+        labels.check(nil, model.title)
+    }
 }
 
 /// The `mindmap:` settings merfolk draws with: `maxNodeWidth` (where labels wrap) and `colorBy`

@@ -5,7 +5,20 @@
 // KanbanScene.swift (Mermaid's kanban renderer and its kanbanSection and kanbanItem shapes). `Families`
 // and `DiagramModel` call only what is below.
 
-enum KanbanFamily {
+enum KanbanFamily: DiagramFamily {
+    typealias Model = KanbanModel
+
+    static let diagramType = DiagramType.kanban
+    static let corpusName = "kanban"
+    static let mermaidIds: [String] = ["kanban"]
+    static let displayName = "Kanban board"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.column, "column", "columns"), SummaryNoun(.card, "card", "cards")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(760, 20)
+
+    static func model(_ model: DiagramModel) -> KanbanModel? { if case .kanban(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: KanbanModel) -> DiagramModel { .kanban(model) }
+
     /// `MF1761`: a node after a card indented less than the first column (Mermaid's database: "Items
     /// without section detected").
     static var cardWithoutColumn: DiagnosticCode { DiagnosticCode.family("MF1761") }
@@ -13,10 +26,6 @@ enum KanbanFamily {
     /// `MF1762`: `::icon(…)` or `:::class` before any node, which is a TypeError in Mermaid's database.
     static var decorationWithoutNode: DiagnosticCode { DiagnosticCode.family("MF1762") }
 
-    static let supported = true
-
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1760-MF1779, MF2760-MF2779, MF3760-MF3779, MF4760-MF4779.
     static var codes: [DiagnosticCode] { [cardWithoutColumn, decorationWithoutNode] }
 
     /// The family's settings: the `kanban:` object of the frontmatter `config:` and of directives.
@@ -30,7 +39,7 @@ enum KanbanFamily {
     /// fit `viewport` at readable size is folded into rows of columns as wide as the width class allows.
     static func scene(
         _ model: KanbanModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         KanbanScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -55,6 +64,18 @@ enum KanbanFamily {
 
     /// `s` on one line, for messages: each line break as a space.
     static func oneLine(_ s: String) -> String { utf16String(Array(s.utf16).map { $0 == ch("\n") ? ch(" ") : $0 }) }
+
+    static func longLabels(_ model: KanbanModel, _ labels: inout LongLabels) {
+        for c in model.columns {
+            labels.check(c.item.range, LongLabels.lexed(c.item.label))
+            for card in c.cards { labels.check(card.range, LongLabels.lexed(card.label), card.ticket, card.assigned) }
+        }
+        labels.check(nil, model.title)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        KanbanScene.derived(resolved)
+    }
 }
 
 /// The `kanban:` settings merfolk draws with: `sectionWidth` (a column's width) and `ticketBaseUrl` (a

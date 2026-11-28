@@ -4,12 +4,20 @@
 // its scales XyChartScale.swift, its layout and scene XyChartScene.swift. `Families` and
 // `DiagramModel` call only what is below.
 
-enum XyChartFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum XyChartFamily: DiagramFamily {
+    typealias Model = XyChartModel
 
-    /// The family's own diagnostic codes, in registry order: none (it reports the shared ones). Its
-    /// range in conformance/diagnostics.md is MF1640-MF1659, MF2640-MF2659, MF3640-MF3659, MF4640-MF4659.
+    static let diagramType = DiagramType.xyChart
+    static let corpusName = "xychart"
+    static let mermaidIds: [String] = ["xychart"]
+    static let displayName = "XY chart"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.value, "value", "values"), SummaryNoun(.line, "line", "lines")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(640, 20)
+
+    static func model(_ model: DiagramModel) -> XyChartModel? { if case .xyChart(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: XyChartModel) -> DiagramModel { .xyChart(model) }
+
     static var codes: [DiagnosticCode] { [] }
 
     /// The family's settings: the `xyChart:` object of the frontmatter `config:` and of `%%{init}%%` directives.
@@ -21,7 +29,7 @@ enum XyChartFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: XyChartModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         XyChartScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -46,5 +54,11 @@ enum XyChartFamily {
             }
         }
         return ids
+    }
+
+    static func longLabels(_ model: XyChartModel, _ labels: inout LongLabels) {
+        for p in model.plots { labels.check(p.range, p.title) }
+        labels.check(nil, [model.xAxis.title, model.yAxis.title] + model.xAxis.categories)
+        labels.check(nil, model.title, model.frontmatterTitle)
     }
 }

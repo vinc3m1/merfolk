@@ -4,19 +4,33 @@
 // StateDB), the model StateModel.swift, the layout StateLayout.swift (Pele's state renderer on the
 // compound layout) and the scene StateScene.swift. `Families` and `DiagramModel` call only what is below.
 
-enum StateFamily {
+enum StateFamily: DiagramFamily {
+    typealias Model = StateModel
+
+    static let diagramType = DiagramType.state
+    static let corpusName = "state"
+    static let mermaidIds: [String] = ["stateDiagram"]
+    static let displayName = "State diagram"
+    static let nodeRole = ElementRole.state
+    static let edgeRole = ElementRole.transition
+    static let clusterRole = ElementRole.compositeState
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.state, "state", "states"),
+        SummaryNoun(.transition, "transition", "transitions"),
+        SummaryNoun(.compositeState, "composite state", "composite states"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(200, 100)
+
+    static func model(_ model: DiagramModel) -> StateModel? { if case .state(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: StateModel) -> DiagramModel { .state(model) }
+
     /// `MF1201`: Mermaid's lexer throws on a composite state whose name has a space (`state a b {`).
     static var stateNameNotOneWord: DiagnosticCode { DiagnosticCode.family("MF1201") }
 
     /// `MF1202`: a composite state with descriptions besides its label, which Mermaid's StateDB throws on.
     static var groupDescription: DiagnosticCode { DiagnosticCode.family("MF1202") }
 
-    /// True once the family parses its diagrams. Until then its parser is the stub below, and the
-    /// conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
-    static let supported = true
-
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1200-MF1299, MF2200-MF2299, MF3200-MF3299, MF4200-MF4299.
     static var codes: [DiagnosticCode] { [stateNameNotOneWord, groupDescription] }
 
     /// The family's settings: the `state:` object of the frontmatter `config:` and of directives.
@@ -34,7 +48,7 @@ enum StateFamily {
     /// after a flip (`prior`) the narrower of the two is kept.
     static func scene(
         _ model: StateModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         let items = model.nodes.count + model.edges.count
         if items > PeleLayout.maxItems {
@@ -144,5 +158,11 @@ enum StateFamily {
             accTitle: model.accTitle, accDescr: model.accDescr, title: model.title, themeVariables: model.themeVariables,
             markdownAutoWrap: model.markdownAutoWrap, declaredDirection: model.declaredDirection
         )
+    }
+
+    static func longLabels(_ model: StateModel, _ labels: inout LongLabels) {
+        for n in model.nodes { labels.check(n.range, [n.label] + n.descriptions) }
+        for e in model.edges { labels.check(e.range, e.label) }
+        labels.check(nil, model.title)
     }
 }

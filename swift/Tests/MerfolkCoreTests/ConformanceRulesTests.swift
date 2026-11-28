@@ -97,9 +97,9 @@ struct ConformanceRulesTests {
     }
 
     /// Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
-    /// range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
-    /// pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, and so on in merge order, each family's
-    /// first code in `families` below).
+    /// block (`DiagramFamily.codeBlock`: sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`,
+    /// then blocks of 20 from pie's `MFx500` to `MFx519`). FamilyRegistryTests checks the blocks against
+    /// the document's table of families.
     @Test func everyCodeIsRegistered() throws {
         let doc = try String(contentsOf: ConformanceTests.conformanceDir().appendingPathComponent("diagnostics.md"), encoding: .utf8)
         var seen = Set<String>()
@@ -107,33 +107,10 @@ struct ConformanceRulesTests {
             #expect(seen.insert(code.code).inserted, "\(code.code) is in DiagnosticCode.all twice")
             #expect(doc.contains("| `\(code.code)` |"), "\(code.code) is not in conformance/diagnostics.md")
         }
-        // Each family's block within every thousand: its first code and its size.
-        let families: [([DiagnosticCode], Int, Int)] = [
-            (SequenceFamily.codes, 100, 100),
-            (StateFamily.codes, 200, 100),
-            (ClassFamily.codes, 300, 100),
-            (ErFamily.codes, 400, 100),
-            (PieFamily.codes, 500, 20),
-            (GanttFamily.codes, 520, 20),
-            (MindmapFamily.codes, 540, 20),
-            (TimelineFamily.codes, 560, 20),
-            (GitGraphFamily.codes, 580, 20),
-            (QuadrantFamily.codes, 600, 20),
-            (JourneyFamily.codes, 620, 20),
-            (XyChartFamily.codes, 640, 20),
-            (RadarFamily.codes, 660, 20),
-            (SankeyFamily.codes, 680, 20),
-            (BlockFamily.codes, 700, 20),
-            (ArchitectureFamily.codes, 720, 20),
-            (PacketFamily.codes, 740, 20),
-            (KanbanFamily.codes, 760, 20),
-            (RequirementFamily.codes, 780, 20),
-            (C4Family.codes, 800, 20),
-        ]
-        for (codes, first, size) in families {
-            for code in codes {
-                let n = (Int(code.code.dropFirst(2)) ?? -1) % 1000
-                #expect(n >= first && n < first + size, "\(code.code) is outside its family's range")
+        for f in Families.all {
+            for code in f.codes {
+                let block = f.codeBlock
+                #expect(block?.contains(code) == true, "\(code.code) is outside the \(f.corpusName) family's block, \(block.map { $0.description } ?? "none")")
             }
         }
     }

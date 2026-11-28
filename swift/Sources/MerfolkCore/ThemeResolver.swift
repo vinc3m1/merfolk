@@ -80,10 +80,8 @@ package struct ResolvedColors: Hashable, Sendable {
     /// drops them there too. A palette without them is `palette`'s.
     package func scenePalette(_ base: Palette, dark: Bool) -> Palette {
         let p = palette(base)
-        let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base) + GanttScene.derived(self)
-            + TimelineScene.derived(self, dark) + GitGraphScene.derived(self, dark) + QuadrantScene.derived(self)
-            + RadarScene.derived(self, base) + SankeyScene.derived(self, base) + PacketScene.derived(self, dark)
-            + KanbanScene.derived(self) + C4Scene.derived(self, dark)
+        var derived: [PaletteEntry] = []
+        for f in Families.all { derived += f.derivedColors(self, base, dark: dark) }
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {

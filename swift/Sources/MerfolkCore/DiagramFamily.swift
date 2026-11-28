@@ -5,65 +5,174 @@
 // Sveidqvist): `diagram-api/diagram-orchestration.ts` (the order), `diagram-api/detectType.ts`, and
 // each family's `*Detector.ts` (the patterns). See THIRD_PARTY_NOTICES.md.
 
-/// The diagram families merfolk parses, or will: each has a parser, a model, a scene builder, a size
-/// guess and streaming rules of its own, reached through `Families`. The raw value is the model's
-/// `type` in `model.json`; `mermaidIds` are the Mermaid detector ids that mean this family.
-enum DiagramFamily: String, CaseIterable {
-    case flowchart = "flowchart"
-    case sequence = "sequence"
-    case state = "state"
-    case classDiagram = "class"
-    case er = "er"
-    case pie = "pie"
-    case gantt = "gantt"
-    case mindmap = "mindmap"
-    case timeline = "timeline"
-    case gitGraph = "gitGraph"
-    case journey = "journey"
-    case quadrant = "quadrant"
-    case xyChart = "xychart"
-    case radar = "radar"
-    case sankey = "sankey"
-    case block = "block"
-    case packet = "packet"
-    case architecture = "architecture"
-    case kanban = "kanban"
-    case requirement = "requirement"
-    case c4 = "c4"
+/// One diagram family as the rest of the core sees it: what it is called, which Mermaid detectors mean
+/// it, its diagnostic codes, and its parser, scene, size guess and streaming rules. Each family is one
+/// caseless enum (`FlowchartFamily`, `SequenceFamily`, … in `<Name>Family.swift`) and `Families.all`
+/// lists them all, in registry order; everything that works per family (`Families`, `DiagramType`,
+/// `ResolvedColors.scenePalette`) goes through that list, so a family adds its own files and one line
+/// there (conformance/README.md, "Adding a diagram family"). `Model` is the family's model, the
+/// payload of its `DiagramModel` case.
+protocol DiagramFamily: SendableMetatype {
+    associatedtype Model
 
-    var modelType: String { rawValue }
+    /// The model's type: its `type` in `model.json`, one of `DiagramType`'s constants.
+    static var diagramType: DiagramType { get }
 
-    var mermaidIds: [String] {
-        switch self {
-        case .flowchart: ["flowchart-v2", "flowchart-elk"]
-        case .sequence: ["sequence"]
-        case .state: ["stateDiagram"]
-        case .classDiagram: ["classDiagram"]
-        case .er: ["er"]
-        case .pie: ["pie"]
-        case .gantt: ["gantt"]
-        case .mindmap: ["mindmap"]
-        case .timeline: ["timeline"]
-        case .gitGraph: ["gitGraph"]
-        case .journey: ["journey"]
-        case .quadrant: ["quadrantChart"]
-        case .xyChart: ["xychart"]
-        case .radar: ["radar"]
-        case .sankey: ["sankey"]
-        case .block: ["block"]
-        case .packet: ["packet"]
-        case .architecture: ["architecture"]
-        case .kanban: ["kanban"]
-        case .requirement: ["requirement"]
-        case .c4: ["c4"]
+    /// The family's name in the conformance corpus (its folders `<name>-*` and `mermaid-<name>`), in
+    /// tools/oracle/families.mjs, in tools/ci/stages.yml and in `MERFOLK_FAMILIES`: `diagramType`'s
+    /// name in lower case.
+    static var corpusName: String { get }
+
+    /// The Mermaid detector ids (`DiagramDetector`) that mean this family.
+    static var mermaidIds: [String] { get }
+
+    /// What `DiagramType.displayName` says for it, capitalised: `Pie chart`.
+    static var displayName: String { get }
+
+    /// `ElementRole.of` for the family's generic `node:` ids: a pie chart's are slices.
+    static var nodeRole: ElementRole { get }
+
+    /// `ElementRole.of` for the family's generic `edge:` ids: a state diagram's are transitions.
+    static var edgeRole: ElementRole { get }
+
+    /// `ElementRole.of` for the family's generic `cluster:` ids: a class diagram's are namespaces.
+    static var clusterRole: ElementRole { get }
+
+    /// The roles `DiagramSummary` counts for the family's diagrams, in order, with their English words.
+    static var summaryNouns: [SummaryNoun] { get }
+
+    /// The family's block of diagnostic codes (`DiagnosticCodeBlock`), the same in each of `MF1xxx` to
+    /// `MF4xxx`, as conformance/diagnostics.md's table of families reserves it; nil for the flowchart,
+    /// whose codes are the shared ones. A new family takes the next free block before it adds a code.
+    static var codeBlock: DiagnosticCodeBlock? { get }
+
+    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`, each in `codeBlock`.
+    static var codes: [DiagnosticCode] { get }
+
+    /// True once the family parses its diagrams. Until then the conformance runners count its oracle
+    /// fixtures as `unsupported-family`.
+    static var supported: Bool { get }
+
+    /// Whether the family draws `.transcript` itself (sequence diagrams); every other family is given
+    /// `.adaptive` for it.
+    static var hasTranscript: Bool { get }
+
+    /// The family's settings: its object of the frontmatter `config:` and of directives.
+    static func configSection() -> ConfigSection
+
+    /// `model`'s payload if it is this family's, else nil.
+    static func model(_ model: DiagramModel) -> Model?
+
+    /// `model` as a `DiagramModel`: the family's case.
+    static func wrap(_ model: Model) -> DiagramModel
+
+    /// Parses `context`'s source, which Mermaid detects as one of `mermaidIds` (`ParseContext.detected`
+    /// has the header word). Strict mode accepts and rejects as Mermaid 12.2.0 does; lenient mode skips
+    /// bad statements with a warning. An index out of range sets `context`'s fault.
+    static func parse(_ context: ParseContext) -> ParseResult
+
+    /// `Merfolk.scene` for `model`: measure, lay out and build the scene, or say why not. `prior` is the
+    /// streaming session's earlier adaptation, `now` the host's clock (Gantt charts' today line).
+    static func scene(
+        _ model: Model, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
+    ) -> SceneResult
+
+    /// `EstimatedSize.of` for `model`, before it is fitted to a width: counts only, no text measured.
+    static func estimate(_ model: Model, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize
+
+    /// `model` drawn in `direction` instead of its own, for the streaming session's direction hold. Only
+    /// called for a model whose `DiagramModel.direction` is not nil; a family with no direction keeps
+    /// the default, the model as it is.
+    static func withDirection(_ model: Model, _ direction: FlowDirection) -> Model
+
+    /// Each of `model`'s drawn texts, for `Families.longLabels`: one `LongLabels.check` per element, over
+    /// its range, in model order, then one over no range for the diagram-level texts (titles, axes,
+    /// sections).
+    static func longLabels(_ model: Model, _ labels: inout LongLabels)
+
+    /// The colours the family's scenes derive from others, for `ResolvedColors.scenePalette`, so host
+    /// colours reach them: none for most families.
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry]
+}
+
+extension DiagramFamily {
+    static var nodeRole: ElementRole { .node }
+    static var edgeRole: ElementRole { .edge }
+    static var clusterRole: ElementRole { .subgraph }
+    static var supported: Bool { true }
+    static var hasTranscript: Bool { false }
+
+    static func withDirection(_ model: Model, _ direction: FlowDirection) -> Model { model }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] { [] }
+
+    // What Families calls: the typed entry points above for a model of any family, nil when `model`
+    // is not this family's.
+
+    static func owns(_ model: DiagramModel) -> Bool { self.model(model) != nil }
+
+    static func sceneOf(
+        _ model: DiagramModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
+    ) -> SceneResult? {
+        guard let m = self.model(model) else { return nil }
+        return scene(m, measurer, theme, control, viewport: viewport, policy: ownPolicy(policy), prior: prior, now: now)
+    }
+
+    static func estimateOf(_ model: DiagramModel, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize? {
+        guard let m = self.model(model) else { return nil }
+        return estimate(m, viewport: viewport, policy: ownPolicy(policy))
+    }
+
+    static func withDirectionOf(_ model: DiagramModel, _ direction: FlowDirection) -> DiagramModel? {
+        guard let m = self.model(model) else { return nil }
+        return wrap(withDirection(m, direction))
+    }
+
+    static func longLabelsOf(_ model: DiagramModel, _ labels: inout LongLabels) -> Bool {
+        guard let m = self.model(model) else { return false }
+        longLabels(m, &labels)
+        return true
+    }
+
+    /// `policy` as the family draws it: `.transcript` is `.adaptive` unless `hasTranscript`.
+    static func ownPolicy(_ policy: LayoutPolicy) -> LayoutPolicy {
+        policy == .transcript && !hasTranscript ? .adaptive : policy
+    }
+}
+
+/// A family's block of diagnostic codes: `MFx<first>` to `MFx<first + size - 1>` in each thousand
+/// (`MF1xxx` syntax, `MF2xxx` differences from Mermaid, `MF3xxx` limits, `MF4xxx` styles). The first
+/// four families have a hundred each (sequence `MFx100`), the others twenty (pie `MFx500`); the shared
+/// codes are `MFx001` to `MFx099`.
+struct DiagnosticCodeBlock: Sendable, CustomStringConvertible {
+    let first: Int
+    let size: Int
+
+    init(_ first: Int, _ size: Int) {
+        self.first = first
+        self.size = size
+    }
+
+    /// Whether `code` is in this block, in any of the four thousands.
+    func contains(_ code: DiagnosticCode) -> Bool {
+        let units = Array(code.code.utf16)
+        guard units.count > 2, units[0] == 0x4D, units[1] == 0x46 else { return false }
+        var n = 0
+        for u in units.dropFirst(2) {
+            guard u >= 0x30, u <= 0x39, n < 100_000 else { return false }
+            n = n * 10 + Int(u - 0x30)
         }
+        let inThousand = n % 1000
+        return n >= 1000 && n <= 4999 && inThousand >= first && inThousand < first + size
     }
 
-    /// The family Mermaid's detector `id` means, or nil for a diagram type merfolk has no family for.
-    static func forMermaidId(_ id: String) -> DiagramFamily? {
-        for f in allCases where f.mermaidIds.contains(id) { return f }
-        return nil
-    }
+    /// Whether this block and `other` share a code.
+    func overlaps(_ other: DiagnosticCodeBlock) -> Bool { first < other.first + other.size && other.first < first + size }
+
+    /// `MFx500 to MFx519`, as conformance/diagnostics.md writes the block of each thousand.
+    var description: String { "MFx\(first) to MFx\(first + size - 1)" }
 }
 
 /// What `DiagramDetector.detect` found: the Mermaid detector `mermaidId` that matched (Mermaid's
@@ -73,7 +182,7 @@ enum DiagramFamily: String, CaseIterable {
 /// as its header.
 struct DetectedDiagram {
     let mermaidId: String
-    let family: DiagramFamily?
+    let family: (any DiagramFamily.Type)?
     let keywordStart: Int
     let keywordEnd: Int
 
@@ -171,7 +280,7 @@ enum DiagramDetector {
         while p < t.count && CharClasses.isJsSpace(t[p]) { p += 1 }
         for d in detectors {
             if !matches(d, t, p) { continue }
-            let family = DiagramFamily.forMermaidId(d.id)
+            let family = Families.forMermaidId(d.id)
             // The first word of the parser's text, for the family parser's header and for messages.
             var s = 0
             while s < text.count && CharClasses.isJsSpace(text[s]) { s += 1 }

@@ -3,12 +3,20 @@
 // Its parser is SankeyParser.swift, its model SankeyModel.swift, its layout SankeyLayout.swift
 // (d3-sankey) and its scene SankeyScene.swift. `Families` and `DiagramModel` call only what is below.
 
-enum SankeyFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum SankeyFamily: DiagramFamily {
+    typealias Model = SankeyModel
 
-    /// The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-    /// MF1680-MF1699, MF2680-MF2699, MF3680-MF3699, MF4680-MF4699.
+    static let diagramType = DiagramType.sankey
+    static let corpusName = "sankey"
+    static let mermaidIds: [String] = ["sankey"]
+    static let displayName = "Sankey diagram"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.node, "node", "nodes"), SummaryNoun(.link, "flow", "flows")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(680, 20)
+
+    static func model(_ model: DiagramModel) -> SankeyModel? { if case .sankey(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: SankeyModel) -> DiagramModel { .sankey(model) }
+
     static var codes: [DiagnosticCode] { [SankeyScene.circularLink] }
 
     /// The family's settings: the `sankey:` object of the frontmatter `config:` and of directives.
@@ -20,7 +28,7 @@ enum SankeyFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: SankeyModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         SankeyScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -37,5 +45,14 @@ enum SankeyFamily {
         guard let kept = SankeyScene.keptLinks(model, Control()) else { return ids }
         for k in model.links.indices where k < kept.count && kept[k] { ids.append(model.links[k].elementId) }
         return ids
+    }
+
+    static func longLabels(_ model: SankeyModel, _ labels: inout LongLabels) {
+        for n in model.nodes { labels.check(n.range, n.id) }
+        labels.check(nil, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        SankeyScene.derived(resolved, base)
     }
 }

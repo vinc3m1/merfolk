@@ -5,12 +5,20 @@
 // (Mermaid's getTasks), the time axis GanttAxis.swift (d3's ticks and time format), the layout
 // GanttLayout.swift and the scene GanttScene.swift. `Families` and `DiagramModel` call only what is below.
 
-enum GanttFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum GanttFamily: DiagramFamily {
+    typealias Model = GanttModel
 
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
+    static let diagramType = DiagramType.gantt
+    static let corpusName = "gantt"
+    static let mermaidIds: [String] = ["gantt"]
+    static let displayName = "Gantt chart"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.task, "task", "tasks"), SummaryNoun(.section, "section", "sections")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(520, 20)
+
+    static func model(_ model: DiagramModel) -> GanttModel? { if case .gantt(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: GanttModel) -> DiagramModel { .gantt(model) }
+
     static let codes: [DiagnosticCode] = GanttParser.codes + GanttScene.codes
 
     /// The `gantt:` settings of the frontmatter `config:` and of directives.
@@ -37,4 +45,14 @@ enum GanttFamily {
 
     /// Gantt charts have no direction: the model as it is.
     static func withDirection(_ model: GanttModel, _ direction: FlowDirection) -> GanttModel { model }
+
+    static func longLabels(_ model: GanttModel, _ labels: inout LongLabels) {
+        for t in model.tasks { labels.check(t.range, t.label) }
+        labels.check(nil, model.sections)
+        labels.check(nil, model.title, model.diagramTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        GanttScene.derived(resolved)
+    }
 }

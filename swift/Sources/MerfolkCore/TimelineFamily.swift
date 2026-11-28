@@ -4,14 +4,27 @@
 // TimelineModel.swift, the layout and scene TimelineScene.swift (Pele's timeline renderer, Mermaid's
 // redux-color section colours). `Families` and `DiagramModel` call only what is below.
 
-enum TimelineFamily {
+enum TimelineFamily: DiagramFamily {
+    typealias Model = TimelineModel
+
+    static let diagramType = DiagramType.timeline
+    static let corpusName = "timeline"
+    static let mermaidIds: [String] = ["timeline"]
+    static let displayName = "Timeline"
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.period, "period", "periods"),
+        SummaryNoun(.event, "event", "events"),
+        SummaryNoun(.section, "section", "sections"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(560, 20)
+
+    static func model(_ model: DiagramModel) -> TimelineModel? { if case .timeline(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: TimelineModel) -> DiagramModel { .timeline(model) }
+
     /// `MF1561`: an event (`: text`) before any time period, a TypeError in Mermaid's timeline DB.
     static var eventWithoutPeriod: DiagnosticCode { DiagnosticCode.family("MF1561") }
 
-    static let supported = true
-
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1600-MF1699, MF2600-MF2699, MF3600-MF3699, MF4600-MF4699.
     static var codes: [DiagnosticCode] { [eventWithoutPeriod] }
 
     /// The family's settings: the `timeline:` object of the frontmatter `config:` and of directives.
@@ -26,7 +39,7 @@ enum TimelineFamily {
     /// when that is narrower (Pele's `turnToFit`); after that (`prior`) the narrower of the two is kept.
     static func scene(
         _ model: TimelineModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         TimelineScene.scene(model, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
     }
@@ -55,6 +68,19 @@ enum TimelineFamily {
             accTitle: model.accTitle, accDescr: model.accDescr, frontmatterTitle: model.frontmatterTitle,
             themeVariables: model.themeVariables, disableMulticolor: model.disableMulticolor
         )
+    }
+
+    static func longLabels(_ model: TimelineModel, _ labels: inout LongLabels) {
+        for s in model.sections { labels.check(s.range, s.name) }
+        for p in model.periods {
+            labels.check(p.range, p.text)
+            for e in p.events { labels.check(e.range, e.text) }
+        }
+        labels.check(nil, model.title, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        TimelineScene.derived(resolved, dark)
     }
 }
 

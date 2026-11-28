@@ -29,16 +29,16 @@ struct RenderPipelineTests {
         #expect(d.accessibilityTitle == "Pipeline")
         #expect(d.accessibilityDescription == "Build then ship")
         #expect(d.accessibilityLabel == "Pipeline")
-        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }))
+        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }), location: .zero, viewFrame: .zero)
         #expect(a.link == "https://example.com/")
         #expect(a.linkTarget == "_blank")
         #expect(a.tooltip == "Docs")
         #expect(a.callback == nil)
-        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }))
+        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }), location: .zero, viewFrame: .zero)
         #expect(b.callback == "ship")
         #expect(b.callbackArguments == ["B", "2"])
         #expect(b.link == nil)
-        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }))
+        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }), location: .zero, viewFrame: .zero)
         #expect(c.link == nil && c.callback == nil)
         // Without accTitle the summary is the label.
         let plain = try #require(ready("flowchart TD\n  A --> B\n"))
@@ -147,9 +147,12 @@ struct RenderPipelineTests {
         #expect(label.minX >= edge.frame.minX && label.maxX <= edge.frame.maxX + 1e-9)
         #expect(label.width > 0.0 && label.height > 0.0)
         #expect(d.elements[0].labelFrame == nil)
-        let tap = MermaidTapEvent(edge)
+        let tap = MermaidTapEvent(edge, location: CGPoint(x: 15, y: 25), viewFrame: CGRect(x: 10, y: 20, width: 20, height: 40))
         #expect(tap.labelFrame == label)
         #expect(tap.frame == edge.frame)
+        #expect(tap.element == edge)
+        #expect(tap.location == CGPoint(x: 15, y: 25))
+        #expect(tap.viewFrame == CGRect(x: 10, y: 20, width: 20, height: 40))
     }
 
     @Test func aPieChartIsDescribedAsOneWithItsSlices() throws {

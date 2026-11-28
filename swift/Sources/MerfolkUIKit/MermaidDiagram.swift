@@ -55,44 +55,51 @@ public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConv
     public var description: String { "MermaidElement(\(id), \(kind), \"\(label)\")" }
 }
 
-/// A tap on a diagram element. merfolk never acts on it; the host decides, and a `click` link or
-/// callback in the source is only data here: merfolk never opens the link or runs anything.
+/// A tap on a diagram element (or an activation through VoiceOver). merfolk never acts on it; the
+/// host decides, and a `click` link or callback in the source is only data here: merfolk never opens
+/// the link or runs anything.
+///
+/// ``location`` and ``viewFrame`` are in the view's own points (``MermaidUIView``'s bounds; the
+/// SwiftUI `MermaidView`'s local space), under the zoom and scroll at the time of the tap, so a host
+/// can anchor a popover or a highlight without knowing the transform. The element's own geometry, in
+/// diagram points, is on ``element``. Mirrors merfolk-android's `MermaidTapEvent`.
 public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
-    public let id: String
-    public let kind: MermaidElementKind
-    public let label: String
-    public let sourceRange: SourceRange
-    /// The element's drawn extent in diagram points, unscaled.
-    public let frame: CGRect
-    /// An edge's label box in diagram points, or nil.
-    public let labelFrame: CGRect?
-    /// The node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or nil.
-    public let link: String?
-    /// The link's target as written (`_blank`, `_self`, `_parent`, `_top`), or nil.
-    public let linkTarget: String?
-    /// The node's `click` tooltip, or nil.
-    public let tooltip: String?
-    /// The callback the node's `click` names, or nil.
-    public let callback: String?
-    /// The callback's arguments, as Mermaid would pass them.
-    public let callbackArguments: [String]
+    /// The element tapped: its id, kind, role, label, frame and `click` data.
+    public let element: MermaidElement
+    /// Where the tap was, in view points; for a VoiceOver activation, the centre of ``viewFrame``.
+    public let location: CGPoint
+    /// The element's drawn extent in view points (it can reach past the view when zoomed in).
+    public let viewFrame: CGRect
 
-    public init(_ element: MermaidElement) {
-        id = element.id
-        kind = element.kind
-        label = element.label
-        sourceRange = element.sourceRange
-        frame = element.frame
-        labelFrame = element.labelFrame
-        link = element.link
-        linkTarget = element.linkTarget
-        tooltip = element.tooltip
-        callback = element.callback
-        callbackArguments = element.callbackArguments
+    package init(_ element: MermaidElement, location: CGPoint, viewFrame: CGRect) {
+        self.element = element
+        self.location = location
+        self.viewFrame = viewFrame
     }
 
+    /// ``element``'s id, such as `node:A`.
+    public var id: String { element.id }
+    public var kind: MermaidElementKind { element.kind }
+    public var role: ElementRole { element.role }
+    public var label: String { element.label }
+    public var sourceRange: SourceRange { element.sourceRange }
+    /// The element's drawn extent in diagram points, unscaled.
+    public var frame: CGRect { element.frame }
+    /// An edge's label box in diagram points, or nil.
+    public var labelFrame: CGRect? { element.labelFrame }
+    /// The node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or nil.
+    public var link: String? { element.link }
+    /// The link's target as written (`_blank`, `_self`, `_parent`, `_top`), or nil.
+    public var linkTarget: String? { element.linkTarget }
+    /// The node's `click` tooltip, or nil.
+    public var tooltip: String? { element.tooltip }
+    /// The callback the node's `click` names, or nil.
+    public var callback: String? { element.callback }
+    /// The callback's arguments, as Mermaid would pass them.
+    public var callbackArguments: [String] { element.callbackArguments }
+
     public var description: String {
-        "MermaidTapEvent(\(id), \(kind), \"\(label)\"" + (link.map { ", link=\($0)" } ?? "")
+        "MermaidTapEvent(\(id), \(kind), \"\(label)\" at (\(location.x), \(location.y))" + (link.map { ", link=\($0)" } ?? "")
             + (callback.map { ", callback=\($0)" } ?? "") + ")"
     }
 }

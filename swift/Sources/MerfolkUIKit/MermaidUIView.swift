@@ -674,7 +674,7 @@ public final class MermaidUIView: UIView {
     /// A tap at view point `point`, from the inner scroll view's tap gesture.
     func handleTap(at point: CGPoint) {
         guard let element = element(at: point, tolerance: tapTolerance) else { return }
-        fireTap(element)
+        fireTap(element, at: point)
     }
 
     /// The diagram settled at a new scale or scroll position.
@@ -695,8 +695,11 @@ public final class MermaidUIView: UIView {
         return d.hitTest(x: Double(p.x), y: Double(p.y), tolerance: Double(t))
     }
 
-    private func fireTap(_ element: MermaidElement) {
-        onTap?(MermaidTapEvent(element))
+    /// Tells the host of a tap at view point `point` on `element`; nil for a VoiceOver activation, at its centre.
+    private func fireTap(_ element: MermaidElement, at point: CGPoint? = nil) {
+        guard let onTap else { return }
+        let frame = diagramFit()?.toView(element.frame) ?? element.frame
+        onTap(MermaidTapEvent(element, location: point ?? CGPoint(x: frame.midX, y: frame.midY), viewFrame: frame))
     }
 
     // MARK: Accessibility

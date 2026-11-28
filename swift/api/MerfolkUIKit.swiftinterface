@@ -93,18 +93,45 @@ public struct MermaidElement : Swift::Hashable, Swift::Sendable, Swift::Identifi
   }
 }
 public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
-  public let id: Swift::String
-  public let kind: MerfolkUIKit::MermaidElementKind
-  public let label: Swift::String
-  public let sourceRange: MerfolkCore::SourceRange
-  public let frame: CoreFoundation::CGRect
-  public let labelFrame: CoreFoundation::CGRect?
-  public let link: Swift::String?
-  public let linkTarget: Swift::String?
-  public let tooltip: Swift::String?
-  public let callback: Swift::String?
-  public let callbackArguments: [Swift::String]
-  public init(_ element: MerfolkUIKit::MermaidElement)
+  public let element: MerfolkUIKit::MermaidElement
+  public let location: CoreFoundation::CGPoint
+  public let viewFrame: CoreFoundation::CGRect
+  public var id: Swift::String {
+    get
+  }
+  public var kind: MerfolkUIKit::MermaidElementKind {
+    get
+  }
+  public var role: MerfolkCore::ElementRole {
+    get
+  }
+  public var label: Swift::String {
+    get
+  }
+  public var sourceRange: MerfolkCore::SourceRange {
+    get
+  }
+  public var frame: CoreFoundation::CGRect {
+    get
+  }
+  public var labelFrame: CoreFoundation::CGRect? {
+    get
+  }
+  public var link: Swift::String? {
+    get
+  }
+  public var linkTarget: Swift::String? {
+    get
+  }
+  public var tooltip: Swift::String? {
+    get
+  }
+  public var callback: Swift::String? {
+    get
+  }
+  public var callbackArguments: [Swift::String] {
+    get
+  }
   public var description: Swift::String {
     get
   }

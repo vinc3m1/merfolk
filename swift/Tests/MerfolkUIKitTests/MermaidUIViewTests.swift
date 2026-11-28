@@ -109,6 +109,10 @@ struct MermaidUIViewTests {
         #expect(child.accessibilityActivate())
         #expect(taps.map(\.id) == ["node:C"])
         #expect(taps.first?.label == "Stadium")
+        // The event says where the element is in the view: an activation is at its centre.
+        #expect(taps.first?.viewFrame == center)
+        #expect(taps.first?.location == CGPoint(x: center.midX, y: center.midY))
+        #expect(taps.first?.element.frame == c.frame)
         window.isHidden = true
     }
 

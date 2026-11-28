@@ -19,6 +19,8 @@ on:
       - "conformance/**"
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
+      - "tools/check-parity.py"
+      - "tools/xfuzz/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -28,6 +30,8 @@ on:
       - "conformance/**"
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
+      - "tools/check-parity.py"
+      - "tools/xfuzz/**"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -53,6 +57,12 @@ jobs:
       - name: No transcendental maths in layout or scene code
         working-directory: .
         run: tools/check-float-ops.sh
+
+      # Swift constructs that have made the two cores disagree (String-keyed maps, unstable sorts,
+      # Int(Double), Character-based prefixes), each fixed or annotated with why it is safe.
+      - name: Parity lint of the Swift core
+        working-directory: .
+        run: python3 tools/check-parity.py
 
       - uses: actions/setup-java@v6
         with:
@@ -86,10 +96,55 @@ jobs:
           name: kotlin-reports
           path: kotlin/**/build/reports/
 
+  # The cross-language differential's per-push smoke, Kotlin half (tools/xfuzz/README.md): a fixed
+  # seed's generated diagrams, each run through every stage, as per-stage digests. The Swift job runs
+  # the same inputs and compares. Here, not in the Kotlin job, so the Swift job waits only for this.
+  xfuzz-inputs:
+    name: Differential smoke inputs (Kotlin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # compileSdk is 37.1; the runner image may not have that platform yet (the build configures the Android modules).
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Seed 1, 3,000 inputs of every family (MERFOLK_FAMILIES, when set, keeps them to some).
+      - name: Generate inputs and Kotlin digests
+        run: >-
+          ./gradlew :merfolk-core:xfuzzGenerate :merfolk-core:xfuzzDump --console=plain
+          -Pxfuzz.dir="$RUNNER_TEMP/xfuzz" -Pxfuzz.seed=1 -Pxfuzz.count=3000
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-smoke
+          path: |
+            ${{ runner.temp }}/xfuzz/inputs/
+            ${{ runner.temp }}/xfuzz/kotlin.tsv
+          retention-days: 3
+
   swift:
     name: Swift (core tests + iOS Simulator build)
     runs-on: macos-latest
     timeout-minutes: 30
+    # The differential smoke at the end needs the Kotlin half's inputs; the job still runs, without
+    # it, when that job failed.
+    needs: xfuzz-inputs
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
 
@@ -117,9 +172,29 @@ jobs:
       - name: Build the package (release, macOS)
         run: swift build -c release
 
-      # Runs MerfolkCore's unit and conformance tests on macOS.
+      # Runs MerfolkCore's unit and conformance tests on macOS (the scene digests of the harvested
+      # corpora too).
       - name: Test
         run: swift test
+
+      # The differential smoke, Swift half: the Kotlin job's inputs through the debug build above,
+      # every stage's digest compared with Kotlin's. A divergence fails with the inputs uploaded;
+      # `python3 tools/xfuzz/xfuzz.py replay <input>` shows what differs on a machine with both.
+      - name: Differential smoke (Swift against Kotlin)
+        if: ${{ needs.xfuzz-inputs.result == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name xfuzz-smoke --dir "$RUNNER_TEMP/xfuzz"
+          python3 tools/xfuzz/xfuzz.py --swift-config debug --skip-swift-build check-swift "$RUNNER_TEMP/xfuzz"
+
+      - name: Upload differential divergences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-smoke-divergences
+          path: ${{ runner.temp }}/xfuzz/divergences/
+          if-no-files-found: ignore
 
       # Builds the MerfolkFuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzer does not run here.
       - name: Build the fuzz harness

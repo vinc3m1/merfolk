@@ -8,6 +8,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T19:10-08:00 (the gates in `.github/workflows/gates.yml` instead of steps in ci.yml's jobs; the Swift performance gate on Linux; coverage and the iOS size gate nightly; the first mutation runs' results)
 - **Revised**: 2026-11-27T19:40-08:00 (the gates folded into this document: their rows in the overview table and the CI costs, the stage map's rule for their tools, the four workflows; `MERFOLK_CONFORMANCE_ONLY` beside `MERFOLK_FAMILIES`; the scheduled full CI run is weekly)
 - **Revised**: 2026-11-27T21:15-08:00 (after the first CI run: the iOS golden with Han characters checked only where the simulator draws them; the Gantt fuzz finding fixed, so fuzz triage no longer names it)
+- **Revised**: 2026-11-27T21:55-08:00 (the views' render loop: content identity, deadline and backing-store tests on Robolectric and the iOS Simulator)
 
 ## Overview
 
@@ -131,6 +132,8 @@ cd kotlin && ANDROID_SERIAL=emulator-5600 ./gradlew :merfolk-android:connectedDe
 ```
 
 ### iOS tests
+
+The views' render loop ([2026-11-27-view-render-loop.md](design/2026-11-27-view-render-loop.md)) is tested the same way on each platform: content identity (the design review's regression: a good diagram, then an unrelated broken source on the same view, leaves nothing of the first on screen, in accessibility or under a tap; an incomplete edit keeps it), the parse off the main thread with a cached first frame, the deadline and work budget, taps on pinned bands, culling, the bounded error and, on iOS, no backing store as big as a tall view. Android: `MermaidViewContentTest` and `RenderPipelineTest` (merfolk-android, Robolectric), `MermaidContentTest` (merfolk-compose, Robolectric, with a diagram taller than `Constraints` can hold); iOS: `ContentIdentityTests` and `RenderPipelineTests` (MerfolkUIKitTests). They are JVM and simulator unit tests, so they run in the Android modules job and the iOS job.
 
 The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -scheme Merfolk-Package -only-testing:MerfolkUIKitTests -only-testing:MerfolkGoldenTests`, about 90 s locally) and the demo's UI tests (`xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo`, 12 tests, about 10 minutes locally, more than half of it `testAListOfDiagramsScrollsAndRowsPanWithoutFights`) on an iPhone simulator of the iOS version in `swift/Goldens/RUNTIME` (26.2); without goldens to check, any iPhone simulator will do. Result bundles and golden differences are uploaded when a step fails.
 

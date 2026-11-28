@@ -134,7 +134,19 @@ MermaidView(textSoFar, isComplete: done)        // SwiftUI
 view.setSource(textSoFar, isComplete: done)     // MermaidUIView
 ```
 
-Rendering runs off the main thread, one render at a time; a newer text replaces any that is waiting. Before the first diagram the view reserves an estimated height. `onStateChange` (Android), `onMermaidStateChange` (SwiftUI) and `onStateChange` (UIKit) report the state: placeholder, ready, or failed with diagnostics.
+Parsing and rendering run off the main thread, one render at a time; a newer text replaces any that is waiting, and a render that takes more than 2 seconds fails (`MF3011`) rather than leaving the view waiting. Before the first diagram the view reserves an estimated height. `onStateChange` (Android), `onMermaidStateChange` (SwiftUI) and `onStateChange` (UIKit) report the state: placeholder, ready, or failed with diagnostics.
+
+In a list, give each row's view its message's id, so a recycled row never shows the previous message's diagram, even for a moment or behind an error; without one, a text that does not continue the previous one counts as a new diagram. The last good diagram is kept behind an error only for the same content.
+
+```kotlin
+Mermaid(message.text, isComplete = message.done, contentId = message.id)   // Compose
+view.setSource(message.text, message.done, contentId = message.id)        // MermaidView
+```
+
+```swift
+MermaidView(message.text, isComplete: message.done, contentID: message.id)  // SwiftUI
+view.setSource(message.text, isComplete: message.done, contentID: message.id)  // MermaidUIView
+```
 
 ## Theming
 

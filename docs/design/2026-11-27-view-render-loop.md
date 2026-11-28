@@ -1,0 +1,78 @@
+# The views' render loop: never block the UI, never show the wrong diagram
+
+- **Date**: 2026-11-27T21:55-08:00
+- **Status**: implemented in all four views (Android View, Compose, UIKit, SwiftUI), Kotlin first, then Swift
+- **Fixes**: the design review's findings 2, 3, 4 and 9 ([2026-11-27-fable-design-review.md](../research/2026-11-27-fable-design-review.md)), the owner's review's actions 1 and 6 ([2026-11-27-merfolk-astra-review.md](../research/2026-11-27-merfolk-astra-review.md)), and the robustness review's minor view items
+
+## What was wrong
+
+- The streaming session's parse ran on the main thread on every `setSource` that might complete a statement, and the whole prefix was parsed again for each one; the final, complete update parsed the same text the last streamed update had just parsed.
+- No render had a deadline or a work budget: a slow input left a placeholder and a busy thread for as long as it took. On iOS the work ran on Swift's shared cooperative pool.
+- A view kept its last good diagram behind any failure, whatever source drew it, so a recycled list row bound to another message could show (and read out, and take taps on) the previous message's diagram, indefinitely if the new one failed.
+- A very tall diagram got backing stores as big as the view on iOS (the view's own `draw(_:)`, the pinned overlay, the sharp detail view), about 70 MB each at 5,000 points; on Compose its semantics boxes could ask for more than `Constraints` can hold, and crashed.
+- Paths and CoreText lines were built on the main thread at first draw, by the view's current measurer (so a diagram laid out before a text-size change was drawn with the new sizes until the new layout arrived), and every op was drawn whatever the clip.
+- A tap on a pinned sequence header or Gantt column hit what the band covers, not the label drawn there.
+
+## The loop
+
+One render loop per view: `MermaidRenderLoop` (Kotlin, internal tier, shared by `MermaidView` and the Compose `Mermaid()`; Swift, internal, inside `MermaidUIView`, which the SwiftUI view wraps). Main thread only.
+
+- `setSource` records the newest source. If it is complete and its parse is in the parse cache, the stream takes it on the spot (no parse), and if its scene is cached too the diagram is shown on that frame: a list row scrolled back draws at once, as before.
+- Otherwise the next render takes it. One render is in flight at a time; it runs the stream's update (the parse) off the main thread, comes back to the main thread to show the placeholder's estimate, then runs measure, layout, scene and the renderer's preparation off the main thread. Only the newest source is parsed. A complete source that is skipped (a newer one came first) ends its stream, as processing it would have.
+- A render cancelled before its work finished puts the source it took back, so the next render parses it; one cancelled after the stream took the source finds the stream's newest request instead.
+- Android renders on `Dispatchers.Default`. iOS renders on a serial queue of its own (`RenderQueue`), so long synchronous work never holds a thread of the cooperative pool.
+
+## Deadline and work budget
+
+Each render (the parse, then measure, layout and scene) has a deadline of **2 seconds** of wall time and a **work budget of 50,000,000 units** (the core's `Control` units). The largest any of the 4,945 inputs of the performance gate uses is 573,861 units, so the budget is about 90 times that; the deadline is what a user would wait before taking the render for stuck. The deadline counts from when the work starts on its thread or queue, not while it waits behind another view's render.
+
+Past either, the core stops at its next check. A complete source fails: `MF3011` (new, "Stopped after the render deadline of 2000 ms") or the core's `MF3004`. A streaming source keeps what is on screen and tries again with the next text, as errors are held back while streaming. A stopped result (parse or scene) is never cached, and a parse stopped mid-way resets the stream's session, so the next update parses everything again. A complete source whose parse ran out of time is tried again on the next restart (a font change) or when the view is back in a window.
+
+Both values are internal constants (`RenderLimits`) for now; making them, and the caches, configurable belongs to the host-configuration work (finding 7).
+
+One limit stays: the core checks its `Control` once per statement while parsing, so a single statement that is itself slow (the quadratic Markdown emphasis lexing of finding 1) runs to its end before the deadline can stop it. It runs off the main thread, so the UI never waits; on iOS it does hold the render queue, and every view's next render waits behind it. Charging the lexer to `Control` (finding 1's fix) closes this.
+
+## Content identity
+
+A view's content is what one `MermaidStream` shows (its lineage). New content starts a new stream:
+
+- **with a content id** (`setSource(source, isComplete, contentId)` on Android, `setSource(_:isComplete:contentID:)` on UIKit, `Mermaid(source, contentId = …)` in Compose, `MermaidView(source, contentID: …)` in SwiftUI): when the id changes;
+- **without one**: when the source does not continue the previous one (does not start with it). Streaming text that grows is the same content; a different message, or an edit anywhere but the end, is new content.
+
+On new content the render in flight is dropped, and the state is a placeholder on that frame: the previous diagram, its accessibility nodes and its tap targets are gone before anything renders, and stay gone if the new source fails. The zoom and pan go back to the initial fit by the same rule. `clear()` does all of this and forgets the source, for a list row being recycled.
+
+Within one content nothing changes: a failed render keeps the last good diagram, as it always did (an editor's broken intermediate text keeps the diagram on screen). The rule lives in `MermaidRendering.next` and `pending` too, not only in the views: a diagram carries its stream's lineage, and it is kept behind an error, or shown while the next render runs, only for a request of the same lineage. So a host driving `MermaidRendering` itself gets the same guarantee.
+
+Without an id, an edit in the middle of the text (an editor) is new content: the diagram goes while the edit renders, and a broken edit shows the error alone. Hosts that edit in place pass an id (the document's) to keep the last good diagram across such edits.
+
+## Drawing
+
+- **Prepared with the scene.** The renderer's paths (Android `Path`, iOS `CGPath`) and text (Android `StaticLayout`s for styled lines, iOS `CTLine`s) are built off the main thread right after the scene, by the measurer that measured it, and kept with the scene in the scene cache (`PreparedScene`). A diagram draws with its own preparation, so a diagram laid out before a measurer change keeps its own text sizes until its replacement arrives. A diagram that came without one (a custom host's) is prepared on its first draw, as before.
+- **Culled.** Each prepared op has the box it can paint in (its outline grown by the stroke and a miter, its text box grown by a font size, a turned label's whole turning circle); ops outside the canvas's or context's clip are skipped. A zoomed-in diagram draws what shows.
+- **No full-size backing stores (iOS).** `MermaidUIView` no longer draws: its background is a layer colour, the default error is a small view of its own (at most 160 points, the message cut to a few lines), and its content mode is no longer `.redraw` (which gave the layer a backing store on every bounds change). The pinned overlay is as big as what shows of the view. The zoomed diagram is rasterised within the existing pixel budget (2048 x 2048 px), and the sharp detail view covers only what shows of the view inside its scrolling parent and window, grown toward the same budget so a little scrolling needs no new drawing.
+- **Compose constraints.** The semantics boxes are cut to 2^15 px a side, the layout to 2^24 px and the placeholder to what a fixed `Constraints` height can hold; a 260,000 px tall diagram used to crash with `Can't represent a width of 384 and height of 317775 in Constraints`.
+
+## Taps on pinned bands
+
+`DiagramFit.hitTest(diagram, x, y, tolerance, visibleLeft, visibleTop)` (both platforms, public, for custom views that draw the bands) maps a tap through the pin transform first: inside the pinned header it hits the header's element at the unshifted position, inside the pinned column the column's, and the corner where they meet hits nothing; what a band covers is never hit through it.
+
+## Smaller items
+
+- Android: running out of memory in a render fails that render (`MF9001`, "out of memory") and empties the caches instead of crashing the app; a `CoroutineExceptionHandler` catches what escapes the render's own guard. `MermaidView` saves its zoom and pan in instance state (for the same content). Caches are emptied on low memory (`ComponentCallbacks2`); iOS empties them on a memory warning.
+- iOS 16 follows the view's own text-size and appearance traits (`traitCollectionDidChange`), not the app-wide notification, so a parent's trait override reaches it; iOS 17 already registered for the two traits.
+- iOS: a `Date` that is not a finite time is no clock, and describing a target never traps (`Int64(now)` saturates as Kotlin's `toLong()` does).
+- The scene cache weighs text by its length (one unit per 16 code units), so scenes with long labels count for what they hold; the parse cache holds 64 sources and at most 100,000 code units.
+- A scroll-view callback that UIKit makes while `MermaidUIView` is being deallocated no longer reads its owner.
+
+## What did not change
+
+The streaming contract, the state model, the scene cache key, the core's arithmetic: every conformance fixture, scene digest, renderer golden and view golden is unchanged, on both platforms.
+
+## Tests
+
+- Android, Robolectric (`MermaidViewContentTest`): the review's regression (a good diagram, then an unrelated broken source: the diagram, its accessibility nodes and its tap target are gone on that frame and after the failure; then an incomplete edit of the same text keeps it), a content id across a mid-text edit, the parse off the main thread and a cached first frame, the deadline, a tap on the pinned participant row over a message, the saved zoom, culling, the bounded error. Compose (`MermaidContentTest`): the regression, an edit, a content id, a diagram taller than `Constraints` can hold (it crashed before). `RenderPipelineTest`: lineage, the parse cache, the deadline and budget, a stopped parse, a skipped complete update, text weight.
+- iOS Simulator (`ContentIdentityTests`): the same cases through `MermaidUIView` and the SwiftUI view, plus no full-size backing store for a 5,000-point diagram and a trait override of the text size; `RenderPipelineTests` as on Android, plus the clock guard.
+
+## History
+
+- 2026-11-27T21:55-08:00 — Written with the change.

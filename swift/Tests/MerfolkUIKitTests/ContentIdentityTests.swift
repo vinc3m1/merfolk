@@ -446,6 +446,65 @@ struct ContentIdentityTests {
         }
     }
 
+    @Test func aTapOnTheGanttPinnedColumnHitsTheTaskAndTheCornerHitsNothing() async throws {
+        let tasks = (1..<40).map { "  Task number \($0) :t\($0), after t\($0 - 1), 3d" }.joined(separator: "\n")
+        let view = MermaidUIView()
+        // In a scrolling parent, as in a list.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        let scroll = UIScrollView(frame: window.bounds)
+        root.view.addSubview(scroll)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            view.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            view.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            view.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+        ])
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.setSource(unique("gantt\n  dateFormat YYYY-MM-DD\n  section Work\n  Task number 0 :t0, 2024-01-01, 3d\n\(tasks)"))
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.hasStickyColumn && d.hasStickyHeader, "\(d.adaptations)")
+        let column = try #require(d.scene.stickyColumn)
+        let header = try #require(d.scene.stickyHeader)
+        let renderer = SceneRenderer(measurer: TestSupport.measurer)
+        // Scrolled sideways, the task names are pinned to the left of what shows, over the timeline.
+        let inner = view.scrollView
+        inner.contentOffset = CGPoint(x: min(600, inner.contentSize.width - inner.bounds.width), y: inner.contentOffset.y)
+        window.layoutIfNeeded()
+        let fit = try #require(view.diagramFit())
+        let dx = renderer.stickyColumnShift(d, fit: fit, visibleLeft: 0)
+        #expect(dx > 0, "the column is pinned")
+        // A task's name in the column, below the header.
+        let task = try #require(
+            d.elements.first { Double($0.frame.minY) > header.bottom && Double($0.frame.minX) <= column.right && $0.label.contains("Task number 7") }
+        )
+        let cx = (max(Double(task.frame.minX), column.left) + min(Double(task.frame.maxX), column.right)) / 2
+        let cy = Double(task.frame.midY)
+        let expected = try #require(d.hitTest(x: cx, y: cy, tolerance: 0))
+        let point = viewPoint(fit, cx + Double(dx), cy)
+        #expect(view.element(at: point, tolerance: 12)?.id == expected.id)
+        // The parent scrolls the header out of its place too: it is pinned at the top of what shows.
+        scroll.contentOffset = CGPoint(x: 0, y: viewPoint(fit, 0, header.bottom).y + 200)
+        window.layoutIfNeeded()
+        let visibleTop = scroll.contentOffset.y
+        let dy = renderer.stickyShift(d, fit: fit, visibleTop: visibleTop)
+        #expect(dy > 0, "the header is pinned")
+        let bandY = viewPoint(fit, 0, header.top + Double(dy) + (header.bottom - header.top) / 2).y
+        // The pinned header covers task rows: a tap on it, right of the column, never hits the task beneath.
+        let bandX = viewPoint(fit, column.right + Double(dx), 0).x + 60
+        let beneath = d.hitTest(x: Double(fit.toDiagram(CGPoint(x: bandX, y: bandY)).x), y: Double(fit.toDiagram(CGPoint(x: bandX, y: bandY)).y), tolerance: 0)
+        #expect(beneath?.id.hasPrefix("task:") == true, "a task beneath: \(String(describing: beneath))")
+        #expect(view.element(at: CGPoint(x: bandX, y: bandY), tolerance: 12)?.id.hasPrefix("task:") != true)
+        // The corner where it meets the column hits nothing.
+        let cornerX = viewPoint(fit, column.left + Double(dx) + (column.right - column.left) / 2, 0).x
+        #expect(view.element(at: CGPoint(x: cornerX, y: bandY), tolerance: 12) == nil)
+    }
 }
 
 @MainActor

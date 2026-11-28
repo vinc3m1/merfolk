@@ -44,5 +44,21 @@ struct ParseCacheTests {
         #expect(RenderPipeline.hasParse(text))
     }
 
+    @MainActor @Test func aMemoryWarningEmptiesBothCaches() throws {
+        _ = MermaidUIView()  // the first view registers the observer
+        #expect(RenderPipeline.observesMemoryWarnings)
+        let source = "flowchart TD\n  mw1 --> mw2\n%% \(UUID().uuidString)\n"
+        let request = try #require(MermaidStream().update(source, isComplete: true))
+        let key = MermaidRendering.key(request.core, TestSupport.measurer, MermaidStyle())
+        guard case .ready = RenderPipeline.render(request.core, key, TestSupport.measurer, MermaidStyle().theme(), Control()) else {
+            Issue.record("not ready")
+            return
+        }
+        #expect(RenderPipeline.hasParse(source))
+        #expect(RenderPipeline.cache.entry(key) != nil)
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        #expect(!RenderPipeline.hasParse(source))
+        #expect(RenderPipeline.cache.entry(key) == nil)
+    }
 }
 #endif

@@ -48,9 +48,15 @@ public final class MermaidUIView: UIView {
         }
     }
 
-    /// Called on the main thread when an element is tapped (or activated through VoiceOver).
+    /// Called on the main thread when an element is tapped (or activated through VoiceOver). With
+    /// none, VoiceOver offers no activation: the elements are not buttons or links.
     public var onTap: ((MermaidTapEvent) -> Void)? {
-        didSet { accessibilityChildren = nil }
+        didSet {
+            // The SwiftUI view sets a new closure on every update: only a handler coming or going
+            // changes the elements, and they are kept (VoiceOver's focus is on one of them).
+            guard (onTap == nil) != (oldValue == nil), let children = accessibilityChildren else { return }
+            for case let child as MermaidAccessibilityElement in children { child.accessibilityTraits = accessibilityTraits(for: child) }
+        }
     }
 
     /// Called on the main thread whenever ``state`` changes.
@@ -200,6 +206,9 @@ public final class MermaidUIView: UIView {
     /// The one render in flight, if any.
     private var task: Task<Void, Never>?
     private var accessibilityChildren: [UIAccessibilityElement]?
+    /// The VoiceOver element of each diagram element id, kept across renders so that the focus stays
+    /// on an element that is still there (a streamed diagram, a resize, a host update).
+    private var accessibilityElementsByID: [String: MermaidAccessibilityElement] = [:]
     private var lastLayoutSize = CGSize.zero
 
     public override init(frame: CGRect) {
@@ -735,26 +744,41 @@ public final class MermaidUIView: UIView {
     }
 
     /// One element per row of the scene's element table, in reading order. Frames are worked out
-    /// when asked, so they follow zoom and scroll.
+    /// when asked, so they follow zoom and scroll. An element whose id was there before keeps its
+    /// VoiceOver element (with its new frame and label), so the focus does not jump.
     private func buildAccessibilityChildren() -> [UIAccessibilityElement] {
-        guard let d = diagram else { return [] }
+        guard let d = diagram else {
+            accessibilityElementsByID = [:]
+            return []
+        }
         var children: [UIAccessibilityElement] = []
         children.reserveCapacity(d.elements.count)
+        var byID: [String: MermaidAccessibilityElement] = [:]
         for element in d.elements {
-            let child = MermaidAccessibilityElement(accessibilityContainer: self)
+            let child = accessibilityElementsByID[element.id] ?? MermaidAccessibilityElement(accessibilityContainer: self)
             child.owner = self
+            child.element = element
             child.diagramFrame = element.frame
             child.accessibilityLabel = element.label
             child.accessibilityIdentifier = element.id
-            child.accessibilityTraits = onTap != nil ? .button : .none
-            child.activate = { [weak self] in
-                guard let self, self.onTap != nil else { return false }
+            child.accessibilityTraits = accessibilityTraits(for: child)
+            child.activate = { [weak self, weak child] in
+                guard let self, self.onTap != nil, let element = child?.element else { return false }
                 self.fireTap(element)
                 return true
             }
+            byID[element.id] = child
             children.append(child)
         }
+        accessibilityElementsByID = byID
         return children
+    }
+
+    /// A link (an element with a `click` link) or a button when the host handles taps; nothing to
+    /// activate otherwise.
+    fileprivate func accessibilityTraits(for child: MermaidAccessibilityElement) -> UIAccessibilityTraits {
+        guard onTap != nil else { return .none }
+        return child.element?.link != nil ? .link : .button
     }
 
     /// `frame` (diagram points) in view points now, at least 12 points each way so a straight edge
@@ -820,6 +844,8 @@ public final class MermaidUIView: UIView {
 final class MermaidAccessibilityElement: UIAccessibilityElement {
     var activate: (() -> Bool)?
     weak var owner: MermaidUIView?
+    /// The diagram element it stands for, from the newest diagram.
+    var element: MermaidElement?
     /// The element's frame in diagram points.
     var diagramFrame = CGRect.zero
 

@@ -133,6 +133,35 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
+    @Test func voiceOverKeepsItsElementsAcrossHostUpdates() async throws {
+        let view = MermaidUIView()
+        view.onTap = { _ in }
+        view.setSource("flowchart TD\n  A[One] --> B[Two]\n  click B href \"https://example.com\"\n")
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let first = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        let a = try #require(first.first { $0.accessibilityIdentifier == "node:A" })
+        let b = try #require(first.first { $0.accessibilityIdentifier == "node:B" })
+        #expect(a.accessibilityTraits == .button)
+        #expect(b.accessibilityTraits == .link)
+        // A SwiftUI update sets a new closure every time: the same elements, so the focus stays.
+        view.onTap = { _ in }
+        let again = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(again.count == first.count && zip(again, first).allSatisfy { $0 === $1 })
+        // More of the same diagram keeps the elements whose ids are still there.
+        view.setSource("flowchart TD\n  A[One] --> B[Two]\n  click B href \"https://example.com\"\n  B --> C[Three]\n")
+        #expect(await waitUntil { view.diagram?.elements.contains { $0.id == "node:C" } == true })
+        let grown = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(grown.first { $0.accessibilityIdentifier == "node:A" } === a)
+        // With no handler there is nothing to activate.
+        view.onTap = nil
+        #expect(a.accessibilityTraits == .none)
+        #expect(b.accessibilityTraits == .none)
+        #expect(!a.accessibilityActivate())
+        window.isHidden = true
+    }
+
     @Test func aTapInASubgraphAwayFromItsNodesReturnsTheSubgraph() async throws {
         let view = MermaidUIView()
         var taps: [MermaidTapEvent] = []

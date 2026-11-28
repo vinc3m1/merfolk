@@ -2,10 +2,12 @@
 //
 // Each family is one `DiagramFamily` enum in its own file (FlowchartFamily.swift for flowcharts, one
 // <Name>Family.swift for each other family, such as SequenceFamily.swift or PieFamily.swift), with its
-// model in its own file (FlowchartModel.swift, then one <Name>Model.swift for each other family) and a
-// case of DiagramModel, and `all` lists them. Everything per family is derived from that list, so a
-// family adds code to its own files, a DiagramModel case and a line here (conformance/README.md,
-// "Adding a diagram family").
+// model in its own file (one <Name>Model.swift for each family but the flowchart) and a case of
+// DiagramModel, all in the family's folder (Families/Pie/ for PieFamily.swift and PieModel.swift), and
+// `all` lists them. The flowchart's model, FlowchartModel.swift, is in Api/ because it also defines
+// DiagramModel and the graph types other families share. Everything per family is derived from that
+// list, so a family adds code to its own files, a DiagramModel case and a line here
+// (conformance/README.md, "Adding a diagram family").
 
 enum Families {
     /// Every diagram family, in registry order: the order of `DiagnosticCode.all`'s family codes, of

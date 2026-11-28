@@ -4,9 +4,11 @@ package com.makeramen.merfolk.core
 //
 // Each family is one [DiagramFamily] object in its own file (FlowchartFamily.kt for flowcharts, one
 // <Name>Family.kt for each other family, such as SequenceFamily.kt or PieFamily.kt), with its model in
-// its own file (FlowchartModel.kt, then one <Name>Model.kt for each other family), and [ALL] lists
-// them. Everything per family is derived from that list, so a family adds code to its own files and a
-// line here (conformance/README.md, "Adding a diagram family").
+// its own file (one <Name>Model.kt for each family but the flowchart), all in the family's folder
+// (families/pie/ for PieFamily.kt and PieModel.kt), and [ALL] lists them. The flowchart's model,
+// FlowchartModel.kt, is in api/ because it also defines DiagramModel and the graph types other
+// families share. Everything per family is derived from that list, so a family adds code to its own
+// files and a line here (conformance/README.md, "Adding a diagram family").
 
 internal object Families {
     /**

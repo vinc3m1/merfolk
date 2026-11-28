@@ -40,6 +40,42 @@ public class ResolvedStyle(
     }
 }
 
+/**
+ * Classes' resolved declarations, each class resolved once, however many elements use it: a
+ * `classDef` of thousands of declarations on thousands of elements costs its declarations once.
+ * Exact: [ElementStyles.resolve] of an element's declarations is the [ElementStyles.merge] of its
+ * parts' resolutions. [declarations] gives a class's own.
+ */
+internal class ClassStyleCache(private val declarations: (String) -> List<String>) {
+    private val resolved = HashMap<String, ResolvedStyle>() // lookup only, never iterated
+
+    fun of(name: String): ResolvedStyle {
+        val known = resolved[name]
+        if (known != null) return known
+        val style = ElementStyles.resolve(declarations(name))
+        resolved[name] = style
+        return style
+    }
+}
+
+/**
+ * Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
+ * class's declarations onto every element of it; one `linkStyle` names many edges). Lists are the
+ * same when their code units are.
+ */
+internal class StyleListCache {
+    private val resolved = HashMap<List<String>, ResolvedStyle>() // lookup only, never iterated
+
+    fun resolve(declarations: List<String>): ResolvedStyle {
+        if (declarations.isEmpty()) return ResolvedStyle.NONE
+        val known = resolved[declarations]
+        if (known != null) return known
+        val style = ElementStyles.resolve(declarations)
+        resolved[declarations] = style
+        return style
+    }
+}
+
 @MerfolkInternal
 public object ElementStyles {
     private val NONE_COLOR = Rgba(0, 0, 0, 0)
@@ -82,6 +118,51 @@ public object ElementStyles {
             for (s in def.textStyles) out.add(FlowParser.jsTrim(s))
             return
         }
+    }
+
+    /**
+     * [under] with [over]'s values on top: what [resolve] gives for one list followed by another, from
+     * the two lists' resolutions, since each property is its last readable value.
+     */
+    internal fun merge(under: ResolvedStyle, over: ResolvedStyle): ResolvedStyle {
+        if (over.isEmpty) return under
+        if (under.isEmpty) return over
+        return ResolvedStyle(
+            over.fill ?: under.fill, over.stroke ?: under.stroke, over.strokeWidth ?: under.strokeWidth,
+            over.strokeDash ?: under.strokeDash, over.color ?: under.color, over.fontWeight ?: under.fontWeight,
+            over.italic ?: under.italic, over.fontSize ?: under.fontSize,
+        )
+    }
+
+    /** The flowchart's classes, each resolved once ([ClassStyleCache]): its getCompiledStyles. */
+    internal fun classStyles(model: FlowchartModel): ClassStyleCache = ClassStyleCache { name ->
+        val out = ArrayList<String>()
+        compile(model, name, out)
+        out
+    }
+
+    /** What [node] is drawn with: [node]'s declarations resolved, its classes' from [classes]. */
+    internal fun nodeStyle(model: FlowchartModel, node: FlowNode, classes: ClassStyleCache): ResolvedStyle {
+        var style = merge(classes.of(DEFAULT_CLASS), classes.of("node"))
+        for (c in node.classes) style = merge(style, classes.of(c))
+        return merge(style, resolve(node.styles))
+    }
+
+    /**
+     * What [edge] is drawn with: [edge]'s declarations resolved, each distinct list once ([lists]: one
+     * `linkStyle` names many edges); [defaults] is `linkStyle default`'s.
+     */
+    internal fun edgeStyle(edge: FlowEdge, classes: ClassStyleCache, defaults: ResolvedStyle, lists: StyleListCache): ResolvedStyle {
+        var style = ResolvedStyle.NONE
+        for (c in edge.classes) style = merge(style, classes.of(c))
+        return merge(merge(style, defaults), lists.resolve(edge.styles))
+    }
+
+    /** What [cluster] is drawn with: [cluster]'s declarations resolved. */
+    internal fun clusterStyle(cluster: FlowCluster, classes: ClassStyleCache): ResolvedStyle {
+        var style = ResolvedStyle.NONE
+        for (c in cluster.classes) style = merge(style, classes.of(c))
+        return merge(style, resolve(cluster.styles))
     }
 
     /** What [declarations] draw: each property's last readable value. */

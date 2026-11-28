@@ -110,6 +110,9 @@ enum RequirementScene {
 
     private static func boxes(_ model: RequirementModel) -> [NodeText] {
         var out: [NodeText] = []
+        // The parser copies a class's declarations onto each of its elements, as Mermaid's database
+        // does: each distinct list is resolved once.
+        let lists = StyleListCache()
         for r in model.requirements {
             var lines: [MarkdownText] = []
             lines.append(MarkdownText(text: "<<" + r.type + ">>", spans: []))
@@ -119,7 +122,7 @@ enum RequirementScene {
             if !r.risk.isEmpty { lines.append(display("Risk: " + r.risk)) }
             if !r.verifyMethod.isEmpty { lines.append(display("Verification: " + r.verifyMethod)) }
             let divided = !r.requirementId.isEmpty || !r.text.isEmpty || !r.risk.isEmpty
-            out.append(NodeText(lines: lines, style: ElementStyles.resolve(r.styles), divided: divided))
+            out.append(NodeText(lines: lines, style: lists.resolve(r.styles), divided: divided))
         }
         for e in model.elements {
             var lines: [MarkdownText] = []
@@ -127,7 +130,7 @@ enum RequirementScene {
             lines.append(display(e.name))
             if !e.type.isEmpty { lines.append(display("Type: " + e.type)) }
             if !e.docRef.isEmpty { lines.append(display("Doc Ref: " + e.docRef)) }
-            out.append(NodeText(lines: lines, style: ElementStyles.resolve(e.styles), divided: !e.type.isEmpty))
+            out.append(NodeText(lines: lines, style: lists.resolve(e.styles), divided: !e.type.isEmpty))
         }
         return out
     }
@@ -283,7 +286,7 @@ enum RequirementScene {
             layouts += 1
             if control.stopReason != nil { throw Failed(result: SceneResult(nil, [Merfolk.stopDiagnostic(control)])) }
             guard let layout = outcome.layout else {
-                throw Failed(result: SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")]))
+                throw Failed(result: SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(d.flow))]))
             }
             return Attempt(drawn: d, requests: requests, measured: measured, placed: placed, lineAt: lineAt, layout: layout, direction: direction, wrap: wrap)
         }

@@ -502,6 +502,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let tooManySubgraphs: MerfolkCore::DiagnosticCode
   public static let tooManyMessages: MerfolkCore::DiagnosticCode
   public static let tooManyMembers: MerfolkCore::DiagnosticCode
+  public static let labelTooLong: MerfolkCore::DiagnosticCode
   public static let invalidThemeColor: MerfolkCore::DiagnosticCode
   public static let invalidStyleValue: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode

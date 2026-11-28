@@ -78,7 +78,9 @@ public class StreamRequest internal constructor(
  * - **Direction holds.** The first request of a stream fixes the direction until the final update.
  * - A trailing `\r` is not a boundary until the next unit arrives (it may start a CRLF).
  * - A statement that would go over a [Limits] value is never in the cut (the parser stops before it),
- *   so its error shows only with the final update.
+ *   so its error shows only with the final update. A text past [Limits.maxSourceLength] parses to
+ *   nothing, so while it streams the session keeps the last request (or asks for an empty one) without
+ *   parsing, keeping or comparing more of the text than that request's.
  * - A stream ends at an update with `isFinal` true; the next update starts a new one.
  */
 @MerfolkPreview
@@ -114,6 +116,9 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
     }
 
     private fun step(source: String, isFinal: Boolean): StreamStep {
+        // The length the general step would parse: a trailing CR is left out of it (below).
+        val visibleLength = source.length - (if (source.endsWith('\r')) 1 else 0)
+        if (!isFinal && visibleLength > merfolk.limits.maxSourceLength) return overLimit(source)
         val previous = lastSource
         if (previous != null && source == previous && isFinal == lastFinal && current != null) return StreamStep.Unchanged
         val newStream = lastFinal
@@ -164,6 +169,22 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
             }
         }
         return emit(StreamRequest(text, false, parsed, shown, emptyList(), parsed.diagnostics, held))
+    }
+
+    /**
+     * The step for a streaming [source] past the source length limit: what the general step gives
+     * (its parse has no statements, so its cut is empty), but with no parse, and reading no more of
+     * [source] than the last request's text. The text is not kept: an oversized stream would otherwise
+     * cost its whole length at every update.
+     */
+    private fun overLimit(source: String): StreamStep {
+        val newStream = lastFinal
+        lastSource = null
+        lastFinal = false
+        if (newStream) heldDirection = null
+        val cur = current
+        if (!newStream && cur != null && !cur.isFinal && source.startsWith(cur.source)) return StreamStep.Unchanged
+        return emit(StreamRequest("", false, ParseResult(null, emptyList(), emptyList()), null, emptyList(), emptyList(), false))
     }
 
     private fun emit(request: StreamRequest): StreamStep {

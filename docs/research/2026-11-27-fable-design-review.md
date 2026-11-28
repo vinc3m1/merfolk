@@ -42,3 +42,4 @@ No code-execution path: no WebView or JavaScript engine, no network fetch, memor
 ## History
 
 - 2026-11-27T15:58-08:00 — Written from four Fable reviews and the owner's review of the same day.
+- 2026-11-27T23:45-08:00 — The core's part of findings 1 and 2 and Astra's action 5 done: the 2,000-character label cap (`MF3011`), Markdown lexing near-linear and charged to the work budget, `classDef`, journey and sequence-activation loops linear, too-large sizes as `MF3006`, over-limit sources rejected reading only the limit and streamed without copies. The Gantt parts and the views' deadline and parse-off-the-main-thread are separate.

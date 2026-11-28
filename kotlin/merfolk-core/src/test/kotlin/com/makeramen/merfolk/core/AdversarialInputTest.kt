@@ -1,0 +1,215 @@
+package com.makeramen.merfolk.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+// Inputs under the source length limit that once took seconds (the 2026-11-27 design review): each
+// is parsed in both modes and drawn as authored and fitted to a phone, in bounded time. Same cases,
+// in the same order, as swift/Tests/MerfolkCoreTests/AdversarialInputTests.swift.
+class AdversarialInputTest {
+    private fun md(body: String): String = "graph TD\nA[\"`$body`\"]"
+
+    private fun classDefs(header: String, node: (Int) -> String, nodes: Int, declaration: String = "stroke-width:1px"): String =
+        header + "\nclassDef c " + (0 until 1_400).joinToString(",") { declaration } + "\n" + (0 until nodes).joinToString("") { node(it) }
+
+    /** [edges] edges `aN-->bN`, then one `linkStyle` naming them all with [count] × [declaration]. */
+    private fun linkStyles(edges: Int, declaration: String, count: Int, default: Boolean = false): String =
+        "graph TD\n" + (0 until edges).joinToString("") { "a$it-->b$it\n" } +
+            (if (default) "linkStyle default " + (0 until count).joinToString(",") { declaration } + "\n" else "") +
+            "linkStyle " + (0 until edges).joinToString(",") + " " + (0 until count).joinToString(",") { declaration }
+
+    /**
+     * Each case, its source, and the most CPU time it may take in this test JVM, once its code is
+     * compiled (both parses and both scenes): about four times what it takes on an M5 Pro (3 to 57 ms,
+     * alone or in the whole suite), at least 100 ms, so a change that makes one several times slower
+     * fails. The 4,900-message sequence diagram costs its size, not its activations.
+     */
+    private class Case(val name: String, val source: String, val boundMs: Long = 100)
+
+    private val cases: List<Case> = listOf(
+        // Markdown labels: marked's rules scan ahead from every start on text that never closes. Cut to
+        // the label length limit before they are lexed; the lexer alone on the whole text is
+        // theLexerStaysNearLinearOnTextPastTheLimit.
+        Case("emphasis that never closes", md("**a ".repeat(12_000))),
+        Case("single emphasis", md("*a ".repeat(16_000))),
+        Case("underscores", md("_a ".repeat(16_000))),
+        Case("nested emphasis", md("*".repeat(20_000) + "a" + "*".repeat(20_000))),
+        Case("HTML comments never closed", md("<!--".repeat(12_000))),
+        Case("processing instructions", md("<?".repeat(20_000))),
+        Case("strikethrough never closed", md("~~a~ ".repeat(9_000))),
+        Case("links never closed", md("[a](".repeat(12_000))),
+        // A `"` or a backtick ends a flowchart Markdown string: these two are state descriptions.
+        Case("a link title of escaped quotes", "stateDiagram-v2\ns1: [a](x \"" + "\\\"".repeat(20_000)),
+        Case("code spans in link labels", "stateDiagram-v2\ns1: " + "[`a".repeat(15_000)),
+        Case("escapes", md("\\!".repeat(20_000))),
+        Case("URL trailing punctuation", md("www.a" + ")".repeat(40_000))),
+        Case("an address domain", md("a@" + "a.-".repeat(15_000))),
+        Case("autolink addresses", md("<a@".repeat(15_000))),
+        Case("address characters", md("~".repeat(45_000) + "a")),
+        Case("many long Markdown labels", "graph TD\n" + (0 until 20).joinToString("") { "n$it[\"`" + "**a ".repeat(600) + "`\"]\n" }),
+        Case("a state label read as Markdown", "stateDiagram-v2\ns1: " + "**a ".repeat(12_000)),
+        Case("a requirement text read as Markdown", "requirementDiagram\nrequirement r {\n  text: \"" + "**a ".repeat(12_000) + "\"\n}"),
+        // A label past the length limit is drawn cut.
+        Case("a long plain label", "graph TD\nA[\"" + "x ".repeat(24_000) + "\"]"),
+        // classDef with thousands of declarations on thousands of elements.
+        Case("flowchart classDef", classDefs("graph TD", { "n$it:::c\n" }, 1_900), 200),
+        // The class parser reads only colours in a classDef (no `stroke-width`).
+        Case("class diagram classDef", classDefs("classDiagram", { "class n$it:::c\n" }, 1_500, "fill:#fff"), 150),
+        Case("state classDef", classDefs("stateDiagram-v2", { "n$it\nclass n$it c\n" }, 1_200), 150),
+        Case("ER classDef", classDefs("erDiagram", { "n$it:::c\n" }, 1_900), 150),
+        Case("block classDef", classDefs("block-beta", { "n$it\nclass n$it c\n" }, 1_000), 150),
+        Case("requirement classDef", classDefs("requirementDiagram", { "element n$it {\n}\nclass n$it c\n" }, 700)),
+        // One linkStyle of thousands of declarations on hundreds of edges.
+        Case("linkStyle on many edges", linkStyles(490, "stroke:#000", 1_500), 150),
+        Case("linkStyle of widths on many edges", linkStyles(490, "stroke-width:1px", 1_000, default = true), 150),
+        // Journeys with thousands of actors.
+        Case("a task with thousands of actors", "journey\nsection S\nTask: 5: " + (0 until 7_000).joinToString(",") { "a$it" }, 150),
+        Case("many tasks with many actors", "journey\nsection S\n" + (0 until 300).joinToString("") { "T$it: 5: " + (0 until 20).joinToString(",") { a -> "a$a$it" } + "\n" }),
+        // Sequence diagrams with thousands of nested activations.
+        Case("nested activations", "sequenceDiagram\n" + "A->>+B: x\n".repeat(4_900), 200),
+        Case("activations between messages", "sequenceDiagram\n" + "activate B\nA->>B: x\n".repeat(2_400)),
+        Case("activations ended in the middle", "sequenceDiagram\nA->>B: x\n" + "activate A\nactivate B\n".repeat(1_100) + "A->>B: y\n" + "deactivate A\n".repeat(1_100), 150),
+        Case("activations and deactivations", "sequenceDiagram\n" + "A->>+B: x\nB-->>-A: y\n".repeat(2_300), 150),
+    )
+
+    /**
+     * Both parses and both scenes of [source]. Each parse must report no error, so a case that stops
+     * parsing (and so stops reaching the code it is for) fails instead of passing quickly.
+     */
+    private fun run(source: String) {
+        val merfolk = Merfolk()
+        var lenient: ParseResult? = null
+        for (mode in listOf(ParseMode.STRICT, ParseMode.LENIENT)) {
+            val parsed = merfolk.parse(source, mode)
+            assertTrue(parsed.diagnostics.none { it.severity == Severity.ERROR }, parsed.diagnostics.toString())
+            lenient = parsed
+        }
+        val model = assertNotNull(lenient?.model)
+        for (width in listOf(Double.POSITIVE_INFINITY, 358.0)) {
+            val result = merfolk.scene(model, TestTextMeasurer(), viewport = Viewport(WidthClass.of(width)), policy = LayoutPolicy.ADAPTIVE)
+            assertNotNull(result.scene, result.diagnostics.toString())
+        }
+    }
+
+    @Test
+    fun adversarialInputsStayFast() {
+        for (case in cases) {
+            assertTrue(case.source.length <= 50_000, "${case.name}: ${case.source.length} units")
+            // A first run outside the timing, so a case is not charged for loading and compiling code.
+            run(case.source)
+            val ms = cpuMillis(case.boundMs) { run(case.source) }
+            println("adversarial input: $ms ms for ${case.name}")
+            assertTrue(ms < case.boundMs, "took $ms ms on ${case.name}, bound ${case.boundMs}")
+        }
+    }
+
+    /**
+     * Markdown texts past the label length limit, which the parsers cut before lexing: the lexer itself
+     * on all of each, so a lexer that went back to scanning ahead from every delimiter fails here.
+     */
+    private val lexerCases: List<Pair<String, String>> = listOf(
+        "emphasis that never closes" to "**a ".repeat(12_000),
+        "single emphasis" to "*a ".repeat(16_000),
+        "underscores" to "_a ".repeat(16_000),
+        "nested emphasis" to "*".repeat(20_000) + "a" + "*".repeat(20_000),
+        "HTML comments never closed" to "<!--".repeat(12_000),
+        "processing instructions" to "<?".repeat(20_000),
+        "strikethrough never closed" to "~~a~ ".repeat(9_000),
+        "links never closed" to "[a](".repeat(12_000),
+        "images never closed" to "![a](".repeat(9_600),
+        "a link title of escaped quotes" to "[a](x \"" + "\\\"".repeat(20_000),
+        "code spans in link labels" to "[`a".repeat(15_000),
+        "escapes" to "\\!".repeat(20_000),
+        "URL trailing punctuation" to "www.a" + ")".repeat(40_000),
+        "an address domain" to "a@" + "a.-".repeat(15_000),
+        "autolink addresses" to "<a@".repeat(15_000),
+        "address characters" to "~".repeat(45_000) + "a",
+    )
+
+    @Test
+    fun theLexerStaysNearLinearOnTextPastTheLimit() {
+        for ((name, text) in lexerCases) {
+            assertTrue(text.length in 40_000..50_000, "$name: ${text.length} units")
+            val out = StringBuilder()
+            MarkedInline.lex(text, out, ArrayList())
+            out.setLength(0)
+            // 1 to 20 ms each here; quadratic scanning takes seconds.
+            val ms = cpuMillis(100) { MarkedInline.lex(text, out, ArrayList()) }
+            println("adversarial lexer input: $ms ms for $name")
+            assertTrue(ms < 100, "took $ms ms on $name")
+            assertTrue(out.isNotEmpty(), name)
+        }
+    }
+
+    @Test
+    fun aLabelPastTheLimitIsDrawnCutWithAWarning() {
+        val source = "graph TD\nA[\"" + "x".repeat(2_500) + "\"]\nB[\"" + "y".repeat(2_000) + "\"]"
+        for (mode in listOf(ParseMode.STRICT, ParseMode.LENIENT)) {
+            val parsed = Merfolk().parse(source, mode)
+            val warnings = parsed.diagnostics.filter { it.code == DiagnosticCode.LABEL_TOO_LONG }
+            assertEquals(1, warnings.size, parsed.diagnostics.toString())
+            assertEquals(Severity.WARNING, warnings[0].severity)
+            assertEquals("A label is longer than the limit of 2000 characters; it is drawn cut, ending in …", warnings[0].message)
+            assertEquals(9, warnings[0].range.start)
+        }
+        val model = assertNotNull(Merfolk().parse(source).model) as FlowchartModel
+        // The model keeps the whole text.
+        assertEquals(2_500, model.nodes[0].label.length)
+        val scene = assertNotNull(Merfolk().scene(model, TestTextMeasurer()).scene)
+        val texts = ArrayList<String>()
+        fun collect(ops: List<DrawOp>) {
+            for (op in ops) {
+                if (op is DrawOp.Text) texts.add(op.text)
+                if (op is DrawOp.Group) collect(op.ops)
+            }
+        }
+        collect(scene.ops)
+        assertEquals("x".repeat(1_999) + "…", texts.first { it.startsWith("x") })
+        assertEquals("y".repeat(2_000), texts.first { it.startsWith("y") })
+        // A surrogate pair at the cut is kept whole or left out, never split.
+        assertEquals("a".repeat(1_998) + "…", TextRequest("a".repeat(1_998) + "😀".repeat(10), 16.0).text)
+        assertEquals("a".repeat(1_997) + "😀…", TextRequest("a".repeat(1_997) + "😀".repeat(10), 16.0).text)
+    }
+
+    @Test
+    fun aMarkdownLabelIsLexedOnlyToTheLimit() {
+        val parsed = Merfolk().parse(md("**bold** " + "x".repeat(3_000)))
+        assertTrue(parsed.diagnostics.any { it.code == DiagnosticCode.LABEL_TOO_LONG })
+        val node = (assertNotNull(parsed.model) as FlowchartModel).nodes[0]
+        assertEquals(2_000 - "**".length * 2, node.label.length)
+        assertTrue(node.label.endsWith("x…"))
+        assertEquals(listOf(TextSpan(0, 4, TextStyle(700, false))), node.labelSpans)
+    }
+
+    @Test
+    fun theLexerChargesTheWorkBudget() {
+        // One unit per unit of a Markdown label's text, where the parser reads it: a budget that the
+        // statements alone fit stops on the label.
+        val source = md("**a ".repeat(500))
+        val used = Control()
+        Merfolk().parse(source, control = used)
+        val withoutLabel = Control()
+        Merfolk().parse("graph TD\nA[\"`a`\"]", control = withoutLabel)
+        assertTrue(used.workUsed >= withoutLabel.workUsed + 1_900, "${used.workUsed} and ${withoutLabel.workUsed}")
+        val tight = Control(workBudget = withoutLabel.workUsed + 100)
+        val stopped = Merfolk().parse(source, control = tight)
+        assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), stopped.diagnostics.map { it.code })
+    }
+
+    @Test
+    fun anOversizedSourceIsRejectedReadingOnlyTheLimit() {
+        val huge = "graph TD\n" + "x".repeat(20_000_000)
+        val ms = cpuMillis(100) {
+            val r = Merfolk().parse(huge)
+            assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), r.diagnostics.map { it.code })
+            assertEquals("The source is longer than the limit of 50000 characters", r.diagnostics[0].message)
+            assertEquals(SourceRange(50_000, 50_001, 2, 49_992, 2, 49_993), r.diagnostics[0].range)
+        }
+        assertTrue(ms < 100, "took $ms ms")
+        // A surrogate pair at the limit is the character past it, whole.
+        val pair = "x".repeat(10) + "😀"
+        assertEquals(SourceRange(10, 12, 1, 11, 1, 13), Merfolk(Limits(maxSourceLength = 10)).parse(pair).diagnostics[0].range)
+    }
+}

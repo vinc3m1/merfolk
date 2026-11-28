@@ -7,6 +7,8 @@ package com.makeramen.merfolk.core
 // Kotlin and Swift. Parse, layout and scene charge units at loop level:
 //
 //  - parse: one unit per token lexed plus one per statement loop step, charged once per statement;
+//    and one unit per UTF-16 unit of a Markdown label's inline lexing where a parser reads it
+//    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing;
 //  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
 //    when adapting, one unit per first-batch request before each label re-wrap, and the second
 //    round's requests before measuring them, with a check after;

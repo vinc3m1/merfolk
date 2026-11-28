@@ -115,10 +115,16 @@ final class SeqActivationGeo {
     var startx = 0.0
     var starty: Double?
     var stopx = 0.0
-    var stopy: Double?
     var endY = 0.0
     var drawn = false
     var depth = 0
+
+    /// The least `startx` and the greatest `stopx` of this activation and those under it on its actor.
+    var lowest = 0.0
+    var highest = 0.0
+
+    /// The first bounds update (``SequenceLayout``'s log of them) not yet in `starty`.
+    var since = 0
 
     init(_ actor: Int) { self.actor = actor }
 }
@@ -238,14 +244,52 @@ final class SequenceLayout {
             starty = minOf2(starty, sy - n * m)
             stopy = maxOf2(stopy, ey + n * m)
         }
-        for a in activations {
+        // Mermaid updates every open activation too: activation k (from 0) takes sy - n * m into its
+        // starty and ey + n * m into its stopy, with n = -k, and the diagram's startx and stopx take
+        // sx - n * m and ex + n * m. Done that way, thousands of nested activations cost the square of
+        // their number. So: the diagram's extremes are activation 0's (m is 0 to 1,000, so n = -k
+        // only moves sx right and ex left); each activation's starty is applied when it is read or
+        // its k changes (`settle`), from the least sy logged since, which is exact (adding the same
+        // n * m keeps the order); its stopy is never read.
+        if !activations.isEmpty {
             cnt += 1
             let n = Double(sequenceItems.count - cnt + 1)
-            a.starty = minOf2(a.starty, sy - n * m)
-            a.stopy = maxOf2(a.stopy, ey + n * m)
             startx = minOf2(startx, sx - n * m)
             stopx = maxOf2(stopx, ex + n * m)
+            logY(sy)
         }
+    }
+
+    // The sy of every bounds update while an activation is open, and the indices of its suffix
+    // minima (values rising), so the least sy since any update is a binary search.
+    private var yLog: [Double] = []
+    private var minima: [Int] = []
+
+    private func logY(_ sy: Double) {
+        while let last = minima.last, !(yLog[last] < sy) { minima.removeLast() }
+        minima.append(yLog.count)
+        yLog.append(sy)
+    }
+
+    /// The least sy logged at or after update `from`, or nil when none was.
+    private func leastY(_ from: Int) -> Double? {
+        if from >= yLog.count { return nil }
+        var lo = 0
+        var hi = minima.count - 1
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if minima[mid] >= from { hi = mid } else { lo = mid + 1 }
+        }
+        return yLog[minima[lo]]
+    }
+
+    /// Applies the updates since `act`'s last to its starty, as activation `k` (its place among the open ones).
+    private func settle(_ act: SeqActivationGeo, _ k: Int) {
+        if let least = leastY(act.since) {
+            let n = Double(-k)
+            act.starty = minOf2(act.starty, least - n * conf0.boxMargin)
+        }
+        act.since = yLog.count
     }
 
     private func insert(_ sx0: Double, _ sy0: Double, _ ex0: Double, _ ey0: Double) {
@@ -292,19 +336,32 @@ final class SequenceLayout {
         }
     }
 
-    private func actorActivations(_ id: Int) -> Int {
-        var n = 0
-        for a in activations where a.actor == id { n += 1 }
-        return n
+    /// Each actor's open activations, oldest first: Mermaid ends an actor's latest, so each is a stack.
+    private var stacks: [[SeqActivationGeo]] = []
+
+    private func actorActivations(_ id: Int) -> Int { id >= 0 && id < stacks.count ? stacks[id].count : 0 }
+
+    /// Opens `act`: on its actor's stack, with the extremes of the stack so far, and last among the open ones.
+    private func push(_ act: SeqActivationGeo) {
+        guard act.actor >= 0 && act.actor < stacks.count else { return }
+        act.lowest = act.startx
+        act.highest = act.stopx
+        if let under = stacks[act.actor].last {
+            act.lowest = min(under.lowest, act.startx)
+            act.highest = max(under.highest, act.stopx)
+        }
+        act.since = yLog.count
+        stacks[act.actor].append(act)
+        activations.append(act)
     }
 
     /// activationBounds: the lifeline's x and the stacked activations on it.
     private func activationBounds(_ a: SeqActorGeo) -> (Double, Double) {
         var left = a.x + a.width / 2.0 - 1.0
         var right = a.x + a.width / 2.0 + 1.0
-        for act in activations where act.actor == a.index {
-            left = min(left, act.startx)
-            right = max(right, act.stopx)
+        if a.index >= 0 && a.index < stacks.count, let top = stacks[a.index].last {
+            left = min(left, top.lowest)
+            right = max(right, top.highest)
         }
         return (left, right)
     }
@@ -313,6 +370,7 @@ final class SequenceLayout {
         let conf = conf0
         for i in 0..<model.participants.count {
             actors.append(SeqActorGeo(i))
+            stacks.append([])
             byId[Array(model.participants[i].id.utf16)] = i
         }
         for i in 0..<model.boxes.count { boxes.append(SeqBoxGeo(i)) }
@@ -667,7 +725,7 @@ final class SequenceLayout {
                     let act = SeqActivationGeo(a.index)
                     act.startx = x
                     act.stopx = x + conf.activationWidth
-                    activations.append(act)
+                    push(act)
                 }
             case .activeEnd:
                 _ = endActivation(e.from)
@@ -702,18 +760,20 @@ final class SequenceLayout {
             }
         }
         activations.removeAll()
+        for k in stacks.indices { stacks[k].removeAll() }
         return loops
     }
 
     /// endActivation: the actor's latest activation (Mermaid's `splice(lastIndexOf)`, which takes the last one when there is none).
     private func endActivation(_ id: String?) -> SeqActivationGeo? {
-        if activations.isEmpty { return nil }
+        guard var target = activations.last else { return nil }
+        // The actor's latest is the top of its stack; the last open one is the top of its actor's.
+        if let a = actor(id), a.index >= 0, a.index < stacks.count, let top = stacks[a.index].last { target = top }
         var i = activations.count - 1
-        if let a = actor(id) {
-            var last = -1
-            for k in 0..<activations.count where activations[k].actor == a.index { last = k }
-            if last >= 0 { i = last }
-        }
+        while i > 0 && activations[i] !== target { i -= 1 }
+        // It and those after it change places: their starty takes the updates at their old ones.
+        for k in i..<activations.count { settle(activations[k], k) }
+        if target.actor >= 0 && target.actor < stacks.count { _ = stacks[target.actor].popLast() }
         return activations.remove(at: i)
     }
 
@@ -849,7 +909,7 @@ final class SequenceLayout {
         act.startx = x
         act.starty = verticalPos + 2.0
         act.stopx = x + conf0.activationWidth
-        activations.append(act)
+        push(act)
     }
 
     private func activeEnd(_ e: SequenceEvent, _ at: Double) -> SeqActivationGeo? {

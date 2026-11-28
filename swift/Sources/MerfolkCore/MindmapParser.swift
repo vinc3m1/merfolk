@@ -654,7 +654,7 @@ final class MindmapParser {
         }
         idCount[id] = seen
         let label = utf16String(descr)
-        let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)))
+        let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)), ctx.control)
         let index = nodes.count
         nodes.append(
             MindmapNode(

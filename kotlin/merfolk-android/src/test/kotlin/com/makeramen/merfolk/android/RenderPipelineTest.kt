@@ -188,7 +188,7 @@ class RenderPipelineTest {
     @Test
     fun aDiagramThatCannotBeLaidOutFailsAndIsNeverCached() {
         // A label 999,999 wide is a valid measurement, but the node around it is wider than the
-        // layout takes (1e6): the scene is an internal error, and a failure is never cached.
+        // layout takes (1e6): the diagram is too large to lay out, and a failure is never cached.
         val huge = object : TextMeasurer {
             override val fingerprint: String = "huge"
 
@@ -198,7 +198,7 @@ class RenderPipelineTest {
         val source = "flowchart TD\n  huge1 --> huge2\n"
         val builds = MermaidDebug.sceneBuilds
         val failed = RenderPipeline.renderComplete(source, huge, style) as RenderResult.Failed
-        assertEquals(listOf(DiagnosticCode.INTERNAL_ERROR), failed.diagnostics.map { it.code })
+        assertEquals(listOf(DiagnosticCode.TOO_LARGE_TO_LAY_OUT), failed.diagnostics.map { it.code })
         val request = assertNotNullAnd(MermaidStream().update(source, true)).core
         assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, huge, style)))
         assertTrue(RenderPipeline.renderComplete(source, huge, style) is RenderResult.Failed)

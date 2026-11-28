@@ -118,6 +118,12 @@ public class DiagnosticCode private constructor(
          */
         public val TOO_LARGE_TO_LAY_OUT: DiagnosticCode = DiagnosticCode("MF3006")
 
+        /**
+         * A label is longer than the label length limit (2,000 UTF-16 units); it is drawn cut to its
+         * first 1,999 and `…`. A warning, in both modes; the model keeps the whole text.
+         */
+        public val LABEL_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3011")
+
         /** A cluster would be nested deeper than [Limits.maxSubgraphDepth]. */
         public val SUBGRAPHS_TOO_DEEP: DiagnosticCode = DiagnosticCode("MF3007")
 
@@ -149,7 +155,7 @@ public class DiagnosticCode private constructor(
                 UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
-                CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS,
+                CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS, LABEL_TOO_LONG,
                 INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
             ) + Families.familyCodes
         }

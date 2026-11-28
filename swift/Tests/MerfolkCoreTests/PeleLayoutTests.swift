@@ -280,6 +280,22 @@ struct PeleLayoutTests {
         #expect(rejected(nodes, [CEdge(0, 1)], negativeHeadRoom).contains("spacing"))
     }
 
+    @Test func sizesPastTheCapAreTooLargeAndOthersInvalid() {
+        // Finite sizes past 1e6 are a diagram too large to lay out (MF3006); NaN, infinite or
+        // negative ones are a bug (MF9001).
+        let (nodes, _) = simple()
+        let wide = rejected(nodes, [CEdge(0, 1, 1, 2e6)])
+        #expect(LayoutValidation.isTooLarge(wide), "\(wide)")
+        let spaced = rejected(nodes, [CEdge(0, 1)], LayeredOptions(nodeSep: 50.0, edgeSep: 16.0, rankSep: 2e6, portSep: 20.0))
+        #expect(LayoutValidation.isTooLarge(spaced), "\(spaced)")
+        let (big, edges) = simple()
+        big[0].w = 1e6 + 1.0
+        #expect(LayoutValidation.isTooLarge(rejected(big, edges)))
+        big[0].h = -1.0
+        #expect(!LayoutValidation.isTooLarge(rejected(big, edges)))
+        #expect(!LayoutValidation.isTooLarge(rejected(nodes, [CEdge(0, 1, 1, Double.infinity)])))
+    }
+
     @Test func aCallersGroupsAndOrderOnlyAreRejected() {
         // Only the compound layout sets these, per group. A caller's could index out of range
         // (`of` 5 in a graph of 3), loop for ever (groups that are each other's parent) or return

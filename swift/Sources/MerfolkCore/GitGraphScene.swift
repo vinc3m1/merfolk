@@ -184,7 +184,7 @@ enum GitGraphScene {
     }
 
     /// Whether a commit's id is drawn: Mermaid draws none for a cherry-pick, nor for a merge without its own id.
-    private static func labelled(_ model: GitGraphModel, _ c: GitCommit) -> Bool {
+    static func labelled(_ model: GitGraphModel, _ c: GitCommit) -> Bool {
         model.config.showCommitLabel && c.type != .cherryPick && (c.type != .merge || c.customId)
     }
 

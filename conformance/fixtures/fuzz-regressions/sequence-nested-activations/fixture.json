@@ -1,0 +1,11 @@
+{
+  "description": "60 nested activations: every message and bounds update walked all the open ones, quadratic in them (the 2026-11-27 design review).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

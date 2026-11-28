@@ -261,9 +261,7 @@ internal class FlowParser(
 
     fun parse(): ParseResult {
         if (source.length > limits.maxSourceLength) {
-            val message = "The source is ${source.length} characters long; the limit is ${limits.maxSourceLength}"
-            val range = plainRange(source, limits.maxSourceLength, source.length)
-            diagnostics.add(Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, message, range))
+            diagnostics.add(ParseContext.sourceTooLongDiagnostic(source, limits.maxSourceLength))
             return ParseResult(null, diagnostics, statements)
         }
         val s = prepared ?: MermaidSource(source)
@@ -989,7 +987,7 @@ internal class FlowParser(
         val styleClass = parseStyleClass()
         if (failure != null) return null
         if (markdown != null) {
-            val drawn = MarkdownLabel.parse(cleanLabel(markdown))
+            val drawn = MarkdownLabel.parse(cleanLabel(markdown), control)
             return VertexRef(id, drawn.text, shape, start, end, null, markdown, drawn.spans, styleClass)
         }
         return VertexRef(id, label, shape, start, end, null, null, emptyList(), styleClass)
@@ -1416,7 +1414,7 @@ internal class FlowParser(
         if (label != null) {
             if (data.markdown) {
                 // Kept as written, as Mermaid holds it; drawn as its Markdown says.
-                val drawn = MarkdownLabel.parse(cleanLabel(label))
+                val drawn = MarkdownLabel.parse(cleanLabel(label), control)
                 entry.label = drawn.text
                 entry.markdown = label
                 entry.spans = drawn.spans
@@ -1535,7 +1533,7 @@ internal class FlowParser(
                 spans = emptyList()
                 if (link.markdown && raw != null) {
                     val source = if (link.labelStart < 0) raw else jsTrim(slice(link.labelStart, link.labelEnd))
-                    val drawn = MarkdownLabel.parse(cleanLabel(source))
+                    val drawn = MarkdownLabel.parse(cleanLabel(source), control)
                     markdown = source
                     label = drawn.text.ifEmpty { null }
                     spans = drawn.spans
@@ -2166,6 +2164,10 @@ internal class FlowParser(
      */
     private fun commitLinkStyle(st: StyleStatement): Boolean {
         val interpolate = st.interpolate
+        // The declarations every named edge takes, made once: one list shared by the statement's edges,
+        // so a statement of thousands of declarations on thousands of edges costs its declarations once
+        // here and in the scene (StyleListCache).
+        var edgeList: List<String>? = null
         for (pass in 0..1) {
             if (pass == 0 && interpolate == null) continue
             if (pass == 1 && st.styles.isEmpty()) continue
@@ -2188,12 +2190,16 @@ internal class FlowParser(
                 if (pass == 0) {
                     edgeInterpolate[index] = interpolate
                 } else {
-                    val styles = ArrayList(st.styles)
-                    var fill = false
-                    for (d in styles) {
-                        if (d.startsWith("fill")) fill = true
+                    val styles = edgeList ?: run {
+                        val list = ArrayList(st.styles)
+                        var fill = false
+                        for (d in list) {
+                            if (d.startsWith("fill")) fill = true
+                        }
+                        if (!fill) list.add("fill:none")
+                        edgeList = list
+                        list
                     }
-                    if (!fill) styles.add("fill:none")
                     edgeStyles[index] = styles
                 }
             }
@@ -2284,7 +2290,7 @@ internal class FlowParser(
         if (markdown == null) {
             blocks.add(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
         } else {
-            val drawn = MarkdownLabel.parse(cleanLabel(markdown))
+            val drawn = MarkdownLabel.parse(cleanLabel(markdown), control)
             blocks.add(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
         }
         openDepth++

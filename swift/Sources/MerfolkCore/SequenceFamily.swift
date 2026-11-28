@@ -57,7 +57,7 @@ enum SequenceFamily {
             do {
                 result = try sceneWith(model, Test(), true, theme, control, viewport, policy)
             } catch {
-                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
             }
         }
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

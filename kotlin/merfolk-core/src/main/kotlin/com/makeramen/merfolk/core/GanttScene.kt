@@ -131,7 +131,7 @@ internal object GanttScene {
             geometry = try {
                 layout(model, schedule, GanttMeasure(TestTextMeasurer(), true), metrics, pinned, width, viewport, now)
             } catch (e: GanttMeasure.Failed) {
-                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+                return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic()))
             }
         }
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))

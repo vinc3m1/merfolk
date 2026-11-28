@@ -83,6 +83,22 @@ public class Merfolk(public val limits: Limits = Limits()) {
             diagramRange(model),
         )
 
+        /**
+         * `MF3006` for a diagram whose text measures, or whose layout would be, larger than the layout
+         * takes (a size or a position past [LayoutValidation.MAX_SIZE] points), over [range].
+         */
+        fun tooLargeToLayOutDiagnostic(range: SourceRange = NO_RANGE): Diagnostic = Diagnostic(
+            DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
+            "The diagram is too large to lay out: a label or a size in it is more than 1,000,000 points", range,
+        )
+
+        /**
+         * The error for a layout that failed with [error]: `MF3006` over [range] when its input was only
+         * too large ([LayoutValidation.isTooLarge]), else an internal error.
+         */
+        fun layoutFailedDiagnostic(error: String?, range: SourceRange = NO_RANGE): Diagnostic =
+            if (LayoutValidation.isTooLarge(error)) tooLargeToLayOutDiagnostic(range) else internalErrorDiagnostic(error ?: "layout failed")
+
         /** From the start of the earliest node, edge or cluster range to the end of the latest one. */
         fun diagramRange(model: FlowchartModel): SourceRange {
             var first: SourceRange? = null

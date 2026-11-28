@@ -16,6 +16,14 @@ internal object Families {
      * no family for is an `MF1001` naming it.
      */
     fun parse(source: String, mode: ParseMode, limits: Limits, control: Control): ParseResult {
+        val result = parseFamily(source, mode, limits, control)
+        val model = result.model ?: return result
+        val long = longLabels(model)
+        if (long.isEmpty()) return result
+        return ParseResult(model, result.diagnostics + long, result.statements)
+    }
+
+    private fun parseFamily(source: String, mode: ParseMode, limits: Limits, control: Control): ParseResult {
         ParseContext.sourceTooLong(source, limits)?.let { return it }
         val src = MermaidSource(source)
         val detected = DiagramDetector.detect(src.detectionText, src.text)
@@ -46,6 +54,181 @@ internal object Families {
                 // The type's own config key, if it has one, is where its settings would be.
                 val id = detected.mermaidId
                 ParseContext(source, mode, limits, control, src, detected).unsupportedFamily(IgnoredConfigSection(id, id))
+            }
+        }
+    }
+
+    /**
+     * `MF3011` warnings for [model]'s texts past the label length limit ([LabelLength]), which are
+     * drawn cut (a Markdown label's text as its lexer is given it, [lexed]): one per element with such a
+     * text, over the element's range, in model order, then one over 0..0 for each diagram-level text (a
+     * title, an axis or a quadrant's name, a section).
+     */
+    fun longLabels(model: DiagramModel): List<Diagnostic> {
+        val w = LongLabels()
+        when (model) {
+            is FlowchartModel -> {
+                for (n in model.nodes) w.check(n.range, if (n.labelMarkdown != null) lexed(n.labelMarkdown) else n.label)
+                for (e in model.edges) w.check(e.range, if (e.labelMarkdown != null) lexed(e.labelMarkdown) else e.label)
+                for (c in model.clusters) w.check(c.range, if (c.titleMarkdown != null) lexed(c.titleMarkdown) else c.title)
+            }
+            is SequenceModel -> {
+                for (p in model.participants) w.check(p.range, p.label)
+                for (b in model.boxes) w.check(b.range, b.name)
+                for (e in model.events) w.check(e.range, e.text)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is StateModel -> {
+                for (n in model.nodes) w.check(n.range, n.label, *n.descriptions.toTypedArray())
+                for (e in model.edges) w.check(e.range, e.label)
+                w.check(null, model.title)
+            }
+            is ClassModel -> {
+                for (c in model.classes) {
+                    val texts = ArrayList<String?>()
+                    texts.add(c.label)
+                    for (m in c.members) texts.add(m.displayText)
+                    for (m in c.methods) texts.add(m.displayText)
+                    texts.addAll(c.annotations)
+                    w.check(c.range, *texts.toTypedArray())
+                }
+                for (r in model.relations) w.check(r.range, r.title, r.title1, r.title2)
+                for (n in model.notes) w.check(n.range, n.text)
+                for (n in model.namespaces) w.check(n.range, n.label)
+                for (i in model.interfaces) w.check(i.range, i.label)
+                w.check(null, model.title)
+            }
+            is ErModel -> {
+                for (e in model.entities) {
+                    val texts = ArrayList<String?>()
+                    texts.add(e.label)
+                    for (a in e.attributes) {
+                        texts.add(a.type)
+                        texts.add(a.name)
+                        texts.add(a.comment)
+                    }
+                    w.check(e.range, *texts.toTypedArray())
+                }
+                for (r in model.relationships) w.check(r.range, r.role)
+                for (s in model.subgraphs) w.check(s.range, s.title)
+                w.check(null, model.title)
+            }
+            is PieModel -> {
+                for (s in model.sections) w.check(s.range, s.label)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is GanttModel -> {
+                for (t in model.tasks) w.check(t.range, t.label)
+                w.check(null, *model.sections.toTypedArray())
+                w.check(null, model.title, model.diagramTitle)
+            }
+            is MindmapModel -> {
+                for (n in model.nodes) w.check(n.range, lexed(n.label))
+                w.check(null, model.title)
+            }
+            is TimelineModel -> {
+                for (s in model.sections) w.check(s.range, s.name)
+                for (p in model.periods) {
+                    w.check(p.range, p.text)
+                    for (e in p.events) w.check(e.range, e.text)
+                }
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is GitGraphModel -> {
+                // A commit's message is not drawn; its id is, unless Mermaid leaves it out.
+                for (c in model.commits) w.check(c.range, if (GitGraphScene.labelled(model, c)) c.id else null, *c.tags.toTypedArray())
+                for (b in model.branches) w.check(b.range, b.name)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is JourneyModel -> {
+                for (t in model.tasks) w.check(t.range, t.name, *t.people.toTypedArray())
+                w.check(null, *model.sections.toTypedArray())
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is QuadrantModel -> {
+                for (p in model.points) w.check(p.range, p.label)
+                w.check(null, *model.quadrants.toTypedArray())
+                w.check(null, model.xAxisLeft, model.xAxisRight, model.yAxisBottom, model.yAxisTop)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is XyChartModel -> {
+                for (p in model.plots) w.check(p.range, p.title)
+                w.check(null, model.xAxis.title, model.yAxis.title, *model.xAxis.categories.toTypedArray())
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is RadarModel -> {
+                for (a in model.axes) w.check(a.range, a.label)
+                for (c in model.curves) w.check(c.range, c.label)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is SankeyModel -> {
+                for (n in model.nodes) w.check(n.range, n.id)
+                w.check(null, model.frontmatterTitle)
+            }
+            is BlockModel -> {
+                for (n in model.nodes) w.check(n.range, n.label)
+                for (e in model.edges) w.check(e.range, e.label)
+                w.check(null, model.frontmatterTitle)
+            }
+            is PacketModel -> {
+                for (f in model.fields) w.check(f.range, f.label)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is ArchitectureModel -> {
+                for (g in model.groups) w.check(g.range, g.title)
+                for (n in model.nodes) w.check(n.range, n.title, n.iconText)
+                for (e in model.edges) w.check(e.range, e.title)
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+            is KanbanModel -> {
+                for (c in model.columns) {
+                    w.check(c.item.range, lexed(c.item.label))
+                    for (card in c.cards) w.check(card.range, lexed(card.label), card.ticket, card.assigned)
+                }
+                w.check(null, model.title)
+            }
+            is RequirementModel -> {
+                for (r in model.requirements) w.check(r.range, r.name, r.type, r.requirementId, r.text, r.risk, r.verifyMethod)
+                for (e in model.elements) w.check(e.range, e.name, e.type, e.docRef)
+                for (r in model.relationships) w.check(r.range, r.type)
+                w.check(null, model.title)
+            }
+            is C4Model -> {
+                for (e in model.elements) w.check(e.range, *c4Texts(e))
+                for (b in model.boundaries) w.check(b.range, *c4Texts(b))
+                for (r in model.rels) w.check(r.range, *c4Texts(r))
+                w.check(null, model.title, model.frontmatterTitle)
+            }
+        }
+        return w.diagnostics
+    }
+
+    private fun c4Texts(r: C4Record): Array<String?> = Array(r.fields.size) { r.fields[it].value.text }
+
+    /**
+     * What [MarkdownLabel.parse] is given for a Markdown label written [raw], trimmed and with `<br>` a
+     * line break, which is what its cut is made on: a label past the limit only by its `<br>`s is drawn
+     * whole. Never longer than [raw], so a short one is [raw] itself.
+     */
+    private fun lexed(raw: String): String =
+        if (raw.length <= LabelLength.MAX_LENGTH) raw else MermaidLexing.breakLines(MermaidLexing.jsTrim(raw))
+
+    /** [longLabels]' list: one warning per call that has a text past the limit. */
+    private class LongLabels {
+        val diagnostics = ArrayList<Diagnostic>()
+
+        fun check(range: SourceRange?, vararg texts: String?) {
+            for (t in texts) {
+                if (t != null && t.length > LabelLength.MAX_LENGTH) {
+                    diagnostics.add(
+                        Diagnostic(
+                            DiagnosticCode.LABEL_TOO_LONG, Severity.WARNING,
+                            "A label is longer than the limit of ${LabelLength.MAX_LENGTH} characters; it is drawn cut, ending in …",
+                            range ?: SourceRange(0, 0, 1, 1, 1, 1),
+                        ),
+                    )
+                    return
+                }
             }
         }
     }
@@ -198,7 +381,7 @@ internal object Families {
         if (planned == null) {
             val tooLarge = outcome.tooLarge
             if (tooLarge != null) return SceneResult(null, listOf(Merfolk.tooLargeDiagnostic(flowchart, tooLarge)))
-            return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(outcome.error ?: "layout failed")))
+            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(flowchart))))
         }
         val scene = SceneBuilder.build(planned, theme, c)
         if (c.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(c)))

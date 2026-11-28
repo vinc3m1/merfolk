@@ -213,9 +213,19 @@ internal open class ParseContext(
          */
         fun sourceTooLong(source: String, limits: Limits): ParseResult? {
             if (source.length <= limits.maxSourceLength) return null
-            val message = "The source is ${source.length} characters long; the limit is ${limits.maxSourceLength}"
-            val range = FlowParser.plainRange(source, limits.maxSourceLength, source.length)
-            return ParseResult(null, listOf(Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, message, range)), emptyList())
+            return ParseResult(null, listOf(sourceTooLongDiagnostic(source, limits.maxSourceLength)), emptyList())
+        }
+
+        /**
+         * `MF3001` for [source], longer than [limit]: over the first character past the limit. Its line
+         * and column are found reading no further than that character, so rejecting a source costs no
+         * more than the limit, however long the source (Swift does not even count it).
+         */
+        fun sourceTooLongDiagnostic(source: String, limit: Int): Diagnostic {
+            var end = limit + 1
+            if (end < source.length && Character.isHighSurrogate(source[limit]) && Character.isLowSurrogate(source[end])) end++
+            val range = FlowParser.plainRange(source, limit, end)
+            return Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, "The source is longer than the limit of $limit characters", range)
         }
     }
 }

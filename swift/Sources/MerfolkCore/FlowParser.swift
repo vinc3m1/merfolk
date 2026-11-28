@@ -358,9 +358,7 @@ final class FlowParser: ProblemSink {
 
     func parse() -> ParseResult {
         if source.count > limits.maxSourceLength {
-            let message = "The source is \(source.count) characters long; the limit is \(limits.maxSourceLength)"
-            let range = FlowParser.plainRange(source, limits.maxSourceLength, source.count)
-            diagnostics.append(Diagnostic(code: .sourceTooLong, severity: .error, message: message, range: range))
+            diagnostics.append(ParseContext.sourceTooLongDiagnostic(source, limits.maxSourceLength))
             return ParseResult(model: nil, diagnostics: diagnostics, statements: statements)
         }
         let s = prepared ?? MermaidSource(source)
@@ -1117,7 +1115,7 @@ final class FlowParser: ProblemSink {
         let styleClass = parseStyleClass()
         if failure != nil { return nil }
         if let markdown {
-            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)), control)
             return VertexRef(
                 id: id, key: key, label: drawn.text, shape: shape, start: start, end: end, markdown: markdown, spans: drawn.spans,
                 styleClass: styleClass
@@ -1627,7 +1625,7 @@ final class FlowParser: ProblemSink {
                 spans = []
                 if link.markdown, let raw {
                     let source = link.labelStart < 0 ? raw : utf16String(FlowParser.jsTrim(units(link.labelStart, link.labelEnd)))
-                    let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)))
+                    let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)), control)
                     markdown = source
                     label = drawn.text.isEmpty ? nil : drawn.text
                     spans = drawn.spans
@@ -2271,6 +2269,10 @@ final class FlowParser: ProblemSink {
     /// there: strict mode stops; lenient mode applies the indices before it and skips the rest.
     private func commitLinkStyle(_ st: StyleStatement) -> Bool {
         let interpolate = st.interpolate
+        // The declarations every named edge takes, made once: one list shared by the statement's edges,
+        // so a statement of thousands of declarations on thousands of edges costs its declarations once
+        // here and in the scene (StyleListCache).
+        var edgeList: [String]?
         for pass in 0...1 {
             if pass == 0 && interpolate == nil { continue }
             if pass == 1 && st.styles.isEmpty { continue }
@@ -2293,12 +2295,19 @@ final class FlowParser: ProblemSink {
                 if pass == 0 {
                     edgeInterpolate.checkedSet(index, interpolate, fault: &fault)
                 } else {
-                    var styles = st.styles
-                    var fill = false
-                    for d in styles where d.utf16.starts(with: "fill".utf16) {
-                        fill = true
+                    let styles: [String]
+                    if let made = edgeList {
+                        styles = made
+                    } else {
+                        var list = st.styles
+                        var fill = false
+                        for d in list where d.utf16.starts(with: "fill".utf16) {
+                            fill = true
+                        }
+                        if !fill { list.append("fill:none") }
+                        edgeList = list
+                        styles = list
                     }
-                    if !fill { styles.append("fill:none") }
                     edgeStyles.checkedSet(index, styles, fault: &fault)
                 }
             }
@@ -2384,7 +2393,7 @@ final class FlowParser: ProblemSink {
         if let label = data.label {
             if data.markdown {
                 // Kept as written, as Mermaid holds it; drawn as its Markdown says.
-                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(label))
+                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(label), control)
                 entry.label = drawn.text
                 entry.markdown = utf16String(label)
                 entry.spans = drawn.spans
@@ -2425,7 +2434,7 @@ final class FlowParser: ProblemSink {
             return
         }
         if let markdown = pendingTitleMarkdown {
-            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)), control)
             blocks.append(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
         } else {
             blocks.append(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))

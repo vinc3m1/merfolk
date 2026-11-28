@@ -229,18 +229,21 @@ internal object ClassScene {
     /** `<br>` and the two characters `\n` as line breaks, as Mermaid's labels draw them. */
     private fun lines(s: String): String = MermaidLexing.breakLines(s.replace("\\n", "\n"))
 
-    /** A class's element style: its classDefs' declarations, by its CSS classes, then its own. */
-    private fun classStyle(model: ClassModel, c: ClassNodeModel): ResolvedStyle {
+    /** Each CSS class's declarations: every classDef of that name's, split at commas. */
+    private fun classStyles(model: ClassModel): ClassStyleCache = ClassStyleCache { name ->
         val declarations = ArrayList<String>()
-        for (name in c.cssClasses.split(' ')) {
-            for (def in model.classDefs) {
-                if (def.id != name) continue
-                for (s in def.styles) for (part in s.split(',')) declarations.add(part)
-            }
+        for (def in model.classDefs) {
+            if (def.id != name) continue
+            for (s in def.styles) for (part in s.split(',')) declarations.add(part)
         }
-        declarations.addAll(c.styles)
-        if (declarations.isEmpty()) return ResolvedStyle.NONE
-        return ElementStyles.resolve(declarations)
+        declarations
+    }
+
+    /** A class's element style: its classDefs' declarations, by its CSS classes ([classes]), then its own. */
+    private fun classStyle(c: ClassNodeModel, classes: ClassStyleCache): ResolvedStyle {
+        var style = ResolvedStyle.NONE
+        for (name in c.cssClasses.split(' ')) style = ElementStyles.merge(style, classes.of(name))
+        return ElementStyles.merge(style, ElementStyles.resolve(c.styles))
     }
 
     private fun measure(model: ClassModel, graph: Graph, measurer: TextMeasurer, theme: Theme): Measured {
@@ -253,6 +256,7 @@ internal object ClassScene {
             return requests.size - 1
         }
         val texts = ArrayList<Texts>(graph.nodes.size)
+        val classes = classStyles(model)
         for (node in graph.nodes) {
             val t = Texts()
             t.fontSize = size
@@ -260,7 +264,7 @@ internal object ClassScene {
                 NAMESPACE -> if (node.label.isNotEmpty()) t.label = add(TextRequest(node.label, size))
                 CLASS -> {
                     val c = model.classes[node.index]
-                    val style = classStyle(model, c)
+                    val style = classStyle(c, classes)
                     t.style = style
                     val fontSize = style.fontSize ?: size
                     t.fontSize = fontSize
@@ -792,6 +796,24 @@ internal object ClassScene {
 
     // ---- Entry points ----
 
+    /** From the start of the earliest class, relation or note to the end of the latest: an `MF3006`'s range. */
+    private fun diagramRange(model: ClassModel): SourceRange {
+        var first: SourceRange? = null
+        var last: SourceRange? = null
+        fun add(r: SourceRange) {
+            val f = first
+            if (f == null || r.start < f.start) first = r
+            val l = last
+            if (l == null || r.end > l.end) last = r
+        }
+        for (c in model.classes) add(c.range)
+        for (r in model.relations) add(r.range)
+        for (n in model.notes) add(n.range)
+        val f = first ?: return NO_RANGE
+        val l = last ?: return NO_RANGE
+        return SourceRange(f.start, l.end, f.startLine, f.startColumn, l.endLine, l.endColumn)
+    }
+
     /** [ClassFamily.scene]. */
     fun scene(
         model: ClassModel,
@@ -810,7 +832,7 @@ internal object ClassScene {
                     Diagnostic(
                         DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
                         "The diagram has ${graph.nodes.size + graph.edges.size} classes, notes, namespaces and relations to lay out; the limit is ${PeleLayout.MAX_ITEMS}",
-                        NO_RANGE,
+                        diagramRange(model),
                     ),
                 ),
             )
@@ -859,7 +881,7 @@ internal object ClassScene {
         val drawn = chosen
         if (drawn == null) {
             if (control.stopReason != null || error[0] == "stopped") return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-            return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(error[0] ?: "layout failed")))
+            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(error[0], diagramRange(model))))
         }
         val adaptations = ArrayList<String>()
         if (drawn.tight) adaptations.add(Adaptations.COMPACT_SPACING)

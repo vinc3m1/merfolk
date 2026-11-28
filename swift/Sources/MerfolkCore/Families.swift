@@ -13,8 +13,16 @@ enum Families {
     /// no family for is an `MF1001` naming it. Nil when an index was out of range (Kotlin throws there;
     /// `Merfolk.parse` reports the same MF9001).
     static func parse(_ text: String, _ mode: ParseMode, _ limits: Limits, _ control: Control) -> ParseResult? {
+        guard let result = parseFamily(text, mode, limits, control) else { return nil }
+        guard let model = result.model else { return result }
+        let long = longLabels(model)
+        if long.isEmpty { return result }
+        return ParseResult(model: model, diagnostics: result.diagnostics + long, statements: result.statements)
+    }
+
+    private static func parseFamily(_ text: String, _ mode: ParseMode, _ limits: Limits, _ control: Control) -> ParseResult? {
+        if let tooLong = ParseContext.sourceTooLong(text, limits) { return tooLong }
         let source = Array(text.utf16)
-        if let tooLong = ParseContext.sourceTooLong(source, limits) { return tooLong }
         let src = MermaidSource(source)
         guard let detected = DiagramDetector.detect(src.detectionText, src.text) else {
             return flowchart(source, mode, limits, control, src)
@@ -97,6 +105,154 @@ enum Families {
         let parser = FlowParser(units: source, mode, limits, control, prepared: src)
         let result = parser.parse()
         return parser.faulted ? nil : result
+    }
+
+    /// `MF3011` warnings for `model`'s texts past the label length limit (``LabelLength``), which are drawn
+    /// cut (a Markdown label's text as its lexer is given it, `lexed`): one per element with such a text,
+    /// over the element's range, in model order, then one over 0..0 for each diagram-level text (a
+    /// title, an axis or a quadrant's name, a section).
+    static func longLabels(_ model: DiagramModel) -> [Diagnostic] {
+        var w = LongLabels()
+        switch model {
+        case .flowchart(let m):
+            for n in m.nodes { w.check(n.range, n.labelMarkdown.map(lexed) ?? n.label) }
+            for e in m.edges { w.check(e.range, e.labelMarkdown.map(lexed) ?? e.label) }
+            for c in m.clusters { w.check(c.range, c.titleMarkdown.map(lexed) ?? c.title) }
+        case .sequence(let m):
+            for p in m.participants { w.check(p.range, p.label) }
+            for b in m.boxes { w.check(b.range, b.name) }
+            for e in m.events { w.check(e.range, e.text) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .state(let m):
+            for n in m.nodes { w.check(n.range, [n.label] + n.descriptions) }
+            for e in m.edges { w.check(e.range, e.label) }
+            w.check(nil, m.title)
+        case .classDiagram(let m):
+            for c in m.classes {
+                var texts: [String?] = [c.label]
+                for x in c.members { texts.append(x.displayText) }
+                for x in c.methods { texts.append(x.displayText) }
+                for a in c.annotations { texts.append(a) }
+                w.check(c.range, texts)
+            }
+            for r in m.relations { w.check(r.range, r.title, r.title1, r.title2) }
+            for n in m.notes { w.check(n.range, n.text) }
+            for n in m.namespaces { w.check(n.range, n.label) }
+            for i in m.interfaces { w.check(i.range, i.label) }
+            w.check(nil, m.title)
+        case .er(let m):
+            for e in m.entities {
+                var texts: [String?] = [e.label]
+                for a in e.attributes {
+                    texts.append(a.type)
+                    texts.append(a.name)
+                    texts.append(a.comment)
+                }
+                w.check(e.range, texts)
+            }
+            for r in m.relationships { w.check(r.range, r.role) }
+            for s in m.subgraphs { w.check(s.range, s.title) }
+            w.check(nil, m.title)
+        case .pie(let m):
+            for s in m.sections { w.check(s.range, s.label) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .gantt(let m):
+            for t in m.tasks { w.check(t.range, t.label) }
+            w.check(nil, m.sections)
+            w.check(nil, m.title, m.diagramTitle)
+        case .mindmap(let m):
+            for n in m.nodes { w.check(n.range, lexed(n.label)) }
+            w.check(nil, m.title)
+        case .timeline(let m):
+            for s in m.sections { w.check(s.range, s.name) }
+            for p in m.periods {
+                w.check(p.range, p.text)
+                for e in p.events { w.check(e.range, e.text) }
+            }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .gitGraph(let m):
+            // A commit's message is not drawn; its id is, unless Mermaid leaves it out.
+            for c in m.commits { w.check(c.range, [GitGraphScene.labelled(m, c) ? c.id : nil] + c.tags) }
+            for b in m.branches { w.check(b.range, b.name) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .journey(let m):
+            for t in m.tasks { w.check(t.range, [t.name] + t.people) }
+            w.check(nil, m.sections)
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .quadrant(let m):
+            for p in m.points { w.check(p.range, p.label) }
+            w.check(nil, m.quadrants)
+            w.check(nil, m.xAxisLeft, m.xAxisRight, m.yAxisBottom, m.yAxisTop)
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .xyChart(let m):
+            for p in m.plots { w.check(p.range, p.title) }
+            w.check(nil, [m.xAxis.title, m.yAxis.title] + m.xAxis.categories)
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .radar(let m):
+            for a in m.axes { w.check(a.range, a.label) }
+            for c in m.curves { w.check(c.range, c.label) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .sankey(let m):
+            for n in m.nodes { w.check(n.range, n.id) }
+            w.check(nil, m.frontmatterTitle)
+        case .block(let m):
+            for n in m.nodes { w.check(n.range, n.label) }
+            for e in m.edges { w.check(e.range, e.label) }
+            w.check(nil, m.frontmatterTitle)
+        case .packet(let m):
+            for f in m.fields { w.check(f.range, f.label) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .architecture(let m):
+            for g in m.groups { w.check(g.range, g.title) }
+            for n in m.nodes { w.check(n.range, n.title, n.iconText) }
+            for e in m.edges { w.check(e.range, e.title) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        case .kanban(let m):
+            for c in m.columns {
+                w.check(c.item.range, lexed(c.item.label))
+                for card in c.cards { w.check(card.range, lexed(card.label), card.ticket, card.assigned) }
+            }
+            w.check(nil, m.title)
+        case .requirement(let m):
+            for r in m.requirements { w.check(r.range, r.name, r.type, r.requirementId, r.text, r.risk, r.verifyMethod) }
+            for e in m.elements { w.check(e.range, e.name, e.type, e.docRef) }
+            for r in m.relationships { w.check(r.range, r.type) }
+            w.check(nil, m.title)
+        case .c4(let m):
+            for e in m.elements { w.check(e.range, e.fields.map { $0.value.text }) }
+            for b in m.boundaries { w.check(b.range, b.fields.map { $0.value.text }) }
+            for r in m.rels { w.check(r.range, r.fields.map { $0.value.text }) }
+            w.check(nil, m.title, m.frontmatterTitle)
+        }
+        return w.diagnostics
+    }
+
+    /// What `MarkdownLabel.parse` is given for a Markdown label written `raw`, trimmed and with `<br>` a
+    /// line break, which is what its cut is made on: a label past the limit only by its `<br>`s is drawn
+    /// whole. Never longer than `raw`, so a short one is `raw` itself.
+    private static func lexed(_ raw: String) -> String {
+        LabelLength.isLong(raw) ? MermaidLexing.breakLines(MermaidLexing.jsTrim(raw)) : raw
+    }
+
+    /// `longLabels`' list: one warning per call that has a text past the limit.
+    private struct LongLabels {
+        var diagnostics: [Diagnostic] = []
+
+        mutating func check(_ range: SourceRange?, _ texts: String?...) { check(range, texts) }
+
+        mutating func check(_ range: SourceRange?, _ texts: [String?]) {
+            for t in texts {
+                guard let t, LabelLength.isLong(t) else { continue }
+                diagnostics.append(
+                    Diagnostic(
+                        code: .labelTooLong, severity: .warning,
+                        message: "A label is longer than the limit of \(LabelLength.maxLength) characters; it is drawn cut, ending in …",
+                        range: range ?? SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+                    )
+                )
+                return
+            }
+        }
     }
 
     /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt charts.
@@ -248,7 +404,7 @@ enum Families {
             if let tooLarge = outcome.tooLarge {
                 return SceneResult(nil, [Merfolk.tooLargeDiagnostic(flowchart, tooLarge)])
             }
-            return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")])
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(flowchart))])
         }
         let scene = SceneBuilder.build(planned, theme, c)
         if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }

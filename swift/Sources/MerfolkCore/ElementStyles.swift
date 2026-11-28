@@ -49,8 +49,127 @@ package struct ResolvedStyle: Hashable, Sendable {
     package static let none = ResolvedStyle()
 }
 
+/// Classes' resolved declarations, each class resolved once, however many elements use it: a
+/// `classDef` of thousands of declarations on thousands of elements costs its declarations once.
+/// Exact: ``ElementStyles/resolve(_:)`` of an element's declarations is the ``ElementStyles/merge(_:_:)``
+/// of its parts' resolutions. `declarations` gives a class's own.
+final class ClassStyleCache {
+    private let declarations: (String) -> [String]
+    private var resolved: [[UInt16]: ResolvedStyle] = [:] // lookup only, never iterated
+
+    init(_ declarations: @escaping (String) -> [String]) { self.declarations = declarations }
+
+    func of(_ name: String) -> ResolvedStyle {
+        let key = Array(name.utf16)
+        if let known = resolved[key] { return known }
+        let style = ElementStyles.resolve(declarations(name))
+        resolved[key] = style
+        return style
+    }
+}
+
+/// Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
+/// class's declarations onto every element of it; one `linkStyle` names many edges). Lists are the
+/// same when their code units are.
+final class StyleListCache {
+    /// A list by its strings' UTF-8 bytes (equal bytes, equal code units). Hashed by `String`'s own hash,
+    /// which equal bytes give equally (it hashes the canonical form); compared in place, and at once
+    /// when the two share storage, as the edges of one `linkStyle` and the elements of one class do.
+    private struct Key: Hashable {
+        let list: [String]
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(list.count)
+            for s in list { hasher.combine(s) }
+        }
+
+        static func == (a: Key, b: Key) -> Bool {
+            if a.list.count != b.list.count { return false }
+            // Both are alive here, so the same storage address is the same storage.
+            let shared = a.list.withUnsafeBufferPointer { x in b.list.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
+            if shared { return true }
+            for k in a.list.indices where !same(a.list[k], b.list[k]) { return false }
+            return true
+        }
+
+        private static func same(_ a: String, _ b: String) -> Bool {
+            let n = a.utf8.count
+            if b.utf8.count != n { return false }
+            // Different canonical forms are different bytes; the same canonical form may still be.
+            if a != b { return false }
+            let fast = a.utf8.withContiguousStorageIfAvailable { x in
+                b.utf8.withContiguousStorageIfAvailable { y in
+                    if x.baseAddress == y.baseAddress { return true }
+                    var i = 0
+                    while i < n {
+                        if x[i] != y[i] { return false }
+                        i += 1
+                    }
+                    return true
+                }
+            }
+            if let fast, let answer = fast { return answer }
+            return a.utf8.elementsEqual(b.utf8)
+        }
+    }
+
+    private var resolved: [Key: ResolvedStyle] = [:] // lookup only, never iterated
+
+    func resolve(_ declarations: [String]) -> ResolvedStyle {
+        if declarations.isEmpty { return .none }
+        let key = Key(list: declarations)
+        if let known = resolved[key] { return known }
+        let style = ElementStyles.resolve(declarations)
+        resolved[key] = style
+        return style
+    }
+}
+
 package enum ElementStyles {
     private static let noneColor = Rgba(0, 0, 0, 0)
+
+    /// `under` with `over`'s values on top: what ``resolve(_:)`` gives for one list followed by another,
+    /// from the two lists' resolutions, since each property is its last readable value.
+    static func merge(_ under: ResolvedStyle, _ over: ResolvedStyle) -> ResolvedStyle {
+        if over.isEmpty { return under }
+        if under.isEmpty { return over }
+        return ResolvedStyle(
+            fill: over.fill ?? under.fill, stroke: over.stroke ?? under.stroke, strokeWidth: over.strokeWidth ?? under.strokeWidth,
+            strokeDash: over.strokeDash ?? under.strokeDash, color: over.color ?? under.color, fontWeight: over.fontWeight ?? under.fontWeight,
+            italic: over.italic ?? under.italic, fontSize: over.fontSize ?? under.fontSize
+        )
+    }
+
+    /// The flowchart's classes, each resolved once (``ClassStyleCache``): its getCompiledStyles.
+    static func classStyles(_ model: FlowchartModel) -> ClassStyleCache {
+        ClassStyleCache { name in
+            var out: [String] = []
+            compile(model, name, &out)
+            return out
+        }
+    }
+
+    /// What `node` is drawn with: `node`'s declarations resolved, its classes' from `classes`.
+    static func nodeStyle(_ model: FlowchartModel, _ node: FlowNode, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = merge(classes.of(defaultClass), classes.of("node"))
+        for c in node.classes { style = merge(style, classes.of(c)) }
+        return merge(style, resolve(node.styles))
+    }
+
+    /// What `edge` is drawn with: `edge`'s declarations resolved, each distinct list once (`lists`: one
+    /// `linkStyle` names many edges); `defaults` is `linkStyle default`'s.
+    static func edgeStyle(_ edge: FlowEdge, _ classes: ClassStyleCache, _ defaults: ResolvedStyle, _ lists: StyleListCache) -> ResolvedStyle {
+        var style = ResolvedStyle.none
+        for c in edge.classes { style = merge(style, classes.of(c)) }
+        return merge(merge(style, defaults), lists.resolve(edge.styles))
+    }
+
+    /// What `cluster` is drawn with: `cluster`'s declarations resolved.
+    static func clusterStyle(_ cluster: FlowCluster, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = ResolvedStyle.none
+        for c in cluster.classes { style = merge(style, classes.of(c)) }
+        return merge(style, resolve(cluster.styles))
+    }
 
     /// A node's declarations, in the order they apply.
     package static func node(_ model: FlowchartModel, _ node: FlowNode) -> [String] {

@@ -17,9 +17,19 @@ internal object MarkdownLabel {
 
     /**
      * [markdown] (trimmed, `<br>` already turned into `\n`) as drawn: blocks one per line, a paragraph's
-     * line breaks kept and its emphasis turned into spans, other blocks as written.
+     * line breaks kept and its emphasis turned into spans, other blocks as written. Past the label
+     * length limit only its head is read, and the text drawn ends in `…` ([LabelLength]). Each
+     * paragraph's inline lexing is charged to [control], when there is one (where a parser reads
+     * the label), a unit per UTF-16 unit.
      */
-    fun parse(markdown: String): MarkdownText {
+    fun parse(markdown: String, control: Control? = null): MarkdownText {
+        val cut = markdown.length > LabelLength.MAX_LENGTH
+        val drawn = parseWhole(if (cut) LabelLength.head(markdown) else markdown, control)
+        if (!cut) return drawn
+        return MarkdownText(drawn.text + LabelLength.MARKER, drawn.spans)
+    }
+
+    private fun parseWhole(markdown: String, control: Control?): MarkdownText {
         val lines = ArrayList<String>()
         var start = 0
         while (true) {
@@ -52,7 +62,7 @@ internal object MarkdownLabel {
                     if (k > 0) sb.append('\n')
                     sb.append(paragraph[k])
                 }
-                inline(sb.toString(), out, spans)
+                inline(sb.toString(), out, spans, control)
             }
             paragraph.clear()
             raw = false
@@ -155,10 +165,10 @@ internal object MarkdownLabel {
      * One paragraph's inline text into [out], with its emphasis as spans in [spans] (offsets into [out]):
      * marked's inline lexer as Mermaid draws its tokens ([MarkedInline]).
      */
-    private fun inline(text: String, out: StringBuilder, spans: MutableList<TextSpan>) {
+    private fun inline(text: String, out: StringBuilder, spans: MutableList<TextSpan>, control: Control?) {
         val base = out.length
         val styles = ArrayList<Int>()
-        MarkedInline.lex(text, out, styles)
+        MarkedInline.lex(text, out, styles, control)
         val length = out.length - base
         var runStart = -1
         var runStyle = 0

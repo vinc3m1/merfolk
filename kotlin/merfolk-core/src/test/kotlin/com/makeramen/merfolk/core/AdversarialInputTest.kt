@@ -24,7 +24,7 @@ class AdversarialInputTest {
      * Each case, its source, and the most CPU time it may take in this test JVM, once its code is
      * compiled (both parses and both scenes): about four times what it takes on an M5 Pro (3 to 57 ms,
      * alone or in the whole suite), at least 100 ms, so a change that makes one several times slower
-     * fails. The 4,900-message sequence diagram costs its size, not its activations.
+     * fails; on a slower machine, as much more as [cpuBound] says. The 4,900-message sequence diagram costs its size, not its activations.
      */
     private class Case(val name: String, val source: String, val boundMs: Long = 100)
 
@@ -99,9 +99,10 @@ class AdversarialInputTest {
             assertTrue(case.source.length <= 50_000, "${case.name}: ${case.source.length} units")
             // A first run outside the timing, so a case is not charged for loading and compiling code.
             run(case.source)
-            val ms = cpuMillis(case.boundMs) { run(case.source) }
+            val bound = cpuBound(case.boundMs)
+            val ms = cpuMillis(bound) { run(case.source) }
             println("adversarial input: $ms ms for ${case.name}")
-            assertTrue(ms < case.boundMs, "took $ms ms on ${case.name}, bound ${case.boundMs}")
+            assertTrue(ms < bound, "took $ms ms on ${case.name}, bound $bound")
         }
     }
 
@@ -136,9 +137,10 @@ class AdversarialInputTest {
             MarkedInline.lex(text, out, ArrayList())
             out.setLength(0)
             // 1 to 20 ms each here; quadratic scanning takes seconds.
-            val ms = cpuMillis(100) { MarkedInline.lex(text, out, ArrayList()) }
+            val bound = cpuBound(100)
+            val ms = cpuMillis(bound) { MarkedInline.lex(text, out, ArrayList()) }
             println("adversarial lexer input: $ms ms for $name")
-            assertTrue(ms < 100, "took $ms ms on $name")
+            assertTrue(ms < bound, "took $ms ms on $name, bound $bound")
             assertTrue(out.isNotEmpty(), name)
         }
     }
@@ -201,13 +203,14 @@ class AdversarialInputTest {
     @Test
     fun anOversizedSourceIsRejectedReadingOnlyTheLimit() {
         val huge = "graph TD\n" + "x".repeat(20_000_000)
-        val ms = cpuMillis(100) {
+        val bound = cpuBound(100)
+        val ms = cpuMillis(bound) {
             val r = Merfolk().parse(huge)
             assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), r.diagnostics.map { it.code })
             assertEquals("The source is longer than the limit of 50000 characters", r.diagnostics[0].message)
             assertEquals(SourceRange(50_000, 50_001, 2, 49_992, 2, 49_993), r.diagnostics[0].range)
         }
-        assertTrue(ms < 100, "took $ms ms")
+        assertTrue(ms < bound, "took $ms ms, bound $bound")
         // A surrogate pair at the limit is the character past it, whole.
         val pair = "x".repeat(10) + "😀"
         assertEquals(SourceRange(10, 12, 1, 11, 1, 13), Merfolk(Limits(maxSourceLength = 10)).parse(pair).diagnostics[0].range)

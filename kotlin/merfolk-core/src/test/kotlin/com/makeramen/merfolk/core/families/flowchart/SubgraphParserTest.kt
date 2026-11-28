@@ -248,12 +248,13 @@ class SubgraphParserTest {
         for (input in inputs) {
             assertTrue(input.length <= Limits().maxSourceLength, "input starting ${input.take(30)} is too long")
             var parsed: ParseResult? = null
-            val ms = cpuMillis(2_000) {
+            val bound = cpuBound(2_000)
+            val ms = cpuMillis(bound) {
                 parsed = lenient(input)
                 strict(input)
             }
             val r = assertNotNull(parsed)
-            assertTrue(ms < 2_000, "took $ms ms on input starting ${input.take(30)}")
+            assertTrue(ms < bound, "took $ms ms on input starting ${input.take(30)}, bound $bound")
             assertFalse(r.diagnostics.any { it.code == DiagnosticCode.INTERNAL_ERROR }, r.diagnostics.toString())
             val m = r.model as? FlowchartModel
             assertNotNull(m)

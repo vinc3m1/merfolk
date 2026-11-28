@@ -394,11 +394,12 @@ class FlowParserTest {
             "graph TD\nA e1@--> B\n" + "e1@{ animate: true }\n".repeat(2_000),
         )
         for (input in inputs) {
-            val ms = cpuMillis(2_000) {
+            val bound = cpuBound(2_000)
+            val ms = cpuMillis(bound) {
                 lenient(input)
                 strict(input)
             }
-            assertTrue(ms < 2_000, "took $ms ms on input starting ${input.take(20)}")
+            assertTrue(ms < bound, "took $ms ms on input starting ${input.take(20)}, bound $bound")
         }
     }
 

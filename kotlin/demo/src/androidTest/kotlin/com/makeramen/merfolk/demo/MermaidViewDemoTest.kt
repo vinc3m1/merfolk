@@ -2,7 +2,6 @@
 
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.core.MerfolkInternal
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -22,6 +21,7 @@ import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidToken
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

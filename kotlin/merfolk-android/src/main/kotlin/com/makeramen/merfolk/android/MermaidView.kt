@@ -65,7 +65,7 @@ import kotlin.math.sqrt
  * diagram is zoomed in and can move that way. The rules are in `kotlin/merfolk-android/README.md`.
  * A colour-scheme or host-colour change is a repaint only: colours are looked up when drawing.
  *
- * By default ([adaptation]) the diagram is laid out for the view's width: when it would not be
+ * By default ([options]) the diagram is laid out for the view's width: when it would not be
  * readable at that width, the planner tightens its spacing, wraps long labels narrower and turns a
  * left-to-right flowchart to run down, as far as needed (layout strategy doc, section 4.2). It plans
  * per width class, so a small resize only rescales.
@@ -102,7 +102,7 @@ public class MermaidView @JvmOverloads constructor(
     public var zoom: MermaidZoom = MermaidZoom()
         set(value) {
             if (field == value) return
-            val replan = field.minTextSize != value.minTextSize && adaptation == MermaidAdaptation.ADAPTIVE
+            val replan = field.minTextSize != value.minTextSize && options.adaptation == MermaidAdaptation.ADAPTIVE
             field = value
             if (replan) submit()
             stopMotion()
@@ -115,26 +115,16 @@ public class MermaidView @JvmOverloads constructor(
 
     /**
      * Whether the diagram is laid out for the view's width ([MermaidAdaptation.ADAPTIVE], the default)
-     * or exactly as the source asks ([MermaidAdaptation.AS_AUTHORED]). Changing it renders again.
+     * or exactly as the source asks ([MermaidAdaptation.AS_AUTHORED]), and the clock a Gantt chart's
+     * today line marks ([MermaidOptions.now]; merfolk never reads the clock). A new adaptation
+     * renders again; a new clock renders a Gantt chart again, and other diagrams ignore it.
      */
-    public var adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE
+    public var options: MermaidOptions = MermaidOptions()
         set(value) {
             if (field == value) return
+            val adaptationChanged = field.adaptation != value.adaptation
             field = value
-            restartRender()
-        }
-
-    /**
-     * The time a Gantt chart's today line marks, in milliseconds since the epoch
-     * (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
-     * line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: set a new time to move
-     * the line. Changing it renders a Gantt chart again; other diagrams ignore it.
-     */
-    public var now: Long? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            submit()
+            if (adaptationChanged) restartRender() else submit()
         }
 
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
@@ -283,9 +273,9 @@ public class MermaidView @JvmOverloads constructor(
      * measure to know the width.
      */
     private fun target(): MermaidLayoutTarget? = when {
-        adaptation == MermaidAdaptation.AS_AUTHORED -> MermaidLayoutTarget.AS_AUTHORED.withClock(now)
+        options.adaptation == MermaidAdaptation.AS_AUTHORED -> options.target(Double.POSITIVE_INFINITY, zoom.minTextSize)
         availableWidthDp.isNaN() -> null
-        else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize).withClock(now)
+        else -> options.target(availableWidthDp, zoom.minTextSize)
     }
 
     /**

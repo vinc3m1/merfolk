@@ -2,7 +2,6 @@
 
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.core.MerfolkInternal
 import android.os.SystemClock
 import android.util.Log
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -11,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail

@@ -2,9 +2,6 @@
 
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.core.MerfolkInternal
-import androidx.compose.ui.test.onChild
-import com.makeramen.merfolk.android.MermaidAdaptation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +18,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -28,13 +26,16 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -65,7 +66,7 @@ class MermaidComposeZoomTest {
                     style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
                     zoom = zoom,
                     // As authored, so that it is wider than a phone and pans.
-                    adaptation = MermaidAdaptation.AS_AUTHORED,
+                    options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                     onTap = { tapped = it },
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),

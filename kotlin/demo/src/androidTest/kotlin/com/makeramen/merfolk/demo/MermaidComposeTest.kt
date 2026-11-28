@@ -2,7 +2,6 @@
 
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.core.MerfolkInternal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,6 +26,7 @@ import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

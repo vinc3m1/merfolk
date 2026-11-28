@@ -34,9 +34,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
@@ -71,6 +71,7 @@ import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
 import com.makeramen.merfolk.android.MermaidLayoutTarget
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidRendering
 import com.makeramen.merfolk.android.MermaidRequest
 import com.makeramen.merfolk.android.MermaidState
@@ -101,13 +102,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *   drawn, and errors and direction changes are held back until it is true.
  * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
  *   resets the zoom and pan.
- * @param adaptation whether the diagram is laid out for the width the composable is given
+ * @param options whether the diagram is laid out for the width the composable is given
  *   ([MermaidAdaptation.ADAPTIVE], the default: tighter spacing, narrower labels and a left-to-right
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
- *   source asks. The width is read inside [modifier], so padding there is left out of it.
- * @param now the time a Gantt chart's today line marks, in milliseconds since the epoch
- *   (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
- *   line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: pass a new time to move it.
+ *   source asks, and the clock a Gantt chart's today line marks ([MermaidOptions.now]; null, the
+ *   default, for none: merfolk never reads the clock). The width is read inside [modifier], so
+ *   padding there is left out of it.
  * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
  *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
  *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
@@ -124,8 +124,7 @@ public fun Mermaid(
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
-    adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE,
-    now: Long? = null,
+    options: MermaidOptions = MermaidOptions(),
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
@@ -138,7 +137,7 @@ public fun Mermaid(
     // passes its constraints on unchanged: the diagram inside sizes itself exactly as it would alone.
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
-        val target = MermaidLayoutTarget.of(width, adaptation, zoom.minTextSize).withClock(now)
+        val target = MermaidLayoutTarget.of(width, options.adaptation, zoom.minTextSize).withClock(options.now, options.timeZone)
         val state = rememberMermaidState(source, isComplete, style, target)
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }

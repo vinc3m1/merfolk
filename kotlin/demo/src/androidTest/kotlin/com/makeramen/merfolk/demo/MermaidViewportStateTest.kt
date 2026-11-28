@@ -2,7 +2,6 @@
 
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.core.MerfolkInternal
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,12 +29,14 @@ import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidFit
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.compose.MermaidViewportState
 import com.makeramen.merfolk.compose.rememberMermaidViewportState
+import com.makeramen.merfolk.core.MerfolkInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
@@ -75,7 +76,7 @@ class MermaidViewportStateTest {
                     source = source,
                     style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
                     zoom = zoom,
-                    adaptation = MermaidAdaptation.AS_AUTHORED,
+                    options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                     viewportState = v,
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),
@@ -240,7 +241,7 @@ class MermaidViewportStateTest {
             Mermaid(
                 source = source,
                 style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
-                adaptation = MermaidAdaptation.AS_AUTHORED,
+                options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                 onStateChange = { state = it },
                 modifier = Modifier.fillMaxWidth().testTag("diagram"),
             )
@@ -463,7 +464,7 @@ class MermaidViewportStateTest {
             viewport = restored
             Mermaid(
                 source = source,
-                adaptation = MermaidAdaptation.AS_AUTHORED,
+                options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                 viewportState = restored,
                 onStateChange = { state = it },
                 modifier = Modifier.fillMaxWidth().testTag("diagram"),

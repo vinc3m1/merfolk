@@ -44,6 +44,7 @@ import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidAdaptationKind
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidFit
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
@@ -175,8 +176,7 @@ class MainActivity : ComponentActivity() {
                 update = { view ->
                     view.style = style
                     view.zoom = zoom
-                    view.adaptation = adaptation
-                    view.now = Samples.ganttNow
+                    view.options = MermaidOptions(adaptation, now = Samples.ganttNow)
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -191,12 +191,11 @@ class MainActivity : ComponentActivity() {
                 source = sample.source,
                 style = style,
                 zoom = zoom,
-                adaptation = adaptation,
+                options = MermaidOptions(adaptation, now = Samples.ganttNow),
                 viewportState = viewport,
                 onTap = { lastTap = "Compose: ${describe(it)}" },
                 onStateChange = { (it as? MermaidState.Ready)?.let { r -> adapted = r.diagram.adaptations } },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
-                now = Samples.ganttNow,
             )
         }
     }
@@ -231,7 +230,7 @@ class MainActivity : ComponentActivity() {
                 update = { view ->
                     view.style = style
                     view.zoom = zoom
-                    view.adaptation = adaptation
+                    view.options = MermaidOptions(adaptation)
                     view.setSource(streamText, streamComplete)
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -244,7 +243,7 @@ class MainActivity : ComponentActivity() {
                 isComplete = streamComplete,
                 style = style,
                 zoom = zoom,
-                adaptation = adaptation,
+                options = MermaidOptions(adaptation),
                 onTap = { lastTap = "Compose: ${describe(it)}" },
                 onStateChange = { streamComposeStates.add(it to streamComplete) },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),

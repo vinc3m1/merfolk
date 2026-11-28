@@ -5,8 +5,8 @@ import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagramSummary
 import com.makeramen.merfolk.core.DiagramType
-import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.ElementKind
+import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Palette

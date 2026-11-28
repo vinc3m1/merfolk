@@ -7,8 +7,8 @@ sections 8 and 9.
 
 ## Laid out for the width
 
-By default both views lay the diagram out for their width (`adaptation = MermaidAdaptation.ADAPTIVE`;
-`Mermaid(adaptation = …)`): when it would not be readable at that width, the core's planner tightens
+By default both views lay the diagram out for their width (`MermaidView.options` and
+`Mermaid(options = …)`, a `MermaidOptions` whose `adaptation` is `MermaidAdaptation.ADAPTIVE`): when it would not be readable at that width, the core's planner tightens
 the spacing, wraps long labels narrower and turns a left-to-right flowchart to run down, only as far
 as needed. `MermaidView` reads its content width in `onMeasure`, `Mermaid()` the width inside its
 `modifier`; both plan per width class, so a small resize only rescales, and a diagram seen before
@@ -20,11 +20,10 @@ Pan and zoom below apply to whatever layout results.
 A Gantt chart on a phone keeps its task names in a column at the left and its time axis at the top
 while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PINNED_COLUMN`); both
 views draw the pinned column and axis again over the chart as it pans, in the view or in a scrolling
-parent (`SceneRenderer.drawStickyHeader`, then `drawStickyColumn`, for a custom view). merfolk never
+parent. merfolk never
 reads the clock: a Gantt chart's today line shows only when the host passes the time
-(`MermaidView.now`, `Mermaid(now = System.currentTimeMillis())`, or
-`MermaidLayoutTarget.withClock`), read in the device's time zone, and moves when the host passes a
-new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
+(`MermaidOptions(now = System.currentTimeMillis())` for `MermaidView.options` or `Mermaid(options = …)`),
+read in the options' time zone (the device's by default), and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
 
 ## Pan and zoom
 

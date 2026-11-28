@@ -1,6 +1,5 @@
 package com.makeramen.merfolk.android
 
-import com.makeramen.merfolk.core.MerfolkInternal
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
@@ -21,6 +20,7 @@ import android.util.TypedValue
 import com.makeramen.merfolk.core.Break
 import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.Line
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextMeasurer

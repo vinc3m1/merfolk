@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,7 +28,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +39,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.makeramen.merfolk.android.MermaidAdaptation
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
 
@@ -107,7 +108,7 @@ class ListActivity : ComponentActivity() {
             title.setTextColor(if (isNight()) 0xFFE6E0E9.toInt() else 0xFF1D1B20.toInt())
             root.addView(title)
             val diagram = MermaidView(context)
-            diagram.adaptation = adaptation
+            diagram.options = MermaidOptions(adaptation)
             root.addView(diagram, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return Holder(root, title, diagram)
         }
@@ -140,7 +141,7 @@ class ListActivity : ComponentActivity() {
                                 Text(sample.title, style = MaterialTheme.typography.titleMedium)
                                 Mermaid(
                                     source = sample.source,
-                                    adaptation = adaptation,
+                                    options = MermaidOptions(adaptation),
                                     onTap = { lastTap = "${sample.id}: ${it.id}" },
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(rowTag(sample.id)),
                                 )

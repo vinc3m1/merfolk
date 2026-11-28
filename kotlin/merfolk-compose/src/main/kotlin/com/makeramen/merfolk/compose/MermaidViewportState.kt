@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.compose
 
+import androidx.annotation.MainThread
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -42,9 +43,10 @@ public fun rememberMermaidViewportState(): MermaidViewportState =
  * [scale], [offset], [minScale], [maxScale] and [isTransformed] are snapshot state: they change on
  * every frame of a gesture, so reading them in composition recomposes that often; read them in a
  * lambda (`derivedStateOf`, `snapshotFlow`, a draw block) to do less. One state belongs to one
- * `Mermaid()` at a time.
+ * `Mermaid()` at a time. Main thread only.
  */
 @Stable
+@MainThread
 public class MermaidViewportState private constructor(restored: Pending?) {
     /** A state at the initial fit. */
     public constructor() : this(null)

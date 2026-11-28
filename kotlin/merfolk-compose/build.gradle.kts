@@ -10,6 +10,11 @@ plugins {
 
 description = "merfolk for Jetpack Compose: the Mermaid() composable."
 
+// merfolk-android's immutable classes, stable to this module's composables (the file says why).
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 android {
     namespace = "com.makeramen.merfolk.compose"
     compileSdk {

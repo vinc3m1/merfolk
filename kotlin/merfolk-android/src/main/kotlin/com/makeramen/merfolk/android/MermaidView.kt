@@ -28,6 +28,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 import android.widget.EdgeEffect
 import android.widget.OverScroller
+import androidx.annotation.MainThread
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withRotation
 import androidx.core.graphics.withTranslation
@@ -69,7 +70,10 @@ import kotlin.math.sqrt
  * readable at that width, the planner tightens its spacing, wraps long labels narrower and turns a
  * left-to-right flowchart to run down, as far as needed (layout strategy doc, section 4.2). It plans
  * per width class, so a small resize only rescales.
+ *
+ * Main thread only, as every `View`: every property, call and callback.
  */
+@MainThread
 public class MermaidView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

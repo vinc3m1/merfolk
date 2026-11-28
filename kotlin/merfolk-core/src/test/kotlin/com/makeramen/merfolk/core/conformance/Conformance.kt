@@ -1,0 +1,60 @@
+package com.makeramen.merfolk.core.conformance
+
+import com.makeramen.merfolk.core.JsNumber
+
+// The helpers the families' conformance hooks share (see FamilyConformance.kt): reading Mermaid's
+// recorded database (mermaid-db.json) and comparing it with merfolk's model. Port changes line by line
+// to swift/Tests/MerfolkCoreTests/Conformance.swift.
+
+/** What the families' hooks share: reading the recorded database and comparing with it. */
+internal object Conformance {
+    /**
+     * A number as `model.json` writes it: a string of what JavaScript writes (`"5"`, `"1e+308"`,
+     * `"NaN"`), compared exactly. As a JSON number, a score with an exponent or more than three
+     * decimals would fail the runners' rule for geometry decimals.
+     */
+    fun number(v: Double): JsonValue = JsonString(JsNumber.string(v))
+
+    fun themeVariables(list: List<com.makeramen.merfolk.core.ThemeVariable>, members: MutableMap<String, JsonValue>) {
+        if (list.isEmpty()) return
+        members["themeVariables"] = JsonArray(
+            list.map { v ->
+                JsonObject(mapOf("name" to JsonString(v.name), "value" to JsonString(v.value), "range" to Fixtures.rangeJson(v.range)))
+            },
+        )
+    }
+
+    /** A recorded number as JavaScript wrote it (`"NaN"` is recorded as a string). */
+    fun numberText(obj: JsonObject, key: String): String = when (val v = obj.members[key]) {
+        is JsonNumber -> v.token
+        is JsonString -> v.value
+        else -> "null"
+    }
+
+    /** Mermaid's entity placeholders turned back into the source's `#name;`, as the projection does. */
+    private fun unencode(s: String): String = s.replace("ﬂ°°", "#").replace("ﬂ°", "#").replace("¶ß", ";")
+
+    fun optional(obj: JsonObject, key: String): String? = (obj.members[key] as? JsonString)?.value?.let { unencode(it) }
+
+    fun text(obj: JsonObject, key: String): String = optional(obj, key) ?: ""
+
+    fun array(obj: JsonObject, key: String): List<JsonValue> = (obj.members[key] as? JsonArray)?.items ?: emptyList()
+
+    fun strings(obj: JsonObject, key: String): List<String> = array(obj, key).map { (it as? JsonString)?.value?.let { s -> unencode(s) } ?: "" }
+
+    private fun hasHtml(s: String?): Boolean = s != null && (s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0)
+
+    fun compare(field: String, mermaid: String?, ours: String?, c: MermaidOracle.Comparison) {
+        if (mermaid == ours) return
+        val problem = "$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}"
+        if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+    }
+
+    fun compareList(field: String, mermaid: List<String>, ours: List<String>, c: MermaidOracle.Comparison) {
+        if (mermaid == ours) return
+        val problem = "$field: Mermaid ${mermaid.map { show(it) }}, merfolk ${ours.map { show(it) }}"
+        if (mermaid.any { hasHtml(it) } || ours.any { hasHtml(it) }) c.html(problem) else c.bug(problem)
+    }
+
+    private fun show(s: String?): String = if (s == null) "null" else Json.write(JsonString(s)).removeSuffix("\n")
+}

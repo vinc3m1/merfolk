@@ -1,0 +1,11 @@
+{
+  "description": "An accDescr block over two lines and an accTitle with spaces after the colon and a comment after the text.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

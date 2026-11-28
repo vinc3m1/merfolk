@@ -1,0 +1,561 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "1d",
+        "endTime": 1704794400123,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 73,
+          "endColumn": 42,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-08T10:00:00.123456Z",
+        "startTime": 1704708000123
+      },
+      {
+        "elementId": "task:b",
+        "end": "1d",
+        "endTime": 1704787200100,
+        "id": "b",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 115,
+          "endColumn": 42,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "2024-01-08T10:00:00.1+02:00",
+        "startTime": 1704700800100
+      },
+      {
+        "elementId": "task:c",
+        "end": "1d",
+        "endTime": 1704758400000,
+        "id": "c",
+        "label": "C ",
+        "order": 2,
+        "range": {
+          "end": 143,
+          "endColumn": 28,
+          "endLine": 5,
+          "start": 120,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "",
+        "start": "+002024-01-08",
+        "startTime": 1704672000000
+      },
+      {
+        "elementId": "task:d",
+        "end": "1d",
+        "endTime": 1704794400120,
+        "id": "d",
+        "label": "D ",
+        "order": 3,
+        "range": {
+          "end": 180,
+          "endColumn": 37,
+          "endLine": 6,
+          "start": 148,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "",
+        "start": "2024-01-08 10:00:00.12",
+        "startTime": 1704708000120
+      },
+      {
+        "elementId": "task:e",
+        "end": "1d",
+        "endTime": 1704794400000,
+        "id": "e",
+        "label": "E ",
+        "order": 4,
+        "range": {
+          "end": 223,
+          "endColumn": 43,
+          "endLine": 7,
+          "start": 185,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "section": "",
+        "start": "Mon 08 Jan 2024 10:00:00 GMT",
+        "startTime": 1704708000000
+      },
+      {
+        "elementId": "task:f",
+        "end": "1d",
+        "endTime": 1704837600000,
+        "id": "f",
+        "label": "F ",
+        "order": 5,
+        "range": {
+          "end": 261,
+          "endColumn": 38,
+          "endLine": 8,
+          "start": 228,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "section": "",
+        "start": "January 8 2024 10:00 PM",
+        "startTime": 1704751200000
+      },
+      {
+        "elementId": "task:g",
+        "end": "1d",
+        "endTime": 1704794400000,
+        "id": "g",
+        "label": "G ",
+        "order": 6,
+        "range": {
+          "end": 292,
+          "endColumn": 31,
+          "endLine": 9,
+          "start": 266,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "section": "",
+        "start": "2024/01/08 10:00",
+        "startTime": 1704708000000
+      },
+      {
+        "elementId": "task:h",
+        "end": "1d",
+        "endTime": 1704812645000,
+        "id": "h",
+        "label": "H ",
+        "order": 7,
+        "range": {
+          "end": 326,
+          "endColumn": 34,
+          "endLine": 10,
+          "start": 297,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "section": "",
+        "start": "1/8/2024 3:04:05 pm",
+        "startTime": 1704726245000
+      },
+      {
+        "elementId": "task:i",
+        "end": "1d",
+        "endTime": 1704758400000,
+        "id": "i",
+        "label": "I ",
+        "order": 8,
+        "range": {
+          "end": 362,
+          "endColumn": 36,
+          "endLine": 11,
+          "start": 331,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "section": "",
+        "start": "8 January 2024 (note)",
+        "startTime": 1704672000000
+      },
+      {
+        "elementId": "task:j",
+        "end": "1d",
+        "endTime": 1704774600000,
+        "id": "j",
+        "label": "J ",
+        "order": 9,
+        "range": {
+          "end": 402,
+          "endColumn": 40,
+          "endLine": 12,
+          "start": 367,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "section": "",
+        "start": "Jan 8 2024 10:00 GMT+0530",
+        "startTime": 1704688200000
+      },
+      {
+        "elementId": "task:k",
+        "end": "1d",
+        "endTime": 1704758400000,
+        "id": "k",
+        "label": "K ",
+        "order": 10,
+        "range": {
+          "end": 425,
+          "endColumn": 23,
+          "endLine": 13,
+          "start": 407,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "section": "",
+        "start": "2024-1-8",
+        "startTime": 1704672000000
+      },
+      {
+        "elementId": "task:l",
+        "end": "1d",
+        "endTime": 1704801600000,
+        "id": "l",
+        "label": "L ",
+        "order": 11,
+        "range": {
+          "end": 456,
+          "endColumn": 31,
+          "endLine": 14,
+          "start": 430,
+          "startColumn": 5,
+          "startLine": 14
+        },
+        "section": "",
+        "start": "12:00 Jan 8 2024",
+        "startTime": 1704715200000
+      },
+      {
+        "elementId": "task:m",
+        "end": "1d",
+        "endTime": 1704844800000,
+        "id": "m",
+        "label": "M ",
+        "order": 12,
+        "range": {
+          "end": 487,
+          "endColumn": 31,
+          "endLine": 15,
+          "start": 461,
+          "startColumn": 5,
+          "startLine": 15
+        },
+        "section": "",
+        "start": "2024-01-08T24:00",
+        "startTime": 1704758400000
+      },
+      {
+        "elementId": "task:n",
+        "end": "1d",
+        "endTime": -62198668800000,
+        "id": "n",
+        "label": "N ",
+        "order": 13,
+        "range": {
+          "end": 525,
+          "endColumn": 38,
+          "endLine": 16,
+          "start": 492,
+          "startColumn": 5,
+          "startLine": 16
+        },
+        "section": "",
+        "start": "-000001-01-01T00:00:00Z",
+        "startTime": -62198755200000
+      },
+      {
+        "elementId": "task:o",
+        "end": "1d",
+        "endTime": 1704794400000,
+        "id": "o",
+        "label": "O ",
+        "order": 14,
+        "range": {
+          "end": 557,
+          "endColumn": 32,
+          "endLine": 17,
+          "start": 530,
+          "startColumn": 5,
+          "startLine": 17
+        },
+        "section": "",
+        "start": "2024-01-08T10:00Z",
+        "startTime": 1704708000000
+      },
+      {
+        "elementId": "task:p",
+        "end": "1d",
+        "endTime": 1704819600000,
+        "id": "p",
+        "label": "P ",
+        "order": 15,
+        "range": {
+          "end": 594,
+          "endColumn": 37,
+          "endLine": 18,
+          "start": 562,
+          "startColumn": 5,
+          "startLine": 18
+        },
+        "section": "",
+        "start": "Jan 8 2024 10:00 UTC-7",
+        "startTime": 1704733200000
+      },
+      {
+        "elementId": "task:r",
+        "end": "1d",
+        "endTime": 1704790800000,
+        "id": "r",
+        "label": "R ",
+        "order": 16,
+        "range": {
+          "end": 647,
+          "endColumn": 53,
+          "endLine": 19,
+          "start": 599,
+          "startColumn": 5,
+          "startLine": 19
+        },
+        "section": "",
+        "start": "Tue Jan 8 2024 10:00:00 GMT+0100 (CET)",
+        "startTime": 1704704400000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 116,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 78,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 144,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 120,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 148,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 224,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 185,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 262,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 228,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 293,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 266,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 327,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 297,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 363,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 331,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 403,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 367,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 426,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 407,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 457,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 430,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 488,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 461,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 526,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 492,
+        "startColumn": 5,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 558,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 530,
+        "startColumn": 5,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 595,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 562,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 648,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 599,
+        "startColumn": 5,
+        "startLine": 19
+      }
+    }
+  ]
+}

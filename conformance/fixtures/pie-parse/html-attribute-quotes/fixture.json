@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's cleanupText turns every double-quoted attribute value inside a tag to single quotes, several to a tag, and leaves a tag without attributes alone.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

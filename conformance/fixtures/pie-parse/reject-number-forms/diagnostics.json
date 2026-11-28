@@ -1,0 +1,97 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '5.'",
+      "range": {
+        "end": 17,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 12,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after the section, found '1'",
+      "range": {
+        "end": 28,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 10,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '0.'",
+      "range": {
+        "end": 40,
+        "endColumn": 12,
+        "endLine": 4,
+        "start": 38,
+        "startColumn": 10,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '1.'",
+      "range": {
+        "end": 51,
+        "endColumn": 11,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 9,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '0.'",
+      "range": {
+        "end": 65,
+        "endColumn": 11,
+        "endLine": 6,
+        "start": 63,
+        "startColumn": 9,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '-1.5.'",
+      "range": {
+        "end": 79,
+        "endColumn": 14,
+        "endLine": 7,
+        "start": 74,
+        "startColumn": 9,
+        "startLine": 7
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '5.'",
+      "range": {
+        "end": 17,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 12,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

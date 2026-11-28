@@ -1,0 +1,184 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 222,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 215,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:b",
+        "label": "b",
+        "range": {
+          "end": 232,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 225,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:c",
+        "label": "c",
+        "range": {
+          "end": 242,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 235,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "themeVariables": [
+      {
+        "name": "pieTitleTextSize",
+        "range": {
+          "end": 56,
+          "endColumn": 57,
+          "endLine": 1,
+          "start": 49,
+          "startColumn": 50,
+          "startLine": 1
+        },
+        "value": "1.2.3"
+      },
+      {
+        "name": "pieSectionTextSize",
+        "range": {
+          "end": 86,
+          "endColumn": 87,
+          "endLine": 1,
+          "start": 80,
+          "startColumn": 81,
+          "startLine": 1
+        },
+        "value": "12em"
+      },
+      {
+        "name": "pieLegendTextSize",
+        "range": {
+          "end": 111,
+          "endColumn": 112,
+          "endLine": 1,
+          "start": 109,
+          "startColumn": 110,
+          "startLine": 1
+        },
+        "value": ""
+      },
+      {
+        "name": "pieStrokeWidth",
+        "range": {
+          "end": 135,
+          "endColumn": 136,
+          "endLine": 1,
+          "start": 131,
+          "startColumn": 132,
+          "startLine": 1
+        },
+        "value": ""
+      },
+      {
+        "name": "pieOuterStrokeWidth",
+        "range": {
+          "end": 166,
+          "endColumn": 167,
+          "endLine": 1,
+          "start": 160,
+          "startColumn": 161,
+          "startLine": 1
+        },
+        "value": ""
+      },
+      {
+        "name": "pieOpacity",
+        "range": {
+          "end": 188,
+          "endColumn": 189,
+          "endLine": 1,
+          "start": 182,
+          "startColumn": 183,
+          "startLine": 1
+        },
+        "value": ""
+      }
+    ],
+    "title": "Defaults",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 197,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 194,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 213,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 198,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 223,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 215,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 233,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 225,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 243,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 235,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

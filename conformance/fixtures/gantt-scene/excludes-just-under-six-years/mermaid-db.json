@@ -1,0 +1,39 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "2022-06-13",
+    "2022-06-14",
+    "2022-06-15",
+    "2022-06-16",
+    "2022-06-17",
+    "2022-06-18",
+    "2022-06-19"
+  ],
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1655683200000,
+      "id": "a",
+      "manualEndTime": true,
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1580428800000,
+      "task": "A "
+    },
+    {
+      "endTime": 1769731200000,
+      "id": "b",
+      "manualEndTime": true,
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1655683200000,
+      "task": "B "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

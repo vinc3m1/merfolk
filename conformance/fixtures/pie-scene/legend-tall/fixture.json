@@ -1,0 +1,12 @@
+{
+  "description": "A legend of 24 rows beside the pie, taller than Mermaid's 450: the scene and the size estimate grow to hold it, and with showData each row is longer by its value.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Dates the dateFormat does not read, which Mermaid hands to new Date() and V8's legacy parser reads: ISO forms with long fractions, offsets, signed six-digit and negative years and hour 24, weekday and month names, 12-hour times, comments in parentheses, GMT and UTC offsets, the time before the date.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

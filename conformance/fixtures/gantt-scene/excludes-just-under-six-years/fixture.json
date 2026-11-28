@@ -1,0 +1,12 @@
+{
+  "description": "Excluded days are drawn only while the chart spans at most five whole years by dayjs's month difference: from the 31st of January to the 30th of January six years later is a day short of six years, so the excluded week's band is drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 43,
+              "endColumn": 19,
+              "endLine": 3,
+              "start": 36,
+              "startColumn": 12,
+              "startLine": 3
+            },
+            "text": "first"
+          }
+        ],
+        "range": {
+          "end": 36,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 29,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "Before "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 99,
+              "endColumn": 39,
+              "endLine": 5,
+              "start": 92,
+              "startColumn": 32,
+              "startLine": 5
+            },
+            "text": "short"
+          }
+        ],
+        "range": {
+          "end": 92,
+          "endColumn": 32,
+          "endLine": 5,
+          "start": 67,
+          "startColumn": 7,
+          "startLine": 5
+        },
+        "section": 0,
+        "text": "Pneumonoultramicroscopic "
+      },
+      {
+        "elementId": "period:2",
+        "events": [
+          {
+            "elementId": "event:2.0",
+            "range": {
+              "end": 160,
+              "endColumn": 61,
+              "endLine": 6,
+              "start": 109,
+              "startColumn": 10,
+              "startLine": 6
+            },
+            "text": "an event with Antidisestablishmentarianism in it "
+          },
+          {
+            "elementId": "event:2.1",
+            "range": {
+              "end": 173,
+              "endColumn": 74,
+              "endLine": 6,
+              "start": 160,
+              "startColumn": 61,
+              "startLine": 6
+            },
+            "text": "and another"
+          }
+        ],
+        "range": {
+          "end": 109,
+          "endColumn": 10,
+          "endLine": 6,
+          "start": 106,
+          "startColumn": 7,
+          "startLine": 6
+        },
+        "section": 0,
+        "text": "Q2 "
+      },
+      {
+        "elementId": "period:3",
+        "events": [
+          {
+            "elementId": "event:3.0",
+            "range": {
+              "end": 207,
+              "endColumn": 16,
+              "endLine": 8,
+              "start": 201,
+              "startColumn": 10,
+              "startLine": 8
+            },
+            "text": "done"
+          }
+        ],
+        "range": {
+          "end": 201,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 198,
+          "startColumn": 7,
+          "startLine": 8
+        },
+        "section": 1,
+        "text": "Q3 "
+      }
+    ],
+    "sections": [
+      {
+        "elementId": "section:0",
+        "name": "Long",
+        "range": {
+          "end": 60,
+          "endColumn": 17,
+          "endLine": 4,
+          "start": 48,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "section:1",
+        "name": "Short",
+        "range": {
+          "end": 191,
+          "endColumn": 18,
+          "endLine": 7,
+          "start": 178,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      }
+    ],
+    "title": "Words",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 29,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 12,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 32,
+        "endLine": 5,
+        "start": 67,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 92,
+        "startColumn": 32,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 109,
+        "endColumn": 10,
+        "endLine": 6,
+        "start": 106,
+        "startColumn": 7,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 160,
+        "endColumn": 61,
+        "endLine": 6,
+        "start": 109,
+        "startColumn": 10,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 174,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 160,
+        "startColumn": 61,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 192,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 178,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 201,
+        "endColumn": 10,
+        "endLine": 8,
+        "start": 198,
+        "startColumn": 7,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 208,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 201,
+        "startColumn": 10,
+        "startLine": 8
+      }
+    }
+  ]
+}

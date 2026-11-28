@@ -1,0 +1,11 @@
+{
+  "accDescr": "multi\nline",
+  "accTitle": "spaced",
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "a",
+      "value": "1"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "<span style='color: red' data-x='1'>S</span>",
+      "value": "1"
+    },
+    {
+      "label": "<a href='u'>L</a> <br>",
+      "value": "2"
+    }
+  ]
+}

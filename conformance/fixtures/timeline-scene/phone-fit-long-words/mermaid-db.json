@@ -1,0 +1,40 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "Long",
+    "Short"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "first"
+      ],
+      "section": "",
+      "task": "Before "
+    },
+    {
+      "events": [
+        "short"
+      ],
+      "section": "Long",
+      "task": "Pneumonoultramicroscopic "
+    },
+    {
+      "events": [
+        "an event with Antidisestablishmentarianism in it ",
+        "and another"
+      ],
+      "section": "Long",
+      "task": "Q2 "
+    },
+    {
+      "events": [
+        "done"
+      ],
+      "section": "Short",
+      "task": "Q3 "
+    }
+  ],
+  "title": "Words"
+}

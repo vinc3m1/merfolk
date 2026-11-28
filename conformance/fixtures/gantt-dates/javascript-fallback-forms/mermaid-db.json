@@ -1,0 +1,163 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1704794400123,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1704708000123,
+      "task": "A "
+    },
+    {
+      "endTime": 1704787200100,
+      "id": "b",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1704700800100,
+      "task": "B "
+    },
+    {
+      "endTime": 1704758400000,
+      "id": "c",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1704672000000,
+      "task": "C "
+    },
+    {
+      "endTime": 1704794400120,
+      "id": "d",
+      "order": 3,
+      "processed": true,
+      "section": "",
+      "startTime": 1704708000120,
+      "task": "D "
+    },
+    {
+      "endTime": 1704794400000,
+      "id": "e",
+      "order": 4,
+      "processed": true,
+      "section": "",
+      "startTime": 1704708000000,
+      "task": "E "
+    },
+    {
+      "endTime": 1704837600000,
+      "id": "f",
+      "order": 5,
+      "processed": true,
+      "section": "",
+      "startTime": 1704751200000,
+      "task": "F "
+    },
+    {
+      "endTime": 1704794400000,
+      "id": "g",
+      "order": 6,
+      "processed": true,
+      "section": "",
+      "startTime": 1704708000000,
+      "task": "G "
+    },
+    {
+      "endTime": 1704812645000,
+      "id": "h",
+      "order": 7,
+      "processed": true,
+      "section": "",
+      "startTime": 1704726245000,
+      "task": "H "
+    },
+    {
+      "endTime": 1704758400000,
+      "id": "i",
+      "order": 8,
+      "processed": true,
+      "section": "",
+      "startTime": 1704672000000,
+      "task": "I "
+    },
+    {
+      "endTime": 1704774600000,
+      "id": "j",
+      "order": 9,
+      "processed": true,
+      "section": "",
+      "startTime": 1704688200000,
+      "task": "J "
+    },
+    {
+      "endTime": 1704758400000,
+      "id": "k",
+      "order": 10,
+      "processed": true,
+      "section": "",
+      "startTime": 1704672000000,
+      "task": "K "
+    },
+    {
+      "endTime": 1704801600000,
+      "id": "l",
+      "order": 11,
+      "processed": true,
+      "section": "",
+      "startTime": 1704715200000,
+      "task": "L "
+    },
+    {
+      "endTime": 1704844800000,
+      "id": "m",
+      "order": 12,
+      "processed": true,
+      "section": "",
+      "startTime": 1704758400000,
+      "task": "M "
+    },
+    {
+      "endTime": -62198668800000,
+      "id": "n",
+      "order": 13,
+      "processed": true,
+      "section": "",
+      "startTime": -62198755200000,
+      "task": "N "
+    },
+    {
+      "endTime": 1704794400000,
+      "id": "o",
+      "order": 14,
+      "processed": true,
+      "section": "",
+      "startTime": 1704708000000,
+      "task": "O "
+    },
+    {
+      "endTime": 1704819600000,
+      "id": "p",
+      "order": 15,
+      "processed": true,
+      "section": "",
+      "startTime": 1704733200000,
+      "task": "P "
+    },
+    {
+      "endTime": 1704790800000,
+      "id": "r",
+      "order": 16,
+      "processed": true,
+      "section": "",
+      "startTime": 1704704400000,
+      "task": "R "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

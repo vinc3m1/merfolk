@@ -1,0 +1,11 @@
+{
+  "description": "A date neither the dateFormat nor V8's legacy parser reads (month 13): Mermaid's getTasks throws for the whole chart.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

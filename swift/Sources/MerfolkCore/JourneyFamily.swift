@@ -3,12 +3,20 @@
 // Its parser is JourneyParser.swift, its model JourneyModel.swift, its layout and scene
 // JourneyScene.swift. `Families` and `DiagramModel` call only what is below.
 
-enum JourneyFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum JourneyFamily: DiagramFamily {
+    typealias Model = JourneyModel
 
-    /// The family's own diagnostic codes, in registry order: none (every problem is a shared code). Its
-    /// range in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
+    static let diagramType = DiagramType.journey
+    static let corpusName = "journey"
+    static let mermaidIds: [String] = ["journey"]
+    static let displayName = "User journey"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.task, "task", "tasks"), SummaryNoun(.section, "section", "sections")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(620, 20)
+
+    static func model(_ model: DiagramModel) -> JourneyModel? { if case .journey(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: JourneyModel) -> DiagramModel { .journey(model) }
+
     static var codes: [DiagnosticCode] { [] }
 
     /// The family's settings: the `journey:` object of the frontmatter `config:` and of directives,
@@ -21,7 +29,7 @@ enum JourneyFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: JourneyModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         JourneyScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -50,5 +58,11 @@ enum JourneyFamily {
             }
         }
         return ids
+    }
+
+    static func longLabels(_ model: JourneyModel, _ labels: inout LongLabels) {
+        for t in model.tasks { labels.check(t.range, [t.name] + t.people) }
+        labels.check(nil, model.sections)
+        labels.check(nil, model.title, model.frontmatterTitle)
     }
 }

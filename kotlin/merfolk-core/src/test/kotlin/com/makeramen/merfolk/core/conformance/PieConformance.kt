@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.PieFamily
 import com.makeramen.merfolk.core.PieLegendPosition
 import com.makeramen.merfolk.core.PieModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The pie chart family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's PieDB as tools/oracle/families.mjs records it
@@ -12,6 +13,8 @@ import com.makeramen.merfolk.core.PieModel
 // changes line by line to swift/Tests/MerfolkCoreTests/PieConformance.swift.
 
 internal object PieConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = PieFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as PieModel
         val members = LinkedHashMap<String, JsonValue>()

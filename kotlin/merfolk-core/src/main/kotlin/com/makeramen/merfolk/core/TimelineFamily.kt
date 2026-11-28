@@ -6,35 +6,42 @@ package com.makeramen.merfolk.core
 // TimelineModel.kt, the layout and scene TimelineScene.kt (Pele's timeline renderer, Mermaid's
 // redux-color section colours). [Families] and [DiagramModel] call only what is below.
 
-internal object TimelineFamily {
-    // Getters, not fields: DiagnosticCode.ALL reads CODES while it initializes.
+internal object TimelineFamily : DiagramFamily<TimelineModel> {
+    override val diagramType: DiagramType = DiagramType.TIMELINE
+    override val corpusName: String = "timeline"
+    override val mermaidIds: List<String> = listOf("timeline")
+    override val displayName: String = "Timeline"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.PERIOD, "period", "periods"),
+        SummaryNoun(ElementRole.EVENT, "event", "events"),
+        SummaryNoun(ElementRole.SECTION, "section", "sections"),
+    )
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(560, 20)
+
+    override fun model(model: DiagramModel): TimelineModel? = model as? TimelineModel
+
+    // Getters, not fields: DiagnosticCode.ALL reads codes while it initializes.
 
     /** `MF1561`: an event (`: text`) before any time period, a TypeError in Mermaid's timeline DB. */
     val EVENT_WITHOUT_PERIOD: DiagnosticCode get() = DiagnosticCode.family("MF1561")
 
-    const val SUPPORTED: Boolean = true
-
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1600-MF1699, MF2600-MF2699, MF3600-MF3699, MF4600-MF4699.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(EVENT_WITHOUT_PERIOD)
+    override val codes: List<DiagnosticCode> get() = listOf(EVENT_WITHOUT_PERIOD)
 
     /** The family's settings: the `timeline:` object of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = TimelineConfigSection()
+    override fun configSection(): ConfigSection = TimelineConfigSection()
 
     /**
      * Parses [context]'s source, which Mermaid detects as a timeline. Strict mode accepts and rejects
      * as Mermaid 12.2.0 does; lenient mode skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = TimelineParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = TimelineParser(context).parse()
 
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a timeline that runs across and does
      * not fit [viewport] at readable size is drawn running down instead (as `timeline TD` draws it)
      * when that is narrower (Pele's `turnToFit`); after that ([prior]) the narrower of the two is kept.
      */
-    fun scene(
+    override fun scene(
         model: TimelineModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -42,10 +49,11 @@ internal object TimelineFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = TimelineScene.scene(model, measurer, theme, control, viewport, policy, prior)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    fun estimate(model: TimelineModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
+    override fun estimate(model: TimelineModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
         TimelineScene.estimate(model, viewport, policy)
 
     /**
@@ -63,11 +71,23 @@ internal object TimelineFamily {
     }
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
-    fun withDirection(model: TimelineModel, direction: FlowDirection): TimelineModel = TimelineModel(
+    override fun withDirection(model: TimelineModel, direction: FlowDirection): TimelineModel = TimelineModel(
         if (direction == FlowDirection.TB || direction == FlowDirection.BT) FlowDirection.TB else FlowDirection.LR,
         model.sections, model.periods, model.title, model.accTitle, model.accDescr, model.frontmatterTitle,
         model.themeVariables, model.disableMulticolor,
     )
+
+    override fun longLabels(model: TimelineModel, labels: LongLabels) {
+        for (s in model.sections) labels.check(s.range, s.name)
+        for (p in model.periods) {
+            labels.check(p.range, p.text)
+            for (e in p.events) labels.check(e.range, e.text)
+        }
+        labels.check(null, model.title, model.frontmatterTitle)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        TimelineScene.derived(resolved, dark)
 }
 
 /**

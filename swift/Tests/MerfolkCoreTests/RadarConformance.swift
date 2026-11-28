@@ -9,6 +9,8 @@ enum RadarConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { RadarFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .radar(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

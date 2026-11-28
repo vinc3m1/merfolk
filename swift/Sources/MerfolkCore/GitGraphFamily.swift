@@ -5,18 +5,28 @@
 // GitGraphScene.swift (Pele's git renderer, in Mermaid's redux colours). `Families` and `DiagramModel`
 // call only what is below.
 
-enum GitGraphFamily {
+enum GitGraphFamily: DiagramFamily {
+    typealias Model = GitGraphModel
+
+    static let diagramType = DiagramType.gitGraph
+    static let corpusName = "gitgraph"
+    static let mermaidIds: [String] = ["gitGraph"]
+    static let displayName = "Git graph"
+    static let nodeRole = ElementRole.commit
+    static let clusterRole = ElementRole.branch
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.commit, "commit", "commits"), SummaryNoun(.branch, "branch", "branches")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(580, 20)
+
+    static func model(_ model: DiagramModel) -> GitGraphModel? { if case .gitGraph(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: GitGraphModel) -> DiagramModel { .gitGraph(model) }
+
     /// `MF1581`: a statement Mermaid's git graph database throws on (the message is Mermaid's).
     static var rejectedByDatabase: DiagnosticCode { DiagnosticCode.family("MF1581") }
 
     /// `MF2581`: a commit id given twice; Mermaid keeps only the later commit, so the earlier one is not drawn.
     static var duplicateCommitId: DiagnosticCode { DiagnosticCode.family("MF2581") }
 
-    /// True: the family parses its diagrams.
-    static let supported = true
-
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
     static var codes: [DiagnosticCode] { [rejectedByDatabase, duplicateCommitId] }
 
     /// The family's settings: the `gitGraph:` object of the frontmatter `config:` and of directives.
@@ -33,7 +43,7 @@ enum GitGraphFamily {
     /// `turnToFit` does; after a turn (`prior`) the narrower of the two is kept.
     static func scene(
         _ model: GitGraphModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         GitGraphScene.scene(model, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
     }
@@ -94,5 +104,16 @@ enum GitGraphFamily {
             direction, model.commits, model.branches, model.currentBranch, model.head, config: model.config, accTitle: model.accTitle,
             accDescr: model.accDescr, title: model.title, frontmatterTitle: model.frontmatterTitle, themeVariables: model.themeVariables
         )
+    }
+
+    static func longLabels(_ model: GitGraphModel, _ labels: inout LongLabels) {
+        // A commit's message is not drawn; its id is, unless Mermaid leaves it out.
+        for c in model.commits { labels.check(c.range, [GitGraphScene.labelled(model, c) ? c.id : nil] + c.tags) }
+        for b in model.branches { labels.check(b.range, b.name) }
+        labels.check(nil, model.title, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        GitGraphScene.derived(resolved, dark)
     }
 }

@@ -10,6 +10,8 @@ enum StateConformance {
 }
 
 struct StateHooks: FamilyConformance {
+    var family: any DiagramFamily.Type { StateFamily.self }
+
     func modelJson(_ model: DiagramModel) -> JsonValue {
         guard case .state(let m) = model else { return .null }
         var members: [String: JsonValue] = [:]

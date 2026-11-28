@@ -10,6 +10,8 @@ enum KanbanConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { KanbanFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .kanban(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

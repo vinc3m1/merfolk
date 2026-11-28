@@ -68,6 +68,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-27T17:30-08:00 (coverage and mutation testing, docs/testing.md: fixtures for the least-covered code, checked against the oracle: `flowchart-style/markdown-marked-html` and `markdown-marked-links`, `sequence-parse/box-colour-functions`, five `gantt-dates` formats; from the mutation runs, pie number forms, attribute quotes, theme sizes and size estimates, Gantt dates for JavaScript's fallback and the five-year limit on excluded days, a timeline running down with long words; links keep `#name;` references as Mermaid's `encodeEntities` does (`flowchart-style/click-url-sanitize`, `class-diagram/link-entities`, `gantt-parse/click-entities`, `state-parse/click-entities`, `kanban-parse/link-entities`), a fix in both languages; the runners take `-Dmerfolk.conformanceOnly` and `MERFOLK_CONFORMANCE_ONLY` to run some fixtures only)
 - **Revised**: 2026-11-27T19:10-08:00 (the config readers' least-covered paths: `flowchart-style/config-json-escapes`, `config-json-bad` and `frontmatter-yaml-scalars`, checked against Mermaid's resolved config; frontmatter reads js-yaml's `0x`, `0o` and `0b` integers as numbers, as Mermaid does (`nodeSpacing: 0x1F` is 31), where both languages read them as text; both languages)
 - **Revised**: 2026-11-27T19:20-08:00 (from the mutation runs: `pie-scene/outer-stroke-past-view-box`, `slice-stroke-past-view-box` and `labels-past-view-box`, a scene that grows past Mermaid's view box on every side; `gantt-scene/config-every-setting`, every gantt setting and an init directive's nulls putting settings back to their defaults; both languages)
+- **Revised**: 2026-11-28T03:15-08:00 (one family registry in each core, `Families.ALL` and `Families.all` of `DiagramFamily` descriptors; the section "Adding a diagram family", the checklist it leaves; no fixture changed)
 
 ## Running
 
@@ -500,6 +501,17 @@ The runners (`CorpusDigestTest.kt`, `DigestConformanceTests.swift`) recompute ev
 1. Make `fixtures/<family>/<name>/` with `fixture.json` and the inputs.
 2. Run a regenerator to write the expected files, and check them by hand.
 3. If the other language does not pass yet, add it to `pendingIn`.
+
+## Adding a diagram family
+
+Each core has one family registry: `Families.ALL` (Kotlin, `Families.kt`) and `Families.all` (Swift, `Families.swift`) list one `DiagramFamily` per family, in the same order. A family's descriptor is its `<Name>Family` object (Kotlin) or caseless enum (Swift): its diagram type, corpus name, Mermaid detector ids, display name, element roles and summary nouns, diagnostic-code block and codes, config section, and its parser, scene, size guess, direction hold, long-label texts and derived theme colours. The dispatch, `DiagnosticCode.ALL`, `DiagramType.displayName`, element roles, summaries, the scene palette, the oracle corpus folders, `MERFOLK_FAMILIES`' names and the differential's generator all come from the registry. `FamilyRegistryTest` and `FamilyRegistryTests` fail, saying what to change, when a list below disagrees with it. A new family, Kotlin first, then Swift line by line:
+
+1. **Code block.** Take the next free block of 20 (the registry tests name it; after C4's `MFx800` to `MFx819` it is `MFx820` to `MFx839`) and add its row to the table of families in [diagnostics.md](diagnostics.md), with a section for its codes when it has some.
+2. **Kotlin core.** `<Name>Model.kt` (a `DiagramModel` subtype), the family's own files, a public `DiagramType` constant, and `<Name>Family.kt`: `internal object <Name>Family : DiagramFamily<<Name>Model>` with every member the interface has no default for (and `withDirection`, the roles or `derivedColors` where the family needs them). One line in `Families.ALL`.
+3. **Swift core.** The same files; `enum <Name>Family: DiagramFamily` with `model` and `wrap` for its new `DiagramModel` case (whose `direction` and `isEmpty` arms the compiler asks for), the `DiagramType` constant, one line in `Families.all` at the same place.
+4. **Test hooks.** `<Name>Conformance.kt` and `.swift` (with their `family`) and a line in `FamilyConformance.ALL` and `FamilyConformanceHooks.all`; a generator in `InvariantSources` and checks in `FamilyInvariantsTest` (and their Swift twins), at the registry's place.
+5. **Outside the cores.** Its entry in tools/oracle/families.mjs (keyed by the corpus name, `detectorIds` its Mermaid ids), its line in tools/ci/stages.yml's `families:` (at the registry's place), its row in tools/readme-families.py, its `pitFamilies` entry in `kotlin/merfolk-core/build.gradle.kts` and its prefixes in tools/coverage/coverage-table.py; fixtures in `mermaid-<name>/` (harvested) and `<name>-*/`.
+6. **Check.** Both cores' tests (the registry tests first), both regenerators, `tools/readme-families.py --write`, `ruby tools/ci/affected.rb --lint`.
 
 ## The test measurer
 

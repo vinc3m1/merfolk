@@ -45,7 +45,8 @@ job_requires:
 
 # The diagram families and the names of their own files (patterns without the extension). A family's
 # files are these names in each of family_dirs. The family names are the conformance folders' (see
-# Fixtures.familyOf in either runner).
+# Fixtures.familyOf in either runner): the cores' registry's corpus names, in its order (Families.ALL;
+# FamilyRegistryTest and FamilyRegistryTests fail when they differ).
 families:
   flowchart: ["Flow[A-Z]*", "Flowchart[A-Z]*", LayoutFlowchart]
   sequence: ["Sequence[A-Z]*"]

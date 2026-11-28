@@ -1,26 +1,7 @@
 package com.makeramen.merfolk.core.conformance
 
-import com.makeramen.merfolk.core.BlockFamily
-import com.makeramen.merfolk.core.ArchitectureFamily
-import com.makeramen.merfolk.core.C4Family
-import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
-import com.makeramen.merfolk.core.ErFamily
-import com.makeramen.merfolk.core.GanttFamily
-import com.makeramen.merfolk.core.GitGraphFamily
-import com.makeramen.merfolk.core.JourneyFamily
-import com.makeramen.merfolk.core.KanbanFamily
-import com.makeramen.merfolk.core.MindmapFamily
-import com.makeramen.merfolk.core.PieFamily
-import com.makeramen.merfolk.core.PacketFamily
-import com.makeramen.merfolk.core.QuadrantFamily
-import com.makeramen.merfolk.core.RadarFamily
-import com.makeramen.merfolk.core.XyChartFamily
-import com.makeramen.merfolk.core.SankeyFamily
-import com.makeramen.merfolk.core.RequirementFamily
-import com.makeramen.merfolk.core.SequenceFamily
-import com.makeramen.merfolk.core.StateFamily
-import com.makeramen.merfolk.core.TimelineFamily
+import com.makeramen.merfolk.core.Families
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -123,9 +104,9 @@ class ConformanceRulesTest {
 
     /**
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
-     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
-     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, and so on in merge order, each family's
-     * first code in `families` below).
+     * block ([com.makeramen.merfolk.core.DiagramFamily.codeBlock]: sequence `MFx1xx`, state `MFx2xx`,
+     * class `MFx3xx`, ER `MFx4xx`, then blocks of 20 from pie's `MFx500` to `MFx519`). FamilyRegistryTest
+     * checks the blocks against the document's table of families.
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -136,33 +117,10 @@ class ConformanceRulesTest {
             assertTrue(seen.add(code.code), "${code.code} is in DiagnosticCode.ALL twice")
             assertTrue(doc.contains("| `${code.code}` |"), "${code.code} is not in conformance/diagnostics.md")
         }
-        // Each family's block within every thousand: its first code and its size.
-        val families = listOf(
-            Triple(SequenceFamily.CODES, 100, 100),
-            Triple(StateFamily.CODES, 200, 100),
-            Triple(ClassFamily.CODES, 300, 100),
-            Triple(ErFamily.CODES, 400, 100),
-            Triple(PieFamily.CODES, 500, 20),
-            Triple(GanttFamily.CODES, 520, 20),
-            Triple(MindmapFamily.CODES, 540, 20),
-            Triple(TimelineFamily.CODES, 560, 20),
-            Triple(GitGraphFamily.CODES, 580, 20),
-            Triple(QuadrantFamily.CODES, 600, 20),
-            Triple(JourneyFamily.CODES, 620, 20),
-            Triple(XyChartFamily.CODES, 640, 20),
-            Triple(RadarFamily.CODES, 660, 20),
-            Triple(SankeyFamily.CODES, 680, 20),
-            Triple(BlockFamily.CODES, 700, 20),
-            Triple(ArchitectureFamily.CODES, 720, 20),
-            Triple(PacketFamily.CODES, 740, 20),
-            Triple(KanbanFamily.CODES, 760, 20),
-            Triple(RequirementFamily.CODES, 780, 20),
-            Triple(C4Family.CODES, 800, 20),
-        )
-        for ((codes, first, size) in families) {
-            for (code in codes) {
-                val n = code.code.removePrefix("MF").toInt() % 1000
-                assertTrue(n >= first && n < first + size, "${code.code} is outside its family's range")
+        for (f in Families.ALL) {
+            for (code in f.codes) {
+                val block = f.codeBlock
+                assertTrue(block != null && code in block, "${code.code} is outside the ${f.corpusName} family's block, $block")
             }
         }
     }

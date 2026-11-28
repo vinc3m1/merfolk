@@ -13,6 +13,8 @@ enum GanttConformance {
     static let now = 1715862896789.0
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { GanttFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .gantt(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

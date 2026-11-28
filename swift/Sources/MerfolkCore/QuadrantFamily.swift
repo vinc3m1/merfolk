@@ -3,16 +3,24 @@
 // Its lexer and parser are QuadrantLexer.swift and QuadrantParser.swift, its model QuadrantModel.swift,
 // its layout and scene QuadrantScene.swift. `Families` and `DiagramModel` call only what is below.
 
-enum QuadrantFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum QuadrantFamily: DiagramFamily {
+    typealias Model = QuadrantModel
+
+    static let diagramType = DiagramType.quadrant
+    static let corpusName = "quadrant"
+    static let mermaidIds: [String] = ["quadrantChart"]
+    static let displayName = "Quadrant chart"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.point, "point", "points")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(600, 20)
+
+    static func model(_ model: DiagramModel) -> QuadrantModel? { if case .quadrant(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: QuadrantModel) -> DiagramModel { .quadrant(model) }
 
     /// A point or `classDef` style Mermaid's quadrant database throws on: a value its check turns away
     /// (`radius: x`, `color: red`, `stroke-width: 2`) or a style it does not have (`fill: #fff`).
     static var invalidPointStyle: DiagnosticCode { DiagnosticCode.family("MF1601") }
 
-    /// The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-    /// MF1600-MF1699, MF2600-MF2699, MF3600-MF3699, MF4600-MF4699.
     static var codes: [DiagnosticCode] { [invalidPointStyle] }
 
     /// The family's settings: the `quadrantChart:` object of the frontmatter `config:` and of
@@ -25,7 +33,7 @@ enum QuadrantFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: QuadrantModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         QuadrantScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -44,5 +52,16 @@ enum QuadrantFamily {
         if !model.yAxisBottom.isEmpty || !model.yAxisTop.isEmpty { ids.append("axis:y") }
         for k in 1...4 { ids.append("quadrant:" + String(k)) }
         return ids
+    }
+
+    static func longLabels(_ model: QuadrantModel, _ labels: inout LongLabels) {
+        for p in model.points { labels.check(p.range, p.label) }
+        labels.check(nil, model.quadrants)
+        labels.check(nil, model.xAxisLeft, model.xAxisRight, model.yAxisBottom, model.yAxisTop)
+        labels.check(nil, model.title, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        QuadrantScene.derived(resolved)
     }
 }

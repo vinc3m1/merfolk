@@ -3,12 +3,20 @@
 // Its lexer and parser are RadarParser.swift, its model RadarModel.swift, its layout and scene
 // RadarScene.swift. `Families` and `DiagramModel` call only what is below.
 
-enum RadarFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum RadarFamily: DiagramFamily {
+    typealias Model = RadarModel
 
-    /// The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-    /// MF1660-MF1679, MF2660-MF2679, MF3660-MF3679, MF4660-MF4679.
+    static let diagramType = DiagramType.radar
+    static let corpusName = "radar"
+    static let mermaidIds: [String] = ["radar"]
+    static let displayName = "Radar chart"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.axis, "axis", "axes"), SummaryNoun(.curve, "curve", "curves")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(660, 20)
+
+    static func model(_ model: DiagramModel) -> RadarModel? { if case .radar(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: RadarModel) -> DiagramModel { .radar(model) }
+
     static var codes: [DiagnosticCode] { [RadarParser.missingEntry, RadarParser.noAxes] }
 
     /// The family's settings: the `radar:` object of the frontmatter `config:` and of `%%{init}%%` directives.
@@ -20,7 +28,7 @@ enum RadarFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: RadarModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         RadarScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -36,5 +44,15 @@ enum RadarFamily {
         for a in model.axes { ids.append(a.elementId) }
         for c in model.curves { ids.append(c.elementId) }
         return ids
+    }
+
+    static func longLabels(_ model: RadarModel, _ labels: inout LongLabels) {
+        for a in model.axes { labels.check(a.range, a.label) }
+        for c in model.curves { labels.check(c.range, c.label) }
+        labels.check(nil, model.title, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        RadarScene.derived(resolved, base)
     }
 }

@@ -7,8 +7,20 @@ package com.makeramen.merfolk.core
 // KanbanScene.kt (Mermaid's kanban renderer and its kanbanSection and kanbanItem shapes). [Families]
 // and [DiagramModel] call only what is below.
 
-internal object KanbanFamily {
-    // Getters, not fields: DiagnosticCode.ALL reads CODES while it initializes, which may be during this
+internal object KanbanFamily : DiagramFamily<KanbanModel> {
+    override val diagramType: DiagramType = DiagramType.KANBAN
+    override val corpusName: String = "kanban"
+    override val mermaidIds: List<String> = listOf("kanban")
+    override val displayName: String = "Kanban board"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.COLUMN, "column", "columns"),
+        SummaryNoun(ElementRole.CARD, "card", "cards"),
+    )
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(760, 20)
+
+    override fun model(model: DiagramModel): KanbanModel? = model as? KanbanModel
+
+    // Getters, not fields: DiagnosticCode.ALL reads codes while it initializes, which may be during this
     // object's own initialization.
 
     /**
@@ -20,29 +32,23 @@ internal object KanbanFamily {
     /** `MF1762`: `::icon(…)` or `:::class` before any node, which is a TypeError in Mermaid's database. */
     val DECORATION_WITHOUT_NODE: DiagnosticCode get() = DiagnosticCode.family("MF1762")
 
-    const val SUPPORTED: Boolean = true
-
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1760-MF1779, MF2760-MF2779, MF3760-MF3779, MF4760-MF4779.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(CARD_WITHOUT_COLUMN, DECORATION_WITHOUT_NODE)
+    override val codes: List<DiagnosticCode> get() = listOf(CARD_WITHOUT_COLUMN, DECORATION_WITHOUT_NODE)
 
     /** The family's settings: the `kanban:` object of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = KanbanConfigSection()
+    override fun configSection(): ConfigSection = KanbanConfigSection()
 
     /**
      * Parses [context]'s source, which Mermaid detects as a kanban board. Strict mode accepts and
      * rejects as Mermaid 12.2.0 does; lenient mode skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = KanbanParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = KanbanParser(context).parse()
 
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a board whose row of columns does not
      * fit [viewport] at readable size is folded into rows of columns as wide as the width class allows.
      */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: KanbanModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -50,10 +56,11 @@ internal object KanbanFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = KanbanScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    fun estimate(model: KanbanModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
+    override fun estimate(model: KanbanModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
         KanbanScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: each column, then its cards. */
@@ -68,10 +75,21 @@ internal object KanbanFamily {
 
     /** A kanban board has no direction; never called. */
     @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: KanbanModel, direction: FlowDirection): KanbanModel = model
+    override fun withDirection(model: KanbanModel, direction: FlowDirection): KanbanModel = model
 
     /** [s] on one line, for messages: each line break as a space. */
     fun oneLine(s: String): String = s.replace('\n', ' ')
+
+    override fun longLabels(model: KanbanModel, labels: LongLabels) {
+        for (c in model.columns) {
+            labels.check(c.item.range, LongLabels.lexed(c.item.label))
+            for (card in c.cards) labels.check(card.range, LongLabels.lexed(card.label), card.ticket, card.assigned)
+        }
+        labels.check(null, model.title)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        KanbanScene.derived(resolved)
 }
 
 /**

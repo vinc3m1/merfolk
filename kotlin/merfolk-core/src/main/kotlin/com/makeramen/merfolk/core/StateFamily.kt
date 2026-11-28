@@ -8,8 +8,24 @@ import com.makeramen.merfolk.core.layout.pele.PeleLayout
 // the model StateModel.kt, the layout StateLayout.kt (Pele's state renderer on the compound layout)
 // and the scene StateScene.kt. [Families] and [DiagramModel] call only what is below.
 
-internal object StateFamily {
-    // Getters, not fields: DiagnosticCode.ALL reads CODES while it initializes, which may be during this
+internal object StateFamily : DiagramFamily<StateModel> {
+    override val diagramType: DiagramType = DiagramType.STATE
+    override val corpusName: String = "state"
+    override val mermaidIds: List<String> = listOf("stateDiagram")
+    override val displayName: String = "State diagram"
+    override val nodeRole: ElementRole = ElementRole.STATE
+    override val edgeRole: ElementRole = ElementRole.TRANSITION
+    override val clusterRole: ElementRole = ElementRole.COMPOSITE_STATE
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.STATE, "state", "states"),
+        SummaryNoun(ElementRole.TRANSITION, "transition", "transitions"),
+        SummaryNoun(ElementRole.COMPOSITE_STATE, "composite state", "composite states"),
+    )
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(200, 100)
+
+    override fun model(model: DiagramModel): StateModel? = model as? StateModel
+
+    // Getters, not fields: DiagnosticCode.ALL reads codes while it initializes, which may be during this
     // object's own initialization.
 
     /** `MF1201`: Mermaid's lexer throws on a composite state whose name has a space (`state a b {`). */
@@ -18,30 +34,20 @@ internal object StateFamily {
     /** `MF1202`: a composite state with descriptions besides its label, which Mermaid's StateDB throws on. */
     val GROUP_DESCRIPTION: DiagnosticCode get() = DiagnosticCode.family("MF1202")
 
-    /**
-     * True once the family parses its diagrams. Until then its parser is the stub below, and the
-     * conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
-     */
-    const val SUPPORTED: Boolean = true
-
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1200-MF1299, MF2200-MF2299, MF3200-MF3299, MF4200-MF4299.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(STATE_NAME_NOT_ONE_WORD, GROUP_DESCRIPTION)
+    override val codes: List<DiagnosticCode> get() = listOf(STATE_NAME_NOT_ONE_WORD, GROUP_DESCRIPTION)
 
     /**
      * The family's settings: the `state:` object of the frontmatter `config:` and of directives.
      * Mermaid moves a directive's top-level `config` to `stateDiagram`.
      */
-    fun configSection(): ConfigSection = IgnoredConfigSection("state", "stateDiagram")
+    override fun configSection(): ConfigSection = IgnoredConfigSection("state", "stateDiagram")
 
     /**
      * Parses [context]'s source, which Mermaid detects as a state diagram ([ParseContext.detected]
      * has the header word). Strict mode must accept and reject as Mermaid 12.2.0 does; lenient mode
      * skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = StateParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = StateParser(context).parse()
 
     /**
      * [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. Under
@@ -49,7 +55,7 @@ internal object StateFamily {
      * readable size is drawn down instead (TB, BT) when that is narrower, as Pele's `turnToFit` does;
      * after a flip ([prior]) the narrower of the two is kept.
      */
-    fun scene(
+    override fun scene(
         model: StateModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -57,6 +63,7 @@ internal object StateFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult {
         val items = model.nodes.size.toLong() + model.edges.size.toLong()
         if (items > PeleLayout.MAX_ITEMS.toLong()) {
@@ -119,7 +126,7 @@ internal object StateFamily {
      * the composite states' padding; under [LayoutPolicy.ADAPTIVE], turned down when that fits where
      * across does not, as the scene does.
      */
-    fun estimate(model: StateModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
+    override fun estimate(model: StateModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         var states = 0
         var composites = 0
         for (node in model.nodes) {
@@ -158,8 +165,14 @@ internal object StateFamily {
     }
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
-    fun withDirection(model: StateModel, direction: FlowDirection): StateModel = StateModel(
+    override fun withDirection(model: StateModel, direction: FlowDirection): StateModel = StateModel(
         direction, model.nodes, model.edges, model.classDefs, model.links, model.accTitle, model.accDescr, model.title,
         model.themeVariables, model.markdownAutoWrap, model.declaredDirection,
     )
+
+    override fun longLabels(model: StateModel, labels: LongLabels) {
+        for (n in model.nodes) labels.check(n.range, n.label, *n.descriptions.toTypedArray())
+        for (e in model.edges) labels.check(e.range, e.label)
+        labels.check(null, model.title)
+    }
 }

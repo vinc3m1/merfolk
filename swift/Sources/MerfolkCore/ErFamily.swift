@@ -6,13 +6,25 @@
 // `SceneMarkers` and `SceneText`), its size guess, its config section and its diagnostic codes.
 // `Families` and `DiagramModel` call only what is below; keep the signatures.
 
-enum ErFamily {
-    /// True once the family parses its diagrams. Until then its parser is the stub below, and the
-    /// conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
-    static let supported = true
+enum ErFamily: DiagramFamily {
+    typealias Model = ErModel
 
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1400-MF1499, MF2400-MF2499, MF3400-MF3499, MF4400-MF4499.
+    static let diagramType = DiagramType.er
+    static let corpusName = "er"
+    static let mermaidIds: [String] = ["er"]
+    static let displayName = "Entity relationship diagram"
+    static let nodeRole = ElementRole.entity
+    static let edgeRole = ElementRole.relationship
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.entity, "entity", "entities"),
+        SummaryNoun(.relationship, "relationship", "relationships"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(400, 100)
+
+    static func model(_ model: DiagramModel) -> ErModel? { if case .er(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: ErModel) -> DiagramModel { .er(model) }
+
     static let codes: [DiagnosticCode] = []
 
     /// The family's settings: the `er:` object of the frontmatter `config:` and of directives.
@@ -27,7 +39,7 @@ enum ErFamily {
     /// `Merfolk.scene` for `model`: measure, lay out and build the scene, or say why not.
     static func scene(
         _ model: ErModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         SceneEr.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -54,5 +66,20 @@ enum ErFamily {
             direction, model.entities, model.relationships, subgraphs: model.subgraphs, classDefs: model.classDefs,
             accTitle: model.accTitle, accDescr: model.accDescr, title: model.title, themeVariables: model.themeVariables
         )
+    }
+
+    static func longLabels(_ model: ErModel, _ labels: inout LongLabels) {
+        for e in model.entities {
+            var texts: [String?] = [e.label]
+            for a in e.attributes {
+                texts.append(a.type)
+                texts.append(a.name)
+                texts.append(a.comment)
+            }
+            labels.check(e.range, texts)
+        }
+        for r in model.relationships { labels.check(r.range, r.role) }
+        for s in model.subgraphs { labels.check(s.range, s.title) }
+        labels.check(nil, model.title)
     }
 }

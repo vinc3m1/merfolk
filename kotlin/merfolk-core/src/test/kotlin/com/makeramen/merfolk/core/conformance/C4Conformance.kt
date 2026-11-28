@@ -7,6 +7,7 @@ import com.makeramen.merfolk.core.C4Settings
 import com.makeramen.merfolk.core.C4ValueForm
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.JsNumber
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The C4 diagram family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's C4 database as tools/oracle/families.mjs records it
@@ -14,6 +15,8 @@ import com.makeramen.merfolk.core.JsNumber
 // counts). Port changes line by line to swift/Tests/MerfolkCoreTests/C4Conformance.swift.
 
 internal object C4Conformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = C4Family
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as C4Model
         val members = LinkedHashMap<String, JsonValue>()

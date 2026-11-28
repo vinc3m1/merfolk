@@ -5,25 +5,30 @@ package com.makeramen.merfolk.core
 // Its lexer and parser are RadarParser.kt, its model RadarModel.kt, its layout and scene
 // RadarScene.kt. [Families] and [DiagramModel] call only what is below.
 
-internal object RadarFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object RadarFamily : DiagramFamily<RadarModel> {
+    override val diagramType: DiagramType = DiagramType.RADAR
+    override val corpusName: String = "radar"
+    override val mermaidIds: List<String> = listOf("radar")
+    override val displayName: String = "Radar chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.AXIS, "axis", "axes"),
+        SummaryNoun(ElementRole.CURVE, "curve", "curves"),
+    )
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(660, 20)
 
-    /**
-     * The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-     * MF1660-MF1679, MF2660-MF2679, MF3660-MF3679, MF4660-MF4679.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(RadarParser.MISSING_ENTRY, RadarParser.NO_AXES)
+    override fun model(model: DiagramModel): RadarModel? = model as? RadarModel
+
+    override val codes: List<DiagnosticCode> get() = listOf(RadarParser.MISSING_ENTRY, RadarParser.NO_AXES)
 
     /** The family's settings: the `radar:` object of the frontmatter `config:` and of `%%{init}%%` directives. */
-    fun configSection(): ConfigSection = RadarConfigSection()
+    override fun configSection(): ConfigSection = RadarConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a radar chart. */
-    fun parse(context: ParseContext): ParseResult = RadarParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = RadarParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: RadarModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -31,10 +36,11 @@ internal object RadarFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = RadarScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width. */
-    fun estimate(model: RadarModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = RadarScene.estimate(model, viewport, policy)
+    override fun estimate(model: RadarModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = RadarScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: the axes, then the curves. */
     fun elementIds(model: RadarModel): List<String> {
@@ -43,4 +49,13 @@ internal object RadarFamily {
         for (c in model.curves) ids.add(c.elementId)
         return ids
     }
+
+    override fun longLabels(model: RadarModel, labels: LongLabels) {
+        for (a in model.axes) labels.check(a.range, a.label)
+        for (c in model.curves) labels.check(c.range, c.label)
+        labels.check(null, model.title, model.frontmatterTitle)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        RadarScene.derived(resolved, base)
 }

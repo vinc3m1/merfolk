@@ -5,9 +5,15 @@ package com.makeramen.merfolk.core
 // Its lexer and parser are QuadrantLexer.kt and QuadrantParser.kt, its model QuadrantModel.kt, its
 // layout and scene QuadrantScene.kt. [Families] and [DiagramModel] call only what is below.
 
-internal object QuadrantFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object QuadrantFamily : DiagramFamily<QuadrantModel> {
+    override val diagramType: DiagramType = DiagramType.QUADRANT
+    override val corpusName: String = "quadrant"
+    override val mermaidIds: List<String> = listOf("quadrantChart")
+    override val displayName: String = "Quadrant chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(SummaryNoun(ElementRole.POINT, "point", "points"))
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(600, 20)
+
+    override fun model(model: DiagramModel): QuadrantModel? = model as? QuadrantModel
 
     /**
      * A point or `classDef` style Mermaid's quadrant database throws on: a value its check turns away
@@ -15,24 +21,20 @@ internal object QuadrantFamily {
      */
     val INVALID_POINT_STYLE: DiagnosticCode get() = DiagnosticCode.family("MF1601")
 
-    /**
-     * The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-     * MF1600-MF1699, MF2600-MF2699, MF3600-MF3699, MF4600-MF4699.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(INVALID_POINT_STYLE)
+    override val codes: List<DiagnosticCode> get() = listOf(INVALID_POINT_STYLE)
 
     /**
      * The family's settings: the `quadrantChart:` object of the frontmatter `config:` and of
      * directives, where Mermaid moves a directive's top-level `config`. merfolk reads none yet (`MF2008`).
      */
-    fun configSection(): ConfigSection = IgnoredConfigSection("quadrantChart", "quadrantChart")
+    override fun configSection(): ConfigSection = IgnoredConfigSection("quadrantChart", "quadrantChart")
 
     /** Parses [context]'s source, which Mermaid detects as a quadrant chart. */
-    fun parse(context: ParseContext): ParseResult = QuadrantParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = QuadrantParser(context).parse()
 
     /** [Merfolk.scene] for [model]. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: QuadrantModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -40,11 +42,12 @@ internal object QuadrantFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = QuadrantScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width. */
     @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: QuadrantModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = QuadrantScene.estimate(model, viewport, policy)
+    override fun estimate(model: QuadrantModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = QuadrantScene.estimate(model, viewport, policy)
 
     /**
      * The element ids of [model]'s scene, in its element-table order: the points drawn (not those whose
@@ -58,4 +61,14 @@ internal object QuadrantFamily {
         for (k in 1..4) ids.add("quadrant:$k")
         return ids
     }
+
+    override fun longLabels(model: QuadrantModel, labels: LongLabels) {
+        for (p in model.points) labels.check(p.range, p.label)
+        labels.check(null, *model.quadrants.toTypedArray())
+        labels.check(null, model.xAxisLeft, model.xAxisRight, model.yAxisBottom, model.yAxisTop)
+        labels.check(null, model.title, model.frontmatterTitle)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        QuadrantScene.derived(resolved)
 }

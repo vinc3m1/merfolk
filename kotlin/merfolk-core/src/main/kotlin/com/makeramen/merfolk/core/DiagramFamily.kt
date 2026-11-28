@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.core
 
-// Which diagram a source is: Mermaid 12.2.0's detectType and its detectors, in their order. Internal.
+// What a diagram family is (DiagramFamily, the registry's descriptor; Families lists them) and which
+// diagram a source is: Mermaid 12.2.0's detectType and its detectors, in their order. Internal.
 // Port changes line by line to DiagramFamily.swift.
 //
 // The detector table is taken from mermaid-js/mermaid@12.2.0 (MIT, Copyright (c) 2014 - 2022 Knut
@@ -8,43 +9,172 @@ package com.makeramen.merfolk.core
 // each family's `*Detector.ts` (the patterns). See THIRD_PARTY_NOTICES.md.
 
 /**
- * The diagram families merfolk parses, or will: each has a parser, a model, a scene builder, a size
- * guess and streaming rules of its own, reached through [Families]. [modelType] is the model's
- * `type` in `model.json`; [mermaidIds] are the Mermaid detector ids that mean this family.
+ * One diagram family as the rest of the core sees it: what it is called, which Mermaid detectors mean
+ * it, its diagnostic codes, and its parser, scene, size guess and streaming rules. Each family is one
+ * object (`FlowchartFamily`, `SequenceFamily`, … in `<Name>Family.kt`) and [Families.ALL] lists them
+ * all, in registry order; everything that works per family ([Families], [DiagramType],
+ * [ResolvedColors.scenePalette]) goes through that list, so a family adds its own files and one line
+ * there (conformance/README.md, "Adding a diagram family"). [M] is the family's model.
  */
-internal enum class DiagramFamily(val modelType: String, val mermaidIds: List<String>) {
-    FLOWCHART("flowchart", listOf("flowchart-v2", "flowchart-elk")),
-    SEQUENCE("sequence", listOf("sequence")),
-    STATE("state", listOf("stateDiagram")),
-    CLASS("class", listOf("classDiagram")),
-    ER("er", listOf("er")),
-    PIE("pie", listOf("pie")),
-    GANTT("gantt", listOf("gantt")),
-    MINDMAP("mindmap", listOf("mindmap")),
-    TIMELINE("timeline", listOf("timeline")),
-    GIT_GRAPH("gitGraph", listOf("gitGraph")),
-    JOURNEY("journey", listOf("journey")),
-    QUADRANT("quadrant", listOf("quadrantChart")),
-    XY_CHART("xychart", listOf("xychart")),
-    RADAR("radar", listOf("radar")),
-    SANKEY("sankey", listOf("sankey")),
-    BLOCK("block", listOf("block")),
-    PACKET("packet", listOf("packet")),
-    ARCHITECTURE("architecture", listOf("architecture")),
-    KANBAN("kanban", listOf("kanban")),
-    REQUIREMENT("requirement", listOf("requirement")),
-    C4("c4", listOf("c4")),
-    ;
+internal interface DiagramFamily<M : DiagramModel> {
+    /** The model's type: its `type` in `model.json`, one of [DiagramType]'s constants. */
+    val diagramType: DiagramType
 
-    companion object {
-        /** The family Mermaid's detector [id] means, or null for a diagram type merfolk has no family for. */
-        fun forMermaidId(id: String): DiagramFamily? {
-            for (f in values()) {
-                if (id in f.mermaidIds) return f
-            }
-            return null
-        }
+    /**
+     * The family's name in the conformance corpus (its folders `<name>-*` and `mermaid-<name>`), in
+     * tools/oracle/families.mjs, in tools/ci/stages.yml and in `MERFOLK_FAMILIES`: [diagramType]'s
+     * name in lower case.
+     */
+    val corpusName: String
+
+    /** The Mermaid detector ids ([DiagramDetector]) that mean this family. */
+    val mermaidIds: List<String>
+
+    /** What [DiagramType.displayName] says for it, capitalised: `Pie chart`. */
+    val displayName: String
+
+    /** [ElementRole.of] for the family's generic `node:` ids: a pie chart's are slices. */
+    val nodeRole: ElementRole get() = ElementRole.NODE
+
+    /** [ElementRole.of] for the family's generic `edge:` ids: a state diagram's are transitions. */
+    val edgeRole: ElementRole get() = ElementRole.EDGE
+
+    /** [ElementRole.of] for the family's generic `cluster:` ids: a class diagram's are namespaces. */
+    val clusterRole: ElementRole get() = ElementRole.SUBGRAPH
+
+    /** The roles [DiagramSummary] counts for the family's diagrams, in order, with their English words. */
+    val summaryNouns: List<SummaryNoun>
+
+    /**
+     * The family's block of diagnostic codes ([DiagnosticCodeBlock]), the same in each of `MF1xxx` to
+     * `MF4xxx`, as conformance/diagnostics.md's table of families reserves it; null for the flowchart,
+     * whose codes are the shared ones. A new family takes the next free block before it adds a code.
+     */
+    val codeBlock: DiagnosticCodeBlock?
+
+    /** The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL], each in [codeBlock]. */
+    val codes: List<DiagnosticCode>
+
+    /**
+     * True once the family parses its diagrams. Until then the conformance runners count its oracle
+     * fixtures as `unsupported-family`.
+     */
+    val supported: Boolean get() = true
+
+    /**
+     * Whether the family draws [LayoutPolicy.TRANSCRIPT] itself (sequence diagrams); every other family
+     * is given [LayoutPolicy.ADAPTIVE] for it.
+     */
+    val hasTranscript: Boolean get() = false
+
+    /** The family's settings: its object of the frontmatter `config:` and of directives. */
+    fun configSection(): ConfigSection
+
+    /** [model] if it is this family's, else null. */
+    fun model(model: DiagramModel): M?
+
+    /**
+     * Parses [context]'s source, which Mermaid detects as one of [mermaidIds] ([ParseContext.detected]
+     * has the header word). Strict mode accepts and rejects as Mermaid 12.2.0 does; lenient mode skips
+     * bad statements with a warning.
+     */
+    fun parse(context: ParseContext): ParseResult
+
+    /**
+     * [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. [prior] is the
+     * streaming session's earlier adaptation, [now] the host's clock (Gantt charts' today line).
+     */
+    fun scene(
+        model: M,
+        measurer: TextMeasurer,
+        theme: Theme,
+        control: Control,
+        viewport: Viewport,
+        policy: LayoutPolicy,
+        prior: AdaptationDecision?,
+        now: Double?,
+    ): SceneResult
+
+    /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
+    fun estimate(model: M, viewport: Viewport, policy: LayoutPolicy): EstimatedSize
+
+    /**
+     * [model] drawn in [direction] instead of its own, for the streaming session's direction hold. Only
+     * called for a model whose [DiagramModel.direction] is not null; a family with no direction keeps
+     * this, the model as it is.
+     */
+    fun withDirection(model: M, direction: FlowDirection): M = model
+
+    /**
+     * Each of [model]'s drawn texts, for [Families.longLabels]: one [LongLabels.check] per element, over
+     * its range, in model order, then one over no range for the diagram-level texts (titles, axes,
+     * sections).
+     */
+    fun longLabels(model: M, labels: LongLabels)
+
+    /**
+     * The colours the family's scenes derive from others, for [ResolvedColors.scenePalette], so host
+     * colours reach them: none for most families.
+     */
+    fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> = emptyList()
+
+    // What Families calls: the typed entry points above for a model of any family, null when [model]
+    // is not this family's.
+
+    fun sceneOf(
+        model: DiagramModel,
+        measurer: TextMeasurer,
+        theme: Theme,
+        control: Control,
+        viewport: Viewport,
+        policy: LayoutPolicy,
+        prior: AdaptationDecision?,
+        now: Double?,
+    ): SceneResult? {
+        val m = model(model) ?: return null
+        return scene(m, measurer, theme, control, viewport, ownPolicy(policy), prior, now)
     }
+
+    fun estimateOf(model: DiagramModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize? {
+        val m = model(model) ?: return null
+        return estimate(m, viewport, ownPolicy(policy))
+    }
+
+    fun withDirectionOf(model: DiagramModel, direction: FlowDirection): DiagramModel? {
+        val m = model(model) ?: return null
+        return withDirection(m, direction)
+    }
+
+    fun longLabelsOf(model: DiagramModel, labels: LongLabels): Boolean {
+        val m = model(model) ?: return false
+        longLabels(m, labels)
+        return true
+    }
+
+    /** [policy] as the family draws it: [LayoutPolicy.TRANSCRIPT] is [LayoutPolicy.ADAPTIVE] unless [hasTranscript]. */
+    fun ownPolicy(policy: LayoutPolicy): LayoutPolicy =
+        if (policy == LayoutPolicy.TRANSCRIPT && !hasTranscript) LayoutPolicy.ADAPTIVE else policy
+}
+
+/**
+ * A family's block of diagnostic codes: `MFx<first>` to `MFx<first + size - 1>` in each thousand
+ * (`MF1xxx` syntax, `MF2xxx` differences from Mermaid, `MF3xxx` limits, `MF4xxx` styles). The first
+ * four families have a hundred each (sequence `MFx100`), the others twenty (pie `MFx500`); the shared
+ * codes are `MFx001` to `MFx099`.
+ */
+internal class DiagnosticCodeBlock(val first: Int, val size: Int) {
+    /** Whether [code] is in this block, in any of the four thousands. */
+    operator fun contains(code: DiagnosticCode): Boolean {
+        val n = code.code.removePrefix("MF").toIntOrNull() ?: return false
+        val inThousand = n % 1000
+        return n in 1000..4999 && inThousand >= first && inThousand < first + size
+    }
+
+    /** Whether this block and [other] share a code. */
+    fun overlaps(other: DiagnosticCodeBlock): Boolean = first < other.first + other.size && other.first < first + size
+
+    /** `MFx500 to MFx519`, as conformance/diagnostics.md writes the block of each thousand. */
+    override fun toString(): String = "MFx$first to MFx${first + size - 1}"
 }
 
 /**
@@ -56,7 +186,7 @@ internal enum class DiagramFamily(val modelType: String, val mermaidIds: List<St
  */
 internal class DetectedDiagram(
     val mermaidId: String,
-    val family: DiagramFamily?,
+    val family: DiagramFamily<*>?,
     val keywordStart: Int,
     val keywordEnd: Int,
 ) {
@@ -149,7 +279,7 @@ internal object DiagramDetector {
         while (p < t.length && CharClasses.isJsSpace(t[p])) p++
         for (d in DETECTORS) {
             if (!matches(d, t, p)) continue
-            val family = DiagramFamily.forMermaidId(d.id)
+            val family = Families.forMermaidId(d.id)
             // The first word of the parser's text, for the family parser's header and for messages.
             var s = 0
             while (s < text.length && CharClasses.isJsSpace(text[s])) s++

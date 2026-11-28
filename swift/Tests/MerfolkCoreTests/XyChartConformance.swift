@@ -9,6 +9,8 @@ enum XyChartConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { XyChartFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .xyChart(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

@@ -9,12 +9,16 @@ import com.makeramen.merfolk.core.SequenceEventKind
 import com.makeramen.merfolk.core.SequenceKinds
 import com.makeramen.merfolk.core.SequenceModel
 import com.makeramen.merfolk.core.SequenceNotePlacement
+import com.makeramen.merfolk.core.DiagramFamily
+import com.makeramen.merfolk.core.SequenceFamily
 
 // The sequence family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's database (tools/oracle/families.mjs, projectSequence).
 // Port changes line by line to swift/Tests/MerfolkCoreTests/SequenceConformance.swift.
 
 internal object SequenceConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = SequenceFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as SequenceModel
         val out = LinkedHashMap<String, JsonValue>()

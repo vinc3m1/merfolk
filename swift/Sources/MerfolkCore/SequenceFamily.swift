@@ -5,11 +5,25 @@
 // scene SequenceScene.swift, and SequenceTranscript.swift the transcript a host can ask for instead
 // (`LayoutPolicy.transcript`). `Families` and `DiagramModel` call only what is below.
 
-enum SequenceFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum SequenceFamily: DiagramFamily {
+    typealias Model = SequenceModel
 
-    /// The family's own diagnostic codes (conformance/diagnostics.md, "Sequence diagrams").
+    static let diagramType = DiagramType.sequence
+    static let corpusName = "sequence"
+    static let mermaidIds: [String] = ["sequence"]
+    static let displayName = "Sequence diagram"
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.participant, "participant", "participants"),
+        SummaryNoun(.message, "message", "messages"),
+        SummaryNoun(.note, "note", "notes"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(100, 100)
+    static var hasTranscript: Bool { true }
+
+    static func model(_ model: DiagramModel) -> SequenceModel? { if case .sequence(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: SequenceModel) -> DiagramModel { .sequence(model) }
+
     static let codes: [DiagnosticCode] = SequenceParser.codes
 
     /// The `sequence:` settings of the frontmatter `config:` and of directives.
@@ -48,7 +62,7 @@ enum SequenceFamily {
     /// as a list (`SequenceTranscript`).
     static func scene(
         _ model: SequenceModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         var result: SceneResult
         do {
@@ -160,4 +174,15 @@ enum SequenceFamily {
 
     /// Sequence diagrams have no direction: the model as it is.
     static func withDirection(_ model: SequenceModel, _ direction: FlowDirection) -> SequenceModel { model }
+
+    static func longLabels(_ model: SequenceModel, _ labels: inout LongLabels) {
+        for p in model.participants { labels.check(p.range, p.label) }
+        for b in model.boxes { labels.check(b.range, b.name) }
+        for e in model.events { labels.check(e.range, e.text) }
+        labels.check(nil, model.title, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        SequenceScene.derived(resolved, dark)
+    }
 }

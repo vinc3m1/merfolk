@@ -6,13 +6,28 @@
 // ClassEntityText.swift), and the layout, scene and size guess (ClassScene.swift, with `SceneMarkers`
 // and `SceneText`). Its config section is in ClassParser.swift, and its diagnostic codes are listed here.
 
-enum ClassFamily {
-    /// The family parses its diagrams: the conformance runners compare its oracle fixtures with
-    /// Mermaid's database instead of counting them as `unsupported-family`.
-    static let supported = true
+enum ClassFamily: DiagramFamily {
+    typealias Model = ClassModel
 
-    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
-    /// in conformance/diagnostics.md is MF1300-MF1399, MF2300-MF2399, MF3300-MF3399, MF4300-MF4399.
+    static let diagramType = DiagramType.classDiagram
+    static let corpusName = "class"
+    static let mermaidIds: [String] = ["classDiagram"]
+    static let displayName = "Class diagram"
+    static let edgeRole = ElementRole.relation
+    static let clusterRole = ElementRole.namespace
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.class, "class", "classes"),
+        SummaryNoun(.interface, "interface", "interfaces"),
+        SummaryNoun(.relation, "relation", "relations"),
+        SummaryNoun(.namespace, "namespace", "namespaces"),
+        SummaryNoun(.note, "note", "notes"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(300, 100)
+
+    static func model(_ model: DiagramModel) -> ClassModel? { if case .classDiagram(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: ClassModel) -> DiagramModel { .classDiagram(model) }
+
     static let codes: [DiagnosticCode] = [ClassParser.classNotDeclared, ClassParser.invalidMethod]
 
     /// The family's settings: the `class:` object of the frontmatter `config:` and of directives.
@@ -27,7 +42,7 @@ enum ClassFamily {
     /// `Merfolk.scene` for `model`: measure, lay out and build the scene, or say why not.
     static func scene(
         _ model: ClassModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         ClassScene.scene(model, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
     }
@@ -39,4 +54,19 @@ enum ClassFamily {
 
     /// `model` drawn in `direction`, for the streaming session's direction hold.
     static func withDirection(_ model: ClassModel, _ direction: FlowDirection) -> ClassModel { model.withDirection(direction) }
+
+    static func longLabels(_ model: ClassModel, _ labels: inout LongLabels) {
+        for c in model.classes {
+            var texts: [String?] = [c.label]
+            for x in c.members { texts.append(x.displayText) }
+            for x in c.methods { texts.append(x.displayText) }
+            for a in c.annotations { texts.append(a) }
+            labels.check(c.range, texts)
+        }
+        for r in model.relations { labels.check(r.range, r.title, r.title1, r.title2) }
+        for n in model.notes { labels.check(n.range, n.text) }
+        for n in model.namespaces { labels.check(n.range, n.label) }
+        for i in model.interfaces { labels.check(i.range, i.label) }
+        labels.check(nil, model.title)
+    }
 }

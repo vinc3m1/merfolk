@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.QuadrantFamily
 import com.makeramen.merfolk.core.QuadrantModel
 import com.makeramen.merfolk.core.QuadrantStyle
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The quadrant chart family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's quadrant database as tools/oracle/families.mjs records
@@ -12,6 +13,8 @@ import com.makeramen.merfolk.core.QuadrantStyle
 // Port changes line by line to swift/Tests/MerfolkCoreTests/QuadrantConformance.swift.
 
 internal object QuadrantConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = QuadrantFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as QuadrantModel
         val members = LinkedHashMap<String, JsonValue>()

@@ -13,6 +13,8 @@ enum ClassConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { ClassFamily.self }
+
         private static let always: Set<String> = ["diagramType", "classes", "relations", "direction", "id", "label", "id1", "id2", "type1", "type2", "lineType"]
 
         private func strings(_ list: [String]) -> JsonValue { .array(list.map { .string($0) }) }

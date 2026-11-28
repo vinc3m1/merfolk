@@ -15,32 +15,7 @@ public struct DiagramType: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// What the type is called in English, capitalised (`Pie chart`); `Diagram` for a name merfolk does not know.
-    public var displayName: String {
-        switch Array(name.utf16) {
-        case Array("flowchart".utf16): "Flowchart"
-        case Array("sequence".utf16): "Sequence diagram"
-        case Array("state".utf16): "State diagram"
-        case Array("class".utf16): "Class diagram"
-        case Array("er".utf16): "Entity relationship diagram"
-        case Array("pie".utf16): "Pie chart"
-        case Array("gantt".utf16): "Gantt chart"
-        case Array("mindmap".utf16): "Mindmap"
-        case Array("timeline".utf16): "Timeline"
-        case Array("gitGraph".utf16): "Git graph"
-        case Array("journey".utf16): "User journey"
-        case Array("quadrant".utf16): "Quadrant chart"
-        case Array("xychart".utf16): "XY chart"
-        case Array("radar".utf16): "Radar chart"
-        case Array("sankey".utf16): "Sankey diagram"
-        case Array("block".utf16): "Block diagram"
-        case Array("packet".utf16): "Packet diagram"
-        case Array("architecture".utf16): "Architecture diagram"
-        case Array("kanban".utf16): "Kanban board"
-        case Array("requirement".utf16): "Requirement diagram"
-        case Array("c4".utf16): "C4 diagram"
-        default: "Diagram"
-        }
-    }
+    public var displayName: String { Families.of(self)?.displayName ?? "Diagram" }
 
     public var description: String { name }
 
@@ -76,29 +51,8 @@ public struct DiagramType: Hashable, Sendable, CustomStringConvertible {
 extension DiagramModel {
     /// The type of this diagram.
     public var diagramType: DiagramType {
-        switch self {
-        case .flowchart: .flowchart
-        case .sequence: .sequence
-        case .state: .state
-        case .classDiagram: .classDiagram
-        case .er: .er
-        case .pie: .pie
-        case .gantt: .gantt
-        case .mindmap: .mindmap
-        case .timeline: .timeline
-        case .gitGraph: .gitGraph
-        case .journey: .journey
-        case .quadrant: .quadrant
-        case .xyChart: .xyChart
-        case .radar: .radar
-        case .sankey: .sankey
-        case .block: .block
-        case .packet: .packet
-        case .architecture: .architecture
-        case .kanban: .kanban
-        case .requirement: .requirement
-        case .c4: .c4
-        }
+        // Never the empty name: every model is a family's.
+        Families.of(self)?.diagramType ?? DiagramType("")
     }
 }
 
@@ -198,32 +152,10 @@ public struct ElementRole: Hashable, Sendable, CustomStringConvertible {
         var end = 0
         while end < units.count && units[end] != 0x3A { end += 1 }
         let prefix = Array(units.prefix(end))
-        let t = Array(type.name.utf16)
         switch prefix {
-        case Array("node".utf16):
-            switch t {
-            case Array("state".utf16): return .state
-            case Array("er".utf16): return .entity
-            case Array("pie".utf16): return .slice
-            case Array("gitGraph".utf16): return .commit
-            case Array("architecture".utf16): return .service
-            default: return .node
-            }
-        case Array("edge".utf16):
-            switch t {
-            case Array("state".utf16): return .transition
-            case Array("class".utf16): return .relation
-            case Array("er".utf16): return .relationship
-            default: return .edge
-            }
-        case Array("cluster".utf16):
-            switch t {
-            case Array("state".utf16): return .compositeState
-            case Array("class".utf16): return .namespace
-            case Array("gitGraph".utf16): return .branch
-            case Array("architecture".utf16): return .group
-            default: return .subgraph
-            }
+        case Array("node".utf16): return Families.of(type)?.nodeRole ?? .node
+        case Array("edge".utf16): return Families.of(type)?.edgeRole ?? .edge
+        case Array("cluster".utf16): return Families.of(type)?.clusterRole ?? .subgraph
         // An XY chart's bars and line points are its values; a line series is drawn as one path.
         case Array("plot".utf16): return kind == .edge ? .line : .value
         default: return ElementRole(String(decoding: prefix, as: UTF16.self))
@@ -300,49 +232,19 @@ public struct DiagramSummary: Hashable, Sendable, CustomStringConvertible {
         return DiagramSummary(type: type, counts: counts)
     }
 
-    private struct Noun {
-        let role: ElementRole
-        let singular: String
-        let plural: String
+    /// The roles a summary counts for `type`, in order, with their English words: a flowchart's for a type merfolk does not know.
+    private static func nouns(_ type: DiagramType) -> [SummaryNoun] { Families.of(type)?.summaryNouns ?? FlowchartFamily.summaryNouns }
+}
 
-        init(_ role: ElementRole, _ singular: String, _ plural: String) {
-            self.role = role
-            self.singular = singular
-            self.plural = plural
-        }
-    }
+/// One of the roles a `DiagramSummary` counts (`DiagramFamily.summaryNouns`), with its English words.
+struct SummaryNoun: Sendable {
+    let role: ElementRole
+    let singular: String
+    let plural: String
 
-    /// The roles a summary counts for `type`, in order, with their English words.
-    private static func nouns(_ type: DiagramType) -> [Noun] {
-        switch Array(type.name.utf16) {
-        case Array("flowchart".utf16): [Noun(.node, "node", "nodes"), Noun(.edge, "connection", "connections"), Noun(.subgraph, "group", "groups")]
-        case Array("sequence".utf16): [Noun(.participant, "participant", "participants"), Noun(.message, "message", "messages"), Noun(.note, "note", "notes")]
-        case Array("state".utf16):
-            [Noun(.state, "state", "states"), Noun(.transition, "transition", "transitions"), Noun(.compositeState, "composite state", "composite states")]
-        case Array("class".utf16):
-            [
-                Noun(.class, "class", "classes"), Noun(.interface, "interface", "interfaces"), Noun(.relation, "relation", "relations"),
-                Noun(.namespace, "namespace", "namespaces"), Noun(.note, "note", "notes"),
-            ]
-        case Array("er".utf16): [Noun(.entity, "entity", "entities"), Noun(.relationship, "relationship", "relationships")]
-        case Array("pie".utf16): [Noun(.slice, "slice", "slices")]
-        case Array("gantt".utf16): [Noun(.task, "task", "tasks"), Noun(.section, "section", "sections")]
-        case Array("mindmap".utf16): [Noun(.node, "node", "nodes")]
-        case Array("timeline".utf16): [Noun(.period, "period", "periods"), Noun(.event, "event", "events"), Noun(.section, "section", "sections")]
-        case Array("gitGraph".utf16): [Noun(.commit, "commit", "commits"), Noun(.branch, "branch", "branches")]
-        case Array("journey".utf16): [Noun(.task, "task", "tasks"), Noun(.section, "section", "sections")]
-        case Array("quadrant".utf16): [Noun(.point, "point", "points")]
-        case Array("xychart".utf16): [Noun(.value, "value", "values"), Noun(.line, "line", "lines")]
-        case Array("radar".utf16): [Noun(.axis, "axis", "axes"), Noun(.curve, "curve", "curves")]
-        case Array("sankey".utf16): [Noun(.node, "node", "nodes"), Noun(.link, "flow", "flows")]
-        case Array("block".utf16): [Noun(.block, "block", "blocks"), Noun(.edge, "connection", "connections")]
-        case Array("packet".utf16): [Noun(.field, "field", "fields")]
-        case Array("architecture".utf16): [Noun(.service, "service", "services"), Noun(.edge, "connection", "connections"), Noun(.group, "group", "groups")]
-        case Array("kanban".utf16): [Noun(.column, "column", "columns"), Noun(.card, "card", "cards")]
-        case Array("requirement".utf16):
-            [Noun(.requirement, "requirement", "requirements"), Noun(.element, "element", "elements"), Noun(.relationship, "relationship", "relationships")]
-        case Array("c4".utf16): [Noun(.element, "element", "elements"), Noun(.rel, "relationship", "relationships"), Noun(.boundary, "boundary", "boundaries")]
-        default: [Noun(.node, "node", "nodes"), Noun(.edge, "connection", "connections"), Noun(.subgraph, "group", "groups")]
-        }
+    init(_ role: ElementRole, _ singular: String, _ plural: String) {
+        self.role = role
+        self.singular = singular
+        self.plural = plural
     }
 }

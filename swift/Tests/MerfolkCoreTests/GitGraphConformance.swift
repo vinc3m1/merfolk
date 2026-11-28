@@ -15,6 +15,8 @@ enum GitGraphConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { GitGraphFamily.self }
+
         static let always: Set<String> = [
             "diagramType", "commits", "branches", "config", "direction", "currentBranch", "id", "type", "parents", "branch", "seq",
             "name", "mainBranchName", "showBranches", "showCommitLabel", "rotateCommitLabel", "parallelCommits", "mainBranchOrder",

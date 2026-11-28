@@ -5,6 +5,8 @@
 // Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/SequenceConformance.kt.
 
 struct SequenceConformance: FamilyConformance {
+    var family: any DiagramFamily.Type { SequenceFamily.self }
+
     static let hooks = SequenceConformance()
 
     private func dec(_ x: Double) -> JsonValue { (try? Json.decimal(x)) ?? .null }

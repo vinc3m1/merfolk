@@ -4,12 +4,20 @@
 // populate), its model PacketModel.swift, its layout and scene PacketScene.swift (Mermaid's packet
 // renderer). `Families` and `DiagramModel` call only what is below.
 
-enum PacketFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum PacketFamily: DiagramFamily {
+    typealias Model = PacketModel
 
-    /// The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-    /// MF1740-MF1759, MF2740-MF2759, MF3740-MF3759, MF4740-MF4759.
+    static let diagramType = DiagramType.packet
+    static let corpusName = "packet"
+    static let mermaidIds: [String] = ["packet"]
+    static let displayName = "Packet diagram"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.field, "field", "fields")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(740, 20)
+
+    static func model(_ model: DiagramModel) -> PacketModel? { if case .packet(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: PacketModel) -> DiagramModel { .packet(model) }
+
     static var codes: [DiagnosticCode] { [PacketParser.invalidField] }
 
     /// The family's settings: the `packet:` object of the frontmatter `config:` and of directives.
@@ -21,7 +29,7 @@ enum PacketFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: PacketModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         PacketScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -37,5 +45,14 @@ enum PacketFamily {
         ids.reserveCapacity(model.fields.count)
         for f in model.fields { ids.append(f.elementId) }
         return ids
+    }
+
+    static func longLabels(_ model: PacketModel, _ labels: inout LongLabels) {
+        for f in model.fields { labels.check(f.range, f.label) }
+        labels.check(nil, model.title, model.frontmatterTitle)
+    }
+
+    static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
+        PacketScene.derived(resolved, dark)
     }
 }

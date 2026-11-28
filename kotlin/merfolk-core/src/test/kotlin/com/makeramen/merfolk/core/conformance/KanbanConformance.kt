@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.KanbanFamily
 import com.makeramen.merfolk.core.KanbanItem
 import com.makeramen.merfolk.core.KanbanModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The kanban board family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its
 // element ids, and the comparison with Mermaid's kanban database as tools/oracle/families.mjs records
@@ -12,6 +13,8 @@ import com.makeramen.merfolk.core.KanbanModel
 // `kanban:` settings. Port changes line by line to swift/Tests/MerfolkCoreTests/KanbanConformance.swift.
 
 internal object KanbanConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = KanbanFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as KanbanModel
         val members = LinkedHashMap<String, JsonValue>()

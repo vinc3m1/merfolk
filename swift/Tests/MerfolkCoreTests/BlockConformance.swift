@@ -11,6 +11,8 @@ enum BlockConformance {
     static let hooks = Hooks()
 
     struct Hooks: FamilyConformance {
+        var family: any DiagramFamily.Type { BlockFamily.self }
+
         func modelJson(_ model: DiagramModel) -> JsonValue {
             guard case .block(let m) = model else { return .null }
             var members: [String: JsonValue] = [:]

@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.RequirementFamily
 import com.makeramen.merfolk.core.RequirementModel
+import com.makeramen.merfolk.core.DiagramFamily
 
 // The requirement diagram family's conformance hooks (see FamilyConformance.kt): its `model.json`
 // model, its element ids, and the comparison with Mermaid's RequirementDB as tools/oracle/families.mjs
@@ -10,6 +11,8 @@ import com.makeramen.merfolk.core.RequirementModel
 // changes line by line to swift/Tests/MerfolkCoreTests/RequirementConformance.swift.
 
 internal object RequirementConformance : FamilyConformance {
+    override val family: DiagramFamily<*> get() = RequirementFamily
+
     override fun modelJson(model: DiagramModel): JsonValue {
         val m = model as RequirementModel
         val members = LinkedHashMap<String, JsonValue>()

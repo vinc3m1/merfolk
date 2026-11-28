@@ -6,8 +6,17 @@ package com.makeramen.merfolk.core
 // MindmapModel.kt, the layout and scene MindmapScene.kt (Pele's tree layout, Mermaid's redux-color
 // shapes and colours). [Families] and [DiagramModel] call only what is below.
 
-internal object MindmapFamily {
-    // Getters, not fields: DiagnosticCode.ALL reads CODES while it initializes, which may be during this
+internal object MindmapFamily : DiagramFamily<MindmapModel> {
+    override val diagramType: DiagramType = DiagramType.MINDMAP
+    override val corpusName: String = "mindmap"
+    override val mermaidIds: List<String> = listOf("mindmap")
+    override val displayName: String = "Mindmap"
+    override val summaryNouns: List<SummaryNoun> = listOf(SummaryNoun(ElementRole.NODE, "node", "nodes"))
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(540, 20)
+
+    override fun model(model: DiagramModel): MindmapModel? = model as? MindmapModel
+
+    // Getters, not fields: DiagnosticCode.ALL reads codes while it initializes, which may be during this
     // object's own initialization.
 
     /** `MF1541`: a node no more indented than the root (Mermaid: "There can be only one root"). */
@@ -16,22 +25,16 @@ internal object MindmapFamily {
     /** `MF1542`: `::icon(…)` or `:::class` before any node, which is a TypeError in Mermaid's MindmapDB. */
     val DECORATION_WITHOUT_NODE: DiagnosticCode get() = DiagnosticCode.family("MF1542")
 
-    const val SUPPORTED: Boolean = true
-
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
-     */
-    val CODES: List<DiagnosticCode> get() = listOf(SECOND_ROOT, DECORATION_WITHOUT_NODE)
+    override val codes: List<DiagnosticCode> get() = listOf(SECOND_ROOT, DECORATION_WITHOUT_NODE)
 
     /** The family's settings: the `mindmap:` object of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = MindmapConfigSection()
+    override fun configSection(): ConfigSection = MindmapConfigSection()
 
     /**
      * Parses [context]'s source, which Mermaid detects as a mindmap. Strict mode accepts and rejects
      * as Mermaid 12.2.0 does; lenient mode skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = MindmapParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = MindmapParser(context).parse()
 
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a map whose branches spread to both
@@ -39,7 +42,7 @@ internal object MindmapFamily {
      * when that is narrower (Pele's `turnToFit`); after that ([prior]) the narrower of the two is kept.
      */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: MindmapModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -47,10 +50,11 @@ internal object MindmapFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = MindmapScene.scene(model, measurer, theme, control, viewport, policy, prior)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    fun estimate(model: MindmapModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
+    override fun estimate(model: MindmapModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
         MindmapScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: the nodes, then the edges. */
@@ -63,10 +67,15 @@ internal object MindmapFamily {
 
     /** A mindmap has no direction; never called. */
     @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: MindmapModel, direction: FlowDirection): MindmapModel = model
+    override fun withDirection(model: MindmapModel, direction: FlowDirection): MindmapModel = model
 
     /** [s] on one line, for messages: each line break as a space. */
     fun oneLine(s: String): String = s.replace('\n', ' ')
+
+    override fun longLabels(model: MindmapModel, labels: LongLabels) {
+        for (n in model.nodes) labels.check(n.range, LongLabels.lexed(n.label))
+        labels.check(null, model.title)
+    }
 }
 
 /**

@@ -12,14 +12,10 @@ enum MermaidOracle {
     /// The harvested flowchart corpus.
     static let family = "mermaid-flowchart"
 
-    /// The harvested corpora, one folder per family (tools/oracle/): their categories make the summary
-    /// tables, and the regenerators manage their markers. A family adds its folder here.
-    static let families = [
-        family, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er", "mermaid-pie", "mermaid-gantt",
-        "mermaid-mindmap", "mermaid-timeline", "mermaid-gitgraph", "mermaid-journey", "mermaid-quadrant",
-        "mermaid-xychart", "mermaid-radar", "mermaid-sankey", "mermaid-block", "mermaid-packet", "mermaid-architecture",
-        "mermaid-kanban", "mermaid-requirement", "mermaid-c4",
-    ]
+    /// The harvested corpora, one folder per family of the registry (`mermaid-` and its corpus name,
+    /// tools/oracle/), in registry order: their categories make the summary tables, and the
+    /// regenerators manage their markers.
+    static let families: [String] = Families.all.map { "mermaid-" + $0.corpusName }
 
     /// The harvested corpus fixture `name` is in, or nil for a fixture in no oracle folder.
     static func familyOf(_ name: String) -> String? {

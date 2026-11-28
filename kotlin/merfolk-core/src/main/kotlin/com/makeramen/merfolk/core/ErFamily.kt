@@ -8,35 +8,39 @@ package com.makeramen.merfolk.core
 // [SceneMarkers] and [SceneText]), its size guess, its config section and its diagnostic codes.
 // [Families] and [DiagramModel] call only what is below; keep the signatures.
 
-internal object ErFamily {
-    /**
-     * True once the family parses its diagrams. Until then its parser is the stub below, and the
-     * conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
-     */
-    const val SUPPORTED: Boolean = true
+internal object ErFamily : DiagramFamily<ErModel> {
+    override val diagramType: DiagramType = DiagramType.ER
+    override val corpusName: String = "er"
+    override val mermaidIds: List<String> = listOf("er")
+    override val displayName: String = "Entity relationship diagram"
+    override val nodeRole: ElementRole = ElementRole.ENTITY
+    override val edgeRole: ElementRole = ElementRole.RELATIONSHIP
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.ENTITY, "entity", "entities"),
+        SummaryNoun(ElementRole.RELATIONSHIP, "relationship", "relationships"),
+    )
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(400, 100)
 
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1400-MF1499, MF2400-MF2499, MF3400-MF3499, MF4400-MF4499.
-     */
-    val CODES: List<DiagnosticCode> = emptyList()
+    override fun model(model: DiagramModel): ErModel? = model as? ErModel
+
+    override val codes: List<DiagnosticCode> = emptyList()
 
     /**
      * The family's settings: the `er:` object of the frontmatter `config:` and of directives.
      * Mermaid moves a directive's top-level `config` to `er`.
      */
-    fun configSection(): ConfigSection = IgnoredConfigSection("er", "er")
+    override fun configSection(): ConfigSection = IgnoredConfigSection("er", "er")
 
     /**
      * Parses [context]'s source, which Mermaid detects as a entity relationship diagram ([ParseContext.detected]
      * has the header word). Strict mode must accept and reject as Mermaid 12.2.0 does; lenient mode
      * skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = ErParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = ErParser(context).parse()
 
     /** [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. */
     @Suppress("UNUSED_PARAMETER")
-    fun scene(
+    override fun scene(
         model: ErModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -44,11 +48,12 @@ internal object ErFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double?,
     ): SceneResult = SceneEr.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
     @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: ErModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = SceneEr.estimate(model)
+    override fun estimate(model: ErModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = SceneEr.estimate(model)
 
     /**
      * The element ids of [model]'s scene, in its element-table order: the entities drawn (not those
@@ -67,8 +72,24 @@ internal object ErFamily {
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: ErModel, direction: FlowDirection): ErModel = ErModel(
+    override fun withDirection(model: ErModel, direction: FlowDirection): ErModel = ErModel(
         direction, model.entities, model.relationships, model.subgraphs, model.classDefs, model.accTitle, model.accDescr,
         model.title, model.themeVariables,
     )
+
+    override fun longLabels(model: ErModel, labels: LongLabels) {
+        for (e in model.entities) {
+            val texts = ArrayList<String?>()
+            texts.add(e.label)
+            for (a in e.attributes) {
+                texts.add(a.type)
+                texts.add(a.name)
+                texts.add(a.comment)
+            }
+            labels.check(e.range, *texts.toTypedArray())
+        }
+        for (r in model.relationships) labels.check(r.range, r.role)
+        for (s in model.subgraphs) labels.check(s.range, s.title)
+        labels.check(null, model.title)
+    }
 }

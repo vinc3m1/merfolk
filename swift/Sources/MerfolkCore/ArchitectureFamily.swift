@@ -6,12 +6,26 @@
 // ArchitectureLayout.swift (Pele's), its geometry and scene ArchitectureScene.swift, its built-in icons
 // ArchitectureIcons.swift. `Families` and `DiagramModel` call only what is below.
 
-enum ArchitectureFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum ArchitectureFamily: DiagramFamily {
+    typealias Model = ArchitectureModel
 
-    /// The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-    /// MF1720-MF1739, MF2720-MF2739, MF3720-MF3739, MF4720-MF4739.
+    static let diagramType = DiagramType.architecture
+    static let corpusName = "architecture"
+    static let mermaidIds: [String] = ["architecture"]
+    static let displayName = "Architecture diagram"
+    static let nodeRole = ElementRole.service
+    static let clusterRole = ElementRole.group
+    static let summaryNouns: [SummaryNoun] = [
+        SummaryNoun(.service, "service", "services"),
+        SummaryNoun(.edge, "connection", "connections"),
+        SummaryNoun(.group, "group", "groups"),
+    ]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(720, 20)
+
+    static func model(_ model: DiagramModel) -> ArchitectureModel? { if case .architecture(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: ArchitectureModel) -> DiagramModel { .architecture(model) }
+
     static var codes: [DiagnosticCode] { [ArchitectureParser.invalidId, ArchitectureParser.invalidEdge, ArchitectureParser.invalidAlignment] }
 
     /// The family's settings: the `architecture:` object of the frontmatter `config:` and of directives.
@@ -23,7 +37,7 @@ enum ArchitectureFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: ArchitectureModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         ArchitectureScene.scene(model, measurer, theme, control, viewport, policy, prior)
     }
@@ -41,5 +55,12 @@ enum ArchitectureFamily {
         for e in model.edges { ids.append(e.elementId) }
         for g in model.groups { ids.append(g.elementId) }
         return ids
+    }
+
+    static func longLabels(_ model: ArchitectureModel, _ labels: inout LongLabels) {
+        for g in model.groups { labels.check(g.range, g.title) }
+        for n in model.nodes { labels.check(n.range, n.title, n.iconText) }
+        for e in model.edges { labels.check(e.range, e.title) }
+        labels.check(nil, model.title, model.frontmatterTitle)
     }
 }

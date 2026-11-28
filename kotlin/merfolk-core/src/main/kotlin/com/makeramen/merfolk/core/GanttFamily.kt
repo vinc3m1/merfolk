@@ -7,24 +7,29 @@ package com.makeramen.merfolk.core
 // time axis GanttAxis.kt (d3's ticks and time format), the layout GanttLayout.kt and the scene
 // GanttScene.kt. [Families] and [DiagramModel] call only what is below.
 
-internal object GanttFamily {
-    /** The family parses and draws its diagrams. */
-    const val SUPPORTED: Boolean = true
+internal object GanttFamily : DiagramFamily<GanttModel> {
+    override val diagramType: DiagramType = DiagramType.GANTT
+    override val corpusName: String = "gantt"
+    override val mermaidIds: List<String> = listOf("gantt")
+    override val displayName: String = "Gantt chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.TASK, "task", "tasks"),
+        SummaryNoun(ElementRole.SECTION, "section", "sections"),
+    )
+    override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(520, 20)
 
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
-     */
-    val CODES: List<DiagnosticCode> get() = GanttParser.CODES + GanttScene.CODES
+    override fun model(model: DiagramModel): GanttModel? = model as? GanttModel
+
+    override val codes: List<DiagnosticCode> get() = GanttParser.CODES + GanttScene.CODES
 
     /** The `gantt:` settings of the frontmatter `config:` and of directives. */
-    fun configSection(): ConfigSection = GanttConfigSection()
+    override fun configSection(): ConfigSection = GanttConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a Gantt chart. */
-    fun parse(context: ParseContext): ParseResult = GanttParser(context).parse()
+    override fun parse(context: ParseContext): ParseResult = GanttParser(context).parse()
 
     /** [Merfolk.scene] for [model]: schedule, lay out and build the scene, or say why not. */
-    fun scene(
+    override fun scene(
         model: GanttModel,
         measurer: TextMeasurer,
         theme: Theme,
@@ -36,12 +41,21 @@ internal object GanttFamily {
     ): SceneResult = GanttScene.scene(model, measurer, theme, control, viewport, policy, now)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    fun estimate(model: GanttModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = GanttScene.estimate(model, viewport, policy)
+    override fun estimate(model: GanttModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = GanttScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: the tasks (vert markers too), then the sections. */
     fun elementIds(model: GanttModel): List<String> = GanttScene.elementIds(model)
 
     /** Gantt charts have no direction: the model as it is. */
     @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: GanttModel, direction: FlowDirection): GanttModel = model
+    override fun withDirection(model: GanttModel, direction: FlowDirection): GanttModel = model
+
+    override fun longLabels(model: GanttModel, labels: LongLabels) {
+        for (t in model.tasks) labels.check(t.range, t.label)
+        labels.check(null, *model.sections.toTypedArray())
+        labels.check(null, model.title, model.diagramTitle)
+    }
+
+    override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
+        GanttScene.derived(resolved)
 }

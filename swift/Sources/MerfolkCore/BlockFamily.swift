@@ -4,9 +4,19 @@
 // shapes BlockShapes.swift, its layout BlockLayout.swift and its scene BlockScene.swift. `Families`
 // and `DiagramModel` call only what is below.
 
-enum BlockFamily {
-    /// The family parses and draws its diagrams.
-    static let supported = true
+enum BlockFamily: DiagramFamily {
+    typealias Model = BlockModel
+
+    static let diagramType = DiagramType.block
+    static let corpusName = "block"
+    static let mermaidIds: [String] = ["block"]
+    static let displayName = "Block diagram"
+    static let summaryNouns: [SummaryNoun] = [SummaryNoun(.block, "block", "blocks"), SummaryNoun(.edge, "connection", "connections")]
+    static let codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(700, 20)
+
+    static func model(_ model: DiagramModel) -> BlockModel? { if case .block(let m) = model { m } else { nil } }
+
+    static func wrap(_ model: BlockModel) -> DiagramModel { .block(model) }
 
     /// A `style` statement for a block Mermaid's database does not hold yet (not declared before it, or
     /// a list of ids, which Mermaid looks up as one): Mermaid's addStyle2Node throws a TypeError, so
@@ -18,8 +28,6 @@ enum BlockFamily {
     /// for block diagrams). A warning in both modes.
     static var notDrawnByMermaid: DiagnosticCode { DiagnosticCode.family("MF2701") }
 
-    /// The family's own diagnostic codes, in registry order. Its range in conformance/diagnostics.md is
-    /// MF1700-MF1719, MF2700-MF2719, MF3700-MF3719, MF4700-MF4719.
     static var codes: [DiagnosticCode] { [styleUnknownBlock, notDrawnByMermaid] }
 
     /// The family's settings: the `block:` object of the frontmatter `config:` and of directives, where
@@ -32,7 +40,7 @@ enum BlockFamily {
     /// `Merfolk.scene` for `model`.
     static func scene(
         _ model: BlockModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
     ) -> SceneResult {
         BlockScene.scene(model, measurer, theme, control, viewport, policy)
     }
@@ -44,4 +52,10 @@ enum BlockFamily {
 
     /// The element ids of `model`'s scene, in its element-table order (the drawn blocks, then the drawn edges).
     static func elementIds(_ model: BlockModel) -> [String] { BlockScene.elementIds(model) }
+
+    static func longLabels(_ model: BlockModel, _ labels: inout LongLabels) {
+        for n in model.nodes { labels.check(n.range, n.label) }
+        for e in model.edges { labels.check(e.range, e.label) }
+        labels.check(nil, model.frontmatterTitle)
+    }
 }

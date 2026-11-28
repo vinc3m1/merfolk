@@ -309,8 +309,9 @@ internal object GanttScene {
         val ops = ArrayList<DrawOp>()
         val columnOps = ArrayList<DrawOp>()
         val headerOps = ArrayList<DrawOp>()
-        val categories = ArrayList<String>()
-        for (t in tasks) if (!t.vert && !categories.contains(t.section)) categories.add(t.section)
+        val sorted = GanttLayout.categories(tasks)
+        val categories = sorted.names
+        val categoryOf = sorted.of
         val sectionIds = ArrayList<String>(categories.size)
         for (c in categories.indices) sectionIds.add(sectionElementId(categories[c]))
         val slot = metrics.sectionStyles.toInt()
@@ -364,7 +365,7 @@ internal object GanttScene {
             val k = bar.task
             val t = tasks[k]
             drawOrder.add(k)
-            val category = if (t.vert) 0 else categories.indexOf(t.section)
+            val category = if (t.vert) 0 else categoryOf[k]
             val (fill, stroke) = paint(t, if (category < 0) 0 else category % slot)
             if (!bar.x.isNaN() && !bar.width.isNaN()) {
                 if (bar.vert) {
@@ -452,7 +453,7 @@ internal object GanttScene {
         for (k in tasks.indices) {
             val t = tasks[k]
             if (!t.vert) {
-                val c = categories.indexOf(t.section)
+                val c = categoryOf[k]
                 if (firstTaskOfSection[c] < 0) firstTaskOfSection[c] = k
             }
         }
@@ -475,7 +476,7 @@ internal object GanttScene {
                 elements.add(SceneElement(t.elementId, ElementKind.EDGE, bounds, hit, labelBox[k], label, 0, null, t.range, click))
                 readingKeys.add(2 * tasks.size + k)
             } else {
-                val c = categories.indexOf(t.section)
+                val c = categoryOf[k]
                 elements.add(
                     SceneElement(
                         t.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, if (row != null) 0.0 else 3.0), null, label, 0,
@@ -485,16 +486,23 @@ internal object GanttScene {
                 readingKeys.add(2 * k + 1)
             }
         }
+        // Each section's bounds: its row, then its tasks' in task order.
+        val sectionBounds = Array(categories.size) { g.sectionRows[it] }
+        for (k in tasks.indices) {
+            val c = categoryOf[k]
+            if (c >= 0) sectionBounds[c] = union(sectionBounds[c], elements[k].bounds)
+        }
+        val firstSection = HashMap<String, Int>() // lookup only, never iterated
+        for (i in model.sections.indices) if (!firstSection.containsKey(model.sections[i])) firstSection[model.sections[i]] = i
         for (c in categories.indices) {
             if (categories[c].isEmpty()) continue
             // Tapped on its own row; its bounds take in its tasks, which Mermaid can place away from that
             // row (bars go by task order, section bands by JavaScript's key order) and whose labels can
             // stand outside the band.
             val row = g.sectionRows[c]
-            var b = row
-            for (k in tasks.indices) if (!tasks[k].vert && tasks[k].section == categories[c]) b = union(b, elements[k].bounds)
+            val b = sectionBounds[c]
             val name = MermaidLexing.jsTrim(MermaidLexing.breakLines(categories[c]).replace('\n', ' '))
-            val index = model.sections.indexOf(categories[c])
+            val index = firstSection[categories[c]] ?: -1
             val range = if (index >= 0) model.sectionRanges[index] else tasks[maxOf(firstTaskOfSection[c], 0)].range
             elements.add(
                 SceneElement(
@@ -548,12 +556,8 @@ internal object GanttScene {
         if (model.isEmpty) return EstimatedSize.ZERO
         val m = GanttMetrics(model, Theme.NEO_LITE.metrics.fontSize)
         var rows = 0
-        val sections = ArrayList<String>()
-        for (t in model.tasks) {
-            if (t.vert) continue
-            rows++
-            if (!sections.contains(t.section)) sections.add(t.section)
-        }
+        for (t in model.tasks) if (!t.vert) rows++
+        val sections = GanttLayout.categories(model.tasks).names
         val gap = m.barHeight + m.barGap
         val bounded = viewport.widthClass.isBounded
         if (policy == LayoutPolicy.ADAPTIVE && bounded && viewport.widthClass.floor < PINNED_BELOW) {
@@ -573,12 +577,7 @@ internal object GanttScene {
     fun elementIds(model: GanttModel): List<String> {
         val ids = ArrayList<String>()
         for (t in model.tasks) ids.add(t.elementId)
-        val seen = ArrayList<String>()
-        for (t in model.tasks) {
-            if (t.vert || t.section.isEmpty() || seen.contains(t.section)) continue
-            seen.add(t.section)
-            ids.add(sectionElementId(t.section))
-        }
+        for (section in GanttLayout.categories(model.tasks).names) if (section.isNotEmpty()) ids.add(sectionElementId(section))
         return ids
     }
 

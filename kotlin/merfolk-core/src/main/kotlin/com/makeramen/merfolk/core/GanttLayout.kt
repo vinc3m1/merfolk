@@ -129,6 +129,27 @@ internal object GanttLayout {
      */
     fun shownTitle(model: GanttModel): String? = model.diagramTitle?.let { PieScene.displayText(it) }?.ifEmpty { null }
 
+    /** The sections of the tasks that take rows, first appearance first ([names]), and each task's among them ([of]; -1 for a `vert` marker). */
+    class Categories(val names: List<String>, val of: IntArray)
+
+    fun categories(tasks: List<GanttTask>): Categories {
+        val names = ArrayList<String>()
+        val of = IntArray(tasks.size) { -1 }
+        val index = HashMap<String, Int>() // lookup only, never iterated
+        for (k in tasks.indices) {
+            if (tasks[k].vert) continue
+            val section = tasks[k].section
+            var c = index[section]
+            if (c == null) {
+                c = names.size
+                names.add(section)
+                index[section] = c
+            }
+            of[k] = c
+        }
+        return Categories(names, of)
+    }
+
     /** JavaScript's `Object.keys` order: array-index keys (canonical integers below 2^32 - 1) ascending, then the rest in insertion order. */
     fun objectKeyOrder(keys: List<String>): List<Int> {
         val index = ArrayList<Int>()
@@ -294,17 +315,9 @@ internal object GanttLayout {
         val orders = IntArray(n) { tasks[it].order }
 
         // Categories: the sections of the tasks that take rows, first appearance first.
-        val categories = ArrayList<String>()
-        val categoryOf = IntArray(n) { -1 }
-        for (k in 0 until n) {
-            if (tasks[k].vert) continue
-            var c = categories.indexOf(tasks[k].section)
-            if (c < 0) {
-                categories.add(tasks[k].section)
-                c = categories.size - 1
-            }
-            categoryOf[k] = c
-        }
+        val sorted = categories(tasks)
+        val categories = sorted.names
+        val categoryOf = sorted.of
         var nonVert = 0
         for (t in tasks) if (!t.vert) nonVert++
         val gap = m.barHeight + m.barGap
@@ -313,9 +326,10 @@ internal object GanttLayout {
         val categoryHeights = IntArray(categories.size)
         if (m.compact) {
             var intersections = 0
+            val membersOf = Array(categories.size) { ArrayList<Int>() }
+            for (k in 0 until n) if (categoryOf[k] >= 0) membersOf[categoryOf[k]].add(k)
             for (c in objectKeyOrder(categories)) {
-                val members = ArrayList<Int>()
-                for (k in 0 until n) if (!tasks[k].vert && categoryOf[k] == c) members.add(k)
+                val members = membersOf[c]
                 val height = maxIntersections(members, starts, ends, orders, intersections) + 1
                 intersections += height
                 h += height * gap
@@ -567,14 +581,14 @@ internal object GanttLayout {
         if (minTime == GanttSchedule.UNSET || maxTime == GanttSchedule.UNSET) return out
         if (minTime.isNaN() || maxTime.isNaN()) return out
         if (yearsBetween(minTime, maxTime) > 5.0) return out
-        val template = MermaidLexing.jsTrim(model.dateFormat)
+        val days = GanttDayTest(model, MermaidLexing.jsTrim(model.dateFormat))
         var rangeStart = Double.NaN
         var rangeEnd = Double.NaN
         var d = minTime
         var guard = 0
         while (d <= maxTime && guard < 2200) {
             val invalid = try {
-                GanttSchedule.isInvalidDate(model, template, d)
+                days.isInvalid(d)
             } catch (e: GanttDateError) {
                 false
             }
@@ -773,17 +787,9 @@ internal object GanttLayout {
         val ends = DoubleArray(n) { schedule.tasks.getOrNull(it)?.end ?: GanttSchedule.UNSET }
         val renderEnds = DoubleArray(n) { schedule.tasks.getOrNull(it)?.renderEnd ?: Double.NaN }
 
-        val categories = ArrayList<String>()
-        val categoryOf = IntArray(n) { -1 }
-        for (k in 0 until n) {
-            if (tasks[k].vert) continue
-            var c = categories.indexOf(tasks[k].section)
-            if (c < 0) {
-                categories.add(tasks[k].section)
-                c = categories.size - 1
-            }
-            categoryOf[k] = c
-        }
+        val sorted = categories(tasks)
+        val categories = sorted.names
+        val categoryOf = sorted.of
         val showSections = categories.size > 1 || (categories.size == 1 && categories[0].isNotEmpty())
 
         // The column: as wide as the widest name, but at most 40% of the width (and at least 96 points).

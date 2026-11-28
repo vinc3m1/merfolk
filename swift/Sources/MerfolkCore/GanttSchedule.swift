@@ -41,8 +41,7 @@ final class GanttSchedule {
     private var manual: [Bool]
     private var index: [[UInt16]: Int] = [:] // lookup only, never iterated
     private let template: [UInt16]
-    private let includes: [[UInt16]]
-    private let excludes: [[UInt16]]
+    private let dayTest: GanttDayTest
     private var work: Int64 = 0
     private var walked: Int64 = 0
 
@@ -63,8 +62,7 @@ final class GanttSchedule {
         processed = [Bool](repeating: false, count: n)
         manual = [Bool](repeating: false, count: n)
         template = FlowParser.jsTrim(Array(model.dateFormat.utf16))
-        includes = model.includes.map { Array($0.utf16) }
-        excludes = model.excludes.map { Array($0.utf16) }
+        dayTest = GanttDayTest(model, template)
         for k in 0..<n {
             let key = Array((model.tasks[k].id ?? GanttParser.undefined).utf16)
             if key != Array("__proto__".utf16) { index[key] = k }
@@ -279,7 +277,7 @@ final class GanttSchedule {
             days += 1
             walked += 1
             if !invalid { render = endTime }
-            invalid = tolerant ? isInvalidDateTolerant(cursor) : try GanttSchedule.isInvalidDate(template, includes, excludes, model.weekend, cursor)
+            invalid = tolerant ? isInvalidDateTolerant(cursor) : try dayTest.isInvalid(cursor)
             if invalid {
                 endTime = GanttDates.add(endTime, 1.0, "d")
                 if endTime > maxEnd {
@@ -294,7 +292,7 @@ final class GanttSchedule {
     }
 
     private func isInvalidDateTolerant(_ date: Double) -> Bool {
-        (try? GanttSchedule.isInvalidDate(template, includes, excludes, model.weekend, date)) ?? false
+        (try? dayTest.isInvalid(date)) ?? false
     }
 
     /// JavaScript's `undefined` for a time: a task not scheduled (yet). Never a real time, which is finite or NaN.
@@ -303,17 +301,19 @@ final class GanttSchedule {
     /// A bound on the work of one schedule (parsing dates, passes), in rough steps, so a hostile chart fails instead of hanging.
     private static let workLimit: Int64 = 400_000_000
 
-    /// The excluded-day walk's bound for one task: 200,000 days, past Mermaid's own (the task's span
-    /// and 10,000 days) only for a task of more than about 520 years, which Mermaid walks for seconds.
-    private static let taskWalkDays: Int64 = 200_000
+    /// The excluded-day walk's bound for one task: 20,000 days, about 55 years. Mermaid's own walk is
+    /// bounded only by the task's span and its 10,000 days past the end, so a task of millennia takes
+    /// it seconds.
+    private static let taskWalkDays: Int64 = 20_000
 
-    /// The walk's bound for the whole chart, five tasks at the bound (a few tenths of a second; Mermaid
-    /// takes seconds): a backstop for many long tasks.
-    private static let walkDays: Int64 = 1_000_000
+    /// The walk's bound for the whole chart: 400,000 days, so charts of many long tasks (150 four-year
+    /// tasks with weekends excluded walk about 307,000 days, which Mermaid schedules in a second) are
+    /// scheduled as Mermaid does, in tens of milliseconds.
+    private static let walkDays: Int64 = 400_000
 
     /// The bound when drawing a chart Mermaid cannot schedule (tolerant): the tasks after it are drawn
     /// without the days the walk would add.
-    private static let tolerantWalkDays: Int64 = 200_000
+    private static let tolerantWalkDays: Int64 = 50_000
 
     private static let tooMuchWork = "The Gantt chart takes too much work to schedule"
 
@@ -339,5 +339,104 @@ final class GanttSchedule {
         // parity: fixed ASCII weekday names.
         if excludes.contains(Array(GanttDates.weekdayName(GanttDates.weekday(date)).lowercased().utf16)) { return true }
         return excludes.contains(formatted) || excludes.contains(dateOnly)
+    }
+}
+
+/// `GanttSchedule.isInvalidDate` for one chart, for walking many days: its `includes` and `excludes`
+/// as sets, the entries that are dates (as `YYYY-MM-DD` prints them) as sets of day numbers, and the
+/// weekdays it excludes as flags. With the format `YYYY-MM-DD` the formatted date is the date-only one
+/// for every time, so no day is formatted; with any other format each day still is, as Mermaid does
+/// (an entry may match a format's text in many ways), and a format dayjs cannot print still throws.
+final class GanttDayTest {
+    private let model: GanttModel
+    private let template: [UInt16]
+    private let includes: Set<[UInt16]> // lookup only, never iterated
+    private let excludes: Set<[UInt16]> // lookup only, never iterated
+    private let includeDays: Set<Int64> // lookup only, never iterated
+    private let excludeDays: Set<Int64> // lookup only, never iterated
+    private let weekends: Bool
+    private let weekendStart: Int
+    private let weekdays: [Bool]
+    private let isoFormat: Bool
+
+    init(_ model: GanttModel, _ template: [UInt16]) {
+        self.model = model
+        self.template = template
+        includes = Set(model.includes.map { Array($0.utf16) })
+        let excludeSet = Set(model.excludes.map { Array($0.utf16) })
+        excludes = excludeSet
+        includeDays = GanttDayTest.days(model.includes)
+        excludeDays = GanttDayTest.days(model.excludes)
+        weekends = excludeSet.contains(Array("weekends".utf16))
+        weekendStart = model.weekend == "friday" ? 5 : 6
+        // parity: fixed ASCII weekday names.
+        weekdays = (0..<7).map { excludeSet.contains(Array(GanttDates.weekdayName($0).lowercased().utf16)) }
+        isoFormat = template == Array("YYYY-MM-DD".utf16)
+    }
+
+    /// Whether `date` is excluded; throws where the format does.
+    func isInvalid(_ date: Double) throws -> Bool {
+        if !date.isFinite { return try GanttSchedule.isInvalidDate(model, template, date) }
+        let day = ganttLong(GanttDates.dayOf(date))
+        let formatted = isoFormat ? nil : try GanttDates.format(date, template)
+        if includeDays.contains(day) || (formatted.map { includes.contains($0) } ?? false) { return false }
+        let iso = GanttDates.isoWeekday(date)
+        if weekends && (iso == weekendStart || iso == weekendStart + 1) { return true }
+        if weekdays[GanttDates.weekday(date)] { return true }
+        return excludeDays.contains(day) || (formatted.map { excludes.contains($0) } ?? false)
+    }
+
+    /// The day numbers of the `entries` that `YYYY-MM-DD` prints for some day (only those match a date-only text).
+    private static func days(_ entries: [String]) -> Set<Int64> {
+        var out = Set<Int64>()
+        for e in entries {
+            if let d = isoDay(Array(e.utf16)) { out.insert(d) }
+        }
+        return out
+    }
+
+    /// The day `e` is the `YYYY-MM-DD` text of, or nil: its year as `padStart(4, '0')` writes one, then `-MM-DD`.
+    private static func isoDay(_ e: [UInt16]) -> Int64? {
+        let n = e.count
+        let dash = UInt16(UInt8(ascii: "-"))
+        if n < 7 || e[n - 6] != dash || e[n - 3] != dash { return nil }
+        guard let month = twoDigits(e, n - 5), let date = twoDigits(e, n - 2) else { return nil }
+        var prefix = Array(e[0..<(n - 6)])
+        // A negative year shorter than four characters is padded with zeros before its sign: `00-5`.
+        var z = 0
+        while z < prefix.count && prefix[z] == UInt16(UInt8(ascii: "0")) { z += 1 }
+        if z < prefix.count && prefix[z] == dash { prefix = Array(prefix[z...]) }
+        guard let year = longValue(prefix) else { return nil }
+        if year < -300_000 || year > 300_000 { return nil }
+        // parity: integers, not doubles.
+        let day = GanttDates.daysFromCivil(year, Int64(month), Int64(date))
+        return GanttDates.isoDate(Double(day) * GanttDates.msPerDay) == e ? day : nil
+    }
+
+    /// Kotlin's `toLongOrNull` on ASCII text: an optional sign, then decimal digits (others fail the round trip anyway).
+    private static func longValue(_ s: [UInt16]) -> Int64? {
+        var i = 0
+        var negative = false
+        if i < s.count && (s[i] == UInt16(UInt8(ascii: "-")) || s[i] == UInt16(UInt8(ascii: "+"))) {
+            negative = s[i] == UInt16(UInt8(ascii: "-"))
+            i += 1
+        }
+        if i >= s.count || s.count - i > 18 { return nil }
+        var v: Int64 = 0
+        while i < s.count {
+            let c = s[i]
+            if c < 48 || c > 57 { return nil }
+            v = v * 10 + Int64(c - 48)
+            i += 1
+        }
+        return negative ? -v : v
+    }
+
+    private static func twoDigits(_ s: [UInt16], _ i: Int) -> Int? {
+        let a = s[i]
+        let b = s[i + 1]
+        if a < 48 || a > 57 || b < 48 || b > 57 { return nil }
+        // parity: UTF-16 units, not doubles.
+        return Int(a - 48) * 10 + Int(b - 48)
     }
 }

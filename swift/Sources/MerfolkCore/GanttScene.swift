@@ -288,11 +288,6 @@ enum GanttScene {
 
     private static func finite(_ b: Box) -> Bool { !b.x.isNaN && !b.y.isNaN && !b.width.isNaN && !b.height.isNaN }
 
-    private static func indexOf(_ list: [String], _ s: String) -> Int {
-        for k in 0..<list.count where list[k].utf16.elementsEqual(s.utf16) { return k }
-        return -1
-    }
-
     private static func build(
         _ model: GanttModel, _ schedule: GanttScheduleResult, _ g: GanttGeometry, _ metrics: GanttMetrics, _ theme: Theme, _ report: AdaptationReport
     ) -> Scene {
@@ -300,8 +295,9 @@ enum GanttScene {
         var ops: [DrawOp] = []
         var columnOps: [DrawOp] = []
         var headerOps: [DrawOp] = []
-        var categories: [String] = []
-        for t in tasks where !t.vert && indexOf(categories, t.section) < 0 { categories.append(t.section) }
+        let sorted = GanttLayout.categories(tasks)
+        let categories = sorted.names
+        let categoryOf = sorted.of
         let sectionIds = categories.map { sectionElementId($0) }
         let slot = ganttInt(metrics.sectionStyles)
 
@@ -357,7 +353,7 @@ enum GanttScene {
             if k < 0 || k >= tasks.count { continue }
             let t = tasks[k]
             drawOrder.append(k)
-            let category = t.vert ? 0 : indexOf(categories, t.section)
+            let category = t.vert ? 0 : categoryOf[k]
             let painted = paint(t, category < 0 || slot <= 0 ? 0 : category % slot)
             if !bar.x.isNaN && !bar.width.isNaN {
                 if bar.vert {
@@ -437,7 +433,7 @@ enum GanttScene {
         for bar in g.bars { if let row = bar.row { rowOf[bar.task] = row } }
         var firstTaskOfSection = [Int](repeating: -1, count: categories.count)
         for k in 0..<tasks.count where !tasks[k].vert {
-            let c = indexOf(categories, tasks[k].section)
+            let c = categoryOf[k]
             if c >= 0 && firstTaskOfSection[c] < 0 { firstTaskOfSection[c] = k }
         }
         for k in 0..<tasks.count {
@@ -459,7 +455,7 @@ enum GanttScene {
                 elements.append(SceneElement(t.elementId, .edge, bounds, hit, labelBox[k], label, 0, nil, t.range, click: click))
                 readingKeys.append(2 * tasks.count + k)
             } else {
-                let c = indexOf(categories, t.section)
+                let c = categoryOf[k]
                 elements.append(SceneElement(
                     t.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(bounds, row != nil ? 0.0 : 3.0)), nil, label, 0,
                     c < 0 || categories[c].isEmpty ? nil : sectionIds[c], t.range, click: click
@@ -467,18 +463,25 @@ enum GanttScene {
                 readingKeys.append(2 * k + 1)
             }
         }
+        // Each section's bounds: its row, then its tasks' in task order.
+        var sectionBounds = (0..<categories.count).map { c in c < g.sectionRows.count ? g.sectionRows[c] : Box(0, 0, 0, 0) }
+        for k in 0..<tasks.count where k < elements.count && categoryOf[k] >= 0 {
+            sectionBounds[categoryOf[k]] = union(sectionBounds[categoryOf[k]], elements[k].bounds)
+        }
+        var firstSection: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for i in 0..<model.sections.count {
+            let key = Array(model.sections[i].utf16)
+            if firstSection[key] == nil { firstSection[key] = i }
+        }
         for c in 0..<categories.count where !categories[c].isEmpty {
             // Tapped on its own row; its bounds take in its tasks, which Mermaid can place away from that
             // row (bars go by task order, section bands by JavaScript's key order) and whose labels can
             // stand outside the band.
             let row = c < g.sectionRows.count ? g.sectionRows[c] : Box(0, 0, 0, 0)
-            var b = row
-            for k in 0..<tasks.count where !tasks[k].vert && k < elements.count && indexOf(categories, tasks[k].section) == c {
-                b = union(b, elements[k].bounds)
-            }
+            let b = sectionBounds[c]
             let broken = Array(MermaidLexing.breakLines(categories[c]).utf16).map { $0 == ch("\n") ? ch(" ") : $0 }
             let name = utf16String(FlowParser.jsTrim(broken))
-            let index = indexOf(model.sections, categories[c])
+            let index = firstSection[Array(categories[c].utf16)] ?? -1
             let first = max(firstTaskOfSection[c], 0)
             let range = index >= 0 && index < model.sectionRanges.count ? model.sectionRanges[index] : tasks[first].range
             elements.append(SceneElement(sectionIds[c], .cluster, b, .roundedRect(HitShape.RoundedRect(row, 0.0)), nil, "Section " + name, 0, nil, range))
@@ -536,11 +539,8 @@ enum GanttScene {
         if model.isEmpty { return .zero }
         let m = GanttMetrics(model, Theme.neoLite.metrics.fontSize)
         var rows = 0
-        var sections: [String] = []
-        for t in model.tasks where !t.vert {
-            rows += 1
-            if indexOf(sections, t.section) < 0 { sections.append(t.section) }
-        }
+        for t in model.tasks where !t.vert { rows += 1 }
+        let sections = GanttLayout.categories(model.tasks).names
         let gap = m.barHeight + m.barGap
         let bounded = viewport.widthClass.isBounded
         if policy == .adaptive && bounded && viewport.widthClass.floor < pinnedBelow {
@@ -562,11 +562,7 @@ enum GanttScene {
     static func elementIds(_ model: GanttModel) -> [String] {
         var ids: [String] = []
         for t in model.tasks { ids.append(t.elementId) }
-        var seen: [String] = []
-        for t in model.tasks where !t.vert && !t.section.isEmpty && indexOf(seen, t.section) < 0 {
-            seen.append(t.section)
-            ids.append(sectionElementId(t.section))
-        }
+        for section in GanttLayout.categories(model.tasks).names where !section.isEmpty { ids.append(sectionElementId(section)) }
         return ids
     }
 }

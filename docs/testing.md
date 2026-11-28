@@ -137,8 +137,8 @@ The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -sch
 
 A fuzzer that fails on known slow inputs is noise, so `tools/ci/fuzz-kotlin.sh` and `tools/ci/fuzz-swift.sh` check every finding again before failing:
 
-- Kotlin (Jazzer makes the core about ten times slower): each finding goes through `fuzzRepro` without instrumentation, three rounds. It passes: instrumentation-only. Over the 2 s bound in some rounds only: at the bound (the known Gantt chart with `excludes not a date` and an 8,000,005-day task, 2.0 to 2.2 s here). Neither fails the job; anything else does.
-- Swift: a crash always fails. A failed check or a hang is run with `--repro` of the plain release build up to three times (Address Sanitizer's timings are several times slower); one that passes once is at the bound or was the machine (the same Gantt chart: 2.0 to 2.2 s on Linux). Under `--coverage` on Linux, LeakSanitizer is off (`ASAN_OPTIONS=detect_leaks=0`, as macOS has it): otherwise every child that exits reports a leak as a crash.
+- Kotlin (Jazzer makes the core about ten times slower): each finding goes through `fuzzRepro` without instrumentation, three rounds. It passes: instrumentation-only. Over the 2 s bound in some rounds only: at the bound. Neither fails the job; anything else does.
+- Swift: a crash always fails. A failed check or a hang is run with `--repro` of the plain release build up to three times (Address Sanitizer's timings are several times slower); one that passes once is at the bound or was the machine. (The Gantt chart with `excludes not a date` and an 8,000,005-day task, once 2.0 to 2.4 s and the first CI run's finding, now takes milliseconds.) Under `--coverage` on Linux, LeakSanitizer is off (`ASAN_OPTIONS=detect_leaks=0`, as macOS has it): otherwise every child that exits reports a leak as a crash.
 
 The run summary lists every finding and its class, and the findings are uploaded as artifacts either way.
 

@@ -8,8 +8,8 @@
 # 2 s bound fire on inputs that are fine without it. Each finding is therefore run again through the
 # same checks without instrumentation (./gradlew :merfolk-core:fuzzRepro; a structured finding is
 # first turned into its source; fuzzRepro runs it three times): one that passes is listed as
-# instrumentation-only, one that is over the 2 s bound in some rounds only is listed as at the bound
-# (the known Gantt chart with an 8,000,005-day task is one), and neither fails this script; one that
+# instrumentation-only, one that is over the 2 s bound in some rounds only is listed as at the bound,
+# and neither fails this script; one that
 # fails otherwise is a real finding and fails it. The corpus Jazzer grows stays in
 # kotlin/merfolk-core/build/fuzz/corpus (the nightly run caches it), findings in .../build/fuzz/findings.
 set -eu

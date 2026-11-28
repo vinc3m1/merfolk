@@ -71,16 +71,42 @@ final class ClassStyleCache {
 /// Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
 /// class's declarations onto every element of it). Lists are the same when their code units are.
 final class StyleListCache {
+    /// A list by its strings' UTF-8 bytes (equal bytes, equal code units), hashed and compared in place.
     private struct Key: Hashable {
         let list: [String]
 
-        // String's hash agrees with its canonical equality, which code-unit equality implies.
-        func hash(into hasher: inout Hasher) { hasher.combine(list) }
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(list.count)
+            for s in list {
+                hasher.combine(s.utf8.count)
+                let hashed: Void? = s.utf8.withContiguousStorageIfAvailable { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
+                if hashed == nil {
+                    for b in s.utf8 { hasher.combine(b) }
+                }
+            }
+        }
 
         static func == (a: Key, b: Key) -> Bool {
             if a.list.count != b.list.count { return false }
-            for k in a.list.indices where !a.list[k].utf16.elementsEqual(b.list[k].utf16) { return false }
+            for k in a.list.indices where !same(a.list[k], b.list[k]) { return false }
             return true
+        }
+
+        private static func same(_ a: String, _ b: String) -> Bool {
+            let n = a.utf8.count
+            if b.utf8.count != n { return false }
+            let fast = a.utf8.withContiguousStorageIfAvailable { x in
+                b.utf8.withContiguousStorageIfAvailable { y in
+                    var i = 0
+                    while i < n {
+                        if x[i] != y[i] { return false }
+                        i += 1
+                    }
+                    return true
+                }
+            }
+            if let fast, let answer = fast { return answer }
+            return a.utf8.elementsEqual(b.utf8)
         }
     }
 

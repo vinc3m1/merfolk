@@ -170,7 +170,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   down, the gesture is a pinch to its end: there is no drag to decide, so the parent never takes it,
   and the finger left after it keeps panning.
 - **Double tap**: zooms about the tapped point to the first of fit, readable and 2 × readable (at
-  most `maxZoom`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
+  most `maxScale`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
   readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
 - **Tap**: hit-tested in diagram coordinates under the current transform. The tolerance
   (`tapToleranceDp`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap

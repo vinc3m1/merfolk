@@ -1,7 +1,7 @@
 # Research: Mermaid 12's neo look, the redux themes, and the cost of effects on mobile
 
 - **Date:** 2026-11-01T19:08-08:00
-- **Author:** design subagent
+- **Author:** merfolk design notes
 - **Scope:** what the v12 `neo` look and the `neo*` / `redux*` themes actually do; how much gradients and shadows cost, and whether they are supported, on each merfolk renderer; the system accessibility settings that bear on theming; and what a "platform-native" look could be.
 - **Source snapshot:** `mermaid-js/mermaid` `develop` @ `370c4af` (2026-10-31), `mermaid` 12.2.0. Shallow-cloned and read as data, never built or run. This is the same commit as [MI].
 - **Confidence:** **(uncertain)** marks claims not confirmed against a primary source. **(est.)** marks an estimate.

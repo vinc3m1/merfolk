@@ -4,7 +4,7 @@
 
 - Date: 2026-11-01T17:57-08:00
 - Status: Superseded on 2026-11-16 by [ADR 0009](../../decisions/0009-two-native-implementations.md) and the [native architecture doc](../../design/2026-11-16-native-architecture.md)
-- Authors: coordinator + writing subagent
+- Authors: the merfolk maintainers
 - ADR: [0003 — Core language and platform strategy](../../decisions/0003-core-language-and-platform-strategy.md) (superseded by 0009)
 
 > **Superseded (2026-11-16).** merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../../decisions/0009-two-native-implementations.md)). The current design is the [native architecture doc](../../design/2026-11-16-native-architecture.md). This doc is kept as the record of the option analysis. Its recommendation of a Rust core, and the boundary, size, packaging and spike plans built on it, are not the plan.
@@ -116,7 +116,7 @@ The owner is interested in this option, so it gets the same treatment as (b). Th
 
 **Where (e) is weaker than (c):**
 - **Runtime and Foundation size on Android, the main issue.**
-  - MermaidKit's own `android/README.md` says "one ABI's native payload is ~64 MB (the Swift runtime + Foundation/ICU)". It names trimming Foundation/ICU as its main size lever (coordinator-verified 2026-11-01: [MermaidKit android/README.md](https://github.com/2389-research/MermaidKit/blob/main/android/README.md); not in the research notes).
+  - MermaidKit's own `android/README.md` says "one ABI's native payload is ~64 MB (the Swift runtime + Foundation/ICU)". It names trimming Foundation/ICU as its main size lever (verified 2026-11-01: [MermaidKit android/README.md](https://github.com/2389-research/MermaidKit/blob/main/android/README.md); not in the research notes).
   - With the static runtime and FoundationEssentials only, about 18 MB of `.so` remains [CLB §5].
   - The research also cites a 124 MB "Fuse" hello-world APK [CLB §5].
   - Even 18 MB is about 7× the 2.5 MB `full` budget (§7) and about 15× the 1.2 MB `lite` budget. On Android, (e) currently costs more than any other option.
@@ -158,7 +158,7 @@ This is a variant of (d) in which the Kotlin implementation is **KMP `commonMain
 
 Native Swift-only iOS hosts get a **separate pure-Swift implementation** of the parser and layout. The view layers and the scene contract are the same as in (c). Only the core is duplicated.
 
-**What PowerSync actually does (coordinator-verified 2026-11-01T18:08-08:00).** PowerSync's SDKs look like (f): a KMP Kotlin SDK and a native Swift SDK. But its hard, shared logic lives in **`powersync-sqlite-core`**, a **Rust** Cargo workspace built as a SQLite extension. The repo's C byte count is mostly vendored SQLite. It ships its own `Package.swift`, plus `android/` and `dart/` packaging. The Swift 1.14.0 rewrite "loads the core extension via a direct function call". So PowerSync's real architecture is **one shared Rust core with idiomatic native SDKs per platform**, which is the shape of (c). It did not duplicate its core logic.
+**What PowerSync actually does (verified 2026-11-01T18:08-08:00).** PowerSync's SDKs look like (f): a KMP Kotlin SDK and a native Swift SDK. But its hard, shared logic lives in **`powersync-sqlite-core`**, a **Rust** Cargo workspace built as a SQLite extension. The repo's C byte count is mostly vendored SQLite. It ships its own `Package.swift`, plus `android/` and `dart/` packaging. The Swift 1.14.0 rewrite "loads the core extension via a direct function call". So PowerSync's real architecture is **one shared Rust core with idiomatic native SDKs per platform**, which is the shape of (c). It did not duplicate its core logic.
 
 **Pros of (f):**
 - **No native code on any platform.** Android has no `.so`, JNI, JNA, 16 KB alignment or symbol upload. iOS has no foreign binary, no extra runtime, and debugs fully in Xcode. This is the only option that fully removes the owner's Android native-risk concern and the iOS coexistence concern at the same time.

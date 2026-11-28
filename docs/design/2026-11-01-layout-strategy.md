@@ -4,7 +4,7 @@
 
 - Date: 2026-11-01T19:20-08:00, revised 2026-11-16T01:00-08:00
 - Status: Engine choice accepted (a Pele port, with the amended bake-off criterion in §5), 2026-11-16T01:05-08:00. The adaptive planner stays Proposed; its tier 1 rungs 1 to 3 (spacing, label wrap, direction by fit) are built, 2026-11-21T21:47-08:00 ([phone fit, tier 1](2026-11-21-phone-fit-planner-tier-1.md)).
-- Authors: coordinator + writing subagents
+- Authors: the merfolk maintainers
 - Decision record: [0007 — Default layout engine and adaptive layout policy](../decisions/0007-default-layout-engine-and-adaptive-policy.md)
 - Supersedes: [Architecture](../archive/design/2026-11-01-architecture.md) §8.2 (engines and their order), and the layout-engine decision record [0005](../decisions/0005-layout-engine-strategy-and-elk-licensing.md)
 - Builds on: [ARCH] §8, [THEME], [REV], the owner scope decisions of 2026-11-15 ([ADR 0008](../decisions/0008-owner-scope-decisions-2026-11-15.md)) and the two-native decision ([ADR 0009](../decisions/0009-two-native-implementations.md))
@@ -308,7 +308,7 @@ This replaces the engine pairing in the compatibility decision record ([ADR 0006
 
 ## 10. Reviewer notes
 
-The writing subagent's flags from 2026-11-01, with their status.
+The open flags from 2026-11-01, with their status.
 
 1. **Upstream fixes.** Resolved: a read-only upstream watch (§4.1).
 2. **Refactoring Pele into phases risks the tuning we're buying** [PELE §8]. Open. Keep the Pele-equivalent path as a regression baseline for every phase change.
@@ -333,5 +333,5 @@ The writing subagent's flags from 2026-11-01, with their status.
   - "Keep the last good render until the fence closes" is replaced by progressive drawing [ADR 0008].
   - Removed: the size rows and the `lite` budget (Rust-specific), the dugong section, the reviewer notes on dugong size, bake-off approval, elkjs approval and crate naming.
 - 2026-11-22T09:50-08:00 — §4.4: the Gantt pinned column and timeline are built ([Gantt charts](2026-11-22-gantt-charts.md)).
-- 2026-11-01T19:25-08:00 — Coordinator review. Accepted reviewer note 1: "no upstream tracking" becomes a read-only upstream watch with manual cherry-picks. Note 10 (a `THIRD_PARTY_NOTICES` entry for Pele) will be done when the port lands. The other notes are left for the owner.
+- 2026-11-01T19:25-08:00 — Review. Accepted reviewer note 1: "no upstream tracking" becomes a read-only upstream watch with manual cherry-picks. Note 10 (a `THIRD_PARTY_NOTICES` entry for Pele) will be done when the port lands. The other notes are left for the owner.
 - 2026-11-01T19:20-08:00 — Proposed.

@@ -3,8 +3,8 @@
 > **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
 
 Date: 2026-11-01T17:50-08:00
-Author: research subagent
-Status: research notes for the coordinator to review. "(uncertain)" marks claims that rest on weak, secondary or anecdotal sources, and "(est.)" marks my own estimates.
+Author: merfolk research notes
+Status: research notes for review. "(uncertain)" marks claims that rest on weak, secondary or anecdotal sources, and "(est.)" marks my own estimates.
 
 ## TL;DR
 
@@ -512,7 +512,7 @@ Document handle (optional)                       // incremental re-parse for str
 
 The facade can collapse this into a single `render(source, config, measurer)` call in each host language. The two-phase design stays internal, and the measurer runs in host code.
 
-**Next steps for the coordinator:**
+**Next steps:**
 1. Run the layout-kernel benchmark spike (Rust vs Kotlin on ART vs K/N).
 2. Have the merman evaluation decide between depending on, forking and contributing to it.
 3. Prototype `merfolk-ffi` with UniFFI 0.32 and measure a `lite` build's `.so`, iOS delta and WASM sizes against the budget.

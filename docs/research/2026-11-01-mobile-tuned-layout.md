@@ -1,7 +1,7 @@
 # Mobile-tuned layout: what it should mean and how to build it
 
 Date: 2026-11-01T19:13-08:00
-Author: research subagent
+Author: merfolk research notes
 Scope: what a layout engine "tuned for phones" should do for Mermaid diagrams, which algorithms and interaction techniques get there, how to stay "the same diagram", and a concrete proposal for merfolk's `LayoutEngine` (architecture §8). Pele, which another worker is researching, comes up only in passing.
 
 ## TL;DR

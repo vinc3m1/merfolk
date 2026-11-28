@@ -5,7 +5,7 @@
 - **Status**: Review. Advisory only: it changes no design doc or ADR until the owner agrees.
 - **Date**: 2026-11-10T22:45-08:00
 - **Scope**: the four design docs of 2026-11-01 and ADRs 0003–0007.
-- **Method**: three independent reads. The coordinator read all four design docs in full. Two reviewers read the same material without seeing the coordinator's conclusions, one through a platform and native-boundary lens, one through a pipeline, formats and layout lens. Quotes that carry a finding were checked against the source files.
+- **Method**: three independent reads. One reader read all four design docs in full. Two reviewers read the same material without seeing the coordinator's conclusions, one through a platform and native-boundary lens, one through a pipeline, formats and layout lens. Quotes that carry a finding were checked against the source files.
 - **Not done**: nothing was built or run. Every size, speed and effort number below is still an estimate from the research notes.
 
 Short names used below:

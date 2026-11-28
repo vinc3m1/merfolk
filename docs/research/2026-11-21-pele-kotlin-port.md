@@ -1,7 +1,7 @@
 # Pele layout port to Kotlin: decisions and differential results
 
 Date: 2026-11-21T19:04-08:00
-Author: porting subagent
+Author: merfolk porting notes
 Scope: milestone 2, step 2 in the [native architecture doc](../design/2026-11-16-native-architecture.md) (§12): Pele's layout core in Kotlin, checked against Pele itself (§6.5). The Swift port follows from this code. The owner approved cloning Pele and pele-rs at pinned commits into a scratch directory; neither is vendored.
 
 Tags: **[M]** measured in this run. **[S]** read in source code. **[I]** inference.

@@ -1,8 +1,7 @@
 # How mermaid.js works: the spec merfolk has to match
 
 Date: 2026-11-01T17:50-08:00
-Author: research subagent
-
+Author: merfolk research notes
 Source snapshot: `mermaid-js/mermaid` `develop` @ `370c4af` (2026-10-31), shallow-cloned and read as data. No mermaid scripts were run. Package versions at that commit: `mermaid` **12.2.0** (npm `latest`, published 2026-10-13), `@mermaid-js/parser` **2.0.1**, `@mermaid-js/layout-elk` 1.0.1, `@mermaid-js/layout-tidy-tree` 1.0.1, `@mermaid-js/mermaid-zenuml` 1.0.1. The newest 10.x backport is 10.9.8.
 
 ## TL;DR

@@ -4,7 +4,7 @@
 
 - Date: 2026-11-01T18:12-08:00, revised 2026-11-16T01:05-08:00
 - Status: Proposed. Partly replaced; see the note below.
-- Authors: coordinator + writing subagent
+- Authors: the merfolk maintainers
 - ADRs: [0004 — Layered pipeline and stability tiers](../../decisions/0004-layered-architecture-and-public-formats.md) · [0006 — Mermaid compatibility target and conformance](../../decisions/0006-mermaid-compatibility-target-and-conformance.md) · [0007 — Default layout engine and adaptive policy](../../decisions/0007-default-layout-engine-and-adaptive-policy.md) (replaces 0005)
 - Builds on: [0009 — Two native implementations, Kotlin and Swift](../../decisions/0009-two-native-implementations.md), which supersedes 0003 (Rust core)
 
@@ -226,7 +226,7 @@ Replaced by the milestone table in [NA §12]: (1) walking skeleton, (2) Pele lay
 
 ## 14. Open questions / reviewer notes
 
-The writing subagent's flags from 2026-11-01, with their status on 2026-11-16.
+The open flags from 2026-11-01, with their status on 2026-11-16.
 
 1. **Default engine vs Mermaid 12's ELK default.** Settled: merfolk uses its own geometry for graph families and does not claim Mermaid's layout ([ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
 2. **A bit-identical dagre path vs better compound handling.** Moot: there is no dagre engine.

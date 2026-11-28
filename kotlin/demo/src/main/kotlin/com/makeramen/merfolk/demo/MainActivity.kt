@@ -308,6 +308,7 @@ class MainActivity : ComponentActivity() {
             MermaidAdaptationKind.TURN_GRID -> "grid turned to run down"
             MermaidAdaptationKind.STACK_COLUMNS -> "columns stacked"
             MermaidAdaptationKind.WRAP_ROWS -> "rows wrapped to the width"
+            else -> kind.id
         }
 
         fun viewTag(id: String): String = "view:$id"

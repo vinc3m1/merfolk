@@ -2,6 +2,8 @@ package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.DiagramType
+import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.Line
 import com.makeramen.merfolk.core.Merfolk
@@ -38,7 +40,7 @@ class RenderPipelineTest {
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), d.elements.map { it.id })
         assertEquals(listOf(0, 1, 2), d.elements.map { it.order })
         assertEquals(MermaidElementKind.EDGE, d.elements[2].kind)
-        assertEquals("Flowchart, 2 nodes, 1 connection", d.summary)
+        assertEquals("Flowchart, 2 nodes, 1 connection", d.summary.text)
         assertFalse(d.isPartial)
         // The edge's label box is inside its bounds; nodes have none.
         val label = assertNotNullAnd(d.elements[2].labelBounds)
@@ -52,12 +54,35 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aPieChartIsDescribedAsOneWithItsSlices() {
+        // Not "Flowchart, 3 nodes": the type, the roles and the summary come from the core.
+        val result = render("pie\n  \"Dogs\" : 3\n  \"Cats\" : 2\n  \"Fish\" : 1\n")
+        result as RenderResult.Ready
+        val d = result.diagram
+        assertEquals(DiagramType.PIE, d.type)
+        assertEquals(listOf(ElementRole.SLICE), d.elements.map { it.role }.distinct())
+        assertEquals(MermaidElementKind.NODE, d.elements[0].kind)
+        assertEquals("Pie chart, 3 slices", d.summary.text)
+        assertEquals("Pie chart, 3 slices", d.accessibilityLabel)
+        assertEquals(listOf(3), d.summary.counts.map { it.count })
+    }
+
+    @Test
+    fun openValuesKeepNamesThisVersionDoesNotKnow() {
+        assertEquals(MermaidAdaptationKind.PINNED_COLUMN, MermaidAdaptationKind.of("pinnedColumn"))
+        val later = MermaidAdaptationKind.of("collapseClusters")
+        assertEquals("collapseClusters", later.id)
+        assertFalse(later in MermaidAdaptationKind.KNOWN)
+        assertEquals(MermaidElementKind("label"), MermaidElementKind("label"))
+    }
+
+    @Test
     fun anInvisibleLinkWithoutALabelIsNoConnection() {
         val result = render("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n")
         result as RenderResult.Ready
         val d = result.diagram
         assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.EDGE }.map { it.id })
-        assertEquals("Flowchart, 4 nodes, 2 connections", d.summary)
+        assertEquals("Flowchart, 4 nodes, 2 connections", d.summary.text)
     }
 
     @Test
@@ -264,7 +289,7 @@ class RenderPipelineTest {
         assertNull(c.callback)
         // Without accTitle the summary is the label.
         val plain = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
-        assertEquals(plain.summary, plain.contentDescription)
+        assertEquals(plain.summary.text, plain.contentDescription)
     }
 
     @Test

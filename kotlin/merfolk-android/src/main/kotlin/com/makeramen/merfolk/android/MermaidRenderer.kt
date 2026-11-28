@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagramType
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
@@ -16,6 +17,7 @@ import com.makeramen.merfolk.core.StreamStep
 import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TextMeasurer
 import com.makeramen.merfolk.core.Theme
+import com.makeramen.merfolk.core.diagramType
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
@@ -193,7 +195,10 @@ internal object RenderPipeline {
     }
 
     private fun diagram(scene: Scene, request: StreamRequest, stream: Long): MermaidDiagram =
-        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isComplete, stream)
+        MermaidDiagram(
+            scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isComplete, stream,
+            request.model?.diagramType ?: DiagramType("diagram"),
+        )
 
     /** Renders a complete [source] now, on this thread, for [target]. For tests. */
     fun renderComplete(

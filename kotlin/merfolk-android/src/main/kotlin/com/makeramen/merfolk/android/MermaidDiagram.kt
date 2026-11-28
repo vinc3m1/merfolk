@@ -3,6 +3,9 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagramSummary
+import com.makeramen.merfolk.core.DiagramType
+import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
@@ -10,8 +13,26 @@ import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 
-/** What kind of element was tapped or focused. A [CLUSTER] is a subgraph's box. */
-public enum class MermaidElementKind { NODE, EDGE, CLUSTER }
+/**
+ * What shape of element was tapped or focused: a box ([NODE]), a line ([EDGE]) or a box that holds
+ * others ([CLUSTER], a subgraph's). An open value, so a later version can add kinds without breaking
+ * hosts (keep an `else` branch); what the element is in its diagram is [MermaidElement.role].
+ */
+public class MermaidElementKind(public val name: String) {
+    override fun equals(other: Any?): Boolean = other is MermaidElementKind && name == other.name
+
+    override fun hashCode(): Int = name.hashCode()
+
+    override fun toString(): String = name
+
+    public companion object {
+        @JvmField public val NODE: MermaidElementKind = MermaidElementKind("node")
+
+        @JvmField public val EDGE: MermaidElementKind = MermaidElementKind("edge")
+
+        @JvmField public val CLUSTER: MermaidElementKind = MermaidElementKind("cluster")
+    }
+}
 
 /** A rectangle in diagram points (dp), unscaled; [left], [top] is the top-left corner. */
 public class MermaidBounds(public val left: Double, public val top: Double, public val width: Double, public val height: Double) {
@@ -37,6 +58,9 @@ public class MermaidBounds(public val left: Double, public val top: Double, publ
  * One element of a drawn diagram, in diagram points (dp), unscaled.
  *
  * @property id the stable element id, such as `node:A` or `edge:A->B#0`.
+ * @property kind its shape: a node, an edge or a cluster.
+ * @property role what it is in its diagram: a pie chart's slice, a sequence diagram's message, a
+ *   flowchart's node (the core's `ElementRole`).
  * @property label what a screen reader says for it.
  * @property left the drawn extent ([left], [top], [width], [height]), label included, shadow not.
  * @property labelBounds an edge's label box (hit before the edge line), or null for nodes and edges
@@ -51,6 +75,7 @@ public class MermaidBounds(public val left: Double, public val top: Double, publ
 public class MermaidElement internal constructor(
     public val id: String,
     public val kind: MermaidElementKind,
+    public val role: ElementRole,
     public val label: String,
     public val left: Double,
     public val top: Double,
@@ -123,6 +148,8 @@ public class MermaidDiagram internal constructor(
     public val isPartial: Boolean = false,
     /** The stream of the request it answers, for the next render's prior decision. */
     internal val stream: Long = 0L,
+    /** What the diagram is: the core's `DiagramType`, such as `pie` or `sequence`. */
+    public val type: DiagramType = DiagramType("diagram"),
 ) {
     /** The diagram's natural size in dp. Views scale it down to fit, never up. */
     public val width: Double get() = scene.width
@@ -133,7 +160,7 @@ public class MermaidDiagram internal constructor(
      * Empty when the diagram is as authored. A host can offer "Show as authored" with
      * [MermaidAdaptation.AS_AUTHORED].
      */
-    public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.mapNotNull { MermaidAdaptationKind.of(it) }
+    public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.map { MermaidAdaptationKind.of(it) }
 
     /**
      * True for a diagram with a row the views keep in sight while it scrolls up (a sequence diagram's
@@ -152,7 +179,7 @@ public class MermaidDiagram internal constructor(
     internal val decision: AdaptationDecision get() = scene.report.decision
 
     /** Every element in reading order (the core's `Scene.accessibilityOrder()`). */
-    public val elements: List<MermaidElement> = buildElements(scene)
+    public val elements: List<MermaidElement> = buildElements(scene, type)
 
     private val byId: Map<String, MermaidElement> = elements.associateBy { it.id }
 
@@ -168,8 +195,8 @@ public class MermaidDiagram internal constructor(
     /** The source's accessibility description (`accDescr`), or null. */
     public val accessibilityDescription: String? get() = scene.accessibilityDescription
 
-    /** What a screen reader says for the whole diagram: its [accessibilityTitle], else the [summary]. */
-    public val accessibilityLabel: String get() = scene.accessibilityTitle ?: summary
+    /** What a screen reader says for the whole diagram: its [accessibilityTitle], else the [summary]'s text. */
+    public val accessibilityLabel: String get() = scene.accessibilityTitle ?: summary.text
 
     /**
      * The view's content description: the [accessibilityLabel], then the [accessibilityDescription] when
@@ -196,19 +223,14 @@ public class MermaidDiagram internal constructor(
         return fresh
     }
 
-    /** A short description of the whole diagram for the container's content description. */
-    public val summary: String
-        get() {
-            val nodes = elements.count { it.kind == MermaidElementKind.NODE }
-            val edges = elements.count { it.kind == MermaidElementKind.EDGE }
-            val groups = elements.count { it.kind == MermaidElementKind.CLUSTER }
-            return "Flowchart, $nodes ${if (nodes == 1) "node" else "nodes"}, " +
-                "$edges ${if (edges == 1) "connection" else "connections"}" +
-                (if (groups == 0) "" else ", $groups ${if (groups == 1) "group" else "groups"}")
-        }
+    /**
+     * The diagram's type and how many of its main elements it has (`Pie chart, 3 slices`), from the
+     * core, the same on iOS: what a screen reader says when the source has no title.
+     */
+    public val summary: DiagramSummary by lazy(LazyThreadSafetyMode.PUBLICATION) { DiagramSummary.of(type, scene) }
 
     private companion object {
-        fun buildElements(scene: Scene): List<MermaidElement> = scene.accessibilityOrder().map {
+        fun buildElements(scene: Scene, type: DiagramType): List<MermaidElement> = scene.accessibilityOrder().map {
             MermaidElement(
                 it.id,
                 when (it.kind) {
@@ -216,6 +238,7 @@ public class MermaidDiagram internal constructor(
                     ElementKind.EDGE -> MermaidElementKind.EDGE
                     ElementKind.CLUSTER -> MermaidElementKind.CLUSTER
                 },
+                ElementRole.of(type, it.kind, it.id),
                 it.accessibilityLabel,
                 it.bounds.x, it.bounds.y, it.bounds.width, it.bounds.height,
                 MermaidBounds.of(it.labelBounds),

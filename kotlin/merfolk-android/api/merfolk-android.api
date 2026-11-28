@@ -80,12 +80,13 @@ public final class com/makeramen/merfolk/android/MermaidAdaptation : java/lang/E
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidAdaptation;
 }
 
-public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/lang/Enum {
+public final class com/makeramen/merfolk/android/MermaidAdaptationKind {
 	public static final field COMPACT_SPACING Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidAdaptationKind$Companion;
 	public static final field FIT_CHART Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field FLIP_DIRECTION Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field HIDE_FOOTER Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field KNOWN Ljava/util/List;
 	public static final field LEGEND_BELOW Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field NARROW_NODES Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field PINNED_COLUMN Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
@@ -96,11 +97,12 @@ public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/la
 	public static final field TURN_GRID Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field WRAP_LABELS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field WRAP_ROWS Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
 	public static final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
-	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/android/MermaidAdaptationKind$Companion {
@@ -161,7 +163,8 @@ public final class com/makeramen/merfolk/android/MermaidDiagram {
 	public final fun getHasStickyHeader ()Z
 	public final fun getHeight ()D
 	public final fun getScene ()Lcom/makeramen/merfolk/core/Scene;
-	public final fun getSummary ()Ljava/lang/String;
+	public final fun getSummary ()Lcom/makeramen/merfolk/core/DiagramSummary;
+	public final fun getType ()Lcom/makeramen/merfolk/core/DiagramType;
 	public final fun getWidth ()D
 	public final fun hitTest (DDD)Lcom/makeramen/merfolk/android/MermaidElement;
 	public final fun isPartial ()Z
@@ -180,6 +183,7 @@ public final class com/makeramen/merfolk/android/MermaidElement {
 	public final fun getLink ()Ljava/lang/String;
 	public final fun getLinkTarget ()Ljava/lang/String;
 	public final fun getOrder ()I
+	public final fun getRole ()Lcom/makeramen/merfolk/core/ElementRole;
 	public final fun getSourceRange ()Lcom/makeramen/merfolk/core/SourceRange;
 	public final fun getTooltip ()Ljava/lang/String;
 	public final fun getTop ()D
@@ -187,13 +191,19 @@ public final class com/makeramen/merfolk/android/MermaidElement {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/makeramen/merfolk/android/MermaidElementKind : java/lang/Enum {
+public final class com/makeramen/merfolk/android/MermaidElementKind {
 	public static final field CLUSTER Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidElementKind$Companion;
 	public static final field EDGE Lcom/makeramen/merfolk/android/MermaidElementKind;
 	public static final field NODE Lcom/makeramen/merfolk/android/MermaidElementKind;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidElementKind;
-	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidElementKind$Companion {
 }
 
 public final class com/makeramen/merfolk/android/MermaidFit : java/lang/Enum {

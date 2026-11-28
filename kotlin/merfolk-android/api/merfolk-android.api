@@ -161,6 +161,11 @@ public final class com/makeramen/merfolk/android/MermaidDebug {
 }
 
 public final class com/makeramen/merfolk/android/MermaidDiagram {
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidDiagram$Companion;
+	public final fun draw (Landroid/graphics/Canvas;Landroid/content/Context;)V
+	public final fun draw (Landroid/graphics/Canvas;Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;)V
+	public final fun draw (Landroid/graphics/Canvas;Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;Z)V
+	public static synthetic fun draw$default (Lcom/makeramen/merfolk/android/MermaidDiagram;Landroid/graphics/Canvas;Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;ZILjava/lang/Object;)V
 	public final fun getAccessibilityDescription ()Ljava/lang/String;
 	public final fun getAccessibilityLabel ()Ljava/lang/String;
 	public final fun getAccessibilityTitle ()Ljava/lang/String;
@@ -178,6 +183,23 @@ public final class com/makeramen/merfolk/android/MermaidDiagram {
 	public final fun hitTest (DDD)Lcom/makeramen/merfolk/android/MermaidElement;
 	public final fun isPartial ()Z
 	public final fun palettes (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)[Lcom/makeramen/merfolk/core/Palette;
+	public static final fun render (Landroid/content/Context;Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public static final fun render (Landroid/content/Context;Ljava/lang/String;D)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public static final fun render (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/android/MermaidStyle;)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public static final fun render (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidOptions;)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public final fun toBitmap (Landroid/content/Context;)Landroid/graphics/Bitmap;
+	public final fun toBitmap (Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;)Landroid/graphics/Bitmap;
+	public final fun toBitmap (Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;Z)Landroid/graphics/Bitmap;
+	public final fun toBitmap (Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;ZF)Landroid/graphics/Bitmap;
+	public static synthetic fun toBitmap$default (Lcom/makeramen/merfolk/android/MermaidDiagram;Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidStyle;ZFILjava/lang/Object;)Landroid/graphics/Bitmap;
+}
+
+public final class com/makeramen/merfolk/android/MermaidDiagram$Companion {
+	public final fun render (Landroid/content/Context;Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public final fun render (Landroid/content/Context;Ljava/lang/String;D)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public final fun render (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/android/MermaidStyle;)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public final fun render (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidOptions;)Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public static synthetic fun render$default (Lcom/makeramen/merfolk/android/MermaidDiagram$Companion;Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidOptions;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidDiagram;
 }
 
 public final class com/makeramen/merfolk/android/MermaidElement {

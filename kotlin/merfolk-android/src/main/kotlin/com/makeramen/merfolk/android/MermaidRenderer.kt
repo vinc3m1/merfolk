@@ -219,7 +219,7 @@ internal object RenderPipeline {
             request.model?.diagramType ?: DiagramType("diagram"),
         )
 
-    /** Renders a complete [source] now, on this thread, for [target]. For tests. */
+    /** Renders a complete [source] now, on this thread, for [target]: `MermaidDiagram.render`, and tests. */
     fun renderComplete(
         source: String,
         measurer: TextMeasurer,
@@ -227,7 +227,7 @@ internal object RenderPipeline {
         control: Control = Control(),
         target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     ): RenderResult {
-        val step = StreamingSession(merfolk).update(source, true) as StreamStep.Render
+        val step = StreamingSession(merfolk).update(source, true) as? StreamStep.Render ?: return RenderResult.Empty(EstimatedSize.ZERO)
         return render(step.request, MermaidRendering.key(step.request, measurer, style, target), measurer, style.theme(), control)
     }
 

@@ -1,7 +1,12 @@
 package com.makeramen.merfolk.android
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.annotation.WorkerThread
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Box
+import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagramSummary
 import com.makeramen.merfolk.core.DiagramType
@@ -12,6 +17,8 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
+import com.makeramen.merfolk.core.Viewport
+import kotlin.math.ceil
 
 /**
  * What shape of element was tapped or focused: a box ([NODE]), a line ([EDGE]) or a box that holds
@@ -264,8 +271,86 @@ public class MermaidDiagram internal constructor(
      */
     public val summary: DiagramSummary by lazy(LazyThreadSafetyMode.PUBLICATION) { DiagramSummary.of(type, scene) }
 
-    private companion object {
-        fun buildElements(scene: Scene, type: DiagramType): List<MermaidElement> = scene.accessibilityOrder().map {
+    /**
+     * Draws the diagram into [canvas] at its origin, in diagram points: scale the canvas first (by
+     * the display density, `canvas.scale(density, density)`, for one pixel per dp at 1x), and clip it
+     * if it must not draw past [width] x [height]. The background (the theme's `background` colour)
+     * is drawn when [MermaidStyle.drawBackground]; [dark] picks the palette, by default the one
+     * [style] picks for [context]'s night mode. Text is drawn with [context]'s font scale and
+     * density, as the diagram was measured with by [render] or a view on the same display. Any
+     * thread: each call draws with a renderer of its own.
+     */
+    @JvmOverloads
+    public fun draw(
+        canvas: Canvas,
+        context: Context,
+        style: MermaidStyle = MermaidStyle(),
+        dark: Boolean = style.isDark(context.resources.configuration),
+    ) {
+        val renderer = SceneRenderer(measuredWith ?: StaticLayoutTextMeasurer.create(context, style.font))
+        if (style.drawBackground) renderer.drawBackground(canvas, style, this, dark, width.toFloat(), height.toFloat())
+        renderer.draw(canvas, this, style, dark)
+    }
+
+    /**
+     * The diagram as a bitmap, [scale] pixels per diagram point (the display density by default), the
+     * whole diagram at its natural size: [width] x [height] dp. As [draw]; mind the memory a tall
+     * diagram takes (4 bytes a pixel). Any thread.
+     */
+    @JvmOverloads
+    public fun toBitmap(
+        context: Context,
+        style: MermaidStyle = MermaidStyle(),
+        dark: Boolean = style.isDark(context.resources.configuration),
+        scale: Float = context.resources.displayMetrics.density,
+    ): Bitmap {
+        require(scale > 0f && scale.isFinite()) { "scale must be a positive number, was $scale" }
+        val w = ceil(width * scale).toInt().coerceAtLeast(1)
+        val h = ceil(height * scale).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.scale(scale, scale)
+        draw(canvas, context, style, dark)
+        return bitmap
+    }
+
+    /** The measurer [render] laid the diagram out with, so [draw] draws its text the same. Null from a view. */
+    internal var measuredWith: StaticLayoutTextMeasurer? = null
+
+    public companion object {
+        /**
+         * Renders [source] now, on this thread, with no view: a complete source, laid out for content
+         * [widthDp] dp wide (infinite, the default, lays it out as authored) with [style] and
+         * [options], measured with [context]'s fonts, font scale and density. Uses the views' scene
+         * cache and [MermaidConfiguration]'s limits and work budget. Draw the result with [draw] or
+         * [toBitmap], or read its elements.
+         *
+         * Blocking: a large diagram can take a while, so call it off the main thread.
+         *
+         * @throws MermaidRenderException when the source cannot be drawn (its [MermaidFailure]), or has nothing to draw.
+         */
+        @JvmStatic
+        @JvmOverloads
+        @WorkerThread
+        public fun render(
+            context: Context,
+            source: String,
+            widthDp: Double = Double.POSITIVE_INFINITY,
+            style: MermaidStyle = MermaidStyle(),
+            options: MermaidOptions = MermaidOptions(),
+        ): MermaidDiagram {
+            val measurer = StaticLayoutTextMeasurer.create(context, style.font)
+            val control = Control(MermaidConfiguration.workBudget ?: Control.UNLIMITED)
+            val target = options.target(widthDp, Viewport.DEFAULT_MIN_TEXT_SIZE)
+            return when (val result = RenderPipeline.renderComplete(source, measurer, style, control, target)) {
+                is RenderResult.Ready -> result.diagram.also { it.measuredWith = measurer }
+                is RenderResult.Failed -> throw MermaidRenderException(MermaidFailure(result.diagnostics))
+                is RenderResult.Empty -> throw MermaidRenderException(MermaidFailure(emptyList()))
+                RenderResult.Cancelled -> throw MermaidRenderException(MermaidFailure(emptyList()))
+            }
+        }
+
+        private fun buildElements(scene: Scene, type: DiagramType): List<MermaidElement> = scene.accessibilityOrder().map {
             MermaidElement(
                 it.id,
                 when (it.kind) {

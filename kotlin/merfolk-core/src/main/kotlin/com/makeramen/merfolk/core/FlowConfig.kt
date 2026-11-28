@@ -1162,17 +1162,19 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
 
     /** A plain scalar's type under js-yaml's JSON schema: null, a boolean, a number, or a string. */
     private fun plain(text: String, start: Int, e: Int): ConfigValue {
+        var radix: String? = null
         val kind = when {
             text == "null" || text == "Null" || text == "NULL" || text == "~" || text.isEmpty() -> ConfigValue.NULL
             text == "true" || text == "True" || text == "TRUE" -> ConfigValue.BOOL
             text == "false" || text == "False" || text == "FALSE" -> ConfigValue.BOOL
             isNumber(text) -> ConfigValue.NUMBER
+            radixInteger(text).also { radix = it } != null -> ConfigValue.NUMBER
             else -> ConfigValue.STRING
         }
         val value = when (kind) {
             ConfigValue.BOOL -> if (text[0] == 't' || text[0] == 'T') "true" else "false"
             ConfigValue.NULL -> "null"
-            else -> text
+            else -> radix ?: text
         }
         return ConfigValue(kind, value, start, e)
     }
@@ -1193,7 +1195,22 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         const val VALUE_NODE = 3
         const val AFTER_ENTRY = 4
 
-        /** A decimal number: `[-+]? digits [. digits] [e [-+] digits]` (js-yaml's int and float, without the rarer forms). */
+        /**
+         * js-yaml's other integers: an optional sign, `0b`, `0o` or `0x` (lower case), then binary, octal
+         * or hexadecimal digits, as JavaScript writes the number it reads (`0x1F` is `31`, `-0o17` is
+         * `-15`); null for anything else, or a number too large to be finite.
+         */
+        fun radixInteger(text: String): String? {
+            var i = 0
+            if (i < text.length && (text[i] == '-' || text[i] == '+')) i++
+            if (i + 2 >= text.length || text[i] != '0' || (text[i + 1] != 'b' && text[i + 1] != 'o' && text[i + 1] != 'x')) return null
+            for (k in i + 2 until text.length) if (CharClasses.isJsSpace(text[k])) return null
+            val v = JsNumber.parse(text.substring(i))
+            if (v.isNaN() || v.isInfinite()) return null
+            return JsNumber.string(if (text[0] == '-') -v else v)
+        }
+
+        /** A decimal number: `[-+]? digits [. digits] [e [-+] digits]` (js-yaml's int and float, without `.inf` and `.nan`). */
         fun isNumber(text: String): Boolean {
             var i = 0
             val n = text.length

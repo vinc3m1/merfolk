@@ -1,0 +1,137 @@
+{
+  "model": {
+    "config": {
+      "curve": "basis",
+      "nodeSpacing": 150.000,
+      "rankSpacing": 0.000,
+      "themeVariables": [
+        {
+          "name": "primaryColor",
+          "range": {
+            "end": 71,
+            "endColumn": 72,
+            "endLine": 1,
+            "start": 62,
+            "startColumn": 63,
+            "startLine": 1
+          },
+          "value": "#ff0000"
+        },
+        {
+          "name": "lineColor",
+          "range": {
+            "end": 95,
+            "endColumn": 96,
+            "endLine": 1,
+            "start": 86,
+            "startColumn": 87,
+            "startLine": 1
+          },
+          "value": "#00ff00"
+        },
+        {
+          "name": "fontFamily",
+          "range": {
+            "end": 123,
+            "endColumn": 124,
+            "endLine": 1,
+            "start": 111,
+            "startColumn": 112,
+            "startLine": 1
+          },
+          "value": ""
+        },
+        {
+          "name": "noteTextColor",
+          "range": {
+            "end": 156,
+            "endColumn": 157,
+            "endLine": 1,
+            "start": 142,
+            "startColumn": 143,
+            "startLine": 1
+          },
+          "value": ""
+        }
+      ]
+    },
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 314,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 297,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "One",
+        "range": {
+          "end": 303,
+          "endColumn": 9,
+          "endLine": 3,
+          "start": 297,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "Two",
+        "range": {
+          "end": 314,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 308,
+          "startColumn": 14,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 295,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 282,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 315,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 297,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

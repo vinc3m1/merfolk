@@ -1,0 +1,113 @@
+{
+  "model": {
+    "config": {
+      "curve": "linear",
+      "nodeSpacing": 31.000,
+      "themeVariables": [
+        {
+          "name": "primaryColor",
+          "range": {
+            "end": 113,
+            "endColumn": 44,
+            "endLine": 5,
+            "start": 104,
+            "startColumn": 35,
+            "startLine": 5
+          },
+          "value": "#ff0000"
+        },
+        {
+          "name": "lineColor",
+          "range": {
+            "end": 135,
+            "endColumn": 66,
+            "endLine": 5,
+            "start": 126,
+            "startColumn": 57,
+            "startLine": 5
+          },
+          "value": "#00ff00"
+        }
+      ]
+    },
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 341,
+          "endColumn": 10,
+          "endLine": 16,
+          "start": 334,
+          "startColumn": 3,
+          "startLine": 16
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 335,
+          "endColumn": 4,
+          "endLine": 16,
+          "start": 334,
+          "startColumn": 3,
+          "startLine": 16
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 341,
+          "endColumn": 10,
+          "endLine": 16,
+          "start": 340,
+          "startColumn": 9,
+          "startLine": 16
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "title": "Escapes AB\t\u0000\u001b    end",
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 332,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 319,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 342,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 334,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    }
+  ]
+}

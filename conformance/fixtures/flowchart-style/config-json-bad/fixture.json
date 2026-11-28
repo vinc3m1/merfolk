@@ -1,0 +1,11 @@
+{
+  "description": "Init directives whose JSON is broken in each way the reader reports (a bad \\u escape, an unknown escape, a control character in a string, a bad number, a lone minus, a leading zero, an unexpected character): each is an MF2008 info, and as in Mermaid (checked with getConfig) one directive that is not JSON makes every init directive ignored.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

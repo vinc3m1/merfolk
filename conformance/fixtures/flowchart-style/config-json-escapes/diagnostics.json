@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'theme' is ignored: merfolk draws one look, in light or dark",
+      "range": {
+        "end": 17,
+        "endColumn": 18,
+        "endLine": 1,
+        "start": 10,
+        "startColumn": 11,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'flowchart.htmlLabels' is ignored: merfolk does not use it",
+      "range": {
+        "end": 269,
+        "endColumn": 270,
+        "endLine": 1,
+        "start": 257,
+        "startColumn": 258,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF4001",
+      "message": "The value of theme colour noteTextColor is empty (Mermaid empties a value with characters other than letters, digits, spaces and #%(),.;), so merfolk draws its default",
+      "range": {
+        "end": 156,
+        "endColumn": 157,
+        "endLine": 1,
+        "start": 142,
+        "startColumn": 143,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'theme' is ignored: merfolk draws one look, in light or dark",
+      "range": {
+        "end": 17,
+        "endColumn": 18,
+        "endLine": 1,
+        "start": 10,
+        "startColumn": 11,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'flowchart.htmlLabels' is ignored: merfolk does not use it",
+      "range": {
+        "end": 269,
+        "endColumn": 270,
+        "endLine": 1,
+        "start": 257,
+        "startColumn": 258,
+        "startLine": 1
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF4001",
+      "message": "The value of theme colour noteTextColor is empty (Mermaid empties a value with characters other than letters, digits, spaces and #%(),.;), so merfolk draws its default",
+      "range": {
+        "end": 156,
+        "endColumn": 157,
+        "endLine": 1,
+        "start": 142,
+        "startColumn": 143,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ]
+}

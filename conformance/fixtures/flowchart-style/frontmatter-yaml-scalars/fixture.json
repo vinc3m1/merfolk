@@ -1,0 +1,11 @@
+{
+  "description": "Frontmatter config with js-yaml's scalar forms: double-quoted escapes (\\x, \\t, \\0, \\e, \\N, \\_, \\L, \\P), a doubled single quote, a comment after a value, ~ and null, a hexadecimal and an octal integer, a number with an underscore and .inf, and a flow mapping. Checked against Mermaid's getConfig: nodeSpacing 0x1F is 31; rankSpacing 1_000 stays text, as js-yaml 4 reads no underscores, and is left out; wrappingWidth .inf (Infinity) is left out as not finite; padding ~ and diagramPadding null change nothing.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

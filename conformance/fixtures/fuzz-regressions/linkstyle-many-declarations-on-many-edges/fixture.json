@@ -1,0 +1,11 @@
+{
+  "description": "One linkStyle of 60 declarations naming 20 edges, after a linkStyle default of 20: each edge resolved the statement's declarations (seconds for thousands of each, from the 2026-11-27 design review); the edges now share one list, resolved once.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

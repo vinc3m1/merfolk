@@ -1,0 +1,11 @@
+{
+  "description": "50 blocks in the root's grid: setBlockSizes found the root's children again after each child (a grid of 1,000 took 1.6 s for the phone-fit scene in a Swift debug build); now once.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

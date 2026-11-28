@@ -1,16 +1,28 @@
-// Records what mermaid@12.2.0 does with a source: mermaid.parse's verdict and, for a diagram type the
+// Records what Mermaid (the version pinned in provenance.json, 12.2.0) does with a source: mermaid.parse's verdict and, for a diagram type the
 // oracle knows (families.mjs: flowchart, sequence, state, class, ER, mindmap, timeline), a projection of its database.
 // See README.md for the JSON shapes.
 //
 // mermaid and jsdom are not installed here: pass the directory that holds their node_modules
 // (the scratch install described in README.md).
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FAMILIES, familyOfType } from './families.mjs';
 
-export const MERMAID_VERSION = '12.2.0';
+/** The pinned upstream versions and what each core folder ports (README.md, "Provenance"). */
+export const PROVENANCE = JSON.parse(fs.readFileSync(new URL('./provenance.json', import.meta.url), 'utf8'));
+
+/** The Mermaid version merfolk follows: provenance.json's, the one place it is pinned. */
+export const PINNED_MERMAID_VERSION = PROVENANCE.upstreams.mermaid.version;
+
+/**
+ * The Mermaid version the oracle records and setup() insists on: the pinned one, or, while upgrade.mjs
+ * records a candidate version in a scratch directory, MERFOLK_ORACLE_MERMAID_VERSION (which the
+ * process records for gantt sources inherit).
+ */
+export const MERMAID_VERSION = process.env.MERFOLK_ORACLE_MERMAID_VERSION || PINNED_MERMAID_VERSION;
 
 let mermaid = null;
 let modules = null;

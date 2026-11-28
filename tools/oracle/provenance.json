@@ -1,0 +1,495 @@
+{
+  "about": [
+    "What merfolk's code ports, and from which version: the source of truth for the pinned upstream versions.",
+    "tools/oracle reads the Mermaid version from here (oracle.mjs, MERMAID_VERSION); upgrade.mjs reads the folders' paths for the worklist of an upgrade.",
+    "File headers keep their attribution and name the version they followed; when a version here changes, upgrade.mjs lists the lines that still name the old one.",
+    "folders: each core folder, the same in both languages (kotlin under kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/, swift under swift/Sources/MerfolkCore/), and per upstream the paths in that upstream's repository at its pinned version that the folder's code ports or follows (a path ending in / is a directory).",
+    "upgrade.mjs --check-manifest checks that every core folder is listed, and, given clones (--clone name=dir), that every path exists at the pinned version; node's paths are not checked. See tools/oracle/README.md, \"Upgrading Mermaid\"."
+  ],
+  "upstreams": {
+    "mermaid": {
+      "repo": "https://github.com/mermaid-js/mermaid",
+      "version": "12.2.0",
+      "ref": "mermaid@{version}",
+      "commit": "1fb7869",
+      "npm": "mermaid",
+      "licence": "MIT",
+      "what": "the grammars, databases, detectors, renderers' arithmetic, shapes, markers and themes every family follows; the oracle records its verdicts and databases"
+    },
+    "pele": {
+      "repo": "https://github.com/obsidianmd/pele",
+      "version": "1.13.0",
+      "ref": "3a2f075",
+      "commit": "3a2f075",
+      "licence": "MIT",
+      "what": "the layout engine (layered, compound, components, edge routes, shapes) and its hand-written lexers and parsers of Mermaid's grammars, which several families were checked against"
+    },
+    "khroma": {
+      "repo": "https://github.com/fabiospampinato/khroma",
+      "version": "2.1.0",
+      "ref": "v{version}",
+      "npm": "khroma",
+      "licence": "MIT",
+      "what": "the colour maths of Mermaid's themes"
+    },
+    "marked": {
+      "repo": "https://github.com/markedjs/marked",
+      "version": "16.4.2",
+      "ref": "v{version}",
+      "npm": "marked",
+      "licence": "MIT",
+      "what": "the inline Markdown lexer of Markdown labels"
+    },
+    "js-yaml": {
+      "repo": "https://github.com/nodeca/js-yaml",
+      "version": "4.1.1",
+      "ref": "{version}",
+      "licence": "MIT",
+      "what": "the frontmatter loader's rules (Mermaid bundles js-yaml 4, so its npm dependencies do not name it)"
+    },
+    "dayjs": {
+      "repo": "https://github.com/iamkun/dayjs",
+      "version": "1.11.23",
+      "ref": "v{version}",
+      "npm": "dayjs",
+      "licence": "MIT",
+      "what": "Gantt dates: strict parsing against a format, formatting and add, with the plugins Mermaid loads (through Pele's port)"
+    },
+    "d3-time": {
+      "repo": "https://github.com/d3/d3-time",
+      "version": "3.1.1",
+      "ref": "v{version}",
+      "npm": "d3-time",
+      "licence": "ISC",
+      "what": "the Gantt axis's time intervals"
+    },
+    "d3-time-format": {
+      "repo": "https://github.com/d3/d3-time-format",
+      "version": "4.1.1",
+      "ref": "v{version}",
+      "npm": "d3-time-format",
+      "licence": "ISC",
+      "what": "the Gantt axis's tick labels"
+    },
+    "d3-scale": {
+      "repo": "https://github.com/d3/d3-scale",
+      "version": "4.0.3",
+      "ref": "v{version}",
+      "npm": "d3-scale",
+      "licence": "ISC",
+      "what": "the Gantt time scale and the XY chart's linear and band scales"
+    },
+    "d3-array": {
+      "repo": "https://github.com/d3/d3-array",
+      "version": "3.2.5",
+      "ref": "v{version}",
+      "npm": "d3-array",
+      "licence": "ISC",
+      "what": "tick steps (ticks, tickStep)"
+    },
+    "d3-sankey": {
+      "repo": "https://github.com/d3/d3-sankey",
+      "version": "0.12.3",
+      "ref": "v{version}",
+      "npm": "d3-sankey",
+      "licence": "BSD-3-Clause",
+      "what": "the Sankey layout"
+    },
+    "node": {
+      "repo": "https://github.com/nodejs/node",
+      "version": "24.21.0",
+      "ref": "v{version}",
+      "licence": "MIT (V8: BSD-3-Clause)",
+      "what": "the JavaScript engine the oracle runs on: Unicode 17.0 for tables.mjs's tables, and V8's Date.parse (deps/v8/src/date/), ported for Gantt dates through Pele's port"
+    }
+  },
+  "behaviour": {
+    "about": "Libraries Mermaid's results depend on whose code merfolk does not port: a new version can change a verdict or a database, which the oracle's re-recording shows. upgrade.mjs reports when a new Mermaid comes with another version of one.",
+    "npm": {
+      "@mermaid-js/parser": "2.0.1",
+      "chevrotain": "13.2.0",
+      "dompurify": "3.4.18",
+      "jsdom": "25.0.1"
+    }
+  },
+  "folders": [
+    {
+      "kotlin": "api",
+      "swift": "Api",
+      "what": "the entry point, parse results, diagnostics, diagram types, the size guess, streaming, and DiagramModel with the graph model (FlowchartModel)",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/mermaidAPI.ts",
+          "packages/mermaid/src/diagrams/flowchart/flowDb.ts",
+          "packages/mermaid/src/diagrams/flowchart/types.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes.ts"
+        ]
+      }
+    },
+    {
+      "kotlin": "families",
+      "swift": "Families",
+      "what": "the family registry (Families, DiagramFamily) and diagram detection",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagram-api/detectType.ts",
+          "packages/mermaid/src/diagram-api/diagram-orchestration.ts",
+          "packages/mermaid/src/diagram-api/regexes.ts",
+          "packages/mermaid/src/diagrams/architecture/architectureDetector.ts",
+          "packages/mermaid/src/diagrams/block/blockDetector.ts",
+          "packages/mermaid/src/diagrams/c4/c4Detector.ts",
+          "packages/mermaid/src/diagrams/class/classDetector-V2.ts",
+          "packages/mermaid/src/diagrams/er/erDetector.ts",
+          "packages/mermaid/src/diagrams/flowchart/flowDetector-v2.ts",
+          "packages/mermaid/src/diagrams/flowchart/elk/detector.ts",
+          "packages/mermaid/src/diagrams/gantt/ganttDetector.ts",
+          "packages/mermaid/src/diagrams/git/gitGraphDetector.ts",
+          "packages/mermaid/src/diagrams/kanban/detector.ts",
+          "packages/mermaid/src/diagrams/mindmap/detector.ts",
+          "packages/mermaid/src/diagrams/packet/detector.ts",
+          "packages/mermaid/src/diagrams/pie/pieDetector.ts",
+          "packages/mermaid/src/diagrams/quadrant-chart/quadrantDetector.ts",
+          "packages/mermaid/src/diagrams/radar/detector.ts",
+          "packages/mermaid/src/diagrams/requirement/requirementDetector.ts",
+          "packages/mermaid/src/diagrams/sankey/sankeyDetector.ts",
+          "packages/mermaid/src/diagrams/sequence/sequenceDetector.ts",
+          "packages/mermaid/src/diagrams/state/stateDetector-V2.ts",
+          "packages/mermaid/src/diagrams/timeline/detector.ts",
+          "packages/mermaid/src/diagrams/user-journey/journeyDetector.ts",
+          "packages/mermaid/src/diagrams/xychart/xychartDetector.ts"
+        ]
+      }
+    },
+    {
+      "kotlin": "parsing",
+      "swift": "Parsing",
+      "what": "preprocessing, configuration (frontmatter and directives), the lexer rules and clean-ups the grammars share, the Langium terminals, the outline lexer of mindmaps and kanban boards, shape and edge data, entity encoding, and the generated tables",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/preprocess.ts",
+          "packages/mermaid/src/diagram-api/frontmatter.ts",
+          "packages/mermaid/src/diagram-api/comments.ts",
+          "packages/mermaid/src/utils.ts",
+          "packages/mermaid/src/utils/sanitizeDirective.ts",
+          "packages/mermaid/src/defaultConfig.ts",
+          "packages/mermaid/src/config.ts",
+          "packages/mermaid/src/diagrams/common/common.ts",
+          "packages/mermaid/src/diagrams/common/commonDb.ts",
+          "packages/mermaid/src/diagrams/common/populateCommonDb.ts",
+          "packages/parser/src/language/common/",
+          "packages/mermaid/src/diagrams/flowchart/parser/flow.jison",
+          "packages/mermaid/src/diagrams/mindmap/parser/mindmap.jison",
+          "packages/mermaid/src/diagrams/kanban/parser/kanban.jison"
+        ],
+        "pele": [
+          "src/preprocess.ts",
+          "src/diagrams/common/outline.ts",
+          "src/diagrams/common/tokens.ts",
+          "src/diagrams/common/scan.ts",
+          "src/util/yaml.ts"
+        ],
+        "js-yaml": ["lib/loader.js"]
+      },
+      "generated": "MermaidTables, by tools/oracle/tables.mjs: Mermaid's config keys and the Unicode classes of the Node the oracle runs on"
+    },
+    {
+      "kotlin": "layout",
+      "swift": "Layout",
+      "what": "the planner (measure and plan, phone fit), the layout graph and node shapes; layout/pele (Layout/Pele) is the Pele port",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/intersect/"
+        ],
+        "pele": [
+          "src/layout/layered.ts",
+          "src/layout/compound.ts",
+          "src/layout/components.ts",
+          "src/svg/edges.ts",
+          "src/svg/shapes.ts",
+          "src/svg/cluster.ts"
+        ]
+      }
+    },
+    {
+      "kotlin": "scene",
+      "swift": "Scene",
+      "what": "the scene (draw list and element table), the scene builder, edge markers, text placement, element styles, hit testing and the box and angle helpers",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/rendering-util/rendering-elements/markers.js",
+          "packages/mermaid/src/rendering-util/rendering-elements/edges.js",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/stateStart.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/stateEnd.ts",
+          "packages/mermaid/src/utils/lineWithOffset.ts",
+          "packages/mermaid/src/diagrams/sequence/svgDraw.js",
+          "packages/mermaid/src/diagrams/flowchart/flowDb.ts"
+        ],
+        "pele": ["src/svg/edges.ts", "src/svg/builder.ts"]
+      }
+    },
+    {
+      "kotlin": "theme",
+      "swift": "Theme",
+      "what": "the theme, its colour derivation (the redux-color themes) and khroma's colour maths",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/themes/theme-redux-color.js",
+          "packages/mermaid/src/themes/theme-redux-dark-color.js",
+          "packages/mermaid/src/themes/theme-helpers.js",
+          "packages/mermaid/src/diagrams/flowchart/styles.ts"
+        ],
+        "khroma": ["src/"]
+      }
+    },
+    {
+      "kotlin": "text",
+      "swift": "Text",
+      "what": "the text-measurement contract and test measurer, label clean-ups, and Markdown labels (marked's inline lexer)",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/rendering-util/handle-markdown-text.ts",
+          "packages/mermaid/src/rendering-util/createText.ts"
+        ],
+        "marked": ["src/Lexer.ts", "src/Tokenizer.ts", "src/rules.ts"]
+      }
+    },
+    {
+      "kotlin": "runtime",
+      "swift": "Runtime",
+      "what": "JavaScript's number and sort behaviour (and, in Swift, Kotlin's checked access), as ECMAScript defines it: no upstream code",
+      "ports": {}
+    },
+    {
+      "kotlin": "families/flowchart",
+      "swift": "Families/Flowchart",
+      "family": "flowchart",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/flowchart/"],
+        "pele": ["src/diagrams/flowchart/"]
+      }
+    },
+    {
+      "kotlin": "families/sequence",
+      "swift": "Families/Sequence",
+      "family": "sequence",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/sequence/"]
+      }
+    },
+    {
+      "kotlin": "families/state",
+      "swift": "Families/State",
+      "family": "state",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/state/"],
+        "pele": ["src/diagrams/state/"]
+      }
+    },
+    {
+      "kotlin": "families/class",
+      "swift": "Families/Class",
+      "family": "class",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagrams/class/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/classBox.ts"
+        ],
+        "pele": ["src/diagrams/class/"]
+      }
+    },
+    {
+      "kotlin": "families/er",
+      "swift": "Families/Er",
+      "family": "er",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagrams/er/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/erBox.ts"
+        ],
+        "pele": ["src/diagrams/er/", "src/diagrams/common/generics.ts"]
+      }
+    },
+    {
+      "kotlin": "families/pie",
+      "swift": "Families/Pie",
+      "family": "pie",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/pie/", "packages/parser/src/language/pie/"],
+        "pele": ["src/diagrams/pie/"]
+      }
+    },
+    {
+      "kotlin": "families/gantt",
+      "swift": "Families/Gantt",
+      "family": "gantt",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/gantt/"],
+        "pele": ["src/diagrams/gantt/"],
+        "dayjs": [
+          "src/index.js",
+          "src/utils.js",
+          "src/constant.js",
+          "src/locale/en.js",
+          "src/plugin/customParseFormat/index.js",
+          "src/plugin/advancedFormat/index.js",
+          "src/plugin/isoWeek/index.js"
+        ],
+        "d3-time": ["src/"],
+        "d3-time-format": ["src/"],
+        "d3-scale": ["src/time.js", "src/continuous.js", "src/nice.js"],
+        "d3-array": ["src/ticks.js"],
+        "node": ["deps/v8/src/date/"]
+      }
+    },
+    {
+      "kotlin": "families/mindmap",
+      "swift": "Families/Mindmap",
+      "family": "mindmap",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/mindmap/"],
+        "pele": ["src/diagrams/mindmap/"]
+      }
+    },
+    {
+      "kotlin": "families/timeline",
+      "swift": "Families/Timeline",
+      "family": "timeline",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/timeline/"],
+        "pele": ["src/diagrams/timeline/"]
+      }
+    },
+    {
+      "kotlin": "families/gitgraph",
+      "swift": "Families/GitGraph",
+      "family": "gitgraph",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/git/", "packages/parser/src/language/gitGraph/"],
+        "pele": ["src/diagrams/git/"]
+      }
+    },
+    {
+      "kotlin": "families/journey",
+      "swift": "Families/Journey",
+      "family": "journey",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/user-journey/"],
+        "pele": ["src/diagrams/journey/"]
+      }
+    },
+    {
+      "kotlin": "families/quadrant",
+      "swift": "Families/Quadrant",
+      "family": "quadrant",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/quadrant-chart/"],
+        "pele": ["src/diagrams/quadrant/"]
+      }
+    },
+    {
+      "kotlin": "families/xychart",
+      "swift": "Families/XyChart",
+      "family": "xychart",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/xychart/"],
+        "pele": ["src/diagrams/xychart/"],
+        "d3-scale": ["src/linear.js", "src/band.js", "src/continuous.js", "src/ordinal.js"],
+        "d3-array": ["src/ticks.js", "src/range.js"]
+      }
+    },
+    {
+      "kotlin": "families/radar",
+      "swift": "Families/Radar",
+      "family": "radar",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/radar/", "packages/parser/src/language/radar/"],
+        "pele": ["src/diagrams/radar/"]
+      }
+    },
+    {
+      "kotlin": "families/sankey",
+      "swift": "Families/Sankey",
+      "family": "sankey",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/sankey/"],
+        "d3-sankey": ["src/sankey.js", "src/align.js", "src/sankeyLinkHorizontal.js"]
+      }
+    },
+    {
+      "kotlin": "families/block",
+      "swift": "Families/Block",
+      "family": "block",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagrams/block/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/",
+          "packages/mermaid/src/rendering-util/rendering-elements/intersect/intersect-line.js"
+        ],
+        "pele": ["src/diagrams/block/"]
+      }
+    },
+    {
+      "kotlin": "families/packet",
+      "swift": "Families/Packet",
+      "family": "packet",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/packet/", "packages/parser/src/language/packet/"],
+        "pele": ["src/diagrams/packet/"]
+      }
+    },
+    {
+      "kotlin": "families/architecture",
+      "swift": "Families/Architecture",
+      "family": "architecture",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/architecture/", "packages/parser/src/language/architecture/"],
+        "pele": ["src/diagrams/architecture/"]
+      }
+    },
+    {
+      "kotlin": "families/kanban",
+      "swift": "Families/Kanban",
+      "family": "kanban",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagrams/kanban/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/kanbanItem.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/clusters.js"
+        ],
+        "pele": ["src/diagrams/kanban/"]
+      }
+    },
+    {
+      "kotlin": "families/requirement",
+      "swift": "Families/Requirement",
+      "family": "requirement",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagrams/requirement/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/requirementBox.ts"
+        ],
+        "pele": ["src/diagrams/requirement/"]
+      }
+    },
+    {
+      "kotlin": "families/c4",
+      "swift": "Families/C4",
+      "family": "c4",
+      "ports": {
+        "mermaid": [
+          "packages/mermaid/src/diagrams/c4/",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/c4LabelHelper.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/person.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/cylinder.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/roundedRect.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/subroutine.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/shapes/tiltedCylinder.ts",
+          "packages/mermaid/src/rendering-util/rendering-elements/intersect/intersect-rect.js"
+        ],
+        "pele": ["src/diagrams/c4/"]
+      }
+    }
+  ]
+}

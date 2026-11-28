@@ -261,9 +261,7 @@ internal class FlowParser(
 
     fun parse(): ParseResult {
         if (source.length > limits.maxSourceLength) {
-            val message = "The source is ${source.length} characters long; the limit is ${limits.maxSourceLength}"
-            val range = plainRange(source, limits.maxSourceLength, source.length)
-            diagnostics.add(Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, message, range))
+            diagnostics.add(ParseContext.sourceTooLongDiagnostic(source, limits.maxSourceLength))
             return ParseResult(null, diagnostics, statements)
         }
         val s = prepared ?: MermaidSource(source)

@@ -358,9 +358,7 @@ final class FlowParser: ProblemSink {
 
     func parse() -> ParseResult {
         if source.count > limits.maxSourceLength {
-            let message = "The source is \(source.count) characters long; the limit is \(limits.maxSourceLength)"
-            let range = FlowParser.plainRange(source, limits.maxSourceLength, source.count)
-            diagnostics.append(Diagnostic(code: .sourceTooLong, severity: .error, message: message, range: range))
+            diagnostics.append(ParseContext.sourceTooLongDiagnostic(source, limits.maxSourceLength))
             return ParseResult(model: nil, diagnostics: diagnostics, statements: statements)
         }
         let s = prepared ?? MermaidSource(source)

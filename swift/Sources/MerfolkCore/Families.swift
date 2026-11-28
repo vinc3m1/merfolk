@@ -13,8 +13,8 @@ enum Families {
     /// no family for is an `MF1001` naming it. Nil when an index was out of range (Kotlin throws there;
     /// `Merfolk.parse` reports the same MF9001).
     static func parse(_ text: String, _ mode: ParseMode, _ limits: Limits, _ control: Control) -> ParseResult? {
+        if let tooLong = ParseContext.sourceTooLong(text, limits) { return tooLong }
         let source = Array(text.utf16)
-        if let tooLong = ParseContext.sourceTooLong(source, limits) { return tooLong }
         let src = MermaidSource(source)
         guard let detected = DiagramDetector.detect(src.detectionText, src.text) else {
             return flowchart(source, mode, limits, control, src)

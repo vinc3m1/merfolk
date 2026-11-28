@@ -4,10 +4,13 @@
 // redraws as statements complete. The session decides what to draw for each new text; the view runs
 // the render (one in flight, newest request wins).
 //
-// Swift notes: Kotlin compares, measures and cuts strings by UTF-16 code units. So does this file, on
-// `[UInt16]` copies of the text: Swift's `String ==` treats canonically equivalent text as equal and
-// `count` counts characters. The cut is always at a statement end, which the parser only puts after an
-// ASCII separator or at the end of the text, so the cut text never splits a code point.
+// Swift notes: Kotlin compares, measures and cuts strings by UTF-16 code units. So does this file:
+// Swift's `String ==` treats canonically equivalent text as equal and `count` counts characters. Text
+// that may complete no statement is compared and searched in its UTF-8 bytes, which the string holds
+// already (equal bytes are equal code units, a byte prefix a code-unit prefix, and every byte this
+// looks for is ASCII); only text that will be parsed is copied to UTF-16 units. The cut is always at a
+// statement end, which the parser only puts after an ASCII separator or at the end of the text, so the
+// cut text never splits a code point.
 
 /// What ``StreamingSession/update(_:isFinal:)`` says to do.
 @_spi(Preview)
@@ -50,15 +53,16 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
     /// flip while streaming holds until the final update).
     public let directionHeld: Bool
 
-    /// `source` as UTF-16 code units, for the session's comparisons.
+    /// `source` as UTF-16 code units, for the session's comparisons; empty for a final request, which
+    /// the session never compares.
     let units: [UInt16]
 
     init(
-        _ source: [UInt16], _ isFinal: Bool, _ parse: ParseResult, _ model: DiagramModel?, _ diagnostics: [Diagnostic],
+        _ source: String, _ units: [UInt16], _ isFinal: Bool, _ parse: ParseResult, _ model: DiagramModel?, _ diagnostics: [Diagnostic],
         _ heldBack: [Diagnostic], _ directionHeld: Bool
     ) {
-        self.source = utf16String(source)
-        self.units = source
+        self.source = source
+        self.units = units
         self.isFinal = isFinal
         self.parse = parse
         self.model = model
@@ -68,7 +72,7 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
     }
 
     public var description: String {
-        "StreamRequest(\(units.count) chars, isFinal=\(isFinal), \(parse.statements.count) statements, "
+        "StreamRequest(\(source.utf16.count) chars, isFinal=\(isFinal), \(parse.statements.count) statements, "
             + "heldBack=\(heldBack.count), directionHeld=\(directionHeld))"
     }
 }
@@ -97,13 +101,15 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 /// - **Direction holds.** The first request of a stream fixes the direction until the final update.
 /// - A trailing `\r` is not a boundary until the next unit arrives (it may start a CRLF).
 /// - A statement that would go over a ``Limits`` value is never in the cut (the parser stops before it),
-///   so its error shows only with the final update.
+///   so its error shows only with the final update. A text past ``Limits/maxSourceLength`` parses to
+///   nothing, so while it streams the session keeps the last request (or asks for an empty one) without
+///   parsing, copying or comparing more of the text than that request's.
 /// - A stream ends at an update with `isFinal` true; the next update starts a new one.
 @_spi(Preview)
 public final class StreamingSession {
     public let merfolk: Merfolk
 
-    private var lastSource: [UInt16]?
+    private var lastSource: String?
     private var lastFinal = true
     private var heldDirection: FlowDirection?
 
@@ -123,9 +129,8 @@ public final class StreamingSession {
     /// The step for `source`. Never traps.
     public func update(_ source: String, isFinal: Bool) -> StreamStep {
         fault = false
-        let units = Array(source.utf16)
-        let step = step(units, isFinal)
-        if fault { return failed(units, isFinal, Merfolk.internalErrorDiagnostic("index out of range")) }
+        let step = step(source, isFinal)
+        if fault { return failed(source, isFinal, Merfolk.internalErrorDiagnostic("index out of range")) }
         return step
     }
 
@@ -137,25 +142,28 @@ public final class StreamingSession {
         current = nil
     }
 
-    private func step(_ source: [UInt16], _ isFinal: Bool) -> StreamStep {
+    private func step(_ input: String, _ isFinal: Bool) -> StreamStep {
+        if !isFinal && ParseContext.longer(input, than: merfolk.limits.maxSourceLength) { return overLimit(input) }
         let previous = lastSource
-        if let previous, source == previous, isFinal == lastFinal, current != nil { return .unchanged }
+        if let previous, Self.same(input, previous), isFinal == lastFinal, current != nil { return .unchanged }
         let newStream = lastFinal
-        lastSource = source
+        lastSource = input
         lastFinal = isFinal
         if newStream { heldDirection = nil }
 
-        if !isFinal, !newStream, fastPath, let previous, source.count > previous.count,
-           previous.last != Self.cr, source.starts(with: previous), !Self.mayComplete(source, previous.count) {
+        if !isFinal, !newStream, fastPath, let previous, input.utf8.count > previous.utf8.count,
+           previous.utf8.last != Self.cr8, Self.hasPrefix(input, previous), !Self.mayComplete(input, previous.utf8.count) {
             return .unchanged
         }
 
         if isFinal {
-            let full = merfolk.parse(utf16String(source))
+            let full = merfolk.parse(input)
             heldDirection = nil
-            return emit(StreamRequest(source, true, full, full.model, full.diagnostics, [], false))
+            return emit(StreamRequest(input, [], true, full, full.model, full.diagnostics, [], false))
         }
 
+        // The text will be parsed: from here on, UTF-16 units, as in Kotlin.
+        let source = Array(input.utf16)
         // A trailing CR may be the first half of a CRLF: it is not a boundary until the next unit
         // arrives, so "A\r" and then "A\r\n" do not render the same statement twice.
         let visible = source.last == Self.cr ? source.checkedSlice(0, source.count - 1, fault: &fault) : source
@@ -167,9 +175,7 @@ public final class StreamingSession {
             // A boundary was swallowed (or the source outgrew a limit): hold rather than draw less.
             if text.count < cur.units.count && source.starts(with: cur.units) { return .unchanged }
         }
-        if cut == 0 {
-            return emit(StreamRequest([], false, ParseResult(model: nil, diagnostics: [], statements: []), nil, [], [], false))
-        }
+        if cut == 0 { return emit(Self.empty) }
 
         let parsed = cut == visible.count ? full : merfolk.parse(utf16String(text))
         guard let model = parsed.model else { return .unchanged }
@@ -185,7 +191,23 @@ public final class StreamingSession {
                 heldDirection = direction
             }
         }
-        return emit(StreamRequest(text, false, parsed, shown, [], parsed.diagnostics, held))
+        return emit(StreamRequest(cut == source.count ? input : utf16String(text), text, false, parsed, shown, [], parsed.diagnostics, held))
+    }
+
+    /// The request for a streaming text with no complete statement: nothing to draw yet.
+    private static let empty = StreamRequest("", [], false, ParseResult(model: nil, diagnostics: [], statements: []), nil, [], [], false)
+
+    /// The step for a streaming `text` past the source length limit: what the general step gives (its
+    /// parse has no statements, so its cut is empty), but with no parse, and reading no more of `text`
+    /// than the last request's. The text is neither copied nor kept: an oversized stream would
+    /// otherwise cost its whole length at every update.
+    private func overLimit(_ text: String) -> StreamStep {
+        let newStream = lastFinal
+        lastSource = nil
+        lastFinal = false
+        if newStream { heldDirection = nil }
+        if let cur = current, !newStream, !cur.isFinal, Self.hasPrefix(text, cur.source) { return .unchanged }
+        return emit(Self.empty)
     }
 
     private func emit(_ request: StreamRequest) -> StreamStep {
@@ -193,12 +215,41 @@ public final class StreamingSession {
         return .render(request)
     }
 
-    private func failed(_ source: [UInt16], _ isFinal: Bool, _ d: Diagnostic) -> StreamStep {
+    private func failed(_ source: String, _ isFinal: Bool, _ d: Diagnostic) -> StreamStep {
         if !isFinal { return .unchanged }
-        return emit(StreamRequest(source, true, ParseResult(model: nil, diagnostics: [d], statements: []), nil, [d], [], false))
+        return emit(StreamRequest(source, [], true, ParseResult(model: nil, diagnostics: [d], statements: []), nil, [d], [], false))
     }
 
     private static let cr: UInt16 = 0x0D
+    private static let cr8: UInt8 = 0x0D
+
+    /// Whether `a` and `b` are the same code units: their UTF-8 bytes are the same.
+    private static func same(_ a: String, _ b: String) -> Bool {
+        a.utf8.count == b.utf8.count && hasPrefix(a, b)
+    }
+
+    /// Whether `text` starts with `prefix`, in code units: in UTF-8 bytes, compared in place.
+    private static func hasPrefix(_ text: String, _ prefix: String) -> Bool {
+        let n = prefix.utf8.count
+        if text.utf8.count < n { return false }
+        let fast = text.utf8.withContiguousStorageIfAvailable { t in
+            prefix.utf8.withContiguousStorageIfAvailable { p in
+                n == 0 || memcmpEqual(t, p, n)
+            }
+        }
+        if let fast, let answer = fast { return answer }
+        return text.utf8.starts(with: prefix.utf8)
+    }
+
+    /// Whether the first `n` bytes of `a` and `b` (both at least `n` long) are equal.
+    private static func memcmpEqual(_ a: UnsafeBufferPointer<UInt8>, _ b: UnsafeBufferPointer<UInt8>, _ n: Int) -> Bool {
+        var k = 0
+        while k < n {
+            if a[k] != b[k] { return false }
+            k += 1
+        }
+        return true
+    }
 
     /// The original offset where the streaming cut ends: after the last statement before the first incomplete one.
     static func cutEnd(_ statements: [StatementSpan]) -> Int {
@@ -215,13 +266,22 @@ public final class StreamingSession {
     /// character that is not a word character right after `end` (an `end` statement, in flowcharts
     /// and sequence diagrams, needs no separator: it is complete once the character after it is in
     /// the source).
-    static func mayComplete(_ source: [UInt16], _ from: Int) -> Bool {
-        for i in stride(from: max(from, 0), to: source.count, by: 1) {
-            let c = source[i]
+    ///
+    /// Read in `text`'s UTF-8 bytes from byte `from`: every character it looks for is ASCII, the first
+    /// byte of any other character is not a word character, as its first UTF-16 unit is not, and the
+    /// bytes after it follow no `end`.
+    static func mayComplete(_ text: String, _ from: Int) -> Bool {
+        if let answer = text.utf8.withContiguousStorageIfAvailable({ mayComplete($0, from) }) { return answer }
+        return Array(text.utf8).withUnsafeBufferPointer { mayComplete($0, from) }
+    }
+
+    private static func mayComplete(_ bytes: UnsafeBufferPointer<UInt8>, _ from: Int) -> Bool {
+        var i = max(from, 0)
+        while i < bytes.count {
+            let c = bytes[i]
             if c == 0x0A || c == 0x0D || c == 0x3B || c == 0x7D { return true }
-            if i >= 3 && !CharClasses.isWord(c) && source[i - 3] == ch("e") && source[i - 2] == ch("n") && source[i - 1] == ch("d") {
-                return true
-            }
+            if i >= 3 && !CharClasses.isWord(UInt16(c)) && bytes[i - 3] == 0x65 && bytes[i - 2] == 0x6E && bytes[i - 1] == 0x64 { return true }
+            i += 1
         }
         return false
     }

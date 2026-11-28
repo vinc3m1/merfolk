@@ -252,6 +252,34 @@ struct StreamingSessionTests {
         #expect(final.diagnostics.map(\.code) == [.sourceTooLong])
     }
 
+    @Test func anOversizedStreamCostsTheLimitNotItsLength() throws {
+        // A megabyte streamed a line at a time, past a 50,000-unit limit: every update past the limit
+        // holds the last render without parsing, copying or comparing the whole text (else this is quadratic).
+        let session = StreamingSession()
+        let line = "%% " + String(repeating: "x", count: 96) + "\n"
+        var text = "flowchart TD\nA --> B\n" + String(repeating: line, count: 499)
+        let r = try render(session.update(text, isFinal: false))
+        var held = true
+        let ms = cpuMillis(5_000) {
+            while text.utf8.count < 1_000_000 {
+                text += line
+                let step = session.update(text, isFinal: false)
+                if text.utf8.count > 50_000 && !isUnchanged(step) { held = false }
+            }
+        }
+        #expect(ms < 5_000, "took \(ms) ms")
+        #expect(held)
+        #expect(same(r, session.current))
+        let final = try render(session.update(text, isFinal: true))
+        #expect(final.diagnostics.map(\.code) == [.sourceTooLong])
+        // An oversized stream from the start has nothing to draw, and draws its error at the end.
+        let fresh = StreamingSession()
+        let empty = try render(fresh.update(text, isFinal: false))
+        #expect(empty.source.isEmpty)
+        #expect(empty.model == nil)
+        #expect(isUnchanged(fresh.update(text + "A --> C\n", isFinal: false)))
+    }
+
     @Test func coloursComeFromTokensAndStayPutAsTheDiagramGrows() throws {
         let source = samples[0]
         let session = StreamingSession()

@@ -247,6 +247,11 @@ public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
 }
+extension MerfolkUIKit::MermaidDiagram {
+  public static func render(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkUIKit::MermaidStyle = MermaidStyle(), options: MerfolkUIKit::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) throws(MerfolkUIKit::MermaidFailure) -> MerfolkUIKit::MermaidDiagram
+  final public func draw(in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil)
+  final public func image(style: MerfolkUIKit::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) -> UIKit::UIImage
+}
 public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
   public var adaptation: MerfolkUIKit::MermaidAdaptation
   public var now: Foundation::Date?

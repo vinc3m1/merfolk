@@ -124,12 +124,20 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// core, the same on Android: what VoiceOver says when the source has no title.
     public let summary: DiagramSummary
 
-    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0, type: DiagramType = DiagramType("diagram")) {
+    /// The measurer ``render(_:width:style:options:contentSizeCategory:)`` laid the diagram out with, so
+    /// ``draw(in:style:dark:)`` draws its text the same. Nil from a view.
+    let measuredWith: CoreTextMeasurer?
+
+    package init(
+        _ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0, type: DiagramType = DiagramType("diagram"),
+        measuredWith: CoreTextMeasurer? = nil
+    ) {
         self.scene = scene
         self.diagnostics = diagnostics
         self.isPartial = isPartial
         self.stream = stream
         self.type = type
+        self.measuredWith = measuredWith
         self.summary = DiagramSummary.of(type, scene)
         self.elements = Self.buildElements(scene, type)
     }

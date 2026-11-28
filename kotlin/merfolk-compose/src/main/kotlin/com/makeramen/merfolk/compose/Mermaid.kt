@@ -328,8 +328,13 @@ private fun MermaidDiagramContent(
     val visibleTop = remember { mutableFloatStateOf(0f) }
     val visibleLeft = remember { mutableFloatStateOf(0f) }
     fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
-    fun fire(element: MermaidElement) {
-        currentOnTap?.invoke(MermaidTapEvent.of(element))
+    /** Tells the host of a tap at [at] on [element], in this composable's pixels; null for an accessibility click, at its centre. */
+    fun fire(element: MermaidElement, at: Offset?) {
+        val handler = currentOnTap ?: return
+        val b = sync().fit().viewBounds(element, 0f)
+        handler(
+            if (at == null) MermaidTapEvent.centred(element, b[0], b[1], b[2], b[3]) else MermaidTapEvent.of(element, at.x, at.y, b[0], b[1], b[2], b[3]),
+        )
     }
     fun stopZoomAnimation() = holder.stopZoomAnimation()
     fun animateZoomTo(target: Double, focus: Offset): Boolean {
@@ -365,7 +370,7 @@ private fun MermaidDiagramContent(
                         contentDescription = element.label
                         traversalIndex = element.order.toFloat()
                         onClick {
-                            fire(element)
+                            fire(element, null)
                             true
                         }
                     },
@@ -438,7 +443,7 @@ private fun MermaidDiagramContent(
                     onDoubleTap = if (gestures) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->
                         val element = sync().fit().hitTest(diagram, offset.x, offset.y, toleranceDp)
-                        if (element != null) fire(element)
+                        if (element != null) fire(element, offset)
                     },
                 )
             }

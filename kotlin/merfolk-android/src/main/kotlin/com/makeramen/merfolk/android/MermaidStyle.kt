@@ -109,9 +109,15 @@ public value class MermaidToken(public val name: String) {
 }
 
 /** A colour for each scheme, as ARGB ints (`android.graphics.Color`). */
-public data class MermaidColor(val light: Int, val dark: Int) {
+public class MermaidColor(public val light: Int, public val dark: Int) {
     /** The same colour in light and dark. */
     public constructor(argb: Int) : this(argb, argb)
+
+    override fun equals(other: Any?): Boolean = other is MermaidColor && light == other.light && dark == other.dark
+
+    override fun hashCode(): Int = 31 * light + dark
+
+    override fun toString(): String = "MermaidColor(light=#${Integer.toHexString(light)}, dark=#${Integer.toHexString(dark)})"
 }
 
 /**
@@ -127,15 +133,58 @@ public data class MermaidColor(val light: Int, val dark: Int) {
  *   [MermaidToken.PRIMARY_COLOR] changes the colours derived from it, and any token can be set directly.
  * @property sourceTheme whether the source's `themeVariables` apply above [colors] (the default) or are
  *   dropped. `classDef`, `style` and `linkStyle` colours always apply.
+ *
+ * Immutable. A plain class, not a `data class`, so a later version can add options without breaking
+ * hosts: change one with the `with…` functions (`style.withFontSize(16.0)`).
  */
-public data class MermaidStyle(
-    val colorScheme: MermaidColorScheme = MermaidColorScheme.AUTOMATIC,
-    val font: MermaidFont = MermaidFont.System,
-    val fontSize: Double = 14.0,
-    val drawBackground: Boolean = true,
-    val colors: Map<MermaidToken, MermaidColor> = emptyMap(),
-    val sourceTheme: MermaidSourceTheme = MermaidSourceTheme.HONOR,
+public class MermaidStyle @JvmOverloads constructor(
+    public val colorScheme: MermaidColorScheme = MermaidColorScheme.AUTOMATIC,
+    public val font: MermaidFont = MermaidFont.System,
+    public val fontSize: Double = 14.0,
+    public val drawBackground: Boolean = true,
+    public val colors: Map<MermaidToken, MermaidColor> = emptyMap(),
+    public val sourceTheme: MermaidSourceTheme = MermaidSourceTheme.HONOR,
 ) {
+    /** This style with [colorScheme]. */
+    public fun withColorScheme(colorScheme: MermaidColorScheme): MermaidStyle =
+        MermaidStyle(colorScheme, font, fontSize, drawBackground, colors, sourceTheme)
+
+    /** This style with [font]. */
+    public fun withFont(font: MermaidFont): MermaidStyle = MermaidStyle(colorScheme, font, fontSize, drawBackground, colors, sourceTheme)
+
+    /** This style with [fontSize]. */
+    public fun withFontSize(fontSize: Double): MermaidStyle = MermaidStyle(colorScheme, font, fontSize, drawBackground, colors, sourceTheme)
+
+    /** This style with [drawBackground]. */
+    public fun withDrawBackground(drawBackground: Boolean): MermaidStyle =
+        MermaidStyle(colorScheme, font, fontSize, drawBackground, colors, sourceTheme)
+
+    /** This style with [colors] instead of its own. */
+    public fun withColors(colors: Map<MermaidToken, MermaidColor>): MermaidStyle =
+        MermaidStyle(colorScheme, font, fontSize, drawBackground, colors, sourceTheme)
+
+    /** This style with [sourceTheme]. */
+    public fun withSourceTheme(sourceTheme: MermaidSourceTheme): MermaidStyle =
+        MermaidStyle(colorScheme, font, fontSize, drawBackground, colors, sourceTheme)
+
+    override fun equals(other: Any?): Boolean =
+        other is MermaidStyle && colorScheme == other.colorScheme && font == other.font && fontSize == other.fontSize &&
+            drawBackground == other.drawBackground && colors == other.colors && sourceTheme == other.sourceTheme
+
+    override fun hashCode(): Int {
+        var result = colorScheme.hashCode()
+        result = 31 * result + font.hashCode()
+        result = 31 * result + fontSize.hashCode()
+        result = 31 * result + drawBackground.hashCode()
+        result = 31 * result + colors.hashCode()
+        result = 31 * result + sourceTheme.hashCode()
+        return result
+    }
+
+    override fun toString(): String =
+        "MermaidStyle(colorScheme=$colorScheme, font=${font.key}, fontSize=$fontSize, drawBackground=$drawBackground, " +
+            "colors=$colors, sourceTheme=$sourceTheme)"
+
     /** The light and dark palettes for [colors], resolved once per style. */
     private val palettes: Array<Palette> by lazy {
         val base = Theme.NEO_LITE

@@ -27,13 +27,41 @@ public enum class MermaidFit {
  *   natural size. Never below the initial fit.
  * @property gestures pinch, double tap, drag and fling. False keeps the initial fit fixed; taps and
  *   accessibility clicks still work, and they fire at once rather than after the double-tap timeout.
+ *
+ * Immutable. A plain class, not a `data class`, so a later version can add options without breaking
+ * hosts: change one with the `with…` functions (`zoom.withFit(MermaidFit.WIDTH)`).
  */
-public data class MermaidZoom(
-    val fit: MermaidFit = MermaidFit.READABLE,
-    val minTextSize: Double = 11.0,
-    val maxZoom: Double = 4.0,
-    val gestures: Boolean = true,
+public class MermaidZoom @JvmOverloads constructor(
+    public val fit: MermaidFit = MermaidFit.READABLE,
+    public val minTextSize: Double = 11.0,
+    public val maxZoom: Double = 4.0,
+    public val gestures: Boolean = true,
 ) {
+    /** These options with [fit]. */
+    public fun withFit(fit: MermaidFit): MermaidZoom = MermaidZoom(fit, minTextSize, maxZoom, gestures)
+
+    /** These options with [minTextSize]. */
+    public fun withMinTextSize(minTextSize: Double): MermaidZoom = MermaidZoom(fit, minTextSize, maxZoom, gestures)
+
+    /** These options with [maxZoom]. */
+    public fun withMaxZoom(maxZoom: Double): MermaidZoom = MermaidZoom(fit, minTextSize, maxZoom, gestures)
+
+    /** These options with [gestures] on or off. */
+    public fun withGestures(gestures: Boolean): MermaidZoom = MermaidZoom(fit, minTextSize, maxZoom, gestures)
+
+    override fun equals(other: Any?): Boolean =
+        other is MermaidZoom && fit == other.fit && minTextSize == other.minTextSize && maxZoom == other.maxZoom && gestures == other.gestures
+
+    override fun hashCode(): Int {
+        var result = fit.hashCode()
+        result = 31 * result + minTextSize.hashCode()
+        result = 31 * result + maxZoom.hashCode()
+        result = 31 * result + gestures.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "MermaidZoom(fit=$fit, minTextSize=$minTextSize, maxZoom=$maxZoom, gestures=$gestures)"
+
     /** The zoom at which body text of [fontSize] is [minTextSize], at most 1 (0 when either is not positive). */
     public fun readableZoom(fontSize: Double): Double {
         if (fontSize <= 0.0 || minTextSize <= 0.0) return 0.0

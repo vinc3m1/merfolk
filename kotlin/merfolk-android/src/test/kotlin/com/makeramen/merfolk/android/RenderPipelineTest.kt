@@ -48,9 +48,15 @@ class RenderPipelineTest {
         assertTrue(label.left >= edge.left && label.left + label.width <= edge.left + edge.width + 1e-9)
         assertTrue(label.width > 0.0 && label.height > 0.0)
         assertNull(d.elements[0].labelBounds)
-        val tap = MermaidTapEvent.of(edge)
+        val tap = MermaidTapEvent.of(edge, 15f, 25f, 10f, 20f, 30f, 60f)
         assertEquals(label, tap.labelBounds)
         assertEquals(MermaidBounds(edge.left, edge.top, edge.width, edge.height), tap.bounds)
+        assertSame(edge, tap.element)
+        assertEquals(15f, tap.x)
+        assertEquals(MermaidBounds(10.0, 20.0, 20.0, 40.0), tap.viewBounds)
+        val click = MermaidTapEvent.centred(edge, 10f, 20f, 30f, 60f)
+        assertEquals(20f, click.x)
+        assertEquals(40f, click.y)
     }
 
     @Test
@@ -275,16 +281,16 @@ class RenderPipelineTest {
         assertEquals("Build then ship", d.accessibilityDescription)
         assertEquals("Pipeline", d.accessibilityLabel)
         assertEquals("Pipeline. Build then ship", d.contentDescription)
-        val a = MermaidTapEvent.of(d.elements.first { it.id == "node:A" })
+        val a = MermaidTapEvent.centred(d.elements.first { it.id == "node:A" }, 0f, 0f, 10f, 10f)
         assertEquals("https://example.com/", a.link)
         assertEquals("_blank", a.linkTarget)
         assertEquals("Docs", a.tooltip)
         assertNull(a.callback)
-        val b = MermaidTapEvent.of(d.elements.first { it.id == "node:B" })
+        val b = MermaidTapEvent.centred(d.elements.first { it.id == "node:B" }, 0f, 0f, 10f, 10f)
         assertEquals("ship", b.callback)
         assertEquals(listOf("B", "2"), b.callbackArguments)
         assertNull(b.link)
-        val c = MermaidTapEvent.of(d.elements.first { it.id == "node:C" })
+        val c = MermaidTapEvent.centred(d.elements.first { it.id == "node:C" }, 0f, 0f, 10f, 10f)
         assertNull(c.link)
         assertNull(c.callback)
         // Without accTitle the summary is the label.
@@ -303,7 +309,7 @@ class RenderPipelineTest {
         val green = MermaidStyle(colors = mapOf(MermaidToken.LINE_COLOR to MermaidColor(0xff00ff00.toInt())))
         assertEquals(red, green.palette(false, d).color(line))
         // A host that ignores the source theme keeps its own colours.
-        val ignoring = green.copy(sourceTheme = MermaidSourceTheme.IGNORE)
+        val ignoring = green.withSourceTheme(MermaidSourceTheme.IGNORE)
         assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, d).color(line))
         assertEquals(
             com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line),

@@ -2,6 +2,7 @@ package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.Theme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -41,6 +42,21 @@ class MermaidStyleTest {
         val style = MermaidStyle(colors = mapOf(MermaidToken.SHADOW_COLOR to MermaidColor(0)))
         assertEquals("#00000000", hex(style, false, "shadowColor"))
         assertEquals("#00000000", hex(style, true, "shadowColor"))
+    }
+
+    @Test
+    fun stylesAndZoomsAreValuesChangedByWithers() {
+        val style = MermaidStyle().withFontSize(16.0).withColorScheme(MermaidColorScheme.DARK)
+        assertEquals(MermaidStyle(colorScheme = MermaidColorScheme.DARK, fontSize = 16.0), style)
+        assertEquals(MermaidStyle(colorScheme = MermaidColorScheme.DARK, fontSize = 16.0).hashCode(), style.hashCode())
+        assertNotEquals(MermaidStyle(), style)
+        assertEquals(MermaidSourceTheme.IGNORE, style.withSourceTheme(MermaidSourceTheme.IGNORE).sourceTheme)
+        assertEquals(16.0, style.withDrawBackground(false).fontSize, 0.0)
+        assertEquals(MermaidColor(1, 1), MermaidColor(1))
+        val zoom = MermaidZoom.FIXED.withGestures(true).withMaxZoom(2.0)
+        assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, maxZoom = 2.0), zoom)
+        assertEquals(MermaidFit.READABLE, zoom.withFit(MermaidFit.READABLE).fit)
+        assertEquals(14.0, zoom.withMinTextSize(14.0).minTextSize, 0.0)
     }
 
     @Test

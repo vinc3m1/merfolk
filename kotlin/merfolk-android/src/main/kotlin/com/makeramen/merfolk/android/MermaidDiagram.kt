@@ -94,42 +94,74 @@ public class MermaidElement internal constructor(
 }
 
 /**
- * A tap on a diagram element. merfolk never acts on it; the host decides, and a `click` link or
- * callback in the source is only data here: merfolk never opens the link or runs anything.
+ * A tap on a diagram element (or a click through TalkBack). merfolk never acts on it; the host
+ * decides, and a `click` link or callback in the source is only data here: merfolk never opens the
+ * link or runs anything.
  *
- * @property bounds the element's drawn extent in diagram points (dp), unscaled; null when unknown.
- * @property labelBounds an edge's label box in diagram points, or null.
- * @property link the node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or null.
- * @property linkTarget the link's target as written (`_blank`, `_self`, `_parent`, `_top`), or null.
- * @property tooltip the node's `click` tooltip, or null.
- * @property callback the callback the node's `click` names, or null.
- * @property callbackArguments the callback's arguments, as Mermaid would pass them.
+ * [x], [y] and [viewBounds] are in the view's own pixels (`MermaidView`: from its top-left corner,
+ * padding included; `Mermaid()`: its layout coordinates), under the zoom and pan at the time of the
+ * tap, so a host can anchor a popup or a highlight without knowing the transform. The element's own
+ * geometry, in diagram points, is on [element].
+ *
+ * @property element the element tapped: its id, kind, role, label, bounds and `click` data.
+ * @property x where the tap was, in view pixels; for an accessibility click, the centre of [viewBounds].
+ * @property y the same, down.
+ * @property viewBounds the element's drawn extent in view pixels (it can reach past the view when zoomed in).
  */
-public class MermaidTapEvent(
-    public val id: String,
-    public val kind: MermaidElementKind,
-    public val label: String,
-    public val sourceRange: SourceRange,
-    public val bounds: MermaidBounds? = null,
-    public val labelBounds: MermaidBounds? = null,
-    public val link: String? = null,
-    public val linkTarget: String? = null,
-    public val tooltip: String? = null,
-    public val callback: String? = null,
-    public val callbackArguments: List<String> = emptyList(),
+public class MermaidTapEvent internal constructor(
+    public val element: MermaidElement,
+    public val x: Float,
+    public val y: Float,
+    public val viewBounds: MermaidBounds,
 ) {
+    /** [element]'s id, such as `node:A`. */
+    public val id: String get() = element.id
+
+    public val kind: MermaidElementKind get() = element.kind
+
+    public val role: ElementRole get() = element.role
+
+    public val label: String get() = element.label
+
+    public val sourceRange: SourceRange get() = element.sourceRange
+
+    /** The element's drawn extent in diagram points (dp), unscaled. */
+    public val bounds: MermaidBounds get() = MermaidBounds(element.left, element.top, element.width, element.height)
+
+    /** An edge's label box in diagram points, or null. */
+    public val labelBounds: MermaidBounds? get() = element.labelBounds
+
+    /** The node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or null. */
+    public val link: String? get() = element.link
+
+    /** The link's target as written (`_blank`, `_self`, `_parent`, `_top`), or null. */
+    public val linkTarget: String? get() = element.linkTarget
+
+    /** The node's `click` tooltip, or null. */
+    public val tooltip: String? get() = element.tooltip
+
+    /** The callback the node's `click` names, or null. */
+    public val callback: String? get() = element.callback
+
+    /** The callback's arguments, as Mermaid would pass them. */
+    public val callbackArguments: List<String> get() = element.callbackArguments
+
     override fun toString(): String =
-        "MermaidTapEvent($id, $kind, \"$label\"" + (if (link == null) "" else ", link=$link") +
+        "MermaidTapEvent($id, $kind, \"$label\" at ($x, $y)" + (if (link == null) "" else ", link=$link") +
             (if (callback == null) "" else ", callback=$callback") + ")"
 
     public companion object {
-        /** The tap event for [element], with its bounds and its `click` data. */
+        /** A tap at view pixel ([x], [y]) on [element], whose box under the current transform is [left], [top], [right], [bottom]. For the views. */
+        @MerfolkInternal
         @JvmStatic
-        public fun of(element: MermaidElement): MermaidTapEvent = MermaidTapEvent(
-            element.id, element.kind, element.label, element.sourceRange,
-            MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
-            element.link, element.linkTarget, element.tooltip, element.callback, element.callbackArguments,
-        )
+        public fun of(element: MermaidElement, x: Float, y: Float, left: Float, top: Float, right: Float, bottom: Float): MermaidTapEvent =
+            MermaidTapEvent(element, x, y, MermaidBounds(left.toDouble(), top.toDouble(), (right - left).toDouble(), (bottom - top).toDouble()))
+
+        /** An accessibility click on [element], whose box is [left], [top], [right], [bottom]: at its centre. For the views. */
+        @MerfolkInternal
+        @JvmStatic
+        public fun centred(element: MermaidElement, left: Float, top: Float, right: Float, bottom: Float): MermaidTapEvent =
+            of(element, (left + right) / 2f, (top + bottom) / 2f, left, top, right, bottom)
     }
 }
 

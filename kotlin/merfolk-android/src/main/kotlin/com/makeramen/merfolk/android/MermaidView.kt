@@ -960,7 +960,7 @@ public class MermaidView @JvmOverloads constructor(
         if (tapSuppressed) return
         val d = diagram ?: return
         val element = elementAt(d, x, y, tapToleranceDp) ?: return
-        fireTap(element)
+        fireTap(element, x, y)
         performClick()
     }
 
@@ -973,8 +973,22 @@ public class MermaidView @JvmOverloads constructor(
         return fit.hitTest(d, x - paddingLeft, y - paddingTop, toleranceDp)
     }
 
-    private fun fireTap(element: MermaidElement) {
-        onTap?.invoke(MermaidTapEvent.of(element))
+    /** Tells the host of a tap at view pixel ([x], [y]) on [element]; NaN for an accessibility click, at its centre. */
+    private fun fireTap(element: MermaidElement, x: Float = Float.NaN, y: Float = Float.NaN) {
+        val handler = onTap ?: return
+        val fit = diagramFit() ?: return
+        val b = fit.viewBounds(element, 0f)
+        val left = b[0] + paddingLeft
+        val top = b[1] + paddingTop
+        val right = b[2] + paddingLeft
+        val bottom = b[3] + paddingTop
+        handler(
+            if (x.isNaN() || y.isNaN()) {
+                MermaidTapEvent.centred(element, left, top, right, bottom)
+            } else {
+                MermaidTapEvent.of(element, x, y, left, top, right, bottom)
+            },
+        )
     }
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =

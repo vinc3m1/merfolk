@@ -263,7 +263,7 @@ class MermaidViewDemoTest {
         val renders = onMain { views.map { it.renderCount } }
         val draws = onMain { first.drawCount }
         val red = Color.rgb(0xd0, 0x20, 0x20)
-        onMain { first.style = first.style.copy(colors = mapOf(MermaidToken.MAIN_BKG to MermaidColor(red))) }
+        onMain { first.style = first.style.withColors(mapOf(MermaidToken.MAIN_BKG to MermaidColor(red))) }
         waitFor("repaint with the host colour") { first.drawCount > draws }
         assertNear(red, fillPixel())
         instrumentation.waitForIdleSync()

@@ -72,11 +72,17 @@ internal fun interface IntCompare {
 }
 
 /**
- * A stable sort of `list[from until to]`. JavaScript's sort is stable and every comparator the port
- * passes is a consistent order, so this gives the order V8 gives. A merge sort written out by hand,
- * so the Swift twin (whose own sort is not documented as stable) can be the same code.
+ * Stable sorts of int arrays (indices) by a comparator. JavaScript's sort is stable, so for a
+ * comparator that is a consistent order both give the order V8 gives; written out by hand, so the
+ * Swift twin (whose own sort is not documented as stable) can be the same code.
+ *
+ * The two differ only for a comparator that is not a consistent order (one that calls an unset value
+ * equal to everything, say), and each caller keeps the one its scenes were recorded with: [sort] for
+ * the Pele layout and the families that sort with it, [mergeSort] for Gantt's task order (and, in
+ * Swift, the git graph's branch order, which Kotlin sorts with sortedWith).
  */
 internal object StableSort {
+    /** Sorts `list[from until to]`: insertion sort on runs of 8, then bottom-up merges through a buffer. */
     fun sort(list: IntArray, from: Int, to: Int, cmp: IntCompare) {
         val count = to - from
         if (count < 2) return
@@ -139,5 +145,31 @@ internal object StableSort {
             width *= 2
         }
         for (i in 0 until count) list[from + i] = src[i]
+    }
+
+    /** Sorts all of [order]: bottom-up merges from single items, taking from the right only when strictly before. */
+    fun mergeSort(order: IntArray, compare: IntCompare) {
+        val n = order.size
+        if (n < 2) return
+        val tmp = IntArray(n)
+        var width = 1
+        while (width < n) {
+            var lo = 0
+            while (lo < n) {
+                val mid = minOf(lo + width, n)
+                val hi = minOf(lo + 2 * width, n)
+                var i = lo
+                var j = mid
+                var k = lo
+                while (i < mid && j < hi) {
+                    if (compare.compare(order[j], order[i]) < 0) tmp[k++] = order[j++] else tmp[k++] = order[i++]
+                }
+                while (i < mid) tmp[k++] = order[i++]
+                while (j < hi) tmp[k++] = order[j++]
+                lo += 2 * width
+            }
+            for (x in 0 until n) order[x] = tmp[x]
+            width *= 2
+        }
     }
 }

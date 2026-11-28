@@ -120,10 +120,14 @@ struct FamilyRegistryTests {
             if label == "shared (above)" { continue }
             table.append(DiagnosticCodeBlock(first.0, first.1 - first.0 + 1).description)
         }
+        for f in registry {
+            guard let block = f.codeBlock else { continue }
+            #expect(table.contains(block.description), "\(f.corpusName)'s block \(block) (DiagramFamily.codeBlock) has no row in conformance/diagnostics.md's table of families")
+        }
         let reserved = registry.compactMap { $0.codeBlock }.sorted { $0.first < $1.first }.map { $0.description }
         #expect(
             table.sorted() == reserved,
-            "conformance/diagnostics.md's table of families must have a row for each family's block (DiagramFamily.codeBlock); the next free block is \(nextFreeBlock())"
+            "conformance/diagnostics.md's table of families must have one row for each family's block (DiagramFamily.codeBlock), and no other"
         )
     }
 

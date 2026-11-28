@@ -126,10 +126,14 @@ class FamilyRegistryTest {
             val first = g[2].toInt()
             table.add(DiagnosticCodeBlock(first, g[3].toInt() - first + 1).toString())
         }
+        for (f in registry) {
+            val block = f.codeBlock ?: continue
+            assertTrue(block.toString() in table, "${f.corpusName}'s block $block (DiagramFamily.codeBlock) has no row in conformance/diagnostics.md's table of families")
+        }
         val reserved = registry.mapNotNull { it.codeBlock }.sortedBy { it.first }.map { it.toString() }
         assertEquals(
             reserved, table.sorted(),
-            "conformance/diagnostics.md's table of families must have a row for each family's block (DiagramFamily.codeBlock); the next free block is ${nextFreeBlock()}",
+            "conformance/diagnostics.md's table of families must have one row for each family's block (DiagramFamily.codeBlock), and no other",
         )
     }
 

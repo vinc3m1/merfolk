@@ -1396,8 +1396,8 @@ final class FlowParser: ProblemSink {
         var head = EdgeHead.none
         var startHead = EdgeHead.none
         if stroke != .invisible {
-            let double = info.type.hasPrefix("double_")
-            switch double ? String(info.type.dropFirst(7)) : info.type {
+            let double = info.type.utf16HasPrefix("double_")
+            switch double ? info.type.utf16DropFirst(7) : info.type {
             case "arrow_point": head = .arrow
             case "arrow_cross": head = .cross
             case "arrow_circle": head = .circle

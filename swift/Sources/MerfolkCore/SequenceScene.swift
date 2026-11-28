@@ -298,10 +298,10 @@ enum SequenceScene {
         var reading = [Int](repeating: 0, count: elements.count)
         for (r, i) in byReading.enumerated() { reading[i] = r }
         func rank(_ e: SceneElement) -> Int {
-            if e.id.hasPrefix("participant:") { return 0 }
-            if e.id.hasPrefix("note:") { return 1 }
-            if e.id.hasPrefix("message:") { return 2 }
-            if e.id.hasPrefix("block:") { return 3 }
+            if e.id.utf16HasPrefix("participant:") { return 0 }
+            if e.id.utf16HasPrefix("note:") { return 1 }
+            if e.id.utf16HasPrefix("message:") { return 2 }
+            if e.id.utf16HasPrefix("block:") { return 3 }
             return 4
         }
         let table = idx.sorted { a, b in
@@ -318,20 +318,20 @@ enum SequenceScene {
             ))
         }
         // Blocks were added in end order; the table lists them by their start.
-        let blockItems = out.enumerated().filter { $0.element.id.hasPrefix("block:") }
+        let blockItems = out.enumerated().filter { $0.element.id.utf16HasPrefix("block:") }
         let blocks = blockItems.sorted { a, b in
             let ia = blockIndex(a.element.id)
             let ib = blockIndex(b.element.id)
             return ia != ib ? ia < ib : a.offset < b.offset
         }.map { $0.element }
         var result: [SceneElement] = []
-        for e in out where !e.id.hasPrefix("block:") && !e.id.hasPrefix("box:") { result.append(e) }
+        for e in out where !e.id.utf16HasPrefix("block:") && !e.id.utf16HasPrefix("box:") { result.append(e) }
         result.append(contentsOf: blocks)
-        for e in out where e.id.hasPrefix("box:") { result.append(e) }
+        for e in out where e.id.utf16HasPrefix("box:") { result.append(e) }
         return result
     }
 
-    private static func blockIndex(_ id: String) -> Int { Int(String(id.dropFirst(6))) ?? 0 }
+    private static func blockIndex(_ id: String) -> Int { Int(id.utf16DropFirst(6)) ?? 0 }
 
     // MARK: participants
 

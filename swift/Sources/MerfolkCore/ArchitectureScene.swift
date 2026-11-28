@@ -911,7 +911,7 @@ enum ArchitectureScene {
         var w = fallback
         for v in model.themeVariables where v.name.utf16.elementsEqual(name.utf16) {
             let t = MermaidLexing.jsTrim(v.value)
-            let body = t.hasSuffix("px") ? String(t.dropLast(2)) : t
+            let body = t.utf16HasSuffix("px") ? t.utf16DropLast(2) : t
             var ok = !body.isEmpty
             var dot = false
             for c in body.utf16 {

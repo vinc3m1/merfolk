@@ -171,7 +171,7 @@ enum SequenceTranscript {
         // The element table in the diagram's order: participants, notes, messages, blocks.
         var table: [SceneElement] = []
         for prefix in ["participant:", "note:", "message:", "block:"] {
-            for el in elements where el.id.hasPrefix(prefix) { table.append(el) }
+            for el in elements where el.id.utf16HasPrefix(prefix) { table.append(el) }
         }
         let accTitle = model.accTitle ?? model.title ?? model.frontmatterTitle
         return Scene(

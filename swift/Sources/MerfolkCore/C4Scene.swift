@@ -298,8 +298,8 @@ enum C4Scene {
         }
         let kind = e.kind
         if kind == "person" || kind == "external_person" { return person }
-        if kind.hasSuffix("_db") && defaultColors(kind) != nil { return cylinder }
-        if kind.hasSuffix("_queue") && defaultColors(kind) != nil { return queue }
+        if kind.utf16HasSuffix("_db") && defaultColors(kind) != nil { return cylinder }
+        if kind.utf16HasSuffix("_queue") && defaultColors(kind) != nil { return queue }
         return rounded
     }
 
@@ -1768,7 +1768,7 @@ enum C4Scene {
     }
 
     private static func elementSpoken(_ e: C4Element) -> String {
-        let ext = e.kind.hasPrefix("external_") ? "External " : ""
+        let ext = e.kind.utf16HasPrefix("external_") ? "External " : ""
         var sb = ext + stereotypeName(e)
         if !e.label.isEmpty { sb += ": " + e.label }
         if let techn = e.techn, !techn.isEmpty { sb += " [" + techn + "]" }

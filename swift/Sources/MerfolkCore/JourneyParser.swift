@@ -511,7 +511,7 @@ final class JourneyParser {
             if q < 0 { return -1 }
         }
         for w in heldWords {
-            if acc && !w.hasPrefix("acc") { continue }
+            if acc && !w.utf16HasPrefix("acc") { continue }
             let wu = Array(w.utf16)
             let s = q - wu.count + 1
             if s < 0 { continue }

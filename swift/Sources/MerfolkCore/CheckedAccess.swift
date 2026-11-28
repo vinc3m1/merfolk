@@ -35,3 +35,42 @@ extension Array {
 func utf16String<C: Collection>(_ units: C) -> String where C.Element == UInt16 {
     String(decoding: units, as: UTF16.self)
 }
+
+// Kotlin's String operations, by UTF-16 units. Swift's `hasPrefix`, `hasSuffix`, `dropFirst` and
+// `dropLast` work on Characters (grapheme clusters, compared by canonical equivalence), so a mark that
+// combines with the last unit of a prefix changes the answer: `"participant:\u{301}"` does not have the
+// prefix `"participant:"`, since `:` and U+0301 are one Character. tools/check-parity.py flags the
+// Character versions in the core.
+extension String {
+    /// Kotlin's `startsWith`.
+    func utf16HasPrefix(_ prefix: String) -> Bool { utf16.starts(with: prefix.utf16) }
+
+    /// Kotlin's `endsWith`.
+    func utf16HasSuffix(_ suffix: String) -> Bool {
+        let u = utf16
+        let s = suffix.utf16
+        return u.count >= s.count && u.reversed().starts(with: s.reversed())
+    }
+
+    /// Kotlin's `drop(n)`: without the first `n` UTF-16 units (not splitting a surrogate pair is the caller's job).
+    func utf16DropFirst(_ n: Int) -> String { utf16String(utf16.dropFirst(n)) }
+
+    /// Kotlin's `dropLast(n)`.
+    func utf16DropLast(_ n: Int) -> String { utf16String(utf16.dropLast(n)) }
+
+    /// Kotlin's `split(c)` for an ASCII `separator`: the parts between each one, empty parts kept.
+    func utf16Split(_ separator: UInt16) -> [String] {
+        var parts: [String] = []
+        var part: [UInt16] = []
+        for u in utf16 {
+            if u == separator {
+                parts.append(utf16String(part))
+                part = []
+            } else {
+                part.append(u)
+            }
+        }
+        parts.append(utf16String(part))
+        return parts
+    }
+}

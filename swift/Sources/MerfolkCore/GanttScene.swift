@@ -207,7 +207,7 @@ enum GanttScene {
         var width = 2.0
         var dash: [Double] = []
         if !marker.isEmpty {
-            let declarations = marker.split(separator: ",", omittingEmptySubsequences: false).map { String($0) }
+            let declarations = marker.utf16Split(ch(","))
             let style = ElementStyles.resolve(declarations)
             if let s = style.stroke { color = .literal(s) }
             if let w = style.strokeWidth { width = w }

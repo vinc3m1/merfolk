@@ -47,19 +47,21 @@ public enum MermaidFit : Swift::Hashable, Swift::Sendable {
     get
   }
 }
-public enum MermaidElementKind : Swift::Hashable, Swift::Sendable {
-  case node
-  case edge
-  case cluster
-  public static func == (a: MerfolkUIKit::MermaidElementKind, b: MerfolkUIKit::MermaidElementKind) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
+public struct MermaidElementKind : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable, Swift::CustomStringConvertible {
+  public let rawValue: Swift::String
+  public init(rawValue: Swift::String)
+  public var description: Swift::String {
     get
   }
+  public static let node: MerfolkUIKit::MermaidElementKind
+  public static let edge: MerfolkUIKit::MermaidElementKind
+  public static let cluster: MerfolkUIKit::MermaidElementKind
+  public typealias RawValue = Swift::String
 }
 public struct MermaidElement : Swift::Hashable, Swift::Sendable, Swift::Identifiable, Swift::CustomStringConvertible {
   public let id: Swift::String
   public let kind: MerfolkUIKit::MermaidElementKind
+  public let role: MerfolkCore::ElementRole
   public let label: Swift::String
   public let frame: CoreFoundation::CGRect
   public let labelFrame: CoreFoundation::CGRect?
@@ -116,6 +118,8 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
   final public let diagnostics: [MerfolkCore::Diagnostic]
   final public let isPartial: Swift::Bool
   final public let elements: [MerfolkUIKit::MermaidElement]
+  final public let type: MerfolkCore::DiagramType
+  final public let summary: MerfolkCore::DiagramSummary
   final public var adaptations: [MerfolkUIKit::MermaidAdaptationKind] {
     get
   }
@@ -142,9 +146,6 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
     get
   }
   final public var accessibilityLabel: Swift::String {
-    get
-  }
-  final public var summary: Swift::String {
     get
   }
   public static func == (lhs: MerfolkUIKit::MermaidDiagram, rhs: MerfolkUIKit::MermaidDiagram) -> Swift::Bool
@@ -201,30 +202,28 @@ public enum MermaidAdaptation : Swift::Hashable, Swift::Sendable {
     get
   }
 }
-public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Sendable, Swift::CaseIterable {
-  case compactSpacing
-  case wrapLabels
-  case narrowNodes
-  case flipDirection
-  case hideFooter
-  case legendBelow
-  case pinnedColumn
-  case stackTasks
-  case fitChart
-  case reflowColumns
-  case splitRows
-  case turnGrid
-  case stackColumns
-  case wrapRows
-  public init?(rawValue: Swift::String)
-  public typealias AllCases = [MerfolkUIKit::MermaidAdaptationKind]
+public struct MermaidAdaptationKind : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable, Swift::CustomStringConvertible {
+  public let rawValue: Swift::String
+  public init(rawValue: Swift::String)
+  public var description: Swift::String {
+    get
+  }
+  public static let compactSpacing: MerfolkUIKit::MermaidAdaptationKind
+  public static let wrapLabels: MerfolkUIKit::MermaidAdaptationKind
+  public static let narrowNodes: MerfolkUIKit::MermaidAdaptationKind
+  public static let flipDirection: MerfolkUIKit::MermaidAdaptationKind
+  public static let hideFooter: MerfolkUIKit::MermaidAdaptationKind
+  public static let legendBelow: MerfolkUIKit::MermaidAdaptationKind
+  public static let pinnedColumn: MerfolkUIKit::MermaidAdaptationKind
+  public static let stackTasks: MerfolkUIKit::MermaidAdaptationKind
+  public static let fitChart: MerfolkUIKit::MermaidAdaptationKind
+  public static let reflowColumns: MerfolkUIKit::MermaidAdaptationKind
+  public static let splitRows: MerfolkUIKit::MermaidAdaptationKind
+  public static let turnGrid: MerfolkUIKit::MermaidAdaptationKind
+  public static let stackColumns: MerfolkUIKit::MermaidAdaptationKind
+  public static let wrapRows: MerfolkUIKit::MermaidAdaptationKind
+  public static let known: [MerfolkUIKit::MermaidAdaptationKind]
   public typealias RawValue = Swift::String
-  nonisolated public static var allCases: [MerfolkUIKit::MermaidAdaptationKind] {
-    get
-  }
-  public var rawValue: Swift::String {
-    get
-  }
 }
 public enum MermaidColorScheme : Swift::Hashable, Swift::Sendable {
   case automatic
@@ -401,4 +400,3 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor @objc override final public func accessibilityPerformEscape() -> Swift::Bool
   @objc deinit
 }
-extension MerfolkUIKit::MermaidAdaptationKind : Swift::RawRepresentable {}

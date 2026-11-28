@@ -4,18 +4,33 @@
 import CoreGraphics
 @_spi(Preview) import MerfolkCore
 
-/// What kind of element was tapped or focused. A `cluster` is a subgraph's box.
-public enum MermaidElementKind: Hashable, Sendable {
-    case node
-    case edge
-    case cluster
+/// What shape of element was tapped or focused: a box (``node``), a line (``edge``) or a box that
+/// holds others (``cluster``, a subgraph's). An open value, so a later version can add kinds without
+/// breaking hosts (keep a `default` branch); what the element is in its diagram is
+/// ``MermaidElement/role``. Mirrors merfolk-android's `MermaidElementKind`.
+public struct MermaidElementKind: Hashable, Sendable, RawRepresentable, CustomStringConvertible {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public var description: String { rawValue }
+
+    public static let node = MermaidElementKind(rawValue: "node")
+    public static let edge = MermaidElementKind(rawValue: "edge")
+    public static let cluster = MermaidElementKind(rawValue: "cluster")
 }
 
 /// One element of a drawn diagram, in diagram points, unscaled.
 public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConvertible {
     /// The stable element id, such as `node:A` or `edge:A->B#0`.
     public let id: String
+    /// Its shape: a node, an edge or a cluster.
     public let kind: MermaidElementKind
+    /// What it is in its diagram: a pie chart's slice, a sequence diagram's message, a flowchart's
+    /// node (the core's `ElementRole`).
+    public let role: ElementRole
     /// What a screen reader says for it.
     public let label: String
     /// The drawn extent in diagram points, label included, shadow not.
@@ -96,19 +111,26 @@ public final class MermaidDiagram: Hashable, Sendable {
     public let elements: [MermaidElement]
     /// The stream of the request it answers, for the next render's prior decision.
     let stream: Int
+    /// What the diagram is: the core's `DiagramType`, such as `pie` or `sequence`.
+    public let type: DiagramType
+    /// The diagram's type and how many of its main elements it has (`Pie chart, 3 slices`), from the
+    /// core, the same on Android: what VoiceOver says when the source has no title.
+    public let summary: DiagramSummary
 
-    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0) {
+    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0, type: DiagramType = DiagramType("diagram")) {
         self.scene = scene
         self.diagnostics = diagnostics
         self.isPartial = isPartial
         self.stream = stream
-        self.elements = Self.buildElements(scene)
+        self.type = type
+        self.summary = DiagramSummary.of(type, scene)
+        self.elements = Self.buildElements(scene, type)
     }
 
     /// What the view's adaptation changed to fit its width, in the order of
     /// ``MermaidAdaptationKind``. Empty when the diagram is as authored. A host can offer "Show as
     /// authored" with ``MermaidAdaptation/asAuthored``.
-    public var adaptations: [MermaidAdaptationKind] { scene.report.adaptations.compactMap { MermaidAdaptationKind(rawValue: $0) } }
+    public var adaptations: [MermaidAdaptationKind] { scene.report.adaptations.map { MermaidAdaptationKind(rawValue: $0) } }
 
     /// True for a diagram with a row the views keep in sight while it scrolls up (a sequence diagram's
     /// participants); a custom view draws it with ``SceneRenderer/drawStickyHeader(_:in:style:dark:fit:shift:width:)``.
@@ -140,34 +162,19 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// The source's accessibility description (`accDescr`), or nil. Views give it as the accessibility hint.
     public var accessibilityDescription: String? { scene.accessibilityDescription }
 
-    /// What VoiceOver says for the whole diagram: its `accessibilityTitle`, else the `summary`.
-    public var accessibilityLabel: String { scene.accessibilityTitle ?? summary }
-
-    /// A short description of the whole diagram, for the container's accessibility label.
-    public var summary: String {
-        var nodes = 0
-        var edges = 0
-        var groups = 0
-        for element in elements {
-            switch element.kind {
-            case .node: nodes += 1
-            case .edge: edges += 1
-            case .cluster: groups += 1
-            }
-        }
-        return "Flowchart, \(nodes) \(nodes == 1 ? "node" : "nodes"), \(edges) \(edges == 1 ? "connection" : "connections")"
-            + (groups == 0 ? "" : ", \(groups) \(groups == 1 ? "group" : "groups")")
-    }
+    /// What VoiceOver says for the whole diagram: its `accessibilityTitle`, else the ``summary``'s text.
+    public var accessibilityLabel: String { scene.accessibilityTitle ?? summary.text }
 
     public static func == (lhs: MermaidDiagram, rhs: MermaidDiagram) -> Bool { lhs === rhs }
 
     public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
 
-    private static func buildElements(_ scene: Scene) -> [MermaidElement] {
+    private static func buildElements(_ scene: Scene, _ type: DiagramType) -> [MermaidElement] {
         scene.accessibilityOrder().map { e in
             MermaidElement(
                 id: e.id,
                 kind: kind(e.kind),
+                role: ElementRole.of(type, e.kind, e.id),
                 label: e.accessibilityLabel,
                 frame: rect(e.bounds),
                 labelFrame: e.labelBounds.map(rect),

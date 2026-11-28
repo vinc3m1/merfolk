@@ -119,6 +119,8 @@ view.onTap = { event -> Log.d("diagram", "tapped ${event.id}") }
 view.setSource("sequenceDiagram\n  Alice->>Bob: Hello")
 ```
 
+In a `RecyclerView`, give each message its own `MermaidView`: a view reused for a different message can show the previous message's diagram until the new one is ready, and keep showing it if the new one fails (see "Known gaps before 1.0" below).
+
 ### SwiftUI
 
 ```swift
@@ -142,6 +144,8 @@ let view = MermaidUIView()
 view.onTap = { event in print("tapped", event.id) }
 view.setSource("flowchart LR\n  A --> B")
 ```
+
+In a table or collection view, give each message its own `MermaidUIView` (replace it when the cell shows a different message, as [docs/ios.md](docs/ios.md) does): a view reused for a different message can show the previous message's diagram until the new one is ready, and keep showing it if the new one fails (see "Known gaps before 1.0" below).
 
 A view takes the diagram's size, scaled down to fit its width (never up) but not below readable text: a diagram too wide to read at the width pans sideways inside the view, and the view grows taller instead. Pinch zooms, double tap steps through the zoom levels, and a vertical drag scrolls the list around it. Rendering runs off the main thread; `onStateChange` (Android, UIKit) and `onMermaidStateChange` (SwiftUI) report placeholder, ready, or failed with diagnostics.
 
@@ -216,6 +220,13 @@ enum DiagramLinks {
 
 // UIKit: view.onTap = { event in if let url = DiagramLinks.allowedURL(event) { UIApplication.shared.open(url) } }
 ```
+
+### Known gaps before 1.0
+
+Two gaps matter in a chat list, and both are being fixed:
+
+- **A reused view keeps the last good diagram across messages.** A view whose source is switched to a different message's diagram shows the previous diagram until the new one is ready, and keeps showing it if the new one fails, as if it belonged to the new message. Use a fresh view per message: in Android Views and UIKit, a new `MermaidView` or `MermaidUIView` when a recycled row or reused cell shows a different message (the [recipes](docs/recipes/) do this with a message id); in Compose and SwiftUI, key each message (`LazyColumn`'s `key`, `ForEach` over identifiable messages, or `key(id) { … }` and `.id(id)` around a single view whose message changes).
+- **No default render deadline.** The views give a render no time limit, so an input that takes seconds to lay out leaves its placeholder up that long. For untrusted diagrams, cap the source length you pass; see [SECURITY.md](SECURITY.md), "Untrusted input".
 
 ## Theming
 

@@ -23,7 +23,7 @@ Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugi
 
 ### Known gaps
 
-The ELK layout (`flowchart-elk`), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and Mermaid's newest experimental diagram types. Accessibility strings are English only. See the README.
+The ELK layout (`flowchart-elk`), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and Mermaid's newest experimental diagram types. Accessibility strings are English only. Two matter in chat lists: a view reused for a different message (a recycled row, a reused cell) can show the previous message's diagram until the new one is ready, and keep showing it if the new one fails, so use a fresh view (or a keyed one, in Compose and SwiftUI) per message; and the views have no default render deadline, so cap the length of untrusted sources (SECURITY.md). See the README, "Known gaps before 1.0".
 
 ### API
 

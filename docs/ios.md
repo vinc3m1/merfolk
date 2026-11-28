@@ -102,33 +102,47 @@ view.onTap = { event in print("tapped", event.id) }
 view.onStateChange = { state in print(state) }
 ```
 
-`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. When a diagram's height changes (it finished rendering, or a streamed diagram grew), ask the table to measure again:
+`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. When a diagram's height changes (it finished rendering, or a streamed diagram grew), ask the table to measure again. Give each message its own view: a `MermaidUIView` whose source is switched to a different message keeps the previous diagram on screen until the new one is ready, or for good if the new one fails, so the cell below replaces its view when the message id changes, and keeps it while one message streams:
 
 ```swift
 final class DiagramCell: UITableViewCell {
-    let diagram = MermaidUIView()
+    private var diagram = MermaidUIView()
+    private var messageID: AnyHashable?
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        diagram.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(diagram)
-        NSLayoutConstraint.activate([
-            diagram.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            diagram.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
-            diagram.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
-            diagram.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
-        ])
-        diagram.onStateChange = { [weak self] _ in
-            // The diagram's height changed: let the table measure the row again.
-            guard let table = self?.superview as? UITableView else { return }
-            table.performBatchUpdates(nil)
-        }
+        install(diagram)
     }
 
     required init?(coder: NSCoder) { nil }
 
-    func show(_ source: String, isComplete: Bool) {
+    /// Call with the whole text so far on every update of message `id`.
+    func show(id: AnyHashable, source: String, isComplete: Bool) {
+        if id != messageID {
+            // A reused cell showing a different message starts from a fresh view, so the previous
+            // message's diagram is never on screen for this one (see the README, "Known gaps before 1.0").
+            diagram.removeFromSuperview()
+            diagram = MermaidUIView()
+            install(diagram)
+            messageID = id
+        }
         diagram.setSource(source, isComplete: isComplete)
+    }
+
+    private func install(_ view: MermaidUIView) {
+        view.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+            view.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
+            view.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
+        ])
+        view.onStateChange = { [weak self] _ in
+            // The diagram's height changed: let the table measure the row again.
+            guard let table = self?.superview as? UITableView else { return }
+            table.performBatchUpdates(nil)
+        }
     }
 }
 ```

@@ -2,7 +2,7 @@
 
 - **Status**: Superseded by [0007](0007-default-layout-engine-and-adaptive-policy.md) (default layout engine and adaptive policy). The ELK reasoning below still explains why ELK is deferred.
 - **Date**: 2026-11-01T18:12-08:00
-- **Design doc**: [docs/design/2026-11-01-architecture.md](../design/2026-11-01-architecture.md) §8
+- **Design doc**: [docs/archive/design/2026-11-01-architecture.md](../archive/design/2026-11-01-architecture.md) §8
 - **Sources**: citation tags ([MI], [LE], [IR], …) are defined in the design doc.
 
 ## Context

@@ -418,7 +418,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
         }
         idCount[key] = seen
         val label = f?.label ?: descr
-        val drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)))
+        val drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)), ctx.control)
         val item = KanbanItem(
             id, elementId, label, drawn.text, drawn.spans, level, f?.ticket, f?.priority, f?.assigned, f?.icon, null,
             ctx.range(nodeStart, nodeEnd),

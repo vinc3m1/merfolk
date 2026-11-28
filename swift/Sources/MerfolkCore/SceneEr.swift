@@ -115,6 +115,8 @@ enum SceneEr {
         let flow: FlowchartModel
         /// Per relationship, its edge in `flow`, or -1 when an end is not drawn.
         let edgeOf: [Int]
+        /// The classes' declarations, each resolved once.
+        let classes: ClassStyleCache
     }
 
     private static func key(_ s: String) -> [UInt16] { Array(s.utf16) }
@@ -181,9 +183,14 @@ enum SceneEr {
                 )
             )
         }
+        let classes = ClassStyleCache { name in
+            var out: [String] = []
+            compile(model, name, &out)
+            return out
+        }
         return Drawn(
             entities: entities, subgraphs: subgraphs, flow: FlowchartModel(direction: model.direction, nodes: nodes, edges: edges, clusters: clusters),
-            edgeOf: edgeOf
+            edgeOf: edgeOf, classes: classes
         )
     }
 
@@ -194,6 +201,20 @@ enum SceneEr {
         for c in entity.classes { compile(model, c, &out) }
         out.append(contentsOf: entity.styles)
         return out
+    }
+
+    /// What `entity` is drawn with: `declarations` resolved, the classes' from `classes`.
+    static func style(_ entity: ErEntity, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = classes.of(ElementStyles.defaultClass)
+        for c in entity.classes { style = ElementStyles.merge(style, classes.of(c)) }
+        return ElementStyles.merge(style, ElementStyles.resolve(entity.styles))
+    }
+
+    /// What `subgraph` is drawn with: `declarations` resolved, the classes' from `classes`.
+    static func style(_ subgraph: ErSubgraph, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = ResolvedStyle.none
+        for c in subgraph.classes { style = ElementStyles.merge(style, classes.of(c)) }
+        return ElementStyles.merge(style, ElementStyles.resolve(subgraph.styles))
     }
 
     /// A subgraph's declarations: its classes', then its `style`s.
@@ -306,7 +327,7 @@ enum SceneEr {
         var cells: [Int] = []
         for i in drawn.entities.indices {
             let e = drawn.entities[i]
-            let style = ElementStyles.resolve(declarations(model, e))
+            let style = style(e, drawn.classes)
             let size = style.fontSize ?? m.fontSize
             let weight = style.fontWeight ?? SceneBuilder.labelWeight
             nodeAt[i] = requests.count
@@ -500,7 +521,9 @@ enum SceneEr {
             drawn.flow, shapes, edgeLabels, titles, lt, control, spacing: LayoutSpacing.of(lt.metrics), direction: model.direction
         )
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-        guard let layout = outcome.layout else { return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")]) }
+        guard let layout = outcome.layout else {
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, Merfolk.diagramRange(drawn.flow))])
+        }
         let budget = viewport.budget(theme.metrics.fontSize)
         let floor = viewport.widthClass.floor
         let fitSize = !viewport.widthClass.isBounded || !(layout.width > floor) ? theme.metrics.fontSize : theme.metrics.fontSize * (floor / layout.width)
@@ -558,7 +581,7 @@ enum SceneEr {
             let s = drawn.subgraphs[j]
             let placed = layout.clusters[j]
             let box = placed.box
-            let style = ElementStyles.resolve(declarations(model, s))
+            let style = style(s, drawn.classes)
             let fill = paint(style.fill, ColorRef.token(Tokens.clusterBkg))
             let border = stroke(style, ColorRef.token(Tokens.nodeBorder), g.clusterStrokeWidth)
             var ops: [DrawOp] = []
@@ -837,7 +860,7 @@ enum SceneEr {
             let entity = drawn.entities[i]
             let b = boxes[i]
             let placed = layout.nodes[i]
-            let style = ElementStyles.resolve(declarations(model, entity))
+            let style = style(entity, drawn.classes)
             let s = i % Tokens.clusterSlots
             let fill = paint(style.fill, ColorRef.token(Tokens.clusterFill(s)))
             let borderColor = paint(style.stroke, ColorRef.token(Tokens.clusterBorder(s)))

@@ -287,7 +287,7 @@ class UniversalInvariantsTest {
         }
         val step = session.update(s, true)
         val request = (step as? StreamStep.Render)?.request
-        f.check(case, request != null && request.isFinal) { "streaming: the final update did not render" }
+        f.check(case, request != null && request.isComplete) { "streaming: the final update did not render" }
         val model = request?.model ?: return
         val scene = Merfolk().scene(model, com.makeramen.merfolk.core.TestTextMeasurer()).scene
         f.check(case, scene != null && InvariantChecks.sceneJson(scene) == InvariantChecks.sceneJson(final)) { "streaming: the final scene is not the authored one" }

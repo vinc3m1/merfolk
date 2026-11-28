@@ -125,16 +125,21 @@ enum StateLayout {
         return c
     }
 
-    /// Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too), then its `style`s.
-    static func styleOf(_ model: StateModel, _ node: StateNode) -> ResolvedStyle {
-        if node.mermaidClasses.isEmpty && node.styles.isEmpty { return .none }
-        var declarations: [String] = []
-        for c in node.mermaidClasses {
-            for d in model.classDefs where StateStrings.same(d.id, c) { declarations.append(contentsOf: d.styles) }
+    /// Each class's declarations: every `classDef` of that name's, in order.
+    private static func classStyles(_ model: StateModel) -> ClassStyleCache {
+        ClassStyleCache { name in
+            var declarations: [String] = []
+            for d in model.classDefs where StateStrings.same(d.id, name) { declarations.append(contentsOf: d.styles) }
+            return declarations
         }
-        declarations.append(contentsOf: node.styles)
-        if declarations.isEmpty { return .none }
-        return ElementStyles.resolve(declarations)
+    }
+
+    /// Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too, from `classes`), then its `style`s.
+    private static func styleOf(_ node: StateNode, _ classes: ClassStyleCache) -> ResolvedStyle {
+        if node.mermaidClasses.isEmpty && node.styles.isEmpty { return .none }
+        var style = ResolvedStyle.none
+        for c in node.mermaidClasses { style = ElementStyles.merge(style, classes.of(c)) }
+        return ElementStyles.merge(style, ElementStyles.resolve(node.styles))
     }
 
     /// A label as a measure request: Markdown read, the element's size, weight and slant, wrapped at `wrap`.
@@ -233,10 +238,11 @@ enum StateLayout {
         var labelAt = [Int](repeating: -1, count: states)
         var lineAt: [[Int]] = []
         lineAt.reserveCapacity(states)
+        let classes = classStyles(model)
         for i in 0..<states {
             let view = views[i]
             let node = model.nodes[view.node]
-            let style = styleOf(model, node)
+            let style = styleOf(node, classes)
             view.style = style
             let fontSize = style.fontSize ?? size
             var lines: [Int] = []

@@ -80,6 +80,22 @@ public struct Merfolk: Sendable {
         )
     }
 
+    /// `MF3006` for a diagram whose text measures, or whose layout would be, larger than the layout
+    /// takes (a size or a position past ``LayoutValidation/maxSize`` points), over `range`.
+    static func tooLargeToLayOutDiagnostic(_ range: SourceRange? = nil) -> Diagnostic {
+        Diagnostic(
+            code: .tooLargeToLayOut, severity: .error,
+            message: "The diagram is too large to lay out: a label or a size in it is more than 1,000,000 points",
+            range: range ?? noRange
+        )
+    }
+
+    /// The error for a layout that failed with `error`: `MF3006` over `range` when its input was only
+    /// too large (``LayoutValidation/isTooLarge(_:)``), else an internal error.
+    static func layoutFailedDiagnostic(_ error: String?, _ range: SourceRange? = nil) -> Diagnostic {
+        LayoutValidation.isTooLarge(error) ? tooLargeToLayOutDiagnostic(range) : internalErrorDiagnostic(error ?? "layout failed")
+    }
+
     /// From the start of the earliest node, edge or cluster range to the end of the latest one.
     static func diagramRange(_ model: FlowchartModel) -> SourceRange {
         var first: SourceRange?

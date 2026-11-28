@@ -1,7 +1,7 @@
 # Layout bake-off: Pele and pele-rs vs dugong and elkjs on compound graphs
 
 Date: 2026-11-15T23:43-08:00
-Author: research subagent
+Author: merfolk research notes
 Scope: the gate in [design §5](../design/2026-11-01-layout-strategy.md#5-gate-the-compound-graph-bake-off), which [ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md) depends on. The owner approved downloading, building and running Pele, pele-rs, merman (dugong) and elkjs for this run. Everything ran in a scratch sandbox on one machine. Nothing was committed or pushed.
 
 Tags: **[M]** measured in this run. **[I]** my inference. **[S]** read in source code.
@@ -166,7 +166,7 @@ So pele-rs matches Pele only on valid input. Neither validates its input. merfol
   - Containment and sibling overlap use a 1 px tolerance. Border endpoints use 2 px, for leaf-to-leaf edges, in either direction.
   - Raw-point versions of crossings and length were also computed; they don't change any conclusion.
 - **Runs.** Each synthetic input ran in its own process with a 180 s timeout. Fixtures ran in one batch per engine, with per-file retries on a 30 s timeout. None hit a timeout.
-- **Harness location (scratch, not in the repo):** `/private/tmp/claude-501/-Users-vince-vinc3m1-merfolk/e101cb12-6afb-5452-bc9c-d3f5722d79c3/scratchpad/bakeoff/harness/`. The files are `gen.mjs`, `extract.ts`, `run_pele.ts`, `run_elk.mjs`, `rust/` (pele-rs, dugong and bad-input runners), `metrics.ts`, `compare.mjs`, `summary.mjs`, `seeds.mjs`, `depth.mjs`, `badinput.ts` and `driver.mjs`. It is temporary, like the earlier one; copy it into the repo if it is to be kept.
+- **Harness location (scratch, not in the repo):** a scratch folder outside the repository. The files are `gen.mjs`, `extract.ts`, `run_pele.ts`, `run_elk.mjs`, `rust/` (pele-rs, dugong and bad-input runners), `metrics.ts`, `compare.mjs`, `summary.mjs`, `seeds.mjs`, `depth.mjs`, `badinput.ts` and `driver.mjs`. It is temporary, like the earlier one; copy it into the repo if it is to be kept.
 
 ## Caveats
 

@@ -1,0 +1,48 @@
+name: Bug report
+description: A diagram drawn wrongly, a crash, a slow render, or a view that misbehaves.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A security problem (a crash or hang on hostile input you would rather not post) goes through the Security tab's private reporting instead: see SECURITY.md.
+  - type: textarea
+    id: source
+    attributes:
+      label: Diagram source
+      description: The Mermaid text that shows the problem, as small as you can make it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: A screenshot helps. If Mermaid 12.2.0 draws it differently (mermaid.live), say how.
+    validations:
+      required: true
+  - type: dropdown
+    id: view
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Android, MermaidView (Views)
+        - Android, Mermaid() (Compose)
+        - iOS, MermaidUIView (UIKit)
+        - iOS, MermaidView (SwiftUI)
+        - The core only (merfolk-core or MerfolkCore)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: merfolk version or commit, OS version and device or simulator, Android Gradle plugin and Kotlin, or Xcode.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Streaming or not, light or dark, the diagnostics reported (codes such as MF1003), logs.

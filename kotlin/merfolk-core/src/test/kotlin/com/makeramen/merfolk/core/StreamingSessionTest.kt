@@ -93,7 +93,7 @@ class StreamingSessionTest {
         }
         // The empty cut first; the header; each edge line; the final update.
         assertEquals(listOf("", "flowchart TD\n", "flowchart TD\nA-->B\n", source, source), renders.map { it.source })
-        assertEquals(listOf(false, false, false, false, true), renders.map { it.isFinal })
+        assertEquals(listOf(false, false, false, false, true), renders.map { it.isComplete })
         assertNull(renders[0].model)
         assertEquals(emptyList(), ids(renders[1]))
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(renders[2]))
@@ -223,7 +223,7 @@ class StreamingSessionTest {
         assertTrue(r.diagnostics.isEmpty() && r.heldBack.isEmpty())
         val final = render(session.update("info\n", true))
         assertNull(final.model)
-        assertEquals(listOf(DiagnosticCode.NOT_A_FLOWCHART), final.diagnostics.map { it.code })
+        assertEquals(listOf(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE), final.diagnostics.map { it.code })
     }
 
     @Test
@@ -246,6 +246,47 @@ class StreamingSessionTest {
         assertSame(r, session.current)
         val final = render(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", true))
         assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), final.diagnostics.map { it.code })
+    }
+
+    @Test
+    fun anOversizedStreamCostsTheLimitNotItsLength() {
+        // A megabyte streamed a line at a time, past a 50,000-unit limit: every update past the limit
+        // holds the last render without parsing or comparing the whole text (else this is quadratic).
+        val session = StreamingSession()
+        val line = "%% " + "x".repeat(96) + "\n"
+        val sb = StringBuilder("flowchart TD\nA --> B\n" + line.repeat(499))
+        val r = render(session.update(sb.toString(), false))
+        val ms = cpuMillis(2_000) {
+            while (sb.length < 1_000_000) {
+                sb.append(line)
+                val step = session.update(sb.toString(), false)
+                if (sb.length > 50_000) assertSame(StreamStep.Unchanged, step)
+            }
+        }
+        assertTrue(ms < 2_000, "took $ms ms")
+        assertSame(r, session.current)
+        val final = render(session.update(sb.toString(), true))
+        assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), final.diagnostics.map { it.code })
+        // An oversized stream from the start has nothing to draw, and draws its error at the end.
+        val fresh = StreamingSession()
+        val empty = render(fresh.update(sb.toString(), false))
+        assertEquals("", empty.source)
+        assertNull(empty.model)
+        assertSame(StreamStep.Unchanged, fresh.update(sb.toString() + "A --> C\n", false))
+    }
+
+    @Test
+    fun aTrailingCrIsNotCountedAgainstTheLimitWhileStreaming() {
+        // The streaming step parses the text without a trailing CR (it may be half a CRLF), so a text
+        // over the limit only by that CR is within it there, and draws its statements.
+        val source = "graph TD\nA-->B\nC-->D\r"
+        val session = StreamingSession(Merfolk(Limits(maxSourceLength = source.length - 1)))
+        val r = render(session.update(source, false))
+        assertEquals("graph TD\nA-->B\n", r.source)
+        assertEquals(2, r.parse.statements.size)
+        // One more unit is past the limit, CR or not.
+        val over = StreamingSession(Merfolk(Limits(maxSourceLength = source.length - 2)))
+        assertEquals("", render(over.update(source, false)).source)
     }
 
     @Test

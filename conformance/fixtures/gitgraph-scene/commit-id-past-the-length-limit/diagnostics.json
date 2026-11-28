@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3011",
+      "message": "A label is longer than the limit of 2000 characters; it is drawn cut, ending in …",
+      "range": {
+        "end": 2122,
+        "endColumn": 2114,
+        "endLine": 2,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3011",
+      "message": "A label is longer than the limit of 2000 characters; it is drawn cut, ending in …",
+      "range": {
+        "end": 2122,
+        "endColumn": 2114,
+        "endLine": 2,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ]
+}

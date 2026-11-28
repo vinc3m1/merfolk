@@ -1,0 +1,11 @@
+{
+  "description": "Activations of two participants interleaved, the first one's ended while the second's are open: each ending moves the later ones down the open list, which the lazy bounds of the activations must follow (Mermaid's bounds give activation k its top plus k box margins).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A Markdown label of HTML comments, processing instructions, links, strikethroughs and addresses that never close: each of marked's rules scanned the rest of the text from every start (the 2026-11-27 design review); indexes and remembered walks give the same tokens in linear time.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

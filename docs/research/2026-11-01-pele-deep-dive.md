@@ -1,8 +1,7 @@
 # Pele deep dive: can merfolk reuse its layout engine?
 
 Date: 2026-11-01T19:09-08:00
-Author: research subagent
-
+Author: merfolk research notes
 Scope: obsidianmd/pele at `3a2f075` (HEAD of `main`, 2026-10-30, released as 1.13.0 on 2026-10-31). I read it from a shallow clone with grep, find, wc and cat. **Nothing was installed, built or run.** Every performance or quality claim below therefore comes from Pele's own docs, its tests, its issues or a third party (ferrigura). None of it was measured here. Markers: [V] verified in source or on the web; [I] my inference; [?] uncertain.
 
 ## TL;DR
@@ -460,4 +459,4 @@ pele-rs's actual Rust port of the four layout files is **5,079 lines** (layered 
 - pele-rs (README, PORTING.md, NOTICE, Cargo.toml, `src/scene.rs`, `src/core.rs`, `src/layout/*.rs` line counts): https://github.com/hexuria/pele-rs
 - pele-go: https://github.com/Broderick-Westrope/pele-go
 - pele.mbt: https://github.com/Omochice/pele.mbt
-- merfolk context: `docs/design/2026-11-01-architecture.md` §3, §7, §8, §14; `docs/research/2026-11-01-layout-engines.md` §2.3 (c500 benchmarks); `docs/research/2026-11-01-prior-art.md`
+- merfolk context: `docs/archive/design/2026-11-01-architecture.md` §3, §7, §8, §14; `docs/research/2026-11-01-layout-engines.md` §2.3 (c500 benchmarks); `docs/research/2026-11-01-prior-art.md`

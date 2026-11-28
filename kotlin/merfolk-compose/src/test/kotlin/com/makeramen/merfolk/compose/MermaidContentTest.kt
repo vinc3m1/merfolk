@@ -1,0 +1,204 @@
+package com.makeramen.merfolk.compose
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import com.makeramen.merfolk.android.MermaidElementKind
+import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.core.DiagnosticCode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.UUID
+
+/**
+ * The Compose `Mermaid()`'s content identity on Robolectric, as merfolk-android's
+ * MermaidViewContentTest: a source recomposed to unrelated content never shows, reads out or keeps
+ * the previous diagram, even when the new source fails; an edit keeps its last good one; a content
+ * id decides; and a diagram taller than Constraints can hold lays out.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
+class MermaidContentTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun unique(source: String): String = source + "\n%% ${UUID.randomUUID()}\n"
+
+    private val goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]"
+
+    private fun diagramOf(state: MermaidState) = when (state) {
+        is MermaidState.Ready -> state.diagram
+        is MermaidState.Failed -> state.lastGood
+        is MermaidState.Placeholder -> null
+    }
+
+    @Test
+    fun unrelatedContentNeverShowsThePreviousDiagram() {
+        var source by mutableStateOf(unique(goodA))
+        val states = ArrayList<MermaidState>()
+        compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), onStateChange = { states.add(it) }) }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
+        val a = (states.last() as MermaidState.Ready).diagram
+        val before = states.size
+        // Recomposed with an unrelated, broken source.
+        compose.runOnIdle { source = unique("info\n") }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
+        val after = states.subList(before, states.size)
+        assertTrue("no state after the switch shows A: $after", after.none { diagramOf(it) === a || diagramOf(it)?.elements?.any { e -> e.id == "node:A" } == true })
+        assertNull((states.last() as MermaidState.Failed).lastGood)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(0)
+    }
+
+    @Test
+    fun anEditThatFailsKeepsItsLastGoodDiagram() {
+        val good = unique(goodA)
+        var source by mutableStateOf(good)
+        val states = ArrayList<MermaidState>()
+        compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), onStateChange = { states.add(it) }) }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        // The text goes on into an error (past the edge limit): the same content.
+        compose.runOnIdle { source = good + (0..500).joinToString("") { "  e$it --> f$it\n" } }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
+        val failed = states.last() as MermaidState.Failed
+        assertNotNull(failed.lastGood)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
+    }
+
+    @Test
+    fun theContentIdDecides() {
+        val good = unique(goodA)
+        var source by mutableStateOf(good)
+        var id by mutableStateOf("doc-1")
+        val states = ArrayList<MermaidState>()
+        compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), contentId = id, onStateChange = { states.add(it) }) }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        // An edit in the middle that breaks it, the same document: the diagram stays behind the error.
+        compose.runOnIdle { source = good.replace("flowchart TD", "flowchar TD") }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
+        assertNotNull((states.last() as MermaidState.Failed).lastGood)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
+        // Another document with the same broken text: nothing of the first.
+        val before = states.size
+        compose.runOnIdle { id = "doc-2" }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.size > before && states.last() is MermaidState.Failed }
+        assertNull((states.last() as MermaidState.Failed).lastGood)
+        assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, (states.last() as MermaidState.Failed).diagnostics.first().code)
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(0)
+    }
+
+    @Test
+    fun aDiagramTallerThanConstraintsCanHoldLaysOut() {
+        // A subgraph around a chain of 250 nodes 34 lines tall: the subgraph's box is taller than
+        // the 2^18 px a fixed Constraints height can be beside a phone's width.
+        val label = (1..34).joinToString("<br>") { "x" }
+        val nodes = (0..250).joinToString("\n") { "    t$it[\"$label\"]" }
+        val chain = (0 until 250).joinToString("\n") { "    t$it --> t${it + 1}" }
+        val source = unique("flowchart TD\n  subgraph tall [Tall]\n$nodes\n$chain\n  end")
+        val states = ArrayList<MermaidState>()
+        compose.setContent {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Mermaid(source, Modifier.fillMaxWidth(), onStateChange = { states.add(it) })
+            }
+        }
+        compose.waitUntil(60_000) { states.lastOrNull() !is MermaidState.Placeholder && states.isNotEmpty() }
+        val ready = states.last()
+        assertTrue("ready: $ready", ready is MermaidState.Ready)
+        val d = (ready as MermaidState.Ready).diagram
+        // At 2x, taller than 2^18 px.
+        assertTrue("${d.height} dp", d.height * 2 > (1 shl 18))
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("Tall", substring = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun aTapOnThePinnedParticipantRowHitsTheParticipant() {
+        val messages = (1..40).joinToString("\n") { "  Alice->>Bob: message number $it" }
+        val source = unique("sequenceDiagram\n  participant Alice\n  participant Bob\n$messages")
+        val states = ArrayList<MermaidState>()
+        val taps = ArrayList<MermaidTapEvent>()
+        val viewport = MermaidViewportState()
+        lateinit var scroll: ScrollState
+        compose.setContent {
+            scroll = rememberScrollState()
+            Column(Modifier.verticalScroll(scroll)) {
+                Mermaid(
+                    source, Modifier.fillMaxWidth().testTag("diagram"), viewportState = viewport,
+                    onTap = { taps.add(it) }, onStateChange = { states.add(it) },
+                )
+            }
+        }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        val d = (states.last() as MermaidState.Ready).diagram
+        assertTrue(d.hasStickyHeader)
+        val header = d.scene.stickyHeader!!
+        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.NODE }
+        // The column scrolls the participant row's own place out of sight: it is pinned at the top of what shows.
+        compose.waitForIdle()
+        val fit = viewport.viewport.fit()
+        val by = fit.toViewY(header.bottom) + 600f
+        compose.runOnIdle { scroll.dispatchRawDelta(by) }
+        compose.waitForIdle()
+        val visibleTop = scroll.value.toFloat()
+        assertTrue("scrolled: $visibleTop", visibleTop > fit.toViewY(header.bottom))
+        val x = fit.toViewX(alice.left + alice.width / 2)
+        val y = visibleTop + (header.bottom - header.top).toFloat() * fit.scale / 2
+        // Where the pinned box is drawn, the diagram beneath is not Alice's box.
+        assertTrue(fit.hitTest(d, x, y, 0f)?.id != alice.id)
+        // The test's touch positions are from the top-left of what shows of the node.
+        compose.onNodeWithTag("diagram").performTouchInput { click(Offset(x, y - visibleTop)) }
+        compose.waitUntil(5_000) { taps.isNotEmpty() }
+        assertEquals(listOf(alice.id), taps.map { it.id })
+    }
+
+    @Test
+    fun runningOutOfMemoryOutsideTheRendersOwnGuardFailsItAndTheComposableGoesOn() {
+        // The render loop's fault point, outside the parse's and the layout's own guards: what reaches
+        // the holder's exception handler. Set by reflection: merfolk-android's internal test hook.
+        val faults = Class.forName("com.makeramen.merfolk.android.RenderFaults").getField("inject")
+        var source by mutableStateOf(unique(goodA))
+        val states = ArrayList<MermaidState>()
+        val fail: (String) -> Unit = { if (it == "loop") throw OutOfMemoryError("test") }
+        faults.set(null, fail)
+        try {
+            compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), onStateChange = { states.add(it) }) }
+            compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
+        } finally {
+            faults.set(null, null)
+        }
+        val failed = states.last() as MermaidState.Failed
+        assertEquals(DiagnosticCode.INTERNAL_ERROR, failed.diagnostics.single().code)
+        // The composition is alive: the next source draws.
+        compose.runOnIdle { source = unique(goodA) }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+    }
+}

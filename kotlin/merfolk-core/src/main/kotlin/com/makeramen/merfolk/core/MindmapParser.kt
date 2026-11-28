@@ -646,7 +646,7 @@ internal class MindmapParser(private val ctx: ParseContext) {
             elementId = "node:$id#$seen"
         }
         idCount[id] = seen
-        val drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(descr)))
+        val drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(descr)), ctx.control)
         val index = nodes.size
         nodes.add(
             MindmapNode(

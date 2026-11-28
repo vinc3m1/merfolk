@@ -1,7 +1,7 @@
 # Graph layout engines for merfolk
 
 Date: 2026-11-01T18:05-08:00
-Author: research subagent
+Author: merfolk research notes
 Scope: which layout algorithms each Mermaid diagram type needs, which libraries could supply them, and what merfolk should port, write, or bind.
 
 ## TL;DR
@@ -149,7 +149,7 @@ ELK is **EPL-2.0**, a weak copyleft at file level. Shipping it in an iOS/Android
   - ELK: layered, DOWN, INCLUDE_CHILDREN.
   - Graphviz: `dot -Tplain`.
 - **Binary sizes:** added size over a 286 KB hello-world, with `opt-level="z"`, LTO, strip and `panic=abort`.
-- **Harness:** `…/scratchpad/bench/` (temporary). Rerun this harness on real phones before relying on mobile numbers.
+- **Harness:** a scratch folder outside the repository (temporary). Rerun this harness on real phones before relying on mobile numbers.
 
 | Engine | 50 | 500 | 5000 | c500 / c500b / c500c |
 |---|---|---|---|---|

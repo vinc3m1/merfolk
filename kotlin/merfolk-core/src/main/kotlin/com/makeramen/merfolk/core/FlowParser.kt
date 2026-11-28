@@ -31,6 +31,11 @@ internal class FlowParser(
     private val control: Control = Control(),
     /** The source already preprocessed by [Families.parse], or null to preprocess it here. */
     private val prepared: MermaidSource? = null,
+    /**
+     * False when no Mermaid detector matched the source ([Families.parse] sends it here anyway): a
+     * missing header is then an unknown diagram type, not a malformed flowchart header.
+     */
+    private val detected: Boolean = true,
 ) : ProblemSink {
     /**
      * A node as one statement mentions it. Offsets are in the cleaned text. [markdown] is a Markdown
@@ -261,9 +266,7 @@ internal class FlowParser(
 
     fun parse(): ParseResult {
         if (source.length > limits.maxSourceLength) {
-            val message = "The source is ${source.length} characters long; the limit is ${limits.maxSourceLength}"
-            val range = plainRange(source, limits.maxSourceLength, source.length)
-            diagnostics.add(Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, message, range))
+            diagnostics.add(ParseContext.sourceTooLongDiagnostic(source, limits.maxSourceLength))
             return ParseResult(null, diagnostics, statements)
         }
         val s = prepared ?: MermaidSource(source)
@@ -518,13 +521,25 @@ internal class FlowParser(
 
     // ---- Header ----
 
+    /**
+     * `MF1001`'s message for a source without a flowchart header, [found] being its first line (cut at
+     * 24 UTF-16 units) or null when it is empty. With no Mermaid detector matched it is an unknown
+     * diagram type; a source Mermaid reads as a flowchart (`graphs TD`) has a malformed header.
+     */
+    private fun headerMessage(found: String?): String = when {
+        detected && found != null -> "Expected a 'flowchart' or 'graph' header; found '$found'"
+        detected -> "Expected a 'flowchart' or 'graph' header; the source is empty"
+        found != null -> "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '$found'"
+        else -> "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'"
+    }
+
     private fun parseHeader() {
         val graph = peek()
         if (!(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
             var end = 0
             while (end < text.length - 1 && text[end] != '\n') end++
-            val first = if (end > 0) "found '" + slice(0, codePointEnd(0, minOf(end, 24))) + "'" else "the source is empty"
-            fatal(DiagnosticCode.NOT_A_FLOWCHART, "Expected a 'flowchart' or 'graph' header; $first", 0, end, true)
+            val found = if (end > 0) slice(0, codePointEnd(0, minOf(end, 24))) else null
+            fatal(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, headerMessage(found), 0, end, true)
             return
         }
         consume()
@@ -989,7 +1004,7 @@ internal class FlowParser(
         val styleClass = parseStyleClass()
         if (failure != null) return null
         if (markdown != null) {
-            val drawn = MarkdownLabel.parse(cleanLabel(markdown))
+            val drawn = MarkdownLabel.parse(cleanLabel(markdown), control)
             return VertexRef(id, drawn.text, shape, start, end, null, markdown, drawn.spans, styleClass)
         }
         return VertexRef(id, label, shape, start, end, null, null, emptyList(), styleClass)
@@ -1416,7 +1431,7 @@ internal class FlowParser(
         if (label != null) {
             if (data.markdown) {
                 // Kept as written, as Mermaid holds it; drawn as its Markdown says.
-                val drawn = MarkdownLabel.parse(cleanLabel(label))
+                val drawn = MarkdownLabel.parse(cleanLabel(label), control)
                 entry.label = drawn.text
                 entry.markdown = label
                 entry.spans = drawn.spans
@@ -1535,7 +1550,7 @@ internal class FlowParser(
                 spans = emptyList()
                 if (link.markdown && raw != null) {
                     val source = if (link.labelStart < 0) raw else jsTrim(slice(link.labelStart, link.labelEnd))
-                    val drawn = MarkdownLabel.parse(cleanLabel(source))
+                    val drawn = MarkdownLabel.parse(cleanLabel(source), control)
                     markdown = source
                     label = drawn.text.ifEmpty { null }
                     spans = drawn.spans
@@ -2166,6 +2181,10 @@ internal class FlowParser(
      */
     private fun commitLinkStyle(st: StyleStatement): Boolean {
         val interpolate = st.interpolate
+        // The declarations every named edge takes, made once: one list shared by the statement's edges,
+        // so a statement of thousands of declarations on thousands of edges costs its declarations once
+        // here and in the scene (StyleListCache).
+        var edgeList: List<String>? = null
         for (pass in 0..1) {
             if (pass == 0 && interpolate == null) continue
             if (pass == 1 && st.styles.isEmpty()) continue
@@ -2188,12 +2207,16 @@ internal class FlowParser(
                 if (pass == 0) {
                     edgeInterpolate[index] = interpolate
                 } else {
-                    val styles = ArrayList(st.styles)
-                    var fill = false
-                    for (d in styles) {
-                        if (d.startsWith("fill")) fill = true
+                    val styles = edgeList ?: run {
+                        val list = ArrayList(st.styles)
+                        var fill = false
+                        for (d in list) {
+                            if (d.startsWith("fill")) fill = true
+                        }
+                        if (!fill) list.add("fill:none")
+                        edgeList = list
+                        list
                     }
-                    if (!fill) styles.add("fill:none")
                     edgeStyles[index] = styles
                 }
             }
@@ -2284,7 +2307,7 @@ internal class FlowParser(
         if (markdown == null) {
             blocks.add(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
         } else {
-            val drawn = MarkdownLabel.parse(cleanLabel(markdown))
+            val drawn = MarkdownLabel.parse(cleanLabel(markdown), control)
             blocks.add(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
         }
         openDepth++

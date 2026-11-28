@@ -1,9 +1,11 @@
 # Design review: is the merfolk design sound?
 
+> **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
+
 - **Status**: Review. Advisory only: it changes no design doc or ADR until the owner agrees.
 - **Date**: 2026-11-10T22:45-08:00
 - **Scope**: the four design docs of 2026-11-01 and ADRs 0003–0007.
-- **Method**: three independent reads. The coordinator read all four design docs in full. Two reviewers read the same material without seeing the coordinator's conclusions, one through a platform and native-boundary lens, one through a pipeline, formats and layout lens. Quotes that carry a finding were checked against the source files.
+- **Method**: three independent reads. One reader read all four design docs in full. Two reviewers read the same material without seeing the coordinator's conclusions, one through a platform and native-boundary lens, one through a pipeline, formats and layout lens. Quotes that carry a finding were checked against the source files.
 - **Not done**: nothing was built or run. Every size, speed and effort number below is still an estimate from the research notes.
 
 Short names used below:
@@ -12,20 +14,20 @@ Short names used below:
 |---|---|
 | ARCH | [architecture](2026-11-01-architecture.md) |
 | PS | [platform strategy](2026-11-01-platform-strategy.md) |
-| LS | [layout strategy](2026-11-01-layout-strategy.md) |
-| THEME | [theming and look](2026-11-01-theming-and-look.md) |
-| MTL | [research: mobile-tuned layout](../research/2026-11-01-mobile-tuned-layout.md) |
-| PELE | [research: Pele deep dive](../research/2026-11-01-pele-deep-dive.md) |
+| LS | [layout strategy](../../design/2026-11-01-layout-strategy.md) |
+| THEME | [theming and look](../../design/2026-11-01-theming-and-look.md) |
+| MTL | [research: mobile-tuned layout](../../research/2026-11-01-mobile-tuned-layout.md) |
+| PELE | [research: Pele deep dive](../../research/2026-11-01-pele-deep-dive.md) |
 
-Decision records referred to below. An ADR (architecture decision record) is a short file in [`docs/decisions/`](../decisions/) that states one decision and why. ADRs 0001 (keep decision records) and 0002 (dual MIT and Apache licence) are Accepted. The five below are Proposed: the owner has not approved any of them.
+Decision records referred to below. An ADR (architecture decision record) is a short file in [`docs/decisions/`](../../decisions/) that states one decision and why. ADRs 0001 (keep decision records) and 0002 (dual MIT and Apache licence) are Accepted. The five below are Proposed: the owner has not approved any of them.
 
 | ADR | Plain name | What it proposes |
 |---|---|---|
-| [0003](../decisions/0003-core-language-and-platform-strategy.md) | Platform decision | Write the core (parser, layout, theming) once in Rust and the views natively in Swift and Kotlin. Alternatives: a Kotlin Multiplatform core, a Swift core, or two separate native cores. |
-| [0004](../decisions/0004-layered-architecture-and-public-formats.md) | Pipeline and formats | Split the work into stages (text, parsed model, layout, draw list, view) with a documented format between each. The app measures text for the core. |
-| [0005](../decisions/0005-layout-engine-strategy-and-elk-licensing.md) | Layout engine, first version | A port of dagre (Mermaid's older layout algorithm) by default, with ELK (Mermaid 12's newer one) as an optional add-on. Reopened later the same day; ELK shelved. |
-| [0006](../decisions/0006-mermaid-compatibility-target-and-conformance.md) | Compatibility | Target Mermaid 12.2.0 and test against recordings of real Mermaid output. |
-| [0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md) | Layout decision, second version | Build our own layout engine, started from a Rust port of Pele (Obsidian's open-source Mermaid layout engine), plus an adaptive mode that reshapes a diagram to fit a phone's width. |
+| [0003](../../decisions/0003-core-language-and-platform-strategy.md) | Platform decision | Write the core (parser, layout, theming) once in Rust and the views natively in Swift and Kotlin. Alternatives: a Kotlin Multiplatform core, a Swift core, or two separate native cores. |
+| [0004](../../decisions/0004-layered-architecture-and-public-formats.md) | Pipeline and formats | Split the work into stages (text, parsed model, layout, draw list, view) with a documented format between each. The app measures text for the core. |
+| [0005](../../decisions/0005-layout-engine-strategy-and-elk-licensing.md) | Layout engine, first version | A port of dagre (Mermaid's older layout algorithm) by default, with ELK (Mermaid 12's newer one) as an optional add-on. Reopened later the same day; ELK shelved. |
+| [0006](../../decisions/0006-mermaid-compatibility-target-and-conformance.md) | Compatibility | Target Mermaid 12.2.0 and test against recordings of real Mermaid output. |
+| [0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md) | Layout decision, second version | Build our own layout engine, started from a Rust port of Pele (Obsidian's open-source Mermaid layout engine), plus an adaptive mode that reshapes a diagram to fit a phone's width. |
 
 Other terms:
 

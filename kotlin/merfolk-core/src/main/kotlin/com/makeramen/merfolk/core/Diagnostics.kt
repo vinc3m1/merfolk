@@ -35,12 +35,12 @@ public class DiagnosticCode private constructor(
 
     public companion object {
         /**
-         * The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
-         * 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support
-         * yet, which the message names (`Info diagrams are not supported yet (Mermaid diagram type
-         * 'info')`). The name is from when flowcharts were the only family.
+         * The source is not a diagram merfolk draws: an empty source, no Mermaid diagram type at all
+         * (`Unknown diagram type; …; found 'foo'`), a malformed flowchart header (`graphs TD`), or the
+         * header of a diagram type merfolk does not support yet, which the message names (`Info
+         * diagrams are not supported yet (Mermaid diagram type 'info')`).
          */
-        public val NOT_A_FLOWCHART: DiagnosticCode = DiagnosticCode("MF1001")
+        public val UNKNOWN_DIAGRAM_TYPE: DiagnosticCode = DiagnosticCode("MF1001")
 
         /** The header's direction is not one Mermaid knows. */
         public val INVALID_DIRECTION: DiagnosticCode = DiagnosticCode("MF1002")
@@ -118,6 +118,12 @@ public class DiagnosticCode private constructor(
          */
         public val TOO_LARGE_TO_LAY_OUT: DiagnosticCode = DiagnosticCode("MF3006")
 
+        /**
+         * A label is longer than the label length limit (2,000 UTF-16 units); it is drawn cut to its
+         * first 1,999 and `…`. A warning, in both modes; the model keeps the whole text.
+         */
+        public val LABEL_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3011")
+
         /** A cluster would be nested deeper than [Limits.maxSubgraphDepth]. */
         public val SUBGRAPHS_TOO_DEEP: DiagnosticCode = DiagnosticCode("MF3007")
 
@@ -129,6 +135,12 @@ public class DiagnosticCode private constructor(
 
         /** A class or entity relationship diagram has more attributes and methods than [Limits.maxMembers]. */
         public val TOO_MANY_MEMBERS: DiagnosticCode = DiagnosticCode("MF3010")
+
+        /**
+         * A view stopped a render that ran past its deadline (wall time, set by the view; the core
+         * never reads a clock). Nothing is drawn and nothing is cached; a later render may finish.
+         */
+        public val DEADLINE_EXCEEDED: DiagnosticCode = DiagnosticCode("MF3012")
 
         /** A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored. */
         public val INVALID_THEME_COLOR: DiagnosticCode = DiagnosticCode("MF4001")
@@ -145,11 +157,12 @@ public class DiagnosticCode private constructor(
          */
         public val ALL: List<DiagnosticCode> by lazy {
             listOf(
-                NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
+                UNKNOWN_DIAGRAM_TYPE, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
                 UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
-                CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS,
+                CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS, LABEL_TOO_LONG,
+                DEADLINE_EXCEEDED,
                 INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
             ) + Families.familyCodes
         }

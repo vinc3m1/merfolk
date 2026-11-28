@@ -115,7 +115,7 @@ enum JourneyScene {
             do {
                 built = try build(model, Measure(measurer: TestTextMeasurer(), control: control), theme, control, viewport, policy, true)
             } catch {
-                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
             }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
@@ -261,6 +261,7 @@ enum JourneyScene {
         var ops: [DrawOp] = []
         let text = ColorRef.token(textColor)
         let actors = model.actors
+        let slots = actorSlots(actors)
         var nodeElements: [SceneElement] = []
         var actorBoxes: [Box] = []
         var clusterElements: [SceneElement] = []
@@ -358,7 +359,7 @@ enum JourneyScene {
                 groupOps.append(.rect(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(grey, 1.0, []))))
                 var dotX = x + 14.0
                 for p in t.people {
-                    let a = actorIndex(actors, p)
+                    let a = slots[Array(p.utf16)] ?? 0
                     groupOps.append(.ellipse(DrawOp.Ellipse(dotX, box.y, 7.0, 7.0, actorColour(a), Stroke(black, 1.0, []))))
                     dotX += 10.0
                 }
@@ -381,13 +382,14 @@ enum JourneyScene {
         }
         // The legend is read after the tasks, in its own order.
         var actorElements: [SceneElement] = []
+        let ranges = actorRanges(model)
         for slot in order.indices {
             let a = order[slot]
             let box = actorBoxes[slot]
             actorElements.append(
                 SceneElement(
                     "actor:" + actors[a], .node, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, "Actor: " + actors[a], readingOrder, nil,
-                    actorRange(model, actors[a])
+                    ranges[Array(actors[a].utf16)] ?? firstRange(model)
                 )
             )
             readingOrder += 1
@@ -429,12 +431,21 @@ enum JourneyScene {
         return Built(width: right + marginY, height: bottom + marginY, ops: ops, elements: elements)
     }
 
-    /// The range of the first task that names `person`.
-    private static func actorRange(_ model: JourneyModel, _ person: String) -> SourceRange {
+    /// Each person's range: the first task that names them. One pass, so thousands of actors cost no more than their names.
+    private static func actorRanges(_ model: JourneyModel) -> [[UInt16]: SourceRange] {
+        var out: [[UInt16]: SourceRange] = [:] // lookup only, never iterated
         for t in model.tasks {
-            for p in t.people where same(p, person) { return t.range }
+            for p in t.people {
+                let key = Array(p.utf16)
+                if out[key] == nil { out[key] = t.range }
+            }
         }
-        return model.tasks.first?.range ?? SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+        return out
+    }
+
+    /// The first task's range (an actor's when no task names it, which cannot happen).
+    private static func firstRange(_ model: JourneyModel) -> SourceRange {
+        model.tasks.first?.range ?? SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
     }
 
     /// The legend's order, as indices into the sorted `actors`: Mermaid colours the names in sorted order
@@ -465,10 +476,11 @@ enum JourneyScene {
         return v < 4_294_967_295 ? v : -1
     }
 
-    /// `name`'s place in the sorted `actors`: its colour slot.
-    private static func actorIndex(_ actors: [String], _ name: String) -> Int {
-        for k in actors.indices where same(actors[k], name) { return k }
-        return 0
+    /// Each name's place in the sorted `actors` (distinct names): its colour slot.
+    private static func actorSlots(_ actors: [String]) -> [[UInt16]: Int] {
+        var out: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for k in actors.indices { out[Array(actors[k].utf16)] = k }
+        return out
     }
 
     /// A face's centre: Mermaid's 300 + (5 − score) × 30, the score kept to 0 to 5 (where the line runs).
@@ -559,7 +571,7 @@ enum JourneyScene {
         var nodeElements: [SceneElement] = []
         var clusterElements: [SceneElement] = []
         var readingOrder = 0
-        let actors = model.actors
+        let slots = actorSlots(model.actors)
         var y = pad
         if let title = shownTitle(model) {
             let req = TextRequest(title, size: stackTitleSize, maxWidth: room, weight: 700)
@@ -632,7 +644,7 @@ enum JourneyScene {
                     if p.isEmpty { continue }
                     let m = people[k]
                     let ph = m.height > 16.0 ? m.height : 16.0
-                    let a = actorIndex(actors, p)
+                    let a = slots[Array(p.utf16)] ?? 0
                     groupOps.append(.ellipse(DrawOp.Ellipse(pad + cardPadX + 7.0, py + ph / 2.0, 7.0, 7.0, actorColour(a), Stroke(black, 1.0, []))))
                     groupOps.append(
                         .text(

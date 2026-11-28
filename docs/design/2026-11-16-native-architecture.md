@@ -2,9 +2,11 @@
 
 - **Status**: Proposed
 - **Date**: 2026-11-16T00:58-08:00
+- **Revised**: 2026-11-27T23:45-08:00 (section 10: the label length limit as built, the source length check, and the bounds on work that no input may exceed)
+- **Revised**: 2026-11-27T23:25-08:00 (section 10: a Markdown label's drawn text and its accessibility label are cut, not kept whole; only the source text is)
 - **Decisions this builds on**: [two native implementations (ADR 0009)](../decisions/0009-two-native-implementations.md), [owner scope decisions (ADR 0008)](../decisions/0008-owner-scope-decisions-2026-11-15.md)
-- **Evidence**: [design review](2026-11-10-design-review.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
-- **Replaces**: the Rust-specific parts of the [2026-11-01 architecture](2026-11-01-architecture.md) and [platform strategy](2026-11-01-platform-strategy.md) docs (the C interface, JNI, FlatBuffers scene bytes, the resumable measurement job, crate layout, `.so` size budgets). Those docs will be edited separately.
+- **Evidence**: [design review](../archive/design/2026-11-10-design-review.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
+- **Replaces**: the Rust-specific parts of the [2026-11-01 architecture](../archive/design/2026-11-01-architecture.md) and [platform strategy](../archive/design/2026-11-01-platform-strategy.md) docs (the C interface, JNI, FlatBuffers scene bytes, the resumable measurement job, crate layout, `.so` size budgets). Those docs will be edited separately.
 
 "(est.)" marks an estimate. "(unverified)" marks a claim nobody has tested yet. An ADR is a short decision record in `docs/decisions/`.
 
@@ -191,7 +193,7 @@ conformance/
             ├── layout.json       # expected positioned layout under the test measurer
             ├── scene.json        # expected scene: ops, palettes, element table
             ├── hits.json         # optional: points and the element each should hit
-            └── stream.json       # optional: a list of update(source, isFinal) steps and the ids after each
+            └── stream.json       # optional: a list of update(source, isComplete) steps and the ids after each
 ```
 
 A fixture may stop at any stage. A parser-only fixture has `diagnostics.json` and `model.json` and nothing else. Mermaid's MIT end-to-end fixtures are the main source; each fixture records where it came from.
@@ -237,17 +239,17 @@ Chat apps receive Mermaid text a few tokens at a time. The view redraws as state
 
 ```kotlin
 class StreamingSession {                                     // preview; views own one internally
-    fun update(source: String, isFinal: Boolean): StreamStep // Unchanged | Render(request)
+    fun update(source: String, isComplete: Boolean): StreamStep // Unchanged | Render(request)
 }
 ```
 ```swift
-public struct StreamingSession { public mutating func update(_ source: String, isFinal: Bool) -> StreamStep }
+public struct StreamingSession { public mutating func update(_ source: String, isComplete: Bool) -> StreamStep }
 ```
 
 - **Statement boundary.** A statement ends at a newline or `;` that is not inside quotes, brackets (`[ ( {`) or an edge label `|…|`.
-- **While `isFinal` is false**, everything after the last boundary is ignored. The incomplete last statement is dropped, not guessed at. If the text up to the last boundary has not changed, nothing re-renders.
+- **While `isComplete` is false**, everything after the last boundary is ignored. The incomplete last statement is dropped, not guessed at. If the text up to the last boundary has not changed, nothing re-renders.
 - **One render in flight.** When it finishes, the newest pending text is rendered; anything in between is skipped.
-- **Errors are held back** until `isFinal` is true. Until then the view keeps the last good render. With only the header line so far, it shows the placeholder.
+- **Errors are held back** until `isComplete` is true. Until then the view keeps the last good render. With only the header line so far, it shows the placeholder.
 - **Ids stay stable as nodes appear.** Ids come from the source, and `#n` only counts earlier edges, so appending never renumbers.
 - **Colours stay stable.** v1 colours come from tokens by element kind and class, never by position. Later families that colour by order (pie) assign by first appearance.
 - **Layout settles monotonically.** Declaration order breaks ties, so new nodes tend to land below or to the right. Once the planner flips direction during a stream, it keeps it until `isFinal`, then settles once. With milestone 1's simple layout, existing nodes may still shift; soft pins on earlier positions come with the Pele port (est.).
@@ -340,10 +342,40 @@ Each stage caches its output under a key made of its own inputs plus the key of 
 | Edges | 500 (Mermaid's `maxEdges`) |
 | Nodes | 2,000 |
 | Subgraph nesting | 64 |
-| Label length | 2,000 characters; longer labels are cut, with a diagnostic and the full text kept for accessibility |
+| Label length | 2,000 UTF-16 units, fixed (not a `Limits` value); a longer label is drawn as its first 1,999 units and `…`, with an `MF3011` warning; the model keeps the source text whole, and a plain label's accessibility label, ids and links with it; a Markdown label's drawn text, and the accessibility label built from it, are cut (decided 2026-11-27, below) |
 | Layout iteration caps | fixed per phase, deterministic |
 | Render time | host's choice, enforced by cancellation (view default proposal: 2 s, then the error state) |
 
+- **The label length limit, as built (2026-11-27).** The cut is made where text is drawn: every
+  `TextRequest` cuts its text, and a Markdown label is cut before it is lexed, so no label costs the
+  lexer, the measurer or the layout more than the limit, in any family, and a name that is also an id
+  (a participant, an actor, a class) keeps its identity. The model keeps the source text whole; for a
+  plain label that is also the text accessibility labels are built from. A Markdown label is lexed
+  where it is parsed, so the model's drawn text for it (a flowchart's Markdown string as `label`, beside
+  the whole `labelMarkdown`; a mindmap node's or a kanban item's `text`, beside the whole `label`) is the
+  cut one, and so are the accessibility labels built from it, there and in a state diagram (corrected
+  2026-11-27 after review: this said accessibility labels kept the whole text everywhere). The parse warns of each element
+  with a text past the limit (`MF3011`, conformance/diagnostics.md), from one list of every family's
+  drawn texts. Rejecting the label instead was the other choice: it would drop a whole element, and a
+  pasted log or a generated description is better drawn short than not at all. The limit is fixed, as
+  the layout's iteration caps are: raising it would only let a host buy back work the lexer and the
+  measurer would then do on the UI thread.
+- **Bounded work on any input under the limits (2026-11-27).** A review found inputs well under 50,000
+  units that took seconds: marked's inline rules scanning the rest of a Markdown label from every
+  delimiter that never closes, a `classDef` of thousands of declarations resolved for each of thousands
+  of nodes, journeys with thousands of actors looked up one by one, thousands of open sequence
+  activations walked at every message. Each is now near-linear (indexes, per-class caches, maps, stacks)
+  with the same output, and the Markdown lexer charges the work budget a unit per unit of text. Two
+  bounds change output only for text no one writes: emphasis nested more than 32 deep is lexed as text,
+  and a URL's trailing punctuation is dropped in at most 64 passes. `AdversarialInputTest` (Kotlin) and
+  `AdversarialInputTests` (Swift) time every such input.
+- **Reject an oversized source cheaply.** The length check reads no more of the source than the limit
+  and a character (Swift checks the UTF-8 length the string knows first and copies nothing before the
+  check), and `MF3001` covers the first character past the limit. A streaming session answers an
+  oversized text without parsing, keeping or comparing more of it than its last request's text.
+- **Too large is not a bug.** A label, a size or a spacing past 10⁶ points is a diagram too large to lay
+  out (`MF3006`) in every family, the test measurer's fallback included; only NaN, infinite or negative
+  sizes are internal errors (`MF9001`).
 - **Validate before layout.** Every size is finite, ≥ 0 and ≤ 10⁶; every edge end is in range; the parent chain has no cycle and is no deeper than the cap. The bake-off found Pele hangs on NaN sizes and pele-rs panics on an out-of-range edge end. Invalid input becomes a diagnostic, never a layout call.
 - **No recursion on untrusted depth.** The parser uses an explicit stack. Layout recursion over the subgraph tree is bounded by the validated nesting cap. Background threads have small stacks (512 KB on iOS secondary threads).
 - **Never crash the host app.**

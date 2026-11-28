@@ -93,9 +93,9 @@ final class SamplesViewController: UIViewController {
                 self?.model.viewportChanged(key, viewport)
             }
             model.renderStarted(key)
-            diagram.adaptation = model.adaptation
-            diagram.now = Samples.ganttNow
-            subscriptions.append(model.$adaptation.dropFirst().sink { diagram.adaptation = $0 })
+            diagram.options.adaptation = model.adaptation
+            diagram.options.now = Samples.ganttNow
+            subscriptions.append(model.$adaptation.dropFirst().sink { diagram.options.adaptation = $0 })
             diagram.setSource(sample.source)
             stack.addArrangedSubview(diagram)
             stack.setCustomSpacing(16, after: diagram)
@@ -163,8 +163,8 @@ final class SamplesViewController: UIViewController {
                 self?.model.streamStateChanged(.uikit, state)
             }
         }
-        diagram.adaptation = model.adaptation
-        subscriptions.append(model.$adaptation.dropFirst().sink { diagram.adaptation = $0 })
+        diagram.options.adaptation = model.adaptation
+        subscriptions.append(model.$adaptation.dropFirst().sink { diagram.options.adaptation = $0 })
         card.addArrangedSubview(diagram)
         stack.addArrangedSubview(card)
         stack.setCustomSpacing(16, after: card)

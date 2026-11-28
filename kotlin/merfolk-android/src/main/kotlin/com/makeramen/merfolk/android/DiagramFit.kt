@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MerfolkInternal
 import kotlin.math.ceil
 
 /**
@@ -8,10 +9,13 @@ import kotlin.math.ceil
  * Scaling is a view transform, never a re-layout (native architecture doc, section 8, "Sizing").
  *
  * @property scale pixels per diagram point (density times [zoom]).
- * @property zoom relative to the natural size: at most 1 from [of], up to `MermaidZoom.maxZoom` when zoomed.
+ * @property zoom relative to the natural size: at most 1 from [of], up to `MermaidZoom.maxScale` when zoomed.
  * @property offsetX left edge of the diagram in the content box, in pixels (negative when panned).
  * @property offsetY top edge of the diagram in the content box, in pixels.
+ *
+ * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
+@MerfolkInternal
 public class DiagramFit(public val scale: Float, public val zoom: Float, public val offsetX: Float, public val offsetY: Float) {
     /** A content-box x in pixels, in diagram points. */
     public fun toDiagramX(x: Float): Double = ((x - offsetX) / scale).toDouble()
@@ -31,6 +35,17 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
         val z = if (zoom > 0f) zoom else 1f
         return diagram.hitTest(toDiagramX(x), toDiagramY(y), (toleranceDp / z).toDouble())
     }
+
+    /**
+     * The element under content-box pixel ([x], [y]) as drawn, with a diagram's pinned header and
+     * column ([MermaidDiagram.hasStickyHeader], [MermaidDiagram.hasStickyColumn]) where
+     * [SceneRenderer.drawStickyHeader] and [SceneRenderer.drawStickyColumn] draw them for the same
+     * [visibleLeft] and [visibleTop]: a tap on a pinned label hits that label's element, and what a
+     * pinned band covers is never hit through it (the corner where the two meet hits nothing). Use it
+     * in a view that draws the pinned bands. [toleranceDp] as for the other [hitTest].
+     */
+    public fun hitTest(diagram: MermaidDiagram, x: Float, y: Float, toleranceDp: Float, visibleLeft: Float, visibleTop: Float): MermaidElement? =
+        StickyPin.hitTest(diagram, this, x, y, toleranceDp, visibleLeft, visibleTop)
 
     /**
      * [element]'s box in content-box pixels as left, top, right, bottom, grown about its centre to at
@@ -131,5 +146,32 @@ internal object StickyPin {
         val most = (sceneHeight - bottom).toFloat()
         if (dy > most) dy = most
         return if (dy > 0f) dy else 0f
+    }
+
+    /** [DiagramFit.hitTest] with the pinned bands. */
+    @JvmStatic
+    fun hitTest(diagram: MermaidDiagram, fit: DiagramFit, x: Float, y: Float, toleranceDp: Float, visibleLeft: Float, visibleTop: Float): MermaidElement? {
+        val scene = diagram.scene
+        val header = scene.stickyHeader
+        val column = scene.stickyColumn
+        val dy = if (header == null) 0f else shift(header.top, header.bottom, scene.height, fit.offsetY, fit.scale, visibleTop)
+        val dx = if (column == null) 0f else shift(column.left, column.right, scene.width, fit.offsetX, fit.scale, visibleLeft)
+        if (dx <= 0f && dy <= 0f) return fit.hitTest(diagram, x, y, toleranceDp)
+        val px = fit.toDiagramX(x)
+        val py = fit.toDiagramY(y)
+        val z = if (fit.zoom > 0f) fit.zoom else 1f
+        val tolerance = (toleranceDp / z).toDouble()
+        val inHeader = header != null && dy > 0f && py >= header.top + dy && py <= header.bottom + dy
+        val inColumn = column != null && dx > 0f && px >= column.left + dx && px <= column.right + dx
+        if (inHeader && inColumn) return null
+        if (inHeader) {
+            val hit = diagram.hitTest(px, py - dy, tolerance) ?: return null
+            return hit.takeIf { it.top <= header.bottom && it.top + it.height >= header.top }
+        }
+        if (inColumn) {
+            val hit = diagram.hitTest(px - dx, py, tolerance) ?: return null
+            return hit.takeIf { it.left <= column.right && it.left + it.width >= column.left }
+        }
+        return diagram.hitTest(px, py, tolerance)
     }
 }

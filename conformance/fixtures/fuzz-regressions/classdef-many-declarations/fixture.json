@@ -1,0 +1,11 @@
+{
+  "description": "A classDef of 150 declarations on 40 nodes: each node resolved every declaration (seconds for thousands of each, from the 2026-11-27 design review); each class is now resolved once.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

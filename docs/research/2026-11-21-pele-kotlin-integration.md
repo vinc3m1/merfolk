@@ -1,7 +1,7 @@
 # Pele layout in the Kotlin core: integration decisions
 
 Date: 2026-11-21T19:55-08:00
-Author: integration subagent
+Author: merfolk integration notes
 Scope: milestone 2, the step after the [Kotlin port of Pele](2026-11-21-pele-kotlin-port.md): `Merfolk.scene` lays out every flowchart with the port and draws subgraphs. Kotlin only; the Swift twin follows and should port the same files line by line. The working spec, with every rule, is `conformance/README.md` ("Layout, theme and scene").
 
 Tags: **[M]** measured in this run. **[S]** read in source code (Pele 3a2f075, Mermaid 12.2.0). **[I]** inference.

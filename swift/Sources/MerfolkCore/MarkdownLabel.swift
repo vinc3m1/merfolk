@@ -18,8 +18,19 @@ enum MarkdownLabel {
     static let strongWeight = 700
 
     /// `markdown` (trimmed, `<br>` already turned into `\n`) as drawn: blocks one per line, a paragraph's
-    /// line breaks kept and its emphasis turned into spans, other blocks as written.
-    static func parse(_ markdown: String) -> MarkdownText {
+    /// line breaks kept and its emphasis turned into spans, other blocks as written. Past the label length
+    /// limit only its head is read, and the text drawn ends in `…` (``LabelLength``). Each paragraph's
+    /// inline lexing is charged to `control`, when there is one (where a parser reads the label), a unit
+    /// per UTF-16 unit.
+    static func parse(_ markdown: String, _ control: Control? = nil) -> MarkdownText {
+        let cut = LabelLength.isLong(markdown)
+        let source = cut ? utf16String(LabelLength.head(Array(markdown.utf16.prefix(LabelLength.maxLength + 1)))) : markdown
+        let drawn = parseWhole(source, control)
+        if !cut { return drawn }
+        return MarkdownText(text: drawn.text + LabelLength.marker, spans: drawn.spans)
+    }
+
+    private static func parseWhole(_ markdown: String, _ control: Control?) -> MarkdownText {
         let units = Array(markdown.utf16)
         var lines: [[UInt16]] = []
         var start = 0
@@ -53,7 +64,7 @@ enum MarkdownLabel {
                     if k > 0 { sb.append(ch("\n")) }
                     sb.append(contentsOf: paragraph[k])
                 }
-                inline(sb, &out, &spans)
+                inline(sb, &out, &spans, control)
             }
             paragraph.removeAll()
             raw = false
@@ -155,10 +166,10 @@ enum MarkdownLabel {
 
     /// One paragraph's inline text into `out`, with its emphasis as spans in `spans` (offsets into `out`):
     /// marked's inline lexer as Mermaid draws its tokens (`MarkedInline`).
-    private static func inline(_ text: [UInt16], _ out: inout [UInt16], _ spans: inout [TextSpan]) {
+    private static func inline(_ text: [UInt16], _ out: inout [UInt16], _ spans: inout [TextSpan], _ control: Control?) {
         let base = out.count
         var styles: [Int] = []
-        MarkedInline.lex(text, &out, &styles)
+        MarkedInline.lex(text, &out, &styles, control)
         let length = out.count - base
         var runStart = -1
         var runStyle = 0

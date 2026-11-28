@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -34,9 +33,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
@@ -45,6 +44,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
@@ -62,34 +62,42 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
+import com.makeramen.merfolk.android.MermaidFailure
 import com.makeramen.merfolk.android.MermaidLayoutTarget
-import com.makeramen.merfolk.android.MermaidRendering
-import com.makeramen.merfolk.android.MermaidRequest
+import com.makeramen.merfolk.android.MermaidOptions
+import com.makeramen.merfolk.android.MermaidRenderLoop
 import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidStream
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.makeramen.merfolk.core.MerfolkPreview
 
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8). The same measurer and renderer as
  * `MermaidView`, so both draw identically.
  *
  * Each new [source] goes through the composable's streaming session: the drawing changes only when a
- * statement completes. Rendering runs off the main thread in a [LaunchedEffect], one render at a
- * time, newest request next; it is cancelled (inside the core) when the composable leaves or the
- * font changes. A colour-scheme change only redraws.
+ * statement completes. The parse of what changed and the layout run off the main thread, one render
+ * at a time, newest source next (a source drawn before is shown on its first frame from the parse
+ * and scene caches); a render is cancelled (inside the core) when the composable leaves or the font
+ * changes, and one that runs past 2 seconds or its work budget fails (`MF3012`, `MF3004`). A
+ * colour-scheme change only redraws.
  *
  * Pan and zoom follow `MermaidView` ([zoom]; `kotlin/merfolk-android/README.md`, "Pan and zoom"):
  * pinch, double tap, drag and fling move a view transform and never re-render. Horizontal drags pan a
@@ -100,21 +108,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *   drawn, and errors and direction changes are held back until it is true.
  * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
  *   resets the zoom and pan.
- * @param adaptation whether the diagram is laid out for the width the composable is given
- *   ([MermaidAdaptation.Adaptive], the default: tighter spacing, narrower labels and a left-to-right
+ * @param options whether the diagram is laid out for the width the composable is given
+ *   ([MermaidAdaptation.ADAPTIVE], the default: tighter spacing, narrower labels and a left-to-right
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
- *   source asks. The width is read inside [modifier], so padding there is left out of it.
- * @param now the time a Gantt chart's today line marks, in milliseconds since the epoch
- *   (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
- *   line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: pass a new time to move it.
+ *   source asks, and the clock a Gantt chart's today line marks ([MermaidOptions.now]; null, the
+ *   default, for none: merfolk never reads the clock). The width is read inside [modifier], so
+ *   padding there is left out of it.
  * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
  *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
  *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
  *   theme change, process death); pass `remember { MermaidViewportState() }` for one that is not saved.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
+ * @param contentId which piece of content [source] is (a chat message's id, a document's), as for
+ *   `MermaidView.setSource`: the last good diagram is kept behind an error, and the zoom and pan are
+ *   kept, only within one content. A new id is new content, shown from a placeholder: nothing of the
+ *   previous one stays on screen, in the semantics or under a tap. With none (null), a source that
+ *   does not continue the previous one is new content. Pass one where one content's text changes in
+ *   the middle (an editor).
  * @param placeholder shown before the first diagram, given an estimated height.
- * @param error shown when the source fails and there is no earlier diagram to keep.
+ * @param error shown when the source fails and there is no earlier diagram to keep, with why.
  */
 @Composable
 public fun Mermaid(
@@ -123,26 +136,26 @@ public fun Mermaid(
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
-    adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
-    now: Long? = null,
+    options: MermaidOptions = MermaidOptions(),
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
+    contentId: Any? = null,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
-    error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
+    error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     // The layout is planned for the width this composable has, known only inside a subcomposition.
     // The box takes the host's modifier (so its padding, size and parent data apply as before) and
     // passes its constraints on unchanged: the diagram inside sizes itself exactly as it would alone.
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
-        val target = MermaidLayoutTarget.of(width, adaptation, zoom.minTextSize).withClock(now)
-        val state = rememberMermaidState(source, isComplete, style, target)
+        val target = MermaidLayoutTarget.of(width, options.adaptation, zoom.minTextSize).withClock(options.now, options.timeZone)
+        val state = rememberMermaidState(source, isComplete, style, target, contentId)
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
-        // A source that does not continue the one before starts a fresh zoom and pan, as `MermaidView.setSource` does.
-        SideEffect { viewportState.onSource(source) }
+        // New content starts a fresh zoom and pan, as `MermaidView.setSource` does.
+        SideEffect { viewportState.onSource(source, contentId) }
         MermaidContent(state, Modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
     }
 }
@@ -150,8 +163,9 @@ public fun Mermaid(
 /**
  * Draws a state from [rememberMermaidState], for hosts that hoist it. It has no source to tell a
  * new diagram by: call [MermaidViewportState.resetZoom], or with the default [viewportState] wrap
- * it in `key()`, to reset the zoom.
+ * it in `key()`, to reset the zoom. Preview tier, with [rememberMermaidState].
  */
+@MerfolkPreview
 @Composable
 public fun Mermaid(
     state: MermaidState,
@@ -162,7 +176,7 @@ public fun Mermaid(
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
-    error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
+    error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     MermaidContent(state, modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
 }
@@ -177,7 +191,7 @@ private fun MermaidContent(
     onTap: ((MermaidTapEvent) -> Unit)?,
     tapTolerance: Dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit,
-    error: @Composable (MermaidState.Failed) -> Unit,
+    error: @Composable (MermaidFailure) -> Unit,
 ) {
     when (state) {
         is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, viewportState, onTap, tapTolerance)
@@ -186,87 +200,129 @@ private fun MermaidContent(
             if (lastGood != null) {
                 MermaidDiagramContent(lastGood, modifier, style, zoom, viewportState, onTap, tapTolerance)
             } else {
-                Box(modifier) { error(state) }
+                Box(modifier) { error(state.failure) }
             }
         }
         is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
             val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
-            placeholder(state.estimatedHeight(width).dp)
+            // A very tall guess is cut to what Constraints can hold.
+            val most = MAX_CONSTRAINT_PX / LocalDensity.current.density
+            placeholder(state.estimatedHeight(width).coerceAtMost(most.toDouble()).dp)
         }
     }
 }
 
-/** One composable's streaming session, its newest request, and what is on screen. */
+/**
+ * One composable's content: its render loop (the same as `MermaidView`'s) and what is on screen. The
+ * measurer, style and target are the latest composition's.
+ */
 private class MermaidHolder(
-    val stream: MermaidStream,
-    val requests: MutableStateFlow<MermaidRequest?>,
-    val state: MutableState<MermaidState>,
-) {
-    /** The request whose result is on screen, and the measurer, font size and layout target it was rendered with. */
-    var applied: MermaidRequest? = null
-    var appliedMeasurer: StaticLayoutTextMeasurer? = null
-    var appliedFontSize: Double = 0.0
-    var appliedTarget: MermaidLayoutTarget? = null
+    override var measurer: StaticLayoutTextMeasurer,
+    override var style: MermaidStyle,
+    var target: MermaidLayoutTarget,
+) : MermaidRenderLoop.Host {
+    val state = mutableStateOf<MermaidState>(MermaidState.Placeholder())
+    val loop = MermaidRenderLoop(this)
+
+    /** The composition's scope; null until the first composition is done, so nothing is launched inside it. */
+    var scope: CoroutineScope? = null
+
+    /** The measurer and font size the loop last rendered with, to restart it when they change. */
+    var renderedMeasurer: StaticLayoutTextMeasurer = measurer
+    var renderedFontSize: Double = style.fontSize
+
+    override fun target(): MermaidLayoutTarget = target
+
+    override fun launch(block: suspend () -> Unit): Job? = scope?.launch(renderFailures) { block() }
+
+    /**
+     * What escapes a render: running out of memory fails that render, and the composable goes on (the
+     * renders catch it themselves; this is for what they cannot), as `MermaidView` does. Anything else
+     * is a bug, rethrown.
+     */
+    private val renderFailures = CoroutineExceptionHandler { _, e ->
+        if (e !is OutOfMemoryError) throw e
+        loop.renderFailed()
+    }
+
+    override fun stateChanged(old: MermaidState) {
+        state.value = loop.state
+    }
+
+    override fun contentChanged() {}
+}
+
+/** Numbers the contents a composable has shown: a new number for new content ([MermaidRenderLoop.isNewContent]). */
+private class ContentLineage {
+    private var source: String? = null
+    private var id: Any? = null
+    private var generation = 0
+
+    fun of(source: String, id: Any?): Int {
+        val last = this.source
+        if (last != null && MermaidRenderLoop.isNewContent(last, this.id, source, id)) generation++
+        this.source = source
+        this.id = id
+        return generation
+    }
 }
 
 /**
- * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram).
- * A diagram already in the scene cache is ready on the first frame. Pass the whole text so far each
- * time while it streams in, with [isComplete] false. [target] is the width class and adaptation to
- * lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`, with `withClock` for a Gantt chart's
- * today line); as authored by default.
+ * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram of
+ * the same content). A diagram already in the caches is ready on the first frame. Pass the whole text
+ * so far each time while it streams in, with [isComplete] false. [target] is the width class and
+ * adaptation to lay it out for (`MermaidLayoutTarget.of(widthDp, adaptation)`, with `withClock` for a
+ * Gantt chart's today line); as authored by default. [contentId] as for `Mermaid()`: new content
+ * starts from a placeholder on the frame it arrives. Preview tier (`@MerfolkPreview`): the layout
+ * target may change in a minor release.
  */
+@MerfolkPreview
 @Composable
 public fun rememberMermaidState(
     source: String,
     isComplete: Boolean = true,
     style: MermaidStyle = MermaidStyle(),
-    target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
+    contentId: Any? = null,
 ): MermaidState {
     val measurer = rememberMeasurer(style)
-    val holder = remember {
-        val stream = MermaidStream()
-        val first = stream.update(source, isComplete)
-        val initial: MermaidState = MermaidState.Placeholder()
-        val known = first?.let { MermaidRendering.peek(it, measurer, style, initial, target) }
-        val h = MermaidHolder(
-            stream, MutableStateFlow(first),
-            mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial, target) } ?: initial),
-        )
-        if (known != null) {
-            h.applied = first
-            h.appliedMeasurer = measurer
-            h.appliedFontSize = style.fontSize
-            h.appliedTarget = target
+    val scope = rememberCoroutineScope()
+    val lineage = remember { ContentLineage() }
+    // New content is a new holder, made on this frame: nothing of the old one is returned.
+    val generation = lineage.of(source, contentId)
+    val holder = remember(generation) {
+        MermaidHolder(measurer, style, target).also {
+            // On this frame, with nothing launched: a source seen before comes from the caches.
+            it.loop.setSource(source, isComplete, contentId)
         }
-        h
     }
-    // Cheap: asks the session whether anything visible changed. Never renders, so a new source never
-    // cancels the render in flight.
+    holder.measurer = measurer
+    holder.style = style
+    holder.target = target
+    DisposableEffect(holder, scope) {
+        // A supervisor of the renders, under the composition's job: a render that fails goes to the
+        // holder's handler (out of memory: that render fails), never up to the composition.
+        val renders = SupervisorJob(scope.coroutineContext[Job])
+        holder.scope = CoroutineScope(scope.coroutineContext + renders)
+        onDispose {
+            holder.loop.cancel()
+            renders.cancel()
+            holder.scope = null
+        }
+    }
+    // Cheap: the parse and the layout run in the loop's render, off the main thread.
     LaunchedEffect(holder, source, isComplete) {
-        holder.stream.update(source, isComplete)?.let { holder.requests.value = it }
+        holder.loop.setSource(source, isComplete, contentId)
+        holder.loop.submit()
     }
-    // One render at a time: the flow is conflated, so a slow render is followed by the newest
-    // request only. Only inputs that change the layout restart this (a new width class among them);
-    // colours never do.
+    // A new measurer or font size renders again; a new width class renders what it has not yet.
     LaunchedEffect(holder, measurer, style.fontSize, target) {
-        holder.requests.collect { request ->
-            if (request == null) return@collect
-            if (request === holder.applied && holder.appliedMeasurer === measurer && holder.appliedFontSize == style.fontSize &&
-                holder.appliedTarget == target
-            ) {
-                return@collect
-            }
-            val state = holder.state
-            val next = MermaidRendering.peek(request, measurer, style, state.value, target) ?: run {
-                state.value = MermaidRendering.pending(request, state.value, target)
-                MermaidRendering.render(request, measurer, style, state.value, target)
-            }
-            state.value = next
-            holder.applied = request
-            holder.appliedMeasurer = measurer
-            holder.appliedFontSize = style.fontSize
-            holder.appliedTarget = target
+        if (measurer !== holder.renderedMeasurer || style.fontSize != holder.renderedFontSize) {
+            holder.renderedMeasurer = measurer
+            holder.renderedFontSize = style.fontSize
+            holder.loop.restart()
+        } else {
+            holder.loop.submit()
         }
     }
     return holder.state.value
@@ -288,9 +344,9 @@ public fun MermaidColor(light: Color, dark: Color = light): MermaidColor = Merma
 
 @Composable
 private fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
-    MermaidColorScheme.Automatic -> isSystemInDarkTheme()
-    MermaidColorScheme.Light -> false
-    MermaidColorScheme.Dark -> true
+    MermaidColorScheme.AUTOMATIC -> isSystemInDarkTheme()
+    MermaidColorScheme.LIGHT -> false
+    MermaidColorScheme.DARK -> true
 }
 
 @Composable
@@ -318,14 +374,19 @@ private fun MermaidDiagramContent(
         holder.animationScope = scope
         onDispose { holder.detach() }
     }
-    val gestures = zoom.gestures
+    val gestures = zoom.isEnabled
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
     val visibleTop = remember { mutableFloatStateOf(0f) }
     val visibleLeft = remember { mutableFloatStateOf(0f) }
     fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
-    fun fire(element: MermaidElement) {
-        currentOnTap?.invoke(MermaidTapEvent.of(element))
+    /** Tells the host of a tap at [at] on [element], in this composable's pixels; null for an accessibility click, at its centre. */
+    fun fire(element: MermaidElement, at: Offset?) {
+        val handler = currentOnTap ?: return
+        val b = sync().fit().viewBounds(element, 0f)
+        handler(
+            if (at == null) MermaidTapEvent.centred(element, b[0], b[1], b[2], b[3]) else MermaidTapEvent.of(element, at.x, at.y, b[0], b[1], b[2], b[3]),
+        )
     }
     fun stopZoomAnimation() = holder.stopZoomAnimation()
     fun animateZoomTo(target: Double, focus: Offset): Boolean {
@@ -333,7 +394,7 @@ private fun MermaidDiagramContent(
         return holder.launchZoomAnimation(scope, target, focus.x, focus.y) != null
     }
     fun zoomStep(factor: Double): Boolean {
-        if (!currentZoom.gestures) return false
+        if (!currentZoom.isEnabled) return false
         val v = sync()
         return animateZoomTo(v.zoom * factor, Offset(holder.width / 2f, holder.height / 2f))
     }
@@ -355,14 +416,20 @@ private fun MermaidDiagramContent(
     Layout(
         content = {
             // Invisible semantics children, one per element, in reading order.
+            val strings = MermaidConfiguration.strings
             for (element in diagram.elements) {
                 Box(
                     Modifier.semantics {
-                        contentDescription = element.label
+                        // Compose has no role description, so the role (or `link`) follows the label:
+                        // TalkBack says what it says on MermaidView's virtual views.
+                        contentDescription = elementDescription(element.label, strings.roleDescription(element))
                         traversalIndex = element.order.toFloat()
-                        onClick {
-                            fire(element)
-                            true
+                        // Clickable only when the host listens: TalkBack must not offer a click that does nothing.
+                        if (onTap != null) {
+                            onClick {
+                                fire(element, null)
+                                true
+                            }
                         }
                     },
                 )
@@ -373,9 +440,10 @@ private fun MermaidDiagramContent(
                 isTraversalGroup = true
                 contentDescription = diagram.contentDescription
                 if (gestures) {
+                    val strings = MermaidConfiguration.strings
                     customActions = listOf(
-                        CustomAccessibilityAction(ZOOM_IN_LABEL) { zoomStep(ZOOM_STEP) },
-                        CustomAccessibilityAction(ZOOM_OUT_LABEL) { zoomStep(1.0 / ZOOM_STEP) },
+                        CustomAccessibilityAction(strings.zoomIn) { zoomStep(ZOOM_STEP) },
+                        CustomAccessibilityAction(strings.zoomOut) { zoomStep(1.0 / ZOOM_STEP) },
                     )
                     horizontalScrollAxisRange = ScrollAxisRange(
                         value = { sync().scrollX.toFloat() },
@@ -433,8 +501,9 @@ private fun MermaidDiagramContent(
                 detectTapGestures(
                     onDoubleTap = if (gestures) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->
-                        val element = sync().fit().hitTest(diagram, offset.x, offset.y, toleranceDp)
-                        if (element != null) fire(element)
+                        // A pinned header or column is hit where it is drawn, before what it covers.
+                        val element = sync().fit().hitTest(diagram, offset.x, offset.y, toleranceDp, visibleLeft.floatValue, visibleTop.floatValue)
+                        if (element != null) fire(element, offset)
                     },
                 )
             }
@@ -471,17 +540,19 @@ private fun MermaidDiagramContent(
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else null
         val desired = DiagramFit.desiredSize(diagram.width, diagram.height, density, maxWidth, zoom.initialFloor(style.fontSize))
         val width = if (constraints.hasFixedWidth) constraints.maxWidth else desired[0].coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = desired[1].coerceIn(constraints.minHeight, constraints.maxHeight)
+        // A very tall diagram is cut to what a layout can be (2^24 px); it pans inside.
+        val height = desired[1].coerceIn(constraints.minHeight, constraints.maxHeight).coerceAtMost(MAX_LAYOUT_PX)
         holder.width = width
         holder.height = height
         holder.version // re-measure the semantics children on every pan and zoom (never the diagram)
         val fit = sync().fit()
         val elements = diagram.elements
-        // Clipped to the view, so a zoomed-in element never asks for more than Constraints can hold.
+        // Clipped to the view, and each side to what Constraints can hold in both (2^15 px), so neither
+        // a zoomed-in element nor one of a very tall diagram asks for more.
         val boxes = Array(elements.size) { fit.accessibilityBox(elements[it], MIN_A11Y_SIZE_DP, width, height) }
         val placeables = measurables.mapIndexed { i, measurable ->
             val b = boxes[i]
-            measurable.measure(Constraints.fixed(b[2] - b[0], b[3] - b[1]))
+            measurable.measure(Constraints.fixed((b[2] - b[0]).coerceAtMost(MAX_SEMANTICS_PX), (b[3] - b[1]).coerceAtMost(MAX_SEMANTICS_PX)))
         }
         layout(width, height) {
             placeables.forEachIndexed { i, placeable -> placeable.place(boxes[i][0], boxes[i][1]) }
@@ -490,13 +561,31 @@ private fun MermaidDiagramContent(
 }
 
 private const val ZOOM_STEP = 1.5
+
+/**
+ * An element's content description: its label, then its role description (`Stadium, node`), as
+ * TalkBack reads a MermaidView virtual view's label and role description. Either may be empty (a
+ * host's [com.makeramen.merfolk.android.MermaidStrings] can return "" to drop the role).
+ */
+internal fun elementDescription(label: String, role: String): String = when {
+    role.isEmpty() -> label
+    label.isEmpty() -> role
+    else -> "$label, $role"
+}
 private const val MIN_A11Y_SIZE_DP = 12f
-private const val ZOOM_IN_LABEL = "Zoom in"
-private const val ZOOM_OUT_LABEL = "Zoom out"
+
+/** The largest side of a layout Compose takes (2^24 - 1 px). */
+private const val MAX_LAYOUT_PX = (1 shl 24) - 1
+
+/** The largest side Constraints hold for both sides at once (2^15 - 1 px). */
+private const val MAX_SEMANTICS_PX = (1 shl 15) - 1
+
+/** The largest fixed height Constraints hold beside a width under 2^13 px (2^18 - 2 px). */
+private const val MAX_CONSTRAINT_PX = (1 shl 18) - 2
 
 /** The default error UI: the first error message. */
 @Composable
-private fun DefaultMermaidError(failed: MermaidState.Failed, style: MermaidStyle) {
+private fun DefaultMermaidError(failed: MermaidFailure, style: MermaidStyle) {
     val color = if (isDark(style)) Color(0xFFFFB4AB) else Color(0xFFB3261E)
     BasicText(failed.message, style = TextStyle(color = color, fontSize = 13.sp))
 }

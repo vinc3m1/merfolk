@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,7 +28,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +39,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.makeramen.merfolk.android.MermaidAdaptation
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
 
@@ -61,12 +62,12 @@ class ListActivity : ComponentActivity() {
     var lazyState: LazyListState? = null
         private set
 
-    private var adaptation = MermaidAdaptation.Adaptive
+    private var adaptation = MermaidAdaptation.ADAPTIVE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
-        adaptation = MermaidAdaptation.valueOf(intent?.getStringExtra(EXTRA_ADAPTATION) ?: MermaidAdaptation.Adaptive.name)
+        adaptation = MermaidAdaptation.valueOf(intent?.getStringExtra(EXTRA_ADAPTATION) ?: MermaidAdaptation.ADAPTIVE.name)
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -107,7 +108,7 @@ class ListActivity : ComponentActivity() {
             title.setTextColor(if (isNight()) 0xFFE6E0E9.toInt() else 0xFF1D1B20.toInt())
             root.addView(title)
             val diagram = MermaidView(context)
-            diagram.adaptation = adaptation
+            diagram.options = MermaidOptions(adaptation)
             root.addView(diagram, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return Holder(root, title, diagram)
         }
@@ -117,8 +118,9 @@ class ListActivity : ComponentActivity() {
             holder.title.text = sample.title
             holder.diagram.tag = rowTag(sample.id)
             holder.diagram.onTap = { lastTap = "${sample.id}: ${it.id}" }
-            // A recycled row gets a source that does not continue the last one: zoom and pan reset.
-            holder.diagram.setSource(sample.source)
+            // A recycled row is new content (its sample's id): the previous row's diagram, zoom and
+            // pan are gone at once, even while the new one renders or if it fails.
+            holder.diagram.setSource(sample.source, contentId = sample.id)
         }
     }
 
@@ -140,7 +142,7 @@ class ListActivity : ComponentActivity() {
                                 Text(sample.title, style = MaterialTheme.typography.titleMedium)
                                 Mermaid(
                                     source = sample.source,
-                                    adaptation = adaptation,
+                                    options = MermaidOptions(adaptation),
                                     onTap = { lastTap = "${sample.id}: ${it.id}" },
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(rowTag(sample.id)),
                                 )
@@ -160,7 +162,7 @@ class ListActivity : ComponentActivity() {
 
         fun rowTag(id: String): String = "row:$id"
 
-        fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive): Intent =
+        fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE): Intent =
             Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.name)
 
         private fun dp(context: Context, value: Float): Int =

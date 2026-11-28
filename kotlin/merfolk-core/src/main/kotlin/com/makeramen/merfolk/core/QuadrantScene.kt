@@ -91,7 +91,7 @@ internal object QuadrantScene {
             scene = try {
                 build(model, TestTextMeasurer(), true, theme, control, viewport, policy)
             } catch (e: MeasurerFailed) {
-                return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("the test measurer failed")))
+                return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic()))
             }
         }
         if (control.stopReason != null || scene == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))

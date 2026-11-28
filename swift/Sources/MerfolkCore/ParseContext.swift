@@ -201,7 +201,7 @@ class ParseContext: ProblemSink {
         // parity: a family's display name, ASCII.
         let message = name.prefix(1).uppercased() + name.dropFirst() +
             " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
-        fatal(.notAFlowchart, message, 0, end, true)
+        fatal(.unknownDiagramType, message, 0, end, true)
         return result(nil)
     }
 
@@ -215,12 +215,41 @@ class ParseContext: ProblemSink {
         return utf16String(s.checkedSlice(0, end, fault: &fault)) + "…"
     }
 
-    /// `MF3001` when `source` is longer than `limits` allow, with no model: checked before anything
-    /// else, for every family. Nil when it fits.
-    static func sourceTooLong(_ source: [UInt16], _ limits: Limits) -> ParseResult? {
-        if source.count <= limits.maxSourceLength { return nil }
-        let message = "The source is \(source.count) characters long; the limit is \(limits.maxSourceLength)"
-        let range = FlowParser.plainRange(source, limits.maxSourceLength, source.count)
-        return ParseResult(model: nil, diagnostics: [Diagnostic(code: .sourceTooLong, severity: .error, message: message, range: range)], statements: [])
+    /// `MF3001` when `text` is longer than `limits` allow, with no model: checked before anything
+    /// else, for every family, and before the text is copied. Nil when it fits.
+    static func sourceTooLong(_ text: String, _ limits: Limits) -> ParseResult? {
+        guard let head = overLimitHead(text, limits.maxSourceLength) else { return nil }
+        return ParseResult(model: nil, diagnostics: [sourceTooLongDiagnostic(head, limits.maxSourceLength)], statements: [])
+    }
+
+    /// The first `limit` + 2 UTF-16 units of `text` when it is longer than `limit` units, else nil.
+    /// Reads no more of `text` than that: its UTF-8 length (which the string knows) is at least its
+    /// UTF-16 length, so a text no longer than the limit in UTF-8 fits without being read at all.
+    static func overLimitHead(_ text: String, _ limit: Int) -> [UInt16]? {
+        if text.utf8.count <= limit { return nil }
+        let head = Array(text.utf16.prefix(limit < Int.max - 2 ? limit + 2 : Int.max))
+        return head.count > limit ? head : nil
+    }
+
+    /// Whether `text` is longer than `limit` UTF-16 units, reading at most `limit` + 1 of them.
+    static func longer(_ text: String, than limit: Int) -> Bool {
+        if text.utf8.count <= limit { return false }
+        var n = 0
+        for _ in text.utf16 {
+            n += 1
+            if n > limit { return true }
+        }
+        return false
+    }
+
+    /// `MF3001` for a source longer than `limit`, from its first units (`head`, at least `limit` + 1):
+    /// over the first character past the limit. Its line and column are found reading no further than
+    /// that character, so rejecting a source costs no more than the limit, however long the source.
+    static func sourceTooLongDiagnostic(_ head: [UInt16], _ limit: Int) -> Diagnostic {
+        var end = limit + 1
+        // limit < end < head.count: both units are in range.
+        if end < head.count && UTF16.isLeadSurrogate(head[limit]) && UTF16.isTrailSurrogate(head[end]) { end += 1 }
+        let range = FlowParser.plainRange(head, limit, end)
+        return Diagnostic(code: .sourceTooLong, severity: .error, message: "The source is longer than the limit of \(limit) characters", range: range)
     }
 }

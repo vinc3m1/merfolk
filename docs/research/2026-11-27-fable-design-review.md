@@ -2,7 +2,7 @@
 
 - **Date**: 2026-11-27T15:58-08:00
 - **Reviewed**: main at `28df1250` (21 diagram families, Kotlin + Swift).
-- **Method**: four independent reviewers on the Fable model, each with one lens — public API and host integration; architecture and the cost of two implementations; correctness, robustness, security and performance (121 hostile inputs, a 90-second fuzz run, JVM probes); release readiness and product fit (scratch consumer apps on both platforms, measured app-size delta). Merged with the owner's separate review, [2026-11-27-merfolk-astra-review.md](2026-11-27-merfolk-astra-review.md). Nothing was run on a physical device.
+- **Method**: four independent reviews, each with one lens — public API and host integration; architecture and the cost of two implementations; correctness, robustness, security and performance (121 hostile inputs, a 90-second fuzz run, JVM probes); release readiness and product fit (scratch consumer apps on both platforms, measured app-size delta). Merged with the owner's separate review, [2026-11-27-merfolk-astra-review.md](2026-11-27-merfolk-astra-review.md). Nothing was run on a physical device.
 
 ## Verdict
 
@@ -41,4 +41,5 @@ No code-execution path: no WebView or JavaScript engine, no network fetch, memor
 
 ## History
 
-- 2026-11-27T15:58-08:00 — Written from four Fable reviews and the owner's review of the same day.
+- 2026-11-27T15:58-08:00 — Written from four independent reviews and the owner's review of the same day.
+- 2026-11-27T23:45-08:00 — The core's part of findings 1 and 2 and Astra's action 5 done: the 2,000-character label cap (`MF3011`), Markdown lexing near-linear and charged to the work budget, `classDef`, journey and sequence-activation loops linear, too-large sizes as `MF3006`, over-limit sources rejected reading only the limit and streamed without copies. The Gantt parts and the views' deadline and parse-off-the-main-thread are separate.

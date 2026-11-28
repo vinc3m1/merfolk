@@ -286,7 +286,11 @@ class FlowParserTest {
         // Quoted text in a message is cut at 24 UTF-16 units; a pair across the cut is left out whole.
         val a23 = "a".repeat(23)
         assertEquals("Unknown direction '$a23…'; use TB, TD, BT, LR or RL", strict("graph $a23👋").diagnostics[0].message)
-        assertEquals("Expected a 'flowchart' or 'graph' header; found '$a23'", strict("$a23👋").diagnostics[0].message)
+        // No detector matches, so it is an unknown diagram type.
+        assertEquals(
+            "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '$a23'",
+            strict("$a23👋").diagnostics[0].message,
+        )
     }
 
     @Test

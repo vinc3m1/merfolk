@@ -1,0 +1,11 @@
+{
+  "description": "A Markdown label of `**a ` 600 times, past the label length limit: marked's emphasis rule scans the rest of the text from every `**` that never closes (seconds for a long label, from the 2026-11-27 design review). The lexer finds each never closes at once, and lexes only the first 1,999 units (`MF3011`).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from the 2026-11-27 design review's slow inputs",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

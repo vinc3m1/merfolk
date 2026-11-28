@@ -1,19 +1,22 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
-import androidx.compose.ui.test.onChild
-import com.makeramen.merfolk.android.MermaidAdaptation
 import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,7 +47,7 @@ class ListScrollTest {
     private fun launch(kind: ListActivity.Kind): ActivityScenario<ListActivity> =
         ActivityScenario.launch<ListActivity>(
             // As authored, so that the wide rows pan sideways.
-            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AsAuthored),
+            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED),
         ).also { scenario = it }
 
     private fun <T> onMain(block: () -> T): T {
@@ -121,10 +124,10 @@ class ListScrollTest {
         assertTrue(onMain { row.diagramFit()!!.offsetX } < -200f)
         assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
         // A pinch zooms the diagram, not the list.
-        val zoom = onMain { row.zoomLevel }
+        val zoom = onMain { row.scale }
         touch.pinch(c[0], c[1], 480f, 940f)
         Thread.sleep(300)
-        assertTrue(onMain { row.zoomLevel } > zoom * 1.5)
+        assertTrue(onMain { row.scale } > zoom * 1.5)
         assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
         assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
         assertEquals(height, onMain { row.height })
@@ -143,13 +146,13 @@ class ListScrollTest {
         val (list, row) = recyclerAndRow(launch(ListActivity.Kind.RecyclerView), "row2")
         val offset = onMain { list.computeVerticalScrollOffset() }
         val builds = MermaidDebug.sceneBuilds
-        val zoom = onMain { row.zoomLevel }
+        val zoom = onMain { row.scale }
         val c = centreOnScreen(row)
         // Fingers 120 px apart (well under the platform scale detector's ~27 mm), spread up and down.
         touch.pinch(c[0], c[1], 120f, 900f, vertical = true)
         Thread.sleep(300)
         assertEquals("the list stays put", offset, onMain { list.computeVerticalScrollOffset() })
-        assertTrue("zoom $zoom -> ${onMain { row.zoomLevel }}", onMain { row.zoomLevel } > zoom * 2.0)
+        assertTrue("zoom $zoom -> ${onMain { row.scale }}", onMain { row.scale } > zoom * 2.0)
         assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
     }
 

@@ -69,6 +69,11 @@ jobs:
       - name: Parity lint of the Swift core
         run: python3 tools/check-parity.py
 
+      # README.md's table of diagram families lists exactly the families of DiagramFamily (both
+      # languages) with each corpus's current agreement with Mermaid. A second.
+      - name: README family table matches the registry and the corpus
+        run: python3 tools/readme-families.py --check
+
       # Also runs the map's guards: an unmapped core file warns (and runs everything), a family's file
       # that uses another family's code without a `uses` entry fails this job.
       - name: Select the jobs this change needs
@@ -299,6 +304,13 @@ jobs:
         run: >-
           ./gradlew :merfolk-android:check :merfolk-compose:check :demo:check
           publishAllPublicationsToStagingRepository --console=plain
+
+      # Every module's POM, module metadata, archives and checksums are there, the POMs have what the
+      # Maven Central Portal asks for, and every jar and AAR carries the licences and the third-party
+      # notices under META-INF/merfolk/ (docs/RELEASING.md).
+      - name: Check the staging repository
+        if: needs.changes.outputs.android == 'true'
+        run: python3 ../tools/release/check-bundle.py
 
       # The golden images only: the renderer's (conformance/render/) and the views' (MermaidView and
       # Mermaid(), through the core).

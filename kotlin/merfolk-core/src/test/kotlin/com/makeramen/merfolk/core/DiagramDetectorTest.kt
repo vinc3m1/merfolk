@@ -77,13 +77,22 @@ class DiagramDetectorTest {
         assertNull(result.model)
         assertEquals(1, result.diagnostics.size)
         val d = result.diagnostics[0]
-        assertEquals(DiagnosticCode.NOT_A_FLOWCHART, d.code)
+        assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, d.code)
         assertEquals(Severity.ERROR, d.severity)
         assertEquals("Info diagrams are not supported yet (Mermaid diagram type 'info')", d.message)
         assertEquals(0, d.range.start)
         assertEquals(4, d.range.end)
-        // No detector: the flowchart parser's message, as before families.
-        assertEquals("Expected a 'flowchart' or 'graph' header; found 'flow TD'", Merfolk().parse("flow TD\nA").diagnostics[0].message)
+        // No detector: an unknown diagram type, or an empty source; neither is called a flowchart.
+        assertEquals(
+            "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'flow TD'",
+            Merfolk().parse("flow TD\nA").diagnostics[0].message,
+        )
+        assertEquals(
+            "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'",
+            Merfolk().parse("  \n").diagnostics[0].message,
+        )
+        // Mermaid reads `graphs` as a flowchart (a prefix), whose header is then malformed.
+        assertEquals("Expected a 'flowchart' or 'graph' header; found 'graphs TD'", Merfolk().parse("graphs TD\nA").diagnostics[0].message)
     }
 
     @Test

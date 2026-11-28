@@ -1,0 +1,39 @@
+# Dependency updates: weekly pull requests, grouped, for Gradle, Swift and GitHub Actions.
+#
+# The published modules' runtime dependencies are floors, not "latest": raising one raises the
+# compileSdk, Android Gradle plugin or Kotlin version every app needs (docs/RELEASING.md,
+# kotlin/gradle/libs.versions.toml). Dependabot leaves those alone; raise them by hand, on purpose,
+# with a CHANGELOG line. The Mermaid oracle (tools/oracle) pins mermaid@12.2.0 on purpose and is not
+# listed here.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /kotlin
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Floors of the published AARs: apps on compileSdk 35 and AGP 8.6 must keep building.
+      - dependency-name: androidx.core:core-ktx
+      - dependency-name: androidx.customview:customview
+      - dependency-name: androidx.compose:compose-bom
+      # The newest built on the Kotlin 2.1 standard library (the kotlin-floor).
+      - dependency-name: org.jetbrains.kotlinx:kotlinx-coroutines-*
+    groups:
+      # Test, build and tooling dependencies move together.
+      build-and-test:
+        patterns: ["*"]
+
+  # Package.swift has no dependencies today; this watches for any that are added.
+  - package-ecosystem: swift
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

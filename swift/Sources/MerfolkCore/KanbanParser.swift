@@ -429,7 +429,7 @@ final class KanbanParser {
         }
         idCount[keyUnits] = seen
         let label = f?.label ?? utf16String(descr)
-        let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)))
+        let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)), ctx.control)
         let item = KanbanItem(
             id, elementId, label, drawn.text, drawn.spans, level, f?.ticket, f?.priority, f?.assigned, f?.icon, nil,
             ctx.range(nodeStart, nodeEnd)

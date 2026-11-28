@@ -137,6 +137,15 @@ public class TooLarge(public val items: Long, public val limit: Int)
 public object LayoutValidation {
     /** Largest accepted size or spacing, in points (native architecture doc, section 10). */
     public const val MAX_SIZE: Double = 1_000_000.0
+
+    /**
+     * How a layout's error starts when its input was valid but too large (a size past [MAX_SIZE], or
+     * more items than the layout takes): an `MF3006` for the host, not a bug.
+     */
+    internal const val TOO_LARGE: String = "too large to lay out: "
+
+    /** Whether a layout [error] says the input was only too large ([TOO_LARGE]). */
+    internal fun isTooLarge(error: String?): Boolean = error != null && error.startsWith(TOO_LARGE)
 }
 
 @MerfolkInternal

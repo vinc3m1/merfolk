@@ -1,7 +1,7 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
-import androidx.compose.ui.test.onChild
-import com.makeramen.merfolk.android.MermaidAdaptation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +18,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -25,13 +26,16 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.core.MerfolkInternal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -59,10 +63,10 @@ class MermaidComposeZoomTest {
             Column(Modifier.padding(16.dp)) {
                 Mermaid(
                     source = source,
-                    style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                    style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
                     zoom = zoom,
                     // As authored, so that it is wider than a phone and pans.
-                    adaptation = MermaidAdaptation.AsAuthored,
+                    options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                     onTap = { tapped = it },
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),
@@ -77,11 +81,14 @@ class MermaidComposeZoomTest {
 
     private fun maxScrollX(): Float = diagramNode.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].maxValue()
 
-    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot.width
+    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode().boundsInRoot.width
+
+    /** A node's semantics description: its label, then its role (Compose has no role description). */
+    private fun node(label: String): String = "$label, node"
 
     /** The centre of an element's semantics box, in the diagram's own coordinates. */
     private fun centreOf(label: String): Offset {
-        val box = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot
+        val box = rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         return Offset(box.center.x - root.left, box.center.y - root.top)
     }
@@ -161,13 +168,13 @@ class MermaidComposeZoomTest {
     @Test
     fun withGesturesOffTheWholeDiagramShowsAndATapIsImmediate() {
         setUp()
-        rule.runOnIdle { zoom = MermaidZoom.Fixed }
+        rule.runOnIdle { zoom = MermaidZoom.FIXED }
         rule.waitForIdle()
         // No pan, no scroll range, no zoom actions.
         val config = diagramNode.fetchSemanticsNode().config
         assertNull(config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange))
         assertNull(config.getOrNull(SemanticsActions.CustomActions))
-        val box = rule.onNodeWithContentDescription("Request").fetchSemanticsNode().boundsInRoot
+        val box = rule.onNodeWithContentDescription(node("Request")).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         diagramNode.performTouchInput { click(Offset(box.center.x - root.left, box.center.y - root.top)) }
         rule.runOnIdle { assertEquals("node:A", tapped?.id) }
@@ -182,7 +189,7 @@ class MermaidComposeZoomTest {
         assertTrue(widthOf("Validate") > validate * 2f)
         // A different chart (not a continuation) starts again from its own fit...
         rule.runOnIdle { source = Samples.all[1].source }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Zed").fetchSemanticsNode() }.isFailure }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Zed")).fetchSemanticsNode() }.isFailure }
         rule.waitForIdle()
         assertEquals(validate, widthOf("Validate"), 1f)
         // ...and the gestures drive the new transform, not the one before the reset.
@@ -206,7 +213,7 @@ class MermaidComposeZoomTest {
         setUp()
         val actions = diagramNode.fetchSemanticsNode().config[SemanticsActions.CustomActions]
         val zoomIn = actions.first { it.label == "Zoom in" }
-        assertEquals(4.0, MermaidZoom().maxZoom, 0.0)
+        assertEquals(4.0, MermaidZoom().maxScale, 0.0)
         repeat(6) {
             rule.runOnIdle { zoomIn.action() }
             rule.mainClock.advanceTimeBy(1_000)
@@ -220,6 +227,6 @@ class MermaidComposeZoomTest {
         }
         // Before the boxes were clipped, measuring this one threw (Constraints cannot hold its size).
         val edge = (state as MermaidState.Ready).diagram.elements.first { it.id.startsWith("edge:C59->K54") }
-        assertTrue(rule.onNodeWithContentDescription(edge.label).fetchSemanticsNode().boundsInRoot.width > 0f)
+        assertTrue(rule.onNodeWithContentDescription("${edge.label}, connection").fetchSemanticsNode().boundsInRoot.width > 0f)
     }
 }

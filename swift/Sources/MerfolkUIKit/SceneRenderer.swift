@@ -14,20 +14,22 @@ import UIKit
 /// ranges with the measurer's fonts, and is never re-wrapped. Styled runs and right-to-left
 /// paragraphs come from the same attributed string the measurer used, and a `CTLine` is placed by
 /// its left edge in either direction. Colours are looked up in the light or dark palette (with the
-/// style's host colours) on every draw, so a scheme or colour change is a repaint; paths and lines
-/// are built once per
-/// diagram and reused. Rounded rectangles use iOS's continuous corners (theming doc, section 2).
+/// style's host colours) on every draw, so a scheme or colour change is a repaint. Rounded rectangles
+/// use iOS's continuous corners (theming doc, section 2).
 ///
-/// Not thread-safe (it caches CoreText layout objects, which stay on the thread that made them):
-/// use one renderer per view, on one thread.
-public final class SceneRenderer {
-    public let measurer: CoreTextMeasurer
+/// Paths and lines are built once per scene: a view's diagrams come with them, built off the main
+/// thread with the scene by the measurer that measured it (so a diagram laid out before a text-size
+/// change still draws with its own fonts until the new one arrives); any other diagram is prepared on
+/// its first draw. Only the ops that reach the context's clip are drawn, so a zoomed-in or very tall
+/// diagram costs what shows of it.
+///
+/// Not thread-safe (it caches resolved colours): use one renderer per view, on one thread.
+/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
+package final class SceneRenderer {
+    package let measurer: CoreTextMeasurer
+    /// The last diagram this renderer prepared itself (one that came without its preparation), and that preparation.
+    private weak var preparedFor: MermaidDiagram?
     private var prepared: PreparedScene?
-    /// A diagram's pinned header, prepared on first use.
-    private var preparedSticky: PreparedScene?
-    /// A diagram's pinned column and its corner, prepared on first use.
-    private var preparedColumn: PreparedScene?
-    private var preparedCorner: PreparedScene?
     // Resolved colours for the last two palettes drawn with (light and dark, usually).
     private var paletteA: Palette?
     private var colorsA: [ColorRef: CGColor] = [:]
@@ -45,23 +47,27 @@ public final class SceneRenderer {
     private var sourceDark = Theme.neoLite.dark
 
     /// Times a `draw` method ran, for tests.
-    public private(set) var drawCount = 0
+    package private(set) var drawCount = 0
 
-    /// Times this renderer built paths and lines for a new diagram, for tests.
-    public private(set) var prepareCount = 0
+    /// Times this renderer built paths and lines for a new diagram itself (one without its
+    /// preparation), for tests.
+    package private(set) var prepareCount = 0
 
-    public init(measurer: CoreTextMeasurer) {
+    /// Ops drawn by the last `draw` (those inside the clip), for tests.
+    package private(set) var lastDrawnOps = 0
+
+    package init(measurer: CoreTextMeasurer) {
         self.measurer = measurer
     }
 
     /// Draws `diagram` with the scene's dark palette when `dark`, else its light one.
-    public func draw(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool) {
+    package func draw(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool) {
         draw(diagram, in: context, palette: dark ? diagram.scene.dark : diagram.scene.light)
     }
 
     /// Draws `diagram` with `style`'s colours for the light or `dark` scheme: neo-lite's, with
     /// `MermaidStyle.colors` applied. A colour change is a repaint: the scene and its paths are reused.
-    public func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
+    package func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
         draw(diagram, in: context, palette: palette(style, dark: dark, diagram: diagram))
     }
 
@@ -94,14 +100,14 @@ public final class SceneRenderer {
         drawCount += 1
         MermaidDebug.counters.withLock { $0.draws += 1 }
         let p = prepare(diagram)
-        drawPrepared(p.ops, in: context, palette: palette)
+        lastDrawnOps = drawPrepared(p.ops, in: context, palette: palette)
     }
 
     /// How far down, in diagram points, `diagram`'s pinned header (a sequence diagram's participant row,
     /// a Gantt chart's axis on a phone) is drawn so it shows at `visibleTop` (view points) with the
     /// diagram placed by `fit`, or 0 when its own row is in sight or it has none. It stops when the
     /// diagram's bottom comes up to it.
-    public func stickyShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleTop: CGFloat) -> CGFloat {
+    package func stickyShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleTop: CGFloat) -> CGFloat {
         guard let sticky = diagram.scene.stickyHeader else { return 0 }
         return Self.pin(sticky.top, sticky.bottom, diagram.scene.height, origin: fit.offsetY, scale: fit.scale, visible: visibleTop)
     }
@@ -110,7 +116,7 @@ public final class SceneRenderer {
     /// phone) is drawn so it shows at `visibleLeft` (view points) with the diagram placed by `fit`, or 0
     /// when its own column is in sight or it has none. It stops when the diagram's right edge comes up
     /// to it.
-    public func stickyColumnShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleLeft: CGFloat) -> CGFloat {
+    package func stickyColumnShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleLeft: CGFloat) -> CGFloat {
         guard let column = diagram.scene.stickyColumn else { return 0 }
         return Self.pin(column.left, column.right, diagram.scene.width, origin: fit.offsetX, scale: fit.scale, visible: visibleLeft)
     }
@@ -132,14 +138,13 @@ public final class SceneRenderer {
     /// view (`height` points), moving up and down with the diagram placed by `fit`; then the corner
     /// where it meets the pinned header, `headerShift` points down (``stickyShift(_:fit:visibleTop:)``),
     /// so draw it after ``drawStickyHeader(_:in:style:dark:fit:shift:width:)``. `context` is in the view's points.
-    public func drawStickyColumn(
+    package func drawStickyColumn(
         _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat,
         headerShift: CGFloat, height: CGFloat
     ) {
         guard let column = diagram.scene.stickyColumn, shift > 0, fit.scale > 0 else { return }
         let palette = self.palette(style, dark: dark, diagram: diagram)
-        let ops = prepared(column.ops, for: diagram, cache: &preparedColumn)
-        let corner = prepared(column.corner, for: diagram, cache: &preparedCorner)
+        let p = prepare(diagram)
         context.saveGState()
         defer { context.restoreGState() }
         context.translateBy(x: fit.offsetX, y: fit.offsetY)
@@ -151,39 +156,20 @@ public final class SceneRenderer {
             context.setFillColor(Self.cgColor(c))
             context.fill(CGRect(x: CGFloat(column.left), y: top, width: CGFloat(column.right - column.left), height: bottom - top))
         }
-        drawPrepared(ops, in: context, palette: palette)
+        drawPrepared(p.column, in: context, palette: palette)
         context.translateBy(x: 0, y: headerShift)
-        drawPrepared(corner, in: context, palette: palette)
-    }
-
-    /// `ops` prepared for `diagram`, from `cache` when it holds them.
-    private func prepared(_ ops: [DrawOp], for diagram: MermaidDiagram, cache: inout PreparedScene?) -> [PreparedOp] {
-        if let cached = cache, cached.diagram === diagram { return cached.ops }
-        var out: [PreparedOp] = []
-        var fonts: [FontKey: CTFont] = [:]
-        flatten(ops, &out, &fonts)
-        cache = PreparedScene(diagram: diagram, ops: out)
-        return out
+        drawPrepared(p.corner, in: context, palette: palette)
     }
 
     /// Draws `diagram`'s pinned header `shift` diagram points below its own place (``stickyShift(_:fit:visibleTop:)``),
     /// over a band of the background colour as wide as the view (`width` points), moving sideways with
     /// the diagram placed by `fit`. `context` is in the view's points.
-    public func drawStickyHeader(
+    package func drawStickyHeader(
         _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat, width: CGFloat
     ) {
         guard let sticky = diagram.scene.stickyHeader, shift > 0, fit.scale > 0 else { return }
         let palette = self.palette(style, dark: dark, diagram: diagram)
-        let ops: [PreparedOp]
-        if let cached = preparedSticky, cached.diagram === diagram {
-            ops = cached.ops
-        } else {
-            var out: [PreparedOp] = []
-            var fonts: [FontKey: CTFont] = [:]
-            flatten(sticky.ops, &out, &fonts)
-            preparedSticky = PreparedScene(diagram: diagram, ops: out)
-            ops = out
-        }
+        let ops = prepare(diagram).sticky
         context.saveGState()
         defer { context.restoreGState() }
         context.translateBy(x: fit.offsetX, y: fit.offsetY)
@@ -198,15 +184,22 @@ public final class SceneRenderer {
         drawPrepared(ops, in: context, palette: palette)
     }
 
-    private func drawPrepared(_ ops: [PreparedOp], in context: CGContext, palette: Palette) {
+    /// Draws the ops of `ops` that reach the context's clip; returns how many.
+    @discardableResult
+    private func drawPrepared(_ ops: [PreparedScene.Op], in context: CGContext, palette: Palette) -> Int {
         let slotB = useSlotB(palette)
         context.saveGState()
         defer { context.restoreGState() }
         context.setLineJoin(.miter)
         context.setLineCap(.butt)
         context.setMiterLimit(4)  // SVG's default
+        // The clip in diagram points: an op wholly outside it draws nothing, so it is skipped.
+        let clip = context.boundingBoxOfClipPath
+        var drawn = 0
         for op in ops {
-            switch op {
+            guard op.bounds.intersects(clip) else { continue }
+            drawn += 1
+            switch op.kind {
             case .shape(let shape):
                 if let fill = shape.fill, let color = color(fill, palette, slotB), color.alpha > 0 {
                     context.setFillColor(color)
@@ -255,31 +248,32 @@ public final class SceneRenderer {
                 if label.rotation != nil { context.restoreGState() }
             }
         }
+        return drawn
     }
 
     /// The colour for the view background: the palette's `background` token.
-    public func backgroundColor(for diagram: MermaidDiagram, dark: Bool) -> CGColor? {
+    package func backgroundColor(for diagram: MermaidDiagram, dark: Bool) -> CGColor? {
         let palette = dark ? diagram.scene.dark : diagram.scene.light
         return palette.color(Tokens.background).map(Self.cgColor)
     }
 
     /// `style`'s `background` colour for the light or `dark` scheme.
-    public func backgroundColor(_ style: MermaidStyle, dark: Bool) -> CGColor? {
+    package func backgroundColor(_ style: MermaidStyle, dark: Bool) -> CGColor? {
         palette(style, dark: dark).color(Tokens.background).map(Self.cgColor)
     }
 
     /// Fills `rect` with the background colour.
-    public func drawBackground(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
+    package func drawBackground(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
         fillBackground(backgroundColor(for: diagram, dark: dark), context, rect)
     }
 
     /// Fills `rect` with `style`'s background colour for the light or `dark` scheme.
-    public func drawBackground(_ style: MermaidStyle, in context: CGContext, dark: Bool, rect: CGRect) {
+    package func drawBackground(_ style: MermaidStyle, in context: CGContext, dark: Bool, rect: CGRect) {
         fillBackground(backgroundColor(style, dark: dark), context, rect)
     }
 
     /// Fills `rect` with `style`'s background colour over `diagram`'s source `themeVariables`.
-    public func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
+    package func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
         let color = palette(style, dark: dark, diagram: diagram).color(Tokens.background).map { Self.cgColor($0) }
         fillBackground(color, context, rect)
     }
@@ -321,19 +315,96 @@ public final class SceneRenderer {
         return resolved
     }
 
+    /// `diagram`'s preparation: the one it came with, else this renderer's own, made on first use.
     private func prepare(_ diagram: MermaidDiagram) -> PreparedScene {
-        if let current = prepared, current.diagram === diagram { return current }
+        if let p = diagram.prepared { return p }
+        if let current = prepared, preparedFor === diagram { return current }
         prepareCount += 1
-        var ops: [PreparedOp] = []
-        var fonts: [FontKey: CTFont] = [:]
-        flatten(diagram.scene.ops, &ops, &fonts)
-        let p = PreparedScene(diagram: diagram, ops: ops)
+        let p = PreparedScene(diagram.scene, measurer: measurer)
         prepared = p
+        preparedFor = diagram
         return p
     }
 
-    private func flatten(_ ops: [DrawOp], _ out: inout [PreparedOp], _ fonts: inout [FontKey: CTFont]) {
-        // Groups nest one level in milestone 1; an explicit stack keeps deeper nesting off the call stack.
+    static func path(_ commands: [PathCommand]) -> CGPath {
+        let path = CGMutablePath()
+        for command in commands {
+            switch command {
+            case .moveTo(let x, let y): path.move(to: CGPoint(x: x, y: y))
+            case .lineTo(let x, let y): path.addLine(to: CGPoint(x: x, y: y))
+            case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
+                path.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: x1, y: y1), control2: CGPoint(x: x2, y: y2))
+            case .close: path.closeSubpath()
+            }
+        }
+        return path
+    }
+}
+
+/// A scene's paths and lines, ready to draw, for its main ops and its pinned header, column and
+/// corner. Made once per scene by the measurer that measured it (off the main thread in the views,
+/// kept with the scene in the scene cache), then only read. CoreText lines and CoreGraphics paths are
+/// immutable once made, and safe to draw from any thread.
+package final class PreparedScene: @unchecked Sendable {
+    // @unchecked: every field is a let of immutable CoreText and CoreGraphics objects, never changed after init.
+    let ops: [Op]
+    let sticky: [Op]
+    let column: [Op]
+    let corner: [Op]
+
+    init(_ scene: Scene, measurer: CoreTextMeasurer) {
+        var fonts: [FontKey: CTFont] = [:]
+        ops = Self.flatten(scene.ops, measurer, &fonts)
+        sticky = Self.flatten(scene.stickyHeader?.ops ?? [], measurer, &fonts)
+        column = Self.flatten(scene.stickyColumn?.ops ?? [], measurer, &fonts)
+        corner = Self.flatten(scene.stickyColumn?.corner ?? [], measurer, &fonts)
+    }
+
+    /// One draw op ready for the context, with the box (diagram points) it can paint in, for culling.
+    struct Op {
+        let kind: Kind
+        let bounds: CGRect
+    }
+
+    enum Kind {
+        case shape(Shape)
+        case text(Text)
+    }
+
+    struct Shape {
+        let path: CGPath
+        let fill: ColorRef?
+        let stroke: Stroke?
+        let dash: [CGFloat]
+
+        init(path: CGPath, fill: ColorRef?, stroke: Stroke?) {
+            self.path = path
+            self.fill = fill
+            self.stroke = stroke
+            self.dash = stroke.map { $0.dash.map { CGFloat($0) } } ?? []
+        }
+    }
+
+    struct Line {
+        let line: CTLine
+        let origin: CGPoint
+    }
+
+    struct Text {
+        let color: ColorRef
+        let lines: [Line]
+        /// A turned label (a git graph's commit ids): degrees clockwise on screen about a pivot.
+        let rotation: TextRotation?
+    }
+
+    private struct FontKey: Hashable {
+        let size: Double
+        let weight: Int
+    }
+
+    private static func flatten(_ ops: [DrawOp], _ measurer: CoreTextMeasurer, _ fonts: inout [FontKey: CTFont]) -> [Op] {
+        var out: [Op] = []
+        // Groups nest; an explicit stack keeps deep nesting off the call stack.
         var stack: [(ops: [DrawOp], index: Int)] = [(ops, 0)]
         while var top = stack.popLast() {
             guard top.index < top.ops.count else { continue }
@@ -344,7 +415,8 @@ public final class SceneRenderer {
             case .group(let group):
                 stack.append((group.ops, 0))
             case .path(let path):
-                out.append(.shape(PreparedShape(path: Self.path(path.commands), fill: path.fill, stroke: path.stroke)))
+                let cgPath = SceneRenderer.path(path.commands)
+                out.append(Op(kind: .shape(Shape(path: cgPath, fill: path.fill, stroke: path.stroke)), bounds: outset(cgPath.boundingBoxOfPath, path.stroke)))
             case .rect(let rect):
                 let box = CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
                 let cgPath: CGPath
@@ -354,17 +426,46 @@ public final class SceneRenderer {
                 } else {
                     cgPath = CGPath(rect: box, transform: nil)
                 }
-                out.append(.shape(PreparedShape(path: cgPath, fill: rect.fill, stroke: rect.stroke)))
+                out.append(Op(kind: .shape(Shape(path: cgPath, fill: rect.fill, stroke: rect.stroke)), bounds: outset(box, rect.stroke)))
             case .ellipse(let e):
                 let box = CGRect(x: e.centerX - e.radiusX, y: e.centerY - e.radiusY, width: e.radiusX * 2.0, height: e.radiusY * 2.0)
-                out.append(.shape(PreparedShape(path: CGPath(ellipseIn: box, transform: nil), fill: e.fill, stroke: e.stroke)))
+                out.append(Op(kind: .shape(Shape(path: CGPath(ellipseIn: box, transform: nil), fill: e.fill, stroke: e.stroke)), bounds: outset(box, e.stroke)))
             case .text(let text):
-                out.append(.text(prepareText(text, &fonts)))
+                out.append(Op(kind: .text(prepareText(text, measurer, &fonts)), bounds: textBounds(text)))
             }
         }
+        return out
     }
 
-    private func prepareText(_ text: DrawOp.Text, _ fonts: inout [FontKey: CTFont]) -> PreparedText {
+    /// `b` grown by what a stroke can paint outside the outline: half its width, as far as a miter at
+    /// SVG's limit of 4 (twice the width), and a point for anti-aliasing.
+    private static func outset(_ b: CGRect, _ stroke: Stroke?) -> CGRect {
+        let w: CGFloat = if let stroke, stroke.width > 0 { CGFloat(stroke.width * 2.0) } else { 0 }
+        return b.insetBy(dx: -(w + 1), dy: -(w + 1))
+    }
+
+    /// Where `text` can paint: its box, grown by a font size each way for glyphs that overhang it
+    /// (italics, a hyphen); a turned label, the square about its pivot that holds the box turned any way.
+    private static func textBounds(_ text: DrawOp.Text) -> CGRect {
+        let pad = text.size + 2.0
+        let box = text.box
+        guard let turn = text.rotation else {
+            return CGRect(x: box.x - pad, y: box.y - pad, width: box.width + 2 * pad, height: box.height + 2 * pad)
+        }
+        var r = 0.0
+        for cx in [box.x, box.x + box.width] {
+            for cy in [box.y, box.y + box.height] {
+                let dx = cx - turn.pivotX
+                let dy = cy - turn.pivotY
+                let d = (dx * dx + dy * dy).squareRoot()
+                if d > r { r = d }
+            }
+        }
+        let reach = r + pad
+        return CGRect(x: turn.pivotX - reach, y: turn.pivotY - reach, width: 2 * reach, height: 2 * reach)
+    }
+
+    private static func prepareText(_ text: DrawOp.Text, _ measurer: CoreTextMeasurer, _ fonts: inout [FontKey: CTFont]) -> Text {
         let fontKey = FontKey(size: text.size, weight: text.weight)
         let font: CTFont
         if let cached = fonts[fontKey] {
@@ -383,7 +484,7 @@ public final class SceneRenderer {
         }
         let typesetter = CTTypesetterCreateWithAttributedString(string)
         let units = Array(text.text.utf16)
-        var lines: [PreparedLine] = []
+        var lines: [Line] = []
         lines.reserveCapacity(text.lines.count)
         for line in text.lines {
             // Trailing spaces draw nothing and are not in the measured width; draw the same visible run.
@@ -401,64 +502,9 @@ public final class SceneRenderer {
                 CFAttributedStringSetAttribute(hyphenated, CFRange(location: at, length: 1), kCTFontAttributeName, font)
                 ctLine = CTLineCreateWithAttributedString(hyphenated)
             }
-            lines.append(PreparedLine(line: ctLine, origin: CGPoint(x: line.x, y: line.baseline)))
+            lines.append(Line(line: ctLine, origin: CGPoint(x: line.x, y: line.baseline)))
         }
-        return PreparedText(color: text.color, lines: lines, rotation: text.rotation)
-    }
-
-    static func path(_ commands: [PathCommand]) -> CGPath {
-        let path = CGMutablePath()
-        for command in commands {
-            switch command {
-            case .moveTo(let x, let y): path.move(to: CGPoint(x: x, y: y))
-            case .lineTo(let x, let y): path.addLine(to: CGPoint(x: x, y: y))
-            case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
-                path.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: x1, y: y1), control2: CGPoint(x: x2, y: y2))
-            case .close: path.closeSubpath()
-            }
-        }
-        return path
-    }
-
-    private struct FontKey: Hashable {
-        let size: Double
-        let weight: Int
-    }
-
-    private struct PreparedShape {
-        let path: CGPath
-        let fill: ColorRef?
-        let stroke: Stroke?
-        let dash: [CGFloat]
-
-        init(path: CGPath, fill: ColorRef?, stroke: Stroke?) {
-            self.path = path
-            self.fill = fill
-            self.stroke = stroke
-            self.dash = stroke.map { $0.dash.map { CGFloat($0) } } ?? []
-        }
-    }
-
-    private struct PreparedLine {
-        let line: CTLine
-        let origin: CGPoint
-    }
-
-    private struct PreparedText {
-        let color: ColorRef
-        let lines: [PreparedLine]
-        /// A turned label (a git graph's commit ids): degrees clockwise on screen about a pivot.
-        let rotation: TextRotation?
-    }
-
-    private enum PreparedOp {
-        case shape(PreparedShape)
-        case text(PreparedText)
-    }
-
-    private struct PreparedScene {
-        let diagram: MermaidDiagram
-        let ops: [PreparedOp]
+        return Text(color: text.color, lines: lines, rotation: text.rotation)
     }
 }
 #endif

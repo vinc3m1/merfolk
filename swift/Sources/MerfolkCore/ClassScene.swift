@@ -240,17 +240,22 @@ enum ClassScene {
         return out
     }
 
-    /// A class's element style: its classDefs' declarations, by its CSS classes, then its own.
-    private static func classStyle(_ model: ClassModel, _ c: ClassNodeModel) -> ResolvedStyle {
-        var declarations: [String] = []
-        for name in split(c.cssClasses, " ") {
+    /// Each CSS class's declarations: every classDef of that name's, split at commas.
+    private static func classStyles(_ model: ClassModel) -> ClassStyleCache {
+        ClassStyleCache { name in
+            var declarations: [String] = []
             for def in model.classDefs where def.id.utf16.elementsEqual(name.utf16) {
                 for s in def.styles { declarations.append(contentsOf: split(s, ",")) }
             }
+            return declarations
         }
-        declarations.append(contentsOf: c.styles)
-        if declarations.isEmpty { return .none }
-        return ElementStyles.resolve(declarations)
+    }
+
+    /// A class's element style: its classDefs' declarations, by its CSS classes (`classes`), then its own.
+    private static func classStyle(_ c: ClassNodeModel, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = ResolvedStyle.none
+        for name in split(c.cssClasses, " ") { style = ElementStyles.merge(style, classes.of(name)) }
+        return ElementStyles.merge(style, ElementStyles.resolve(c.styles))
     }
 
     private static func measure(_ model: ClassModel, _ graph: Graph, _ measurer: any TextMeasurer, _ theme: Theme) -> Measured {
@@ -270,6 +275,7 @@ enum ClassScene {
         }
         var texts: [Texts] = []
         texts.reserveCapacity(graph.nodes.count)
+        let classes = classStyles(model)
         for node in graph.nodes {
             let t = Texts()
             t.fontSize = size
@@ -278,7 +284,7 @@ enum ClassScene {
                 if !node.label.isEmpty { t.label = add(TextRequest(node.label, size: size)) }
             case classKind:
                 let c = model.classes[node.index]
-                let style = classStyle(model, c)
+                let style = classStyle(c, classes)
                 t.style = style
                 let fontSize = style.fontSize ?? size
                 t.fontSize = fontSize
@@ -812,6 +818,21 @@ enum ClassScene {
     private static let noRange = SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
 
     /// `ClassFamily.scene`.
+    /// From the start of the earliest class, relation or note to the end of the latest: an `MF3006`'s range.
+    private static func diagramRange(_ model: ClassModel) -> SourceRange {
+        var first: SourceRange?
+        var last: SourceRange?
+        func add(_ r: SourceRange) {
+            if first == nil || r.start < (first?.start ?? 0) { first = r }
+            if last == nil || r.end > (last?.end ?? 0) { last = r }
+        }
+        for c in model.classes { add(c.range) }
+        for r in model.relations { add(r.range) }
+        for n in model.notes { add(n.range) }
+        guard let f = first, let l = last else { return noRange }
+        return SourceRange(start: f.start, end: l.end, startLine: f.startLine, startColumn: f.startColumn, endLine: l.endLine, endColumn: l.endColumn)
+    }
+
     static func scene(
         _ model: ClassModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport, policy: LayoutPolicy,
         prior: AdaptationDecision?
@@ -824,7 +845,7 @@ enum ClassScene {
                     Diagnostic(
                         code: .tooLargeToLayOut, severity: .error,
                         message: "The diagram has \(graph.nodes.count + graph.edges.count) classes, notes, namespaces and relations to lay out; the limit is \(PeleLayout.maxItems)",
-                        range: noRange
+                        range: diagramRange(model)
                     )
                 ]
             )
@@ -873,7 +894,7 @@ enum ClassScene {
         }
         guard let drawn = chosen else {
             if control.stopReason != nil || error == "stopped" { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-            return SceneResult(nil, [Merfolk.internalErrorDiagnostic(error ?? "layout failed")])
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error, diagramRange(model))])
         }
         var adaptations: [String] = []
         if drawn.tight { adaptations.append(Adaptations.compactSpacing) }

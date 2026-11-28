@@ -498,7 +498,7 @@ internal object Fixtures {
         return JsonObject(
             mapOf(
                 "step" to JsonString("render"),
-                "isFinal" to JsonBool(r.isFinal),
+                "isFinal" to JsonBool(r.isComplete),
                 "cut" to Json.integer(r.source.length),
                 "statements" to Json.integer(r.parse.statements.size),
                 "direction" to (if (direction == null) JsonNull else JsonString(direction.name)),

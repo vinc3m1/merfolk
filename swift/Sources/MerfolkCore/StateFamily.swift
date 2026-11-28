@@ -46,7 +46,7 @@ enum StateFamily {
         let outcome = StateLayout.layout(model, measurer, theme, control, direction)
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         guard var laidOut = outcome.laidOut else {
-            return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")])
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(outcome.error, diagramRange(model))])
         }
         var layouts = 1
         var adaptations: [String] = []

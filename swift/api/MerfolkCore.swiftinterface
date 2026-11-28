@@ -476,7 +476,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public var description: Swift::String {
     get
   }
-  public static let notAFlowchart: MerfolkCore::DiagnosticCode
+  public static let unknownDiagramType: MerfolkCore::DiagnosticCode
   public static let invalidDirection: MerfolkCore::DiagnosticCode
   public static let unexpectedToken: MerfolkCore::DiagnosticCode
   public static let unrecognizedText: MerfolkCore::DiagnosticCode
@@ -502,6 +502,8 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let tooManySubgraphs: MerfolkCore::DiagnosticCode
   public static let tooManyMessages: MerfolkCore::DiagnosticCode
   public static let tooManyMembers: MerfolkCore::DiagnosticCode
+  public static let labelTooLong: MerfolkCore::DiagnosticCode
+  public static let deadlineExceeded: MerfolkCore::DiagnosticCode
   public static let invalidThemeColor: MerfolkCore::DiagnosticCode
   public static let invalidStyleValue: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
@@ -540,6 +542,137 @@ public struct Diagnostic : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
   public static func == (a: MerfolkCore::Diagnostic, b: MerfolkCore::Diagnostic) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct DiagramType : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let name: Swift::String
+  public init(_ name: Swift::String)
+  public var displayName: Swift::String {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (lhs: MerfolkCore::DiagramType, rhs: MerfolkCore::DiagramType) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public static let flowchart: MerfolkCore::DiagramType
+  public static let sequence: MerfolkCore::DiagramType
+  public static let state: MerfolkCore::DiagramType
+  public static let classDiagram: MerfolkCore::DiagramType
+  public static let er: MerfolkCore::DiagramType
+  public static let pie: MerfolkCore::DiagramType
+  public static let gantt: MerfolkCore::DiagramType
+  public static let mindmap: MerfolkCore::DiagramType
+  public static let timeline: MerfolkCore::DiagramType
+  public static let gitGraph: MerfolkCore::DiagramType
+  public static let journey: MerfolkCore::DiagramType
+  public static let quadrant: MerfolkCore::DiagramType
+  public static let xyChart: MerfolkCore::DiagramType
+  public static let radar: MerfolkCore::DiagramType
+  public static let sankey: MerfolkCore::DiagramType
+  public static let block: MerfolkCore::DiagramType
+  public static let packet: MerfolkCore::DiagramType
+  public static let architecture: MerfolkCore::DiagramType
+  public static let kanban: MerfolkCore::DiagramType
+  public static let requirement: MerfolkCore::DiagramType
+  public static let c4: MerfolkCore::DiagramType
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+@_spi(Preview) extension MerfolkCore::DiagramModel {
+  @_spi(Preview) public var diagramType: MerfolkCore::DiagramType {
+    @_spi(Preview) get
+  }
+}
+public struct ElementRole : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let name: Swift::String
+  public init(_ name: Swift::String)
+  public var displayName: Swift::String {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (lhs: MerfolkCore::ElementRole, rhs: MerfolkCore::ElementRole) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public static let node: MerfolkCore::ElementRole
+  public static let edge: MerfolkCore::ElementRole
+  public static let subgraph: MerfolkCore::ElementRole
+  public static let participant: MerfolkCore::ElementRole
+  public static let message: MerfolkCore::ElementRole
+  public static let note: MerfolkCore::ElementRole
+  public static let block: MerfolkCore::ElementRole
+  public static let box: MerfolkCore::ElementRole
+  public static let state: MerfolkCore::ElementRole
+  public static let transition: MerfolkCore::ElementRole
+  public static let compositeState: MerfolkCore::ElementRole
+  public static let `class`: MerfolkCore::ElementRole
+  public static let interface: MerfolkCore::ElementRole
+  public static let relation: MerfolkCore::ElementRole
+  public static let namespace: MerfolkCore::ElementRole
+  public static let link: MerfolkCore::ElementRole
+  public static let entity: MerfolkCore::ElementRole
+  public static let relationship: MerfolkCore::ElementRole
+  public static let requirement: MerfolkCore::ElementRole
+  public static let element: MerfolkCore::ElementRole
+  public static let boundary: MerfolkCore::ElementRole
+  public static let rel: MerfolkCore::ElementRole
+  public static let slice: MerfolkCore::ElementRole
+  public static let task: MerfolkCore::ElementRole
+  public static let section: MerfolkCore::ElementRole
+  public static let period: MerfolkCore::ElementRole
+  public static let event: MerfolkCore::ElementRole
+  public static let actor: MerfolkCore::ElementRole
+  public static let quadrant: MerfolkCore::ElementRole
+  public static let point: MerfolkCore::ElementRole
+  public static let axis: MerfolkCore::ElementRole
+  public static let value: MerfolkCore::ElementRole
+  public static let line: MerfolkCore::ElementRole
+  public static let curve: MerfolkCore::ElementRole
+  public static let field: MerfolkCore::ElementRole
+  public static let commit: MerfolkCore::ElementRole
+  public static let branch: MerfolkCore::ElementRole
+  public static let service: MerfolkCore::ElementRole
+  public static let group: MerfolkCore::ElementRole
+  public static let column: MerfolkCore::ElementRole
+  public static let card: MerfolkCore::ElementRole
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct DiagramSummary : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let type: MerfolkCore::DiagramType
+  public let counts: [MerfolkCore::DiagramSummary.MerfolkCore::Count]
+  public init(type: MerfolkCore::DiagramType, counts: [MerfolkCore::DiagramSummary.MerfolkCore::Count])
+  public struct Count : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+    public let role: MerfolkCore::ElementRole
+    public let count: Swift::Int
+    public let singular: Swift::String
+    public let plural: Swift::String
+    public init(role: MerfolkCore::ElementRole, count: Swift::Int, singular: Swift::String, plural: Swift::String)
+    public var text: Swift::String {
+      get
+    }
+    public var description: Swift::String {
+      get
+    }
+    public static func == (lhs: MerfolkCore::DiagramSummary.MerfolkCore::Count, rhs: MerfolkCore::DiagramSummary.MerfolkCore::Count) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public var text: Swift::String {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::DiagramSummary, b: MerfolkCore::DiagramSummary) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
     get
@@ -2155,7 +2288,7 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
 }
 @_spi(Preview) public struct StreamRequest : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let source: Swift::String
-  @_spi(Preview) public let isFinal: Swift::Bool
+  @_spi(Preview) public let isComplete: Swift::Bool
   @_spi(Preview) public let parse: MerfolkCore::ParseResult
   @_spi(Preview) public let model: MerfolkCore::DiagramModel?
   @_spi(Preview) public let diagnostics: [MerfolkCore::Diagnostic]
@@ -2170,8 +2303,8 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) final public var current: MerfolkCore::StreamRequest? {
     get
   }
-  @_spi(Preview) public init(merfolk: MerfolkCore::Merfolk = Merfolk())
-  @_spi(Preview) final public func update(_ source: Swift::String, isFinal: Swift::Bool) -> MerfolkCore::StreamStep
+  @_spi(Preview) public init(merfolk: MerfolkCore::Merfolk = Merfolk(), parse: ((Swift::String) -> MerfolkCore::ParseResult)? = nil)
+  @_spi(Preview) final public func update(_ source: Swift::String, isComplete: Swift::Bool) -> MerfolkCore::StreamStep
   @_spi(Preview) final public func reset()
   @_spi(Preview) @objc deinit
 }

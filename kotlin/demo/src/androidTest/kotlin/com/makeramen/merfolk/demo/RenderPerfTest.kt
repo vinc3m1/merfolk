@@ -1,3 +1,5 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
 import android.graphics.Bitmap
@@ -6,8 +8,8 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidRendering
-import com.makeramen.merfolk.android.MermaidStream
 import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidStream
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer

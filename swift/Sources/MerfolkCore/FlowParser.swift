@@ -339,28 +339,32 @@ final class FlowParser: ProblemSink {
     /// The source already preprocessed by `Families.parse`, or nil to preprocess it here.
     private let prepared: MermaidSource?
 
-    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control(), prepared: MermaidSource? = nil) {
+    /// False when no Mermaid detector matched the source (`Families.parse` sends it here anyway): a
+    /// missing header is then an unknown diagram type, not a malformed flowchart header.
+    private let detected: Bool
+
+    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control(), prepared: MermaidSource? = nil, detected: Bool = true) {
         self.source = Array(source.utf16)
         self.mode = mode
         self.limits = limits
         self.control = control
         self.prepared = prepared
+        self.detected = detected
     }
 
     /// The same parser over UTF-16 units `Families.parse` already has.
-    init(units source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, prepared: MermaidSource) {
+    init(units source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, prepared: MermaidSource, detected: Bool = true) {
         self.source = source
         self.mode = mode
         self.limits = limits
         self.control = control
         self.prepared = prepared
+        self.detected = detected
     }
 
     func parse() -> ParseResult {
         if source.count > limits.maxSourceLength {
-            let message = "The source is \(source.count) characters long; the limit is \(limits.maxSourceLength)"
-            let range = FlowParser.plainRange(source, limits.maxSourceLength, source.count)
-            diagnostics.append(Diagnostic(code: .sourceTooLong, severity: .error, message: message, range: range))
+            diagnostics.append(ParseContext.sourceTooLongDiagnostic(source, limits.maxSourceLength))
             return ParseResult(model: nil, diagnostics: diagnostics, statements: statements)
         }
         let s = prepared ?? MermaidSource(source)
@@ -651,13 +655,25 @@ final class FlowParser: ProblemSink {
 
     // ---- Header ----
 
+    /// `MF1001`'s message for a source without a flowchart header, `found` being its first line (cut at
+    /// 24 UTF-16 units) or nil when it is empty. With no Mermaid detector matched it is an unknown
+    /// diagram type; a source Mermaid reads as a flowchart (`graphs TD`) has a malformed header.
+    private func headerMessage(_ found: String?) -> String {
+        switch (detected, found) {
+        case (true, let found?): "Expected a 'flowchart' or 'graph' header; found '\(found)'"
+        case (true, nil): "Expected a 'flowchart' or 'graph' header; the source is empty"
+        case (false, let found?): "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '\(found)'"
+        case (false, nil): "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'"
+        }
+    }
+
     private func parseHeader() {
         let graph = peek()
         if !(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != .GRAPH {
             var end = 0
             while end < text.count - 1 && char(end) != ch("\n") { end += 1 }
-            let first = end > 0 ? "found '" + slice(0, codePointEnd(0, min(end, 24))) + "'" : "the source is empty"
-            fatal(.notAFlowchart, "Expected a 'flowchart' or 'graph' header; \(first)", 0, end, true)
+            let found: String? = end > 0 ? slice(0, codePointEnd(0, min(end, 24))) : nil
+            fatal(.unknownDiagramType, headerMessage(found), 0, end, true)
             return
         }
         consume()
@@ -1117,7 +1133,7 @@ final class FlowParser: ProblemSink {
         let styleClass = parseStyleClass()
         if failure != nil { return nil }
         if let markdown {
-            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)), control)
             return VertexRef(
                 id: id, key: key, label: drawn.text, shape: shape, start: start, end: end, markdown: markdown, spans: drawn.spans,
                 styleClass: styleClass
@@ -1627,7 +1643,7 @@ final class FlowParser: ProblemSink {
                 spans = []
                 if link.markdown, let raw {
                     let source = link.labelStart < 0 ? raw : utf16String(FlowParser.jsTrim(units(link.labelStart, link.labelEnd)))
-                    let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)))
+                    let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)), control)
                     markdown = source
                     label = drawn.text.isEmpty ? nil : drawn.text
                     spans = drawn.spans
@@ -2271,6 +2287,10 @@ final class FlowParser: ProblemSink {
     /// there: strict mode stops; lenient mode applies the indices before it and skips the rest.
     private func commitLinkStyle(_ st: StyleStatement) -> Bool {
         let interpolate = st.interpolate
+        // The declarations every named edge takes, made once: one list shared by the statement's edges,
+        // so a statement of thousands of declarations on thousands of edges costs its declarations once
+        // here and in the scene (StyleListCache).
+        var edgeList: [String]?
         for pass in 0...1 {
             if pass == 0 && interpolate == nil { continue }
             if pass == 1 && st.styles.isEmpty { continue }
@@ -2293,12 +2313,19 @@ final class FlowParser: ProblemSink {
                 if pass == 0 {
                     edgeInterpolate.checkedSet(index, interpolate, fault: &fault)
                 } else {
-                    var styles = st.styles
-                    var fill = false
-                    for d in styles where d.utf16.starts(with: "fill".utf16) {
-                        fill = true
+                    let styles: [String]
+                    if let made = edgeList {
+                        styles = made
+                    } else {
+                        var list = st.styles
+                        var fill = false
+                        for d in list where d.utf16.starts(with: "fill".utf16) {
+                            fill = true
+                        }
+                        if !fill { list.append("fill:none") }
+                        edgeList = list
+                        styles = list
                     }
-                    if !fill { styles.append("fill:none") }
                     edgeStyles.checkedSet(index, styles, fault: &fault)
                 }
             }
@@ -2384,7 +2411,7 @@ final class FlowParser: ProblemSink {
         if let label = data.label {
             if data.markdown {
                 // Kept as written, as Mermaid holds it; drawn as its Markdown says.
-                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(label))
+                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(label), control)
                 entry.label = drawn.text
                 entry.markdown = utf16String(label)
                 entry.spans = drawn.spans
@@ -2425,7 +2452,7 @@ final class FlowParser: ProblemSink {
             return
         }
         if let markdown = pendingTitleMarkdown {
-            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)), control)
             blocks.append(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
         } else {
             blocks.append(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))

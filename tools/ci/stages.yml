@@ -116,6 +116,7 @@ shared_stems:
   - Control
   - Diagnostics
   - DiagramFamily
+  - DiagramType
   - EdgeData
   - ElementStyles
   - EstimatedSize
@@ -181,6 +182,11 @@ rules:
 
   - name: documentation
     paths: ["docs/**", "**/*.md", "LICENSE-*"]
+    jobs: []
+
+  # GitHub's issue templates and Dependabot's configuration: nothing a CI job reads.
+  - name: issue templates and Dependabot
+    paths: [".github/ISSUE_TEMPLATE/**", ".github/dependabot.yml"]
     jobs: []
 
   # Anything that changes how CI or the build itself works: run everything.
@@ -314,9 +320,15 @@ rules:
     jobs: [core_kotlin, core_swift]
     families: none
 
+  # The release tools: the staging repository check runs in the Android modules job after its
+  # publishing dry run; the release workflow (.github/workflows/release.yml) runs only on tags.
+  - name: release tools
+    paths: ["tools/release/**"]
+    jobs: [android]
+
   # Run in the always-on stage-map job.
-  - name: float-ops check and parity lint
-    paths: ["tools/check-float-ops.sh", "tools/check-parity.py"]
+  - name: float-ops check, parity lint and the README family table
+    paths: ["tools/check-float-ops.sh", "tools/check-parity.py", "tools/readme-families.py"]
     jobs: []
 
   # The performance, size and coverage gates' baselines and scripts, and mutation testing's summary:

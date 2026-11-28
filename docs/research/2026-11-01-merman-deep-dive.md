@@ -1,8 +1,7 @@
 # merman deep dive: build on it, contribute, fork, or borrow?
 
 Date: 2026-11-01T17:53-08:00
-Author: research subagent
-
+Author: merfolk research notes
 ## TL;DR
 
 - **merman is real, very large and very active.** It has 34 workspace crates, about 1.35M lines of Rust (tests included), 37 Mermaid families in its "primary SVG matrix", and about 14,000 `#[test]` functions. The fixture corpus is 202 MB: 4,056 `.mmd` inputs and 3,737 pinned upstream SVGs. It is the most complete headless Mermaid implementation we know of.
@@ -20,7 +19,7 @@ Author: research subagent
 
 ## Method
 
-- Shallow clone of `main` at `e94362754` (2026-11-01 15:21 UTC) into the scratchpad. I only read it, with `grep`/`find`/`wc`/`sed`, and never built or ran it.
+- Shallow clone of `main` at `e94362754` (2026-11-01 15:21 UTC) into a scratch folder. I only read it, with `grep`/`find`/`wc`/`sed`, and never built or ran it.
 - `gh api` for repo metadata, contributors, releases, issues, PRs, branches, the DrawingList branch comparison and weekly participation stats.
 - One release asset, `merman-android-v0.9.2.aar`, was downloaded and inspected with `unzip -lv` only, to read the `.so` sizes.
 - Line counts are raw `wc -l` over `*.rs` and include comments and blank lines. "src" excludes `tests/` and `generated/` directories, but inline `#[cfg(test)]` modules are counted as src, so these numbers are approximate.

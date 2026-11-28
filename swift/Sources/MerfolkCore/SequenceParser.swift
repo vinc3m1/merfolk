@@ -617,17 +617,17 @@ final class SequenceParser {
 
     private func addMarker(_ kind: SequenceEventKind, _ actor: [UInt16]?, _ r: SourceRange) {
         events.append(Event(kind, actor, nil, [], config.wrap, r))
+        if let actor, kind == .activeStart { active[actor, default: 0] += 1 }
+        if let actor, kind == .activeEnd { active[actor, default: 0] -= 1 }
     }
+
+    /// Each participant's activations started less those ended, kept as the markers are added (only they start or end one).
+    private var active: [[UInt16]: Int] = [:] // lookup only, never iterated
 
     /// SequenceDB.activationCount: activations started on `part` less those ended.
     private func activationCount(_ part: [UInt16]) -> Int {
         if part.isEmpty { return 0 }
-        var count = 0
-        for e in events {
-            if e.kind == .activeStart && e.from == part { count += 1 }
-            if e.kind == .activeEnd && e.from == part { count -= 1 }
-        }
-        return count
+        return active[part] ?? 0
     }
 
     // MARK: autonumber

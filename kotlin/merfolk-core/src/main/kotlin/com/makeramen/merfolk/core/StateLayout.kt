@@ -130,16 +130,19 @@ internal object StateLayout {
         return c
     }
 
-    /** Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too), then its `style`s. */
-    fun styleOf(model: StateModel, node: StateNode): ResolvedStyle {
-        if (node.mermaidClasses.isEmpty() && node.styles.isEmpty()) return ResolvedStyle.NONE
+    /** Each class's declarations: every `classDef` of that name's, in order. */
+    private fun classStyles(model: StateModel): ClassStyleCache = ClassStyleCache { name ->
         val declarations = ArrayList<String>()
-        for (c in node.mermaidClasses) {
-            for (d in model.classDefs) if (d.id == c) declarations.addAll(d.styles)
-        }
-        declarations.addAll(node.styles)
-        if (declarations.isEmpty()) return ResolvedStyle.NONE
-        return ElementStyles.resolve(declarations)
+        for (d in model.classDefs) if (d.id == name) declarations.addAll(d.styles)
+        declarations
+    }
+
+    /** Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too, from [classes]), then its `style`s. */
+    private fun styleOf(node: StateNode, classes: ClassStyleCache): ResolvedStyle {
+        if (node.mermaidClasses.isEmpty() && node.styles.isEmpty()) return ResolvedStyle.NONE
+        var style = ResolvedStyle.NONE
+        for (c in node.mermaidClasses) style = ElementStyles.merge(style, classes.of(c))
+        return ElementStyles.merge(style, ElementStyles.resolve(node.styles))
     }
 
     /** A label as a measure request: Markdown read, the element's size, weight and slant, wrapped at [wrap]. */
@@ -241,10 +244,11 @@ internal object StateLayout {
         val requests = ArrayList<TextRequest>()
         val labelAt = IntArray(states) { -1 }
         val lineAt = ArrayList<IntArray>(states)
+        val classes = classStyles(model)
         for (i in 0 until states) {
             val view = views[i]
             val node = model.nodes[view.node]
-            val style = styleOf(model, node)
+            val style = styleOf(node, classes)
             view.style = style
             val fontSize = style.fontSize ?: size
             var lines = IntArray(0)

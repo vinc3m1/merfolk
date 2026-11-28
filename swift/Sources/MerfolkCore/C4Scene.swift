@@ -983,7 +983,7 @@ enum C4Scene {
                 do {
                     built = try build(model, Measure(TestTextMeasurer(), control), theme, control, viewport, policy, true)
                 } catch {
-                    return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                    return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
                 }
             }
         }

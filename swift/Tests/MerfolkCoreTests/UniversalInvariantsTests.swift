@@ -258,7 +258,7 @@ struct UniversalInvariantsTests {
         for end in 1...max(1, units.count) where units.count > 0 {
             // A prefix in UTF-16 units, as Kotlin's substring; the generators write ASCII only.
             let prefix = String(decoding: units[0..<end], as: UTF16.self)
-            guard case .render(let request) = session.update(prefix, isFinal: false), let model = request.model else { continue }
+            guard case .render(let request) = session.update(prefix, isComplete: false), let model = request.model else { continue }
             let result = Merfolk().scene(model, TestTextMeasurer())
             guard let scene = result.scene else {
                 f.add(c, "streaming: no scene at \(end) of \(units.count): \(result.diagnostics)")
@@ -277,8 +277,8 @@ struct UniversalInvariantsTests {
             last = scene
             lastIds = ids
         }
-        let step = session.update(c.source, isFinal: true)
-        guard case .render(let request) = step, request.isFinal else {
+        let step = session.update(c.source, isComplete: true)
+        guard case .render(let request) = step, request.isComplete else {
             f.add(c, "streaming: the final update did not render")
             return
         }

@@ -1,0 +1,195 @@
+# Releases (docs/RELEASING.md). Inert until the release secrets exist: without them a tag push only
+# writes a notice, and a manual run makes an unsigned bundle.
+#
+# - A pushed tag X.Y.Z (the bare version, as SwiftPM reads it; the tag is the Swift release): checks
+#   that the tag is on main and matches kotlin/gradle.properties and that CHANGELOG.md has its
+#   section, builds the Maven publications signed with the repository's key, checks the bundle
+#   (tools/release/check-bundle.py), uploads it to the Maven Central Portal as a USER_MANAGED
+#   deployment (a person presses Publish on the Portal once it has validated: nothing reaches Maven
+#   Central without that), and creates the GitHub release with the CHANGELOG section as its notes.
+# - Run by hand ("Release", "Run workflow"): the dry run. The same build, signed when the secrets
+#   exist, and the same checks; the bundle and the notes are uploaded as this run's artifact. Never
+#   uploads to the Portal and never creates a release.
+#
+# Secrets (Settings, Secrets and variables, Actions), none of them in the repository:
+#   MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD  a Maven Central Portal user token (its two halves)
+#   SIGNING_KEY                                     the ASCII-armoured secret key (gpg --armor --export-secret-keys)
+#   SIGNING_KEY_ID                                  optional: the key's last 8 hex digits
+#   SIGNING_KEY_PASSWORD                            optional: its passphrase
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release (Maven Central bundle, GitHub release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      # gh release create.
+      contents: write
+    env:
+      IS_TAG: ${{ github.ref_type == 'tag' && github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Which release secrets exist
+        id: secrets
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          signing=false; upload=false
+          [ -n "$SIGNING_KEY" ] && signing=true
+          [ -n "$MAVEN_CENTRAL_USERNAME" ] && [ -n "$MAVEN_CENTRAL_PASSWORD" ] && upload=true
+          echo "signing=$signing" >> "$GITHUB_OUTPUT"
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
+          if [ "$IS_TAG" = true ] && { [ "$signing" != true ] || [ "$upload" != true ]; }; then
+            echo "::notice::The release secrets are not set (signing $signing, Portal token $upload): nothing is built or published. docs/RELEASING.md, \"One-time setup\"."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "## Release run"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Trigger | ${{ github.event_name }} ${{ github.ref_name }} |"
+            echo "| Signing key | $signing |"
+            echo "| Portal token | $upload |"
+            echo "| Publishes | $([ "$IS_TAG" = true ] && [ "$signing" = true ] && [ "$upload" = true ] && echo yes || echo 'no (dry run or inert)') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Version, tag and release notes
+        if: steps.secrets.outputs.ready == 'true'
+        id: version
+        run: |
+          version=$(sed -n 's/^version=//p' kotlin/gradle.properties)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$IS_TAG" = true ]; then
+            tag="${GITHUB_REF_NAME}"
+            [ "$tag" = "$version" ] || { echo "::error::Tag $tag does not match version=$version in kotlin/gradle.properties"; exit 1; }
+            case "$version" in *-SNAPSHOT) echo "::error::$version is a snapshot"; exit 1 ;; esac
+            git fetch --no-tags origin main
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Tag $tag is not on main"; exit 1; }
+            python3 tools/release/release-notes.py "$version" > "$RUNNER_TEMP/notes.md"
+          else
+            # A dry run shows the notes of the version being prepared, or the Unreleased section.
+            python3 tools/release/release-notes.py "${version%-SNAPSHOT}" > "$RUNNER_TEMP/notes.md" \
+              || python3 tools/release/release-notes.py Unreleased > "$RUNNER_TEMP/notes.md"
+          fi
+          { echo; echo "### Release notes"; echo; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-java@v6
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          # A release builds from scratch.
+          cache-read-only: true
+
+      - name: Install Android SDK platform
+        if: steps.secrets.outputs.ready == 'true'
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # The signing key goes to Gradle as properties (merfolk.publishing), and its public half to gpg,
+      # so that check-bundle.py can verify every signature.
+      - name: Build the publications into the staging repository
+        if: steps.secrets.outputs.ready == 'true'
+        working-directory: kotlin
+        env:
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING: ${{ steps.secrets.outputs.signing }}
+        run: |
+          [ -n "$ORG_GRADLE_PROJECT_signingInMemoryKeyId" ] || unset ORG_GRADLE_PROJECT_signingInMemoryKeyId
+          [ -n "$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword" ] || unset ORG_GRADLE_PROJECT_signingInMemoryKeyPassword
+          [ "$SIGNING" = true ] || unset ORG_GRADLE_PROJECT_signingInMemoryKey
+          rm -rf build/staging-deploy
+          ./gradlew publishAllPublicationsToStagingRepository --no-build-cache --console=plain
+
+      - name: Check the bundle
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING: ${{ steps.secrets.outputs.signing }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ "$SIGNING" = true ]; then
+            printf '%s\n' "$SIGNING_KEY" | gpg --batch --pinentry-mode loopback --passphrase "$SIGNING_KEY_PASSWORD" --import
+            python3 tools/release/check-bundle.py --signed --version "$VERSION"
+          else
+            python3 tools/release/check-bundle.py --version "$VERSION"
+          fi
+          (cd kotlin/build/staging-deploy && zip -qr ../central-bundle.zip . -x '*maven-metadata*')
+          unzip -l kotlin/build/central-bundle.zip >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the bundle and the notes
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: |
+            kotlin/build/central-bundle.zip
+            ${{ runner.temp }}/notes.md
+          retention-days: 30
+
+      # USER_MANAGED: the Portal validates the deployment and waits for a person to press Publish.
+      - name: Upload to the Maven Central Portal
+        if: steps.secrets.outputs.ready == 'true' && env.IS_TAG == 'true'
+        env:
+          TOKEN_USER: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          TOKEN_PASS: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          auth="Authorization: Bearer $(printf '%s:%s' "$TOKEN_USER" "$TOKEN_PASS" | base64 -w0)"
+          id=$(curl --fail-with-body -sS -H "$auth" \
+            --form "bundle=@kotlin/build/central-bundle.zip" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED&name=merfolk-$VERSION")
+          echo "Deployment $id"
+          for _ in $(seq 1 60); do
+            state=$(curl --fail-with-body -sS -X POST -H "$auth" \
+              "https://central.sonatype.com/api/v1/publisher/status?id=$id" \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["deploymentState"])')
+            echo "state: $state"
+            case "$state" in
+              VALIDATED) break ;;
+              FAILED) echo "::error::The Portal rejected deployment $id: see central.sonatype.com, Deployments"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          [ "$state" = VALIDATED ] || { echo "::error::Deployment $id still $state after 10 minutes"; exit 1; }
+          echo "Maven Central: deployment \`$id\` validated. Press **Publish** on https://central.sonatype.com/publishing/deployments to release it." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the GitHub release
+        if: steps.secrets.outputs.ready == 'true' && env.IS_TAG == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$VERSION" --verify-tag $prerelease --title "merfolk $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

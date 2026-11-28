@@ -135,7 +135,7 @@ enum KanbanScene {
             do {
                 scene = try build(model, TestTextMeasurer(), true, theme, control, viewport, policy)
             } catch {
-                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
             }
         }
         guard control.stopReason == nil, let scene else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

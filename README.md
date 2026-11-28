@@ -1,29 +1,93 @@
 # merfolk
 
-Native [Mermaid](https://mermaid.js.org) diagrams for iOS and Android apps: no WebView, no JavaScript engine. Written twice, in Kotlin and in Swift, kept identical by a shared test corpus.
+Native [Mermaid](https://mermaid.js.org) diagrams for iOS and Android apps: no WebView, no JavaScript engine, no network. Made for diagrams that arrive inside scrolling, streaming content, such as an LLM chat reply, a note or a document: they draw as their text streams in, fit a phone's width, and scroll with the list around them.
 
-> **Status: pre-release.** Nothing is published yet and the API may change. Flowcharts only, a subset of the syntax (below). Use it from source or a local build.
+merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 21 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars and checked against Mermaid on thousands of sources from Mermaid's repository.
 
-## Requirements
+> **Status: 0.1.0, not yet released.** The first release is being prepared; until it is tagged, build from source (below). The API may still change before 1.0 (see "Stability").
 
-| | Minimum |
+<table>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/android-flowchart-dark.png"><img src="docs/images/android-flowchart-light.png" width="200" alt="A flowchart with two subgraphs, drawn by merfolk's Compose view on Android"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/android-sequence-dark.png"><img src="docs/images/android-sequence-light.png" width="200" alt="A sequence diagram with notes, activations and an alt block, on Android"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ios-xychart-dark.png"><img src="docs/images/ios-xychart-light.png" width="200" alt="An XY chart with bars and a trend line, drawn by merfolk's SwiftUI view on iOS"></picture></td>
+<td><img src="docs/images/streaming-android.gif" width="200" alt="A flowchart drawn statement by statement as its text streams in"></td>
+</tr>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/android-gantt-dark.png"><img src="docs/images/android-gantt-light.png" width="200" alt="A Gantt chart with task names pinned on the left, on Android"></picture></td>
+<td colspan="2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ios-quadrant-dark.png"><img src="docs/images/ios-quadrant-light.png" width="200" alt="A quadrant chart on iOS"></picture></td>
+<td>Android (Compose) and iOS (SwiftUI) demo apps, in your theme's light or dark. The last one streams.</td>
+</tr>
+</table>
+
+## Diagrams
+
+Every family Mermaid 12.2.0 draws except the newest experimental ones. "Agrees" counts the sources harvested from Mermaid's own repository (tests, docs, demos) on which merfolk's strict parser accepts or rejects as Mermaid does and, when both accept, reads the same diagram; the link opens the corpus. Drawing follows Mermaid's renderers (sizes, colours, markers, the neo look) and is checked by golden images, not compared with Mermaid pixel by pixel.
+
+<!-- families:begin -->
+| Diagram | Starts with | Agrees with Mermaid 12.2.0 (Kotlin / Swift) | Notes and known gaps |
+|---|---|---|---|
+| Flowchart | `flowchart`, `graph` | [1,489 of 1,500](conformance/fixtures/mermaid-flowchart/) | Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. Not yet: `flowchart-elk` and the ELK layout; icons and images are drawn as placeholder boxes. |
+| Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data. |
+| State | `stateDiagram`, `stateDiagram-v2` | [299 of 305](conformance/fixtures/mermaid-state/) | Composite states, regions, fork/join/choice, notes. One harvested source's model differs from Mermaid's. |
+| Class | `classDiagram`, `classDiagram-v2` | [599 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |
+| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | Attributes, keys, every cardinality, subgraphs, styles. `er:` settings are not used yet. |
+| Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | `showData`, donut, legend position, highlighted slice. |
+| Gantt | `gantt` | [128 of 129](conformance/fixtures/mermaid-gantt/) | Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. Frontmatter with multi-line quoted values is not read yet. |
+| Mindmap | `mindmap` | [79 of 84](conformance/fixtures/mermaid-mindmap/) | Every node shape, Markdown labels. `::icon()` is kept as data, not drawn. |
+| Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | Sections, periods with many events, left to right or down. |
+| Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | Commits, branches, merges, cherry-picks, tags, `LR`/`TB`/`BT`. |
+| User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | Sections, scores, people; on a phone the tasks stack as cards. `journey:` settings are not used yet. |
+| Quadrant chart | `quadrantChart` | [50 of 50](conformance/fixtures/mermaid-quadrant/) | Axes, quadrants, styled points. |
+| XY chart | `xychart`, `xychart-beta` | [120 of 120](conformance/fixtures/mermaid-xychart/) | Bars, lines, horizontal charts, Mermaid's axes and ticks. |
+| Radar | `radar-beta` | [103 of 103](conformance/fixtures/mermaid-radar/) | Curves, axes, graticules, legend. |
+| Sankey | `sankey`, `sankey-beta` | [35 of 35](conformance/fixtures/mermaid-sankey/) | d3-sankey's layout, every link colour mode. A link that would close a loop is left out (Mermaid fails). |
+| Block | `block`, `block-beta` | [118 of 118](conformance/fixtures/mermaid-block/) | Columns, spans, nested blocks, every block shape and arrow. |
+| Packet | `packet`, `packet-beta` | [29 of 29](conformance/fixtures/mermaid-packet/) | Fields by range or `+bits`, Mermaid's row packing. |
+| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | Groups, services, junctions, edges between named sides. A deterministic grid in place of Mermaid's force layout; Mermaid's built-in icons only (others are labelled placeholders, never fetched). |
+| Kanban | `kanban` | [46 of 46](conformance/fixtures/mermaid-kanban/) | Columns, cards with ticket, assignee and priority; a card's tap carries its ticket link. |
+| Requirement | `requirementDiagram` | [81 of 81](conformance/fixtures/mermaid-requirement/) | Every requirement kind, elements, the seven relationships, styles. |
+| C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | Every element, boundary and relationship, Mermaid's C4 grid and shapes. |
+<!-- families:end -->
+
+For every family: lenient parsing by default (a broken or unsupported statement is skipped with a warning and the rest is drawn), streaming, light and dark, `accTitle`/`accDescr`, frontmatter and `%%{init}%%` directives, and a layout adapted to a phone's width where the diagram would not be readable as written. Labels are text: `<br>` breaks a line and Markdown labels are styled, but other HTML is drawn as written, never interpreted. One look, neo-lite (after Mermaid's neo look); a source's `theme`, `look` and `fontFamily` settings are ignored with an `MF2008` note, while `themeVariables` are applied. Not supported: `info`, and Mermaid's newest diagram types (treemap, Venn, Ishikawa, railroad, Wardley, Cynefin, use case, swimlane, event modeling, tree view, agent flow); they fail with `MF1001` naming the type.
+
+Every diagnostic has a code: [conformance/diagnostics.md](conformance/diagnostics.md). Where merfolk keeps Mermaid's quirks and where it chose differently: [conformance/README.md](conformance/README.md).
+
+## Install
+
+| | Minimum, as tested |
 |---|---|
-| Android | API 24 (Android 7.0). Apps compile with `compileSdk` 35 or newer and Android Gradle plugin 8.6 or newer (what androidx.core 1.16 and Compose 1.11, which merfolk uses, ask for), and Kotlin 2.1 or newer (merfolk is built with 2.4 at language and API version 2.1). Compose apps get Compose 1.11.4 (BOM 2026.06.01) or newer. An app at exactly these floors (AGP 8.6.0, Kotlin 2.1.0, `compileSdk` 35, R8 on) has been built and run on API 24 and API 36. |
-| iOS | iOS 16. The package's tools version is Swift 6.0; the oldest Xcode it is checked with is the one CI's macOS image has (Xcode 26.6 in November 2026), so Xcode 16 may work but is untested. Apps in either Swift 5 or Swift 6 language mode can use it. |
+| Android | API 24 (Android 7.0). Apps compile with `compileSdk` 35 or newer, Android Gradle plugin 8.6 or newer and Kotlin 2.1 or newer; Compose apps with Compose 1.11.4 (BOM 2026.06.01) or newer. An app at exactly these floors, R8 on, was built and run on API 24 and API 36. No R8 or ProGuard rules are needed. |
+| iOS | iOS 16. Swift tools 6.0; built and tested with Xcode 26.6 (CI) and 27.2. Apps in Swift 5 or Swift 6 language mode. `MerfolkCore` also builds for macOS 13 and Linux. |
 
-## Android
+**Android** (Gradle). Until 0.1.0 is on Maven Central, run `./gradlew publishToMavenLocal` in `kotlin/`, add `mavenLocal()`, and use version `0.1.0-SNAPSHOT` (what `kotlin/gradle.properties` sets) in place of `0.1.0` below.
 
 ```kotlin
-// build.gradle.kts. Not on Maven Central yet: run `./gradlew publishToMavenLocal` in kotlin/ and add mavenLocal().
 dependencies {
-    implementation("com.makeramen:merfolk-android:0.1.0-SNAPSHOT") // MermaidView
-    implementation("com.makeramen:merfolk-compose:0.1.0-SNAPSHOT") // Mermaid() composable
+    implementation("com.makeramen:merfolk-android:0.1.0") // MermaidView (Android Views)
+    implementation("com.makeramen:merfolk-compose:0.1.0") // Mermaid() (Jetpack Compose)
 }
 ```
 
-`merfolk-core` (plain JVM, no dependencies beyond the Kotlin standard library) comes with them. No R8 or ProGuard rules are needed.
+`merfolk-core` (plain JVM: the parser, layout and scene, no dependencies beyond the Kotlin standard library) comes with them.
 
-**Jetpack Compose**
+**iOS** (Swift Package Manager), from Xcode (File > Add Package Dependencies) or in `Package.swift`. Until 0.1.0 is tagged, use `branch: "main"`.
+
+```swift
+.package(url: "https://github.com/vinc3m1/merfolk", from: "0.1.0"),
+// in your target:
+.product(name: "MerfolkSwiftUI", package: "merfolk"), // MermaidView (SwiftUI)
+.product(name: "MerfolkUIKit", package: "merfolk"),   // MermaidUIView (UIKit)
+```
+
+`MerfolkCore` (the parser, layout and scene, no UI) is a product too.
+
+**What it adds to an app**, measured on 2026-11-28: about **+0.88 MB** to an Android release APK (R8 and resource shrinking on; a Compose app using `Mermaid()` and `MermaidView` against the same app without them: 1,580,826 against 699,193 bytes), and about **+5.0 MB** to an iOS app's stripped arm64 executable with `MerfolkCore`, 5.5 MB with `MerfolkUIKit` and 5.6 MB with `MerfolkSwiftUI` (`tools/size/ios-size.sh`). Every family is linked in; the size gates in CI keep these from growing unnoticed ([docs/testing.md](docs/testing.md), "Size gate").
+
+## Quick start
+
+### Jetpack Compose
 
 ```kotlin
 import com.makeramen.merfolk.compose.Mermaid
@@ -35,12 +99,12 @@ Mermaid(
         B -->|Yes| C([Ship it])
         B -->|No| D(Fix it)
     """.trimIndent(),
-    Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth(),
     onTap = { event -> Log.d("diagram", "tapped ${event.id}") },
 )
 ```
 
-**Views**
+### Android Views
 
 ```xml
 <com.makeramen.merfolk.android.MermaidView
@@ -52,40 +116,26 @@ Mermaid(
 ```kotlin
 val view = findViewById<MermaidView>(R.id.diagram)
 view.onTap = { event -> Log.d("diagram", "tapped ${event.id}") }
-view.setSource("flowchart LR\n  A --> B")
+view.setSource("sequenceDiagram\n  Alice->>Bob: Hello")
 ```
 
-The source is set from code; there are no XML attributes yet. With `wrap_content` the view takes the diagram's size, scaled down to fit the width (never up) but not below readable text (see Pan and zoom).
+In a `RecyclerView`, pass each message's id as the content id when you bind it, `view.setSource(message.text, message.done, contentId = message.id)`: a recycled row then never shows the previous message's diagram, not for a frame and not behind an error ("Streaming" below).
 
-## iOS
-
-Swift Package Manager, from Xcode (File > Add Package Dependencies) or in `Package.swift`:
-
-```swift
-// No release tag yet, so follow main.
-.package(url: "https://github.com/vinc3m1/merfolk", branch: "main"),
-// in your target:
-.product(name: "MerfolkSwiftUI", package: "merfolk"), // MermaidView (SwiftUI)
-.product(name: "MerfolkUIKit", package: "merfolk"),   // MermaidUIView (UIKit)
-```
-
-`MerfolkCore` (the parser, layout and scene, no UI) is a product too, and also builds for macOS 13.
-
-**SwiftUI**
+### SwiftUI
 
 ```swift
 import MerfolkSwiftUI
+import MerfolkUIKit // MermaidStyle, MermaidTapEvent and the other shared types
 
 MermaidView("""
-flowchart TD
-    A[Start] --> B{Is it working?}
-    B -->|Yes| C([Ship it])
-    B -->|No| D(Fix it)
+pie title Pets adopted
+    "Dogs" : 386
+    "Cats" : 85
 """)
 .onMermaidTap { event in print("tapped", event.id) }
 ```
 
-**UIKit**
+### UIKit
 
 ```swift
 import MerfolkUIKit
@@ -95,34 +145,15 @@ view.onTap = { event in print("tapped", event.id) }
 view.setSource("flowchart LR\n  A --> B")
 ```
 
-The view's intrinsic size is the diagram's size, scaled down to fit the width it gets but not below readable text (see Pan and zoom).
+In a table or collection view, pass each message's id as the content id when you configure the cell, `view.setSource(message.text, isComplete: message.done, contentID: message.id)`, as [docs/ios.md](docs/ios.md) does: a reused cell then never shows the previous message's diagram, not for a frame and not behind an error ("Streaming" below).
 
-## Pan and zoom
+A view takes the diagram's size, scaled down to fit its width (never up) but not below readable text: a diagram too wide to read at the width pans sideways inside the view, and the view grows taller instead. Pinch zooms, double tap steps through the zoom levels, and a vertical drag scrolls the list around it. Parsing and rendering run off the main thread, and a render that takes more than 2 seconds fails (`MF3012`) rather than leaving the view waiting; `onStateChange` (Android, UIKit) and `onMermaidStateChange` (SwiftUI) report placeholder, ready, or failed with diagnostics. To zoom from code: `zoomTo(scale, animated)`, `resetZoom(animated)`, `isTransformed` and `onViewportChange` on `MermaidView`; `zoom(to:animated:)`, `resetZoom(animated:)`, `isTransformed` and `onViewportChange` on `MermaidUIView`; a hoisted `rememberMermaidViewportState()` (Compose) or `MermaidViewportState` (SwiftUI).
 
-By default a diagram is scaled down to fit the width, but never so far that body text drops below 11 sp (11 pt on iOS): a wide diagram pans sideways inside the view and the view grows taller instead. Pinch zooms (up to 4x), double tap steps through the whole diagram, readable and zoomed, and a zoomed diagram pans both ways; a vertical drag at its edge, or at the initial zoom, scrolls the list around it. A new source resets the zoom and streamed text that grows keeps it. Options: `MermaidZoom` on Android; `fit`, `minimumTextSize`, `maximumZoom` and `isZoomEnabled` on `MermaidUIView`, `.mermaidFit(_:minimumTextSize:)` and `.mermaidZoom(_:maximumScale:)` in SwiftUI. The full rules: [kotlin/merfolk-android/README.md](kotlin/merfolk-android/README.md#pan-and-zoom); iOS notes: [docs/design/2026-11-21-pan-and-zoom.md](docs/design/2026-11-21-pan-and-zoom.md). Accessibility strings are English only for now.
+More: [iOS usage](docs/ios.md), [Android views, pan and zoom](kotlin/merfolk-android/README.md), [recipes for Markdown renderers](docs/recipes/).
 
-To read or set the zoom from code, hoist a viewport state (Compose's also survives rotation):
+### Streaming
 
-```kotlin
-val viewport = rememberMermaidViewportState()
-Mermaid(source, viewportState = viewport)
-TextButton(onClick = { viewport.resetZoom() }, enabled = viewport.isTransformed) { Text("Reset zoom") }
-// viewport.zoomTo(2f), scope.launch { viewport.animateZoomTo(2f) }, viewport.scale, viewport.offset
-```
-
-```swift
-@StateObject private var viewport = MermaidViewportState()
-
-MermaidView(source, viewport: viewport)
-Button("Reset zoom") { viewport.resetZoom(animated: true) }.disabled(!viewport.isTransformed)
-// viewport.zoom(to: 2, animated: true), viewport.scale, viewport.snapshot (Codable, for @SceneStorage)
-```
-
-`MermaidView.resetZoom()` (Android Views), `MermaidUIView.resetZoom(animated:)` and `setZoomScale(_:animated:)` (UIKit) do the same on the views. With no state passed, the views keep their own. The rules: [Zoom from code](kotlin/merfolk-android/README.md#zoom-from-code).
-
-## Streaming
-
-For text that arrives in pieces (an LLM reply, say), pass the whole text so far each time with `isComplete` false, then true once it is all there. Only complete statements are drawn, the drawing changes only when a statement completes, and errors wait until the end, with the last good diagram kept on screen.
+For text that arrives in pieces, such as an LLM reply, pass the whole text so far each time with `isComplete` false, then once more with true when it is all there. Only complete statements are drawn, the drawing changes only when a statement completes, and errors wait until the end, with the last good diagram kept on screen.
 
 ```kotlin
 Mermaid(textSoFar, isComplete = done)          // Compose
@@ -134,14 +165,98 @@ MermaidView(textSoFar, isComplete: done)        // SwiftUI
 view.setSource(textSoFar, isComplete: done)     // MermaidUIView
 ```
 
-Rendering runs off the main thread, one render at a time; a newer text replaces any that is waiting. Before the first diagram the view reserves an estimated height. `onStateChange` (Android), `onMermaidStateChange` (SwiftUI) and `onStateChange` (UIKit) report the state: placeholder, ready, or failed with diagnostics.
+Before the first diagram the view reserves an estimated height, so a list row jumps less. One render runs at a time; a newer text replaces any that is waiting.
+
+In a list, give each row's view its message's id, so a recycled row never shows the previous message's diagram, even for a moment or behind an error; without one, a text that does not continue the previous one counts as a new diagram. The last good diagram is kept behind an error only for the same content, so pass an id too where one document's text changes in the middle (an editor).
+
+```kotlin
+Mermaid(message.text, isComplete = message.done, contentId = message.id)   // Compose
+view.setSource(message.text, message.done, contentId = message.id)        // MermaidView
+```
+
+```swift
+MermaidView(message.text, isComplete: message.done, contentID: message.id)     // SwiftUI
+view.setSource(message.text, isComplete: message.done, contentID: message.id)  // MermaidUIView
+```
+
+To draw the ```` ```mermaid ```` fences of a Markdown message, see the [recipes](docs/recipes/) for Markwon, compose-markdown, MarkdownUI, Textual and Down.
+
+### Opening a tapped link safely
+
+A diagram's `click` statements become data on the tap event (`link`, `linkTarget`, `tooltip`, `callback`); merfolk never opens a link or calls a callback itself. The text came from wherever the diagram came from (a model, a user, a web page), so open only the schemes you mean to:
+
+```kotlin
+private val allowedSchemes = setOf("https", "http", "mailto")
+
+fun openDiagramLink(context: Context, event: MermaidTapEvent) {
+    val uri = event.link?.let(Uri::parse) ?: return
+    if (uri.scheme?.lowercase() !in allowedSchemes) return
+    val intent = Intent(Intent.ACTION_VIEW, uri)
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // No app handles it.
+    }
+}
+
+// Compose: Mermaid(source, onTap = { openDiagramLink(context, it) }); Views: view.onTap = { openDiagramLink(context, it) }
+```
+
+```swift
+struct DiagramMessage: View {
+    let text: String
+    let isComplete: Bool
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        MermaidView(text, isComplete: isComplete)
+            .onMermaidTap { event in
+                guard let url = DiagramLinks.allowedURL(event) else { return }
+                openURL(url)
+            }
+    }
+}
+
+enum DiagramLinks {
+    static let allowedSchemes: Set<String> = ["https", "http", "mailto"]
+
+    /// The tapped element's `click` link, if it has one with an allowed scheme.
+    static func allowedURL(_ event: MermaidTapEvent) -> URL? {
+        guard let link = event.link, let url = URL(string: link),
+              let scheme = url.scheme?.lowercased(), allowedSchemes.contains(scheme) else { return nil }
+        return url
+    }
+}
+
+// UIKit: view.onTap = { event in if let url = DiagramLinks.allowedURL(event) { UIApplication.shared.open(url) } }
+```
+
+### Taps, images and settings
+
+A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element` (its id, kind, family role such as `slice` or `message`, label, and `click` link or callback) and where it is in the view, `x`/`y` and `viewBounds` on Android, `location` and `viewFrame` on iOS, under the current zoom, ready to anchor a popup. Elements are clickable for screen readers only while there is a tap handler.
+
+To draw a diagram with no view (a share sheet, a notification, a PDF), render it on a background thread, then draw it:
+
+```kotlin
+val diagram = MermaidDiagram.render(context, source, widthDp = 360.0)  // throws MermaidRenderException
+val bitmap = diagram.toBitmap(context)                                    // or diagram.draw(canvas, context)
+```
+
+```swift
+let diagram = try MermaidDiagram.render(source, width: 360)  // throws MermaidFailure
+let image = diagram.image()                                   // or diagram.draw(in: cgContext)
+```
+
+`MermaidConfiguration` is the one place for process-wide settings: the core's `limits`, the scene cache's `cacheSize` and `clearCache()`, the `workBudget` of each render (50,000,000 units by default; each render also has a 2-second deadline), and `strings`, the words screen readers hear (`MermaidStrings`: the summary, such as "Pie chart, 3 slices", the failure text and the zoom actions), English by default. `MermaidOptions` carries what a view lays a diagram out for: the adaptation and the clock a Gantt chart's today line marks (`MermaidView.options`, `Mermaid(options = …)`, `MermaidUIView.options`, `.mermaidOptions(_:)`).
 
 ## Theming
 
-One look for now (neo-lite, after Mermaid 12.2.0's neo look, in light and dark), set through `MermaidStyle`:
+One look, neo-lite, in light and dark, set through `MermaidStyle`:
 
 ```kotlin
-Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.Dark, fontSize = 16.0))
+Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.DARK, fontSize = 16.0))
 view.style = MermaidStyle(drawBackground = false)
 ```
 
@@ -150,31 +265,56 @@ MermaidView(source).mermaidStyle(MermaidStyle(colorScheme: .dark, fontSize: 16))
 view.style = MermaidStyle(font: .named("Avenir Next"))
 ```
 
-`colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (system or a named font) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour.
+`colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (the system font or a named one) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour.
 
-Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed Mermaid's own theme derivation (a port of Mermaid 12.2.0 and its colour library, khroma), so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning and the default stays.
+Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed a port of Mermaid's own theme derivation, so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning.
 
 ```kotlin
-MermaidStyle(colors = mapOf(MermaidToken.PrimaryColor to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
+MermaidStyle(colors = mapOf(MermaidToken.PRIMARY_COLOR to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
 ```
 
 ```swift
 MermaidStyle(colors: [.primaryColor: MermaidColor(light: .systemBlue, dark: .systemIndigo)])
 ```
 
-Subgraphs take their outline and fill from Mermaid's 12-colour palette (`MermaidToken.borderColor(slot)` and `clusterFill(slot)`; in dark, `clusterBkg`). Mermaid's `themeVariables` in the source, `classDef` and `style` are not supported yet.
+A diagram's own `themeVariables`, `classDef` and `style` statements draw over the theme.
 
-## Supported syntax
+## Accessibility
 
-Flowcharts:
+- Every element (node, edge, participant, slice, bar…) is an accessibility element with its label, in reading order, for TalkBack and VoiceOver, with bounds that follow pan and zoom; focusing one pans it into view (Android Views, UIKit and SwiftUI).
+- A diagram that overflows its view is scrollable by the screen reader's scroll actions, and has **Zoom in** and **Zoom out** actions while gestures are on.
+- `fontSize` scales with the user's text size, and the readable fit keeps body text at 11 sp or pt or more.
+- The whole diagram is announced by its `accTitle` (or frontmatter `title`), else a summary, with its `accDescr` as the description.
+- Without an `accTitle`, the summary is the family's own ("Pie chart, 3 slices", "Sequence diagram, 2 participants, 2 messages, 1 note"), and TalkBack hears each element's role (`slice`, `message`, `transition`; `link` for an element with a `click` link). Compose, which has no role description, puts the role after the label ("Dogs, slice"). iOS has no role descriptions: VoiceOver hears the label, and the button or link trait while there is a tap handler.
+- Every word is English by default and replaceable: `MermaidConfiguration.strings` (`MermaidStrings`) has the summary, the role descriptions (Android), the failure text, the zoom actions and the page-scroll announcement (iOS).
+- VoiceOver keeps its place across updates: an element still there after a render (a streamed diagram, a resize) keeps its accessibility element and its focus.
 
-- Header: `flowchart` or `graph`, direction `TD`/`TB`, `BT`, `LR`, `RL`.
-- Nodes: `A`, `A[rectangle]`, `A(round)`, `A([stadium])`, `A{diamond}`, `A((circle))`; quoted labels; `<br>` for a line break.
-- Links: `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, longer forms (`---->`), and labels as `-->|text|` or `-- text -->`.
-- Chains (`A --> B --> C`), `;` or newlines between statements, `%%` comments.
-- Subgraphs (`subgraph` … `end`, with titles, nesting, `direction` and edges to a subgraph).
+## Stability
 
-Anything else, such as `classDef`, `style`, other shapes, `&`, or other diagram types, is reported with a diagnostic code. By default views parse leniently: an unsupported or broken statement is skipped with a warning and the rest is drawn. Codes and their meanings: [conformance/diagnostics.md](conformance/diagnostics.md). Exact behaviour, including where merfolk follows Mermaid 12.2.0's quirks: [conformance/README.md](conformance/README.md).
+merfolk follows [Semantic Versioning](https://semver.org). Before 1.0, a minor release (0.2, 0.3) may break the API, and every break is listed in [CHANGELOG.md](CHANGELOG.md); a patch release never breaks it. After 1.0, breaking changes wait for a major release.
+
+The API has three tiers, in both languages:
+
+| Tier | Kotlin | Swift | Promise |
+|---|---|---|---|
+| Stable | no marker | `public` | breaks only in a minor (0.x) or major (1.0 on) release, listed in the CHANGELOG |
+| Preview | `@MerfolkPreview` (opt-in required) | `@_spi(Preview) import MerfolkCore` | may change in any minor release: each family's model types, among others |
+| Internal | `@MerfolkInternal` (opt-in is a compile error for apps) | `package` access | merfolk's own modules only; changes without notice |
+
+The public API of every module is recorded in `kotlin/*/api/*.api` and `swift/api/*.swiftinterface`, and CI fails when the code no longer matches them, so every API change shows in review.
+
+What drawing a given source looks like is not part of the API: a release may improve layout and colours, and says so in the CHANGELOG. Parse diagnostics keep their codes.
+
+## Licences and acknowledgements
+
+merfolk is licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the [MIT license](LICENSE-MIT), at your option.
+
+merfolk ports code from Mermaid, Pele, khroma, marked, js-yaml, dayjs, d3, d3-sankey, V8 and js-sequence-diagrams, under the MIT, BSD and ISC licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Those licences ask that their notices go with every copy, so **an app that ships merfolk should show merfolk's licence and THIRD_PARTY_NOTICES.md in its open-source licences screen**, as it does for its other dependencies:
+
+- **Android**: every merfolk jar and AAR carries `LICENSE-MIT`, `LICENSE-APACHE` and `THIRD_PARTY_NOTICES.md` under `META-INF/merfolk/`, and the core jar's copies end up in your APK (about 13 KB). Licence screens built from POM metadata (AboutLibraries, Google's oss-licenses plugin) list merfolk as MIT or Apache-2.0; add the third-party notices to that screen yourself, for example from the copy in `META-INF/merfolk/`.
+- **iOS**: Swift packages carry no licence files into an app. Add merfolk's `LICENSE-MIT` (or `LICENSE-APACHE`) and `THIRD_PARTY_NOTICES.md` to your acknowledgements, by hand or with a tool that collects Swift package licences.
+
+merfolk is not affiliated with, or endorsed by, the Mermaid project or mermaid-js. "Mermaid" names the diagram language merfolk reads.
 
 ## Building from source
 
@@ -182,28 +322,17 @@ Anything else, such as `classDef`, `style`, other shapes, `&`, or other diagram 
 |---|---|
 | Kotlin tests, lint, API check | `cd kotlin && ./gradlew check` |
 | Kotlin to `~/.m2` | `cd kotlin && ./gradlew publishToMavenLocal` |
-| Swift tests (macOS) | `swift test` |
+| Swift tests (macOS or Linux) | `swift test` |
 | iOS Simulator build | `xcodebuild build -scheme Merfolk-Package -destination 'generic/platform=iOS Simulator'` |
 | Demo apps | `kotlin/demo` (Gradle module `:demo`), `swift/Demo/MerfolkDemo.xcodeproj` |
+| API docs (Dokka, DocC) | [docs/RELEASING.md](docs/RELEASING.md), "API documentation" |
 
-**Public API.** The public API is recorded in `kotlin/*/api/*.api` and `swift/api/*.swiftinterface`, and CI fails when the code no longer matches them, so every API change shows in review. After an intended change, run `cd kotlin && ./gradlew updateKotlinAbi` or `tools/swift-api-dump.sh --write` and commit the result. The Swift dump depends on the Xcode that made it (recorded in `swift/api/TOOLCHAIN`); the check skips with a warning under another Xcode.
+How the two implementations are kept identical, and every check that runs: [docs/testing.md](docs/testing.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Releasing: [docs/RELEASING.md](docs/RELEASING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
-Releasing: [docs/RELEASING.md](docs/RELEASING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+## Design
 
-## Design docs
-
-- [Native architecture](docs/design/2026-11-16-native-architecture.md) (plan of record): Kotlin for Android and Swift for iOS; pipeline, text measurement, conformance corpus, host view API, caching, milestones
-- [Architecture](docs/design/2026-11-01-architecture.md), [Layout strategy](docs/design/2026-11-01-layout-strategy.md), [Theming and look](docs/design/2026-11-01-theming-and-look.md), [Platform strategy](docs/design/2026-11-01-platform-strategy.md) (superseded), [Design review](docs/design/2026-11-10-design-review.md)
-- Decisions: [`docs/decisions/`](docs/decisions/). Research notes: [`docs/research/`](docs/research/).
-
-## License
-
-Licensed under either of
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
-
-at your option.
+- [Native architecture](docs/design/2026-11-16-native-architecture.md) (plan of record): the pipeline (parse, model, layout, scene, renderer), text measurement, the conformance corpus, the host view API, caching
+- One design document per diagram family in [docs/design/](docs/design/); decisions in [docs/decisions/](docs/decisions/); research notes in [docs/research/](docs/research/); superseded documents in [docs/archive/](docs/archive/)
 
 ### Contribution
 

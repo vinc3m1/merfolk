@@ -563,17 +563,17 @@ internal class SequenceParser(private val ctx: ParseContext) {
 
     private fun addMarker(kind: SequenceEventKind, actor: String?, r: SourceRange) {
         events.add(Event(kind, actor, null, "", config.wrap, r))
+        if (actor != null && kind == SequenceEventKind.ACTIVE_START) active[actor] = (active[actor] ?: 0) + 1
+        if (actor != null && kind == SequenceEventKind.ACTIVE_END) active[actor] = (active[actor] ?: 0) - 1
     }
+
+    /** Each participant's activations started less those ended, kept as the markers are added (only they start or end one). */
+    private val active = HashMap<String, Int>() // lookup only, never iterated
 
     /** SequenceDB.activationCount: activations started on [part] less those ended. */
     private fun activationCount(part: String): Int {
         if (part.isEmpty()) return 0
-        var count = 0
-        for (e in events) {
-            if (e.kind == SequenceEventKind.ACTIVE_START && e.from == part) count++
-            if (e.kind == SequenceEventKind.ACTIVE_END && e.from == part) count--
-        }
-        return count
+        return active[part] ?: 0
     }
 
     // ---- autonumber ----

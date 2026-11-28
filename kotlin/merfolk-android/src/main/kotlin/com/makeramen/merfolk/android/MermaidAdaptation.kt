@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.LayoutPolicy
+import com.makeramen.merfolk.core.MerfolkPreview
 import com.makeramen.merfolk.core.Viewport
 import com.makeramen.merfolk.core.WidthClass
 import java.util.TimeZone
@@ -19,73 +20,116 @@ public enum class MermaidAdaptation {
      * timeline scrolls sideways. Node and edge sets, labels, shapes, subgraphs and the directions
      * written inside them never change. The default.
      */
-    Adaptive,
+    ADAPTIVE,
 
-    /** As the source asks, at any width: a wide diagram pans ([MermaidFit.Readable]) or shrinks ([MermaidFit.Width]). */
-    AsAuthored,
+    /** As the source asks, at any width: a wide diagram pans ([MermaidFit.READABLE]) or shrinks ([MermaidFit.WIDTH]). */
+    AS_AUTHORED,
 
     /**
      * A sequence diagram as a transcript: its participants, then one row per message (`Alice → Bob:
      * Hello`), notes in place and blocks as indented sections, wrapped to the view's width. Other
-     * diagrams are drawn as with [Adaptive].
+     * diagrams are drawn as with [ADAPTIVE].
      */
-    Transcript,
+    TRANSCRIPT,
 }
 
 /**
- * One change the adaptive layout made to fit a view's width, in [MermaidDiagram.adaptations].
- * Mirrored by MerfolkUIKit's `MermaidAdaptationKind`; later tiers add more.
+ * One change the adaptive layout made to fit a view's width, in [MermaidDiagram.adaptations]: an
+ * open value, so a later planner tier adds kinds without breaking hosts (keep an `else` branch).
+ * Mirrored by MerfolkUIKit's `MermaidAdaptationKind`.
  *
  * @property id the core's name for it, as in the conformance fixtures' adaptation reports.
  */
-public enum class MermaidAdaptationKind(public val id: String) {
-    /** Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less; sequence participants closer and narrower. */
-    CompactSpacing("compactSpacing"),
+public class MermaidAdaptationKind(public val id: String) {
+    override fun equals(other: Any?): Boolean = other is MermaidAdaptationKind && id == other.id
 
-    /** Long node and edge labels (a sequence diagram's messages, notes and names) wrapped onto more, narrower lines. */
-    WrapLabels("wrapLabels"),
+    override fun hashCode(): Int = id.hashCode()
 
-    /** Nodes narrower than Mermaid's 120-point minimum, down to the wrap width. */
-    NarrowNodes("narrowNodes"),
-
-    /** A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top. */
-    FlipDirection("flipDirection"),
-
-    /** A sequence diagram without its bottom row of participants: the top row stays in sight instead. */
-    HideFooter("hideFooter"),
-
-    /** A pie chart's legend below the pie instead of beside it; a radar chart's legend below the chart. */
-    LegendBelow("legendBelow"),
-    /** A Gantt chart's task names in a column that stays in sight while its timeline, wider than the view, scrolls sideways. */
-    PinnedColumn("pinnedColumn"),
-
-    /** A user journey's tasks stacked as cards down the width, each with its face and people. */
-    StackTasks("stackTasks"),
-
-    /**
-     * A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
-     * XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
-     * Sankey diagram with its labels wrapped between the columns.
-     */
-    FitChart("fitChart"),
-
-    /** A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view. */
-    ReflowColumns("reflowColumns"),
-    /** A packet diagram's fields in rows of fewer bits, so the rows fit the view. */
-    SplitRows("splitRows"),
-
-    /** An architecture diagram's grid turned across its diagonal, so a row of services runs down. */
-    TurnGrid("turnGrid"),
-    /** A kanban board's columns folded into rows as wide as the view: on a phone, one column after another. */
-    StackColumns("stackColumns"),
-    /** A C4 diagram's elements wrapped into rows as wide as the view, its boundaries one to a row with tighter margins. */
-    WrapRows("wrapRows"),
-    ;
+    override fun toString(): String = id
 
     public companion object {
-        /** The kind named [id], or null for a name this version does not know. */
+        /** Pele's tighter spacing: nodes and ranks closer together, subgraphs padded less; sequence participants closer and narrower. */
+        @JvmField
+        public val COMPACT_SPACING: MermaidAdaptationKind = MermaidAdaptationKind("compactSpacing")
+
+        /** Long node and edge labels (a sequence diagram's messages, notes and names) wrapped onto more, narrower lines. */
+        @JvmField
+        public val WRAP_LABELS: MermaidAdaptationKind = MermaidAdaptationKind("wrapLabels")
+
+        /** Nodes narrower than Mermaid's 120-point minimum, down to the wrap width. */
+        @JvmField
+        public val NARROW_NODES: MermaidAdaptationKind = MermaidAdaptationKind("narrowNodes")
+
+        /** A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top. */
+        @JvmField
+        public val FLIP_DIRECTION: MermaidAdaptationKind = MermaidAdaptationKind("flipDirection")
+
+        /** A sequence diagram without its bottom row of participants: the top row stays in sight instead. */
+        @JvmField
+        public val HIDE_FOOTER: MermaidAdaptationKind = MermaidAdaptationKind("hideFooter")
+
+        /** A pie chart's legend below the pie instead of beside it; a radar chart's legend below the chart. */
+        @JvmField
+        public val LEGEND_BELOW: MermaidAdaptationKind = MermaidAdaptationKind("legendBelow")
+
+        /** A Gantt chart's task names in a column that stays in sight while its timeline, wider than the view, scrolls sideways. */
+        @JvmField
+        public val PINNED_COLUMN: MermaidAdaptationKind = MermaidAdaptationKind("pinnedColumn")
+
+        /** A user journey's tasks stacked as cards down the width, each with its face and people. */
+        @JvmField
+        public val STACK_TASKS: MermaidAdaptationKind = MermaidAdaptationKind("stackTasks")
+
+        /**
+         * A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
+         * XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
+         * Sankey diagram with its labels wrapped between the columns.
+         */
+        @JvmField
+        public val FIT_CHART: MermaidAdaptationKind = MermaidAdaptationKind("fitChart")
+
+        /** A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view. */
+        @JvmField
+        public val REFLOW_COLUMNS: MermaidAdaptationKind = MermaidAdaptationKind("reflowColumns")
+
+        /** A packet diagram's fields in rows of fewer bits, so the rows fit the view. */
+        @JvmField
+        public val SPLIT_ROWS: MermaidAdaptationKind = MermaidAdaptationKind("splitRows")
+
+        /** An architecture diagram's grid turned across its diagonal, so a row of services runs down. */
+        @JvmField
+        public val TURN_GRID: MermaidAdaptationKind = MermaidAdaptationKind("turnGrid")
+
+        /** A kanban board's columns folded into rows as wide as the view: on a phone, one column after another. */
+        @JvmField
+        public val STACK_COLUMNS: MermaidAdaptationKind = MermaidAdaptationKind("stackColumns")
+
+        /** A C4 diagram's elements wrapped into rows as wide as the view, its boundaries one to a row with tighter margins. */
+        @JvmField
+        public val WRAP_ROWS: MermaidAdaptationKind = MermaidAdaptationKind("wrapRows")
+
+        /** Every kind this version knows, in the order the planner tries them. */
+        @JvmField
+        public val KNOWN: List<MermaidAdaptationKind> = listOf(
+            COMPACT_SPACING,
+            WRAP_LABELS,
+            NARROW_NODES,
+            FLIP_DIRECTION,
+            HIDE_FOOTER,
+            LEGEND_BELOW,
+            PINNED_COLUMN,
+            STACK_TASKS,
+            FIT_CHART,
+            REFLOW_COLUMNS,
+            SPLIT_ROWS,
+            TURN_GRID,
+            STACK_COLUMNS,
+            WRAP_ROWS,
+        )
+
+        /** The kind named [id]: one of [KNOWN], or a new value for a name this version does not know. */
         @JvmStatic
-        public fun of(id: String): MermaidAdaptationKind? = values().firstOrNull { it.id == id }
+        public fun of(id: String): MermaidAdaptationKind = KNOWN.firstOrNull { it.id == id } ?: MermaidAdaptationKind(id)
     }
 }
 
@@ -94,7 +138,10 @@ public enum class MermaidAdaptationKind(public val id: String) {
  * smallest text size; and the host's clock, for a Gantt chart ([withClock]). Values for widths in one
  * class are equal, so a small resize renders nothing new (native architecture doc, section 9). Views
  * make one per render; hosts that hoist the Compose state pass one to `rememberMermaidState`.
+ *
+ * Preview tier (`@MerfolkPreview`): for hosts that hoist the Compose state; it may change in a minor release.
  */
+@MerfolkPreview
 public class MermaidLayoutTarget private constructor(
     internal val widthClass: WidthClass,
     internal val adaptive: Boolean,
@@ -158,25 +205,25 @@ public class MermaidLayoutTarget private constructor(
     public companion object {
         /** No width to fit: the layout the source asks for. */
         @JvmField
-        public val AsAuthored: MermaidLayoutTarget = MermaidLayoutTarget(WidthClass.UNBOUNDED, false, 0.0)
+        public val AS_AUTHORED: MermaidLayoutTarget = MermaidLayoutTarget(WidthClass.UNBOUNDED, false, 0.0)
 
         /**
          * For a view whose content is [widthDp] dp wide (infinite when it can grow sideways), laid out
          * per [adaptation], readable when body text is at least [minTextSize] (`MermaidZoom.minTextSize`).
-         * [AsAuthored] when nothing could adapt: the adaptation is off, the width unbounded, or any
+         * [AS_AUTHORED] when nothing could adapt: the adaptation is off, the width unbounded, or any
          * text size is readable. A transcript is laid out for the width class, or for a phone's width
          * when the width is unbounded.
          */
         @JvmStatic
         @JvmOverloads
         public fun of(widthDp: Double, adaptation: MermaidAdaptation, minTextSize: Double = Viewport.DEFAULT_MIN_TEXT_SIZE): MermaidLayoutTarget {
-            if (adaptation == MermaidAdaptation.AsAuthored) return AsAuthored
+            if (adaptation == MermaidAdaptation.AS_AUTHORED) return AS_AUTHORED
             val widthClass = WidthClass.of(widthDp)
-            if (adaptation == MermaidAdaptation.Transcript) {
+            if (adaptation == MermaidAdaptation.TRANSCRIPT) {
                 val readable = if (minTextSize > 0.0) minTextSize else Viewport.DEFAULT_MIN_TEXT_SIZE
                 return MermaidLayoutTarget(widthClass, widthClass.isBounded, readable, true)
             }
-            if (!widthClass.isBounded || !(minTextSize > 0.0)) return AsAuthored
+            if (!widthClass.isBounded || !(minTextSize > 0.0)) return AS_AUTHORED
             return MermaidLayoutTarget(widthClass, true, minTextSize)
         }
     }

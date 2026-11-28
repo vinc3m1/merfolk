@@ -2,10 +2,11 @@
 // merfolk-android's RenderPipelineTest.kt and DiagramFitTest.kt.
 #if canImport(UIKit)
 import Foundation
+import os
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
-@_spi(Preview) @testable import MerfolkUIKit
+@_spi(Preview) @_spi(Internal) @testable import MerfolkUIKit
 
 struct RenderPipelineTests {
     let measurer = TestTextMeasurer()
@@ -29,20 +30,20 @@ struct RenderPipelineTests {
         #expect(d.accessibilityTitle == "Pipeline")
         #expect(d.accessibilityDescription == "Build then ship")
         #expect(d.accessibilityLabel == "Pipeline")
-        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }))
+        let a = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:A" }), location: .zero, viewFrame: .zero)
         #expect(a.link == "https://example.com/")
         #expect(a.linkTarget == "_blank")
         #expect(a.tooltip == "Docs")
         #expect(a.callback == nil)
-        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }))
+        let b = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:B" }), location: .zero, viewFrame: .zero)
         #expect(b.callback == "ship")
         #expect(b.callbackArguments == ["B", "2"])
         #expect(b.link == nil)
-        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }))
+        let c = MermaidTapEvent(try #require(d.elements.first { $0.id == "node:C" }), location: .zero, viewFrame: .zero)
         #expect(c.link == nil && c.callback == nil)
         // Without accTitle the summary is the label.
         let plain = try #require(ready("flowchart TD\n  A --> B\n"))
-        #expect(plain.accessibilityLabel == plain.summary)
+        #expect(plain.accessibilityLabel == plain.summary.text)
     }
 
     @Test func sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() throws {
@@ -139,7 +140,7 @@ struct RenderPipelineTests {
         #expect(d.elements.map(\.id) == ["node:A", "node:B", "edge:A->B#0"])
         #expect(d.elements.map(\.order) == [0, 1, 2])
         #expect(d.elements[2].kind == .edge)
-        #expect(d.summary == "Flowchart, 2 nodes, 1 connection")
+        #expect(d.summary.text == "Flowchart, 2 nodes, 1 connection")
         #expect(!d.isPartial)
         // The edge's label box is inside its frame; nodes have none.
         let edge = d.elements[2]
@@ -147,15 +148,37 @@ struct RenderPipelineTests {
         #expect(label.minX >= edge.frame.minX && label.maxX <= edge.frame.maxX + 1e-9)
         #expect(label.width > 0.0 && label.height > 0.0)
         #expect(d.elements[0].labelFrame == nil)
-        let tap = MermaidTapEvent(edge)
+        let tap = MermaidTapEvent(edge, location: CGPoint(x: 15, y: 25), viewFrame: CGRect(x: 10, y: 20, width: 20, height: 40))
         #expect(tap.labelFrame == label)
         #expect(tap.frame == edge.frame)
+        #expect(tap.element == edge)
+        #expect(tap.location == CGPoint(x: 15, y: 25))
+        #expect(tap.viewFrame == CGRect(x: 10, y: 20, width: 20, height: 40))
+    }
+
+    @Test func aPieChartIsDescribedAsOneWithItsSlices() throws {
+        // Not "Flowchart, 3 nodes": the type, the roles and the summary come from the core.
+        let d = try #require(ready("pie\n  \"Dogs\" : 3\n  \"Cats\" : 2\n  \"Fish\" : 1\n"))
+        #expect(d.type == .pie)
+        #expect(Set(d.elements.map(\.role)) == [.slice])
+        #expect(d.elements[0].kind == .node)
+        #expect(d.summary.text == "Pie chart, 3 slices")
+        #expect(d.accessibilityLabel == "Pie chart, 3 slices")
+        #expect(d.summary.counts.map(\.count) == [3])
+    }
+
+    @Test func openValuesKeepNamesThisVersionDoesNotKnow() {
+        #expect(MermaidAdaptationKind(rawValue: "pinnedColumn") == .pinnedColumn)
+        let later = MermaidAdaptationKind(rawValue: "collapseClusters")
+        #expect(later.rawValue == "collapseClusters")
+        #expect(!MermaidAdaptationKind.known.contains(later))
+        #expect(MermaidElementKind(rawValue: "label") == MermaidElementKind(rawValue: "label"))
     }
 
     @Test func anInvisibleLinkWithoutALabelIsNoConnection() throws {
         let d = try #require(ready("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n"))
         #expect(d.elements.filter { $0.kind == .edge }.map(\.id) == ["edge:A->C#0", "edge:A->D#0"])
-        #expect(d.summary == "Flowchart, 4 nodes, 2 connections")
+        #expect(d.summary.text == "Flowchart, 4 nodes, 2 connections")
     }
 
     @Test func hitTestingFindsTheNodeAtItsCentre() throws {
@@ -219,7 +242,7 @@ struct RenderPipelineTests {
             Issue.record("not failed")
             return
         }
-        #expect(diagnostics.first?.code == .notAFlowchart)
+        #expect(diagnostics.first?.code == .unknownDiagramType)
     }
 
     @Test func aFailureKeepsTheLastGoodDiagram() throws {
@@ -255,9 +278,17 @@ struct RenderPipelineTests {
         }
         #expect(estimate == Merfolk().estimatedSize(source))
         #expect(pending.estimatedHeight(width: 100.0) == Merfolk().estimatedSize(source, width: 100.0).height)
-        // Once something is drawn, a pending render keeps it on screen.
-        let ready = MermaidState.ready(try #require(self.ready(source)))
+        // Once something of the same content is drawn, a pending render keeps it on screen; another
+        // content's diagram never stays for it.
+        let key = MermaidRendering.key(r.core, measurer, MermaidStyle())
+        guard case .ready(let mine) = RenderPipeline.render(r.core, key, measurer, MermaidStyle().theme(), Control(), stream: r.stream, lineage: r.lineage) else {
+            Issue.record("not ready")
+            return
+        }
+        let ready = MermaidState.ready(mine)
         #expect(MermaidRendering.pending(r, current: ready) == ready)
+        let other = MermaidState.ready(try #require(self.ready(source)))
+        if case .placeholder = MermaidRendering.pending(r, current: other) {} else { Issue.record("another content's diagram kept") }
         // For a width class, the estimate is the one for that width: a chain too wide for 284 points
         // is guessed running down, as the planner will draw it.
         let chain = "flowchart LR\n  A --> B --> C\n"
@@ -344,7 +375,7 @@ struct RenderPipelineTests {
 
     @Test func aDiagramThatCannotBeLaidOutFailsAndIsNeverCached() throws {
         // A label 999,999 wide is a valid measurement, but the node around it is wider than the
-        // layout takes (1e6): the scene is an internal error, and a failure is never cached.
+        // layout takes (1e6): the diagram is too large to lay out, and a failure is never cached.
         struct Huge: TextMeasurer {
             var fingerprint: String { "huge" }
             func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
@@ -364,7 +395,7 @@ struct RenderPipelineTests {
             Issue.record("not failed")
             return
         }
-        #expect(diagnostics.map(\.code) == [.internalError])
+        #expect(diagnostics.map(\.code) == [.tooLargeToLayOut])
         // A cache of this test's own: the counters are process-wide and other tests render in parallel.
         let r = try request(source).core
         #expect(RenderPipeline.quick(r, MermaidRendering.key(r, huge, MermaidStyle()), cache: cache) == nil)
@@ -381,7 +412,7 @@ struct RenderPipelineTests {
         #expect(g.label == "Group")
         let a = try #require(d.elements.first { $0.id == "node:a" })
         #expect(g.order < a.order)
-        #expect(d.summary == "Flowchart, 3 nodes, 2 connections, 1 group")
+        #expect(d.summary.text == "Flowchart, 3 nodes, 2 connections, 1 group")
         // Inside the cluster, away from its nodes and edges: the cluster.
         #expect(d.hitTest(x: g.frame.minX + 4.0, y: g.frame.maxY - 4.0, tolerance: 0.0)?.id == "cluster:g")
         #expect(d.hitTest(x: a.frame.midX, y: a.frame.midY, tolerance: 0.0)?.id == "node:a")
@@ -440,6 +471,198 @@ struct RenderPipelineTests {
         task.cancel()
         let result = await task.result
         if case .success = result { Issue.record("a cancelled render returned a state") }
+    }
+
+    @Test func textWeighsByItsLength() throws {
+        let short = try #require(ready("flowchart TD\n  A[short]\n")).scene
+        let long = try #require(ready("flowchart TD\n  A[" + String(repeating: "word ", count: 400) + "]\n")).scene
+        // The same ops; the long label's 2,000 characters weigh about 2,000 / 16 more (and its lines).
+        #expect(SceneCache.weight(long) >= SceneCache.weight(short) + 2000 / SceneCache.textUnitsPerWeight)
+    }
+
+    // Content identity: a diagram is kept behind an error only for the stream that drew it.
+
+    @Test func anotherContentsDiagramIsNeverKeptBehindAnError() throws {
+        let a = MermaidStream()
+        let aRequest = try #require(a.update("flowchart TD\n  idA1 --> idA2\n", isComplete: true))
+        let key = MermaidRendering.key(aRequest.core, measurer, MermaidStyle())
+        guard case .ready(let good) = RenderPipeline.render(aRequest.core, key, measurer, MermaidStyle().theme(), Control(), stream: aRequest.stream, lineage: aRequest.lineage)
+        else {
+            Issue.record("not ready")
+            return
+        }
+        let shown = MermaidState.ready(good)
+        let broken = render("info\n")
+        // The same stream fails: its last good diagram stays.
+        #expect(MermaidRendering.next(broken, isComplete: true, current: shown, lineage: aRequest.lineage).diagram === good)
+        // Another stream fails: nothing of A stays, not even behind the error.
+        let b = MermaidStream()
+        #expect(b.lineage != a.lineage)
+        let other = MermaidRendering.next(broken, isComplete: true, current: shown, lineage: b.lineage)
+        guard case .failed(_, nil) = other else {
+            Issue.record("another stream's diagram kept: \(other)")
+            return
+        }
+        // Held back while streaming, but never as A's diagram.
+        #expect(MermaidRendering.next(broken, isComplete: false, current: shown, lineage: b.lineage) == .placeholder(estimate: .zero))
+        #expect(MermaidRendering.next(broken, isComplete: false, current: shown, lineage: a.lineage) == shown)
+        #expect(MermaidRendering.next(.cancelled, isComplete: true, current: shown, lineage: b.lineage) == .placeholder(estimate: .zero))
+    }
+
+    // The deadline and the work budget.
+
+    @Test func aRenderPastItsDeadlineFailsWithMF3012AndIsNeverCached() async throws {
+        let r = try request("flowchart TD\n  dl1 --> dl2\n%% \(UUID().uuidString)\n").core
+        let expired = RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget)
+        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: expired)
+        guard case .failed(let diagnostics) = result else {
+            Issue.record("not failed: \(result)")
+            return
+        }
+        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
+        #expect(diagnostics.first?.message == "Stopped after the render deadline of 0 ms")
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
+        // With time to spare, the same render is drawn.
+        if case .ready = try await MermaidRendering.renderResult(r, measurer, MermaidStyle()) {} else { Issue.record("not ready") }
+    }
+
+    @Test func aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() async throws {
+        let source = "flowchart TD\n" + (0..<30).map { "  wb\($0) --> wb\($0 + 1)" }.joined(separator: "\n") + "\n%% \(UUID().uuidString)\n"
+        let r = try request(source).core
+        let small = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: 50)
+        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: small)
+        guard case .failed(let diagnostics) = result else {
+            Issue.record("not failed: \(result)")
+            return
+        }
+        #expect(diagnostics.last?.code == .workBudgetExceeded)
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
+    }
+
+    @Test func theDefaultBudgetCoversTheLargestCorpusDiagramManyTimes() {
+        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 573,861 units.
+        #expect(RenderLimits.defaultWorkBudget >= 50 * 573_861)
+        #expect(RenderLimits.standard.deadlineNanos == 2_000_000_000)
+    }
+
+    @Test func aParseStoppedByTheDeadlineStartsTheStreamAgain() {
+        let source = "flowchart TD\n  sp1 --> sp2\n  sp2 --> sp3\n%% \(UUID().uuidString)\n"
+        let stream = MermaidStream()
+        let expired = RenderControl(RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget))
+        // A complete source stopped mid-parse: nothing to show, nothing cached.
+        guard case .stopped = stream.update(source, isComplete: true, control: expired.control, afterComplete: false) else {
+            Issue.record("not stopped")
+            return
+        }
+        #expect(expired.expired)
+        #expect(!RenderPipeline.hasParse(source))
+        // The next update parses it all again and draws.
+        guard case .render = stream.update(source, isComplete: true, control: Control(), afterComplete: false) else {
+            Issue.record("not drawn")
+            return
+        }
+        // Streaming, a stopped parse holds what is shown.
+        let partial = RenderControl(RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget))
+        guard case .stopped = MermaidStream().update("flowchart TD\n  sq1 --> sq2\n", isComplete: false, control: partial.control, afterComplete: false) else {
+            Issue.record("not stopped while streaming")
+            return
+        }
+    }
+
+    @Test func timeSpentWaitingForTheRenderQueueDoesNotCountTowardTheDeadline() async throws {
+        let stream = MermaidStream()
+        let rc = RenderControl(RenderLimits(deadlineNanos: 1_000_000_000, workBudget: RenderLimits.defaultWorkBudget))
+        let update = MermaidRendering.SourceUpdate(source: "flowchart TD\n  dw1 --> dw2\n%% \(UUID().uuidString)\n", isComplete: true, afterComplete: false)
+        guard case .render(let r) = try await MermaidRendering.updateStream(stream, update, rc) else {
+            Issue.record("no request")
+            return
+        }
+        // Other views' renders hold the queue for longer than the deadline before the layout's turn.
+        RenderQueue.queue.async { Thread.sleep(forTimeInterval: 1.5) }
+        let result = try await MermaidRendering.renderResult(r.core, measurer, MermaidStyle(), rc: rc)
+        guard case .ready = result else {
+            Issue.record("not ready: \(result)")
+            return
+        }
+        #expect(!rc.expired)
+    }
+
+    @Test func onlyTheTimeInsideThePhasesCounts() {
+        let now = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        let rc = RenderControl(RenderLimits(deadlineNanos: 100, workBudget: RenderLimits.defaultWorkBudget, clock: { now.withLock { $0 } }))
+        rc.begin()
+        now.withLock { $0 += 60 }
+        rc.end()
+        now.withLock { $0 += 1_000 }  // between the phases
+        rc.begin()
+        now.withLock { $0 += 30 }
+        #expect(rc.control.charge(1))
+        now.withLock { $0 += 20 }
+        #expect(!rc.control.charge(1))
+        rc.end()
+        #expect(rc.expired)
+    }
+
+    @Test func theMainThreadNeverWaitsForAStreamThatIsParsing() throws {
+        let source = "flowchart TD\n  mt1 --> mt2\n  mt2 --> mt3\n%% \(UUID().uuidString)\n"
+        let parsed = Merfolk().parse(source)
+        let stream = MermaidStream()
+        let inParse = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        let signalled = OSAllocatedUnfairLock(initialState: false)
+        // A render's parse that holds the stream (a cancelled one, until its next check).
+        let holding = Control(workBudget: RenderLimits.defaultWorkBudget) {
+            let first = signalled.withLock { s in
+                defer { s = true }
+                return !s
+            }
+            if first {
+                inParse.signal()
+                release.wait()
+            }
+            return false
+        }
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            _ = stream.update("flowchart TD\n  mt0 --> mt1\n%% \(UUID().uuidString)\n", isComplete: true, control: holding, afterComplete: false)
+            done.signal()
+        }
+        #expect(inParse.wait(timeout: .now() + 10) == .success)
+        // The main thread's peek does not wait: it leaves the source to the render; `current` does not wait either.
+        #expect(stream.take(source, parsed: parsed, afterComplete: false) == nil)
+        #expect(stream.current == nil)
+        release.signal()
+        #expect(done.wait(timeout: .now() + 10) == .success)
+        // Free again: it takes the given parse, with no parse of its own.
+        let runs = stream.parsesRun
+        guard case .render(let r) = stream.take(source, parsed: parsed, afterComplete: false) else {
+            Issue.record("not taken")
+            return
+        }
+        #expect(stream.parsesRun == runs)
+        #expect(stream.current?.sequence == r.sequence)
+    }
+
+    @Test func aSkippedCompleteUpdateEndsTheStream() throws {
+        let stream = MermaidStream()
+        let first = try #require(stream.update("flowchart LR\n  s1 --> s2\n", isComplete: false))
+        // The complete update in between was skipped (a newer source came first): the next starts a new stream.
+        guard case .render(let next) = stream.update("flowchart LR\n  s1 --> s2\n  s2 --> s3\n", isComplete: false, control: nil, afterComplete: true) else {
+            Issue.record("no request")
+            return
+        }
+        #expect(next.stream != first.stream)
+        #expect(next.lineage == first.lineage)
+    }
+
+    @Test func aClockThatIsNotATimeIsNoClockAndNeverTraps() {
+        // A NaN interval is no clock (Android's milliseconds cannot be one); describing any time never traps.
+        #expect(MermaidLayoutTarget.asAuthored.withClock(Date(timeIntervalSince1970: .nan)) == .asAuthored)
+        let far = MermaidLayoutTarget.asAuthored.withClock(Date(timeIntervalSince1970: 1e300), timeZone: TimeZone(identifier: "UTC") ?? .current)
+        #expect(far.description == "MermaidLayoutTarget(asAuthored, now=\(Int64.max))")
+        #expect(MermaidLayoutTarget.wholeMilliseconds(.nan) == 0)
+        #expect(MermaidLayoutTarget.wholeMilliseconds(-1e300) == Int64.min)
+        #expect(MermaidLayoutTarget.wholeMilliseconds(1_795_003_200_000.0) == 1_795_003_200_000)
     }
 
     // DiagramFit

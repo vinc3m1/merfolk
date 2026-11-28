@@ -1,3 +1,5 @@
+@file:OptIn(MerfolkInternal::class)
+
 package com.makeramen.merfolk.demo
 
 import androidx.compose.foundation.layout.Column
@@ -27,12 +29,14 @@ import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidFit
+import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.compose.MermaidViewportState
 import com.makeramen.merfolk.compose.rememberMermaidViewportState
+import com.makeramen.merfolk.core.MerfolkInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
@@ -70,9 +74,9 @@ class MermaidViewportStateTest {
                 // As authored: the wide sample then opens at its readable fit, and zooms and pans.
                 Mermaid(
                     source = source,
-                    style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                    style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
                     zoom = zoom,
-                    adaptation = MermaidAdaptation.AsAuthored,
+                    options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                     viewportState = v,
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),
@@ -93,7 +97,10 @@ class MermaidViewportStateTest {
 
     private fun v(): MermaidViewportState = checkNotNull(viewport)
 
-    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot.width
+    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode().boundsInRoot.width
+
+    /** A node's semantics description: its label, then its role (Compose has no role description). */
+    private fun node(label: String): String = "$label, node"
 
     private fun counters(): List<Int> = listOf(MermaidDebug.sceneBuilds, diagramNode.fetchSemanticsNode().size.height)
 
@@ -115,7 +122,7 @@ class MermaidViewportStateTest {
         assertFalse(v().isTransformed)
         val validate = widthOf("Validate")
         // A pinch shows in the state.
-        val box = rule.onNodeWithContentDescription("Validate").fetchSemanticsNode().boundsInRoot
+        val box = rule.onNodeWithContentDescription(node("Validate")).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         val c = Offset(box.center.x - root.left, box.center.y - root.top)
         diagramNode.performTouchInput {
@@ -236,15 +243,15 @@ class MermaidViewportStateTest {
         tester.setContent {
             Mermaid(
                 source = source,
-                style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
-                adaptation = MermaidAdaptation.AsAuthored,
+                style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
+                options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                 onStateChange = { state = it },
                 modifier = Modifier.fillMaxWidth().testTag("diagram"),
             )
         }
         awaitReady()
         val validate = widthOf("Validate")
-        val box = rule.onNodeWithContentDescription("Validate").fetchSemanticsNode().boundsInRoot
+        val box = rule.onNodeWithContentDescription(node("Validate")).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         val c = Offset(box.center.x - root.left, box.center.y - root.top)
         diagramNode.performTouchInput {
@@ -280,12 +287,12 @@ class MermaidViewportStateTest {
         assertTrue(v().isTransformed)
         // Streaming growth keeps the zoom...
         rule.runOnIdle { source += "\n  Z --> Y[Why]" }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Why").fetchSemanticsNode() }.isSuccess }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Why")).fetchSemanticsNode() }.isSuccess }
         rule.waitForIdle()
         assertEquals(3f, v().scale, 0.0001f)
         // ...a different chart starts again from its fit.
         rule.runOnIdle { source = Samples.all[1].source }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Zed").fetchSemanticsNode() }.isFailure }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Zed")).fetchSemanticsNode() }.isFailure }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(11f / 14f, v().scale, 0.001f)
@@ -293,7 +300,7 @@ class MermaidViewportStateTest {
 
     @Test
     fun withGesturesOffZoomToDoesNothing() {
-        zoom = MermaidZoom.Fixed
+        zoom = MermaidZoom.FIXED
         setUp()
         val scale = v().scale
         rule.runOnIdle { v().zoomTo(2f) }
@@ -381,7 +388,7 @@ class MermaidViewportStateTest {
             source = Samples.all[0].source
             shown = true
         }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Rectangle").fetchSemanticsNode() }.isSuccess }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Rectangle")).fetchSemanticsNode() }.isSuccess }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         val base = v().scale
@@ -393,7 +400,7 @@ class MermaidViewportStateTest {
             source = Samples.all[1].source
             shown = true
         }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Validate").fetchSemanticsNode() }.isSuccess }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Validate")).fetchSemanticsNode() }.isSuccess }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertTrue(v().scale < 3f)
@@ -427,7 +434,7 @@ class MermaidViewportStateTest {
         rule.runOnIdle { v().zoomTo(2f) }
         rule.waitForIdle()
         assertTrue(v().isTransformed)
-        rule.runOnIdle { zoom = MermaidZoom(gestures = false) }
+        rule.runOnIdle { zoom = MermaidZoom(isEnabled = false) }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(base, v().scale, 0.0001f)
@@ -439,7 +446,7 @@ class MermaidViewportStateTest {
         rule.waitForIdle()
         assertTrue(v().isTransformed)
         // A new fit returns to the initial fit too, as on iOS.
-        rule.runOnIdle { zoom = MermaidZoom(fit = MermaidFit.Width) }
+        rule.runOnIdle { zoom = MermaidZoom(fit = MermaidFit.WIDTH) }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(v().minScale, v().scale, 0.0001f)
@@ -460,7 +467,7 @@ class MermaidViewportStateTest {
             viewport = restored
             Mermaid(
                 source = source,
-                adaptation = MermaidAdaptation.AsAuthored,
+                options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
                 viewportState = restored,
                 onStateChange = { state = it },
                 modifier = Modifier.fillMaxWidth().testTag("diagram"),

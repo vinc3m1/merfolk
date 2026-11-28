@@ -167,7 +167,7 @@ internal object GitGraphScene {
     }
 
     /** Whether a commit's id is drawn: Mermaid draws none for a cherry-pick, nor for a merge without its own id. */
-    private fun labelled(model: GitGraphModel, c: GitCommit): Boolean =
+    fun labelled(model: GitGraphModel, c: GitCommit): Boolean =
         model.config.showCommitLabel && c.type != GitCommitType.CHERRY_PICK && (c.type != GitCommitType.MERGE || c.customId)
 
     private const val MAX_TEXT = 4000.0

@@ -1,7 +1,7 @@
 # The nightly checks that are too slow for every change (docs/testing.md, "Nightly"): both fuzzers
-# for 20 minutes each with their corpora kept from night to night, the Mermaid oracle re-verified,
-# the full benchmark, and MerfolkCore's tests on macOS as well as Linux. CI's own nightly full run is
-# in ci.yml (its schedule).
+# for 20 minutes each with their corpora kept from night to night, the Kotlin-against-Swift
+# differential for 15 minutes, the Mermaid oracle re-verified, the full benchmark, and MerfolkCore's
+# tests on macOS as well as Linux. CI's own nightly full run is in ci.yml (its schedule).
 #
 # Cost note: everything here runs on Linux except the macOS core tests (about 5 macOS minutes).
 
@@ -16,6 +16,15 @@ on:
       fuzz_minutes:
         description: Minutes per fuzzer (Kotlin's are split over its two targets)
         default: "20"
+      xfuzz_minutes:
+        description: Minutes of differential inputs
+        default: "15"
+      xfuzz_seed:
+        description: The differential's first seed (empty for one from today's date)
+        default: ""
+      xfuzz_families:
+        description: Families the differential generates, comma-separated (empty for all)
+        default: ""
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -106,6 +115,72 @@ jobs:
         with:
           name: fuzz-swift-findings
           path: .build/fuzz-ci/findings/
+          if-no-files-found: ignore
+
+  # The cross-language differential, long run (tools/xfuzz/README.md): Kotlin and Swift run tens of
+  # thousands of generated diagrams of every family through every stage and must agree byte for byte.
+  # Both languages on one Linux machine: the Swift container with a JDK added. The seed moves with the
+  # date, so each night sees new inputs; dispatch with the seed from a run's summary to repeat it.
+  differential:
+    name: Differential (Kotlin against Swift, Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.3.3-noble
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # The image has no Python (the driver needs only its standard library); Java comes next.
+      - name: Python
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Seed
+        id: seed
+        env:
+          SEED: ${{ inputs.xfuzz_seed }}
+        run: |
+          if [ -n "$SEED" ]; then seed="$SEED"; else seed="$(date -u +%Y%m%d)000"; fi
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          echo "Differential: the first round's seed is $seed" >> "$GITHUB_STEP_SUMMARY"
+
+      # The Swift tests with the optimiser on (several times faster than debug for the dumps).
+      - name: Build the Swift tests (release)
+        run: swift build --build-tests -c release -Xswiftc -enable-testing
+
+      # The Android modules are configured with the core but never built here, so no Android SDK.
+      - name: Differential
+        env:
+          MINUTES: ${{ inputs.xfuzz_minutes || '15' }}
+          MERFOLK_FAMILIES: ${{ inputs.xfuzz_families }}
+          SEED: ${{ steps.seed.outputs.seed }}
+        run: >-
+          python3 tools/xfuzz/xfuzz.py --skip-swift-build --out .build/xfuzz
+          run --seed "$SEED" --count 5000 --minutes "$MINUTES"
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f .build/xfuzz/summary.txt ]; then
+            { echo '```'; head -c 60000 .build/xfuzz/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Each divergence: its input (source.mmd, steps.json, viewports.json), both languages' full JSON
+      # and the differing paths (diff.txt). Minimise one with `xfuzz.py minimise <dir>`. In the
+      # workspace: in a container job, runner.temp names the host's folder.
+      - name: Upload divergences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-divergences
+          path: |
+            .build/xfuzz/divergences/
+            .build/xfuzz/summary.txt
           if-no-files-found: ignore
 
   oracle:

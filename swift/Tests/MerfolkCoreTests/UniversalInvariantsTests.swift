@@ -231,6 +231,10 @@ struct UniversalInvariantsTests {
     private static func streamingOnlyGrows(_ c: InvariantCase, _ f: Failures) throws {
         guard let authored = c.authored else { return }
         let session = StreamingSession()
+        // Every other source streams with the fast path off, so each prefix is parsed: as when a token
+        // brings a line break into a statement that is still open (`A\n--> B` cut after the `-`),
+        // which is where the session must hold its last render rather than draw less.
+        session.fastPath = c.index % 2 == 0
         var last: Scene?
         var lastIds: [String] = []
         let units = Array(c.source.utf16)

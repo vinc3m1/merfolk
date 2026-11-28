@@ -37,9 +37,9 @@ class InvariantSourcesTest {
         }
 
         val PINS = mapOf(
-            "flowchart" to "15859 9c576645",
+            "flowchart" to "12828 6e53d4e0",
             "sequence" to "13559 6a9a7e17",
-            "state" to "11549 a6d6bd2f",
+            "state" to "12207 5f19e082",
             "class" to "13562 3561d97b",
             "er" to "13649 27b0a544",
             "pie" to "7854 1187cd12",

@@ -118,14 +118,26 @@ internal object InvariantSources {
             sb.append("  end\n")
             open--
         }
+        // Some edges break across lines (before the link, or after one with no label: Mermaid joins
+        // the lines into one statement, which streaming sees as a boundary swallowed, and which first
+        // mentions a node when an end is new); some end with `;` and run on; some sources use CRLF.
+        var fresh = 0
+        fun end(): String = if (g.chance(8)) "m" + fresh++ else flowEnd(g, n, groups)
         val edges = g.int(2 * n + 1)
         for (k in 0 until edges) {
-            sb.append("  ").append(flowEnd(g, n, groups)).append(' ').append(g.pick(links))
-            if (g.chance(3)) sb.append('|').append(g.label()).append('|')
-            sb.append(' ').append(flowEnd(g, n, groups)).append('\n')
+            sb.append("  ").append(end())
+            val split = g.int(8)
+            sb.append(if (split == 0) "\n  " else " ").append(g.pick(links))
+            val labelled = g.chance(3)
+            if (labelled) sb.append('|').append(g.label()).append('|')
+            sb.append(if (split == 1 && !labelled) "\n  " else " ").append(end())
+            sb.append(if (g.chance(5)) "; " else "\n")
         }
-        return sb.toString()
+        return crlf(g, sb.toString())
     }
+
+    /** [source] with CRLF line ends, one time in four. */
+    private fun crlf(g: Gen, source: String): String = if (g.chance(4)) source.replace("\n", "\r\n") else source
 
     private fun flowEnd(g: Gen, n: Int, groups: Int): String =
         if (groups > 0 && g.chance(6)) "g" + g.int(groups) else "n" + g.int(n)
@@ -239,7 +251,9 @@ internal object InvariantSources {
         if (g.chance(3)) sb.append("  S").append(g.int(n)).append(" --> [*]\n")
         if (g.chance(3)) sb.append("  S").append(g.int(n)).append(" : ").append(g.label()).append('\n')
         if (g.chance(4)) sb.append("  note ").append(g.pick(listOf("left of", "right of"))).append(" S").append(g.int(n)).append(" : ").append(g.label()).append('\n')
-        return sb.toString()
+        // State diagrams join no lines into one statement and take `;` as part of a name (as Mermaid),
+        // so only the line ends vary.
+        return crlf(g, sb.toString())
     }
 
     fun classDiagram(g: Gen): String {

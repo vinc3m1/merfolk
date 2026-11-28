@@ -244,6 +244,10 @@ class UniversalInvariantsTest {
     private fun streamingOnlyGrows(case: InvariantCase, f: Failures) {
         val final = case.authored ?: return
         val session = StreamingSession()
+        // Every other source streams with the fast path off, so each prefix is parsed: as when a token
+        // brings a line break into a statement that is still open (`A\n--> B` cut after the `-`),
+        // which is where the session must hold its last render rather than draw less.
+        session.fastPath = case.index % 2 == 0
         var last: Scene? = null
         var lastIds = emptyList<String>()
         val s = case.source

@@ -32,9 +32,9 @@ struct InvariantSourcesTests {
     }
 
     private static let pins: [String: String] = [
-        "flowchart": "15859 9c576645",
+        "flowchart": "12828 6e53d4e0",
         "sequence": "13559 6a9a7e17",
-        "state": "11549 a6d6bd2f",
+        "state": "12207 5f19e082",
         "class": "13562 3561d97b",
         "er": "13649 27b0a544",
         "pie": "7854 1187cd12",

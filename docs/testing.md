@@ -24,7 +24,7 @@ Every family gets the same thirteen checks (`UniversalInvariantsTest.kt`, `Unive
 10. Light and dark palettes have the same tokens, every token painted has a colour in both, and swapping the theme's palettes changes nothing but the palettes.
 11. The size estimate is finite, at most the width asked for, and not zero for a diagram with elements.
 12. Fitting to a phone (358 points, adaptive), to a narrow streaming view with the turn held, and (sequence diagrams) the transcript keeps every element; the phone report says it fits exactly when its text stays readable, and a diagram readable as authored is not adapted.
-13. Streaming the source one character at a time never loses an id or changes an element's kind, and the final update draws the authored scene.
+13. Streaming the source one character at a time never loses an id or changes an element's kind, and the final update draws the authored scene. Every other source streams with the session's fast path off, so every prefix is parsed, as when a token brings a line break into a statement that is still open; that is where the session must hold its last render rather than draw less. The flowchart generator breaks some edges across lines (`A\n--> B`, `A -->\nB`) with nodes first named there, ends some statements with `;`, and writes some flowchart and state sources with CRLF line ends.
 
 Each family also has its own checks (`FamilyInvariantsTest.kt`, `FamilyInvariantsTests.swift`):
 
@@ -73,3 +73,5 @@ There are no recorded expectations to regenerate. A failure is either a bug (fix
 ### Found so far
 
 The first runs found one bug, fixed in both languages with three fixtures (`flowchart-layout/self-loop-label-past-the-top`, `flowchart-layout/self-loop-label-past-the-left`, `flowchart-subgraph/cluster-edge-label-past-the-left`): a self-loop's label, or the label of an edge between a subgraph and its own member, could reach past the diagram's left or top edge and be cut off.
+
+The streaming check with the fast path off found a second, fixed in both languages with the fixture `state-stream/direction-across-lines`: while a state diagram's text ended in `direction L` or `accTitle`, the parser called a state named `direction` or `accTitle` complete, so a streaming view drew it and then lost it when the next text made the line a direction or a title. The state parser now holds such a line, as the ER and requirement parsers already did.

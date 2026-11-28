@@ -126,13 +126,36 @@ enum InvariantSources {
             sb += "  end\n"
             open -= 1
         }
+        // Some edges break across lines (before the link, or after one with no label: Mermaid joins
+        // the lines into one statement, which streaming sees as a boundary swallowed, and which first
+        // mentions a node when an end is new); some end with `;` and run on; some sources use CRLF.
+        var fresh = 0
+        func end() -> String {
+            if g.chance(8) {
+                fresh += 1
+                return "m\(fresh - 1)"
+            }
+            return flowEnd(g, n, groups)
+        }
         let edges = g.int(2 * n + 1)
         for _ in 0..<edges {
-            sb += "  " + flowEnd(g, n, groups) + " " + g.pick(links)
-            if g.chance(3) { sb += "|" + g.label() + "|" }
-            sb += " " + flowEnd(g, n, groups) + "\n"
+            sb += "  " + end()
+            let split = g.int(8)
+            sb += (split == 0 ? "\n  " : " ") + g.pick(links)
+            let labelled = g.chance(3)
+            if labelled { sb += "|" + g.label() + "|" }
+            sb += (split == 1 && !labelled ? "\n  " : " ") + end()
+            sb += g.chance(5) ? "; " : "\n"
         }
-        return sb
+        return crlf(g, sb)
+    }
+
+    /// `source` with CRLF line ends, one time in four.
+    private static func crlf(_ g: Gen, _ source: String) -> String {
+        guard g.chance(4) else { return source }
+        var out = ""
+        for ch in source.unicodeScalars { if ch == "\n" { out += "\r\n" } else { out.unicodeScalars.append(ch) } }
+        return out
     }
 
     private static func flowEnd(_ g: Gen, _ n: Int, _ groups: Int) -> String {
@@ -248,7 +271,9 @@ enum InvariantSources {
         if g.chance(3) { sb += "  S\(g.int(n)) --> [*]\n" }
         if g.chance(3) { sb += "  S\(g.int(n)) : " + g.label() + "\n" }
         if g.chance(4) { sb += "  note " + g.pick(["left of", "right of"]) + " S\(g.int(n)) : " + g.label() + "\n" }
-        return sb
+        // State diagrams join no lines into one statement and take `;` as part of a name (as Mermaid),
+        // so only the line ends vary.
+        return crlf(g, sb)
     }
 
     static func classDiagram(_ g: Gen) -> String {

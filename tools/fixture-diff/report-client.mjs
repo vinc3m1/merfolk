@@ -154,14 +154,19 @@ async function pixelOverlay(a, b, scheme) {
   const pb = db.data;
   const po = result.data;
   let changed = 0;
+  let slight = 0;
   const ink = (p, i) => Math.abs(p[i] - bg[0]) + Math.abs(p[i + 1] - bg[1]) + Math.abs(p[i + 2] - bg[2]) > 48;
   for (let i = 0; i < po.length; i += 4) {
     const d = Math.abs(pa[i] - pb[i]) + Math.abs(pa[i + 1] - pb[i + 1]) + Math.abs(pa[i + 2] - pb[i + 2]);
-    if (d > 36) {
-      changed++;
+    // Both pictures come from the same writer in the same browser, so equal scenes give equal pixels:
+    // any difference is a change. Over 36 (summed over the channels) it is one the eye sees; below it
+    // (a colour nudged by a step or two) it is counted apart and drawn amber too, so it is not missed.
+    if (d > 0) {
+      if (d > 36) changed++;
+      else slight++;
       const ia = ink(pa, i);
       const ib = ink(pb, i);
-      const c = ia && !ib ? [220, 38, 38] : !ia && ib ? [22, 163, 74] : [217, 119, 6];
+      const c = d <= 36 ? [217, 119, 6] : ia && !ib ? [220, 38, 38] : !ia && ib ? [22, 163, 74] : [217, 119, 6];
       po[i] = c[0];
       po[i + 1] = c[1];
       po[i + 2] = c[2];
@@ -178,12 +183,18 @@ async function pixelOverlay(a, b, scheme) {
   canvas.height = ch;
   canvas.getContext('2d').putImageData(result, 0, 0);
   canvas.style.width = `${w}px`;
-  const pct = (100 * changed) / (cw * ch);
+  const pct = (n) => {
+    const v = (100 * n) / (cw * ch);
+    return v < 0.01 && n ? '<0.01' : v.toFixed(2);
+  };
+  const count = changed === 0 && slight === 0
+    ? ' No pixel differs.'
+    : ` ${changed.toLocaleString()} pixels differ visibly (${pct(changed)}%), ${slight.toLocaleString()} slightly (${pct(slight)}%, amber).`;
   out.append(
     h('div', { class: 'legend' },
       h('span', { class: 'key removed' }, 'only before'), h('span', { class: 'key added' }, 'only after'),
       h('span', { class: 'key changed' }, 'both, different'),
-      h('span', { class: 'muted' }, ` ${changed.toLocaleString()} pixels differ (${pct < 0.01 && changed ? '<0.01' : pct.toFixed(2)}%)`)),
+      h('span', { class: slight && !changed ? 'error' : 'muted' }, count)),
     h('div', { class: 'pic' }, canvas),
   );
   return out;
@@ -232,11 +243,25 @@ function changeTable(changes) {
   return body;
 }
 
+/**
+ * The schemes to draw a pair in: the chosen ones, or light and dark both when the palette changed
+ * only in a scheme not chosen (a dark-only token change is invisible in the light pictures).
+ */
+function pairSchemes(changes) {
+  const shown = schemes();
+  if (!changes || !changes.palette.length) return { list: shown, note: null };
+  const affected = [...new Set(changes.palette.map((p) => p.scheme))];
+  if (affected.some((s) => shown.includes(s))) return { list: shown, note: null };
+  return { list: ['light', 'dark'], note: `Shown in light and dark: the palette changed in ${affected.join(' and ')} only.` };
+}
+
 function pair(label, a, b) {
   const box = h('div', { class: 'pair' });
   const changes = a && b && a.kind === b.kind ? diffRenderables(a, b) : null;
   const head = h('div', { class: 'pair-head' }, h('h4', {}, label));
+  const drawIn = pairSchemes(changes);
   box.append(head);
+  if (drawIn.note) box.append(h('p', { class: 'muted' }, drawIn.note));
   const unknown = unsupportedNote(a, b);
   if (unknown) box.append(unknown);
   if (changes) box.append(changeTable(changes));
@@ -248,7 +273,7 @@ function pair(label, a, b) {
   const show = async () => {
     for (const t of tabs.children) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
     area.replaceChildren();
-    for (const scheme of schemes()) {
+    for (const scheme of drawIn.list) {
       const row = h('div', { class: `row ${scheme}` });
       area.append(row);
       if (mode === 'side') {

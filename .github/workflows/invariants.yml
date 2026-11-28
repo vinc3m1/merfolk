@@ -1,0 +1,82 @@
+# The invariant tests (docs/testing.md, "Invariant tests") on many more random sources than the per-push
+# run's 50 a family: 2,000 a family in Kotlin every night, 500 a family in Swift once a week. Both run
+# on demand too, with a count of your choice.
+#
+# Cost note: the Kotlin job is a Linux job of about five minutes. The Swift job is macOS (billed at 10x
+# the Linux rate) and runs only weekly or by hand. The two languages draw the same scenes (the
+# conformance corpus checks them byte for byte), so the nightly Kotlin run is the one that finds
+# layout bugs; the weekly Swift run guards the Swift checks themselves.
+
+name: Invariants
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+    - cron: "41 9 * * 0"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Random sources per family"
+        required: false
+        default: "2000"
+      swift:
+        description: "Also run the Swift twin (macOS)"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: invariants-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kotlin:
+    name: Kotlin invariants (deep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The Android modules are configured with the core even though only its tests run.
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      - name: Invariant tests
+        env:
+          MERFOLK_INVARIANT_COUNT: ${{ inputs.count || '2000' }}
+          MERFOLK_INVARIANT_MESSAGES: "40"
+        run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*' --console=plain
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kotlin-invariant-reports
+          path: kotlin/merfolk-core/build/reports/tests/
+
+  swift:
+    name: Swift invariants (deep)
+    if: github.event.schedule == '41 9 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.swift)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Invariant tests
+        env:
+          MERFOLK_INVARIANT_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.count || '500' }}
+          MERFOLK_INVARIANT_MESSAGES: "40"
+        run: swift test --filter 'InvariantSourcesTests|UniversalInvariantsTests|FamilyInvariantsTests'

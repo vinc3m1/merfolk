@@ -39,9 +39,13 @@ public sealed class MermaidFont {
         override val typeface: Typeface get() = Typeface.DEFAULT
     }
 
-    /** A host font. [name] must identify [typeface]: equal names are assumed to measure the same. */
+    /**
+     * A host font. [name] must identify [typeface]: equal names are assumed to measure the same. Its
+     * [key] carries the name's length, so no name can read as another font's key or as more of the
+     * fingerprint (a name with `;` in it).
+     */
     public class Named(public val name: String, override val typeface: Typeface) : MermaidFont() {
-        override val key: String get() = "named:$name"
+        override val key: String get() = "named:${name.length}:$name"
 
         override fun equals(other: Any?): Boolean = other is Named && name == other.name
 

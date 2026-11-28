@@ -1,12 +1,15 @@
 package com.makeramen.merfolk.android
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
+import android.os.StrictMode
+import android.util.Log
 import androidx.annotation.WorkerThread
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Box
-import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagramSummary
 import com.makeramen.merfolk.core.DiagramType
@@ -18,6 +21,8 @@ import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 import com.makeramen.merfolk.core.Viewport
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 
 /**
@@ -286,8 +291,12 @@ public class MermaidDiagram internal constructor(
      * if it must not draw past [width] x [height]. The background (the theme's `background` colour)
      * is drawn when [MermaidStyle.drawBackground]; [dark] picks the palette, by default the one
      * [style] picks for [context]'s night mode. Text is drawn with [context]'s font scale and
-     * density, as the diagram was measured with by [render] or a view on the same display. Any
-     * thread: each call draws with a renderer of its own.
+     * density, as the diagram was measured with by [render] or a view on the same display.
+     *
+     * Any thread, and synchronous: each call draws with a renderer of its own (off the main thread,
+     * with paths and text layouts of its own too, so a view drawing the same diagram is never
+     * disturbed). It costs about what a view's first frame of the diagram costs: fine on the main
+     * thread into a host's canvas; for a large diagram drawn offscreen, prefer [bitmap].
      */
     @JvmOverloads
     public fun draw(
@@ -297,17 +306,37 @@ public class MermaidDiagram internal constructor(
         dark: Boolean = style.isDark(context.resources.configuration),
     ) {
         val renderer = SceneRenderer(measuredWith ?: StaticLayoutTextMeasurer.create(context, style.font))
+        // The preparation a view's diagram came with is drawn on the main thread (its paints' colours
+        // are set as it draws): another thread prepares its own.
+        renderer.ownPreparation = Looper.myLooper() != Looper.getMainLooper()
         if (style.drawBackground) renderer.drawBackground(canvas, style, this, dark, width.toFloat(), height.toFloat())
         renderer.draw(canvas, this, style, dark)
     }
 
     /**
      * The diagram as a bitmap, [scale] pixels per diagram point (the display density by default), the
-     * whole diagram at its natural size: [width] x [height] dp. As [draw]; mind the memory a tall
-     * diagram takes (4 bytes a pixel). Any thread.
+     * whole diagram at its natural size: [width] x [height] dp, drawn by [draw] on
+     * [Dispatchers.Default] (where the views render). Mind the memory a tall diagram takes (4 bytes
+     * a pixel). Drawing is not interrupted: a coroutine cancelled meanwhile throws
+     * `CancellationException` once it is done, and the bitmap is dropped.
+     */
+    public suspend fun bitmap(
+        context: Context,
+        style: MermaidStyle = MermaidStyle(),
+        dark: Boolean = style.isDark(context.resources.configuration),
+        scale: Float = context.resources.displayMetrics.density,
+    ): Bitmap {
+        require(scale > 0f && scale.isFinite()) { "scale must be a positive number, was $scale" }
+        return withContext(Dispatchers.Default) { bitmapBlocking(context, style, dark, scale) }
+    }
+
+    /**
+     * [bitmap] on this thread, blocking it: any thread, but a large diagram takes a while to draw, so
+     * call it off the main thread, or use [bitmap] from a coroutine.
      */
     @JvmOverloads
-    public fun toBitmap(
+    @WorkerThread
+    public fun bitmapBlocking(
         context: Context,
         style: MermaidStyle = MermaidStyle(),
         dark: Boolean = style.isDark(context.resources.configuration),
@@ -328,20 +357,25 @@ public class MermaidDiagram internal constructor(
 
     public companion object {
         /**
-         * Renders [source] now, on this thread, with no view: a complete source, laid out for content
-         * [widthDp] dp wide (infinite, the default, lays it out as authored) with [style] and
-         * [options], measured with [context]'s fonts, font scale and density. Uses the views' scene
-         * cache and [MermaidConfiguration]'s limits and work budget. Draw the result with [draw] or
-         * [toBitmap], or read its elements.
+         * Renders [source] with no view: a complete source, laid out for content [widthDp] dp wide
+         * (infinite, the default, lays it out as authored) with [style] and [options], measured with
+         * [context]'s fonts, font scale and density. Draw the result with [draw] or [bitmap], or read
+         * its elements.
          *
-         * Blocking: a large diagram can take a while, so call it off the main thread.
+         * Call it from any thread, the main one included: the work runs where the views render, on
+         * [Dispatchers.Default], with their parse and scene caches, so a diagram already cached (one
+         * a view shows at the same width class, style and density) returns at once, on the caller's
+         * thread, with no parse or layout. Each render has the views' limits: a 2-second deadline
+         * for its own work (`MF3012`) and [MermaidConfiguration.workBudget] (`MF3004`). Concurrent
+         * calls for the same diagram render it once.
          *
-         * @throws MermaidRenderException when the source cannot be drawn (its [MermaidFailure]), or has nothing to draw.
+         * Cancelling the coroutine stops the work at the core's next check and throws
+         * `CancellationException`; nothing of a cancelled render is cached.
+         *
+         * @throws MermaidRenderException when the source cannot be drawn: its [MermaidFailure] has
+         *   the diagnostics (`MF1001`, `MF3004`, `MF3012`, …), none when there is nothing to draw.
          */
-        @JvmStatic
-        @JvmOverloads
-        @WorkerThread
-        public fun render(
+        public suspend fun render(
             context: Context,
             source: String,
             widthDp: Double = Double.POSITIVE_INFINITY,
@@ -349,14 +383,68 @@ public class MermaidDiagram internal constructor(
             options: MermaidOptions = MermaidOptions(),
         ): MermaidDiagram {
             val measurer = StaticLayoutTextMeasurer.create(context, style.font)
-            val control = Control(MermaidConfiguration.workBudget ?: Control.UNLIMITED)
             val target = options.target(widthDp, Viewport.DEFAULT_MIN_TEXT_SIZE)
-            return when (val result = RenderPipeline.renderComplete(source, measurer, style, control, target)) {
-                is RenderResult.Ready -> result.diagram.also { it.measuredWith = measurer }
-                is RenderResult.Failed -> throw MermaidRenderException(MermaidFailure(result.diagnostics))
-                is RenderResult.Empty -> throw MermaidRenderException(MermaidFailure(emptyList()))
-                RenderResult.Cancelled -> throw MermaidRenderException(MermaidFailure(emptyList()))
+            return diagram(HeadlessRender.render(source, measurer, style, target), measurer)
+        }
+
+        /**
+         * [render] on this thread, blocking it until the diagram is ready: for a caller already on a
+         * background thread of its own (a worker, an executor, Java). Never call it on the main
+         * thread: a large diagram can take up to its 2-second deadline. On the main thread it notes
+         * a slow call for `StrictMode` (`detectCustomSlowCalls`) and, in a debuggable app, logs a
+         * warning. The same caches, limits and failures as [render]; an identical render in progress
+         * elsewhere is waited for.
+         *
+         * Interrupting the thread stops the work at the core's next check and throws
+         * [InterruptedException], its interrupt status cleared as Java's blocking calls do; nothing
+         * of an interrupted render is cached.
+         *
+         * @throws MermaidRenderException when the source cannot be drawn, as for [render].
+         * @throws InterruptedException when the thread was interrupted.
+         */
+        @JvmStatic
+        @JvmOverloads
+        @WorkerThread
+        @Throws(MermaidRenderException::class, InterruptedException::class)
+        public fun renderBlocking(
+            context: Context,
+            source: String,
+            widthDp: Double = Double.POSITIVE_INFINITY,
+            style: MermaidStyle = MermaidStyle(),
+            options: MermaidOptions = MermaidOptions(),
+        ): MermaidDiagram {
+            if (Looper.myLooper() == Looper.getMainLooper()) warnMainThread(context)
+            val measurer = StaticLayoutTextMeasurer.create(context, style.font)
+            val target = options.target(widthDp, Viewport.DEFAULT_MIN_TEXT_SIZE)
+            val result = HeadlessRender.renderBlocking(source, measurer, style, target)
+            if (result == null) {
+                Thread.interrupted()
+                throw InterruptedException("MermaidDiagram.renderBlocking was interrupted")
             }
+            return diagram(result, measurer)
+        }
+
+        /** A blocking render on the main thread: a slow call for StrictMode, and a warning in a debuggable app. */
+        private fun warnMainThread(context: Context) {
+            MermaidDebug.mainThreadBlockingCounter.incrementAndGet()
+            StrictMode.noteSlowCall("MermaidDiagram.renderBlocking")
+            if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                Log.w(LOG_TAG, MAIN_THREAD_WARNING, Throwable("renderBlocking called here"))
+            }
+        }
+
+        internal const val LOG_TAG: String = "merfolk"
+
+        internal const val MAIN_THREAD_WARNING: String =
+            "MermaidDiagram.renderBlocking blocks the main thread; call the suspend MermaidDiagram.render instead"
+
+        /** [result] as the caller's diagram, its text drawn later as [measurer] measured it; a failure throws. */
+        private fun diagram(result: RenderResult, measurer: StaticLayoutTextMeasurer): MermaidDiagram = when (result) {
+            is RenderResult.Ready -> result.diagram.also { it.measuredWith = measurer }
+            is RenderResult.Failed -> throw MermaidRenderException(MermaidFailure(result.diagnostics))
+            is RenderResult.Empty -> throw MermaidRenderException(MermaidFailure(emptyList()))
+            // HeadlessRender throws for a cancelled render before it gets here.
+            RenderResult.Cancelled -> throw MermaidRenderException(MermaidFailure(emptyList()))
         }
 
         private fun buildElements(scene: Scene, type: DiagramType): List<MermaidElement> = scene.accessibilityOrder().map {

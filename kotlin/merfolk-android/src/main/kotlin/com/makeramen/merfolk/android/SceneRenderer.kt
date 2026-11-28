@@ -325,9 +325,16 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         }
     }
 
+    /**
+     * True to prepare every diagram itself, never drawing the preparation one came with: for a
+     * renderer off the main thread (`MermaidDiagram.draw`), since a view draws that preparation on
+     * the main thread and its paints' colours are set as they are drawn.
+     */
+    internal var ownPreparation: Boolean = false
+
     /** [diagram]'s preparation: the one it came with, else this renderer's own, made on first use. */
     private fun prepare(diagram: MermaidDiagram): PreparedScene {
-        diagram.prepared?.let { return it }
+        if (!ownPreparation) diagram.prepared?.let { return it }
         val scene = diagram.scene
         val current = prepared
         if (current != null && current.scene === scene) return current

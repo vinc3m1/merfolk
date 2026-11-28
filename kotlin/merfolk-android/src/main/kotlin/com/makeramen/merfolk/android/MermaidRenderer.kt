@@ -54,6 +54,9 @@ public object MermaidDebug {
     /** Renders stopped at their deadline or over their work budget. */
     internal val stoppedCounter = AtomicInteger()
 
+    /** `MermaidDiagram.renderBlocking` calls made on the main thread. */
+    internal val mainThreadBlockingCounter = AtomicInteger()
+
     /** Measure + layout + scene runs so far: each one is a re-layout. */
     public val sceneBuilds: Int get() = sceneBuildCounter.get()
 
@@ -65,6 +68,12 @@ public object MermaidDebug {
 
     /** Wall time of the most recent measure + layout + scene, in nanoseconds. */
     public val lastRenderNanos: Long get() = lastRenderNanosValue.get()
+
+    /** Parses run (not answered from the parse cache), by the views' streams and `MermaidDiagram.render`. */
+    public val parses: Int get() = parseCounter.get()
+
+    /** `MermaidDiagram.renderBlocking` calls made on the main thread, each one warned about. */
+    public val mainThreadBlockingCalls: Int get() = mainThreadBlockingCounter.get()
 }
 
 /**
@@ -494,7 +503,7 @@ internal object RenderPipeline {
             it.prepared = prepared
         }
 
-    /** Renders a complete [source] now, on this thread, for [target]: `MermaidDiagram.render`, and tests. */
+    /** Renders a complete [source] now, on this thread, for [target], with an uncached parse. For tests (`MermaidDiagram.render` is [HeadlessRender]). */
     fun renderComplete(
         source: String,
         measurer: TextMeasurer,
@@ -834,7 +843,7 @@ public object MermaidRendering {
      * Runs [block], turning running out of memory into a failure (and emptying the caches) instead of
      * a crash: a very large diagram must not take the app down.
      */
-    private inline fun guarded(block: () -> RenderResult): RenderResult = try {
+    internal inline fun guarded(block: () -> RenderResult): RenderResult = try {
         block()
     } catch (e: OutOfMemoryError) {
         RenderPipeline.clearCache()

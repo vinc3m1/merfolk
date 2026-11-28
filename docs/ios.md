@@ -1,6 +1,6 @@
 # merfolk on iOS
 
-How to use merfolk's Swift package in an iOS app: the SwiftUI `MermaidView`, the UIKit `MermaidUIView`, and `MerfolkCore` without a view. The behaviour (fit, pan and zoom, streaming, adaptation) is the same as on Android; [kotlin/merfolk-android/README.md](../kotlin/merfolk-android/README.md) has the full rules and [the pan and zoom design](design/2026-11-21-pan-and-zoom.md) the iOS details. Every snippet here was compiled against the package on 2026-11-27 (Xcode 27.2, iOS Simulator).
+How to use merfolk's Swift package in an iOS app: the SwiftUI `MermaidView`, the UIKit `MermaidUIView`, images drawn without a view, and `MerfolkCore` without a view. The behaviour (fit, pan and zoom, streaming, adaptation) is the same as on Android; [kotlin/merfolk-android/README.md](../kotlin/merfolk-android/README.md) has the full rules and [the pan and zoom design](design/2026-11-21-pan-and-zoom.md) the iOS details. Every snippet here was compiled against the package on 2026-11-27 (Xcode 27.2, iOS Simulator); the images section's on 2026-11-28.
 
 ## Install
 
@@ -162,6 +162,31 @@ With `colorScheme: .automatic` (the default) a view follows its trait collection
 ## Accessibility
 
 Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
+
+## Images and drawing without a view
+
+`MermaidDiagram.render` turns a complete source into a diagram with no view, for a share sheet, a notification or a PDF; `image()` draws it into a `UIImage` and `draw(in:)` into a `CGContext` of your own, in diagram points:
+
+```swift
+import MerfolkUIKit
+
+func shareImage(of source: String) async -> UIImage? {
+    do {
+        let diagram = try await MermaidDiagram.render(source, width: 360, style: MermaidStyle(colorScheme: .light))
+        return await diagram.image(scale: 2)
+    } catch {
+        // error is a MermaidFailure: its diagnostics, or isCancelled when the task was cancelled.
+        if !error.isCancelled { print(error.message) }
+        return nil
+    }
+}
+```
+
+- **Where it runs.** `render` is `async` and safe from the main actor: the parse and the layout run on the views' own serial render queue (never a thread of Swift's cooperative pool), one render at a time with the views' renders, with their parse and scene caches. A diagram already cached, such as one a view shows at the same width class, style and text size, comes back with no parse or layout. Concurrent calls for the same diagram render it once: the queue runs them in turn, and the later ones find it cached.
+- **Limits.** Each render has the views' 2-second deadline for its own work (`MF3012`; waiting for the queue does not count) and `MermaidConfiguration.workBudget` (`MF3004`).
+- **Failures.** It throws a `MermaidFailure`: the source's diagnostics (`MF1001` and the rest), none when there is nothing to draw, or `MF3005` when the calling task was cancelled (`isCancelled`). Cancelling stops the work at the core's next check (or at once while the render waits for the queue), and nothing of it is cached.
+- **Images.** `image(style:dark:scale:)` is `async`: it draws on a queue of merfolk's own, so a tall diagram does not hold up the main thread; `dark` nil takes the main thread's appearance, `scale` 0 the screen's. A cancelled task still gets its image. `draw(in:style:dark:)` is synchronous and any thread (pass `dark` off the main thread); it costs about what a view's first frame does.
+- **Blocking spellings.** On a thread of your own (an `OperationQueue`, a `DispatchQueue`), `MermaidDiagram.renderSync(…)` and `diagram.imageSync(…)` do the same work on that thread. `renderSync` is unavailable from `async` code, stops when the task it is called from is cancelled, does not wait for the render queue (so it is not shared with an identical render in progress), and must not be called on the main thread: a debug build logs a warning there.
 
 ## The core without a view
 

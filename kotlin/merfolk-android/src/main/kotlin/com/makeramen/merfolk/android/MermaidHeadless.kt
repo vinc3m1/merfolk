@@ -1,0 +1,152 @@
+package com.makeramen.merfolk.android
+
+import com.makeramen.merfolk.core.EstimatedSize
+import com.makeramen.merfolk.core.ParseResult
+import com.makeramen.merfolk.core.StopReason
+import com.makeramen.merfolk.core.StreamRequest
+import com.makeramen.merfolk.core.StreamStep
+import com.makeramen.merfolk.core.StreamingSession
+import com.makeramen.merfolk.core.TextMeasurer
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * `MermaidDiagram.render` and `renderBlocking`: one complete source, with no view, on the views'
+ * background path. The same caches as the views (a source whose parse and scene are cached, such as
+ * one on screen, is answered on the calling thread with no work), the same deadline (2 seconds of
+ * the render's own work) and [MermaidConfiguration.workBudget]. Cancelled (the coroutine, or the
+ * blocked thread interrupted): the core stops at its next check and nothing is cached. Concurrent
+ * identical requests (the same source, measurer, font size and layout target) render once: the
+ * others wait for it and are answered from the caches, or render themselves if it was cancelled or
+ * failed (failures are never cached).
+ */
+internal object HeadlessRender {
+    /** What a request is before its parse: two equal keys render the same diagram. */
+    private data class Key(val source: String, val fingerprint: String, val fontSize: Double, val target: MermaidLayoutTarget)
+
+    /** The renders in progress, each completed (and removed) when it ends, however it ends. */
+    private val inFlight = HashMap<Key, CompletableDeferred<Unit>>()
+
+    /** Renders that waited for an identical one in progress. For tests. */
+    val joined = AtomicInteger()
+
+    /**
+     * [source] for [target] as a coroutine: the work on [Dispatchers.Default], the wait for an
+     * identical render suspended. Cancelled: throws `CancellationException`.
+     */
+    suspend fun render(
+        source: String,
+        measurer: TextMeasurer,
+        style: MermaidStyle,
+        target: MermaidLayoutTarget,
+        limits: () -> RenderLimits = { RenderLimits.DEFAULT },
+    ): RenderResult {
+        cached(source, measurer, style, target)?.let { return it }
+        val key = Key(source, measurer.fingerprint, style.fontSize, target)
+        while (true) {
+            val running = claim(key) ?: break
+            joined.incrementAndGet()
+            running.await()
+            cached(source, measurer, style, target)?.let { return it }
+        }
+        try {
+            return withContext(Dispatchers.Default) {
+                val job = coroutineContext[Job]
+                val rc = RenderControl(limits()) { job != null && !job.isActive }
+                val result = work(source, measurer, style, target, rc)
+                ensureActive()
+                result ?: throw IllegalStateException("cancelled render with an active job")
+            }
+        } finally {
+            release(key)
+        }
+    }
+
+    /**
+     * [source] for [target] on this thread. Null when the thread was interrupted (its interrupt
+     * status is left set; the caller clears it and throws).
+     */
+    fun renderBlocking(
+        source: String,
+        measurer: TextMeasurer,
+        style: MermaidStyle,
+        target: MermaidLayoutTarget,
+        limits: RenderLimits = RenderLimits.DEFAULT,
+    ): RenderResult? {
+        cached(source, measurer, style, target)?.let { return it }
+        val key = Key(source, measurer.fingerprint, style.fontSize, target)
+        while (true) {
+            val running = claim(key) ?: break
+            joined.incrementAndGet()
+            // An interrupt while waiting throws InterruptedException out of runBlocking.
+            runBlocking { running.await() }
+            cached(source, measurer, style, target)?.let { return it }
+        }
+        try {
+            val thread = Thread.currentThread()
+            return work(source, measurer, style, target, RenderControl(limits) { thread.isInterrupted })
+        } finally {
+            release(key)
+        }
+    }
+
+    /**
+     * The answer when [source]'s parse and scene are both cached (or its parse says there is nothing
+     * to draw): on the calling thread, with no parse and no layout, as a view's first frame. Null
+     * when a render is needed.
+     */
+    fun cached(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget): RenderResult? {
+        val parsed = RenderPipeline.cachedParse(source) ?: return null
+        val request = request(source) { parsed } ?: return RenderResult.Empty(EstimatedSize.ZERO)
+        return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target))
+    }
+
+    /**
+     * The parse, then measure, layout and scene, each charged to [rc] and timed by it. Null when the
+     * host cancelled it; past the deadline, a failure with `MF3012`; over the budget, one with `MF3004`.
+     */
+    private fun work(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget, rc: RenderControl): RenderResult? {
+        val request = try {
+            rc.phase { request(source) { s -> RenderPipeline.parse(s, rc.control) } }
+        } catch (e: OutOfMemoryError) {
+            RenderPipeline.clearCache()
+            return RenderResult.Failed(listOf(MermaidRendering.outOfMemory()))
+        }
+        if (rc.control.stopReason == StopReason.CANCELLED) return stopped(rc)
+        if (request == null) return RenderResult.Empty(EstimatedSize.ZERO)
+        val key = MermaidRendering.key(request, measurer, style, target)
+        val theme = style.theme()
+        val result = rc.phase { MermaidRendering.guarded { RenderPipeline.render(request, key, measurer, theme, rc.control) } }
+        return if (result === RenderResult.Cancelled) stopped(rc) else result
+    }
+
+    /** A render [rc] stopped: a failure at its deadline, else null (the host cancelled it). */
+    private fun stopped(rc: RenderControl): RenderResult? {
+        if (!rc.expired) return null
+        MermaidDebug.stoppedCounter.incrementAndGet()
+        return RenderResult.Failed(listOf(rc.deadlineDiagnostic()))
+    }
+
+    /** The complete [source]'s request, parsed by [parse]; null when there is nothing to draw. */
+    private fun request(source: String, parse: (String) -> ParseResult): StreamRequest? =
+        (StreamingSession(RenderPipeline.merfolk, parse).update(source, true) as? StreamStep.Render)?.request
+
+    /** Null when this caller renders [key] (it must [release] it); else the render in progress to wait for. */
+    private fun claim(key: Key): CompletableDeferred<Unit>? = synchronized(inFlight) {
+        inFlight[key]?.let { return it }
+        inFlight[key] = CompletableDeferred()
+        null
+    }
+
+    private fun release(key: Key) {
+        synchronized(inFlight) { inFlight.remove(key) }?.complete(Unit)
+    }
+
+    /** True when no render is in progress. For tests. */
+    fun idle(): Boolean = synchronized(inFlight) { inFlight.isEmpty() }
+}

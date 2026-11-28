@@ -963,8 +963,8 @@ final class RadarConfigSection: ConfigSection {
                 reader.ignored("radar." + key, ks, ke)
                 continue
             }
-            let d = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
-            if let d, !d.isNaN, !d.isInfinite { numbers[key] = d } else { reader.ignored("radar." + key, ks, ke) }
+            let range = RadarConfigSection.ranges[key] ?? (0.0, 0.0)
+            if let d = reader.clamped("radar." + key, v, range.0, range.1) { numbers[key] = d } else { reader.ignored("radar." + key, ks, ke) }
         }
     }
 
@@ -979,5 +979,19 @@ final class RadarConfigSection: ConfigSection {
     // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let keys: Set<String> = [
         "width", "height", "marginTop", "marginRight", "marginBottom", "marginLeft", "axisScaleFactor", "axisLabelFactor", "curveTension",
+    ]
+
+    /// The range each number is taken in: the factors scale the radius, the tension bends the curves.
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
+    private static let ranges: [String: (Double, Double)] = [
+        "width": (1.0, ConfigLimits.maxExtent),
+        "height": (1.0, ConfigLimits.maxExtent),
+        "marginTop": (0.0, ConfigLimits.maxGap),
+        "marginRight": (0.0, ConfigLimits.maxGap),
+        "marginBottom": (0.0, ConfigLimits.maxGap),
+        "marginLeft": (0.0, ConfigLimits.maxGap),
+        "axisScaleFactor": (0.0, 10.0),
+        "axisLabelFactor": (0.0, 10.0),
+        "curveTension": (0.0, 1.0),
     ]
 }

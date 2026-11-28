@@ -31,6 +31,13 @@ struct RenderCaseScheme: Sendable, CustomTestStringConvertible {
             fatalError("cannot load conformance/render/: \(error)")
         }
     }()
+
+    /// Whether the case's scene draws Han characters (Chinese, and kanji in Japanese), whose system font
+    /// not every simulator can load (`GoldenGate.drawsHan`).
+    var drawsHan: Bool {
+        guard let text = try? String(contentsOf: renderCase.scene, encoding: .utf8) else { return false }
+        return text.utf16.contains { (0x3400...0x9FFF).contains($0) || (0xF900...0xFAFF).contains($0) }
+    }
 }
 
 // Serialized: the tests run on the main actor anyway, and one at a time they leave it free for the view
@@ -40,8 +47,19 @@ struct RenderCaseScheme: Sendable, CustomTestStringConvertible {
 struct RendererGoldenTests {
     static let measurer = CoreTextMeasurer(font: .system, contentSizeCategory: .large, locale: Locale(identifier: "en_US"))
 
-    @Test(arguments: RenderCaseScheme.all)
+    @Test(arguments: RenderCaseScheme.all.filter { !$0.drawsHan })
     func matchesGolden(_ item: RenderCaseScheme) throws {
+        try check(item)
+    }
+
+    /// The cases with Han characters, only where the simulator draws them (`GoldenGate.drawsHan`): their
+    /// goldens were recorded on GitHub's macOS image, whose iOS 26.2 simulator does.
+    @Test(.enabled(if: GoldenGate.drawsHan, GoldenGate.noHan), arguments: RenderCaseScheme.all.filter { $0.drawsHan })
+    func matchesGoldenWithHan(_ item: RenderCaseScheme) throws {
+        try check(item)
+    }
+
+    private func check(_ item: RenderCaseScheme) throws {
         try GoldenGate.requireMatchingRuntime()
         let c = item.renderCase
         let scene = try SceneJsonReader.read(try String(contentsOf: c.scene, encoding: .utf8))

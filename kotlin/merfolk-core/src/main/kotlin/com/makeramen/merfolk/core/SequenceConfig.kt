@@ -140,7 +140,9 @@ internal class SequenceConfigSection : ConfigSection() {
                 "boxTextMargin", "noteMargin", "messageMargin", "bottomMarginAdj", "wrapPadding", "labelBoxWidth",
                 "labelBoxHeight",
                 -> {
-                    val d = ConfigReader.number(v)
+                    // Widths and heights of actors and label boxes up to 10,000, margins and gaps up to 1,000.
+                    val most = if (key == "width" || key == "height" || key == "labelBoxWidth" || key == "labelBoxHeight") ConfigLimits.MAX_EXTENT else ConfigLimits.MAX_GAP
+                    val d = reader.clamped("sequence.$key", v, 0.0, most)
                     if (d != null) numbers[key] = d else reader.ignored("sequence.$key", map.keyStarts[i], map.keyEnds[i])
                 }
                 "messageAlign", "noteAlign" -> {

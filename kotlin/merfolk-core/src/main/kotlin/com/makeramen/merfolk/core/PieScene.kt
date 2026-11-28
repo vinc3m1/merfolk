@@ -192,8 +192,9 @@ internal object PieScene {
                 "pieStrokeWidth" -> cssLength(v.value)?.let { stroke = it }
                 "pieOuterStrokeWidth" -> {
                     cssLength(v.value)?.let { outer = it }
-                    // The radius reads it with parseFontSize, whose parseInt keeps the whole number.
-                    parseInt(v.value)?.let { outerAdd = it }
+                    // The radius reads it with parseFontSize, whose parseInt keeps the whole number; merfolk
+                    // takes -200 to 200, as it takes the stroke up to 200, so the radius stays a size.
+                    parseInt(v.value)?.let { outerAdd = if (it < -200.0) -200.0 else if (it > 200.0) 200.0 else it }
                 }
                 "pieOpacity" -> cssNumber(v.value)?.let { opacity = if (it < 0.0) 0.0 else if (it > 1.0) 1.0 else it }
             }

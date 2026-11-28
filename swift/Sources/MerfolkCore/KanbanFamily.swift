@@ -87,8 +87,9 @@ final class KanbanConfigSection: ConfigSection {
             switch key {
             case "sectionWidth":
                 // Mermaid's renderer takes `sectionWidth || 200`; merfolk draws a number from 80 to 2000.
-                if let d = ConfigReader.number(v), d > 0.0 {
-                    sectionWidth = d < 80.0 ? 80.0 : d > 2000.0 ? 2000.0 : d
+                let n = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
+                if let n, n > 0.0 {
+                    sectionWidth = reader.clamped("kanban.\(key)", v, 80.0, 2000.0) ?? n
                 } else {
                     reader.ignored("kanban.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
                 }

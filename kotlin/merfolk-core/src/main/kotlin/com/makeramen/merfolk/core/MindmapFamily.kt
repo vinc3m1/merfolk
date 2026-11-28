@@ -102,9 +102,10 @@ internal class MindmapConfigSection : ConfigSection() {
                 // MindmapDB tests `colorBy === 'depth'`.
                 "colorBy" -> colorByDepth = v.kind == ConfigValue.STRING && v.text == "depth"
                 "maxNodeWidth" -> {
-                    val d = ConfigReader.number(v)
-                    if (d != null && d > 0.0 && d < Double.POSITIVE_INFINITY) {
-                        maxNodeWidth = if (d > 2000.0) 2000.0 else d
+                    // merfolk wraps labels at up to 2,000 points.
+                    val n = if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null
+                    if (n != null && n > 0.0) {
+                        maxNodeWidth = reader.clamped("mindmap.$key", v, 0.0, 2000.0) ?: n
                     } else {
                         reader.ignored("mindmap.$key", map.keyStarts[i], map.keyEnds[i])
                     }

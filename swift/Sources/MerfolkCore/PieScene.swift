@@ -188,7 +188,8 @@ enum PieScene {
             case "pieOuterStrokeWidth":
                 if let it = cssLength(v.value) { outer = it }
                 // The radius reads it with parseFontSize, whose parseInt keeps the whole number.
-                if let it = parseInt(v.value) { outerAdd = it }
+                // merfolk takes -200 to 200, as it takes the stroke up to 200, so the radius stays a size.
+                if let it = parseInt(v.value) { outerAdd = it < -200.0 ? -200.0 : it > 200.0 ? 200.0 : it }
             case "pieOpacity": if let it = cssNumber(v.value) { opacity = it < 0.0 ? 0.0 : it > 1.0 ? 1.0 : it }
             default: break
             }

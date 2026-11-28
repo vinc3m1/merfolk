@@ -1346,8 +1346,21 @@ final class IgnoredConfigSection: ConfigSection {
     }
 }
 
+/// The ranges merfolk takes a config number in (`ConfigReader.clamped`), shared by the families: a font
+/// size (an element style's `font-size` has the same bound), a padding, margin or gap, a stroke, and the
+/// width or height of a chart, a shape or a wrapped line.
+enum ConfigLimits {
+    static let minFont = 1.0
+    static let maxFont = 200.0
+    static let maxGap = 1000.0
+    static let maxStroke = 100.0
+    static let maxExtent = 10000.0
+}
+
 /// The `flowchart:` settings merfolk draws with: `FlowConfig`'s, apart from `themeVariables` and `markdownAutoWrap`.
 final class FlowchartConfigSection: ConfigSection {
+    /// Mermaid's `nodeSpacing` and `rankSpacing`, at most: as class diagrams take them.
+    private static let maxSpacing = 2000.0
     override var key: String { "flowchart" }
     override var directiveConfigKey: String { "flowchart" }
 
@@ -1393,11 +1406,11 @@ final class FlowchartConfigSection: ConfigSection {
                     }
                 }
             case "nodeSpacing":
-                if let d = ConfigReader.number(v) { nodeSpacing = d }
+                if let d = reader.clamped("flowchart." + key, v, 0.0, FlowchartConfigSection.maxSpacing) { nodeSpacing = d }
             case "rankSpacing":
-                if let d = ConfigReader.number(v) { rankSpacing = d }
+                if let d = reader.clamped("flowchart." + key, v, 0.0, FlowchartConfigSection.maxSpacing) { rankSpacing = d }
             case "wrappingWidth":
-                if let d = ConfigReader.number(v) { wrappingWidth = d }
+                if let d = reader.clamped("flowchart." + key, v, 0.0, ConfigLimits.maxExtent) { wrappingWidth = d }
             case "inheritDir":
                 inheritDir = v.truthy()
             default:
@@ -1485,6 +1498,23 @@ final class ConfigReader {
         problems.append(Problem(
             code: .ignoredConfig, severity: .info, message: "The value of '\(name)' is ignored: \(why)", start: start, end: end
         ))
+    }
+
+    /// `v`'s number when it is a number (infinite ones too), else nil, for the caller to report. A
+    /// number outside `min` to `max` is the nearer end, with an `MF2008` warning on the value: no setting
+    /// reaches the measurer or the layout as a size they cannot take (`titleFontSize: 1e9`, a negative
+    /// padding).
+    func clamped(_ name: String, _ v: ConfigValue, _ min: Double, _ max: Double) -> Double? {
+        if v.kind != ConfigValue.number { return nil }
+        guard let d = Double(utf16String(v.text)), !d.isNaN else { return nil }
+        if d >= min && d <= max { return d }
+        let c = d < min ? min : max
+        problems.append(Problem(
+            code: .ignoredConfig, severity: .warning,
+            message: "The value of '\(name)' is outside \(ConfigReader.amount(min)) to \(ConfigReader.amount(max)); merfolk uses \(ConfigReader.amount(c))",
+            start: v.start, end: v.end
+        ))
+        return c
     }
 
     /// An `MF2008` info: merfolk does not use the config key `name`, between `start` and `end`.
@@ -1837,6 +1867,19 @@ final class ConfigReader {
     }
 
     static func curveMessage(_ name: String) -> String { "The curve '\(name)' is drawn as merfolk's default curve" }
+
+    /// `d` for a message: a whole number with its thousands grouped (`10,000`), else as JavaScript prints it.
+    static func amount(_ d: Double) -> String {
+        if d != d.rounded(.down) || d >= 1e15 || d <= -1e15 { return JsNumber.string(d) }
+        let digits = Array(JsNumber.string(d < 0.0 ? -d : d).utf16)
+        var out: [UInt16] = []
+        if d < 0.0 { out.append(UInt16(UInt8(ascii: "-"))) }
+        for k in 0..<digits.count {
+            if k > 0 && (digits.count - k) % 3 == 0 { out.append(UInt16(UInt8(ascii: ","))) }
+            out.append(digits[k])
+        }
+        return utf16String(out)
+    }
 }
 
 extension Array where Element == Int {

@@ -1,0 +1,73 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Dogs",
+        "label": "Dogs",
+        "range": {
+          "end": 61,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 51,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:Cats",
+        "label": "Cats",
+        "range": {
+          "end": 74,
+          "endColumn": 13,
+          "endLine": 8,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "textPosition": "10",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 45,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

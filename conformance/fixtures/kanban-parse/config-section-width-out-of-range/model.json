@@ -1,0 +1,76 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "b",
+            "level": 4,
+            "range": {
+              "end": 64,
+              "endColumn": 6,
+              "endLine": 8,
+              "start": 63,
+              "startColumn": 5,
+              "startLine": 8
+            }
+          }
+        ],
+        "elementId": "column:a",
+        "id": "a",
+        "label": "a",
+        "level": 2,
+        "range": {
+          "end": 58,
+          "endColumn": 4,
+          "endLine": 7,
+          "start": 57,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "sectionWidth": 2000.000,
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 55,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

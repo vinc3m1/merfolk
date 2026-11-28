@@ -1248,10 +1248,11 @@ final class ClassConfigSection: ConfigSection {
             switch key {
             case "hideEmptyMembersBox": hideEmptyMembersBox = v.kind == ConfigValue.bool && v.truthy()
             case "hierarchicalNamespaces": hierarchicalNamespaces = !(v.kind == ConfigValue.bool && !v.truthy())
+            // The scene takes up to 2,000 (and 0 as unset).
             case "nodeSpacing":
-                if let d = ConfigReader.number(v) { nodeSpacing = d }
+                if let d = reader.clamped("class.\(key)", v, 0.0, 2000.0) { nodeSpacing = d }
             case "rankSpacing":
-                if let d = ConfigReader.number(v) { rankSpacing = d }
+                if let d = reader.clamped("class.\(key)", v, 0.0, 2000.0) { rankSpacing = d }
             default:
                 reader.ignored("class.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
             }

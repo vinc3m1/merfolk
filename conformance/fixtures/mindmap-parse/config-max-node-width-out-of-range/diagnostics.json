@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'mindmap.maxNodeWidth' is outside 0 to 2,000; merfolk uses 2,000",
+      "range": {
+        "end": 44,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 19,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'mindmap.maxNodeWidth' is outside 0 to 2,000; merfolk uses 2,000",
+      "range": {
+        "end": 44,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 19,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ]
+}

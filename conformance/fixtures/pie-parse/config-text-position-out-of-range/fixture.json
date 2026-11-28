@@ -1,0 +1,11 @@
+{
+  "description": "pie.textPosition puts the labels at 185 times it from the centre; merfolk takes 0 to 10, so a billion becomes 10, with an MF2008 warning on the value.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

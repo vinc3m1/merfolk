@@ -164,9 +164,27 @@ enum GanttLayout {
 
     private static func same(_ a: String, _ b: String) -> Bool { a.utf16.elementsEqual(b.utf16) }
 
-    private static func indexOf(_ list: [String], _ s: String) -> Int {
-        for k in 0..<list.count where same(list[k], s) { return k }
-        return -1
+    /// The sections of the tasks that take rows, first appearance first (`names`), and each task's among them (`of`; -1 for a `vert` marker).
+    struct Categories {
+        let names: [String]
+        let of: [Int]
+    }
+
+    static func categories(_ tasks: [GanttTask]) -> Categories {
+        var names: [String] = []
+        var of = [Int](repeating: -1, count: tasks.count)
+        var index: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for k in 0..<tasks.count where !tasks[k].vert {
+            let key = Array(tasks[k].section.utf16)
+            if let c = index[key] {
+                of[k] = c
+            } else {
+                index[key] = names.count
+                of[k] = names.count
+                names.append(tasks[k].section)
+            }
+        }
+        return Categories(names: names, of: of)
     }
 
     /// JavaScript's `Object.keys` order: array-index keys (canonical integers below 2^32 - 1) ascending, then the rest in insertion order.
@@ -357,23 +375,20 @@ enum GanttLayout {
         let m = metrics
         let tasks = model.tasks
         let n = tasks.count
-        let w = width
-        let starts = (0..<n).map { at(schedule.tasks, $0, nil)?.start ?? GanttSchedule.unset }
-        let ends = (0..<n).map { at(schedule.tasks, $0, nil)?.end ?? GanttSchedule.unset }
-        let renderEnds = (0..<n).map { at(schedule.tasks, $0, nil)?.renderEnd ?? .nan }
+        // At least as wide as the paddings (a `useWidth` below them would give the plot, the section
+        // rows and the bars negative widths; Mermaid draws such a chart inside out).
+        let w = max(width, m.leftPadding + m.rightPadding)
+        // Not `at(schedule.tasks, …, nil)`, which converts the whole array to optionals for each task.
+        let scheduled = schedule.tasks
+        let starts = (0..<n).map { $0 < scheduled.count ? scheduled[$0].start : GanttSchedule.unset }
+        let ends = (0..<n).map { $0 < scheduled.count ? scheduled[$0].end : GanttSchedule.unset }
+        let renderEnds = (0..<n).map { $0 < scheduled.count ? scheduled[$0].renderEnd : .nan }
         var orders = tasks.map { $0.order }
 
         // Categories: the sections of the tasks that take rows, first appearance first.
-        var categories: [String] = []
-        var categoryOf = [Int](repeating: -1, count: n)
-        for k in 0..<n where !tasks[k].vert {
-            var c = indexOf(categories, tasks[k].section)
-            if c < 0 {
-                categories.append(tasks[k].section)
-                c = categories.count - 1
-            }
-            categoryOf[k] = c
-        }
+        let sorted = categories(tasks)
+        let categories = sorted.names
+        let categoryOf = sorted.of
         var nonVert = 0
         for t in tasks where !t.vert { nonVert += 1 }
         let gap = m.barHeight + m.barGap
@@ -382,9 +397,10 @@ enum GanttLayout {
         var categoryHeights = [Int](repeating: 0, count: categories.count)
         if m.compact {
             var intersections = 0
+            var membersOf = [[Int]](repeating: [], count: categories.count)
+            for k in 0..<n where categoryOf[k] >= 0 { membersOf[categoryOf[k]].append(k) }
             for c in objectKeyOrder(categories) {
-                var members: [Int] = []
-                for k in 0..<n where !tasks[k].vert && categoryOf[k] == c { members.append(k) }
+                let members = membersOf[c]
                 let height = maxIntersections(members, starts, ends, &orders, intersections) + 1
                 intersections += height
                 h += Double(height) * gap
@@ -644,15 +660,13 @@ enum GanttLayout {
         if minTime == GanttSchedule.unset || maxTime == GanttSchedule.unset { return out }
         if minTime.isNaN || maxTime.isNaN { return out }
         if yearsBetween(minTime, maxTime) > 5.0 { return out }
-        let template = FlowParser.jsTrim(Array(model.dateFormat.utf16))
-        let includes = model.includes.map { Array($0.utf16) }
-        let excludeList = model.excludes.map { Array($0.utf16) }
+        let dayTest = GanttDayTest(model, FlowParser.jsTrim(Array(model.dateFormat.utf16)))
         var rangeStart = Double.nan
         var rangeEnd = Double.nan
         var d = minTime
         var guardCount = 0
         while d <= maxTime && guardCount < 2200 {
-            let invalid = (try? GanttSchedule.isInvalidDate(template, includes, excludeList, model.weekend, d)) ?? false
+            let invalid = (try? dayTest.isInvalid(d)) ?? false
             if invalid {
                 if rangeStart.isNaN { rangeStart = d }
                 rangeEnd = d
@@ -854,20 +868,15 @@ enum GanttLayout {
         let m = metrics
         let tasks = model.tasks
         let n = tasks.count
-        let starts = (0..<n).map { at(schedule.tasks, $0, nil)?.start ?? GanttSchedule.unset }
-        let ends = (0..<n).map { at(schedule.tasks, $0, nil)?.end ?? GanttSchedule.unset }
-        let renderEnds = (0..<n).map { at(schedule.tasks, $0, nil)?.renderEnd ?? .nan }
+        // Not `at(schedule.tasks, …, nil)`, which converts the whole array to optionals for each task.
+        let scheduled = schedule.tasks
+        let starts = (0..<n).map { $0 < scheduled.count ? scheduled[$0].start : GanttSchedule.unset }
+        let ends = (0..<n).map { $0 < scheduled.count ? scheduled[$0].end : GanttSchedule.unset }
+        let renderEnds = (0..<n).map { $0 < scheduled.count ? scheduled[$0].renderEnd : .nan }
 
-        var categories: [String] = []
-        var categoryOf = [Int](repeating: -1, count: n)
-        for k in 0..<n where !tasks[k].vert {
-            var c = indexOf(categories, tasks[k].section)
-            if c < 0 {
-                categories.append(tasks[k].section)
-                c = categories.count - 1
-            }
-            categoryOf[k] = c
-        }
+        let sorted = categories(tasks)
+        let categories = sorted.names
+        let categoryOf = sorted.of
         let showSections = categories.count > 1 || (categories.count == 1 && !(categories.first?.isEmpty ?? true))
 
         // The column: as wide as the widest name, but at most 40% of the width (and at least 96 points).

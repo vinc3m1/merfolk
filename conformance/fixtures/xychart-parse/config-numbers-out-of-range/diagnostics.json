@@ -1,0 +1,214 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.width' is outside 1 to 10,000; merfolk uses 1",
+      "range": {
+        "end": 35,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.height' is outside 1 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 51,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 13,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.titleFontSize' is outside 1 to 200; merfolk uses 1",
+      "range": {
+        "end": 73,
+        "endColumn": 22,
+        "endLine": 6,
+        "start": 71,
+        "startColumn": 20,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.legendPadding' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 97,
+        "endColumn": 24,
+        "endLine": 7,
+        "start": 93,
+        "startColumn": 20,
+        "startLine": 7
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.plotReservedSpacePercent' is outside 0 to 100; merfolk uses 100",
+      "range": {
+        "end": 131,
+        "endColumn": 34,
+        "endLine": 8,
+        "start": 128,
+        "startColumn": 31,
+        "startLine": 8
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.xAxis.labelFontSize' is outside 1 to 200; merfolk uses 200",
+      "range": {
+        "end": 168,
+        "endColumn": 26,
+        "endLine": 10,
+        "start": 164,
+        "startColumn": 22,
+        "startLine": 10
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.xAxis.tickWidth' is outside 0 to 100; merfolk uses 100",
+      "range": {
+        "end": 189,
+        "endColumn": 21,
+        "endLine": 11,
+        "start": 186,
+        "startColumn": 18,
+        "startLine": 11
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.yAxis.titlePadding' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 223,
+        "endColumn": 23,
+        "endLine": 13,
+        "start": 221,
+        "startColumn": 21,
+        "startLine": 13
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.width' is outside 1 to 10,000; merfolk uses 1",
+      "range": {
+        "end": 35,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.height' is outside 1 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 51,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 13,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.titleFontSize' is outside 1 to 200; merfolk uses 1",
+      "range": {
+        "end": 73,
+        "endColumn": 22,
+        "endLine": 6,
+        "start": 71,
+        "startColumn": 20,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.legendPadding' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 97,
+        "endColumn": 24,
+        "endLine": 7,
+        "start": 93,
+        "startColumn": 20,
+        "startLine": 7
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.plotReservedSpacePercent' is outside 0 to 100; merfolk uses 100",
+      "range": {
+        "end": 131,
+        "endColumn": 34,
+        "endLine": 8,
+        "start": 128,
+        "startColumn": 31,
+        "startLine": 8
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.xAxis.labelFontSize' is outside 1 to 200; merfolk uses 200",
+      "range": {
+        "end": 168,
+        "endColumn": 26,
+        "endLine": 10,
+        "start": 164,
+        "startColumn": 22,
+        "startLine": 10
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.xAxis.tickWidth' is outside 0 to 100; merfolk uses 100",
+      "range": {
+        "end": 189,
+        "endColumn": 21,
+        "endLine": 11,
+        "start": 186,
+        "startColumn": 18,
+        "startLine": 11
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.yAxis.titlePadding' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 223,
+        "endColumn": 23,
+        "endLine": 13,
+        "start": 221,
+        "startColumn": 21,
+        "startLine": 13
+      },
+      "severity": "warning"
+    }
+  ]
+}

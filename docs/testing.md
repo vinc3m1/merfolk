@@ -7,6 +7,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T19:00-08:00 (one document for the whole safety net: the overview table; golden images, the Kotlin-against-Swift differential, invariant tests for every family and fixture-diff folded into the stage-aware CI and the nightly workflow)
 - **Revised**: 2026-11-27T19:10-08:00 (the gates in `.github/workflows/gates.yml` instead of steps in ci.yml's jobs; the Swift performance gate on Linux; coverage and the iOS size gate nightly; the first mutation runs' results)
 - **Revised**: 2026-11-27T19:40-08:00 (the gates folded into this document: their rows in the overview table and the CI costs, the stage map's rule for their tools, the four workflows; `MERFOLK_CONFORMANCE_ONLY` beside `MERFOLK_FAMILIES`; the scheduled full CI run is weekly)
+- **Revised**: 2026-11-27T21:15-08:00 (after the first CI run: the iOS golden with Han characters checked only where the simulator draws them; the Gantt fuzz finding fixed, so fuzz triage no longer names it)
 
 ## Overview
 
@@ -137,8 +138,8 @@ The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -sch
 
 A fuzzer that fails on known slow inputs is noise, so `tools/ci/fuzz-kotlin.sh` and `tools/ci/fuzz-swift.sh` check every finding again before failing:
 
-- Kotlin (Jazzer makes the core about ten times slower): each finding goes through `fuzzRepro` without instrumentation, three rounds. It passes: instrumentation-only. Over the 2 s bound in some rounds only: at the bound (the known Gantt chart with `excludes not a date` and an 8,000,005-day task, 2.0 to 2.2 s here). Neither fails the job; anything else does.
-- Swift: a crash always fails. A failed check or a hang is run with `--repro` of the plain release build up to three times (Address Sanitizer's timings are several times slower); one that passes once is at the bound or was the machine (the same Gantt chart: 2.0 to 2.2 s on Linux). Under `--coverage` on Linux, LeakSanitizer is off (`ASAN_OPTIONS=detect_leaks=0`, as macOS has it): otherwise every child that exits reports a leak as a crash.
+- Kotlin (Jazzer makes the core about ten times slower): each finding goes through `fuzzRepro` without instrumentation, three rounds. It passes: instrumentation-only. Over the 2 s bound in some rounds only: at the bound. Neither fails the job; anything else does.
+- Swift: a crash always fails. A failed check or a hang is run with `--repro` of the plain release build up to three times (Address Sanitizer's timings are several times slower); one that passes once is at the bound or was the machine. (The Gantt chart with `excludes not a date` and an 8,000,005-day task, once 2.0 to 2.4 s and the first CI run's finding, now takes milliseconds.) Under `--coverage` on Linux, LeakSanitizer is off (`ASAN_OPTIONS=detect_leaks=0`, as macOS has it): otherwise every child that exits reports a leak as a crash.
 
 The run summary lists every finding and its class, and the findings are uploaded as artifacts either way.
 
@@ -238,6 +239,13 @@ goldens hold for the version in `swift/Goldens/RUNTIME` (26.2, on both GitHub ma
 golden test fails with instructions on another major version. `xcodebuild -downloadPlatform iOS
 -buildVersion 26.2` installs the runtime. Android needs no pin: Robolectric bundles its fonts and draws
 the same images on macOS and Linux (to within the tolerance below).
+
+**Han characters on iOS depend on the host.** The system font's fallback for Chinese and kanji is
+PingFang, which the iOS 26.2 simulator loads on GitHub's macOS image but not on a macOS 27 host, where
+it draws them as missing-glyph boxes (Korean and kana come from fonts it loads everywhere). The one case
+with Han characters (`edge-cases/cjk`) is therefore its own test, `matchesGoldenWithHan`, enabled only
+where a CoreText check finds glyphs for them, and skipped with that reason elsewhere; its golden is the
+first CI run's image. Android draws Han on Robolectric and checks the case everywhere.
 
 **Tolerance.** Text is drawn with the platform's font (Robolectric's Roboto, iOS's SF Pro) at the
 positions the test measurer gave, so glyphs need not fill the measured widths; the goldens pin that as

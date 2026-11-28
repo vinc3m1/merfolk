@@ -848,8 +848,15 @@ final class PieConfigSection: ConfigSection {
             }
             switch key {
             case "textPosition", "donutHole":
-                let d = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
-                if let d, !d.isNaN, !d.isInfinite {
+                // The labels' radius is 185 × textPosition; the scene draws a hole only from 0 to 0.9.
+                let d: Double?
+                if key == "textPosition" {
+                    d = reader.clamped("pie.\(key)", v, 0.0, 10.0)
+                } else {
+                    let n = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
+                    d = n.flatMap { $0.isNaN || $0.isInfinite ? nil : $0 }
+                }
+                if let d {
                     if key == "textPosition" { textPosition = d } else { donutHole = d }
                 } else {
                     reader.ignored("pie.\(key)", ks, ke)

@@ -60,7 +60,8 @@ final class C4ConfigSection: ConfigSection {
             }
             switch key {
             case "diagramMarginX", "diagramMarginY", "c4ShapeMargin", "c4ShapePadding", "width", "height", "nextLinePaddingX":
-                if let d = ConfigReader.number(v) {
+                // A shape's width and height up to 10,000, margins and paddings up to 1,000.
+                if let d = reader.clamped("c4." + key, v, 0.0, key == "width" || key == "height" ? ConfigLimits.maxExtent : ConfigLimits.maxGap) {
                     numbers[key] = d
                 } else {
                     reader.ignored("c4." + key, ks, ke)

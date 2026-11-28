@@ -133,7 +133,9 @@ final class SequenceConfigSection: ConfigSection {
             case "activationWidth", "diagramMarginX", "diagramMarginY", "actorMargin", "width", "height", "boxMargin",
                  "boxTextMargin", "noteMargin", "messageMargin", "bottomMarginAdj", "wrapPadding", "labelBoxWidth",
                  "labelBoxHeight":
-                if let d = ConfigReader.number(v) {
+                // Widths and heights of actors and label boxes up to 10,000, margins and gaps up to 1,000.
+                let most = key == "width" || key == "height" || key == "labelBoxWidth" || key == "labelBoxHeight" ? ConfigLimits.maxExtent : ConfigLimits.maxGap
+                if let d = reader.clamped("sequence." + key, v, 0.0, most) {
                     numbers[key] = d
                 } else {
                     reader.ignored("sequence." + key, ks, ke)

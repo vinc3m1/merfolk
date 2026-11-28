@@ -39,10 +39,11 @@ class XyChartSceneTest {
     }
 
     @Test
-    fun barValuesOnAVastChartAreLeftOut() {
-        // The value's size search would start past 9e15, where Mermaid's step-by-one loop never ends.
+    fun barValuesOnAVastChartAreDrawnAtTheLargestSize() {
+        // The value's size search would start past 9e15, where Mermaid's step-by-one loop never ends (the
+        // scene leaves such values out); the config's width and height are taken up to 10,000.
         for ((key, horizontal) in listOf("width" to "", "height" to " horizontal")) {
-            for ((size, values) in listOf("100000000000000000000" to 0, "1e300" to 0, "700" to 1)) {
+            for ((size, values) in listOf("100000000000000000000" to 1, "1e300" to 1, "700" to 1)) {
                 val source = "---\nconfig:\n  xyChart:\n    $key: $size\n    showDataLabel: true\n---\nxychart-beta$horizontal\n  x-axis [a]\n  bar [5]\n"
                 assertEquals(values, barValues(scene(source, Double.POSITIVE_INFINITY).ops), "$key $size")
             }

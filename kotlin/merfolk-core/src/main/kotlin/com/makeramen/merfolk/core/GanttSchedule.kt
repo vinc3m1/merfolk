@@ -38,6 +38,7 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
     private val manual = BooleanArray(n)
     private val index = HashMap<String, Int>() // lookup only, never iterated
     private val template = MermaidLexing.jsTrim(model.dateFormat)
+    private val dayTest = GanttDayTest(model, template)
     private var work = 0L
     private var walked = 0L
 
@@ -245,7 +246,7 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
             days++
             walked++
             if (!invalid) render = endTime
-            invalid = if (tolerant) isInvalidDateTolerant(cursor) else isInvalidDate(model, template, cursor)
+            invalid = if (tolerant) isInvalidDateTolerant(cursor) else dayTest.isInvalid(cursor)
             if (invalid) {
                 endTime = GanttDates.add(endTime, 1.0, "d")
                 if (endTime > maxEnd) {
@@ -260,7 +261,7 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
     }
 
     private fun isInvalidDateTolerant(date: Double): Boolean = try {
-        isInvalidDate(model, template, date)
+        dayTest.isInvalid(date)
     } catch (e: GanttDateError) {
         false
     }
@@ -273,22 +274,24 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
         private const val WORK_LIMIT = 400_000_000L
 
         /**
-         * The excluded-day walk's bound for one task: 200,000 days, past Mermaid's own (the task's span
-         * and 10,000 days) only for a task of more than about 520 years, which Mermaid walks for seconds.
+         * The excluded-day walk's bound for one task: 20,000 days, about 55 years. Mermaid's own walk is
+         * bounded only by the task's span and its 10,000 days past the end, so a task of millennia takes
+         * it seconds.
          */
-        private const val TASK_WALK_DAYS = 200_000L
+        private const val TASK_WALK_DAYS = 20_000L
 
         /**
-         * The walk's bound for the whole chart, five tasks at the bound (a few tenths of a second; Mermaid
-         * takes seconds): a backstop for many long tasks.
+         * The walk's bound for the whole chart: 400,000 days, so charts of many long tasks (150 four-year
+         * tasks with weekends excluded walk about 307,000 days, which Mermaid schedules in a second) are
+         * scheduled as Mermaid does, in tens of milliseconds.
          */
-        private const val WALK_DAYS = 1_000_000L
+        private const val WALK_DAYS = 400_000L
 
         /**
          * The bound when drawing a chart Mermaid cannot schedule (tolerant): the tasks after it are drawn
          * without the days the walk would add.
          */
-        private const val TOLERANT_WALK_DAYS = 200_000L
+        private const val TOLERANT_WALK_DAYS = 50_000L
 
         private const val TOO_MUCH_WORK = "The Gantt chart takes too much work to schedule"
 
@@ -309,6 +312,68 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
             if (model.excludes.contains("weekends") && (iso == weekendStart || iso == weekendStart + 1)) return true
             if (model.excludes.contains(GanttDates.WEEKDAYS[GanttDates.weekday(date)].lowercase())) return true
             return model.excludes.contains(formatted) || model.excludes.contains(dateOnly)
+        }
+    }
+}
+
+/**
+ * [GanttSchedule.isInvalidDate] for one chart, for walking many days: its `includes` and `excludes`
+ * as sets, the entries that are dates (as `YYYY-MM-DD` prints them) as sets of day numbers, and the
+ * weekdays it excludes as flags. With the format `YYYY-MM-DD` the formatted date is the date-only one
+ * for every time, so no day is formatted; with any other format each day still is, as Mermaid does
+ * (an entry may match a format's text in many ways), and a format dayjs cannot print still throws.
+ */
+internal class GanttDayTest(private val model: GanttModel, private val template: String) {
+    private val includes = HashSet(model.includes) // lookup only, never iterated
+    private val excludes = HashSet(model.excludes) // lookup only, never iterated
+    private val includeDays = days(model.includes)
+    private val excludeDays = days(model.excludes)
+    private val weekends = excludes.contains("weekends")
+    private val weekendStart = if (model.weekend == "friday") 5 else 6
+    private val weekdays = BooleanArray(7) { excludes.contains(GanttDates.WEEKDAYS[it].lowercase()) }
+    private val isoFormat = template == "YYYY-MM-DD"
+
+    /** Whether [date] is excluded; throws [GanttDateError] where the format does. */
+    fun isInvalid(date: Double): Boolean {
+        if (!date.isFinite()) return GanttSchedule.isInvalidDate(model, template, date)
+        val day = GanttDates.dayOf(date).toLong()
+        val formatted = if (isoFormat) null else GanttDates.format(date, template)
+        if (includeDays.contains(day) || (formatted != null && includes.contains(formatted))) return false
+        val iso = GanttDates.isoWeekday(date)
+        if (weekends && (iso == weekendStart || iso == weekendStart + 1)) return true
+        if (weekdays[GanttDates.weekday(date)]) return true
+        return excludeDays.contains(day) || (formatted != null && excludes.contains(formatted))
+    }
+
+    private companion object {
+        /** The day numbers of the [entries] that `YYYY-MM-DD` prints for some day (only those match a date-only text). */
+        fun days(entries: List<String>): HashSet<Long> {
+            val out = HashSet<Long>() // lookup only, never iterated
+            for (e in entries) isoDay(e)?.let { out.add(it) }
+            return out
+        }
+
+        /** The day [e] is the `YYYY-MM-DD` text of, or null: its year as `padStart(4, '0')` writes one, then `-MM-DD`. */
+        fun isoDay(e: String): Long? {
+            if (e.length < 7 || e[e.length - 6] != '-' || e[e.length - 3] != '-') return null
+            val month = twoDigits(e, e.length - 5) ?: return null
+            val date = twoDigits(e, e.length - 2) ?: return null
+            var prefix = e.substring(0, e.length - 6)
+            // A negative year shorter than four characters is padded with zeros before its sign: `00-5`.
+            var z = 0
+            while (z < prefix.length && prefix[z] == '0') z++
+            if (z < prefix.length && prefix[z] == '-') prefix = prefix.substring(z)
+            val year = prefix.toLongOrNull() ?: return null
+            if (year < -300_000L || year > 300_000L) return null
+            val day = GanttDates.daysFromCivil(year, month.toLong(), date.toLong())
+            return if (GanttDates.isoDate(day * GanttDates.MS_PER_DAY) == e) day else null
+        }
+
+        private fun twoDigits(s: String, i: Int): Int? {
+            val a = s[i]
+            val b = s[i + 1]
+            if (a !in '0'..'9' || b !in '0'..'9') return null
+            return (a - '0') * 10 + (b - '0')
         }
     }
 }

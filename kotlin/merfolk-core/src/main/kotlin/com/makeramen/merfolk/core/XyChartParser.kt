@@ -464,8 +464,14 @@ internal class XyChartConfigSection : ConfigSection() {
             val flagKeys = if (prefix.isEmpty()) FLAG_KEYS else AXIS_FLAG_KEYS
             when {
                 key in numberKeys -> {
-                    val d = if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null
-                    if (d == null || d.isNaN() || d.isInfinite()) reader.ignored("xyChart.$name", map.keyStarts[i], map.keyEnds[i]) else numbers[name] = d
+                    val range = RANGES[key]
+                    val d = if (range != null) {
+                        reader.clamped("xyChart.$name", v, range[0], range[1])
+                    } else {
+                        // labelRotation: an angle; the scene keeps only -90 to 90.
+                        (if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null)?.takeIf { !it.isNaN() && !it.isInfinite() }
+                    }
+                    if (d == null) reader.ignored("xyChart.$name", map.keyStarts[i], map.keyEnds[i]) else numbers[name] = d
                 }
                 key in flagKeys -> {
                     if (v.kind == ConfigValue.BOOL) flags[name] = v.text == "true" else reader.ignored("xyChart.$name", map.keyStarts[i], map.keyEnds[i])
@@ -502,5 +508,21 @@ internal class XyChartConfigSection : ConfigSection() {
         val FLAG_KEYS = setOf("showTitle", "showLegend", "showDataLabel", "showDataLabelOutsideBar")
         val AXIS_NUMBER_KEYS = setOf("labelFontSize", "labelPadding", "titleFontSize", "titlePadding", "tickLength", "tickWidth", "axisLineWidth", "labelRotation")
         val AXIS_FLAG_KEYS = setOf("showLabel", "showTitle", "showTick", "showAxisLine")
+
+        /** The range each number is taken in (the axes' and the chart's keys share names). */
+        val RANGES: Map<String, DoubleArray> = mapOf(
+            "width" to doubleArrayOf(1.0, ConfigLimits.MAX_EXTENT),
+            "height" to doubleArrayOf(1.0, ConfigLimits.MAX_EXTENT),
+            "titleFontSize" to doubleArrayOf(ConfigLimits.MIN_FONT, ConfigLimits.MAX_FONT),
+            "legendFontSize" to doubleArrayOf(ConfigLimits.MIN_FONT, ConfigLimits.MAX_FONT),
+            "labelFontSize" to doubleArrayOf(ConfigLimits.MIN_FONT, ConfigLimits.MAX_FONT),
+            "titlePadding" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "legendPadding" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "labelPadding" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "tickLength" to doubleArrayOf(0.0, ConfigLimits.MAX_GAP),
+            "tickWidth" to doubleArrayOf(0.0, ConfigLimits.MAX_STROKE),
+            "axisLineWidth" to doubleArrayOf(0.0, ConfigLimits.MAX_STROKE),
+            "plotReservedSpacePercent" to doubleArrayOf(0.0, 100.0),
+        )
     }
 }

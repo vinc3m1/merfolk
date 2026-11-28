@@ -1,0 +1,11 @@
+{
+  "description": "XY chart numbers outside the ranges merfolk takes (a width or height from 1 to 10,000, a font size from 1 to 200, a padding or tick length up to 1,000, a stroke up to 100, a percentage up to 100) are clamped to the nearer end, each with an MF2008 warning on its value; Mermaid takes them as they are.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "pieOuterStrokeWidth's whole number (parseInt) widens the pie's radius by half of it, as in Mermaid; merfolk takes it from -200 to 200, so a trillion widens it by 100 and the scene stays a size a view can draw. The stroke itself, past 200, keeps its default, as before.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "scene",
+    "sceneDiagnostics"
+  ]
+}

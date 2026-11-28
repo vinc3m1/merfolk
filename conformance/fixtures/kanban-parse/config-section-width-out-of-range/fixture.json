@@ -1,0 +1,11 @@
+{
+  "description": "kanban.sectionWidth is drawn from 80 to 2,000; a billion becomes 2,000, now with an MF2008 warning on the value (it was clamped without a word).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

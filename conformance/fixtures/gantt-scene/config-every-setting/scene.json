@@ -9,14 +9,14 @@
       "accessibilityOrder": 1,
       "bounds": {
         "height": 24.000,
-        "width": 368.000,
+        "width": 13.400,
         "x": 90.000,
         "y": 60.000
       },
       "hitShape": {
         "box": {
           "height": 24.000,
-          "width": 368.000,
+          "width": 13.400,
           "x": 90.000,
           "y": 60.000
         },
@@ -41,15 +41,15 @@
       "accessibilityOrder": 3,
       "bounds": {
         "height": 24.000,
-        "width": 367.000,
-        "x": 213.000,
+        "width": 13.400,
+        "x": 90.000,
         "y": 89.000
       },
       "hitShape": {
         "box": {
           "height": 24.000,
-          "width": 367.000,
-          "x": 213.000,
+          "width": 13.400,
+          "x": 90.000,
           "y": 89.000
         },
         "cornerRadius": 3.000,
@@ -73,15 +73,15 @@
       "accessibilityOrder": 5,
       "bounds": {
         "height": 24.000,
-        "width": 245.000,
-        "x": 580.000,
+        "width": 13.400,
+        "x": 90.000,
         "y": 118.000
       },
       "hitShape": {
         "box": {
           "height": 24.000,
-          "width": 245.000,
-          "x": 580.000,
+          "width": 13.400,
+          "x": 90.000,
           "y": 118.000
         },
         "cornerRadius": 3.000,
@@ -105,14 +105,14 @@
       "accessibilityOrder": 0,
       "bounds": {
         "height": 29.000,
-        "width": 862.500,
+        "width": 127.500,
         "x": 0.000,
         "y": 58.000
       },
       "hitShape": {
         "box": {
           "height": 29.000,
-          "width": 862.500,
+          "width": 127.500,
           "x": 0.000,
           "y": 58.000
         },
@@ -137,14 +137,14 @@
       "accessibilityOrder": 2,
       "bounds": {
         "height": 29.000,
-        "width": 862.500,
+        "width": 127.500,
         "x": 0.000,
         "y": 87.000
       },
       "hitShape": {
         "box": {
           "height": 29.000,
-          "width": 862.500,
+          "width": 127.500,
           "x": 0.000,
           "y": 87.000
         },
@@ -169,14 +169,14 @@
       "accessibilityOrder": 4,
       "bounds": {
         "height": 29.000,
-        "width": 862.500,
+        "width": 127.500,
         "x": 0.000,
         "y": 116.000
       },
       "hitShape": {
         "box": {
           "height": 29.000,
-          "width": 862.500,
+          "width": 127.500,
           "x": 0.000,
           "y": 116.000
         },
@@ -203,12 +203,12 @@
       "commands": [
         {
           "cmd": "M",
-          "x": 825.000,
+          "x": 90.000,
           "y": 157.000
         },
         {
           "cmd": "L",
-          "x": 825.000,
+          "x": 90.000,
           "y": 60.000
         }
       ],
@@ -226,7 +226,7 @@
       "box": {
         "height": 15.000,
         "width": 72.000,
-        "x": 789.000,
+        "x": 54.000,
         "y": 162.400
       },
       "color": {
@@ -238,7 +238,7 @@
           "end": 10,
           "start": 0,
           "width": 72.000,
-          "x": 789.000
+          "x": 54.000
         }
       ],
       "op": "text",
@@ -258,7 +258,7 @@
           "height": 29.000,
           "op": "rect",
           "stroke": null,
-          "width": 862.500,
+          "width": 127.500,
           "x": 0.000,
           "y": 58.000
         }
@@ -271,12 +271,12 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "ganttSection[1]"
+            "token": "ganttSection[0]"
           },
           "height": 29.000,
           "op": "rect",
           "stroke": null,
-          "width": 862.500,
+          "width": 127.500,
           "x": 0.000,
           "y": 87.000
         }
@@ -294,7 +294,7 @@
           "height": 29.000,
           "op": "rect",
           "stroke": null,
-          "width": 862.500,
+          "width": 127.500,
           "x": 0.000,
           "y": 116.000
         }
@@ -318,7 +318,7 @@
             "dash": [],
             "width": 2.000
           },
-          "width": 368.000,
+          "width": 0.000,
           "x": 90.000,
           "y": 60.000
         }
@@ -342,8 +342,8 @@
             "dash": [],
             "width": 2.000
           },
-          "width": 367.000,
-          "x": 213.000,
+          "width": 0.000,
+          "x": 90.000,
           "y": 89.000
         }
       ]
@@ -366,8 +366,8 @@
             "dash": [],
             "width": 2.000
           },
-          "width": 245.000,
-          "x": 580.000,
+          "width": 0.000,
+          "x": 90.000,
           "y": 118.000
         }
       ]
@@ -380,11 +380,11 @@
           "box": {
             "height": 17.500,
             "width": 8.400,
-            "x": 269.800,
+            "x": 95.000,
             "y": 65.800
           },
           "color": {
-            "token": "taskTextColor"
+            "token": "taskTextOutsideColor"
           },
           "lines": [
             {
@@ -392,7 +392,7 @@
               "end": 2,
               "start": 0,
               "width": 8.400,
-              "x": 269.800
+              "x": 95.000
             }
           ],
           "op": "text",
@@ -410,11 +410,11 @@
           "box": {
             "height": 17.500,
             "width": 8.400,
-            "x": 392.300,
+            "x": 95.000,
             "y": 94.800
           },
           "color": {
-            "token": "taskTextColor"
+            "token": "taskTextOutsideColor"
           },
           "lines": [
             {
@@ -422,7 +422,7 @@
               "end": 2,
               "start": 0,
               "width": 8.400,
-              "x": 392.300
+              "x": 95.000
             }
           ],
           "op": "text",
@@ -440,11 +440,11 @@
           "box": {
             "height": 17.500,
             "width": 8.400,
-            "x": 698.300,
+            "x": 95.000,
             "y": 123.800
           },
           "color": {
-            "token": "taskTextColor"
+            "token": "taskTextOutsideColor"
           },
           "lines": [
             {
@@ -452,7 +452,7 @@
               "end": 2,
               "start": 0,
               "width": 8.400,
-              "x": 698.300
+              "x": 95.000
             }
           ],
           "op": "text",
@@ -556,7 +556,7 @@
       "box": {
         "height": 22.500,
         "width": 135.000,
-        "x": 382.500,
+        "x": 15.000,
         "y": -4.400
       },
       "color": {
@@ -568,7 +568,7 @@
           "end": 13,
           "start": 0,
           "width": 135.000,
-          "x": 382.500
+          "x": 15.000
         }
       ],
       "op": "text",
@@ -705,5 +705,5 @@
     "adaptations": [],
     "measurerFallback": false
   },
-  "width": 900.000
+  "width": 165.000
 }

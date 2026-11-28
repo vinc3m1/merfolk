@@ -1,0 +1,110 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.width' is outside 1 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 35,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.marginTop' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 54,
+        "endColumn": 19,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 16,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.axisScaleFactor' is outside 0 to 10; merfolk uses 10",
+      "range": {
+        "end": 79,
+        "endColumn": 25,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 22,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.curveTension' is outside 0 to 1; merfolk uses 1",
+      "range": {
+        "end": 99,
+        "endColumn": 20,
+        "endLine": 7,
+        "start": 98,
+        "startColumn": 19,
+        "startLine": 7
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.width' is outside 1 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 35,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.marginTop' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 54,
+        "endColumn": 19,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 16,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.axisScaleFactor' is outside 0 to 10; merfolk uses 10",
+      "range": {
+        "end": 79,
+        "endColumn": 25,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 22,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'radar.curveTension' is outside 0 to 1; merfolk uses 1",
+      "range": {
+        "end": 99,
+        "endColumn": 20,
+        "endLine": 7,
+        "start": 98,
+        "startColumn": 19,
+        "startLine": 7
+      },
+      "severity": "warning"
+    }
+  ]
+}

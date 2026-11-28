@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.titleFontSize' is outside 1 to 200; merfolk uses 200",
+      "range": {
+        "end": 45,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 20,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'xyChart.titleFontSize' is outside 1 to 200; merfolk uses 200",
+      "range": {
+        "end": 45,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 20,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ]
+}

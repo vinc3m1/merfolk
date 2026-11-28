@@ -1,0 +1,80 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "A"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:task1",
+        "end": "3d",
+        "endTime": 1704326400000,
+        "id": "task1",
+        "label": "Task ",
+        "order": 0,
+        "range": {
+          "end": 173,
+          "endColumn": 23,
+          "endLine": 12,
+          "start": 153,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "section": "A",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 109,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 139,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 141,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 174,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 153,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    }
+  ]
+}

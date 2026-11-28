@@ -4,36 +4,45 @@
       {
         "data": [
           [
-            "1",
+            "a",
             "1"
           ],
           [
-            "2",
+            "b",
             "2"
           ]
         ],
         "elementId": "plot:0",
         "kind": "bar",
         "range": {
-          "end": 86,
+          "end": 280,
           "endColumn": 13,
-          "endLine": 8,
-          "start": 76,
+          "endLine": 18,
+          "start": 270,
           "startColumn": 3,
-          "startLine": 8
+          "startLine": 18
         },
         "title": ""
       }
     ],
     "settings": {
-      "titleFontSize": "1000000000"
+      "height": "10000",
+      "legendPadding": "1000",
+      "plotReservedSpacePercent": "100",
+      "titleFontSize": "1",
+      "width": "1",
+      "xAxis.labelFontSize": "200",
+      "xAxis.tickWidth": "100",
+      "yAxis.titlePadding": "0"
     },
     "title": "Sales",
     "type": "xychart",
     "xAxis": {
-      "kind": "linear",
-      "max": "2",
-      "min": "1",
+      "categories": [
+        "a",
+        "b"
+      ],
+      "kind": "band",
       "title": ""
     },
     "yAxis": {
@@ -48,36 +57,48 @@
       "complete": true,
       "kind": "header",
       "range": {
-        "end": 58,
+        "end": 236,
         "endColumn": 1,
-        "endLine": 7,
-        "start": 50,
+        "endLine": 16,
+        "start": 228,
         "startColumn": 1,
-        "startLine": 6
+        "startLine": 15
       }
     },
     {
       "complete": true,
       "kind": "title",
       "range": {
-        "end": 74,
+        "end": 252,
         "endColumn": 1,
-        "endLine": 8,
-        "start": 60,
+        "endLine": 17,
+        "start": 238,
         "startColumn": 3,
-        "startLine": 7
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 268,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 254,
+        "startColumn": 3,
+        "startLine": 17
       }
     },
     {
       "complete": true,
       "kind": "declaration",
       "range": {
-        "end": 87,
+        "end": 281,
         "endColumn": 1,
-        "endLine": 9,
-        "start": 76,
+        "endLine": 19,
+        "start": 270,
         "startColumn": 3,
-        "startLine": 8
+        "startLine": 18
       }
     }
   ]

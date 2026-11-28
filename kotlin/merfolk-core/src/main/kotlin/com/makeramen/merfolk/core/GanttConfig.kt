@@ -40,8 +40,13 @@ internal class GanttConfigSection : ConfigSection() {
                 "barHeight", "barGap", "topPadding", "rightPadding", "leftPadding", "gridLineStartPadding", "numberSectionStyles",
                 "useWidth", "titleTopMargin",
                 -> {
-                    val d = ConfigReader.number(v)
-                    if (d != null && !(key == "numberSectionStyles" && d < 1.0)) numbers[key] = d else reader.ignored("gantt.$key", map.keyStarts[i], map.keyEnds[i])
+                    // The chart's width up to 10,000, the section colours 1 to 1,000, the rest up to 1,000.
+                    val d = when (key) {
+                        "useWidth" -> reader.clamped("gantt.$key", v, 1.0, ConfigLimits.MAX_EXTENT)
+                        "numberSectionStyles" -> reader.clamped("gantt.$key", v, 1.0, 1000.0)
+                        else -> reader.clamped("gantt.$key", v, 0.0, ConfigLimits.MAX_GAP)
+                    }
+                    if (d != null) numbers[key] = d else reader.ignored("gantt.$key", map.keyStarts[i], map.keyEnds[i])
                 }
                 "axisFormat", "tickInterval", "displayMode" -> {
                     if (v.kind == ConfigValue.STRING) texts[key] = v.text else reader.ignored("gantt.$key", map.keyStarts[i], map.keyEnds[i])

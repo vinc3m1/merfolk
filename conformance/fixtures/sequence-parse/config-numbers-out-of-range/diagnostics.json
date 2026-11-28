@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'sequence.width' is outside 0 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 38,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'sequence.actorMargin' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 58,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'sequence.boxMargin' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 78,
+        "endColumn": 20,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 16,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'sequence.width' is outside 0 to 10,000; merfolk uses 10,000",
+      "range": {
+        "end": 38,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'sequence.actorMargin' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 58,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 18,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'sequence.boxMargin' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 78,
+        "endColumn": 20,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 16,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "A title font size of a billion points: its measure was past what a layout takes, so the scene was an internal error (MF9001, the test measurer failed). merfolk now takes font sizes from 1 to 200: the size becomes 200, with an MF2008 warning on the value, and the chart is drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "found by the cross-language differential (tools/xfuzz), and by both fuzz smokes on the first CI run; hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "sceneDiagnostics"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "mindmap.maxNodeWidth is taken up to 2,000; a billion becomes 2,000, now with an MF2008 warning on the value (it was clamped without a word).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

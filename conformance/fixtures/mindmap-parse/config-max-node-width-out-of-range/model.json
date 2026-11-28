@@ -1,0 +1,82 @@
+{
+  "model": {
+    "maxNodeWidth": 2000.000,
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "root",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 63,
+          "endColumn": 7,
+          "endLine": 7,
+          "start": 59,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "section": null,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:child",
+        "id": "child",
+        "index": 1,
+        "label": "child",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 73,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 68,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "section": 0,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 49,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

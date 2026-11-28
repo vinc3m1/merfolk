@@ -11,7 +11,7 @@
 #
 # A crash is always a real finding. A failed check or a hang is run again with --repro (the release
 # build) up to three times: one that passes once is at the 2 s bound or was the machine, listed but
-# not failing (the known Gantt chart with an 8,000,005-day task takes 2.0 to 2.2 s); one that fails
+# not failing; one that fails
 # every time is real and fails this script.
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)

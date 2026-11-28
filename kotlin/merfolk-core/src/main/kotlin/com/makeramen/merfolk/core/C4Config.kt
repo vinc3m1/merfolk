@@ -61,7 +61,8 @@ internal class C4ConfigSection : ConfigSection() {
             }
             when (key) {
                 "diagramMarginX", "diagramMarginY", "c4ShapeMargin", "c4ShapePadding", "width", "height", "nextLinePaddingX" -> {
-                    val d = ConfigReader.number(v)
+                    // A shape's width and height up to 10,000, margins and paddings up to 1,000.
+                    val d = reader.clamped("c4.$key", v, 0.0, if (key == "width" || key == "height") ConfigLimits.MAX_EXTENT else ConfigLimits.MAX_GAP)
                     if (d != null) numbers[key] = d else reader.ignored("c4.$key", map.keyStarts[i], map.keyEnds[i])
                 }
                 // c4LabelHelper's `config.c4?.wrap ?? true`, tested for truthiness.

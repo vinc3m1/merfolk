@@ -1,0 +1,11 @@
+{
+  "description": "flowchart.nodeSpacing and rankSpacing are taken from 0 to 2,000 and wrappingWidth up to 10,000; outside that the nearer end, each with an MF2008 warning on the value (they were dropped without a word).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

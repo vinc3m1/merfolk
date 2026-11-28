@@ -44,39 +44,23 @@ class HeadlessRenderTest {
         val calls = AtomicInteger()
         override val fingerprint: String = "slow:$name"
 
-        /** When the first measure started, and when the one held did. */
-        @Volatile private var first = 0L
-        @Volatile private var held = 0L
+        @Volatile private var held = false
         @Volatile private var released = false
 
         /** True once the measure [holdAt] waits for [release]. */
-        val isHeld: Boolean get() = held != 0L
+        val isHeld: Boolean get() = held
 
         /** Lets the measure held go on. */
         fun release() {
             released = true
         }
 
-        /**
-         * How long the rest of a render of [total] measures would take uncancelled, in milliseconds:
-         * the measures left at the pace of those before the one held on this machine (each one's
-         * work, the core's between them, and the waits for a busy machine's cores), so a bound made
-         * from it holds on a slow one.
-         */
-        fun rest(total: Int): Long {
-            val heldAt = held
-            val done = if (heldAt != 0L) calls.get() - 1 else calls.get()
-            if (done <= 0) return total * millis
-            val pace = ((if (heldAt != 0L) heldAt else System.nanoTime()) - first) / 1_000_000.0 / done
-            return ((total - done).coerceAtLeast(0) * maxOf(pace, millis.toDouble())).toLong()
-        }
+        /** The least time the measures after [done] of a render of [total] take, in milliseconds: their own work alone, on any machine. */
+        fun rest(total: Int, done: Int): Long = (total - done).coerceAtLeast(0) * millis
 
         override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
-            val now = System.nanoTime()
-            val call = calls.incrementAndGet()
-            if (call == 1) first = now
-            if (call == holdAt) {
-                held = now
+            if (calls.incrementAndGet() == holdAt) {
+                held = true
                 while (!released) Thread.onSpinWait()
             }
             val until = System.nanoTime() + millis * 1_000_000L
@@ -124,11 +108,11 @@ class HeadlessRenderTest {
             } finally {
                 if (!slow.isHeld) slow.release()
             }
-            // Uncancelled, its 302 measures take more than a second; the rest of them, at this machine's pace.
-            val rest = slow.rest(302)
-            val started = System.nanoTime()
             render.cancel()
             val atCancel = slow.calls.get()
+            // Uncancelled, the measures after the one held would take at least this long on any machine.
+            val rest = slow.rest(302, atCancel)
+            val started = System.nanoTime()
             slow.release()
             try {
                 render.await()
@@ -137,10 +121,10 @@ class HeadlessRenderTest {
                 // expected
             }
             val tookMs = (System.nanoTime() - started) / 1_000_000
-            assertTrue("took $tookMs ms to stop; the rest of the render would take $rest ms", tookMs < rest / 4)
-            // The core stops at its next check: no more than the measure that passed its check before the cancel.
+            assertTrue("took $tookMs ms to stop; the rest of the render takes at least $rest ms", tookMs < rest)
+            // The core stops at its next check: once the measure held goes on, no other measure of the 302.
             val measured = slow.calls.get()
-            assertTrue("measured $measured of 302, $atCancel when cancelled", measured <= atCancel + 1)
+            assertEquals("measured $measured of 302, $atCancel when cancelled", atCancel, measured)
         }
         assertEquals(cancelled + 1, MermaidDebug.cancelledRenders)
         assertTrue(HeadlessRender.idle())
@@ -168,18 +152,18 @@ class HeadlessRenderTest {
         } finally {
             if (!slow.isHeld) slow.release()
         }
-        val rest = slow.rest(302)
-        val started = System.nanoTime()
         worker.interrupt()
         val atInterrupt = slow.calls.get()
+        val rest = slow.rest(302, atInterrupt)
+        val started = System.nanoTime()
         slow.release()
         worker.join(5_000)
         val tookMs = (System.nanoTime() - started) / 1_000_000
-        assertTrue("took $tookMs ms to stop; the rest of the render would take $rest ms", tookMs < rest / 4)
+        assertTrue("took $tookMs ms to stop; the rest of the render takes at least $rest ms", tookMs < rest)
         assertNull(result)
         // HeadlessRender leaves the status set; renderBlocking clears it as it throws.
         assertTrue(interruptedAfter)
-        assertTrue("measured ${slow.calls.get()} of 302, $atInterrupt when interrupted", slow.calls.get() <= atInterrupt + 1)
+        assertEquals("measured ${slow.calls.get()} of 302, $atInterrupt when interrupted", atInterrupt, slow.calls.get())
         assertNull(HeadlessRender.cached(source, slow, style, transcript))
         assertTrue(HeadlessRender.idle())
     }

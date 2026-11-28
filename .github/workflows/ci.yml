@@ -20,6 +20,7 @@ on:
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
       - "tools/perf/**"
+      - "tools/size/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -30,6 +31,7 @@ on:
       - "tools/check-float-ops.sh"
       - "tools/swift-api-dump.sh"
       - "tools/perf/**"
+      - "tools/size/**"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -97,6 +99,21 @@ jobs:
       - name: Publish to a local staging repository
         run: ./gradlew publishAllPublicationsToStagingRepository --console=plain
 
+      # The jar and AARs just built against tools/size/android.tsv: fails if one grew more than 5%
+      # (docs/testing.md). A few seconds.
+      - name: Size gate (Android artifacts)
+        env:
+          MERFOLK_SIZE_OUT: ${{ runner.temp }}/size
+        run: python3 -I ../tools/size/android-size.py --check --no-build
+
+      - name: Upload the size measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: size-android
+          path: ${{ runner.temp }}/size/
+          if-no-files-found: ignore
+
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -130,7 +147,7 @@ jobs:
 
       # Every target with the optimiser on, as apps' release builds compile it. On the macOS host this
       # covers MerfolkCore and the tool targets (fuzzer, bench, Pele runner) only: MerfolkUIKit and
-      # MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty here. The iOS Simulator
+      # MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty here. The iOS device
       # release build below compiles them with the optimiser.
       - name: Build the package (release, macOS)
         run: swift build -c release
@@ -168,17 +185,35 @@ jobs:
           -derivedDataPath .build/xcode
           -quiet
 
-      # The same with the optimiser on: the only step that compiles the UIKit and SwiftUI code (the
-      # CoreText measurer, the renderer, the views) in Release with the image's Xcode. Its own
-      # derived data, so the Debug products above stay for the demo build.
-      - name: Build for iOS Simulator (release)
+      # The same with the optimiser on, for iOS devices (arm64), as an app's Release build compiles
+      # it: the only step that compiles the UIKit and SwiftUI code (the CoreText measurer, the
+      # renderer, the views) in Release with the image's Xcode. CLANG_COVERAGE_MAPPING=NO because
+      # xcodebuild otherwise instruments the package scheme for code coverage, which apps do not.
+      # Its own derived data, so the Debug products above stay for the demo build.
+      - name: Build for iOS devices (release)
         run: >-
           xcodebuild build
           -scheme Merfolk-Package
           -configuration Release
-          -destination 'generic/platform=iOS Simulator'
+          -destination 'generic/platform=iOS'
           -derivedDataPath .build/xcode-release
+          CLANG_COVERAGE_MAPPING=NO
           -quiet
+
+      # How much an app grows with MerfolkCore, MerfolkUIKit and MerfolkSwiftUI, from the release
+      # objects above, against tools/size/ios.tsv (docs/testing.md). Links four small probes: seconds.
+      - name: Size gate (iOS app growth)
+        env:
+          MERFOLK_SIZE_OUT: ${{ runner.temp }}/size
+        run: tools/size/ios-size.sh --check --products .build/xcode-release/Build/Products/Release-iphoneos
+
+      - name: Upload the size measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: size-ios
+          path: ${{ runner.temp }}/size/
+          if-no-files-found: ignore
 
       # MerfolkUIKitTests (the render pipeline, the scene cache's caps, fit and zoom, the measurer and
       # the views) is empty on macOS, so `swift test` above does not run it: run it on a simulator

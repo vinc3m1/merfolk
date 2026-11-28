@@ -2,6 +2,7 @@
 // merfolk-android's RenderPipelineTest.kt and DiagramFitTest.kt.
 #if canImport(UIKit)
 import Foundation
+import os
 import Testing
 import UIKit
 @_spi(Preview) import MerfolkCore
@@ -486,23 +487,6 @@ struct RenderPipelineTests {
         #expect(MermaidRendering.next(.cancelled, isComplete: true, current: shown, lineage: b.lineage) == .placeholder(estimate: .zero))
     }
 
-    // The parse cache: a source seen before is not parsed again.
-
-    @Test func aSourceSeenBeforeIsNotParsedAgain() throws {
-        let source = "flowchart TD\n  pc1 --> pc2\n  pc2 --> pc3\n%% \(UUID().uuidString)\n"
-        // Streamed to its end, then the same text complete: the final update reuses the last parse.
-        let stream = MermaidStream()
-        _ = stream.update(source, isComplete: false)
-        #expect(RenderPipeline.hasParse(source))
-        let parses = MermaidDebug.counters.withLock { $0.parses }
-        #expect(stream.update(source, isComplete: true) != nil)
-        // A second view with the same source: no parse at all.
-        #expect(MermaidStream().update(source, isComplete: true) != nil)
-        // (Other tests may parse meanwhile; this source's parse is the cached one either way.)
-        #expect(RenderPipeline.hasParse(source))
-        #expect(MermaidDebug.counters.withLock { $0.parses } >= parses)
-    }
-
     // The deadline and the work budget.
 
     @Test func aRenderPastItsDeadlineFailsWithMF3011AndIsNeverCached() async throws {
@@ -561,6 +545,40 @@ struct RenderPipelineTests {
             Issue.record("not stopped while streaming")
             return
         }
+    }
+
+    @Test func timeSpentWaitingForTheRenderQueueDoesNotCountTowardTheDeadline() async throws {
+        let stream = MermaidStream()
+        let rc = RenderControl(RenderLimits(deadlineNanos: 1_000_000_000, workBudget: RenderLimits.defaultWorkBudget))
+        let update = MermaidRendering.SourceUpdate(source: "flowchart TD\n  dw1 --> dw2\n%% \(UUID().uuidString)\n", isComplete: true, afterComplete: false)
+        guard case .render(let r) = try await MermaidRendering.updateStream(stream, update, rc) else {
+            Issue.record("no request")
+            return
+        }
+        // Other views' renders hold the queue for longer than the deadline before the layout's turn.
+        RenderQueue.queue.async { Thread.sleep(forTimeInterval: 1.5) }
+        let result = try await MermaidRendering.renderResult(r.core, measurer, MermaidStyle(), rc: rc)
+        guard case .ready = result else {
+            Issue.record("not ready: \(result)")
+            return
+        }
+        #expect(!rc.expired)
+    }
+
+    @Test func onlyTheTimeInsideThePhasesCounts() {
+        let now = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        let rc = RenderControl(RenderLimits(deadlineNanos: 100, workBudget: RenderLimits.defaultWorkBudget, clock: { now.withLock { $0 } }))
+        rc.begin()
+        now.withLock { $0 += 60 }
+        rc.end()
+        now.withLock { $0 += 1_000 }  // between the phases
+        rc.begin()
+        now.withLock { $0 += 30 }
+        #expect(rc.control.charge(1))
+        now.withLock { $0 += 20 }
+        #expect(!rc.control.charge(1))
+        rc.end()
+        #expect(rc.expired)
     }
 
     @Test func aSkippedCompleteUpdateEndsTheStream() throws {

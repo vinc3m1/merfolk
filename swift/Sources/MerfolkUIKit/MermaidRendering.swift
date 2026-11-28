@@ -304,26 +304,38 @@ public final class MermaidStream: @unchecked Sendable {
 /// How long and how much one render of a view may take: the parse of what changed, then measure,
 /// layout and scene. Past either, the render stops (inside the core, at its next check) and the view
 /// shows a failure with `MF3011` (the deadline) or `MF3004` (the budget). The budget is about 90 times
-/// the most any Mermaid corpus diagram uses; the deadline is wall time on the render queue. Mirrors
-/// merfolk-android's `RenderLimits`.
+/// the most any Mermaid corpus diagram uses; the deadline is time spent working on the render queue
+/// (``RenderControl/begin()`` to ``RenderControl/end()``), never time spent waiting for it. `clock` is
+/// the uptime in nanoseconds but in tests. Mirrors merfolk-android's `RenderLimits`.
 struct RenderLimits: Sendable {
     let deadlineNanos: UInt64
     let workBudget: Int
+    let clock: @Sendable () -> UInt64
+
+    init(deadlineNanos: UInt64, workBudget: Int, clock: @escaping @Sendable () -> UInt64 = { DispatchTime.now().uptimeNanoseconds }) {
+        self.deadlineNanos = deadlineNanos
+        self.workBudget = workBudget
+        self.clock = clock
+    }
 
     static let deadlineMilliseconds: UInt64 = 2_000
     static let defaultWorkBudget = 50_000_000
     static let standard = RenderLimits(deadlineNanos: deadlineMilliseconds * 1_000_000, workBudget: defaultWorkBudget)
 }
 
-/// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation), or once
-/// ``RenderLimits/deadlineNanos`` have passed since its work began (``begin()``, on the render queue:
-/// time spent waiting behind other views' renders does not count), which sets ``expired``.
+/// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation), or once its
+/// work has taken ``RenderLimits/deadlineNanos``, which sets ``expired``. Only time inside a phase
+/// counts (``begin()`` to ``end()``: the parse, then the layout, each on the render queue): the hop back
+/// to the main thread between them, and the wait behind other views' renders, do not. A check outside
+/// any phase starts one that runs to the end.
 final class RenderControl: Sendable {
     private struct Flags {
         var cancelled = false
         var expired = false
-        /// When the work began, in uptime nanoseconds; nil before.
-        var start: UInt64?
+        /// Time spent in the phases that have ended, in nanoseconds.
+        var spent: UInt64 = 0
+        /// When the phase in progress began; nil between phases.
+        var phaseStart: UInt64?
     }
 
     private let flags = OSAllocatedUnfairLock(initialState: Flags())
@@ -334,13 +346,15 @@ final class RenderControl: Sendable {
         self.limits = limits
         let flags = self.flags
         let deadline = limits.deadlineNanos
+        let clock = limits.clock
         control = Control(workBudget: limits.workBudget) {
-            flags.withLock { f in
+            let now = clock()
+            return flags.withLock { f in
                 if f.cancelled { return true }
-                let now = DispatchTime.now().uptimeNanoseconds
-                let start = f.start ?? now
-                if f.start == nil { f.start = now }
-                if now - start >= deadline {
+                let start = f.phaseStart ?? now
+                if f.phaseStart == nil { f.phaseStart = now }
+                let active = f.spent &+ (now >= start ? now - start : 0)
+                if active >= deadline {
                     f.expired = true
                     return true
                 }
@@ -349,10 +363,19 @@ final class RenderControl: Sendable {
         }
     }
 
-    /// The work begins (on the render queue): the deadline counts from the first call.
+    /// A phase begins (on the render queue).
     func begin() {
+        let now = limits.clock()
+        flags.withLock { $0.phaseStart = now }
+    }
+
+    /// The phase ends: its time is added to what the render has spent.
+    func end() {
+        let now = limits.clock()
         flags.withLock { f in
-            if f.start == nil { f.start = DispatchTime.now().uptimeNanoseconds }
+            guard let start = f.phaseStart else { return }
+            f.phaseStart = nil
+            f.spent &+= now >= start ? now - start : 0
         }
     }
 
@@ -385,8 +408,11 @@ enum RenderQueue {
         await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<T, Never>) in
                 queue.async {
+                    // Only the time the work takes counts toward the deadline, not the wait for the queue.
                     rc.begin()
-                    continuation.resume(returning: work())
+                    let result = work()
+                    rc.end()
+                    continuation.resume(returning: result)
                 }
             }
         } onCancel: {

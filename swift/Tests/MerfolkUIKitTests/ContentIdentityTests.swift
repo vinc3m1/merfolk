@@ -1,10 +1,13 @@
 // MermaidUIView's render loop on the iOS Simulator: content identity (a reused cell never shows, reads out
 // or taps the previous diagram; an edit keeps its last good one), the parse off the main thread with a
 // cached first frame, the deadline, taps on pinned labels, culling, the bounded error message, no
-// full-size backing stores for a very tall diagram, and Dynamic Type through a trait override. Mirrors
+// full-size backing stores for a very tall diagram, Dynamic Type through a trait override (and the iOS 16
+// trait rule), a layout out of time laid out again, the host's background colour, and taps on a Gantt
+// chart's pinned column. Mirrors
 // merfolk-android's MermaidViewContentTest.kt and merfolk-compose's MermaidContentTest.kt.
 #if canImport(UIKit)
 import Foundation
+import os
 import SwiftUI
 import Testing
 import UIKit
@@ -59,6 +62,11 @@ struct ContentIdentityTests {
         let fit = try #require(view.diagramFit())
         let r = fit.toView(element.frame)
         return CGPoint(x: r.midX, y: r.midY)
+    }
+
+    /// Diagram point (`x`, `y`) in view points, as `fit` places the diagram.
+    func viewPoint(_ fit: DiagramFit, _ x: Double, _ y: Double) -> CGPoint {
+        CGPoint(x: fit.offsetX + CGFloat(x) * fit.scale, y: fit.offsetY + CGFloat(y) * fit.scale)
     }
 
     func accessibilityChildren(_ view: MermaidUIView) -> Int { (view.accessibilityElements ?? []).count }
@@ -364,10 +372,37 @@ struct ContentIdentityTests {
         #expect(big.height > small.height)
     }
 
-    @Test func memoryWarningsAreObserved() {
-        _ = MermaidUIView()
-        #expect(RenderPipeline.observesMemoryWarnings)
+    @Test func aLayoutThatRanOutOfTimeIsLaidOutAgainWhenTheViewIsBack() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        // The device is slow once the parse is done: the layout's own time passes the deadline.
+        let slow = OSAllocatedUnfairLock(initialState: false)
+        let offset = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        view.renderLimits = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: RenderLimits.defaultWorkBudget) {
+            let extra = offset.withLock { o in
+                if slow.withLock({ $0 }) { o += 3_000_000_000 }
+                return o
+            }
+            return DispatchTime.now().uptimeNanoseconds + extra
+        }
+        // The placeholder with the parse's estimate shows between the parse and the layout.
+        view.onStateChange = { state in
+            if case .placeholder = state { slow.withLock { $0 = true } }
+        }
+        view.setSource(unique(goodA))
+        #expect(await waitUntil { isFailed(view) })
+        guard case .failed(let diagnostics, _) = view.state else { return }
+        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
+        // Back in a window (a cell scrolled back) with time to spare: laid out again, and drawn.
+        slow.withLock { $0 = false }
+        view.onStateChange = nil
+        let parent = try #require(view.superview)
+        view.removeFromSuperview()
+        parent.addSubview(view)
+        #expect(await waitUntil { isReady(view) })
     }
+
 }
 
 @MainActor

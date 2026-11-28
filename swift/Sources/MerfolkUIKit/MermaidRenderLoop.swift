@@ -59,6 +59,8 @@ final class MermaidRenderLoop {
     private var inFlight: MermaidRendering.SourceUpdate?
     /// A complete source whose parse ran out of time: tried again on the next restart or attach.
     private var stalled: MermaidRendering.SourceUpdate?
+    /// The request on screen failed because its layout ran out of time: laid out again on the next restart or attach.
+    private var layoutStalled = false
     /// The newest request, and the sequence number and layout target of the one whose result is on screen.
     private var request: MermaidRequest?
     private var appliedSequence = 0
@@ -113,6 +115,7 @@ final class MermaidRenderLoop {
         update = nil
         inFlight = nil
         stalled = nil
+        layoutStalled = false
         request = nil
         appliedSequence = 0
         appliedTarget = nil
@@ -142,6 +145,7 @@ final class MermaidRenderLoop {
     /// source again.
     func restart() {
         cancel()
+        layoutStalled = false
         appliedSequence = 0
         appliedTarget = nil
         submit()
@@ -152,6 +156,12 @@ final class MermaidRenderLoop {
         if let back = stalled, update == nil {
             stalled = nil
             update = back
+        }
+        if layoutStalled {
+            // The layout that ran out of time is on screen as a failure: it is laid out again.
+            layoutStalled = false
+            appliedSequence = 0
+            appliedTarget = nil
         }
         submit()
     }
@@ -230,6 +240,8 @@ final class MermaidRenderLoop {
                 guard let now = host else { return }
                 if m.fingerprint == now.renderMeasurer.fingerprint && st.fontSize == now.renderStyle.fontSize && target == now.renderTarget {
                     apply(req, target, next)
+                    // Out of time (a busy device, not the diagram): tried again on the next restart or attach.
+                    layoutStalled = rc.expired
                 }
             }
         } catch {

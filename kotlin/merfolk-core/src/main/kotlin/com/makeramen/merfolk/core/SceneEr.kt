@@ -967,7 +967,7 @@ internal object SceneEr {
     }
 
     /** [s] as read aloud: as drawn ([display]), on one line. */
-    private fun speakable(s: String, generics: Boolean): String = display(s, generics).text.replace('\n', ' ')
+    private fun speakable(s: String, generics: Boolean): String = LabelText.oneLine(display(s, generics).text)
 
     private fun literal(color: Rgba?): ColorRef? = if (color == null) null else ColorRef.Literal(color)
 

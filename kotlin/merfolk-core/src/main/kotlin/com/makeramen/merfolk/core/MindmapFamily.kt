@@ -64,9 +64,6 @@ internal object MindmapFamily {
     /** A mindmap has no direction; never called. */
     @Suppress("UNUSED_PARAMETER")
     fun withDirection(model: MindmapModel, direction: FlowDirection): MindmapModel = model
-
-    /** [s] on one line, for messages: each line break as a space. */
-    fun oneLine(s: String): String = s.replace('\n', ' ')
 }
 
 /**

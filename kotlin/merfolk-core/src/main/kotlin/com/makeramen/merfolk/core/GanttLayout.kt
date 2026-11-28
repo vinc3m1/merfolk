@@ -127,7 +127,7 @@ internal object GanttLayout {
      * The title as Mermaid's SVG text shows it: each run of white space one space, none at either end
      * (`title    Plan` is drawn as `Plan`); null when nothing is left. The model keeps the source's text.
      */
-    fun shownTitle(model: GanttModel): String? = model.diagramTitle?.let { PieScene.displayText(it) }?.ifEmpty { null }
+    fun shownTitle(model: GanttModel): String? = model.diagramTitle?.let { LabelText.displayText(it) }?.ifEmpty { null }
 
     /** The sections of the tasks that take rows, first appearance first ([names]), and each task's among them ([of]; -1 for a `vert` marker). */
     class Categories(val names: List<String>, val of: IntArray)

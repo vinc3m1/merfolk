@@ -670,7 +670,7 @@ internal object BlockScene {
 
     private fun spokenLabel(node: BlockNode): String = speakable(node.label ?: "")
 
-    private fun speakable(s: String): String = MermaidLexing.jsTrim(MermaidLexing.breakLines(s).replace('\n', ' '))
+    private fun speakable(s: String): String = MermaidLexing.jsTrim(LabelText.oneLine(MermaidLexing.breakLines(s)))
 
     private fun paintOf(color: Rgba?, token: String): ColorRef? {
         if (color == null) return ColorRef.Token(token)

@@ -499,15 +499,15 @@ internal object RequirementScene {
     /** What a node is read as: its kind and name, then its fields. */
     private fun spoken(b: NodeText): String {
         val kind = b.lines[0].text.removePrefix("<<").removeSuffix(">>")
-        val s = StringBuilder(kind).append(' ').append(b.lines[1].text.replace('\n', ' '))
+        val s = StringBuilder(kind).append(' ').append(LabelText.oneLine(b.lines[1].text))
         for (k in 2 until b.lines.size) {
-            s.append(if (k == 2) ": " else ", ").append(b.lines[k].text.replace('\n', ' '))
+            s.append(if (k == 2) ": " else ", ").append(LabelText.oneLine(b.lines[k].text))
         }
         return s.toString()
     }
 
     /** A name as read aloud: as drawn, on one line. */
-    private fun speakable(s: String): String = display(s).text.replace('\n', ' ')
+    private fun speakable(s: String): String = LabelText.oneLine(display(s).text)
 
     private fun paint(color: Rgba?, token: ColorRef): ColorRef? {
         if (color == null) return token

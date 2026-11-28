@@ -796,7 +796,7 @@ internal object SequenceScene {
 
     // ---- accessibility ----
 
-    private fun speakable(s: String): String = MermaidLexing.breakLines(s).replace('\n', ' ')
+    private fun speakable(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))
 
     private fun name(model: SequenceModel, id: String?): String {
         if (id == null) return ""

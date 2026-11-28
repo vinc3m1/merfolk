@@ -629,7 +629,7 @@ internal class MindmapParser(private val ctx: ParseContext) {
         if (!isRoot && parent < 0) {
             ctx.problem(
                 MindmapFamily.SECOND_ROOT,
-                "A mindmap has one root: '${ctx.quote(MindmapFamily.oneLine(descr))}' is not indented more than the root",
+                "A mindmap has one root: '${ctx.quote(LabelText.oneLine(descr))}' is not indented more than the root",
                 nodeStart, nodeEnd,
             )
             return false

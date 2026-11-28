@@ -267,7 +267,7 @@ internal object C4Scene {
     // ---- Texts ----
 
     /** A text as Mermaid's SVG shows it: `<br>` breaks lines; a line break in the text is a space. */
-    private fun shown(s: String): String = MermaidLexing.breakLines(s.replace('\n', ' '))
+    private fun shown(s: String): String = MermaidLexing.breakLines(LabelText.oneLine(s))
 
     /** An element's label lines: the name, the type line, the description (each only when not empty). */
     private fun sections(e: C4Element): Array<String> {
@@ -1733,7 +1733,7 @@ internal object C4Scene {
         if (!techn.isNullOrEmpty()) sb.append(" [").append(techn).append(']')
         val descr = e.descr
         if (!descr.isNullOrEmpty()) sb.append(". ").append(descr)
-        return MermaidLexing.breakLines(sb.toString()).replace('\n', ' ')
+        return LabelText.oneLine(MermaidLexing.breakLines(sb.toString()))
     }
 
     private fun boundarySpoken(b: C4Boundary): String {
@@ -1744,7 +1744,7 @@ internal object C4Scene {
         if (!type.isNullOrEmpty()) sb.append(" [").append(type).append(']')
         val descr = b.descr
         if (!descr.isNullOrEmpty()) sb.append(". ").append(descr)
-        return MermaidLexing.breakLines(sb.toString()).replace('\n', ' ')
+        return LabelText.oneLine(MermaidLexing.breakLines(sb.toString()))
     }
 
     private fun relSpoken(model: C4Model, rel: C4Rel, k: Int): String {
@@ -1758,7 +1758,7 @@ internal object C4Scene {
         if (rel.label.isNotEmpty()) sb.append(": ").append(rel.label)
         val techn = rel.techn
         if (!techn.isNullOrEmpty()) sb.append(" [").append(techn).append(']')
-        return MermaidLexing.breakLines(sb.toString()).replace('\n', ' ')
+        return LabelText.oneLine(MermaidLexing.breakLines(sb.toString()))
     }
 
     /** What a relationship end is called: the element's or boundary's label, else its alias. */

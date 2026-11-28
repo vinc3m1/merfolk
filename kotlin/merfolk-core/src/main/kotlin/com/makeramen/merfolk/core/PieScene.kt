@@ -185,22 +185,6 @@ internal object PieScene {
 
     private fun tok(name: String): ColorRef = ColorRef.Token(name)
 
-    /** CSS's white space handling for SVG text: runs of white space as one space, none at either end. */
-    fun displayText(s: String): String {
-        val out = StringBuilder(s.length)
-        var pending = false
-        for (c in s) {
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\u000C') {
-                pending = out.isNotEmpty()
-                continue
-            }
-            if (pending) out.append(' ')
-            pending = false
-            out.append(c)
-        }
-        return out.toString()
-    }
-
     /** JavaScript's `x.toFixed(0)` for a percentage: half rounds up, `NaN` and infinities as String() writes them. */
     fun toFixed0(x: Double): String {
         if (x.isNaN()) return "NaN"
@@ -344,13 +328,13 @@ internal object PieScene {
         val requests = ArrayList<TextRequest>(model.sections.size + arcs.size + 1)
         val legendTexts = ArrayList<String>(model.sections.size)
         for (s in model.sections) {
-            val label = displayText(s.label)
+            val label = LabelText.displayText(s.label)
             val text = if (model.showData) label + " [" + JsNumber.string(s.value) + "]" else label
             legendTexts.add(text)
             requests.add(TextRequest(text, st.legendSize))
         }
         for (a in arcs) requests.add(TextRequest(percent(model.sections[a.index].value, sum) + "%", st.sectionSize))
-        val title = model.drawnTitle?.let { displayText(it) } ?: ""
+        val title = model.drawnTitle?.let { LabelText.displayText(it) } ?: ""
         requests.add(TextRequest(title, st.titleSize))
         if (!control.charge(requests.size.toLong())) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         var fallback = false
@@ -516,7 +500,7 @@ internal object PieScene {
             val shape = sliceShapes[k]
             val bounds = if (sliceBox == null) legend else movedBox(sliceBox, dx, dy)
             val hit = if (shape == null) HitShape.RoundedRect(legend, 0.0) else movedShape(shape, dx, dy)
-            val spoken = displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
+            val spoken = LabelText.displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
             elements.add(SceneElement(section.elementId, ElementKind.NODE, bounds, hit, legend, spoken, k, null, section.range))
         }
 
@@ -663,11 +647,11 @@ internal object PieScene {
         val widths = DoubleArray(model.sections.size)
         for (k in model.sections.indices) {
             val s = model.sections[k]
-            var chars = displayText(s.label).length
+            var chars = LabelText.displayText(s.label).length
             if (model.showData) chars += 3 + JsNumber.string(s.value).length
             widths[k] = chars * st.legendSize * 0.6
         }
-        val title = model.drawnTitle?.let { displayText(it) } ?: ""
+        val title = model.drawnTitle?.let { LabelText.displayText(it) } ?: ""
         val titleWidth = title.length * st.titleSize * 0.6
         val p = plan(model, widths, titleWidth, st.legendSize, viewport, policy)
         val g = geometry(p.position, widths, titleWidth)

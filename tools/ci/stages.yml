@@ -124,6 +124,7 @@ shared_stems:
   - HitTest
   - Js
   - JsNumber
+  - LabelText
   - LangiumTerminals
   - LayoutGraph
   - MarkdownLabel

@@ -501,7 +501,7 @@ internal object GanttScene {
             // stand outside the band.
             val row = g.sectionRows[c]
             val b = sectionBounds[c]
-            val name = MermaidLexing.jsTrim(MermaidLexing.breakLines(categories[c]).replace('\n', ' '))
+            val name = MermaidLexing.jsTrim(LabelText.oneLine(MermaidLexing.breakLines(categories[c])))
             val index = firstSection[categories[c]] ?: -1
             val range = if (index >= 0) model.sectionRanges[index] else tasks[maxOf(firstTaskOfSection[c], 0)].range
             elements.add(

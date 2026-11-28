@@ -396,7 +396,7 @@ internal class KanbanParser(private val ctx: ParseContext) {
         if (wrong != null) {
             ctx.problem(
                 KanbanFamily.CARD_WITHOUT_COLUMN,
-                "'${ctx.quote(KanbanFamily.oneLine(wrong))}' is indented less than the first column, so Mermaid rejects the nodes after it",
+                "'${ctx.quote(LabelText.oneLine(wrong))}' is indented less than the first column, so Mermaid rejects the nodes after it",
                 nodeStart, nodeEnd,
             )
             if (ctx.stopped) return false

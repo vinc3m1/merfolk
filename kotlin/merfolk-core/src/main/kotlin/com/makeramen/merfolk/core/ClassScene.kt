@@ -1397,7 +1397,7 @@ internal object ClassScene {
         e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, order, e.parent, e.sourceRange, e.click, e.tooltip,
     )
 
-    private fun speakable(s: String): String = lines(s).replace('\n', ' ')
+    private fun speakable(s: String): String = LabelText.oneLine(lines(s))
 
     /** A class read out: its annotations, name, attributes and methods. */
     private fun classWords(c: ClassNodeModel): String {

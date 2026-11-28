@@ -204,7 +204,7 @@ public object SceneBuilder {
                 boundsPoints.add(Point(label.x + label.width, label.y + label.height))
             }
             var spoken = endLabel(model, from) + " to " + endLabel(model, to) + markWords(edge)
-            if (edge.label != null) spoken = spoken + ": " + speakable(edge.label)
+            if (edge.label != null) spoken = spoken + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
                 SceneElement(
                     edge.elementId, ElementKind.EDGE, boundsOf(boundsPoints),
@@ -241,7 +241,7 @@ public object SceneBuilder {
                 nodeElements.add(
                     SceneElement(
                         node.elementId, ElementKind.NODE, Box(x, y, placed.width, placed.height), hitShape, null,
-                        speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                        LabelText.oneLine(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
                     ),
                 )
                 continue
@@ -276,7 +276,7 @@ public object SceneBuilder {
             nodeElements.add(
                 SceneElement(
                     node.elementId, ElementKind.NODE, Box(x, y, placed.width, placed.height), hit, null,
-                    speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                    LabelText.oneLine(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
                     node.click, node.tooltip,
                 ),
             )
@@ -289,7 +289,7 @@ public object SceneBuilder {
             clusterElements.add(
                 SceneElement(
                     cluster.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null,
-                    speakable(cluster.title), reading[nn + j], parentId(model, cluster.parent, clusterIndex), cluster.range,
+                    LabelText.oneLine(cluster.title), reading[nn + j], parentId(model, cluster.parent, clusterIndex), cluster.range,
                 ),
             )
         }
@@ -824,8 +824,8 @@ public object SceneBuilder {
     /** What an edge end is read as: a node's label or a cluster's title. */
     private fun endLabel(model: FlowchartModel, end: Int): String {
         if (end < 0) return ""
-        if (end < model.nodes.size) return speakable(model.nodes[end].label)
-        return speakable(model.clusters[end - model.nodes.size].title)
+        if (end < model.nodes.size) return LabelText.oneLine(model.nodes[end].label)
+        return LabelText.oneLine(model.clusters[end - model.nodes.size].title)
     }
 
     private fun parentId(model: FlowchartModel, parent: String?, clusterIndex: Map<String, Int>): String? {
@@ -833,7 +833,4 @@ public object SceneBuilder {
         val j = clusterIndex[parent] ?: return null
         return model.clusters[j].elementId
     }
-
-    /** Line breaks read as spaces. */
-    private fun speakable(label: String): String = label.replace('\n', ' ')
 }

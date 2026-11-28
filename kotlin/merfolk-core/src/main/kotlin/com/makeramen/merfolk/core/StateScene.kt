@@ -100,7 +100,7 @@ internal object StateScene {
                     val box = Box(left, top, c.w, c.h)
                     clusterElements[view.node] = SceneElement(
                         node.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, CORNER), null,
-                        speakable(node.label), 0, parentOf(model, laidOut, i), node.range,
+                        LabelText.oneLine(node.label), 0, parentOf(model, laidOut, i), node.range,
                     )
                     continue
                 }
@@ -210,7 +210,7 @@ internal object StateScene {
                 bounds.add(Point(box.x + box.width, box.y + box.height))
             }
             var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
-            if (!edge.label.isNullOrEmpty()) said = said + ": " + speakable(edge.label)
+            if (!edge.label.isNullOrEmpty()) said = said + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
                 SceneElement(edge.elementId, ElementKind.EDGE, boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
             )
@@ -275,10 +275,10 @@ internal object StateScene {
         StateKind.FORK -> "fork " + node.id
         StateKind.JOIN -> "join " + node.id
         StateKind.CHOICE -> "choice " + node.id
-        StateKind.NOTE -> "note: " + speakable(node.label)
+        StateKind.NOTE -> "note: " + LabelText.oneLine(node.label)
         else -> {
-            var s = speakable(MarkdownLabel.parse(node.label).text)
-            for (d in node.descriptions) s = s + ", " + speakable(MarkdownLabel.parse(d).text)
+            var s = LabelText.oneLine(MarkdownLabel.parse(node.label).text)
+            for (d in node.descriptions) s = s + ", " + LabelText.oneLine(MarkdownLabel.parse(d).text)
             s
         }
     }
@@ -320,8 +320,6 @@ internal object StateScene {
         if (w <= 0.0) return null
         return Stroke(color, w, style.strokeDash ?: emptyList())
     }
-
-    private fun speakable(label: String): String = label.replace('\n', ' ')
 
     private fun polygon(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {
         val commands = ArrayList<PathCommand>(points.size + 1)

@@ -247,8 +247,8 @@ internal object SankeyScene {
     /** A node's label text as SVG shows it: its name, then its value when values are shown. */
     fun labelText(model: SankeyModel, value: Double, name: String): String {
         val s = model.settings
-        if (!s.showValues) return PieScene.displayText(name)
-        return PieScene.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
+        if (!s.showValues) return LabelText.displayText(name)
+        return LabelText.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
     }
 
     /** JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value). */

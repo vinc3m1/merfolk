@@ -203,7 +203,7 @@ internal object JourneyScene {
     }
 
     /** The text drawn for [s]: Mermaid's legend replaces `<br>` with a space. */
-    private fun legendText(s: String): String = MermaidLexing.breakLines(s).replace('\n', ' ')
+    private fun legendText(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))
 
     /** drawActorLegend's lines for [person]: whole when it fits 360, else wrapped at spaces, long words cut with `-`. */
     private fun legendLines(person: String, measure: Measure, size: Double): List<String> {

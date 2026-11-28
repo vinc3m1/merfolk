@@ -19,8 +19,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   schedule:
-    # 09:00 UTC, 01:00 Pacific: everything, on main.
-    - cron: "0 9 * * *"
+    # Mondays 09:00 UTC (01:00 Pacific): everything, on main, to catch runner-image drift. Every push to
+    # main already runs everything, so a daily repeat of an unchanged main would only add macOS cost;
+    # the nightly workflow (nightly.yml) still runs fuzzing, the differential, invariants and the oracle daily.
+    - cron: "0 9 * * 1"
   workflow_dispatch:
 
 concurrency:

@@ -30,7 +30,7 @@ Where it runs: **PR** is a pull request whose changed files need it (the stage m
 | Benchmark | speed and memory, recorded as artifacts | nightly | ~10 + ~10 / 0 | none (docs/research/2026-11-22-performance.md) |
 | Swift core on macOS | Apple's toolchain and Foundation agree with Linux | nightly | 0 / ~5 | none |
 
-Totals, estimated: a typical pull request on one family's core code is about 31 Linux and 0 macOS minutes; one on the iOS renderer about 1 Linux and 27 macOS; a full run (every push to main, the nightly CI run, `full-ci`) about 69 Linux and 28 macOS; the nightly workflow about 130 Linux and 5 macOS. The section "What CI costs" has the breakdown.
+Totals, estimated: a typical pull request on one family's core code is about 31 Linux and 0 macOS minutes; one on the iOS renderer about 1 Linux and 27 macOS; a full run (every push to main, the weekly CI run on Mondays, `full-ci`) about 69 Linux and 28 macOS; the nightly workflow about 130 Linux and 5 macOS. The section "What CI costs" has the breakdown.
 
 ## CI and stage-aware selection
 
@@ -160,7 +160,7 @@ Estimates from local timings and the runners' usual speed; the first real runs w
 | A pull request on fixtures only | ~22 (both core jobs, the fixture diff report) | 0 |
 | A pull request on the Android renderer | ~26 (Android modules with goldens ~13, instrumented tests ~12) | 0 |
 | A pull request on the iOS renderer or views | ~1 | ~27 (builds ~6, UIKit and golden tests ~4, API dump ~3 to 6, demo UI tests ~10) |
-| A full run: every push to main, the nightly CI run, `full-ci` | ~69 | ~28 |
+| A full run: every push to main, the weekly CI run (Mondays), `full-ci` | ~69 | ~28 |
 | The nightly workflow | ~130 | ~5 |
 
 The differential's nightly run and the deep Swift invariants run on Linux: on macOS they would have cost about 250 and 80 billed minutes a week more. The nightly pair (ci.yml's full run and nightly.yml) is about 200 Linux and 33 macOS minutes a night, the macOS ones nearly all the full CI run's iOS job.

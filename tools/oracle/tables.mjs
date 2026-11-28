@@ -212,5 +212,5 @@ ${rangeLines('        ', alnumRanges)}
 }
 `;
 fs.writeFileSync(path.join(repo, 'kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/parsing/MermaidTables.kt'), kotlin);
-fs.writeFileSync(path.join(repo, 'swift/Sources/MerfolkCore/MermaidTables.swift'), swift);
+fs.writeFileSync(path.join(repo, 'swift/Sources/MerfolkCore/Parsing/MermaidTables.swift'), swift);
 console.log(`${keys.length} config keys, ${ranges.length} punctuation ranges`);

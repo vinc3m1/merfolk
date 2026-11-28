@@ -46,7 +46,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-27T23:25-08:00 (`MF3011`: a Markdown label's drawn text and the accessibility label built from it are cut, not kept whole; only the source text is)
 - **Revised**: 2026-11-27T23:41-08:00 (`MF3012` for a render a view stopped at its deadline, written `MF3011` on its branch before the label cap took that number; the views' render deadline and work budget; Kotlin and Swift together)
 - **Revised**: 2026-11-28T03:15-08:00 (each family's block is reserved in its registry entry, `DiagramFamily.codeBlock`, and the registry tests check the table of families against the registry; no code changed)
-- Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
+- Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
 

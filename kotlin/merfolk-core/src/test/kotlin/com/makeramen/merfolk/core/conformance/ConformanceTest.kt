@@ -88,7 +88,7 @@ class ConformanceTest {
         }
 
         println(
-            "conformance (${Fixtures.LANGUAGE}${families?.let { "; families ${it.joinToString(",")} and the shared fixtures" } ?: ""}): " +
+            "conformance (${Fixtures.LANGUAGE}${Fixtures.scopeLabel(families)}): " +
                 "${names.size} fixtures, $passed passed, $pendingCount pending, " +
                 "${failures.size} failed; largest decimal difference ${Json.formatDecimal(maxDiff[0].toDouble() / 1000.0)}" +
                 if (regen) "; regenerated $regenerated files" else "",

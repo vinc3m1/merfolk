@@ -180,6 +180,7 @@ class ConformanceRulesTest {
         assertEquals(null, Fixtures.selectedFamilies(null))
         assertEquals(null, Fixtures.selectedFamilies(""))
         assertEquals(null, Fixtures.selectedFamilies("all"))
+        assertEquals(emptySet(), Fixtures.selectedFamilies("none"))
         assertEquals(setOf("gantt", "pie"), Fixtures.selectedFamilies(" pie,gantt,,"))
         assertFailsWith<IllegalArgumentException> { Fixtures.selectedFamilies("pie,pies") }
         val names = listOf("gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e")

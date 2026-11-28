@@ -93,7 +93,7 @@ struct ConformanceTests {
         }
 
         print(
-            "conformance (\(Fixtures.language)\(families.map { "; families \($0.sorted().joined(separator: ",")) and the shared fixtures" } ?? "")): "
+            "conformance (\(Fixtures.language)\(Fixtures.scopeLabel(families))): "
                 + "\(names.count) fixtures, \(passed) passed, \(pendingCount) pending, "
                 + "\(failures.count) failed; largest decimal difference \(try Json.formatDecimal(Double(maxDiff) / 1000.0))"
                 + (regen ? "; regenerated \(regenerated) files" : "")

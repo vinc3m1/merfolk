@@ -150,6 +150,7 @@ struct ConformanceRulesTests {
         #expect(try Fixtures.selectedFamilies(nil) == nil)
         #expect(try Fixtures.selectedFamilies("") == nil)
         #expect(try Fixtures.selectedFamilies("all") == nil)
+        #expect(try Fixtures.selectedFamilies("none") == [])
         #expect(try Fixtures.selectedFamilies(" pie,gantt,,") == ["gantt", "pie"])
         #expect(throws: (any Error).self) { try Fixtures.selectedFamilies("pie,pies") }
         let names = ["gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"]

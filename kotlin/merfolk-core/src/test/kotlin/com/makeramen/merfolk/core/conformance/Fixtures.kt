@@ -117,16 +117,25 @@ internal object Fixtures {
     /**
      * The families a run is scoped to, from `MERFOLK_FAMILIES` (comma-separated, such as `pie,gantt`; CI sets
      * it on pull requests from tools/ci/affected.rb). Null, for every family, when it is unset, empty or
-     * `all`. A name that is not a family throws, so a typo cannot skip the corpus.
+     * `all`; empty for `none` (the shared fixtures only). A name that is not a family throws, so a typo
+     * cannot skip the corpus.
      */
     fun selectedFamilies(value: String?): Set<String>? {
         val names = value.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
         if (names.isEmpty() || names == listOf("all")) return null
+        if (names == listOf("none")) return emptySet()
         val unknown = names.filter { it !in DIAGRAM_FAMILIES }
         require(unknown.isEmpty()) {
             "MERFOLK_FAMILIES: not a diagram family: ${unknown.joinToString()}; use some of ${DIAGRAM_FAMILIES.joinToString(",")}"
         }
         return names.toSortedSet()
+    }
+
+    /** How the summary line names a scoped run: empty for every family. */
+    fun scopeLabel(families: Set<String>?): String = when {
+        families == null -> ""
+        families.isEmpty() -> "; the shared fixtures only"
+        else -> "; families ${families.joinToString(",")} and the shared fixtures"
     }
 
     /** The fixtures of [names] that a run scoped to [families] runs: theirs and every shared one (all when null). */

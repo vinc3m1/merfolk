@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.core
 
-// Which diagram a source is: Mermaid 12.2.0's detectType and its detectors, in their order. Internal.
+// What a diagram family is (DiagramFamily, the registry's descriptor; Families lists them) and which
+// diagram a source is: Mermaid 12.2.0's detectType and its detectors, in their order. Internal.
 // Port changes line by line to DiagramFamily.swift.
 //
 // The detector table is taken from mermaid-js/mermaid@12.2.0 (MIT, Copyright (c) 2014 - 2022 Knut

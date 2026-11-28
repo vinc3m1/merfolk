@@ -2269,6 +2269,10 @@ final class FlowParser: ProblemSink {
     /// there: strict mode stops; lenient mode applies the indices before it and skips the rest.
     private func commitLinkStyle(_ st: StyleStatement) -> Bool {
         let interpolate = st.interpolate
+        // The declarations every named edge takes, made once: one list shared by the statement's edges,
+        // so a statement of thousands of declarations on thousands of edges costs its declarations once
+        // here and in the scene (StyleListCache).
+        var edgeList: [String]?
         for pass in 0...1 {
             if pass == 0 && interpolate == nil { continue }
             if pass == 1 && st.styles.isEmpty { continue }
@@ -2291,12 +2295,19 @@ final class FlowParser: ProblemSink {
                 if pass == 0 {
                     edgeInterpolate.checkedSet(index, interpolate, fault: &fault)
                 } else {
-                    var styles = st.styles
-                    var fill = false
-                    for d in styles where d.utf16.starts(with: "fill".utf16) {
-                        fill = true
+                    let styles: [String]
+                    if let made = edgeList {
+                        styles = made
+                    } else {
+                        var list = st.styles
+                        var fill = false
+                        for d in list where d.utf16.starts(with: "fill".utf16) {
+                            fill = true
+                        }
+                        if !fill { list.append("fill:none") }
+                        edgeList = list
+                        styles = list
                     }
-                    if !fill { styles.append("fill:none") }
                     edgeStyles.checkedSet(index, styles, fault: &fault)
                 }
             }

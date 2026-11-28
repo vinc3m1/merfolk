@@ -145,7 +145,8 @@ struct ResolvedStyles {
         var edges: [ResolvedStyle] = []
         edges.reserveCapacity(model.edges.count)
         let defaults = ElementStyles.resolve(model.defaultEdgeStyles)
-        for edge in model.edges { edges.append(ElementStyles.edgeStyle(edge, classes, defaults)) }
+        let lists = StyleListCache()
+        for edge in model.edges { edges.append(ElementStyles.edgeStyle(edge, classes, defaults, lists)) }
         var clusters: [ResolvedStyle] = []
         clusters.reserveCapacity(model.clusters.count)
         for cluster in model.clusters { clusters.append(ElementStyles.clusterStyle(cluster, classes)) }

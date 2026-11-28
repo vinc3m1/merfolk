@@ -69,25 +69,25 @@ final class ClassStyleCache {
 }
 
 /// Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
-/// class's declarations onto every element of it). Lists are the same when their code units are.
+/// class's declarations onto every element of it; one `linkStyle` names many edges). Lists are the
+/// same when their code units are.
 final class StyleListCache {
-    /// A list by its strings' UTF-8 bytes (equal bytes, equal code units), hashed and compared in place.
+    /// A list by its strings' UTF-8 bytes (equal bytes, equal code units). Hashed by `String`'s own hash,
+    /// which equal bytes give equally (it hashes the canonical form); compared in place, and at once
+    /// when the two share storage, as the edges of one `linkStyle` and the elements of one class do.
     private struct Key: Hashable {
         let list: [String]
 
         func hash(into hasher: inout Hasher) {
             hasher.combine(list.count)
-            for s in list {
-                hasher.combine(s.utf8.count)
-                let hashed: Void? = s.utf8.withContiguousStorageIfAvailable { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
-                if hashed == nil {
-                    for b in s.utf8 { hasher.combine(b) }
-                }
-            }
+            for s in list { hasher.combine(s) }
         }
 
         static func == (a: Key, b: Key) -> Bool {
             if a.list.count != b.list.count { return false }
+            // Both are alive here, so the same storage address is the same storage.
+            let shared = a.list.withUnsafeBufferPointer { x in b.list.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
+            if shared { return true }
             for k in a.list.indices where !same(a.list[k], b.list[k]) { return false }
             return true
         }
@@ -95,8 +95,11 @@ final class StyleListCache {
         private static func same(_ a: String, _ b: String) -> Bool {
             let n = a.utf8.count
             if b.utf8.count != n { return false }
+            // Different canonical forms are different bytes; the same canonical form may still be.
+            if a != b { return false }
             let fast = a.utf8.withContiguousStorageIfAvailable { x in
                 b.utf8.withContiguousStorageIfAvailable { y in
+                    if x.baseAddress == y.baseAddress { return true }
                     var i = 0
                     while i < n {
                         if x[i] != y[i] { return false }
@@ -153,11 +156,12 @@ package enum ElementStyles {
         return merge(style, resolve(node.styles))
     }
 
-    /// What `edge` is drawn with: `edge`'s declarations resolved; `defaults` is `linkStyle default`'s.
-    static func edgeStyle(_ edge: FlowEdge, _ classes: ClassStyleCache, _ defaults: ResolvedStyle) -> ResolvedStyle {
+    /// What `edge` is drawn with: `edge`'s declarations resolved, each distinct list once (`lists`: one
+    /// `linkStyle` names many edges); `defaults` is `linkStyle default`'s.
+    static func edgeStyle(_ edge: FlowEdge, _ classes: ClassStyleCache, _ defaults: ResolvedStyle, _ lists: StyleListCache) -> ResolvedStyle {
         var style = ResolvedStyle.none
         for c in edge.classes { style = merge(style, classes.of(c)) }
-        return merge(merge(style, defaults), resolve(edge.styles))
+        return merge(merge(style, defaults), lists.resolve(edge.styles))
     }
 
     /// What `cluster` is drawn with: `cluster`'s declarations resolved.

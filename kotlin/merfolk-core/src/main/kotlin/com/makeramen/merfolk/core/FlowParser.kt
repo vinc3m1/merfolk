@@ -2164,6 +2164,10 @@ internal class FlowParser(
      */
     private fun commitLinkStyle(st: StyleStatement): Boolean {
         val interpolate = st.interpolate
+        // The declarations every named edge takes, made once: one list shared by the statement's edges,
+        // so a statement of thousands of declarations on thousands of edges costs its declarations once
+        // here and in the scene (StyleListCache).
+        var edgeList: List<String>? = null
         for (pass in 0..1) {
             if (pass == 0 && interpolate == null) continue
             if (pass == 1 && st.styles.isEmpty()) continue
@@ -2186,12 +2190,16 @@ internal class FlowParser(
                 if (pass == 0) {
                     edgeInterpolate[index] = interpolate
                 } else {
-                    val styles = ArrayList(st.styles)
-                    var fill = false
-                    for (d in styles) {
-                        if (d.startsWith("fill")) fill = true
+                    val styles = edgeList ?: run {
+                        val list = ArrayList(st.styles)
+                        var fill = false
+                        for (d in list) {
+                            if (d.startsWith("fill")) fill = true
+                        }
+                        if (!fill) list.add("fill:none")
+                        edgeList = list
+                        list
                     }
-                    if (!fill) styles.add("fill:none")
                     edgeStyles[index] = styles
                 }
             }

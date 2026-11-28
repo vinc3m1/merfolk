@@ -60,7 +60,8 @@ internal class ClassStyleCache(private val declarations: (String) -> List<String
 
 /**
  * Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
- * class's declarations onto every element of it). Lists are the same when their code units are.
+ * class's declarations onto every element of it; one `linkStyle` names many edges). Lists are the
+ * same when their code units are.
  */
 internal class StyleListCache {
     private val resolved = HashMap<List<String>, ResolvedStyle>() // lookup only, never iterated
@@ -147,11 +148,14 @@ public object ElementStyles {
         return merge(style, resolve(node.styles))
     }
 
-    /** What [edge] is drawn with: [edge]'s declarations resolved; [defaults] is `linkStyle default`'s. */
-    internal fun edgeStyle(edge: FlowEdge, classes: ClassStyleCache, defaults: ResolvedStyle): ResolvedStyle {
+    /**
+     * What [edge] is drawn with: [edge]'s declarations resolved, each distinct list once ([lists]: one
+     * `linkStyle` names many edges); [defaults] is `linkStyle default`'s.
+     */
+    internal fun edgeStyle(edge: FlowEdge, classes: ClassStyleCache, defaults: ResolvedStyle, lists: StyleListCache): ResolvedStyle {
         var style = ResolvedStyle.NONE
         for (c in edge.classes) style = merge(style, classes.of(c))
-        return merge(merge(style, defaults), resolve(edge.styles))
+        return merge(merge(style, defaults), lists.resolve(edge.styles))
     }
 
     /** What [cluster] is drawn with: [cluster]'s declarations resolved. */

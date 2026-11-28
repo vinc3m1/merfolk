@@ -161,6 +161,13 @@ final class StateParser {
     private let lexer: StateLexer
     private var ahead: StateToken?
 
+    // A line that the next text may still turn into one token (ErParser.heldWordEnd: Mermaid's
+    // `.*direction\s+(TB|BT|RL|LR)`, `accTitle\s*":"` and `accDescr\s*[:{]` match across line breaks, so
+    // `direction L` is two states until an `R` makes it a direction). The statements ending on it, from
+    // `heldStart` to `heldEnd`, stay incomplete; `heldEnd` is -1 for none.
+    private let heldStart: Int
+    private let heldEnd: Int
+
     // The open composite states, innermost last.
     private var blocks: [Block] = []
     private var rootDoc: [StateStmt] = []
@@ -198,7 +205,15 @@ final class StateParser {
         text = ctx.text
         n = ctx.text.count
         lexer = StateLexer(ctx.text)
+        let held = ErParser.heldWordEnd(ctx, ctx.virtualNewline)
+        heldEnd = held
+        var h = held - 1
+        while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }
+        heldStart = h + 1
     }
+
+    /// Whether a statement whose content ends at `contentEnd` ends on the held line.
+    private func held(_ contentEnd: Int) -> Bool { heldEnd >= 0 && contentEnd > heldStart && contentEnd <= heldEnd }
 
     func parse() -> ParseResult {
         let reader = ctx.readConfig(StateFamily.configSection())
@@ -683,7 +698,7 @@ final class StateParser {
     private func skipFrom(_ start: Int, _ reached: Int) {
         let from = reached > start ? reached - 1 : start
         let lineEnd = lexer.lineEndFrom(from > start ? from : start)
-        let complete = lineEnd < ctx.virtualNewline
+        let complete = lineEnd < ctx.virtualNewline && !held(min(lineEnd, heldEnd))
         let end = lineEnd < n ? lineEnd + 1 : lineEnd
         ctx.addStatement(start, end, .skipped, complete)
         lexer.recover(lineEnd, blocks.count)
@@ -692,19 +707,20 @@ final class StateParser {
 
     /// The statement from `start` whose last token ends at `lastEnd`: its span runs through its separator,
     /// the newline after it, and it is complete when the source holds that newline (or, with no newline
-    /// before the next token, when that token is in the source).
+    /// before the next token, when that token is in the source), unless it ends on the held line.
     private func finish(_ start: Int, _ lastEnd: Int, _ kind: StatementKind) {
         let la = peek()
+        let free = !held(lastEnd)
         if la.type == .nl && la.start >= lastEnd {
-            ctx.addStatement(start, la.start + 1, kind, la.start < ctx.virtualNewline)
+            ctx.addStatement(start, la.start + 1, kind, la.start < ctx.virtualNewline && free)
             return
         }
         let nl = indexOfNewline(lastEnd, la.start > lastEnd ? la.start : lastEnd)
         if nl >= 0 {
-            ctx.addStatement(start, nl + 1, kind, nl < ctx.virtualNewline)
+            ctx.addStatement(start, nl + 1, kind, nl < ctx.virtualNewline && free)
             return
         }
-        ctx.addStatement(start, lastEnd, kind, la.type != .eof && la.start < ctx.virtualNewline)
+        ctx.addStatement(start, lastEnd, kind, la.type != .eof && la.start < ctx.virtualNewline && free)
     }
 
     private func indexOfNewline(_ from: Int, _ to: Int) -> Int {

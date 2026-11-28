@@ -107,6 +107,20 @@ public class ElementRole(
     /** The role's name: `node`, `slice`, `message`, … */
     public val name: String,
 ) {
+    /**
+     * What one element of this role is called in English, for a screen reader's role description:
+     * `connection` for an edge, `group` for a subgraph, `composite state`, `relationship` for a C4
+     * `rel`; the [name] itself for a role merfolk does not know.
+     */
+    public val displayName: String
+        get() = when (name) {
+            "edge" -> "connection"
+            "subgraph" -> "group"
+            "compositeState" -> "composite state"
+            "rel" -> "relationship"
+            else -> name
+        }
+
     override fun equals(other: Any?): Boolean = other is ElementRole && name == other.name
 
     override fun hashCode(): Int = name.hashCode()

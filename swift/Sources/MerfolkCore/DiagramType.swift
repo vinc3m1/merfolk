@@ -115,6 +115,19 @@ public struct ElementRole: Hashable, Sendable, CustomStringConvertible {
         self.name = name
     }
 
+    /// What one element of this role is called in English, for a screen reader's role description:
+    /// `connection` for an edge, `group` for a subgraph, `composite state`, `relationship` for a C4
+    /// `rel`; the `name` itself for a role merfolk does not know.
+    public var displayName: String {
+        switch Array(name.utf16) {
+        case Array("edge".utf16): "connection"
+        case Array("subgraph".utf16): "group"
+        case Array("compositeState".utf16): "composite state"
+        case Array("rel".utf16): "relationship"
+        default: name
+        }
+    }
+
     public var description: String { name }
 
     public static func == (lhs: ElementRole, rhs: ElementRole) -> Bool { lhs.name.utf16.elementsEqual(rhs.name.utf16) }

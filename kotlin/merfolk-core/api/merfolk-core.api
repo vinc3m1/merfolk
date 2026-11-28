@@ -667,6 +667,7 @@ public final class com/makeramen/merfolk/core/ElementRole {
 	public static final field VALUE Lcom/makeramen/merfolk/core/ElementRole;
 	public fun <init> (Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayName ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

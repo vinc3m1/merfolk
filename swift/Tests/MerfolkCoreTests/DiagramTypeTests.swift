@@ -47,6 +47,11 @@ struct DiagramTypeTests {
         #expect(ElementRole.of(t, .cluster, "cluster:a") == .subgraph)
         // An id with no colon is all prefix.
         #expect(ElementRole.of(t, .node, "plain") == ElementRole("plain"))
+        #expect(ElementRole("circle").displayName == "circle")
+        #expect(
+            [ElementRole.edge, .subgraph, .compositeState, .rel, .slice].map(\.displayName)
+                == ["connection", "group", "composite state", "relationship", "slice"]
+        )
     }
 
     @Test func countsUseSingularAndPluralAndSkipZeros() throws {

@@ -589,6 +589,9 @@ public struct DiagramType : Swift::Hashable, Swift::Sendable, Swift::CustomStrin
 public struct ElementRole : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   public let name: Swift::String
   public init(_ name: Swift::String)
+  public var displayName: Swift::String {
+    get
+  }
   public var description: Swift::String {
     get
   }

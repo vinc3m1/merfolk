@@ -38,6 +38,11 @@ class DiagramTypeTest {
         assertEquals(ElementRole.SUBGRAPH, ElementRole.of(t, ElementKind.CLUSTER, "cluster:a"))
         // An id with no colon is all prefix.
         assertEquals(ElementRole("plain"), ElementRole.of(t, ElementKind.NODE, "plain"))
+        assertEquals("circle", ElementRole("circle").displayName)
+        assertEquals(
+            listOf("connection", "group", "composite state", "relationship", "slice"),
+            listOf(ElementRole.EDGE, ElementRole.SUBGRAPH, ElementRole.COMPOSITE_STATE, ElementRole.REL, ElementRole.SLICE).map { it.displayName },
+        )
     }
 
     @Test

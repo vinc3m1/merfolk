@@ -252,16 +252,6 @@ package enum Style {
 
 package func styleOf(_ opt: LayeredOptions) -> Int { opt.tracks ? Style.STEPPED : opt.straight ? Style.LINEAR : Style.CURVED }
 
-// Swift: Kotlin's Double.toInt(), which maps NaN to 0 and saturates to a 32-bit Int, where Int(_:)
-// would trap on NaN.
-private func kotlinToInt(_ x: Double) -> Int {
-    if x.isNaN { return 0 }
-    if x >= 2147483647.0 { return 2147483647 }
-    if x <= -2147483648.0 { return -2147483648 }
-    // parity: the saturating helper itself, after the NaN and range checks.
-    return Int(x)
-}
-
 package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ work: Work) throws(Stopped) -> Int {
     var size = 0
     for e in edges { if e.src != e.dst && e.route.count > 3 { size += (e.route.count / 3 - 1) * STEP_PIECES } }
@@ -410,7 +400,7 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
     // parity: the square root of a node count.
     let bands = bottom > top ? Int(Js.round(Double(count).squareRoot())) : 1
     let scale = bottom > top ? Double(bands) / (bottom - top) : 0.0
-    func bandOf(_ y: Double) -> Int { kotlinToInt(Js.min(Double(bands - 1), ((y - top) * scale).rounded(.down))) }
+    func bandOf(_ y: Double) -> Int { kotlinInt(Js.min(Double(bands - 1), ((y - top) * scale).rounded(.down))) }
     var first = [Int].filled(0, count)
     var bandStart = [Int].filled(0, bands + 1)
     for p in 0..<count {

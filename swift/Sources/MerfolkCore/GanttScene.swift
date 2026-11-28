@@ -62,7 +62,7 @@ enum GanttScene {
 
     private static func alpha(_ c: Rgba?, _ fraction: Double) -> Rgba {
         let base = c ?? Rgba(0, 0, 0, 0xff)
-        let a = ganttInt((Double(base.alpha) * fraction + 0.5).rounded(.down))
+        let a = kotlinInt((Double(base.alpha) * fraction + 0.5).rounded(.down))
         return Rgba(base.red, base.green, base.blue, a)
     }
 
@@ -225,7 +225,7 @@ enum GanttScene {
                 if case .literal(let c) = color {
                     color = .literal(alpha(c, opacity))
                 } else {
-                    color = .literal(Rgba(0xff, 0, 0, ganttInt((255.0 * opacity + 0.5).rounded(.down))))
+                    color = .literal(Rgba(0xff, 0, 0, kotlinInt((255.0 * opacity + 0.5).rounded(.down))))
                 }
             }
         }
@@ -299,7 +299,7 @@ enum GanttScene {
         let categories = sorted.names
         let categoryOf = sorted.of
         let sectionIds = categories.map { sectionElementId($0) }
-        let slot = ganttInt(metrics.sectionStyles)
+        let slot = kotlinInt(metrics.sectionStyles)
 
         // Section bands (Mermaid draws them after the excluded days and the grid; pinned, under everything).
         var bandOps: [DrawOp] = []

@@ -425,7 +425,7 @@ enum GanttLayout {
         StableSort.mergeSort(&drawOrder) { a, b in (tasks[a].vert ? 1 : 0) - (tasks[b].vert ? 1 : 0) }
         var bands: [GanttSectionBand] = []
         var seenOrders = Set<Int>() // lookup only, never iterated
-        let styles = ganttInt(m.sectionStyles)
+        let styles = kotlinInt(m.sectionStyles)
         for k in drawOrder where !tasks[k].vert {
             if !seenOrders.insert(orders[k]).inserted { continue }
             let c = categoryOf[k]
@@ -732,7 +732,7 @@ enum GanttLayout {
                     let t = list[p]
                     let width = widths[w][p]
                     let cut = width > wrap && t.count > 1
-                        ? cutPieces(t, max(1, ganttInt((Double(t.count) * wrap / width).rounded(.down))))
+                        ? cutPieces(t, max(1, kotlinInt((Double(t.count) * wrap / width).rounded(.down))))
                         : nil
                     guard let cut, cut.count >= 2 else {
                         next.append(t)
@@ -987,7 +987,7 @@ enum GanttLayout {
             nameOf[k] = nameIndex
             nameIndex += 1
         }
-        let styles = ganttInt(m.sectionStyles)
+        let styles = kotlinInt(m.sectionStyles)
         for k in 0..<n where !tasks[k].vert {
             let t = tasks[k]
             let c = categoryOf[k]

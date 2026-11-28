@@ -330,7 +330,7 @@ Updating expectations:
 
 - Scene digests change with any scene of a harvested diagram. The regenerators (`./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`) rewrite them; both in turn must leave the tree unchanged. A digest says only that a scene changed: `python3 tools/xfuzz/xfuzz.py replay conformance/fixtures/<name>` shows both languages' full scenes of that fixture, and the review tooling's fixture diff shows the scene.
 - The differential has no expectations: Kotlin and Swift must simply agree. A divergence is kept with both languages' JSON and the differing paths; `xfuzz.py minimise` shrinks it, and it becomes a conformance fixture and a fix in the wrong language (tools/xfuzz/README.md, which also lists what it has found).
-- A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `ganttInt`), or annotated with the reason it is safe.
+- A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `kotlinInt`), or annotated with the reason it is safe.
 
 ## Invariant tests
 

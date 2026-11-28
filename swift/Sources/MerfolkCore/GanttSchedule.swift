@@ -377,7 +377,7 @@ final class GanttDayTest {
     /// Whether `date` is excluded; throws where the format does.
     func isInvalid(_ date: Double) throws -> Bool {
         if !date.isFinite { return try GanttSchedule.isInvalidDate(model, template, date) }
-        let day = ganttLong(GanttDates.dayOf(date))
+        let day = kotlinLong(GanttDates.dayOf(date))
         let formatted = isoFormat ? nil : try GanttDates.format(date, template)
         if includeDays.contains(day) || (formatted.map { includes.contains($0) } ?? false) { return false }
         let iso = GanttDates.isoWeekday(date)

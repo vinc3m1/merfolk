@@ -212,7 +212,7 @@ internal object StateScene {
             var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
             if (!edge.label.isNullOrEmpty()) said = said + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
-                SceneElement(edge.elementId, ElementKind.EDGE, boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
+                SceneElement(edge.elementId, ElementKind.EDGE, BoxMath.boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
             )
         }
 
@@ -333,21 +333,6 @@ internal object StateScene {
 
     private fun diamond(cx: Double, cy: Double, hw: Double, hh: Double): List<Point> =
         listOf(Point(cx, cy - hh), Point(cx + hw, cy), Point(cx, cy + hh), Point(cx - hw, cy))
-
-    private fun boundsOf(points: List<Point>): Box {
-        if (points.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)
-        var minX = points[0].x
-        var minY = points[0].y
-        var maxX = points[0].x
-        var maxY = points[0].y
-        for (p in points) {
-            if (p.x < minX) minX = p.x
-            if (p.y < minY) minY = p.y
-            if (p.x > maxX) maxX = p.x
-            if (p.y > maxY) maxY = p.y
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
-    }
 
     /** [path] as scene commands; [hit] gets its points, each curve as [CURVE_PIECES] straight pieces. */
     private fun commands(path: EdgePath, hit: MutableList<Point>): List<PathCommand> {

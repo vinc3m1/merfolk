@@ -207,7 +207,7 @@ public object SceneBuilder {
             if (edge.label != null) spoken = spoken + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
                 SceneElement(
-                    edge.elementId, ElementKind.EDGE, boundsOf(boundsPoints),
+                    edge.elementId, ElementKind.EDGE, BoxMath.boundsOf(boundsPoints),
                     HitShape.Polyline(hitPoints, width / 2.0), label, spoken,
                     reading[nn + nc + e], null, edge.range,
                 ),
@@ -804,21 +804,6 @@ public object SceneBuilder {
         points.add(Point(cx, cy + hh))
         points.add(Point(cx - hw, cy))
         return points
-    }
-
-    private fun boundsOf(points: List<Point>): Box {
-        if (points.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)
-        var minX = points[0].x
-        var minY = points[0].y
-        var maxX = points[0].x
-        var maxY = points[0].y
-        for (p in points) {
-            if (p.x < minX) minX = p.x
-            if (p.y < minY) minY = p.y
-            if (p.x > maxX) maxX = p.x
-            if (p.y > maxY) maxY = p.y
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     /** What an edge end is read as: a node's label or a cluster's title. */

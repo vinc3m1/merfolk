@@ -436,7 +436,7 @@ internal object RequirementScene {
             }
             val spoken = speakable(names[flow.edges[e].from] ?: r.source) + " " + r.type + " " + speakable(names[flow.edges[e].to] ?: r.target)
             edgeElements.add(
-                SceneElement(r.elementId, ElementKind.EDGE, SceneEr.boundsOf(bounds), HitShape.Polyline(hit, LINE_WIDTH / 2.0), labelBox, spoken, reading[nn + e], null, r.range),
+                SceneElement(r.elementId, ElementKind.EDGE, BoxMath.boundsOf(bounds), HitShape.Polyline(hit, LINE_WIDTH / 2.0), labelBox, spoken, reading[nn + e], null, r.range),
             )
         }
 

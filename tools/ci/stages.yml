@@ -111,6 +111,7 @@ shared_stems:
   - FlowConfig
   - FlowchartModel
   - ClassEntityText
+  - BoxMath
   - CharClasses
   - CheckedAccess
   - Control

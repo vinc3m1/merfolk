@@ -496,7 +496,7 @@ internal object RadarScene {
             if (pts != null && finite(pts) && curveCommands[k] != null) {
                 val moved = ArrayList<Point>(pts.size)
                 for (p in pts) moved.add(Point(p.x + ox, p.y + oy))
-                bounds = boundsOf(moved)
+                bounds = BoxMath.boundsOf(moved)
                 hit = if (moved.size >= 3) HitShape.Polygon(moved) else if (moved.size == 2) HitShape.Polyline(moved, style.curveStroke / 2.0) else null
             }
             val b = bounds ?: legendBox ?: Box(ox, oy, 0.0, 0.0)
@@ -608,20 +608,6 @@ internal object RadarScene {
         for ((k, p) in points.withIndex()) out.add(if (k == 0) PathCommand.MoveTo(p.x, p.y) else PathCommand.LineTo(p.x, p.y))
         out.add(PathCommand.Close)
         return out
-    }
-
-    private fun boundsOf(pts: List<Point>): Box {
-        var x0 = pts[0].x
-        var y0 = pts[0].y
-        var x1 = x0
-        var y1 = y0
-        for (p in pts) {
-            if (p.x < x0) x0 = p.x
-            if (p.y < y0) y0 = p.y
-            if (p.x > x1) x1 = p.x
-            if (p.y > y1) y1 = p.y
-        }
-        return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
     /**

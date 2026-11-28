@@ -55,6 +55,23 @@ internal object BlockScene {
         }
     }
 
+    /** From the start of the earliest block (the root left out) or edge to the end of the latest: an `MF3006`'s range. */
+    private fun diagramRange(model: BlockModel): SourceRange {
+        var first: SourceRange? = null
+        var last: SourceRange? = null
+        fun add(r: SourceRange) {
+            val f = first
+            if (f == null || r.start < f.start) first = r
+            val l = last
+            if (l == null || r.end > l.end) last = r
+        }
+        for (k in 1 until model.nodes.size) add(model.nodes[k].range)
+        for (e in model.edges) add(e.range)
+        val f = first ?: return SourceRange(0, 0, 1, 1, 1, 1)
+        val l = last ?: return SourceRange(0, 0, 1, 1, 1, 1)
+        return SourceRange(f.start, l.end, f.startLine, f.startColumn, l.endLine, l.endColumn)
+    }
+
     fun scene(model: BlockModel, measurer: TextMeasurer, theme: Theme, control: Control, viewport: Viewport, policy: LayoutPolicy): SceneResult {
         var fallback = false
         var built: Scene? = null
@@ -71,7 +88,7 @@ internal object BlockScene {
             } catch (e: TooDeep) {
                 return SceneResult(null, listOf(tooDeep()))
             } catch (e: MeasurerFailed) {
-                return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic()))
+                return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic(diagramRange(model))))
             }
         }
         if (control.stopReason != null || built == null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))

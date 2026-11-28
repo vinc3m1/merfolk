@@ -519,6 +519,23 @@ class LayoutTest {
         assertEquals(SourceRange(15, 22, 2, 3, 2, 10), d.range)
     }
 
+    @Test
+    fun aClassDiagramTooLargeToLayOutIsOverTheDiagram() {
+        // As a flowchart's: from the earliest class, relation or note to the latest.
+        val huge = object : TextMeasurer {
+            override val fingerprint = "huge"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> =
+                batch.map { TextMeasurement(999_999.0, 10.0, listOf(Line(0, it.text.length, 999_999.0, 8.0, 2.0, 8.0)), false) }
+        }
+        val parsed = Merfolk().parse("classDiagram\n  class A\n  A <|-- B\n  note for B \"n\"\n")
+        val result = Merfolk().scene(assertNotNull(parsed.model), huge)
+        assertNull(result.scene)
+        val d = result.diagnostics.single()
+        assertEquals(DiagnosticCode.TOO_LARGE_TO_LAY_OUT, d.code)
+        assertEquals(SourceRange(21, 49, 2, 9, 4, 16), d.range)
+    }
+
     /** Liang–Barsky: does the segment pass through the box's interior (shrunk by 1e-6)? */
     private fun segmentEntersBox(a: Point, b: Point, box: Box): Boolean {
         val eps = 1e-6

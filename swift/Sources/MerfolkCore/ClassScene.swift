@@ -818,6 +818,21 @@ enum ClassScene {
     private static let noRange = SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
 
     /// `ClassFamily.scene`.
+    /// From the start of the earliest class, relation or note to the end of the latest: an `MF3006`'s range.
+    private static func diagramRange(_ model: ClassModel) -> SourceRange {
+        var first: SourceRange?
+        var last: SourceRange?
+        func add(_ r: SourceRange) {
+            if first == nil || r.start < (first?.start ?? 0) { first = r }
+            if last == nil || r.end > (last?.end ?? 0) { last = r }
+        }
+        for c in model.classes { add(c.range) }
+        for r in model.relations { add(r.range) }
+        for n in model.notes { add(n.range) }
+        guard let f = first, let l = last else { return noRange }
+        return SourceRange(start: f.start, end: l.end, startLine: f.startLine, startColumn: f.startColumn, endLine: l.endLine, endColumn: l.endColumn)
+    }
+
     static func scene(
         _ model: ClassModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport, policy: LayoutPolicy,
         prior: AdaptationDecision?
@@ -830,7 +845,7 @@ enum ClassScene {
                     Diagnostic(
                         code: .tooLargeToLayOut, severity: .error,
                         message: "The diagram has \(graph.nodes.count + graph.edges.count) classes, notes, namespaces and relations to lay out; the limit is \(PeleLayout.maxItems)",
-                        range: noRange
+                        range: diagramRange(model)
                     )
                 ]
             )
@@ -879,7 +894,7 @@ enum ClassScene {
         }
         guard let drawn = chosen else {
             if control.stopReason != nil || error == "stopped" { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error)])
+            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error, diagramRange(model))])
         }
         var adaptations: [String] = []
         if drawn.tight { adaptations.append(Adaptations.compactSpacing) }

@@ -62,6 +62,20 @@ enum BlockScene {
         }
     }
 
+    /// From the start of the earliest block (the root left out) or edge to the end of the latest: an `MF3006`'s range.
+    private static func diagramRange(_ model: BlockModel) -> SourceRange {
+        var first: SourceRange?
+        var last: SourceRange?
+        func add(_ r: SourceRange) {
+            if first == nil || r.start < (first?.start ?? 0) { first = r }
+            if last == nil || r.end > (last?.end ?? 0) { last = r }
+        }
+        for node in model.nodes.dropFirst() { add(node.range) }
+        for e in model.edges { add(e.range) }
+        guard let f = first, let l = last else { return SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1) }
+        return SourceRange(start: f.start, end: l.end, startLine: f.startLine, startColumn: f.startColumn, endLine: l.endLine, endColumn: l.endColumn)
+    }
+
     static func scene(
         _ model: BlockModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, _ viewport: Viewport, _ policy: LayoutPolicy
     ) -> SceneResult {
@@ -80,7 +94,7 @@ enum BlockScene {
             } catch Failure.tooDeep {
                 return SceneResult(nil, [tooDeep()])
             } catch {
-                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
+                return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic(diagramRange(model))])
             }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }

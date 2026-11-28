@@ -514,6 +514,17 @@ struct LayoutTests {
         #expect(d.range == SourceRange(start: 15, end: 22, startLine: 2, startColumn: 3, endLine: 2, endColumn: 10))
     }
 
+    @Test func aClassDiagramTooLargeToLayOutIsOverTheDiagram() throws {
+        // As a flowchart's: from the earliest class, relation or note to the latest.
+        let parsed = Merfolk().parse("classDiagram\n  class A\n  A <|-- B\n  note for B \"n\"\n")
+        let result = Merfolk().scene(try #require(parsed.model), HugeMeasurer())
+        #expect(result.scene == nil)
+        #expect(result.diagnostics.count == 1)
+        let d = try #require(result.diagnostics.first)
+        #expect(d.code == .tooLargeToLayOut)
+        #expect(d.range == SourceRange(start: 21, end: 49, startLine: 2, startColumn: 9, endLine: 4, endColumn: 16))
+    }
+
     private func overlap(_ a: Box, _ b: Box) -> Bool {
         let eps = 1e-9
         return a.x + a.width > b.x + eps && b.x + b.width > a.x + eps && a.y + a.height > b.y + eps && b.y + b.height > a.y + eps

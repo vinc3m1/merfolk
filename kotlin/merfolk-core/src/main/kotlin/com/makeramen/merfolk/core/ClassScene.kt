@@ -796,6 +796,24 @@ internal object ClassScene {
 
     // ---- Entry points ----
 
+    /** From the start of the earliest class, relation or note to the end of the latest: an `MF3006`'s range. */
+    private fun diagramRange(model: ClassModel): SourceRange {
+        var first: SourceRange? = null
+        var last: SourceRange? = null
+        fun add(r: SourceRange) {
+            val f = first
+            if (f == null || r.start < f.start) first = r
+            val l = last
+            if (l == null || r.end > l.end) last = r
+        }
+        for (c in model.classes) add(c.range)
+        for (r in model.relations) add(r.range)
+        for (n in model.notes) add(n.range)
+        val f = first ?: return NO_RANGE
+        val l = last ?: return NO_RANGE
+        return SourceRange(f.start, l.end, f.startLine, f.startColumn, l.endLine, l.endColumn)
+    }
+
     /** [ClassFamily.scene]. */
     fun scene(
         model: ClassModel,
@@ -814,7 +832,7 @@ internal object ClassScene {
                     Diagnostic(
                         DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
                         "The diagram has ${graph.nodes.size + graph.edges.size} classes, notes, namespaces and relations to lay out; the limit is ${PeleLayout.MAX_ITEMS}",
-                        NO_RANGE,
+                        diagramRange(model),
                     ),
                 ),
             )
@@ -863,7 +881,7 @@ internal object ClassScene {
         val drawn = chosen
         if (drawn == null) {
             if (control.stopReason != null || error[0] == "stopped") return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(error[0])))
+            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(error[0], diagramRange(model))))
         }
         val adaptations = ArrayList<String>()
         if (drawn.tight) adaptations.add(Adaptations.COMPACT_SPACING)

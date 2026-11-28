@@ -183,6 +183,11 @@ rules:
     paths: ["docs/**", "**/*.md", "LICENSE-*"]
     jobs: []
 
+  # GitHub's issue templates and Dependabot's configuration: nothing a CI job reads.
+  - name: issue templates and Dependabot
+    paths: [".github/ISSUE_TEMPLATE/**", ".github/dependabot.yml"]
+    jobs: []
+
   # Anything that changes how CI or the build itself works: run everything.
   - name: CI, build files and this map
     paths:

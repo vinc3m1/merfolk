@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/vinc3m1/merfolk/security/advisories/new
+    about: Please report security problems privately (SECURITY.md), not as an issue.

@@ -66,7 +66,7 @@ There are no recorded expectations to regenerate. A failure is either a bug (fix
 
 ### Cost in CI
 
-- **Per push** (inside the existing `./gradlew check` and `swift test` steps): about 7 seconds of the Kotlin job, and about 50 CPU-seconds of the Swift job (about 8 seconds on an 18-core Mac, perhaps 20 seconds on GitHub's 3-core macOS runner).
+- **Per push** (inside the existing `./gradlew check` and `swift test` steps): about 7 to 14 seconds of the Kotlin job, and about 95 CPU-seconds of the Swift job (about 16 seconds on an 18-core Mac, perhaps 35 seconds on GitHub's 3-core macOS runner). Streaming every other source with the fast path off is most of the rise from the first version's 50 CPU-seconds.
 - **Nightly** (`.github/workflows/invariants.yml`): 2,000 sources a family in Kotlin on Linux, about 4 minutes of tests (about 7 with setup), each night from new seeds (the offset is the run number, so the run is never a build-cache hit).
 - **Weekly (Sunday) or by hand**: 500 a family in Swift on macOS, about 8 minutes (billed at 10x); the Sunday schedule runs only the Swift job. A run by hand takes a `count` (empty: 2,000 in Kotlin, 500 in Swift; a count given applies to both), an `offset` (empty: the pinned seeds) and whether to run Swift. The conformance corpus checks that the two languages agree byte for byte on its fixtures, not on these random sources, so the weekly Swift run is what finds a bug only Swift has on them.
 

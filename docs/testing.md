@@ -15,6 +15,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-28T03:15-08:00 (the family registry: the README family table check reads `Families.ALL`, and `FamilyRegistryTest`/`FamilyRegistryTests`, in the core jobs, check the hooks, the invariant generators, tools/oracle/families.mjs, conformance/diagnostics.md's table of families and the stage map's families against it)
 - **Revised**: 2026-11-28T03:20-08:00 (the stage map after the shared helpers moved out of family files: two `uses:` entries left; the config reader's file is `ConfigReader`; the parity lint's conversion helper is `kotlinInt`)
 - **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: a family is its folders in the stage map (`families/<family>/` in Kotlin, `Families/<Family>/` in Swift, for code, unit tests and conformance hooks), shared code is the shared folders (`shared_dirs`), and `shared_stems` is gone; the provenance manifest's check in the stage-map job)
+- **Revised**: 2026-11-28T04:36-08:00 (the family registry checks also hold `pitFamilies` in kotlin/merfolk-core/build.gradle.kts and tools/coverage/coverage-table.py's families to `Families.ALL`; the provenance manifest's check needs an entry for every core subfolder but layout's pele)
 
 ## Overview
 

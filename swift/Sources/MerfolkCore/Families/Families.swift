@@ -12,7 +12,8 @@
 enum Families {
     /// Every diagram family, in registry order: the order of `DiagnosticCode.all`'s family codes, of
     /// README.md's table of families and of the conformance corpus's families. FamilyRegistryTests
-    /// checks that conformance/diagnostics.md, tools/oracle/families.mjs and tools/ci/stages.yml list the same.
+    /// checks that conformance/diagnostics.md, tools/oracle/families.mjs, tools/ci/stages.yml, pitFamilies
+    /// in merfolk-core/build.gradle.kts and tools/coverage/coverage-table.py list the same.
     static let all: [any DiagramFamily.Type] = [
         FlowchartFamily.self,
         SequenceFamily.self,

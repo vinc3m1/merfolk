@@ -14,7 +14,8 @@ internal object Families {
     /**
      * Every diagram family, in registry order: the order of [DiagnosticCode.ALL]'s family codes, of
      * README.md's table of families and of the conformance corpus's families. FamilyRegistryTest checks
-     * that conformance/diagnostics.md, tools/oracle/families.mjs and tools/ci/stages.yml list the same.
+     * that conformance/diagnostics.md, tools/oracle/families.mjs, tools/ci/stages.yml, pitFamilies in
+     * merfolk-core/build.gradle.kts and tools/coverage/coverage-table.py list the same.
      */
     val ALL: List<DiagramFamily<*>> = listOf(
         FlowchartFamily,

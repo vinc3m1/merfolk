@@ -151,6 +151,29 @@ class FamilyRegistryTest {
         assertEquals(corpusNames, names, "tools/ci/stages.yml's `families:` must name each family of Families.ALL by its corpus name, in its order")
     }
 
+    /** The mutation runs' families (pitFamilies) and the coverage table's are the registry's. */
+    @Test
+    fun mutationAndCoverageFamiliesMatchTheRegistry() {
+        val gradle = repoFile("kotlin/merfolk-core/build.gradle.kts")?.readText(Charsets.UTF_8) ?: return
+        val pitStart = gradle.indexOf("\nval pitFamilies")
+        assertTrue(pitStart >= 0, "kotlin/merfolk-core/build.gradle.kts has no `val pitFamilies`")
+        val pit = gradle.substring(pitStart, gradle.indexOf("\n)\n", pitStart)).split('\n')
+            .mapNotNull { Regex("^    \"(\\w+)\" to \\(").find(it)?.groupValues?.get(1) }
+        assertEquals(
+            corpusNames.sorted(), pit.sorted(),
+            "kotlin/merfolk-core/build.gradle.kts's pitFamilies must have one entry for each family of Families.ALL, keyed by its corpus name",
+        )
+        val table = repoFile("tools/coverage/coverage-table.py")?.readText(Charsets.UTF_8) ?: return
+        val start = table.indexOf("\nFAMILIES = [\n")
+        assertTrue(start >= 0, "tools/coverage/coverage-table.py has no `FAMILIES = [`")
+        val coverage = table.substring(start, table.indexOf("\n]\n", start)).split('\n')
+            .mapNotNull { Regex("^    \\(\"(\\w+)\", \\[").find(it)?.groupValues?.get(1) }
+        assertEquals(
+            corpusNames.sorted(), coverage.sorted(),
+            "tools/coverage/coverage-table.py's FAMILIES must have one entry for each family of Families.ALL, named by its corpus name",
+        )
+    }
+
     /** The block after the last one taken, of twenty codes. */
     private fun nextFreeBlock(): DiagnosticCodeBlock {
         var end = 100

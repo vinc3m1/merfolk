@@ -146,6 +146,40 @@ struct FamilyRegistryTests {
         #expect(names == corpusNames, "tools/ci/stages.yml's `families:` must name each family of Families.all by its corpus name, in its order")
     }
 
+    /// The mutation runs' families (pitFamilies) and the coverage table's are the registry's.
+    @Test func mutationAndCoverageFamiliesMatchTheRegistry() throws {
+        let gradle = try repoFile("kotlin/merfolk-core/build.gradle.kts")
+        guard let pitStart = gradle.range(of: "\nval pitFamilies") else {
+            Issue.record("kotlin/merfolk-core/build.gradle.kts has no `val pitFamilies`")
+            return
+        }
+        let pitRest = gradle[pitStart.lowerBound...]
+        let pitBody = pitRest.range(of: "\n)\n").map { pitRest[..<$0.lowerBound] } ?? pitRest
+        let pit = pitBody.split(separator: "\n").compactMap { line -> String? in
+            guard line.hasPrefix("    \""), let end = line.range(of: "\" to (") else { return nil }
+            return String(line[line.index(line.startIndex, offsetBy: 5)..<end.lowerBound])
+        }
+        #expect(
+            pit.sorted() == corpusNames.sorted(),
+            "kotlin/merfolk-core/build.gradle.kts's pitFamilies must have one entry for each family of Families.all, keyed by its corpus name"
+        )
+        let table = try repoFile("tools/coverage/coverage-table.py")
+        guard let start = table.range(of: "\nFAMILIES = [\n") else {
+            Issue.record("tools/coverage/coverage-table.py has no `FAMILIES = [`")
+            return
+        }
+        let rest = table[start.upperBound...]
+        let body = rest.range(of: "\n]\n").map { rest[..<$0.lowerBound] } ?? rest
+        let coverage = body.split(separator: "\n").compactMap { line -> String? in
+            guard line.hasPrefix("    (\""), let end = line.range(of: "\", [") else { return nil }
+            return String(line[line.index(line.startIndex, offsetBy: 6)..<end.lowerBound])
+        }
+        #expect(
+            coverage.sorted() == corpusNames.sorted(),
+            "tools/coverage/coverage-table.py's FAMILIES must have one entry for each family of Families.all, named by its corpus name"
+        )
+    }
+
     /// `` `MF<k>500` to `MF<k>519` `` as (500, 519), or nil.
     private func range(_ cell: String, _ k: Int) -> (Int, Int)? {
         let parts = cell.components(separatedBy: " to ")

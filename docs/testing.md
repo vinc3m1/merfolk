@@ -9,6 +9,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T19:40-08:00 (the gates folded into this document: their rows in the overview table and the CI costs, the stage map's rule for their tools, the four workflows; `MERFOLK_CONFORMANCE_ONLY` beside `MERFOLK_FAMILIES`; the scheduled full CI run is weekly)
 - **Revised**: 2026-11-27T21:15-08:00 (after the first CI run: the iOS golden with Han characters checked only where the simulator draws them; the Gantt fuzz finding fixed, so fuzz triage no longer names it)
 - **Revised**: 2026-11-27T23:45-08:00 (the worst-case timing tests' row: the design review's slow inputs in `AdversarialInputTest` and `AdversarialInputTests`, and as fuzz seeds in `fuzz-regressions`)
+- **Revised**: 2026-11-27T23:40-08:00 (worst-case timing tests: a section of their own, per-case bounds, the best of three runs, the lexer timed alone past the label limit, and the gap from the release and debug target)
 
 ## Overview
 
@@ -17,7 +18,7 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Layer | What it guards | Where it runs | CI minutes (Linux / macOS) | Updating expectations |
 |---|---|---|---|---|
 | Unit tests, both cores | each component's own rules | PR (core code), main | inside the core jobs | edit the test |
-| Worst-case timing tests, both cores | inputs under the limits that once took seconds stay fast, in CPU time so parallel tests do not count: `FlowParserTest`, `GanttSceneTest` and `AdversarialInputTest` (Markdown labels that never close, the label length limit, `classDef` on thousands of elements, journeys with thousands of actors, thousands of sequence activations, a 20,000,000-unit source), each with its Swift twin; the same shapes, small, are `conformance/fixtures/fuzz-regressions` fixtures, so both fuzzers start from them | PR (core code), main | inside the core jobs | none: a slow input is a bug; add each one found |
+| Worst-case timing tests, both cores | inputs under the limits that once took seconds stay fast, in CPU time so parallel tests do not count: `FlowParserTest`, `GanttSceneTest` and `AdversarialInputTest` (Markdown labels that never close, and the lexer alone on them past the label length limit, the limit itself, `classDef` on thousands of elements, one `linkStyle` on hundreds of edges, journeys with thousands of actors, thousands of sequence activations, a 20,000,000-unit source), each with its Swift twin, each case with its own bound ([below](#worst-case-timing-tests)); the same shapes, small, are `conformance/fixtures/fuzz-regressions` fixtures, so both fuzzers start from them | PR (core code), main | inside the core jobs | none: a slow input is a bug; add each one found |
 | Conformance corpus (~6,180 fixtures) | parse, model, layout, scene, streaming, phone fit and estimate output of both cores, byte for byte the same files, geometry exact | PR (scoped to the changed families), main | Kotlin core job ~8, Swift core job ~13 (with everything below marked "core jobs") | both regenerators, review the diff (fixture-diff) |
 | Regenerators leave git clean | the committed corpus is exactly what each language writes | PR (core code, fixtures), main | in the core jobs | run the regenerator, commit |
 | Scene digests (~4,900 harvested Mermaid diagrams) | real-diagram scenes of every family, phone width and unbounded | PR, main (core jobs) | in the core jobs | the regenerators rewrite `scene-digests.json` |
@@ -196,6 +197,16 @@ Make these CI checks required (Settings, Branches, the rule for `main`, "Require
 - `Fuzz smoke (Swift, MerfolkFuzz)`
 
 Not the `Fixture diff report` (it reports, it does not judge), and none of the gates workflow's checks: its path filters skip the whole workflow on other pull requests, and a required check that never starts blocks the merge. Also require branches to be up to date before merging (the stage map compares with the base branch), and do not require the nightly workflow's jobs: they run on main, not on pull requests. Renaming a job renames its check: update the rule with it.
+
+## Worst-case timing tests
+
+Each adversarial input is parsed in both modes and drawn as authored and fitted to a phone, and must report no error (so a case that stops parsing, and so stops reaching the code it is named for, fails instead of passing quickly). The time is the thread's CPU time, the best of up to three runs (`cpuMillis` in `CpuTime.kt` and `CpuTime.swift`), against a bound of the case's own:
+
+- **Kotlin** (`AdversarialInputTest`, the test JVM, after one run outside the timing): 3 to 57 ms a case on an M5 Pro, alone or beside the whole suite; bounds about four times that, at least 100 ms.
+- **Swift** (`AdversarialInputTests`, the debug build `swift test` makes): 60 to 730 ms a case alone, and two to three and a half times that beside the rest of the suite, CPU time included, since a busy machine puts threads on its slower cores. Bounds are about three times the time under load, at least 600 ms. They catch work that grows too fast (the slow inputs took seconds in release builds and tens of seconds in debug), not a 2x change; the release builds' cost is what users get, and is what the target below is about.
+- **The Markdown lexer alone**, `theLexerStaysNearLinearOnTextPastTheLimit`, on each 40,000- to 48,000-unit text uncut (the parsers cut a label to the 2,000-unit limit before lexing, so the end-to-end cases test the cut): under 21 ms in Kotlin; 5 to 70 ms in a Swift debug build alone, deep emphasis about 320.
+
+The target was well under 100 ms a case in a release build and a few hundred in debug. On 2026-11-27, on an M5 Pro, a Swift release build takes 3 to 130 ms a case: over 100 ms are the 4,900-message sequence diagrams (nested activations about 126 ms, activations and deactivations about 117), which cost their messages, not their activations (the same diagram without activations takes about as long; its debug parse is about 190 ms of the 255). In debug, the classDef, `linkStyle`, journey and sequence cases take 200 to 730 ms alone, the sequence cases over the target for the same reason; the block diagram's 1,000-block grid, 1.9 s in debug, is down to about 190 ms (its children were found again at every visit to a block). To time the release build: `swift build -c release --build-tests -Xswiftc -enable-testing && swift test -c release -Xswiftc -enable-testing --skip-build --filter AdversarialInputTests`.
 
 ## Golden images
 

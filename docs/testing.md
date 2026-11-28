@@ -58,7 +58,7 @@ The sources come from one seeded generator per family (`InvariantSources.kt`, `I
 | Kotlin | `cd kotlin && ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*'` (also part of `./gradlew check`) |
 | Swift | `swift test --filter 'InvariantSourcesTests\|UniversalInvariantsTests\|FamilyInvariantsTests'` (also part of `swift test`) |
 
-Each family writes 50 sources by default. `MERFOLK_INVARIANT_COUNT=2000` runs more (the first 50 stay the same); `MERFOLK_INVARIANT_MESSAGES=100` lists more failures than the default 12. A failure prints the family, the source's index and the source itself, ready to paste into a fixture.
+Each family writes 50 sources by default. `MERFOLK_INVARIANT_COUNT=2000` runs more (the first 50 stay the same); `MERFOLK_INVARIANT_OFFSET=17` adds 17 to every generator's seed, for sources no pinned run tests (the scheduled runs set it to the run number); `MERFOLK_INVARIANT_MESSAGES=100` lists more failures than the default 12. A failure prints the family, the source's index, the offset when it is not 0 and the source itself, ready to paste into a fixture.
 
 ### When a check fails
 
@@ -67,8 +67,8 @@ There are no recorded expectations to regenerate. A failure is either a bug (fix
 ### Cost in CI
 
 - **Per push** (inside the existing `./gradlew check` and `swift test` steps): about 7 seconds of the Kotlin job, and about 50 CPU-seconds of the Swift job (about 8 seconds on an 18-core Mac, perhaps 20 seconds on GitHub's 3-core macOS runner).
-- **Nightly** (`.github/workflows/invariants.yml`): 2,000 sources a family in Kotlin on Linux, about 2 minutes of tests (5 with setup).
-- **Weekly or by hand**: 500 a family in Swift on macOS, about 8 minutes (billed at 10x). The two languages draw the same scenes (the corpus checks them byte for byte), so the nightly Kotlin run is the one that finds layout bugs.
+- **Nightly** (`.github/workflows/invariants.yml`): 2,000 sources a family in Kotlin on Linux, about 4 minutes of tests (about 7 with setup), each night from new seeds (the offset is the run number, so the run is never a build-cache hit).
+- **Weekly (Sunday) or by hand**: 500 a family in Swift on macOS, about 8 minutes (billed at 10x); the Sunday schedule runs only the Swift job. A run by hand takes a `count` (empty: 2,000 in Kotlin, 500 in Swift; a count given applies to both), an `offset` (empty: the pinned seeds) and whether to run Swift. The conformance corpus checks that the two languages agree byte for byte on its fixtures, not on these random sources, so the weekly Swift run is what finds a bug only Swift has on them.
 
 ### Found so far
 

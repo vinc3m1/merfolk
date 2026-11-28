@@ -41,7 +41,10 @@ final class InvariantCase: CustomStringConvertible {
     }
 
     /// A short name for failure messages: the family, the index and the source.
-    func describe() -> String { "\(family.name) #\(index):\n\(source)" }
+    func describe() -> String {
+        let offset = InvariantSources.offset
+        return "\(family.name) #\(index)" + (offset != 0 ? " (MERFOLK_INVARIANT_OFFSET=\(offset))" : "") + ":\n\(source)"
+    }
 
     var description: String { "\(family.name) #\(index)" }
 

@@ -66,8 +66,9 @@ val conformanceDir: File = rootDir.resolve("../conformance").normalize()
 tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
-    // The invariant tests' source count (docs/testing.md): a run with another count is not up to date.
+    // The invariant tests' source count and seed offset (docs/testing.md): a run with others is not up to date.
     inputs.property("invariantCount", providers.environmentVariable("MERFOLK_INVARIANT_COUNT").orElse(""))
+    inputs.property("invariantOffset", providers.environmentVariable("MERFOLK_INVARIANT_OFFSET").orElse(""))
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
     testLogging {
         showStandardStreams = true

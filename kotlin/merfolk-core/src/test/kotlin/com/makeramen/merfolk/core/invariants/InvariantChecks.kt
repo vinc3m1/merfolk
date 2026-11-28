@@ -55,7 +55,10 @@ internal class InvariantCase(val family: InvariantFamily, val index: Int, val so
     }
 
     /** A short name for failure messages: the family, the index and the source. */
-    fun describe(): String = "${family.name} #$index:\n$source"
+    fun describe(): String {
+        val offset = InvariantSources.offset
+        return "${family.name} #$index" + (if (offset != 0) " (MERFOLK_INVARIANT_OFFSET=$offset)" else "") + ":\n$source"
+    }
 
     override fun toString(): String = "${family.name} #$index"
 

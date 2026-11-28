@@ -4,7 +4,7 @@ import Testing
 // Seeded random sources for the invariant tests, one generator per diagram family. Ported line by line
 // from kotlin/merfolk-core/src/test/.../invariants/InvariantSources.kt: draws come from KotlinRandom
 // (Kotlin's Random, FlowParserTests.swift), so both languages test the same sources, and
-// InvariantSourcesTests pins every family's total length in both.
+// InvariantSourcesTests pins every family's total length and hash in both.
 //
 // The generators write sources Mermaid accepts (no errors in the lenient parse), with each family's
 // main features: shapes, labels long enough to wrap, nesting, every edge kind, the usual options.
@@ -19,9 +19,9 @@ struct InvariantFamily: Sendable, CustomStringConvertible, CustomTestStringConve
     let count: Int
     let generate: @Sendable (Gen) -> String
 
-    /// The sources, in order: the first `n`.
-    func sources(_ n: Int? = nil) -> [String] {
-        let g = Gen(seed)
+    /// The sources, in order: the first `n`, from the seed moved by `offset`.
+    func sources(_ n: Int? = nil, offset: Int32 = InvariantSources.offset) -> [String] {
+        let g = Gen(seed &+ offset)
         return (0..<(n ?? InvariantSources.count ?? count)).map { _ in generate(g) }
     }
 
@@ -64,6 +64,14 @@ final class Gen {
 
 enum InvariantSources {
     private static let dirs = ["TB", "BT", "LR", "RL"]
+
+    /// What the `MERFOLK_INVARIANT_OFFSET` environment variable adds to every family's seed, 0 without it:
+    /// the scheduled runs set the run number, so each run tests sources no run tested before. A failure
+    /// prints the offset with the source.
+    static let offset: Int32 = {
+        guard let text = ProcessInfo.processInfo.environment["MERFOLK_INVARIANT_OFFSET"], let n = Int32(text) else { return 0 }
+        return n
+    }()
 
     /// How many sources each family writes when the `MERFOLK_INVARIANT_COUNT` environment variable sets it (the nightly run).
     static let count: Int? = {

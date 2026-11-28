@@ -2,10 +2,14 @@
 # run's 50 a family: 2,000 a family in Kotlin every night, 500 a family in Swift once a week. Both run
 # on demand too, with a count of your choice.
 #
+# The scheduled runs move every generator's seed by the run number (MERFOLK_INVARIANT_OFFSET), so
+# each one tests sources no earlier run tested; a failure prints the offset and the source. A run by
+# hand keeps the pinned seeds unless given an offset.
+#
 # Cost note: the Kotlin job is a Linux job of about five minutes. The Swift job is macOS (billed at 10x
-# the Linux rate) and runs only weekly or by hand. The two languages draw the same scenes (the
-# conformance corpus checks them byte for byte), so the nightly Kotlin run is the one that finds
-# layout bugs; the weekly Swift run guards the Swift checks themselves.
+# the Linux rate) and runs only weekly or by hand. The conformance corpus checks that the two languages
+# agree byte for byte on its fixtures, not on these random sources, so the weekly Swift run is what
+# finds a layout bug only Swift has on them.
 
 name: Invariants
 
@@ -16,18 +20,24 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "Random sources per family"
+        description: "Random sources per family (empty: 2000 in Kotlin, 500 in Swift)"
         required: false
-        default: "2000"
+        default: ""
+      offset:
+        description: "Added to every generator's seed (empty: 0, the pinned sources)"
+        required: false
+        default: ""
       swift:
         description: "Also run the Swift twin (macOS)"
         type: boolean
         required: false
         default: false
 
+# A run by hand cancels an earlier one on the same ref; a scheduled run waits rather than cancel one
+# GitHub started late.
 concurrency:
   group: invariants-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
 permissions:
   contents: read
@@ -35,6 +45,8 @@ permissions:
 jobs:
   kotlin:
     name: Kotlin invariants (deep)
+    # Nightly and by hand; the Sunday Swift schedule runs only the Swift job.
+    if: github.event.schedule != '41 9 * * 0'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -57,6 +69,7 @@ jobs:
       - name: Invariant tests
         env:
           MERFOLK_INVARIANT_COUNT: ${{ inputs.count || '2000' }}
+          MERFOLK_INVARIANT_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.offset || '0' }}
           MERFOLK_INVARIANT_MESSAGES: "40"
         run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*' --console=plain
 
@@ -77,6 +90,7 @@ jobs:
 
       - name: Invariant tests
         env:
-          MERFOLK_INVARIANT_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.count || '500' }}
+          MERFOLK_INVARIANT_COUNT: ${{ inputs.count || '500' }}
+          MERFOLK_INVARIANT_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.offset || '0' }}
           MERFOLK_INVARIANT_MESSAGES: "40"
         run: swift test --filter 'InvariantSourcesTests|UniversalInvariantsTests|FamilyInvariantsTests'

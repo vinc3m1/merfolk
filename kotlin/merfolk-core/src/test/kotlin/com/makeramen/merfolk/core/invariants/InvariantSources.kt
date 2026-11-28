@@ -5,7 +5,7 @@ import kotlin.random.Random
 // Seeded random sources for the invariant tests, one generator per diagram family. Port changes
 // line by line to swift/Tests/MerfolkCoreTests/InvariantSources.swift: the Swift twin draws from
 // KotlinRandom (Kotlin's Random ported), so both languages test the same sources, and
-// InvariantSourcesTest pins every family's total length in both.
+// InvariantSourcesTest pins every family's total length and hash in both.
 //
 // The generators write sources Mermaid accepts (no errors in the lenient parse), with each family's
 // main features: shapes, labels long enough to wrap, nesting, every edge kind, the usual options.
@@ -16,9 +16,9 @@ import kotlin.random.Random
  * InvariantSourcesTest; the `MERFOLK_INVARIANT_COUNT` environment variable asks for more or fewer).
  */
 internal class InvariantFamily(val name: String, val seed: Int, val count: Int, val generate: (Gen) -> String) {
-    /** The sources, in order: the first [n]. */
-    fun sources(n: Int = InvariantSources.count ?: count): List<String> {
-        val g = Gen(seed)
+    /** The sources, in order: the first [n], from the seed moved by [offset]. */
+    fun sources(n: Int = InvariantSources.count ?: count, offset: Int = InvariantSources.offset): List<String> {
+        val g = Gen(seed + offset)
         return List(n) { generate(g) }
     }
 
@@ -63,6 +63,13 @@ internal object InvariantSources {
 
     /** How many sources each family writes when the `MERFOLK_INVARIANT_COUNT` environment variable sets it (the nightly run). */
     val count: Int? = System.getenv("MERFOLK_INVARIANT_COUNT")?.toIntOrNull()?.takeIf { it > 0 }
+
+    /**
+     * What the `MERFOLK_INVARIANT_OFFSET` environment variable adds to every family's seed, 0 without it:
+     * the scheduled runs set the run number, so each night tests sources no run tested before. A
+     * failure prints the offset with the source.
+     */
+    val offset: Int = System.getenv("MERFOLK_INVARIANT_OFFSET")?.toIntOrNull() ?: 0
 
     val families: List<InvariantFamily> = listOf(
         InvariantFamily("flowchart", 20261201, 50, ::flowchart),

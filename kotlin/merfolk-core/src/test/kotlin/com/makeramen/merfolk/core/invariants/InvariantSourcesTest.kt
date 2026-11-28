@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class InvariantSourcesTest {
     @Test
     fun theGeneratorsArePinned() {
-        val actual = InvariantSources.families.associate { f -> f.name to pin(f.sources(f.count)) }
+        val actual = InvariantSources.families.associate { f -> f.name to pin(f.sources(f.count, 0)) }
         assertEquals(PINS, actual, "actual pins:\n" + actual.entries.joinToString("\n") { "\"${it.key}\" to \"${it.value}\"," })
     }
 

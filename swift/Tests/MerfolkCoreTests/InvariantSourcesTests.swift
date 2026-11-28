@@ -8,7 +8,7 @@ import Testing
 struct InvariantSourcesTests {
     @Test func theGeneratorsArePinned() {
         var actual: [String: String] = [:]
-        for f in InvariantSources.families { actual[f.name] = Self.pin(f.sources(f.count)) }
+        for f in InvariantSources.families { actual[f.name] = Self.pin(f.sources(f.count, offset: 0)) }
         #expect(actual == Self.pins, "actual pins: \(actual.sorted { $0.key < $1.key })")
     }
 

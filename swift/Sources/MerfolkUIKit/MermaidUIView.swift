@@ -26,7 +26,7 @@ import UIKit
 ///
 /// Pan and zoom: the diagram sits in a scroll view inside this view. A diagram wider than the view
 /// at its rest scale pans sideways, with deceleration, and opens centred on its first node;
-/// pinch zooms (from the whole diagram in view up to ``maximumZoom``) and double-tap steps through
+/// pinch zooms (from the whole diagram in view up to ``maximumScale``) and double-tap steps through
 /// fit, readable and a close-up. A vertical drag the diagram cannot follow (always at the rest
 /// scale, and at the top or bottom edge of a zoomed diagram) goes to an enclosing scroll view, so
 /// the view sits in a list with no gesture fights. Zoom and pan are view transforms: they never
@@ -112,8 +112,8 @@ public final class MermaidUIView: UIView {
 
     /// The largest pinch or double-tap zoom, in view points per diagram point (1 is the diagram's
     /// natural size). Default 4, as on Android.
-    public var maximumZoom: CGFloat = MermaidUIView.defaultMaximumScale {
-        didSet { if maximumZoom != oldValue { zoomOptionsChanged() } }
+    public var maximumScale: CGFloat = MermaidUIView.defaultMaximumScale {
+        didSet { if maximumScale != oldValue { zoomOptionsChanged() } }
     }
 
     /// Called on the main thread when the diagram settles at a new scale or scroll position: after a
@@ -131,8 +131,10 @@ public final class MermaidUIView: UIView {
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { zoom.viewport }
 
-    /// View points per diagram point now (1 before a diagram is on screen).
-    public var zoomScale: CGFloat { zoom.levels == nil ? 1 : zoom.scrollView.zoomScale }
+    /// The zoom now: view points per diagram point, 1 at the diagram's natural size (1 before a
+    /// diagram is on screen). The same word on every view: `scale` for the number, ``zoom(to:animated:)``
+    /// and ``resetZoom(animated:)`` for the calls.
+    public var scale: CGFloat { zoom.levels == nil ? 1 : zoom.scrollView.zoomScale }
 
     /// Draw the default error message when a render fails with no earlier diagram to keep. The
     /// SwiftUI view turns this off when the host supplies its own error view.
@@ -270,7 +272,7 @@ public final class MermaidUIView: UIView {
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre.
     /// Before a diagram is on screen, it is applied (without animation) once one is; a new source
     /// that does not continue the last drops it. Nothing happens with ``isZoomEnabled`` off, or for NaN.
-    public func setZoomScale(_ scale: CGFloat, animated: Bool) {
+    public func zoom(to scale: CGFloat, animated: Bool) {
         zoom.setZoom(scale, animated: animated)
     }
 
@@ -807,7 +809,7 @@ public final class MermaidUIView: UIView {
     /// Zooms by `factor` about the centre; false at the end of the range. The focused element is
     /// scrolled back into view if the zoom moved it off screen, and keeps the focus.
     func accessibilityZoom(by factor: CGFloat, keeping child: MermaidAccessibilityElement? = nil) -> Bool {
-        guard isZoomEnabled, zoom.setZoom(zoomScale * factor, animated: false) else { return false }
+        guard isZoomEnabled, zoom.setZoom(self.scale * factor, animated: false) else { return false }
         if let child { zoom.scrollToVisible(child.diagramFrame) }
         UIAccessibility.post(notification: .layoutChanged, argument: child)
         return true

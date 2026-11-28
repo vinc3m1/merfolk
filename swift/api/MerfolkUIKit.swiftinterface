@@ -425,7 +425,7 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
     get
     set
   }
-  @_Concurrency::MainActor final public var maximumZoom: CoreFoundation::CGFloat {
+  @_Concurrency::MainActor final public var maximumScale: CoreFoundation::CGFloat {
     get
     set
   }
@@ -434,7 +434,7 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor final public var viewport: MerfolkUIKit::MermaidViewport? {
     get
   }
-  @_Concurrency::MainActor final public var zoomScale: CoreFoundation::CGFloat {
+  @_Concurrency::MainActor final public var scale: CoreFoundation::CGFloat {
     get
   }
   @_Concurrency::MainActor final public var showsErrorMessage: Swift::Bool {
@@ -456,7 +456,7 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor @objc override dynamic public init(frame: CoreFoundation::CGRect)
   @_Concurrency::MainActor @objc required dynamic public init?(coder: Foundation::NSCoder)
   @_Concurrency::MainActor final public func setSource(_ source: Swift::String, isComplete: Swift::Bool = true)
-  @_Concurrency::MainActor final public func setZoomScale(_ scale: CoreFoundation::CGFloat, animated: Swift::Bool)
+  @_Concurrency::MainActor final public func zoom(to scale: CoreFoundation::CGFloat, animated: Swift::Bool)
   @_Concurrency::MainActor final public var isTransformed: Swift::Bool {
     get
   }

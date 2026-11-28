@@ -210,7 +210,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         let zoomEnabled = owner.isZoomEnabled
         let lv = MermaidZoomLevels(
             width: d.width, height: d.height, in: bounds, fit: owner.fit, minimumTextSize: Double(owner.minimumTextSize),
-            fontSize: owner.style.fontSize, maximumZoom: owner.maximumZoom
+            fontSize: owner.style.fontSize, maximumZoom: owner.maximumScale
         )
         let minZ = zoomEnabled ? lv.minimum : lv.rest
         let maxZ = zoomEnabled ? lv.maximum : lv.rest

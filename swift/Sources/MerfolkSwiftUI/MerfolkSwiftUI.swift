@@ -354,7 +354,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.fit = zoom.fit
         view.minimumTextSize = zoom.minimumTextSize
         view.isZoomEnabled = zoom.isEnabled
-        view.maximumZoom = zoom.maximumScale
+        view.maximumScale = zoom.maximumScale
         view.options = options
         if let onViewportChange {
             // MermaidUIView reports on the next turn of the run loop, never inside this update.
@@ -464,7 +464,7 @@ public final class MermaidViewportState: ObservableObject {
             pendingZoom = scale
             return
         }
-        view.setZoomScale(scale, animated: animated)
+        view.zoom(to: scale, animated: animated)
     }
 
     /// Puts a saved ``snapshot`` back, clamped: now if the diagram is on screen, else once it is.
@@ -491,7 +491,7 @@ public final class MermaidViewportState: ObservableObject {
         }
         if let old = detachedSource, !view.source.utf16.starts(with: old.utf16) { pendingRestore = nil }
         if let snapshot = pendingRestore { view.restoreViewport(snapshot) }
-        if let scale = pendingZoom { view.setZoomScale(scale, animated: false) }
+        if let scale = pendingZoom { view.zoom(to: scale, animated: false) }
         pendingRestore = nil
         pendingZoom = nil
         detachedSource = nil

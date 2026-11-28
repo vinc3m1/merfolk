@@ -603,16 +603,20 @@ internal class ParseCache(private val capacity: Int, private val maxUnits: Long)
     private val map = LinkedHashMap<String, ParseResult>(16, 0.75f, true)
     private var total = 0L
 
-    @Synchronized
-    operator fun get(source: String): ParseResult? = map[source]
+    // A source longer than the cache holds is never looked up: hashing it would read all of it (on
+    // the main thread, for a view's cached first frame), where the core rejects it reading no more
+    // than its limit.
 
     @Synchronized
-    fun contains(source: String): Boolean = map.containsKey(source)
+    operator fun get(source: String): ParseResult? = if (source.length > maxUnits) null else map[source]
+
+    @Synchronized
+    fun contains(source: String): Boolean = source.length <= maxUnits && map.containsKey(source)
 
     @Synchronized
     operator fun set(source: String, result: ParseResult) {
-        map.remove(source)?.let { total -= source.length }
         if (source.length > maxUnits) return
+        map.remove(source)?.let { total -= source.length }
         map[source] = result
         total += source.length
         val eldest = map.keys.iterator()

@@ -506,6 +506,23 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aSourceLongerThanTheParseCacheHoldsIsNeitherKeptNorLookedUp() {
+        val cache = ParseCache(4, 10L)
+        val parsed = Merfolk().parse("flowchart TD\n  A\n")
+        cache["0123456789"] = parsed
+        assertTrue(cache.contains("0123456789"))
+        cache["0123456789A"] = parsed
+        assertFalse(cache.contains("0123456789A"))
+        assertNull(cache["0123456789A"])
+        // A complete source past the core's limit fails with MF3001 and stays out of the shared cache.
+        val huge = "flowchart TD\n" + "  A --> B\n".repeat(12_000)
+        val request = checkNotNull(MermaidStream().update(huge, true))
+        assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), request.core.diagnostics.map { it.code })
+        assertFalse(RenderPipeline.hasParse(huge))
+        assertNull(RenderPipeline.cachedParse(huge))
+    }
+
+    @Test
     fun theMainThreadNeverWaitsForAStreamThatIsParsing() {
         val source = "flowchart TD\n  mt1 --> mt2\n  mt2 --> mt3\n"
         val parsed = Merfolk().parse(source)

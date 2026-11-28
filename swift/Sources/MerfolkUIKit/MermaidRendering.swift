@@ -775,11 +775,19 @@ final class ParseCache: Sendable {
         self.maxUnits = maxUnits
     }
 
-    func contains(_ key: SourceKey) -> Bool { storage.withLock { $0.map[key] != nil } }
+    // A source longer than the cache holds is never looked up: hashing it would read all of it (on
+    // the main thread, for a view's cached first frame), where the core rejects it reading no more
+    // than its limit.
+
+    func contains(_ key: SourceKey) -> Bool {
+        guard Self.fits(key.source, maxUnits) else { return false }
+        return storage.withLock { $0.map[key] != nil }
+    }
 
     subscript(key: SourceKey) -> ParseResult? {
         get {
-            storage.withLock { s in
+            guard Self.fits(key.source, maxUnits) else { return nil }
+            return storage.withLock { s in
                 guard let hit = s.map[key] else { return nil }
                 if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
                 s.order.append(key)
@@ -787,6 +795,7 @@ final class ParseCache: Sendable {
             }
         }
         set {
+            guard Self.fits(key.source, maxUnits) else { return }
             let units = key.source.utf16.count
             let capacity = self.capacity
             let maxUnits = self.maxUnits
@@ -811,6 +820,18 @@ final class ParseCache: Sendable {
             s.order.removeAll()
             s.total = 0
         }
+    }
+
+    /// Whether `source` has at most `limit` UTF-16 units, reading no more than `limit` + 1 of them (a
+    /// UTF-16 unit takes at least one UTF-8 byte, so a short UTF-8 count settles it at once).
+    static func fits(_ source: String, _ limit: Int) -> Bool {
+        if source.utf8.count <= limit { return true }
+        var n = 0
+        for _ in source.utf16 {
+            n += 1
+            if n > limit { return false }
+        }
+        return true
     }
 }
 

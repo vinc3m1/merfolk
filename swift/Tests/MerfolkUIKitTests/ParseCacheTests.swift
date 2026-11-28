@@ -44,6 +44,25 @@ struct ParseCacheTests {
         #expect(RenderPipeline.hasParse(text))
     }
 
+    @Test func aSourceLongerThanTheParseCacheHoldsIsNeitherKeptNorLookedUp() throws {
+        let cache = ParseCache(capacity: 4, maxUnits: 10)
+        let parsed = Merfolk().parse("flowchart TD\n  A\n")
+        cache[SourceKey(source: "0123456789")] = parsed
+        #expect(cache.contains(SourceKey(source: "0123456789")))
+        cache[SourceKey(source: "0123456789A")] = parsed
+        #expect(!cache.contains(SourceKey(source: "0123456789A")))
+        #expect(cache[SourceKey(source: "0123456789A")] == nil)
+        // Counted in UTF-16 units: ten units in more than ten UTF-8 bytes still fit.
+        #expect(ParseCache.fits(String(repeating: "é", count: 10), 10))
+        #expect(!ParseCache.fits(String(repeating: "é", count: 11), 10))
+        // A complete source past the core's limit fails with MF3001 and stays out of the shared cache.
+        let huge = "flowchart TD\n" + String(repeating: "  A --> B\n", count: 12_000)
+        let request = try #require(MermaidStream().update(huge, isComplete: true))
+        #expect(request.core.diagnostics.map(\.code) == [.sourceTooLong])
+        #expect(!RenderPipeline.hasParse(huge))
+        #expect(RenderPipeline.cachedParse(huge) == nil)
+    }
+
     @MainActor @Test func aMemoryWarningEmptiesBothCaches() throws {
         _ = MermaidUIView()  // the first view registers the observer
         #expect(RenderPipeline.observesMemoryWarnings)

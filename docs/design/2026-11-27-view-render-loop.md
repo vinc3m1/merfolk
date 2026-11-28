@@ -24,7 +24,7 @@ One render loop per view: `MermaidRenderLoop` (Kotlin, internal tier, shared by 
 
 ## The parse cache
 
-The process-wide parse cache (64 sources, 100,000 code units) holds complete sources' parses only. A stream keeps its own newest two parses (a streamed update parses the text so far and, when they differ, its streaming cut), looks there first, and puts a complete source's parse in the shared cache when its final update comes, so the final text of a streamed reply is parsed once. Before, every streamed prefix went into the shared cache: one long reply (57 prefixes of about 2,000 code units) pushed every list row's parse out while their scenes stayed, and a row scrolled back showed a 0 x 0 placeholder and rendered again instead of drawing on its first frame.
+The process-wide parse cache (64 sources, 100,000 code units) holds complete sources' parses only. A stream keeps its own newest two parses (a streamed update parses the text so far and, when they differ, its streaming cut), looks there first, and puts a complete source's parse in the shared cache when its final update comes, so the final text of a streamed reply is parsed once. Before, every streamed prefix went into the shared cache: one long reply (57 prefixes of about 2,000 code units) pushed every list row's parse out while their scenes stayed, and a row scrolled back showed a 0 x 0 placeholder and rendered again instead of drawing on its first frame. A source longer than the cache holds (more than 100,000 code units, so far past the core's 50,000-unit limit) is never looked up or kept: hashing it would read all of it, on the main thread for a cached first frame, where the core rejects it reading no more than its limit.
 
 ## Deadline and work budget
 

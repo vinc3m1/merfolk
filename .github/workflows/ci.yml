@@ -351,6 +351,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # The image leaves about 14 GB free, and a cold Gradle build plus the system image used all but
+      # 2.7 GB of it, too little for the emulator's data partition (it would not start, and the boot
+      # wait timed out). Toolchains this job never uses: about 16 GB, in 10 to 30 s.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/powershell /usr/local/share/chromium /opt/az
+          df -h /
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -388,37 +397,21 @@ jobs:
           # shellcheck disable=SC2086 # one task per word
           ./gradlew $BUILD_TASKS --console=plain
 
-      # The booted AVD's snapshot, so later runs boot in seconds. Bump the key's last part to start over.
-      - name: Restore the AVD
-        id: avd-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-${{ env.API_LEVEL }}-${{ env.AVD_TARGET }}-${{ env.AVD_ARCH }}-1
-
-      - name: Create the AVD and its snapshot
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ env.API_LEVEL }}
-          target: ${{ env.AVD_TARGET }}
-          arch: ${{ env.AVD_ARCH }}
-          force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: echo "AVD snapshot created."
-
       # Headless, software GPU (swiftshader), animations off (the action sets the three scales to 0).
+      # A Pixel 6 screen (1080x2400, 420 dpi), as on the local emulators: without a profile the AVD is
+      # 320x640 at 160 dpi and the gesture tests' touches miss the app's window. A 3 GB data partition
+      # (the default asks for 7.2 GB free). A cold boot, 30 to 45 s: no cached snapshot, because the
+      # action rewrites the AVD's config.ini on every launch and the emulator then refuses the snapshot
+      # ("different AVD configuration"), so a cache would only cost a 1.2 GB upload.
       - name: Run the instrumented tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.API_LEVEL }}
           target: ${{ env.AVD_TARGET }}
           arch: ${{ env.AVD_ARCH }}
-          force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: pixel_6
+          disk-size: 3G
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-metrics
           disable-animations: true
           working-directory: kotlin
           script: ./gradlew $TEST_TASKS $TEST_ARGS --console=plain

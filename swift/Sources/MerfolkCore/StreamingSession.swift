@@ -143,7 +143,10 @@ public final class StreamingSession {
     }
 
     private func step(_ input: String, _ isFinal: Bool) -> StreamStep {
-        if !isFinal && ParseContext.longer(input, than: merfolk.limits.maxSourceLength) { return overLimit(input) }
+        // The length the general step would parse: a trailing CR is left out of it (below).
+        let limit = merfolk.limits.maxSourceLength
+        let visibleLimit = input.utf8.last == Self.cr8 && limit < Int.max ? limit + 1 : limit
+        if !isFinal && ParseContext.longer(input, than: visibleLimit) { return overLimit(input) }
         let previous = lastSource
         if let previous, Self.same(input, previous), isFinal == lastFinal, current != nil { return .unchanged }
         let newStream = lastFinal

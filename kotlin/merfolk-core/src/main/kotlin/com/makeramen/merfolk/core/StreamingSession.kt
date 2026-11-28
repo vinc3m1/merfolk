@@ -116,7 +116,9 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
     }
 
     private fun step(source: String, isFinal: Boolean): StreamStep {
-        if (!isFinal && source.length > merfolk.limits.maxSourceLength) return overLimit(source)
+        // The length the general step would parse: a trailing CR is left out of it (below).
+        val visibleLength = source.length - (if (source.endsWith('\r')) 1 else 0)
+        if (!isFinal && visibleLength > merfolk.limits.maxSourceLength) return overLimit(source)
         val previous = lastSource
         if (previous != null && source == previous && isFinal == lastFinal && current != null) return StreamStep.Unchanged
         val newStream = lastFinal

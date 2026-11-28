@@ -280,6 +280,19 @@ struct StreamingSessionTests {
         #expect(isUnchanged(fresh.update(text + "A --> C\n", isFinal: false)))
     }
 
+    @Test func aTrailingCrIsNotCountedAgainstTheLimitWhileStreaming() throws {
+        // The streaming step parses the text without a trailing CR (it may be half a CRLF), so a text
+        // over the limit only by that CR is within it there, and draws its statements.
+        let source = "graph TD\nA-->B\nC-->D\r"
+        let session = StreamingSession(merfolk: Merfolk(limits: try Limits(maxSourceLength: source.utf16.count - 1)))
+        let r = try render(session.update(source, isFinal: false))
+        #expect(r.source == "graph TD\nA-->B\n")
+        #expect(r.parse.statements.count == 2)
+        // One more unit is past the limit, CR or not.
+        let over = StreamingSession(merfolk: Merfolk(limits: try Limits(maxSourceLength: source.utf16.count - 2)))
+        #expect(try render(over.update(source, isFinal: false)).source.isEmpty)
+    }
+
     @Test func coloursComeFromTokensAndStayPutAsTheDiagramGrows() throws {
         let source = samples[0]
         let session = StreamingSession()

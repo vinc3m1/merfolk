@@ -276,6 +276,20 @@ class StreamingSessionTest {
     }
 
     @Test
+    fun aTrailingCrIsNotCountedAgainstTheLimitWhileStreaming() {
+        // The streaming step parses the text without a trailing CR (it may be half a CRLF), so a text
+        // over the limit only by that CR is within it there, and draws its statements.
+        val source = "graph TD\nA-->B\nC-->D\r"
+        val session = StreamingSession(Merfolk(Limits(maxSourceLength = source.length - 1)))
+        val r = render(session.update(source, false))
+        assertEquals("graph TD\nA-->B\n", r.source)
+        assertEquals(2, r.parse.statements.size)
+        // One more unit is past the limit, CR or not.
+        val over = StreamingSession(Merfolk(Limits(maxSourceLength = source.length - 2)))
+        assertEquals("", render(over.update(source, false)).source)
+    }
+
+    @Test
     fun coloursComeFromTokensAndStayPutAsTheDiagramGrows() {
         val source = samples[0]
         val session = StreamingSession()

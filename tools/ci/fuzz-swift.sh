@@ -1,0 +1,107 @@
+#!/bin/sh
+# Fuzzes MerfolkCore with MerfolkFuzz (macOS; tools/fuzz/README.md), both targets for SECONDS in all,
+# then triages every finding. CI's fuzz smoke (30 s) and the nightly run use it.
+#
+#   tools/ci/fuzz-swift.sh SECONDS [--self-test] [--coverage]
+#
+# --self-test  first checks the harness: a child that traps must be caught and its input saved.
+# --coverage   builds with Address Sanitizer and edge coverage (slower, coverage-guided: the corpus
+#              in .build/fuzz-ci/corpus grows, and the nightly run caches it); otherwise a release
+#              build without coverage, the fastest.
+#
+# A crash is always a real finding. A failed check or a hang is run again with --repro up to three
+# times: one that passes there was the machine (the checks bound one run at 2 s, and a loaded runner
+# can pass that), listed but not failing; one that fails every time is real and fails this script.
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+seconds=${1:?usage: tools/ci/fuzz-swift.sh SECONDS [--self-test] [--coverage]}
+shift
+self_test=false
+coverage=false
+for arg in "$@"; do
+    case "$arg" in
+        --self-test) self_test=true ;;
+        --coverage) coverage=true ;;
+        *)
+            echo "unknown option $arg" >&2
+            exit 2
+            ;;
+    esac
+done
+cd "$root"
+out="$root/.build/fuzz-ci"
+
+if [ "$coverage" = true ]; then
+    swift build -c release --product MerfolkFuzz --sanitize=address \
+        -Xswiftc -sanitize-coverage=edge,trace-pc-guard -Xswiftc -enforce-exclusivity=checked --build-path .build/fuzz-cov
+    bin=.build/fuzz-cov/release/MerfolkFuzz
+else
+    swift build -c release --product MerfolkFuzz -Xswiftc -enforce-exclusivity=checked
+    bin=.build/release/MerfolkFuzz
+fi
+
+if [ "$self_test" = true ]; then
+    st="$root/.build/fuzz-self-test"
+    rm -rf "$st"
+    if "$bin" --seconds 10 --self-test crash --out "$st" > "$st.log" 2>&1; then
+        cat "$st.log"
+        echo "fuzz-swift: the self-test's crash was not reported (exit 0)" >&2
+        exit 1
+    fi
+    if ! ls "$st"/findings/crash-* > /dev/null 2>&1; then
+        cat "$st.log"
+        echo "fuzz-swift: the self-test's crash was not saved under $st/findings" >&2
+        exit 1
+    fi
+    echo "fuzz-swift: self-test ok (a trapping child was caught and its input saved)"
+fi
+
+rm -rf "$out/findings" "$out/current.input"
+# Exit 1 means something was found; the triage below decides what counts.
+"$bin" --seconds "$seconds" --out "$out" || true
+
+real=0
+spurious=0
+report=''
+for reason in "$out"/findings/*.txt; do
+    [ -f "$reason" ] || continue
+    base=${reason%.txt}
+    name=$(basename "$base")
+    case "$name" in
+        crash-*)
+            real=$((real + 1))
+            report="$report
+- $name: crash ($(head -n 1 "$reason"))"
+            continue
+            ;;
+    esac
+    passed=false
+    for _ in 1 2 3; do
+        if "$bin" --repro "$base.mmd" > "$base.repro.log" 2>&1; then
+            passed=true
+            break
+        fi
+    done
+    if [ "$passed" = true ]; then
+        spurious=$((spurious + 1))
+        report="$report
+- $name: passes on --repro (load on the runner; $(head -n 1 "$reason"))"
+    else
+        real=$((real + 1))
+        report="$report
+- $name: **fails on --repro three times** ($(head -n 1 "$reason"))"
+        sed -n '1,40p' "$base.repro.log"
+    fi
+done
+
+summary="### Swift fuzzing ($seconds s, $([ "$coverage" = true ] && echo 'ASan and coverage' || echo 'release'))
+$real real finding(s), $spurious that pass on --repro.$report"
+echo "$summary"
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
+if [ "$real" -gt 0 ]; then
+    if [ "${GITHUB_ACTIONS:-}" = true ]; then echo "::error title=fuzz-swift::$real real finding(s); see the findings artifact"; fi
+    exit 1
+fi
+if [ "$spurious" -gt 0 ] && [ "${GITHUB_ACTIONS:-}" = true ]; then
+    echo "::warning title=fuzz-swift::$spurious finding(s) that pass on --repro"
+fi

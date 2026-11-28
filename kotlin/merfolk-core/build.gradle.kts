@@ -123,6 +123,21 @@ tasks.register<JavaExec>("peleDiff") {
     args(providers.gradleProperty("pele.args").getOrElse("").split(' ').filter { it.isNotEmpty() })
 }
 
+// The scene viewer's back end (tools/fixture-diff, docs/testing.md): one Mermaid source through the
+// core as the conformance runner draws a fixture, written as scene.json (and layout.json). Test code.
+tasks.register<JavaExec>("sceneDump") {
+    description = "Writes a source's scene as the conformance corpus would: -Pscene.source=FILE -Pscene.out=FILE " +
+        "[-Pscene.width=N] [-Pscene.policy=adaptive|asAuthored|transcript] [-Pscene.now=MILLIS]."
+    group = "verification"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.conformance.SceneDump")
+    jvmArgs("-Xss512k")
+    // One property per argument, so paths with spaces pass through. Relative paths are from the repo root.
+    val prop = { name: String -> providers.gradleProperty("scene.$name").getOrElse("") }
+    val path = { name: String -> prop(name).let { if (it.isEmpty()) it else rootDir.resolve("..").resolve(it).normalize().absolutePath } }
+    args(path("source"), path("out"), prop("width"), prop("policy"), prop("now"))
+}
+
 // The core's benchmark (docs/research/2026-11-22-performance.md). A source set of its own, never
 // published; `check` compiles it so it does not rot.
 val bench: SourceSet by sourceSets.creating {

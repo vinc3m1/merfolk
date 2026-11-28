@@ -49,6 +49,7 @@ jobs:
       oracle: ${{ steps.affected.outputs.oracle }}
       fuzz: ${{ steps.affected.outputs.fuzz }}
       xfuzz: ${{ steps.affected.outputs.xfuzz }}
+      fixture_diff: ${{ steps.affected.outputs.fixture_diff }}
       families: ${{ steps.affected.outputs.families }}
       full: ${{ steps.affected.outputs.full }}
     steps:
@@ -669,3 +670,79 @@ jobs:
           name: fuzz-swift-smoke-findings
           path: .build/fuzz-ci/findings/
           if-no-files-found: ignore
+
+  # Behaviour-change review (docs/testing.md, "Reviewing behaviour changes"): every conformance fixture
+  # whose expected output the pull request changes, drawn before and after into one self-contained
+  # HTML page (tools/fixture-diff), uploaded as the `fixture-diff-report` artifact, listed in the run
+  # summary and in one comment on the pull request that each push keeps up to date.
+  #
+  # Every pull request runs this job, whatever the stage map says: once a later push takes the last
+  # fixture change back out, a skipped job would leave the comment saying fixtures changed. The stage
+  # map's fixture_diff flag (the corpus or the tool changed) gates the tool's tests and the upload;
+  # with nothing changed the report takes a second and says so. Linux, Node only: about 10 s for a
+  # pull request that leaves the corpus alone, half a minute for one that changes it.
+  fixture-diff:
+    name: Fixture diff report
+    needs: changes
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.changes.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # the summary comment
+    env:
+      CHANGED: ${{ needs.changes.outputs.fixture_diff }}
+    steps:
+      # The pull request's merge commit and, one deeper, its first parent: the base branch's tip.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Test fixture-diff
+        if: env.CHANGED == 'true'
+        run: node --test tools/fixture-diff/test/fixture-diff.test.mjs
+
+      # The merge commit against the base branch's tip: exactly what merging the pull request changes.
+      # Named after the pull request's head commit, which the reviewer can find. With nothing changed
+      # it takes a second and writes the "no expected output changed" summary the comment step uses.
+      - name: Build the report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tools/fixture-diff/fixture-diff.mjs --base HEAD^1 --head HEAD \
+            --head-label "$HEAD_SHA" \
+            --out fixture-diff/fixture-diff.html \
+            --summary fixture-diff/summary.md \
+            --json fixture-diff/fixtures.json \
+            --run-url "$RUN_URL"
+          cat fixture-diff/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        if: env.CHANGED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: fixture-diff-report
+          path: fixture-diff/
+          retention-days: 30
+
+      # One comment per pull request, edited on each push, including a push that takes the last fixture
+      # change out ("no expected output changed"). None is posted while no fixture has ever changed.
+      # A fork's token cannot comment; its list is in the run summary and the artifact.
+      - name: Comment on the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          count=$(jq '.fixtures | length' fixture-diff/fixtures.json)
+          existing=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- merfolk-fixture-diff -->"))) | .id' | head -n 1)
+          jq -n --rawfile body fixture-diff/summary.md '{body: $body}' > fixture-diff/comment.json
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$existing" --input fixture-diff/comment.json > /dev/null
+          elif [ "$count" -gt 0 ]; then
+            gh api --method POST "repos/$REPO/issues/$PR/comments" --input fixture-diff/comment.json > /dev/null
+          fi

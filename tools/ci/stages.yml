@@ -35,6 +35,7 @@ jobs:
   golden_ios: iOS golden images, the renderer's and the views' (macOS, in the iOS job)
   oracle: tools/oracle re-verified against Mermaid 12.2.0 (Linux)
   fuzz: fuzz smoke, both fuzzers for a short run (Linux)
+  fixture_diff: fixture-diff's tests and its before/after report uploaded (Linux, pull requests; the job itself, and the comment it keeps up to date, runs on every pull request)
   xfuzz: Kotlin-against-Swift differential smoke, 1,000 generated diagrams through both cores (Linux; inputs in its own job, compared in the Swift core job)
 
 # A job flag that only works with others in the same run: every rule naming it must name them too.
@@ -223,12 +224,12 @@ rules:
 
   - name: a family's conformance fixtures
     match: family_fixtures
-    jobs: [core_kotlin, core_swift, regen]
+    jobs: [core_kotlin, core_swift, regen, fixture_diff]
 
   # test-measurer, theme, diagram-family and fuzz-regressions: every scoped run has them.
   - name: shared conformance fixtures
     paths: ["conformance/fixtures/**"]
-    jobs: [core_kotlin, core_swift, regen]
+    jobs: [core_kotlin, core_swift, regen, fixture_diff]
     families: none
 
   # The public API listings. The platform modules compile against the core's API, so a change to it
@@ -282,6 +283,12 @@ rules:
   - name: iOS demo
     paths: ["swift/Demo/**"]
     jobs: [ios_demo]
+
+  # The review tool (Node): its tests and a report. The scene viewer's back end (SceneDump) is core
+  # test code, under "shared core tests".
+  - name: fixture-diff
+    paths: ["tools/fixture-diff/**"]
+    jobs: [fixture_diff]
 
   - name: Mermaid oracle tools
     paths: ["tools/oracle/**"]

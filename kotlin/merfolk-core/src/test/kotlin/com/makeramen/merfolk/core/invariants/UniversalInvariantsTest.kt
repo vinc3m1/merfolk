@@ -91,7 +91,15 @@ class UniversalInvariantsTest {
         val scene = case.authored ?: return
         for (el in scene.elements) f.check(case, el.accessibilityLabel.isNotBlank()) { "${el.id} has a blank accessibility label" }
         val order = scene.elements.map { it.accessibilityOrder }.sorted()
-        f.check(case, order == scene.elements.indices.toList()) { "accessibility order $order is not a permutation" }
+        f.check(case, order == scene.elements.indices.toList()) { "accessibility order is not a permutation: ${orderProblems(scene.elements)}" }
+    }
+
+    /** The elements that break the reading order: those that share an order, and those out of range. */
+    private fun orderProblems(elements: List<com.makeramen.merfolk.core.SceneElement>): String {
+        val byOrder = elements.groupBy { it.accessibilityOrder }
+        val shared = byOrder.filter { it.value.size > 1 }.entries.sortedBy { it.key }.map { (k, els) -> "$k: ${els.map { it.id }}" }
+        val outside = elements.filter { it.accessibilityOrder !in elements.indices }.map { "${it.id} (${it.accessibilityOrder})" }
+        return "shared ${shared.ifEmpty { listOf("none") }.joinToString("; ")}, out of 0..${elements.size - 1} ${outside.ifEmpty { listOf("none") }}"
     }
 
     private fun geometryIsFinite(case: InvariantCase, f: Failures) {
@@ -185,7 +193,11 @@ class UniversalInvariantsTest {
         val scene = case.authored ?: return
         val light = scene.light.entries.map { it.name }
         val dark = scene.dark.entries.map { it.name }
-        f.check(case, light == dark) { "the light and dark palettes have different tokens: $light / $dark" }
+        f.check(case, light == dark) {
+            val l = light.toSet()
+            val d = dark.toSet()
+            if (l == d) "the light and dark palettes list the same tokens in different orders" else "the light and dark palettes have different tokens: only light ${light.filter { it !in d }}, only dark ${dark.filter { it !in l }}"
+        }
         // Every token the scene paints with has a colour in both schemes. (Literal colours are the same
         // in both: Mermaid's fixed colours, as for C4 elements, and the source's own styles.)
         val names = light.toSet()

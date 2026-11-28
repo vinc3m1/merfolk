@@ -70,7 +70,16 @@ struct UniversalInvariantsTests {
         guard let scene = c.authored else { return }
         for el in scene.elements { f.check(c, !blank(el.accessibilityLabel), "\(el.id) has a blank accessibility label") }
         let order = scene.elements.map(\.accessibilityOrder).sorted()
-        f.check(c, order == Array(scene.elements.indices), "accessibility order \(order) is not a permutation")
+        f.check(c, order == Array(scene.elements.indices), "accessibility order is not a permutation: \(orderProblems(scene.elements))")
+    }
+
+    /// The elements that break the reading order: those that share an order, and those out of range.
+    private static func orderProblems(_ elements: [SceneElement]) -> String {
+        var byOrder: [Int: [String]] = [:]
+        for el in elements { byOrder[el.accessibilityOrder, default: []].append(el.id) }
+        let shared = byOrder.filter { $0.value.count > 1 }.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }
+        let outside = elements.filter { !elements.indices.contains($0.accessibilityOrder) }.map { "\($0.id) (\($0.accessibilityOrder))" }
+        return "shared \((shared.isEmpty ? ["none"] : shared).joined(separator: "; ")), out of 0..\(elements.count - 1) \(outside.isEmpty ? ["none"] : outside)"
     }
 
     private static func geometryIsFinite(_ c: InvariantCase, _ f: Failures) {
@@ -170,11 +179,19 @@ struct UniversalInvariantsTests {
         f.check(c, try phoneAgain.map { try InvariantChecks.sceneJson($0) } == (try InvariantChecks.sceneJson(phone)), "a second phone fit drew a different scene")
     }
 
+    /// What differs between the palettes' token lists: the tokens only one has, or only the order.
+    private static func paletteDifference(_ light: [String], _ dark: [String]) -> String {
+        let l = Set(light)
+        let d = Set(dark)
+        if l == d { return "the light and dark palettes list the same tokens in different orders" }
+        return "the light and dark palettes have different tokens: only light \(light.filter { !d.contains($0) }), only dark \(dark.filter { !l.contains($0) })"
+    }
+
     private static func themeChangesOnlyColours(_ c: InvariantCase, _ f: Failures) throws {
         guard let scene = c.authored else { return }
         let light = scene.light.entries.map(\.name)
         let dark = scene.dark.entries.map(\.name)
-        f.check(c, light == dark, "the light and dark palettes have different tokens: \(light) / \(dark)")
+        f.check(c, light == dark, paletteDifference(light, dark))
         // Every token the scene paints with has a colour in both schemes. (Literal colours are the same
         // in both: Mermaid's fixed colours, as for C4 elements, and the source's own styles.)
         let names = Set(light)

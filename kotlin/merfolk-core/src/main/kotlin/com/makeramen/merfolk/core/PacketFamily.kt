@@ -11,6 +11,7 @@ internal object PacketFamily : DiagramFamily<PacketModel> {
     override val corpusName: String = "packet"
     override val mermaidIds: List<String> = listOf("packet")
     override val displayName: String = "Packet diagram"
+    override val summaryNouns: List<SummaryNoun> = listOf(SummaryNoun(ElementRole.FIELD, "field", "fields"))
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(740, 20)
 
     override fun model(model: DiagramModel): PacketModel? = model as? PacketModel

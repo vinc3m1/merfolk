@@ -10,6 +10,10 @@ internal object SankeyFamily : DiagramFamily<SankeyModel> {
     override val corpusName: String = "sankey"
     override val mermaidIds: List<String> = listOf("sankey")
     override val displayName: String = "Sankey diagram"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.NODE, "node", "nodes"),
+        SummaryNoun(ElementRole.LINK, "flow", "flows"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(680, 20)
 
     override fun model(model: DiagramModel): SankeyModel? = model as? SankeyModel

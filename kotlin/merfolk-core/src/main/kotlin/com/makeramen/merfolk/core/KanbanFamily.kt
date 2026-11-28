@@ -12,6 +12,10 @@ internal object KanbanFamily : DiagramFamily<KanbanModel> {
     override val corpusName: String = "kanban"
     override val mermaidIds: List<String> = listOf("kanban")
     override val displayName: String = "Kanban board"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.COLUMN, "column", "columns"),
+        SummaryNoun(ElementRole.CARD, "card", "cards"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(760, 20)
 
     override fun model(model: DiagramModel): KanbanModel? = model as? KanbanModel

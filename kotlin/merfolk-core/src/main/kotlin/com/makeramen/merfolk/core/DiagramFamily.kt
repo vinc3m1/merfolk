@@ -32,6 +32,18 @@ internal interface DiagramFamily<M : DiagramModel> {
     /** What [DiagramType.displayName] says for it, capitalised: `Pie chart`. */
     val displayName: String
 
+    /** [ElementRole.of] for the family's generic `node:` ids: a pie chart's are slices. */
+    val nodeRole: ElementRole get() = ElementRole.NODE
+
+    /** [ElementRole.of] for the family's generic `edge:` ids: a state diagram's are transitions. */
+    val edgeRole: ElementRole get() = ElementRole.EDGE
+
+    /** [ElementRole.of] for the family's generic `cluster:` ids: a class diagram's are namespaces. */
+    val clusterRole: ElementRole get() = ElementRole.SUBGRAPH
+
+    /** The roles [DiagramSummary] counts for the family's diagrams, in order, with their English words. */
+    val summaryNouns: List<SummaryNoun>
+
     /**
      * The family's block of diagnostic codes ([DiagnosticCodeBlock]), the same in each of `MF1xxx` to
      * `MF4xxx`, as conformance/diagnostics.md's table of families reserves it; null for the flowchart,

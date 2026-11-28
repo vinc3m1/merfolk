@@ -11,6 +11,11 @@ internal object TimelineFamily : DiagramFamily<TimelineModel> {
     override val corpusName: String = "timeline"
     override val mermaidIds: List<String> = listOf("timeline")
     override val displayName: String = "Timeline"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.PERIOD, "period", "periods"),
+        SummaryNoun(ElementRole.EVENT, "event", "events"),
+        SummaryNoun(ElementRole.SECTION, "section", "sections"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(560, 20)
 
     override fun model(model: DiagramModel): TimelineModel? = model as? TimelineModel

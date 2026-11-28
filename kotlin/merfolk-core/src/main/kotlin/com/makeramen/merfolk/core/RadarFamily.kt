@@ -10,6 +10,10 @@ internal object RadarFamily : DiagramFamily<RadarModel> {
     override val corpusName: String = "radar"
     override val mermaidIds: List<String> = listOf("radar")
     override val displayName: String = "Radar chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.AXIS, "axis", "axes"),
+        SummaryNoun(ElementRole.CURVE, "curve", "curves"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(660, 20)
 
     override fun model(model: DiagramModel): RadarModel? = model as? RadarModel

@@ -13,6 +13,11 @@ internal object RequirementFamily : DiagramFamily<RequirementModel> {
     override val corpusName: String = "requirement"
     override val mermaidIds: List<String> = listOf("requirement")
     override val displayName: String = "Requirement diagram"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.REQUIREMENT, "requirement", "requirements"),
+        SummaryNoun(ElementRole.ELEMENT, "element", "elements"),
+        SummaryNoun(ElementRole.RELATIONSHIP, "relationship", "relationships"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(780, 20)
 
     override fun model(model: DiagramModel): RequirementModel? = model as? RequirementModel

@@ -12,6 +12,11 @@ internal object SequenceFamily : DiagramFamily<SequenceModel> {
     override val corpusName: String = "sequence"
     override val mermaidIds: List<String> = listOf("sequence")
     override val displayName: String = "Sequence diagram"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.PARTICIPANT, "participant", "participants"),
+        SummaryNoun(ElementRole.MESSAGE, "message", "messages"),
+        SummaryNoun(ElementRole.NOTE, "note", "notes"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(100, 100)
     override val hasTranscript: Boolean get() = true
 

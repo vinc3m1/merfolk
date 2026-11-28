@@ -11,6 +11,8 @@ internal object PieFamily : DiagramFamily<PieModel> {
     override val corpusName: String = "pie"
     override val mermaidIds: List<String> = listOf("pie")
     override val displayName: String = "Pie chart"
+    override val nodeRole: ElementRole = ElementRole.SLICE
+    override val summaryNouns: List<SummaryNoun> = listOf(SummaryNoun(ElementRole.SLICE, "slice", "slices"))
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(500, 20)
 
     override fun model(model: DiagramModel): PieModel? = model as? PieModel

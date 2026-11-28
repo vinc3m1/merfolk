@@ -13,6 +13,12 @@ internal object ErFamily : DiagramFamily<ErModel> {
     override val corpusName: String = "er"
     override val mermaidIds: List<String> = listOf("er")
     override val displayName: String = "Entity relationship diagram"
+    override val nodeRole: ElementRole = ElementRole.ENTITY
+    override val edgeRole: ElementRole = ElementRole.RELATIONSHIP
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.ENTITY, "entity", "entities"),
+        SummaryNoun(ElementRole.RELATIONSHIP, "relationship", "relationships"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(400, 100)
 
     override fun model(model: DiagramModel): ErModel? = model as? ErModel

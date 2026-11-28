@@ -11,6 +11,10 @@ internal object BlockFamily : DiagramFamily<BlockModel> {
     override val corpusName: String = "block"
     override val mermaidIds: List<String> = listOf("block")
     override val displayName: String = "Block diagram"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.BLOCK, "block", "blocks"),
+        SummaryNoun(ElementRole.EDGE, "connection", "connections"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(700, 20)
 
     override fun model(model: DiagramModel): BlockModel? = model as? BlockModel

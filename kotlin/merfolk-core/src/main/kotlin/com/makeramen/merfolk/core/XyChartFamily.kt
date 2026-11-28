@@ -11,6 +11,10 @@ internal object XyChartFamily : DiagramFamily<XyChartModel> {
     override val corpusName: String = "xychart"
     override val mermaidIds: List<String> = listOf("xychart")
     override val displayName: String = "XY chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.VALUE, "value", "values"),
+        SummaryNoun(ElementRole.LINE, "line", "lines"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(640, 20)
 
     override fun model(model: DiagramModel): XyChartModel? = model as? XyChartModel

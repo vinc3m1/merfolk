@@ -11,6 +11,7 @@ internal object MindmapFamily : DiagramFamily<MindmapModel> {
     override val corpusName: String = "mindmap"
     override val mermaidIds: List<String> = listOf("mindmap")
     override val displayName: String = "Mindmap"
+    override val summaryNouns: List<SummaryNoun> = listOf(SummaryNoun(ElementRole.NODE, "node", "nodes"))
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(540, 20)
 
     override fun model(model: DiagramModel): MindmapModel? = model as? MindmapModel

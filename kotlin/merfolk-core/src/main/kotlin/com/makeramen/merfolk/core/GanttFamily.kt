@@ -12,6 +12,10 @@ internal object GanttFamily : DiagramFamily<GanttModel> {
     override val corpusName: String = "gantt"
     override val mermaidIds: List<String> = listOf("gantt")
     override val displayName: String = "Gantt chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.TASK, "task", "tasks"),
+        SummaryNoun(ElementRole.SECTION, "section", "sections"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(520, 20)
 
     override fun model(model: DiagramModel): GanttModel? = model as? GanttModel

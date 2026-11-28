@@ -11,6 +11,11 @@ internal object FlowchartFamily : DiagramFamily<FlowchartModel> {
     override val corpusName: String = "flowchart"
     override val mermaidIds: List<String> = listOf("flowchart-v2", "flowchart-elk")
     override val displayName: String = "Flowchart"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.NODE, "node", "nodes"),
+        SummaryNoun(ElementRole.EDGE, "connection", "connections"),
+        SummaryNoun(ElementRole.SUBGRAPH, "group", "groups"),
+    )
 
     /** None: the flowchart's codes are the shared ones, `MFx001` to `MFx099`. */
     override val codeBlock: DiagnosticCodeBlock? = null

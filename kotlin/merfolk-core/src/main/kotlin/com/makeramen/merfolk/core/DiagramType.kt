@@ -148,27 +148,9 @@ public class ElementRole(
             val colon = id.indexOf(':')
             val prefix = if (colon < 0) id else id.substring(0, colon)
             return when (prefix) {
-                "node" -> when (type.name) {
-                    "state" -> STATE
-                    "er" -> ENTITY
-                    "pie" -> SLICE
-                    "gitGraph" -> COMMIT
-                    "architecture" -> SERVICE
-                    else -> NODE
-                }
-                "edge" -> when (type.name) {
-                    "state" -> TRANSITION
-                    "class" -> RELATION
-                    "er" -> RELATIONSHIP
-                    else -> EDGE
-                }
-                "cluster" -> when (type.name) {
-                    "state" -> COMPOSITE_STATE
-                    "class" -> NAMESPACE
-                    "gitGraph" -> BRANCH
-                    "architecture" -> GROUP
-                    else -> SUBGRAPH
-                }
+                "node" -> Families.of(type)?.nodeRole ?: NODE
+                "edge" -> Families.of(type)?.edgeRole ?: EDGE
+                "cluster" -> Families.of(type)?.clusterRole ?: SUBGRAPH
                 // An XY chart's bars and line points are its values; a line series is drawn as one path.
                 "plot" -> if (kind == ElementKind.EDGE) LINE else VALUE
                 else -> ElementRole(prefix)
@@ -239,51 +221,10 @@ public class DiagramSummary(
             return DiagramSummary(type, counts)
         }
 
-        private class Noun(val role: ElementRole, val singular: String, val plural: String)
-
-        /** The roles a summary counts for [type], in order, with their English words. */
-        private fun nouns(type: DiagramType): List<Noun> = when (type.name) {
-            "flowchart" -> listOf(Noun(ElementRole.NODE, "node", "nodes"), Noun(ElementRole.EDGE, "connection", "connections"), Noun(ElementRole.SUBGRAPH, "group", "groups"))
-            "sequence" -> listOf(
-                Noun(ElementRole.PARTICIPANT, "participant", "participants"), Noun(ElementRole.MESSAGE, "message", "messages"),
-                Noun(ElementRole.NOTE, "note", "notes"),
-            )
-            "state" -> listOf(
-                Noun(ElementRole.STATE, "state", "states"), Noun(ElementRole.TRANSITION, "transition", "transitions"),
-                Noun(ElementRole.COMPOSITE_STATE, "composite state", "composite states"),
-            )
-            "class" -> listOf(
-                Noun(ElementRole.CLASS, "class", "classes"), Noun(ElementRole.INTERFACE, "interface", "interfaces"),
-                Noun(ElementRole.RELATION, "relation", "relations"), Noun(ElementRole.NAMESPACE, "namespace", "namespaces"),
-                Noun(ElementRole.NOTE, "note", "notes"),
-            )
-            "er" -> listOf(Noun(ElementRole.ENTITY, "entity", "entities"), Noun(ElementRole.RELATIONSHIP, "relationship", "relationships"))
-            "pie" -> listOf(Noun(ElementRole.SLICE, "slice", "slices"))
-            "gantt" -> listOf(Noun(ElementRole.TASK, "task", "tasks"), Noun(ElementRole.SECTION, "section", "sections"))
-            "mindmap" -> listOf(Noun(ElementRole.NODE, "node", "nodes"))
-            "timeline" -> listOf(Noun(ElementRole.PERIOD, "period", "periods"), Noun(ElementRole.EVENT, "event", "events"), Noun(ElementRole.SECTION, "section", "sections"))
-            "gitGraph" -> listOf(Noun(ElementRole.COMMIT, "commit", "commits"), Noun(ElementRole.BRANCH, "branch", "branches"))
-            "journey" -> listOf(Noun(ElementRole.TASK, "task", "tasks"), Noun(ElementRole.SECTION, "section", "sections"))
-            "quadrant" -> listOf(Noun(ElementRole.POINT, "point", "points"))
-            "xychart" -> listOf(Noun(ElementRole.VALUE, "value", "values"), Noun(ElementRole.LINE, "line", "lines"))
-            "radar" -> listOf(Noun(ElementRole.AXIS, "axis", "axes"), Noun(ElementRole.CURVE, "curve", "curves"))
-            "sankey" -> listOf(Noun(ElementRole.NODE, "node", "nodes"), Noun(ElementRole.LINK, "flow", "flows"))
-            "block" -> listOf(Noun(ElementRole.BLOCK, "block", "blocks"), Noun(ElementRole.EDGE, "connection", "connections"))
-            "packet" -> listOf(Noun(ElementRole.FIELD, "field", "fields"))
-            "architecture" -> listOf(
-                Noun(ElementRole.SERVICE, "service", "services"), Noun(ElementRole.EDGE, "connection", "connections"),
-                Noun(ElementRole.GROUP, "group", "groups"),
-            )
-            "kanban" -> listOf(Noun(ElementRole.COLUMN, "column", "columns"), Noun(ElementRole.CARD, "card", "cards"))
-            "requirement" -> listOf(
-                Noun(ElementRole.REQUIREMENT, "requirement", "requirements"), Noun(ElementRole.ELEMENT, "element", "elements"),
-                Noun(ElementRole.RELATIONSHIP, "relationship", "relationships"),
-            )
-            "c4" -> listOf(
-                Noun(ElementRole.ELEMENT, "element", "elements"), Noun(ElementRole.REL, "relationship", "relationships"),
-                Noun(ElementRole.BOUNDARY, "boundary", "boundaries"),
-            )
-            else -> listOf(Noun(ElementRole.NODE, "node", "nodes"), Noun(ElementRole.EDGE, "connection", "connections"), Noun(ElementRole.SUBGRAPH, "group", "groups"))
-        }
+        /** The roles a summary counts for [type], in order, with their English words: a flowchart's for a type merfolk does not know. */
+        private fun nouns(type: DiagramType): List<SummaryNoun> = Families.of(type)?.summaryNouns ?: FlowchartFamily.summaryNouns
     }
 }
+
+/** One of the roles a [DiagramSummary] counts ([DiagramFamily.summaryNouns]), with its English words. */
+internal class SummaryNoun(val role: ElementRole, val singular: String, val plural: String)

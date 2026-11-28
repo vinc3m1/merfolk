@@ -13,6 +13,13 @@ internal object ArchitectureFamily : DiagramFamily<ArchitectureModel> {
     override val corpusName: String = "architecture"
     override val mermaidIds: List<String> = listOf("architecture")
     override val displayName: String = "Architecture diagram"
+    override val nodeRole: ElementRole = ElementRole.SERVICE
+    override val clusterRole: ElementRole = ElementRole.GROUP
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.SERVICE, "service", "services"),
+        SummaryNoun(ElementRole.EDGE, "connection", "connections"),
+        SummaryNoun(ElementRole.GROUP, "group", "groups"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(720, 20)
 
     override fun model(model: DiagramModel): ArchitectureModel? = model as? ArchitectureModel

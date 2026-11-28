@@ -13,6 +13,15 @@ internal object ClassFamily : DiagramFamily<ClassModel> {
     override val corpusName: String = "class"
     override val mermaidIds: List<String> = listOf("classDiagram")
     override val displayName: String = "Class diagram"
+    override val edgeRole: ElementRole = ElementRole.RELATION
+    override val clusterRole: ElementRole = ElementRole.NAMESPACE
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.CLASS, "class", "classes"),
+        SummaryNoun(ElementRole.INTERFACE, "interface", "interfaces"),
+        SummaryNoun(ElementRole.RELATION, "relation", "relations"),
+        SummaryNoun(ElementRole.NAMESPACE, "namespace", "namespaces"),
+        SummaryNoun(ElementRole.NOTE, "note", "notes"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(300, 100)
 
     override fun model(model: DiagramModel): ClassModel? = model as? ClassModel

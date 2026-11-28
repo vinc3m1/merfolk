@@ -11,6 +11,11 @@ internal object C4Family : DiagramFamily<C4Model> {
     override val corpusName: String = "c4"
     override val mermaidIds: List<String> = listOf("c4")
     override val displayName: String = "C4 diagram"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.ELEMENT, "element", "elements"),
+        SummaryNoun(ElementRole.REL, "relationship", "relationships"),
+        SummaryNoun(ElementRole.BOUNDARY, "boundary", "boundaries"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(800, 20)
 
     override fun model(model: DiagramModel): C4Model? = model as? C4Model

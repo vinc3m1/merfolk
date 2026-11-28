@@ -12,6 +12,12 @@ internal object GitGraphFamily : DiagramFamily<GitGraphModel> {
     override val corpusName: String = "gitgraph"
     override val mermaidIds: List<String> = listOf("gitGraph")
     override val displayName: String = "Git graph"
+    override val nodeRole: ElementRole = ElementRole.COMMIT
+    override val clusterRole: ElementRole = ElementRole.BRANCH
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.COMMIT, "commit", "commits"),
+        SummaryNoun(ElementRole.BRANCH, "branch", "branches"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(580, 20)
 
     override fun model(model: DiagramModel): GitGraphModel? = model as? GitGraphModel

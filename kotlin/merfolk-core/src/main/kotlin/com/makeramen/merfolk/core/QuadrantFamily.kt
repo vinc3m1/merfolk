@@ -10,6 +10,7 @@ internal object QuadrantFamily : DiagramFamily<QuadrantModel> {
     override val corpusName: String = "quadrant"
     override val mermaidIds: List<String> = listOf("quadrantChart")
     override val displayName: String = "Quadrant chart"
+    override val summaryNouns: List<SummaryNoun> = listOf(SummaryNoun(ElementRole.POINT, "point", "points"))
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(600, 20)
 
     override fun model(model: DiagramModel): QuadrantModel? = model as? QuadrantModel

@@ -13,6 +13,14 @@ internal object StateFamily : DiagramFamily<StateModel> {
     override val corpusName: String = "state"
     override val mermaidIds: List<String> = listOf("stateDiagram")
     override val displayName: String = "State diagram"
+    override val nodeRole: ElementRole = ElementRole.STATE
+    override val edgeRole: ElementRole = ElementRole.TRANSITION
+    override val clusterRole: ElementRole = ElementRole.COMPOSITE_STATE
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.STATE, "state", "states"),
+        SummaryNoun(ElementRole.TRANSITION, "transition", "transitions"),
+        SummaryNoun(ElementRole.COMPOSITE_STATE, "composite state", "composite states"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(200, 100)
 
     override fun model(model: DiagramModel): StateModel? = model as? StateModel

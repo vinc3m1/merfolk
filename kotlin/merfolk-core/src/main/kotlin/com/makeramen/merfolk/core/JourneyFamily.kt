@@ -10,6 +10,10 @@ internal object JourneyFamily : DiagramFamily<JourneyModel> {
     override val corpusName: String = "journey"
     override val mermaidIds: List<String> = listOf("journey")
     override val displayName: String = "User journey"
+    override val summaryNouns: List<SummaryNoun> = listOf(
+        SummaryNoun(ElementRole.TASK, "task", "tasks"),
+        SummaryNoun(ElementRole.SECTION, "section", "sections"),
+    )
     override val codeBlock: DiagnosticCodeBlock? = DiagnosticCodeBlock(620, 20)
 
     override fun model(model: DiagramModel): JourneyModel? = model as? JourneyModel

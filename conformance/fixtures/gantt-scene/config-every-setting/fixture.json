@@ -1,5 +1,5 @@
 {
-  "description": "Every gantt setting merfolk draws with, from the frontmatter (bar height and gap, the four paddings, numberSectionStyles, useWidth, titleTopMargin, tickInterval, topAxis), then an init directive whose nulls put barGap, rightPadding and topAxis back to their defaults, as Mermaid's getConfig shows; its numberSectionStyles under 1 and negative useWidth are clamped to 1, the nearer end of the ranges merfolk takes (MF2008 warnings), and its numeric axisFormat is ignored (MF2008), where Mermaid would take them as they are.",
+  "description": "Every gantt setting merfolk draws with, from the frontmatter (bar height and gap, the four paddings, numberSectionStyles, useWidth, titleTopMargin, tickInterval, topAxis), then an init directive whose nulls put barGap, rightPadding and topAxis back to their defaults, as Mermaid's getConfig shows; its numberSectionStyles under 1 and negative useWidth are clamped to 1, the nearer end of the ranges merfolk takes (MF2008 warnings; the chart is then as wide as its two paddings, its least), and its numeric axisFormat is ignored (MF2008), where Mermaid would take them as they are.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "provenance": "hand-written for merfolk",

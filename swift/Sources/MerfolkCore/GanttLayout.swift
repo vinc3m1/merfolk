@@ -375,7 +375,9 @@ enum GanttLayout {
         let m = metrics
         let tasks = model.tasks
         let n = tasks.count
-        let w = width
+        // At least as wide as the paddings (a `useWidth` below them would give the plot, the section
+        // rows and the bars negative widths; Mermaid draws such a chart inside out).
+        let w = max(width, m.leftPadding + m.rightPadding)
         // Not `at(schedule.tasks, …, nil)`, which converts the whole array to optionals for each task.
         let scheduled = schedule.tasks
         let starts = (0..<n).map { $0 < scheduled.count ? scheduled[$0].start : GanttSchedule.unset }

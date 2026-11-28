@@ -308,7 +308,9 @@ internal object GanttLayout {
         val m = metrics
         val tasks = model.tasks
         val n = tasks.size
-        val w = width
+        // At least as wide as the paddings (a `useWidth` below them would give the plot, the section
+        // rows and the bars negative widths; Mermaid draws such a chart inside out).
+        val w = maxOf(width, m.leftPadding + m.rightPadding)
         val starts = DoubleArray(n) { schedule.tasks.getOrNull(it)?.start ?: GanttSchedule.UNSET }
         val ends = DoubleArray(n) { schedule.tasks.getOrNull(it)?.end ?: GanttSchedule.UNSET }
         val renderEnds = DoubleArray(n) { schedule.tasks.getOrNull(it)?.renderEnd ?: Double.NaN }

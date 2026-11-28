@@ -63,6 +63,8 @@ Without an id, an edit in the middle of the text (an editor) is new content: the
 - iOS: a `Date` that is not a finite time is no clock, and describing a target never traps (`Int64(now)` saturates as Kotlin's `toLong()` does).
 - The scene cache weighs text by its length (one unit per 16 code units), so scenes with long labels count for what they hold; the parse cache holds 64 sources and at most 100,000 code units.
 - A scroll-view callback that UIKit makes while `MermaidUIView` is being deallocated no longer reads its owner.
+- A named font's key in the measurer fingerprint carries the name's length (`named:5:Inter`): spliced in as it was, a name with `;fontScale=…` in it could read as more of the fingerprint and share another measurer's cache entries.
+- The first source a fresh view is given is not new content for a zoom restored or set before it, as before.
 
 ## What did not change
 

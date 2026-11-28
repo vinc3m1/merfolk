@@ -24,7 +24,7 @@ Where it runs: **PR** is a pull request whose changed files need it (the stage m
 | Golden images, Android | the renderer (frozen scenes in `conformance/render/`) and the views, scene to pixels | PR (renderer, views, core, the goldens), main | ~6 alone, ~3 inside the Android job / 0 | `-Pmerfolk.recordGoldens` |
 | Golden images, iOS | the same on iOS 26.2 | PR (renderer, views, the goldens), main | 0 / ~3 inside the iOS job | `TEST_RUNNER_MERFOLK_RECORD_GOLDENS=1` |
 | Android modules | lint, JVM unit tests, publishing dry run | PR (Android code, Kotlin ABI), main | ~13 / 0 | edit the test |
-| Android instrumented tests | the views and the demo on an API 34 emulator | PR (Android code), main | ~12 / 0 | edit the test |
+| Android instrumented tests | the views and the demo on an API 34 emulator | PR (Android code), main | ~6 / 0 | edit the test |
 | iOS tests | Simulator builds (debug, release), MerfolkUIKitTests, the demo's UI tests | PR (iOS code), main | 0 / ~25 | edit the test |
 | fixture-diff report | nothing fails: before and after pictures of every changed fixture, for review | every pull request (report only when fixtures changed) | ~0.5 / 0 | none |
 | Benchmark | speed and memory, recorded as artifacts | nightly | ~10 + ~10 / 0 | none (docs/research/2026-11-22-performance.md) |
@@ -114,7 +114,7 @@ docker run --rm -v "$PWD":/src:ro swift:6.3.3-noble bash -c \
 
 ### Android instrumented tests
 
-`reactivecircus/android-emulator-runner` on Linux with KVM: API 34, the `aosp_atd` (Automated Test Device) x86_64 image, made for headless CI (no Play apps or background services), with the SwiftShader GPU and animations off. minSdk is 24, but ATD images start at API 30, and one API level keeps the job short. API 24 to 33 behaviour is not on CI: run the instrumented tests on an API 24 emulator before a release. The booted AVD's snapshot is cached (`actions/cache`), so later runs boot from it; bump the key's last number to rebuild it. The APKs are built before the emulator starts. `RenderPerfTest` (render timings to logcat, not a check) is left out on CI with `notClass`. On 2026-11-27 the 86 tests (30 in merfolk-android, 56 in the demo, the two `ZoomScreenshots` skipped unless asked for) passed on a local API 34 ATD emulator, headless with SwiftShader, in 1 min 47 s with a warm Gradle cache; they passed again on the integrated branch. Locally, on your own emulator:
+`reactivecircus/android-emulator-runner` on Linux with KVM: API 34, the `aosp_atd` (Automated Test Device) x86_64 image, made for headless CI (no Play apps or background services), with the SwiftShader GPU, animations off, a Pixel 6 screen (1080x2400 at 420 dpi, as on the local emulators; without a profile the AVD is 320x640 at 160 dpi and the gesture tests' touches miss the app's window) and a 3 GB data partition. minSdk is 24, but ATD images start at API 30, and one API level keeps the job short. API 24 to 33 behaviour is not on CI: run the instrumented tests on an API 24 emulator before a release. The job first deletes toolchains it never uses (.NET, GHC, Swift, CodeQL, PowerShell, Chromium, the Azure CLI: about 16 GB): the runner image leaves about 14 GB free, and after a cold Gradle build only 2.7 GB were left, too little for the emulator's data partition, so it never started. The emulator cold-boots every run (30 to 45 s, `-no-snapshot`): a cached snapshot is refused because the action rewrites the AVD's `config.ini` at each launch ("different AVD configuration"), so a cache would only add a 1.2 GB upload. The APKs are built before the emulator starts. `RenderPerfTest` (render timings to logcat, not a check) is left out on CI with `notClass`. On 2026-11-27 the 86 tests (30 in merfolk-android, 56 in the demo, the two `ZoomScreenshots` skipped unless asked for) passed on a local API 34 ATD emulator, headless with SwiftShader, in 1 min 47 s with a warm Gradle cache; they passed again on the integrated branch. On 2026-11-28 they passed on CI (ubuntu-latest, 2 cores): 85 tests, 30 and 55 without `RenderPerfTest`, in a 5 min 42 s job with a warm Gradle cache (the emulator step 4 min: SDK and AVD set-up, a 42 s boot, the tests 1 min 58 s); a cold Gradle cache adds about 5 min to the build. Locally, on your own emulator:
 
 ```sh
 cd kotlin && ANDROID_SERIAL=emulator-5600 ./gradlew :merfolk-android:connectedDebugAndroidTest :demo:connectedDebugAndroidTest
@@ -158,9 +158,9 @@ Estimates from local timings and the runners' usual speed; the first real runs w
 | A pull request on one family's core code (the typical one) | ~31: Kotlin core ~8, Swift core with the smoke's Swift half ~13, smoke inputs ~3, Android golden images ~6, the rest ~1 | 0 |
 | A pull request on shared core code | ~35 | 0 |
 | A pull request on fixtures only | ~22 (both core jobs, the fixture diff report) | 0 |
-| A pull request on the Android renderer | ~26 (Android modules with goldens ~13, instrumented tests ~12) | 0 |
+| A pull request on the Android renderer | ~20 (Android modules with goldens ~13, instrumented tests ~6) | 0 |
 | A pull request on the iOS renderer or views | ~1 | ~27 (builds ~6, UIKit and golden tests ~4, API dump ~3 to 6, demo UI tests ~10) |
-| A full run: every push to main, the weekly CI run (Mondays), `full-ci` | ~69 | ~28 |
+| A full run: every push to main, the weekly CI run (Mondays), `full-ci` | ~63 | ~28 |
 | The nightly workflow | ~130 | ~5 |
 
 The differential's nightly run and the deep Swift invariants run on Linux: on macOS they would have cost about 250 and 80 billed minutes a week more. The nightly pair (ci.yml's full run and nightly.yml) is about 200 Linux and 33 macOS minutes a night, the macOS ones nearly all the full CI run's iOS job.

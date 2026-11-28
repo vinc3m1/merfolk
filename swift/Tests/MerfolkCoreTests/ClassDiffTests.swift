@@ -7,7 +7,7 @@ import Testing
 // MERFOLK_CLASS_DIFF names a JSON-lines file of {source, verdict, db} records (Mermaid's verdict and
 // the class family's compact database projection, as tools/oracle records them). Writes each
 // disagreement to MERFOLK_CLASS_DIFF_OUT (or prints the count only).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ClassDiffTest.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/class/ClassDiffTest.kt.
 
 struct ClassDiffTests {
     @Test func againstMermaid() throws {

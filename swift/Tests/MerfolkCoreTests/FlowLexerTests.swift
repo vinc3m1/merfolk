@@ -1,7 +1,7 @@
 import Testing
 @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../FlowLexerTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/flowchart/FlowLexerTest.kt.
 struct FlowLexerTests {
     /// Token types and texts for `text`, which must end with "\n" as cleaned text does.
     private func lex(_ text: String) -> [String] {

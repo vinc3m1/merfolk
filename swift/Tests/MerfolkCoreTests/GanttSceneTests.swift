@@ -1,7 +1,7 @@
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../GanttSceneTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/gantt/GanttSceneTest.kt.
 // Gantt charts that cost the most to schedule and draw.
 struct GanttSceneTests {
     private func render(_ source: String) -> Bool {

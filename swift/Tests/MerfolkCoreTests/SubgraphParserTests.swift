@@ -3,7 +3,7 @@ import Testing
 
 // Subgraphs in the parser: Mermaid 12.2.0's FlowDB.addSubGraph rules. The conformance fixtures in
 // flowchart-subgraph/ pin the same rules against Mermaid's own database; these cover the corners.
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../SubgraphParserTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/flowchart/SubgraphParserTest.kt.
 struct SubgraphParserTests {
     private struct Missing: Error, CustomStringConvertible {
         let description: String

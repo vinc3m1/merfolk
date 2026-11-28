@@ -3,7 +3,7 @@
 // The user journey family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's journey database as tools/oracle/families.mjs
 // records it (sections, tasks with their section, score and people, actors, title, accessibility).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/JourneyConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/journey/JourneyConformance.kt.
 
 enum JourneyConformance {
     static let hooks = Hooks()

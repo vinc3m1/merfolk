@@ -3,7 +3,7 @@
 // The radar chart family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's radar database as tools/oracle/families.mjs records it
 // (axes, curves with their entries, options, the common texts).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/RadarConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/radar/RadarConformance.kt.
 
 enum RadarConformance {
     static let hooks = Hooks()

@@ -3,7 +3,7 @@
 // The pie chart family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's PieDB as tools/oracle/families.mjs records it
 // (sections with their labels and values, showData, the title and the accessibility texts). Port
-// changes line by line to kotlin/merfolk-core/src/test/.../conformance/PieConformance.kt.
+// changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/pie/PieConformance.kt.
 
 enum PieConformance {
     static let hooks = Hooks()

@@ -1,7 +1,7 @@
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../QuadrantSceneTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/quadrant/QuadrantSceneTest.kt.
 // The quadrant chart scene, where a fixture alone would not say what is wrong.
 struct QuadrantSceneTests {
     private struct Failure: Error, CustomStringConvertible {

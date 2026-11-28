@@ -1,7 +1,7 @@
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../XyChartSceneTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/xychart/XyChartSceneTest.kt.
 // The XY chart scene, where a fixture alone would not say what is wrong (or, for a chart too large for
 // scene.json, cannot be written).
 struct XyChartSceneTests {

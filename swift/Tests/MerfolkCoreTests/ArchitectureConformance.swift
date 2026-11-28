@@ -4,7 +4,7 @@
 // model, its element ids, and the comparison with Mermaid's ArchitectureDB as tools/oracle/families.mjs
 // records it (groups, services and junctions, edges with their sides, arrows and {group} modifiers, the
 // align hints, the settings the renderer reads, the title and the accessibility texts). Port changes
-// line by line to kotlin/merfolk-core/src/test/.../conformance/ArchitectureConformance.kt.
+// line by line to kotlin/merfolk-core/src/test/.../conformance/families/architecture/ArchitectureConformance.kt.
 
 enum ArchitectureConformance {
     static let hooks = Hooks()

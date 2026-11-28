@@ -1,7 +1,7 @@
 @_spi(Preview) @testable import MerfolkCore
 
 // The class family's conformance hooks (see FamilyConformance.swift).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ClassConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/class/ClassConformance.kt.
 //
 // `model.json` writes the model in Mermaid's field order. The `mermaidDb` comparison builds, from the
 // model, the projection tools/oracle/families.mjs records from Mermaid's ClassDB (`projectClass`, then

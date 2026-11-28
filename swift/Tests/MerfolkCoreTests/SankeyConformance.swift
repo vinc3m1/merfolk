@@ -4,7 +4,7 @@
 // ids, and the comparison with Mermaid's sankey database and drawing as tools/oracle/families.mjs records
 // them (nodes, links with their values, the `sankey:` settings, and the node boxes, link paths, colours
 // and label anchors Mermaid's renderer drew, number for number).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/SankeyConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/sankey/SankeyConformance.kt.
 
 enum SankeyConformance {
     static let hooks = Hooks()

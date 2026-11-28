@@ -4,7 +4,7 @@ import Foundation
 // The kanban board family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's kanban database as tools/oracle/families.mjs records
 // it: getData()'s nodes (each column, then every card whose column has its id), getSections() and the
-// `kanban:` settings. Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/KanbanConformance.kt.
+// `kanban:` settings. Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/kanban/KanbanConformance.kt.
 
 enum KanbanConformance {
     static let hooks = Hooks()

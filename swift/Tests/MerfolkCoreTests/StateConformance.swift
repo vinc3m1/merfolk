@@ -3,7 +3,7 @@
 // The state family's conformance hooks (see FamilyConformance.swift): `model.json`, the scene's element
 // ids, and the comparison with Mermaid's database, whose projection (tools/oracle/families.mjs,
 // projectState) records getData()'s nodes and edges, the classDefs, the links and the direction.
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/StateConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/state/StateConformance.kt.
 
 enum StateConformance {
     static let hooks = StateHooks()

@@ -2,7 +2,7 @@
 
 // The sequence family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's database (tools/oracle/families.mjs, projectSequence).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/SequenceConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/sequence/SequenceConformance.kt.
 
 struct SequenceConformance: FamilyConformance {
     var family: any DiagramFamily.Type { SequenceFamily.self }

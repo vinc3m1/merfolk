@@ -1,7 +1,7 @@
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../C4SceneTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/c4/C4SceneTest.kt.
 // The C4 diagram scene, where a fixture alone would not say what is wrong.
 struct C4SceneTests {
     private struct Failure: Error, CustomStringConvertible {

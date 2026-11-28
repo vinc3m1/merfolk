@@ -1,7 +1,7 @@
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../FlowParserTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/flowchart/FlowParserTest.kt.
 struct FlowParserTests {
     private struct NoModel: Error, CustomStringConvertible {
         let description: String

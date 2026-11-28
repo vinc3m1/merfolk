@@ -1,7 +1,7 @@
 @_spi(Preview) @testable import MerfolkCore
 
 // The git graph family's conformance hooks (see FamilyConformance.swift).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/GitGraphConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/gitgraph/GitGraphConformance.kt.
 //
 // `model.json` writes the model in Mermaid's field order. The `mermaidDb` comparison builds, from the
 // model, the projection tools/oracle/families.mjs records from Mermaid's git graph database

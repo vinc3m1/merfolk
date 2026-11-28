@@ -3,7 +3,7 @@
 // The requirement diagram family's conformance hooks (see FamilyConformance.swift): its `model.json`
 // model, its element ids, and the comparison with Mermaid's RequirementDB as tools/oracle/families.mjs
 // records it (requirements, elements, relationships, classDefs, direction, accessibility). Port
-// changes line by line to kotlin/merfolk-core/src/test/.../conformance/RequirementConformance.kt.
+// changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/requirement/RequirementConformance.kt.
 
 enum RequirementConformance {
     static let hooks = Hooks()

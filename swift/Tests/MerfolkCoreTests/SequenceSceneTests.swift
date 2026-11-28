@@ -1,7 +1,7 @@
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../SequenceSceneTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/sequence/SequenceSceneTest.kt.
 // The sequence diagram scene, where a fixture alone would not say what is wrong.
 struct SequenceSceneTests {
     private struct Failure: Error, CustomStringConvertible {

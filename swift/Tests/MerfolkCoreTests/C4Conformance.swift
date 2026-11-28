@@ -3,7 +3,7 @@
 // The C4 diagram family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's C4 database as tools/oracle/families.mjs records it
 // (every element, boundary and relationship key by key, the title, accDescr, the C4 type and the row
-// counts). Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/C4Conformance.kt.
+// counts). Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/c4/C4Conformance.kt.
 
 enum C4Conformance {
     static let hooks = Hooks()

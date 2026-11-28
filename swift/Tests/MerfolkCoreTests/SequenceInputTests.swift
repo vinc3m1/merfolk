@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
-// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../SequenceInputTest.kt.
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/sequence/SequenceInputTest.kt.
 // Hostile sequence diagram input: JSON nested deep, and one statement with many keys.
 struct SequenceInputTests {
     private struct Failure: Error, CustomStringConvertible {

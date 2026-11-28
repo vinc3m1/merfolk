@@ -3,7 +3,7 @@
 // The timeline family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's timeline DB as tools/oracle/families.mjs records it
 // (the direction, sections, tasks with their section and events, title and accessibility fields).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/TimelineConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/timeline/TimelineConformance.kt.
 
 enum TimelineConformance {
     static let hooks = Hooks()

@@ -3,7 +3,7 @@
 // The quadrant chart family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's quadrant database as tools/oracle/families.mjs records
 // it (title, quadrant and axis labels, points with their class, coordinates and styles, classDefs).
-// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/QuadrantConformance.kt.
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/quadrant/QuadrantConformance.kt.
 
 enum QuadrantConformance {
     static let hooks = Hooks()

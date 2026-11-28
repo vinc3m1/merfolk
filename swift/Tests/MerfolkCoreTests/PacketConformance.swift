@@ -3,7 +3,7 @@
 // The packet diagram family's conformance hooks (see FamilyConformance.swift): its `model.json` model,
 // its element ids, and the comparison with Mermaid's PacketDB as tools/oracle/families.mjs records it
 // (the rows of pieces, the settings the renderer reads, the title and the accessibility texts). Port
-// changes line by line to kotlin/merfolk-core/src/test/.../conformance/PacketConformance.kt.
+// changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/packet/PacketConformance.kt.
 
 enum PacketConformance {
     static let hooks = Hooks()

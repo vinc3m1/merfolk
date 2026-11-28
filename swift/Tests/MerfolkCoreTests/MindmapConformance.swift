@@ -3,7 +3,7 @@
 // The mindmap family's conformance hooks (see FamilyConformance.swift): its `model.json` model, its
 // element ids, and the comparison with Mermaid's MindmapDB as tools/oracle/families.mjs records it
 // (each node's counter id, id, description, type, level, parent, section, icon and class). Port
-// changes line by line to kotlin/merfolk-core/src/test/.../conformance/MindmapConformance.kt.
+// changes line by line to kotlin/merfolk-core/src/test/.../conformance/families/mindmap/MindmapConformance.kt.
 
 enum MindmapConformance {
     static let hooks = Hooks()

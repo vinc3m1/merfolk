@@ -223,7 +223,7 @@ class StreamingSessionTest {
         assertTrue(r.diagnostics.isEmpty() && r.heldBack.isEmpty())
         val final = render(session.update("info\n", true))
         assertNull(final.model)
-        assertEquals(listOf(DiagnosticCode.NOT_A_FLOWCHART), final.diagnostics.map { it.code })
+        assertEquals(listOf(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE), final.diagnostics.map { it.code })
     }
 
     @Test

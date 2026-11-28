@@ -229,7 +229,7 @@ struct StreamingSessionTests {
         #expect(r.diagnostics.isEmpty && r.heldBack.isEmpty)
         let final = try render(session.update("info\n", isFinal: true))
         #expect(final.model == nil)
-        #expect(final.diagnostics.map(\.code) == [.notAFlowchart])
+        #expect(final.diagnostics.map(\.code) == [.unknownDiagramType])
     }
 
     @Test func aRepeatIsUnchangedAndFinalAlwaysRendersOnce() throws {

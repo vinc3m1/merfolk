@@ -476,7 +476,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public var description: Swift::String {
     get
   }
-  public static let notAFlowchart: MerfolkCore::DiagnosticCode
+  public static let unknownDiagramType: MerfolkCore::DiagnosticCode
   public static let invalidDirection: MerfolkCore::DiagnosticCode
   public static let unexpectedToken: MerfolkCore::DiagnosticCode
   public static let unrecognizedText: MerfolkCore::DiagnosticCode

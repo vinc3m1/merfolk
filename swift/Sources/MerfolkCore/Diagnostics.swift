@@ -29,11 +29,11 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
 
     public var description: String { code }
 
-    /// The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
-    /// 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support yet,
-    /// which the message names (`Info diagrams are not supported yet (Mermaid diagram type 'info')`).
-    /// The name is from when flowcharts were the only family.
-    public static let notAFlowchart = DiagnosticCode("MF1001")
+    /// The source is not a diagram merfolk draws: an empty source, no Mermaid diagram type at all
+    /// (`Unknown diagram type; …; found 'foo'`), a malformed flowchart header (`graphs TD`), or the
+    /// header of a diagram type merfolk does not support yet, which the message names (`Info diagrams
+    /// are not supported yet (Mermaid diagram type 'info')`).
+    public static let unknownDiagramType = DiagnosticCode("MF1001")
 
     /// The header's direction is not one Mermaid knows.
     public static let invalidDirection = DiagnosticCode("MF1002")
@@ -125,7 +125,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
 
     /// Every code: the shared ones in registry order, then each family's own.
     public static let all: [DiagnosticCode] = [
-        notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
+        unknownDiagramType, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unknownShape, invalidShapeData, invalidFrontmatter, linkStyleOutOfRange,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, ignoredConfig, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,

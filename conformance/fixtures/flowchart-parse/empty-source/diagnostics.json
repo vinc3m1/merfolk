@@ -2,7 +2,7 @@
   "lenient": [
     {
       "code": "MF1001",
-      "message": "Expected a 'flowchart' or 'graph' header; the source is empty",
+      "message": "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'",
       "range": {
         "end": 0,
         "endColumn": 1,
@@ -17,7 +17,7 @@
   "strict": [
     {
       "code": "MF1001",
-      "message": "Expected a 'flowchart' or 'graph' header; the source is empty",
+      "message": "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'",
       "range": {
         "end": 0,
         "endColumn": 1,

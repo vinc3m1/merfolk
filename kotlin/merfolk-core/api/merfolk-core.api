@@ -450,7 +450,6 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getINVALID_STYLE_VALUE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_THEME_COLOR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getLINK_STYLE_OUT_OF_RANGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
-	public final fun getNOT_A_FLOWCHART ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getREJECTED_BY_MERMAID ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSOURCE_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSUBGRAPHS_TOO_DEEP ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -462,6 +461,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getTOO_MANY_NODES ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getTOO_MANY_SUBGRAPHS ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNEXPECTED_TOKEN ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getUNKNOWN_DIAGRAM_TYPE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNKNOWN_SHAPE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNRECOGNIZED_TEXT ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNSUPPORTED_EDGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;

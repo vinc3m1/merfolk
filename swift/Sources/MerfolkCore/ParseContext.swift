@@ -201,7 +201,7 @@ class ParseContext: ProblemSink {
         // parity: a family's display name, ASCII.
         let message = name.prefix(1).uppercased() + name.dropFirst() +
             " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
-        fatal(.notAFlowchart, message, 0, end, true)
+        fatal(.unknownDiagramType, message, 0, end, true)
         return result(nil)
     }
 

@@ -8,16 +8,16 @@
 
 enum Families {
     /// Parses `source`: the source length limit, Mermaid's preprocessing, Mermaid's detectType, then
-    /// the family's parser. A source no detector matches goes to the flowchart parser, whose `MF1001`
-    /// ("Expected a 'flowchart' or 'graph' header") it has always reported; a diagram type merfolk has
-    /// no family for is an `MF1001` naming it. Nil when an index was out of range (Kotlin throws there;
+    /// the family's parser. A source no detector matches goes to the flowchart parser, which reports
+    /// it as an `MF1001` unknown diagram type (Mermaid's `UnknownDiagramError`) unless it is a
+    /// flowchart after all; a diagram type merfolk has no family for is an `MF1001` naming it. Nil when an index was out of range (Kotlin throws there;
     /// `Merfolk.parse` reports the same MF9001).
     static func parse(_ text: String, _ mode: ParseMode, _ limits: Limits, _ control: Control) -> ParseResult? {
         let source = Array(text.utf16)
         if let tooLong = ParseContext.sourceTooLong(source, limits) { return tooLong }
         let src = MermaidSource(source)
         guard let detected = DiagramDetector.detect(src.detectionText, src.text) else {
-            return flowchart(source, mode, limits, control, src)
+            return flowchart(source, mode, limits, control, src, detected: false)
         }
         let result: ParseResult
         let context: ParseContext
@@ -93,8 +93,10 @@ enum Families {
         return context.faulted ? nil : result
     }
 
-    private static func flowchart(_ source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, _ src: MermaidSource) -> ParseResult? {
-        let parser = FlowParser(units: source, mode, limits, control, prepared: src)
+    private static func flowchart(
+        _ source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, _ src: MermaidSource, detected: Bool = true
+    ) -> ParseResult? {
+        let parser = FlowParser(units: source, mode, limits, control, prepared: src, detected: detected)
         let result = parser.parse()
         return parser.faulted ? nil : result
     }

@@ -219,7 +219,7 @@ struct RenderPipelineTests {
             Issue.record("not failed")
             return
         }
-        #expect(diagnostics.first?.code == .notAFlowchart)
+        #expect(diagnostics.first?.code == .unknownDiagramType)
     }
 
     @Test func aFailureKeepsTheLastGoodDiagram() throws {

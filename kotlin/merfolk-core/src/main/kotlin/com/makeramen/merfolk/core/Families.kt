@@ -11,15 +11,15 @@ package com.makeramen.merfolk.core
 internal object Families {
     /**
      * Parses [source]: the source length limit, Mermaid's preprocessing, Mermaid's detectType, then
-     * the family's parser. A source no detector matches goes to the flowchart parser, whose `MF1001`
-     * ("Expected a 'flowchart' or 'graph' header") it has always reported; a diagram type merfolk has
-     * no family for is an `MF1001` naming it.
+     * the family's parser. A source no detector matches goes to the flowchart parser, which reports
+     * it as an `MF1001` unknown diagram type (Mermaid's `UnknownDiagramError`) unless it is a
+     * flowchart after all; a diagram type merfolk has no family for is an `MF1001` naming it.
      */
     fun parse(source: String, mode: ParseMode, limits: Limits, control: Control): ParseResult {
         ParseContext.sourceTooLong(source, limits)?.let { return it }
         val src = MermaidSource(source)
         val detected = DiagramDetector.detect(src.detectionText, src.text)
-            ?: return FlowParser(source, mode, limits, control, src).parse()
+            ?: return FlowParser(source, mode, limits, control, src, detected = false).parse()
         return when (detected.family) {
             DiagramFamily.FLOWCHART -> FlowParser(source, mode, limits, control, src).parse()
             DiagramFamily.SEQUENCE -> SequenceFamily.parse(ParseContext(source, mode, limits, control, src, detected))

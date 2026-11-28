@@ -99,7 +99,7 @@ class RenderPipelineTest {
     fun anErrorFails() {
         val result = render("info\n")
         result as RenderResult.Failed
-        assertEquals(DiagnosticCode.NOT_A_FLOWCHART, result.diagnostics.first().code)
+        assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, result.diagnostics.first().code)
     }
 
     @Test

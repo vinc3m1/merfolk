@@ -69,13 +69,22 @@ struct DiagramDetectorTests {
         #expect(result.model == nil)
         #expect(result.diagnostics.count == 1)
         let d = try #require(result.diagnostics.first)
-        #expect(d.code == .notAFlowchart)
+        #expect(d.code == .unknownDiagramType)
         #expect(d.severity == .error)
         #expect(d.message == "Info diagrams are not supported yet (Mermaid diagram type 'info')")
         #expect(d.range.start == 0)
         #expect(d.range.end == 4)
-        // No detector: the flowchart parser's message, as before families.
-        #expect(Merfolk().parse("flow TD\nA").diagnostics.first?.message == "Expected a 'flowchart' or 'graph' header; found 'flow TD'")
+        // No detector: an unknown diagram type, or an empty source; neither is called a flowchart.
+        #expect(
+            Merfolk().parse("flow TD\nA").diagnostics.first?.message
+                == "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'flow TD'"
+        )
+        #expect(
+            Merfolk().parse("  \n").diagnostics.first?.message
+                == "The source is empty; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'"
+        )
+        // Mermaid reads `graphs` as a flowchart (a prefix), whose header is then malformed.
+        #expect(Merfolk().parse("graphs TD\nA").diagnostics.first?.message == "Expected a 'flowchart' or 'graph' header; found 'graphs TD'")
     }
 
     @Test func everyMermaidDetectorHasAName() {

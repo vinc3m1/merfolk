@@ -56,8 +56,8 @@
     "w320": "6c649360614a56d3"
   },
   "docs-syntax-gantt-002": {
-    "unbounded": "47675417e855bfbc",
-    "w320": "1080cf07855678a2"
+    "unbounded": "38ed17969d319f19",
+    "w320": "574afcbeabfbfcfe"
   },
   "docs-syntax-gantt-003": {
     "unbounded": "1cb96d62648cab90",
@@ -96,8 +96,8 @@
     "w320": "fa353d4ca74a22c9"
   },
   "e2e-gantt-nightly-check-handle-multiline-section-titles-with-different-line-breaks": {
-    "unbounded": "6dd1224939104212",
-    "w320": "649ece4f745b9119"
+    "unbounded": "db8793caa8d9de43",
+    "w320": "e4cedca4daf5c8c5"
   },
   "e2e-gantt-nightly-check-should-default-to-showing-today-marker": {
     "unbounded": "1bacf95c0858de70",
@@ -260,8 +260,8 @@
     "w320": "386a210fb60dbbe8"
   },
   "e2e-gantt-visual-check-dark-theme": {
-    "unbounded": "6c128f2ec9c713d7",
-    "w320": "36e71b3f8084e789"
+    "unbounded": "61b7ee352a10bb92",
+    "w320": "62db9c1949ca1798"
   },
   "e2e-gantt-visual-check-redux-color-theme": {
     "unbounded": "bb787557203a95f8",
@@ -276,8 +276,8 @@
     "w320": "a024eba8bbef1b5c"
   },
   "platform-showcase-base-005": {
-    "unbounded": "fc07a038d92c4137",
-    "w320": "3da70a951e5ddd75"
+    "unbounded": "a23972388c808ba7",
+    "w320": "43a6da801f996a17"
   },
   "spec-gantt-001": {
     "unbounded": "7f0889927547c9b8",

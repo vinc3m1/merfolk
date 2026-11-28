@@ -1,0 +1,474 @@
+{
+  "demo-block-001": {
+    "unbounded": "7e7c254126f4c0e2",
+    "w320": "4e158ef43e9beda9"
+  },
+  "demo-block-002": {
+    "unbounded": "014ea72385ec70bd",
+    "w320": "7ea0b953227e5198"
+  },
+  "demo-block-003": {
+    "unbounded": "dc720fba45acf196",
+    "w320": "2e5b3e4d15242767"
+  },
+  "demo-block-004": {
+    "unbounded": "93e8521fbb462545",
+    "w320": "93e8521fbb462545"
+  },
+  "demo-block-005": {
+    "unbounded": "d1425f123f5cd2f9",
+    "w320": "d1425f123f5cd2f9"
+  },
+  "demo-block-006": {
+    "unbounded": "4cc36bd1367d1524",
+    "w320": "4cc36bd1367d1524"
+  },
+  "demo-block-007": {
+    "unbounded": "c3e9b675c3183097",
+    "w320": "c3e9b675c3183097"
+  },
+  "demo-block-009": {
+    "unbounded": "9380a5307454d9d7",
+    "w320": "9380a5307454d9d7"
+  },
+  "demo-block-010": {
+    "unbounded": "9c916f5e37336a67",
+    "w320": "9c916f5e37336a67"
+  },
+  "demo-block-011": {
+    "unbounded": "438f8196b4e1c3be",
+    "w320": "438f8196b4e1c3be"
+  },
+  "demo-block-012": {
+    "unbounded": "3cbca9b568709ff3",
+    "w320": "3cbca9b568709ff3"
+  },
+  "docs-syntax-block-001": {
+    "unbounded": "4acc8b992a92f53b",
+    "w320": "f0078eb8515064ad"
+  },
+  "docs-syntax-block-002": {
+    "unbounded": "e42b950a16f9943e",
+    "w320": "e42b950a16f9943e"
+  },
+  "docs-syntax-block-003": {
+    "unbounded": "f6bbbd10f1c9e026",
+    "w320": "f6bbbd10f1c9e026"
+  },
+  "docs-syntax-block-004": {
+    "unbounded": "86e58e48a40d65c7",
+    "w320": "86e58e48a40d65c7"
+  },
+  "docs-syntax-block-005": {
+    "unbounded": "c6ffdf595a0ccb46",
+    "w320": "c6ffdf595a0ccb46"
+  },
+  "docs-syntax-block-006": {
+    "unbounded": "4a34b1a98a8e938e",
+    "w320": "4a34b1a98a8e938e"
+  },
+  "docs-syntax-block-007": {
+    "unbounded": "90bf87ac301ca270",
+    "w320": "90bf87ac301ca270"
+  },
+  "docs-syntax-block-008": {
+    "unbounded": "d4da4676daaf4a33",
+    "w320": "d4da4676daaf4a33"
+  },
+  "docs-syntax-block-009": {
+    "unbounded": "d294cda21f0cfeb2",
+    "w320": "d294cda21f0cfeb2"
+  },
+  "docs-syntax-block-010": {
+    "unbounded": "8cc1d1c20d68a236",
+    "w320": "8cc1d1c20d68a236"
+  },
+  "docs-syntax-block-011": {
+    "unbounded": "5a0e95603126cfd9",
+    "w320": "5a0e95603126cfd9"
+  },
+  "docs-syntax-block-012": {
+    "unbounded": "c9aacc154aaaee15",
+    "w320": "c9aacc154aaaee15"
+  },
+  "docs-syntax-block-013": {
+    "unbounded": "d874e8c367204171",
+    "w320": "d874e8c367204171"
+  },
+  "docs-syntax-block-014": {
+    "unbounded": "2a856701941d9f5c",
+    "w320": "2a856701941d9f5c"
+  },
+  "docs-syntax-block-015": {
+    "unbounded": "bc108cc69ee2b6ba",
+    "w320": "bc108cc69ee2b6ba"
+  },
+  "docs-syntax-block-016": {
+    "unbounded": "286cad755fd45a06",
+    "w320": "6a248cf41d7c1f2a"
+  },
+  "docs-syntax-block-017": {
+    "unbounded": "a4eaad864eb8ab5f",
+    "w320": "a4eaad864eb8ab5f"
+  },
+  "docs-syntax-block-018": {
+    "unbounded": "46f9ad90ee9ccaf9",
+    "w320": "223efeb0752fac82"
+  },
+  "docs-syntax-block-019": {
+    "unbounded": "d20d06f497eba36c",
+    "w320": "d20d06f497eba36c"
+  },
+  "docs-syntax-block-020": {
+    "unbounded": "104592240c943c60",
+    "w320": "104592240c943c60"
+  },
+  "docs-syntax-block-021": {
+    "unbounded": "98290106155ad87a",
+    "w320": "98290106155ad87a"
+  },
+  "docs-syntax-block-022": {
+    "unbounded": "c20d8f3e3cd64f09",
+    "w320": "c20d8f3e3cd64f09"
+  },
+  "docs-syntax-block-023": {
+    "unbounded": "88d73f7ab4b9e467",
+    "w320": "42b86a63d57706af"
+  },
+  "docs-syntax-block-024": {
+    "unbounded": "975951f571626d4b",
+    "w320": "975951f571626d4b"
+  },
+  "docs-syntax-block-025": {
+    "unbounded": "6c42f1bb0c381070",
+    "w320": "6c42f1bb0c381070"
+  },
+  "docs-syntax-block-026": {
+    "unbounded": "a6eb7ac0b6bd97b0",
+    "w320": "a6eb7ac0b6bd97b0"
+  },
+  "docs-syntax-block-027": {
+    "unbounded": "8536ee85322a079a",
+    "w320": "82ff2b61029d80a6"
+  },
+  "docs-syntax-block-028": {
+    "unbounded": "94eb17fb352f1e85",
+    "w320": "94eb17fb352f1e85"
+  },
+  "docs-syntax-block-029": {
+    "unbounded": "e22d529603788250",
+    "w320": "e22d529603788250"
+  },
+  "docs-syntax-block-030": {
+    "unbounded": "dde4624d01002cee",
+    "w320": "dde4624d01002cee"
+  },
+  "e2e-block-nightly-check-block-arrow-should-span-multiple-columns-when-widthincolumns-is-se": {
+    "unbounded": "12ce7b45969f04f7",
+    "w320": "c7024aca57666b3d"
+  },
+  "e2e-block-nightly-check-block-in-the-middle-with-space-on-each-side": {
+    "unbounded": "e1d097d131f558cf",
+    "w320": "e1d097d131f558cf"
+  },
+  "e2e-block-nightly-check-block-should-overflow-if-too-wide-for-columns": {
+    "unbounded": "1faec470e0b16d44",
+    "w320": "1faec470e0b16d44"
+  },
+  "e2e-block-nightly-check-block-sizes-for-regular-blocks": {
+    "unbounded": "a080456bd59196a7",
+    "w320": "a080456bd59196a7"
+  },
+  "e2e-block-nightly-check-block-types-1-square-rounded-and-circle": {
+    "unbounded": "bb557053f06736e0",
+    "w320": "bb557053f06736e0"
+  },
+  "e2e-block-nightly-check-block-types-2-odd-diamond-and-hexagon": {
+    "unbounded": "188772ebbc4bf0d1",
+    "w320": "7a6a3aa05d0b87a8"
+  },
+  "e2e-block-nightly-check-block-types-3-stadium": {
+    "unbounded": "b2e2781ced38aea5",
+    "w320": "b2e2781ced38aea5"
+  },
+  "e2e-block-nightly-check-block-types-4-lean-right-lean-left-trapezoid-and-inv-trapezoid": {
+    "unbounded": "6f077c5ffc8bf8b4",
+    "w320": "ca5427c782ff800b"
+  },
+  "e2e-block-nightly-check-composite-block-with-a-set-width-f-should-use-the-available-space": {
+    "unbounded": "5872cdbfa725f792",
+    "w320": "5872cdbfa725f792"
+  },
+  "e2e-block-nightly-check-edge-without-arrow-syntax-should-render-with-no-arrowheads": {
+    "unbounded": "7cfeea4c23da5aed",
+    "w320": "7cfeea4c23da5aed"
+  },
+  "e2e-block-nightly-check-edges-should-handle-labels": {
+    "unbounded": "b415415d0e3334d9",
+    "w320": "b415415d0e3334d9"
+  },
+  "e2e-block-nightly-check-should-align-block-widths-and-handle-columns-statement-in-sub-bloc": {
+    "unbounded": "7bfb3fcdea0ad061",
+    "w320": "7bfb3fcdea0ad061"
+  },
+  "e2e-block-nightly-check-should-align-block-widths-and-handle-columns-statements-in-deeper": {
+    "unbounded": "419ca223f8543128",
+    "w320": "419ca223f8543128"
+  },
+  "e2e-block-nightly-check-should-calculate-the-block-widths": {
+    "unbounded": "76a75baebfbd7354",
+    "w320": "e634002536ac6062"
+  },
+  "e2e-block-nightly-check-should-handle-block-arrows-and-spece-statements": {
+    "unbounded": "0331ad5496681537",
+    "w320": "0331ad5496681537"
+  },
+  "e2e-block-nightly-check-should-handle-block-arrows-in-different-directions": {
+    "unbounded": "d454d98e4796e96a",
+    "w320": "d454d98e4796e96a"
+  },
+  "e2e-block-nightly-check-should-handle-columns-statement-in-sub-blocks": {
+    "unbounded": "f2f0c2ec4045c2e5",
+    "w320": "d29486c6dfc89098"
+  },
+  "e2e-block-nightly-check-should-handle-different-types-of-edges": {
+    "unbounded": "c1f92a1626598851",
+    "w320": "c1f92a1626598851"
+  },
+  "e2e-block-nightly-check-should-handle-edges-from-composite-blocks": {
+    "unbounded": "b2d1a18d694118ef",
+    "w320": "b2d1a18d694118ef"
+  },
+  "e2e-block-nightly-check-should-handle-edges-to-composite-blocks": {
+    "unbounded": "84e2384f6627271d",
+    "w320": "84e2384f6627271d"
+  },
+  "e2e-block-nightly-check-should-handle-sub-blocks-without-columns-statements": {
+    "unbounded": "f2441c283fd8ac67",
+    "w320": "f2441c283fd8ac67"
+  },
+  "e2e-block-nightly-check-should-render-all-arrow-types-in-9-columns-grid": {
+    "unbounded": "116ee7fab8876e7e",
+    "w320": "9cd01f96f5d8587a"
+  },
+  "e2e-block-nightly-check-should-style-statements-and-class-statements": {
+    "unbounded": "bc7f4a847f7bae30",
+    "w320": "bc7f4a847f7bae30"
+  },
+  "e2e-block-nightly-check-sizing-it-should-be-possible-to-make-a-block-wider": {
+    "unbounded": "15f1d9b971d4a1b4",
+    "w320": "15f1d9b971d4a1b4"
+  },
+  "e2e-block-nightly-check-sizing-it-should-be-possible-to-make-a-composite-block-wider": {
+    "unbounded": "066d5c947cd3879a",
+    "w320": "066d5c947cd3879a"
+  },
+  "e2e-block-nightly-check-width-alignment-blocks-should-be-equal-in-width": {
+    "unbounded": "4cafa9e92ed2e4df",
+    "w320": "c8b3bbd3a9bf07a1"
+  },
+  "e2e-block-nightly-check-width-alignment-c-should-be-as-wide-as-the-composite-block": {
+    "unbounded": "6060d3fc79b8aa99",
+    "w320": "0208dd4b52cf13b0"
+  },
+  "e2e-block-nightly-check-width-alignment-d-and-e-should-share-available-space": {
+    "unbounded": "2de46078549e6567",
+    "w320": "b695145bb9515a48"
+  },
+  "e2e-block-pr-check-composite-block-with-a-set-width-f-and-g-should-split-the-available-spa": {
+    "unbounded": "ddc73453124f2db4",
+    "w320": "ddc73453124f2db4"
+  },
+  "e2e-block-pr-check-hexagon-shape-block-should-span-correctly": {
+    "unbounded": "af6ad06a443e396a",
+    "w320": "64b420b6a891b81d"
+  },
+  "e2e-block-pr-check-look-neo-with-the-neo-dark-theme": {
+    "unbounded": "d3f41a1db015a244",
+    "w320": "f1d7ce94a3ef8400"
+  },
+  "e2e-block-pr-check-mixed-column-spans-should-not-shrink-column-widths-issue-7503": {
+    "unbounded": "c5def28152f80447",
+    "w320": "52590808ac6be3ea"
+  },
+  "e2e-block-pr-check-nested-blocks-spanning-columns-should-not-overlap-issue-5706": {
+    "unbounded": "a63b4ae805ed4a6e",
+    "w320": "55d7104e4182c91d"
+  },
+  "e2e-block-pr-check-rows-with-different-heights-should-not-overlap": {
+    "unbounded": "c0e94d82a3ca4a25",
+    "w320": "c0e94d82a3ca4a25"
+  },
+  "e2e-block-pr-check-should-align-block-widths-and-handle-columns-statements-in-deeper-sub-b": {
+    "unbounded": "5c059ad9f464add2",
+    "w320": "6303aa61c3ae7b97"
+  },
+  "e2e-block-pr-check-should-handle-edges-from-blocks-in-sub-blocks-to-other-blocks": {
+    "unbounded": "aaabafcb443e5763",
+    "w320": "aaabafcb443e5763"
+  },
+  "e2e-block-pr-check-space-and-an-edge": {
+    "unbounded": "4af918438390eda7",
+    "w320": "4af918438390eda7"
+  },
+  "e2e-block-visual-check-composites-redux-color-theme": {
+    "unbounded": "dc8a5cd7dd3ddc92",
+    "w320": "dc8a5cd7dd3ddc92"
+  },
+  "e2e-block-visual-check-flat-redux-color-theme": {
+    "unbounded": "b438fd4e66a90835",
+    "w320": "b438fd4e66a90835"
+  },
+  "e2e-block-visual-check-nested-redux-color-theme": {
+    "unbounded": "a0ac17eeda04af41",
+    "w320": "a0ac17eeda04af41"
+  },
+  "e2e-block-visual-check-shapes-inside-a-container-redux-color-theme": {
+    "unbounded": "bcb3fff473bd28b2",
+    "w320": "0fe5982c7ac9ffd5"
+  },
+  "e2e-block-visual-check-user-styled-redux-color-theme": {
+    "unbounded": "bca4c91ef2b9ec0b",
+    "w320": "bca4c91ef2b9ec0b"
+  },
+  "e2e-platform-dev-diagrams-layout-tests-block-diagrams-test1": {
+    "unbounded": "9635993017f8d300",
+    "w320": "ba9aa19b1b551df0"
+  },
+  "e2e-platform-dev-diagrams-layout-tests-block-diagrams-test2": {
+    "unbounded": "c4e7ba03d5fa759b",
+    "w320": "e76b0d67cccf526e"
+  },
+  "e2e-platform-dev-diagrams-layout-tests-block-diagrams-test3": {
+    "unbounded": "7d9a04f23a148d2e",
+    "w320": "7d9a04f23a148d2e"
+  },
+  "e2e-platform-dev-diagrams-layout-tests-block-diagrams-test4": {
+    "unbounded": "107757980b27dd4f",
+    "w320": "ebfa7bcaba9b9c21"
+  },
+  "spec-block-001": {
+    "unbounded": "8d17d994f1239cd5",
+    "w320": "8d17d994f1239cd5"
+  },
+  "spec-block-002": {
+    "unbounded": "be9c2d632b21d5a7",
+    "w320": "be9c2d632b21d5a7"
+  },
+  "spec-block-003": {
+    "unbounded": "c9aad757f63aefc3",
+    "w320": "c9aad757f63aefc3"
+  },
+  "spec-block-004": {
+    "unbounded": "80aa45514fffd378",
+    "w320": "80aa45514fffd378"
+  },
+  "spec-block-005": {
+    "unbounded": "03ef314acf61d31d",
+    "w320": "03ef314acf61d31d"
+  },
+  "spec-block-006": {
+    "unbounded": "52d81df61b8b8186",
+    "w320": "52d81df61b8b8186"
+  },
+  "spec-block-007": {
+    "unbounded": "6e04e8a7ad211ad4",
+    "w320": "6e04e8a7ad211ad4"
+  },
+  "spec-block-008": {
+    "unbounded": "fe5a34b90e3d1e78",
+    "w320": "fe5a34b90e3d1e78"
+  },
+  "spec-block-009": {
+    "unbounded": "2c87e3e6b1eecbc1",
+    "w320": "2c87e3e6b1eecbc1"
+  },
+  "spec-block-010": {
+    "unbounded": "7a403e2f4cee25c8",
+    "w320": "7a403e2f4cee25c8"
+  },
+  "spec-block-011": {
+    "unbounded": "0e7246b4fc5b47c0",
+    "w320": "0e7246b4fc5b47c0"
+  },
+  "spec-block-012": {
+    "unbounded": "0e8e06eda2358487",
+    "w320": "0e8e06eda2358487"
+  },
+  "spec-block-013": {
+    "unbounded": "323981f450893156",
+    "w320": "323981f450893156"
+  },
+  "spec-block-014": {
+    "unbounded": "5fe7bb8514afdbd8",
+    "w320": "5fe7bb8514afdbd8"
+  },
+  "spec-block-015": {
+    "unbounded": "ba3c8fd234ee5782",
+    "w320": "ba3c8fd234ee5782"
+  },
+  "spec-block-016": {
+    "unbounded": "0321271a269ff65d",
+    "w320": "0321271a269ff65d"
+  },
+  "spec-block-017": {
+    "unbounded": "95608f03d4850133",
+    "w320": "95608f03d4850133"
+  },
+  "spec-block-018": {
+    "unbounded": "4f9246759c9501db",
+    "w320": "c3e0d3f80a88ef84"
+  },
+  "spec-block-019": {
+    "unbounded": "d05ea823f5f46f19",
+    "w320": "d05ea823f5f46f19"
+  },
+  "spec-block-020": {
+    "unbounded": "4ec97d4d6b1c9e86",
+    "w320": "4ec97d4d6b1c9e86"
+  },
+  "spec-block-021": {
+    "unbounded": "06f45e379bf00c42",
+    "w320": "06f45e379bf00c42"
+  },
+  "spec-block-022": {
+    "unbounded": "186f3b3c00940b26",
+    "w320": "186f3b3c00940b26"
+  },
+  "spec-block-023": {
+    "unbounded": "2c5b77947bd64362",
+    "w320": "2c5b77947bd64362"
+  },
+  "spec-block-024": {
+    "unbounded": "f5972606b089927b",
+    "w320": "f5972606b089927b"
+  },
+  "spec-block-025": {
+    "unbounded": "94af98742b39df66",
+    "w320": "94af98742b39df66"
+  },
+  "spec-block-026": {
+    "unbounded": "a4325064e2cc4e32",
+    "w320": "a4325064e2cc4e32"
+  },
+  "spec-block-027": {
+    "unbounded": "94af98742b39df66",
+    "w320": "94af98742b39df66"
+  },
+  "spec-blockcolorindex-001": {
+    "unbounded": "8c73e0541c773c46",
+    "w320": "8c73e0541c773c46"
+  },
+  "spec-blockcolorindex-002": {
+    "unbounded": "77b302aa14bee52f",
+    "w320": "77b302aa14bee52f"
+  },
+  "spec-blockcolorindex-003": {
+    "unbounded": "fdbf7fe7ed1ce8a7",
+    "w320": "fdbf7fe7ed1ce8a7"
+  },
+  "spec-blockcolorindex-004": {
+    "unbounded": "fd909712d8772b6e",
+    "w320": "fd909712d8772b6e"
+  }
+}

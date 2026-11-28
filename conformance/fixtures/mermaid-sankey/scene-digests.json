@@ -1,0 +1,142 @@
+{
+  "demo-sankey-001": {
+    "unbounded": "5e07933336d0b605",
+    "w320": "5e07933336d0b605"
+  },
+  "demo-sankey-002": {
+    "unbounded": "764cf7a27fd0ab71",
+    "w320": "ade0ab19967277f5"
+  },
+  "demo-sankey-003": {
+    "unbounded": "511b37fab68fd97a",
+    "w320": "511b37fab68fd97a"
+  },
+  "docs-syntax-sankey-001": {
+    "unbounded": "9257815a25e1b6d9",
+    "w320": "9257815a25e1b6d9"
+  },
+  "docs-syntax-sankey-002": {
+    "unbounded": "6754e06ecec37933",
+    "w320": "49dfb6c59662f843"
+  },
+  "docs-syntax-sankey-003": {
+    "unbounded": "0c7e6281c156fc57",
+    "w320": "dbeaf35a079381a9"
+  },
+  "docs-syntax-sankey-004": {
+    "unbounded": "45e9217a8ec32356",
+    "w320": "f6b63119186988a7"
+  },
+  "docs-syntax-sankey-005": {
+    "unbounded": "97b70a6e72ad5e78",
+    "w320": "6b9d6525ab26379d"
+  },
+  "docs-syntax-sankey-006": {
+    "unbounded": "1bffb206d052bfab",
+    "w320": "e23d39d1059f66a4"
+  },
+  "docs-syntax-sankey-007": {
+    "unbounded": "ee098341069fd953",
+    "w320": "a1fbe07900244148"
+  },
+  "docs-syntax-sankey-008": {
+    "unbounded": "d51d522293e08451",
+    "w320": "356a250ca87bc265"
+  },
+  "e2e-sankey-nightly-check-align-nodes-left": {
+    "unbounded": "494eb8de1eb4dfc5",
+    "w320": "a48a5be51aa18ecf"
+  },
+  "e2e-sankey-nightly-check-align-nodes-right": {
+    "unbounded": "cfee4653e1e5e0cd",
+    "w320": "72eb7b7401d6e668"
+  },
+  "e2e-sankey-nightly-check-center-nodes": {
+    "unbounded": "1261aeda41ff3ad0",
+    "w320": "cea3516ebbaea838"
+  },
+  "e2e-sankey-nightly-check-custom-node-colors": {
+    "unbounded": "23b251fb3d3316d3",
+    "w320": "39179757cdcd245f"
+  },
+  "e2e-sankey-nightly-check-custom-node-width": {
+    "unbounded": "ae4bfba391e10f19",
+    "w320": "82bbe15ed1fe5cb3"
+  },
+  "e2e-sankey-nightly-check-default-node-width": {
+    "unbounded": "00dc3f68ecdb0a3a",
+    "w320": "bd1599fba597f276"
+  },
+  "e2e-sankey-nightly-check-fallback-colors-for-unspecified-nodes": {
+    "unbounded": "233e47dd4ad74d09",
+    "w320": "d82245cb9743a3d7"
+  },
+  "e2e-sankey-nightly-check-justify-nodes": {
+    "unbounded": "e4a4fbc0831721b7",
+    "w320": "03a5dfec850bef8a"
+  },
+  "e2e-sankey-nightly-check-legacy-label-style-by-default": {
+    "unbounded": "e90efea74513c39e",
+    "w320": "c43badd4a8f05651"
+  },
+  "e2e-sankey-nightly-check-legacy-plain-labels": {
+    "unbounded": "aea1ed60add6c3b0",
+    "w320": "8dd86b9c76af143b"
+  },
+  "e2e-sankey-nightly-check-links-are-gradient": {
+    "unbounded": "6a34bc0c9895ec37",
+    "w320": "1a818a60010c18c0"
+  },
+  "e2e-sankey-nightly-check-links-same-color-as-source-node": {
+    "unbounded": "c0e0a8121c909de5",
+    "w320": "8940ca191165abf2"
+  },
+  "e2e-sankey-nightly-check-links-same-color-as-target-node": {
+    "unbounded": "89ae741914df5e60",
+    "w320": "b82829c83bdf289e"
+  },
+  "e2e-sankey-nightly-check-links-use-hex-color": {
+    "unbounded": "e6056908bc3fdddd",
+    "w320": "5d75610642b3e1f1"
+  },
+  "e2e-sankey-nightly-check-outlined-labels": {
+    "unbounded": "c3d4c12b4271ec56",
+    "w320": "b10110e0d79932dc"
+  },
+  "e2e-sankey-pr-check-should-render-a-simple-example": {
+    "unbounded": "3505ba039c24de62",
+    "w320": "a7ad5ae82e8ee8ea"
+  },
+  "e2e-sankey-pr-check-should-render-complete-financial-flow-with-custom-colors": {
+    "unbounded": "cdb7de7c82380340",
+    "w320": "cdb7de7c82380340"
+  },
+  "e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text": {
+    "unbounded": "863df6d4b61afe11",
+    "w320": "863df6d4b61afe11"
+  },
+  "spec-sankey-001": {
+    "unbounded": "5a69ccfab00ee46e",
+    "w320": "5a69ccfab00ee46e"
+  },
+  "spec-sankey-002": {
+    "unbounded": "d74195b5db685faf",
+    "w320": "d74195b5db685faf"
+  },
+  "spec-sankey-003": {
+    "unbounded": "c0a7319efa5a06d9",
+    "w320": "0b57a6c02176f301"
+  },
+  "spec-sankey-004": {
+    "unbounded": "53fa63001784bc34",
+    "w320": "963b4439c8c4d281"
+  },
+  "spec-sankey-005": {
+    "unbounded": "77ec1432ea142d74",
+    "w320": "77ec1432ea142d74"
+  },
+  "spec-sankey-006": {
+    "unbounded": "088858f8c726e20a",
+    "w320": "088858f8c726e20a"
+  }
+}

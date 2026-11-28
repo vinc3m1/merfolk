@@ -1,0 +1,518 @@
+{
+  "demo-gantt-001": {
+    "unbounded": "0f96588c24ecf10f",
+    "w320": "a5f1d116330d0a09"
+  },
+  "demo-gantt-002": {
+    "unbounded": "c983b38bdcef1e71",
+    "w320": "c63b47de78b62080"
+  },
+  "demo-gantt-003": {
+    "unbounded": "222ed3a6bc282ca0",
+    "w320": "999b1fa0b4add766"
+  },
+  "demo-gantt-004": {
+    "unbounded": "50962cc49c8ee308",
+    "w320": "3a365d544284ecdc"
+  },
+  "demo-gantt-005": {
+    "unbounded": "a65f6c006ed5dd0d",
+    "w320": "f33122ed45c9b5ba"
+  },
+  "demo-gantt-006": {
+    "unbounded": "f543ae3fe415fc84",
+    "w320": "337245e790d35425"
+  },
+  "demo-gantt-007": {
+    "unbounded": "4ef46f2495299149",
+    "w320": "a5538318b05a376f"
+  },
+  "demo-gantt-008": {
+    "unbounded": "83689fc8491bc32d",
+    "w320": "3d9daaf7a7abc26b"
+  },
+  "demo-gantt-009": {
+    "unbounded": "dc2c97a3e6eaf7a9",
+    "w320": "e350b842c557bdc3"
+  },
+  "demo-gantt-010": {
+    "unbounded": "6b4b2bcb4498ec8c",
+    "w320": "dcaf1563b09ed543"
+  },
+  "docs-config-accessibility-005": {
+    "unbounded": "db38d6de6ba20029",
+    "w320": "74834c372a5d1688"
+  },
+  "docs-intro-examples-004": {
+    "unbounded": "5a4b2794ae0c4fe5",
+    "w320": "cb1af49585f02c4c"
+  },
+  "docs-intro-syntax-reference-002": {
+    "unbounded": "a19417d2d6e6c654",
+    "w320": "8c44d10b57b7c5e9"
+  },
+  "docs-syntax-gantt-001": {
+    "unbounded": "3b2a7c1916757a88",
+    "w320": "6c649360614a56d3"
+  },
+  "docs-syntax-gantt-002": {
+    "unbounded": "47675417e855bfbc",
+    "w320": "1080cf07855678a2"
+  },
+  "docs-syntax-gantt-003": {
+    "unbounded": "1cb96d62648cab90",
+    "w320": "ad49b70ae00b19e2"
+  },
+  "docs-syntax-gantt-004": {
+    "unbounded": "1f67e25668efa903",
+    "w320": "83425012e6d372da"
+  },
+  "docs-syntax-gantt-005": {
+    "unbounded": "9507b57db4274a26",
+    "w320": "219bdd9fdb6b3a34"
+  },
+  "docs-syntax-gantt-006": {
+    "unbounded": "29c4b8a0390bb6ad",
+    "w320": "75c8deba53ad87c6"
+  },
+  "docs-syntax-gantt-007": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "docs-syntax-gantt-008": {
+    "unbounded": "76bfb3ab8fbcb83e",
+    "w320": "7cad100ea3016fdc"
+  },
+  "docs-syntax-gantt-009": {
+    "unbounded": "74b1a240f03b87b2",
+    "w320": "6508008d4e3fe12f"
+  },
+  "docs-syntax-gantt-010": {
+    "unbounded": "383d9234a381b28b",
+    "w320": "32f5e0e6cc690a7a"
+  },
+  "docs-syntax-gantt-011": {
+    "unbounded": "f0f12b84f7a1b67c",
+    "w320": "fa353d4ca74a22c9"
+  },
+  "e2e-gantt-nightly-check-handle-multiline-section-titles-with-different-line-breaks": {
+    "unbounded": "6dd1224939104212",
+    "w320": "649ece4f745b9119"
+  },
+  "e2e-gantt-nightly-check-should-default-to-showing-today-marker": {
+    "unbounded": "1bacf95c0858de70",
+    "w320": "0489cefdf4f746f3"
+  },
+  "e2e-gantt-nightly-check-should-fail-rendering-a-gantt-chart-for-issue-1060-with-invalid-da": {
+    "unbounded": "47787108997bfc1a",
+    "w320": "cce65a36de177ca8"
+  },
+  "e2e-gantt-nightly-check-should-handle-dates-with-year-typo-like-202-instead-of-2024-issue": {
+    "unbounded": "a7384692a1007d13",
+    "w320": "ae111e5737dacf25"
+  },
+  "e2e-gantt-nightly-check-should-handle-milliseconds": {
+    "unbounded": "781d59934756b615",
+    "w320": "a7a76807446aeb82"
+  },
+  "e2e-gantt-nightly-check-should-handle-multiple-dependencies-syntax-with-after-and-until": {
+    "unbounded": "dccbca1b4942d436",
+    "w320": "d4615f032ca5a78f"
+  },
+  "e2e-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x": {
+    "unbounded": "a253f2745d56da40",
+    "w320": "e3b2aa19891d72b6"
+  },
+  "e2e-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x-2": {
+    "unbounded": "b48227c902423fc9",
+    "w320": "8da8c77429f9f483"
+  },
+  "e2e-gantt-nightly-check-should-handle-seconds-only-format-with-tickinterval-issue-5496": {
+    "unbounded": "bb55712308d48002",
+    "w320": "2daf26b9b4e81d7d"
+  },
+  "e2e-gantt-nightly-check-should-hide-today-marker": {
+    "unbounded": "adb3251463b0b4d6",
+    "w320": "1aa9ac6d13f8bf18"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-saturday": {
+    "unbounded": "052afba5c51fd01b",
+    "w320": "d003274f5efcf055"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-saturday-in-yyy": {
+    "unbounded": "67c5a34b5679dd4e",
+    "w320": "60ae5fdb9ab72751"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-saturday-and-sunday": {
+    "unbounded": "4e2b022a930c47c0",
+    "w320": "105478986bee3a79"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-day-and-topaxis-is-tr": {
+    "unbounded": "f94fa287effeec3a",
+    "w320": "e96a67aa710c407d"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-month": {
+    "unbounded": "972858efd8878227",
+    "w320": "c60c659b0ebe2bab"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-week": {
+    "unbounded": "70970be699719367",
+    "w320": "f2cf19575a1e3e89"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-15-minutes": {
+    "unbounded": "1e47ce20a7c9f835",
+    "w320": "72f7f2e685c31047"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-milliseconds": {
+    "unbounded": "00cbc7dc941dc0ab",
+    "w320": "9564390924fdde50"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-seconds": {
+    "unbounded": "c7d685ff32d44786",
+    "w320": "24e42b3715231556"
+  },
+  "e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-6-hours": {
+    "unbounded": "6ffc4c2dbd2f3d4d",
+    "w320": "95a586883d4ead29"
+  },
+  "e2e-gantt-nightly-check-should-render-done-task-outside-text-readable-in-dark-mode-regress": {
+    "unbounded": "957fd60015e7f674",
+    "w320": "81907557bb5b72cc"
+  },
+  "e2e-gantt-nightly-check-should-render-done-tasks-with-readable-text-in-dark-mode": {
+    "unbounded": "e7d6299161874199",
+    "w320": "4c62f3ccf7d9c4ac"
+  },
+  "e2e-gantt-nightly-check-should-render-multi-line-excludes-issue-6270": {
+    "unbounded": "a30d6a30f46342bc",
+    "w320": "daf2cc8d18bbe94b"
+  },
+  "e2e-gantt-nightly-check-should-render-only-the-day-when-using-dateformat-d": {
+    "unbounded": "44b3e90659132e12",
+    "w320": "1460154e458918e5"
+  },
+  "e2e-gantt-nightly-check-should-render-when-compact-is-true": {
+    "unbounded": "87f625c15eaa9644",
+    "w320": "ac86274a39966e4d"
+  },
+  "e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-a-section-is-true": {
+    "unbounded": "4853fbc7d0fcb174",
+    "w320": "2fb15107090d2097"
+  },
+  "e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-task-data": {
+    "unbounded": "3e4cba06a1a31dc5",
+    "w320": "f61ccfb03b58d938"
+  },
+  "e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-title": {
+    "unbounded": "79555767f6a622d5",
+    "w320": "fdc9ed1b10468bad"
+  },
+  "e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-a-section-is-true": {
+    "unbounded": "6dbf7ef273a2e66c",
+    "w320": "fdf7d87c6fed9b51"
+  },
+  "e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-task-data": {
+    "unbounded": "a4b465ea158b4065",
+    "w320": "ec84779c2f479860"
+  },
+  "e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-title": {
+    "unbounded": "ace0da33ab61d016",
+    "w320": "f6da12c0e6233343"
+  },
+  "e2e-gantt-nightly-check-should-style-today-marker": {
+    "unbounded": "36c3e12475eba167",
+    "w320": "79e0af83e4549a21"
+  },
+  "e2e-gantt-pr-check-multiple-dependencies-syntax": {
+    "unbounded": "8f78603c12966933",
+    "w320": "d33aabd23a010491"
+  },
+  "e2e-gantt-pr-check-should-render-a-gantt-chart-usemaxwidth-false": {
+    "unbounded": "972250cbc2e81161",
+    "w320": "14bba640c35f045f"
+  },
+  "e2e-gantt-pr-check-should-render-a-gantt-diagram-excluding-a-specific-date-in-yyyy-mm-dd-h": {
+    "unbounded": "e6dced1185dc51e2",
+    "w320": "016c35eeeec23144"
+  },
+  "e2e-gantt-pr-check-should-render-a-gantt-diagram-excluding-saturday-and-sunday-in-yyyy-mm": {
+    "unbounded": "66a182dc521048f1",
+    "w320": "929c1c12161730dc"
+  },
+  "e2e-gantt-pr-check-should-render-a-gantt-diagram-with-a-vert-tag": {
+    "unbounded": "21b13d95300d7daf",
+    "w320": "2e4b93d6aa872ca2"
+  },
+  "e2e-gantt-pr-check-should-render-a-gantt-diagram-with-tick-is-1-week-with-the-day-starting": {
+    "unbounded": "f12bfd6edbc971c9",
+    "w320": "22df3d3647e2a473"
+  },
+  "e2e-gantt-pr-check-should-render-a-gantt-diagram-with-very-large-intervals-skipping-exclud": {
+    "unbounded": "2a8f1a06497b4ece",
+    "w320": "ec5661e66740f145"
+  },
+  "e2e-gantt-pr-check-should-render-done-task-inside-text-readable-in-dark-mode": {
+    "unbounded": "85ae3ca4692e2259",
+    "w320": "cc609259aff48788"
+  },
+  "e2e-gantt-pr-check-should-render-vertical-markers-without-creating-extra-rows-and-show-the": {
+    "unbounded": "00a974c5f197f26d",
+    "w320": "386a210fb60dbbe8"
+  },
+  "e2e-gantt-visual-check-dark-theme": {
+    "unbounded": "6c128f2ec9c713d7",
+    "w320": "36e71b3f8084e789"
+  },
+  "e2e-gantt-visual-check-redux-color-theme": {
+    "unbounded": "bb787557203a95f8",
+    "w320": "da480858ae9a8c84"
+  },
+  "platform-click-security-loose-007": {
+    "unbounded": "cb3b42794b8fadce",
+    "w320": "bea728574c939ed4"
+  },
+  "platform-click-security-other-003": {
+    "unbounded": "f3c54d0e8c757f8c",
+    "w320": "a024eba8bbef1b5c"
+  },
+  "platform-showcase-base-005": {
+    "unbounded": "fc07a038d92c4137",
+    "w320": "3da70a951e5ddd75"
+  },
+  "spec-gantt-001": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-002": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-003": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-004": {
+    "unbounded": "5c2be5c148ba877c",
+    "w320": "ef97f713d4809ef4"
+  },
+  "spec-gantt-005": {
+    "unbounded": "97c25a530e491ffb",
+    "w320": "40171f220315cb1a"
+  },
+  "spec-gantt-006": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-007": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-008": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-009": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-010": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-011": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-012": {
+    "unbounded": "37ef3be372f70f59",
+    "w320": "45b11a378524c31b"
+  },
+  "spec-gantt-013": {
+    "unbounded": "520a5753df397616",
+    "w320": "46518b0632829c0d"
+  },
+  "spec-gantt-014": {
+    "unbounded": "d15e526780d50667",
+    "w320": "568e9f83efc9535c"
+  },
+  "spec-gantt-015": {
+    "unbounded": "340faca5ea8b7063",
+    "w320": "c49e78950bfeb96d"
+  },
+  "spec-gantt-016": {
+    "unbounded": "db338faead2af923",
+    "w320": "e7fd9c114275aea9"
+  },
+  "spec-gantt-017": {
+    "unbounded": "d96b44cf8decdd34",
+    "w320": "0ec4f5be01d9cfd8"
+  },
+  "spec-gantt-018": {
+    "unbounded": "7aca30586fd79527",
+    "w320": "d50830e82ff03351"
+  },
+  "spec-gantt-019": {
+    "unbounded": "58a662463c0fed0a",
+    "w320": "98c09594acf7b923"
+  },
+  "spec-gantt-020": {
+    "unbounded": "07109fbed61d9851",
+    "w320": "69dfb9266df7a15c"
+  },
+  "spec-gantt-021": {
+    "unbounded": "417589554815c61e",
+    "w320": "f35c41679df033b5"
+  },
+  "spec-gantt-022": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-023": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-024": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-025": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-026": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-027": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-028": {
+    "unbounded": "7f0889927547c9b8",
+    "w320": "b66d18433350c6db"
+  },
+  "spec-gantt-029": {
+    "unbounded": "eb177c5da3ea400c",
+    "w320": "0c759fc0d6e745eb"
+  },
+  "spec-gantt-030": {
+    "unbounded": "c205851060a12a17",
+    "w320": "6a38a98bc5c9859f"
+  },
+  "spec-ganttdb-001": {
+    "unbounded": "9a4970d47d1ac236",
+    "w320": "c692b0a6dfdaee76"
+  },
+  "spec-ganttdb-002": {
+    "unbounded": "2bbde346508f2554",
+    "w320": "e06a5fa755b1eafd"
+  },
+  "spec-ganttdb-003": {
+    "unbounded": "1457bfd4b7f0cff4",
+    "w320": "2289b61217ce9888"
+  },
+  "spec-ganttdb-004": {
+    "unbounded": "48caa10d12729f22",
+    "w320": "2ed8da7e1a3f205e"
+  },
+  "spec-ganttdb-005": {
+    "unbounded": "df69379c8dd26f93",
+    "w320": "d3fcae0dafb38216"
+  },
+  "spec-ganttdb-006": {
+    "unbounded": "a18db62bbe9f0f3b",
+    "w320": "c7bcc6692f3f6646"
+  },
+  "spec-ganttdb-007": {
+    "unbounded": "da03e7d743fb7fef",
+    "w320": "332e650251d7fab1"
+  },
+  "spec-ganttdb-008": {
+    "unbounded": "d960380df9143103",
+    "w320": "f1beca9d238541c4"
+  },
+  "spec-ganttdb-009": {
+    "unbounded": "5dfb7b8753f21cfc",
+    "w320": "a44ae5c25153c275"
+  },
+  "spec-ganttdb-010": {
+    "unbounded": "8d1074fc1fccc1b0",
+    "w320": "dc8aadefef41a547"
+  },
+  "spec-ganttdb-011": {
+    "unbounded": "3ba884f5c3b1dbd6",
+    "w320": "aeb291a59faf3e6b"
+  },
+  "spec-ganttdb-012": {
+    "unbounded": "e118239356f830a0",
+    "w320": "d02b7410a310c7c3"
+  },
+  "spec-ganttdb-013": {
+    "unbounded": "0ec50e99d6717e85",
+    "w320": "c29832c661c55801"
+  },
+  "spec-ganttdb-014": {
+    "unbounded": "a559fa4a9e24bff9",
+    "w320": "d664ad80115688a0"
+  },
+  "spec-ganttdb-015": {
+    "unbounded": "0b238e77945bde1e",
+    "w320": "f3514f5bdc925c2c"
+  },
+  "spec-ganttdb-016": {
+    "unbounded": "f7e92361eee3d00e",
+    "w320": "e18cd62f90dba6c1"
+  },
+  "spec-ganttdb-017": {
+    "unbounded": "ea4489905e581f4a",
+    "w320": "64fadadebaa2ce46"
+  },
+  "spec-ganttdb-018": {
+    "unbounded": "c59cc9f7cde30148",
+    "w320": "4b3b133565a6322e"
+  },
+  "spec-ganttdb-019": {
+    "unbounded": "103c17dba417f51f",
+    "w320": "179bc404c311b52d"
+  },
+  "spec-ganttdb-020": {
+    "unbounded": "d24483e936d4da8f",
+    "w320": "16657a3bd706b285"
+  },
+  "spec-ganttdb-021": {
+    "unbounded": "1a9bd929df300052",
+    "w320": "4ad90bbc6345d6f1"
+  },
+  "spec-ganttdb-022": {
+    "unbounded": "dc0af4dc294a9b76",
+    "w320": "ceaf101fa9674568"
+  },
+  "spec-ganttdb-023": {
+    "unbounded": "34409d03f7078bb5",
+    "w320": "4b989ae36e440e2a"
+  },
+  "spec-ganttdb-024": {
+    "unbounded": "ab2837f42a7b6802",
+    "w320": "c7d8020ffc2a1d74"
+  },
+  "spec-ganttdb-025": {
+    "unbounded": "7c4a25c093139897",
+    "w320": "4fff808a8908f14c"
+  },
+  "spec-ganttdb-026": {
+    "unbounded": "0af90b555e8d10e0",
+    "w320": "3ac1f115f2c3549c"
+  },
+  "spec-ganttdb-027": {
+    "unbounded": "eda11cb52bc2704d",
+    "w320": "ef754ff3559aee4c"
+  },
+  "spec-ganttdb-028": {
+    "unbounded": "24a8ba045530c5f0",
+    "w320": "9e17fc6acde3cdad"
+  },
+  "spec-ganttdb-029": {
+    "unbounded": "3e183d42c9c09137",
+    "w320": "9cdf865fc03858a7"
+  }
+}

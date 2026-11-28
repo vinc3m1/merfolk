@@ -1,0 +1,250 @@
+{
+  "demo-pie-001": {
+    "unbounded": "4fa5cd91c8391cd7",
+    "w320": "b249ab2bee270bf0"
+  },
+  "demo-pie-002": {
+    "unbounded": "ea3e3009328c2fdb",
+    "w320": "e85b3c5b51a756d4"
+  },
+  "demo-pie-003": {
+    "unbounded": "9f27dbf00e0323bb",
+    "w320": "71864b45065d6376"
+  },
+  "docs-config-accessibility-007": {
+    "unbounded": "1b3a389baf0fc6c4",
+    "w320": "2f0c46afac7ab21e"
+  },
+  "docs-syntax-examples-001": {
+    "unbounded": "2fa18054d173bd35",
+    "w320": "ea4cf59b58ec71a3"
+  },
+  "docs-syntax-examples-002": {
+    "unbounded": "60b855fc77ea892c",
+    "w320": "7938dbf45e497c7e"
+  },
+  "docs-syntax-pie-001": {
+    "unbounded": "c82c70ea6b2c2ab0",
+    "w320": "9d2b1a3ad65da433"
+  },
+  "docs-syntax-pie-002": {
+    "unbounded": "1e344ce94cff5590",
+    "w320": "a6b864ff56d8fd66"
+  },
+  "e2e-pie-nightly-check-dark-theme": {
+    "unbounded": "9213635937d27309",
+    "w320": "fcebfa1a56d8eb48"
+  },
+  "e2e-pie-nightly-check-highlights-hovered-slice": {
+    "unbounded": "4031e042ee9fdf5d",
+    "w320": "b2c6ff7c894ebb3a"
+  },
+  "e2e-pie-nightly-check-highlights-specific-slice": {
+    "unbounded": "fe1adc6cb8deeef1",
+    "w320": "ad5530a050e09fa2"
+  },
+  "e2e-pie-nightly-check-redux-color-theme": {
+    "unbounded": "12dd5e8da76cbea6",
+    "w320": "e1e638417d8ad973"
+  },
+  "e2e-pie-nightly-check-should-render-a-pie-diagram-with-legend-at-the-bottom-of-the-diagram": {
+    "unbounded": "87215df30b0598b7",
+    "w320": "2759c88327387b1e"
+  },
+  "e2e-pie-nightly-check-should-render-a-simple-pie-diagram-with-long-labels": {
+    "unbounded": "100b701f1592f3b6",
+    "w320": "48320104deb0ec4d"
+  },
+  "e2e-pie-nightly-check-should-render-pie-slices-only-for-non-zero-values-but-shows-all-lege": {
+    "unbounded": "cc93f3eb01f194ae",
+    "w320": "f59464e5c8ab4e93"
+  },
+  "e2e-pie-nightly-check-should-render-usemaxwidth-false": {
+    "unbounded": "a428bc1a5b8eca23",
+    "w320": "42d39fb6e6cea437"
+  },
+  "e2e-pie-pr-check-should-render-a-donut-diagram": {
+    "unbounded": "399fd505464b6682",
+    "w320": "26c90e8305a7a7b4"
+  },
+  "e2e-pie-pr-check-should-render-a-pie-diagram-if-donuthole-parameter-is-negative": {
+    "unbounded": "047ef9c23414fa46",
+    "w320": "15a467b1146b1329"
+  },
+  "e2e-pie-pr-check-should-render-a-pie-diagram-if-donuthole-parameter-is-too-large": {
+    "unbounded": "afccd225b72c9fa5",
+    "w320": "3a69e3cb4294ffb6"
+  },
+  "e2e-pie-pr-check-should-render-a-pie-diagram-when-textposition-is-set": {
+    "unbounded": "aa408607411c0e63",
+    "w320": "1094b09c87e6317d"
+  },
+  "e2e-pie-pr-check-should-render-a-pie-diagram-with-a-long-title-without-clipping": {
+    "unbounded": "e67256da99e1fe26",
+    "w320": "4cfa6d9627301282"
+  },
+  "e2e-pie-pr-check-should-render-a-pie-diagram-with-showdata": {
+    "unbounded": "fdef97eb20b937e0",
+    "w320": "14fc09bca238065e"
+  },
+  "e2e-pie-pr-check-should-render-a-simple-pie-diagram-with-capital-letters-for-labels": {
+    "unbounded": "d3e2753c3d140ab1",
+    "w320": "ad3fb59d9d7ddc92"
+  },
+  "platform-darshan-001": {
+    "unbounded": "cf460dfa7d86435f",
+    "w320": "62b00e96e9c007b1"
+  },
+  "spec-pie-001": {
+    "unbounded": "16af0a90f2803c2e",
+    "w320": "9e9acf827b2bcc31"
+  },
+  "spec-pie-002": {
+    "unbounded": "4062cf0c36a99262",
+    "w320": "f2c71b16550a8edf"
+  },
+  "spec-pie-003": {
+    "unbounded": "30c3f00d2e709a10",
+    "w320": "e795874502ee61b4"
+  },
+  "spec-pie-004": {
+    "unbounded": "8f1430a041aea895",
+    "w320": "acc5cd2d032adfd5"
+  },
+  "spec-pie-005": {
+    "unbounded": "70414ffcdc7fe2af",
+    "w320": "f84968da365ce61f"
+  },
+  "spec-pie-006": {
+    "unbounded": "952e1185db44c3dd",
+    "w320": "e31fb641f70ee62c"
+  },
+  "spec-pie-007": {
+    "unbounded": "35324f7c099ee9d6",
+    "w320": "69fa4756d95291f3"
+  },
+  "spec-pie-008": {
+    "unbounded": "4a02ae5e67e6bfc9",
+    "w320": "9d6570b6837551be"
+  },
+  "spec-pie-009": {
+    "unbounded": "89df5c052a39b0bf",
+    "w320": "520b902919d945e1"
+  },
+  "spec-pie-010": {
+    "unbounded": "a33a9d55147077fd",
+    "w320": "4f30db51bdf4fc72"
+  },
+  "spec-pie-011": {
+    "unbounded": "1b1d6fba6e60312b",
+    "w320": "eec716b56e34217b"
+  },
+  "spec-pie-012": {
+    "unbounded": "aefdf027458937ef",
+    "w320": "402196399d70bb59"
+  },
+  "spec-pie-013": {
+    "unbounded": "a982b46a56f7d4b7",
+    "w320": "8630ee38d5072aeb"
+  },
+  "test-pie-001": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-002": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-003": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-004": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-005": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-006": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-007": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-008": {
+    "unbounded": "651a96e1cf1784bb",
+    "w320": "4976b5b526eb4236"
+  },
+  "test-pie-009": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-010": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-011": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-012": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-013": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-015": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-017": {
+    "unbounded": "3e909d8bcead2605",
+    "w320": "572cff7fbcfc822b"
+  },
+  "test-pie-019": {
+    "unbounded": "b4be9701b13fffc1",
+    "w320": "3bce9946ce920eb6"
+  },
+  "test-pie-020": {
+    "unbounded": "f2208e30d6533b30",
+    "w320": "7f484d09851d3310"
+  },
+  "test-pie-021": {
+    "unbounded": "f734765fced839ef",
+    "w320": "446b1301dc9fbdfc"
+  },
+  "test-pie-022": {
+    "unbounded": "f32a5a4bfb9e2138",
+    "w320": "de1ee4e3f5f0b695"
+  },
+  "test-pie-023": {
+    "unbounded": "f809e94ad1688ab6",
+    "w320": "076039c966ee0446"
+  },
+  "test-pie-024": {
+    "unbounded": "3b10daa563ec8c8c",
+    "w320": "77c170f2fbb45b07"
+  },
+  "test-pie-025": {
+    "unbounded": "8d06f64a6d5a47b2",
+    "w320": "227608a46b0b3a8e"
+  },
+  "test-pie-026": {
+    "unbounded": "39d28d61b457c37c",
+    "w320": "1c0891f248112b85"
+  },
+  "test-pie-027": {
+    "unbounded": "313090e77cc08958",
+    "w320": "fd1a07734b75f350"
+  },
+  "test-pie-028": {
+    "unbounded": "3ef5a88a028347cc",
+    "w320": "2f41f8919ddc4acf"
+  }
+}

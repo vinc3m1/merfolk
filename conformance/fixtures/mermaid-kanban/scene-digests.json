@@ -1,0 +1,186 @@
+{
+  "docs-syntax-kanban-001": {
+    "unbounded": "3198e1dda9246768",
+    "w320": "3198e1dda9246768"
+  },
+  "docs-syntax-kanban-002": {
+    "unbounded": "18bd142fcadeb1ea",
+    "w320": "18bd142fcadeb1ea"
+  },
+  "docs-syntax-kanban-003": {
+    "unbounded": "e894b00b79f15f54",
+    "w320": "0f1c0a355f6fbb57"
+  },
+  "e2e-kanban-nightly-check-7-should-handle-prioritization": {
+    "unbounded": "da9ca1c44db2b54d",
+    "w320": "2067938d8ff2b16d"
+  },
+  "e2e-kanban-pr-check-1-should-render-a-kanban-with-a-single-section": {
+    "unbounded": "58ed04f28a09907b",
+    "w320": "32c94ac797128062"
+  },
+  "e2e-kanban-pr-check-10-full-example": {
+    "unbounded": "34abbd58d158a805",
+    "w320": "3b8ed952addc88b4"
+  },
+  "e2e-kanban-pr-check-2-should-render-a-kanban-with-multiple-sections": {
+    "unbounded": "dae7bd569ce313ac",
+    "w320": "8645ed3ff54c9b4f"
+  },
+  "e2e-kanban-pr-check-3-should-render-a-kanban-with-a-single-wrapping-node": {
+    "unbounded": "3440e4d1aa5aaffb",
+    "w320": "dd9fb74c7db2a640"
+  },
+  "e2e-kanban-pr-check-4-should-handle-the-height-of-a-section-with-a-wrapping-node-at-the-en": {
+    "unbounded": "d504f960145af1ff",
+    "w320": "7023e380c381872f"
+  },
+  "e2e-kanban-pr-check-5-should-handle-the-height-of-a-section-with-a-wrapping-node-at-the-to": {
+    "unbounded": "d43568556d157edf",
+    "w320": "e36f6e062c51bc67"
+  },
+  "e2e-kanban-pr-check-6-should-handle-assignments": {
+    "unbounded": "d609952383068a36",
+    "w320": "e82b47acc7761324"
+  },
+  "e2e-kanban-pr-check-6-should-handle-the-height-of-a-section-with-a-wrapping-node-in-the-mi": {
+    "unbounded": "f487322bf4dfd6ae",
+    "w320": "996dfc9ff6ab992c"
+  },
+  "e2e-kanban-pr-check-7-should-handle-external-tickets": {
+    "unbounded": "d609952383068a36",
+    "w320": "e82b47acc7761324"
+  },
+  "e2e-kanban-pr-check-8-should-handle-assignments-prioritization-and-tickets-ids-in-the-same": {
+    "unbounded": "19162b711edec24c",
+    "w320": "0de9120127c23886"
+  },
+  "e2e-platform-dev-diagrams-knsv-knsv2-31-kanban-tickets": {
+    "unbounded": "f56880dc8ab9aa06",
+    "w320": "931a0fe10b97c087"
+  },
+  "e2e-platform-dev-diagrams-knsv-knsv2-45-kanban-tickets": {
+    "unbounded": "b39ece35449dea09",
+    "w320": "b39ece35449dea09"
+  },
+  "e2e-platform-dev-diagrams-knsv-knsv2-46-kanban-tickets": {
+    "unbounded": "b644f4f777b40daa",
+    "w320": "bec7ece92daa0cc5"
+  },
+  "spec-kanban-001": {
+    "unbounded": "fa6450741e9384ca",
+    "w320": "fa6450741e9384ca"
+  },
+  "spec-kanban-002": {
+    "unbounded": "27bb0ef130b1d9ea",
+    "w320": "27bb0ef130b1d9ea"
+  },
+  "spec-kanban-003": {
+    "unbounded": "62b6f535cf44fa58",
+    "w320": "62b6f535cf44fa58"
+  },
+  "spec-kanban-004": {
+    "unbounded": "9421a098fd501e3e",
+    "w320": "9421a098fd501e3e"
+  },
+  "spec-kanban-005": {
+    "unbounded": "076d6c691ff4bb14",
+    "w320": "ab53e2680182c075"
+  },
+  "spec-kanban-006": {
+    "unbounded": "069c2daf6f54ba15",
+    "w320": "069c2daf6f54ba15"
+  },
+  "spec-kanban-007": {
+    "unbounded": "3303aed1f8588cd5",
+    "w320": "3303aed1f8588cd5"
+  },
+  "spec-kanban-008": {
+    "unbounded": "0aeeedf2692ee95b",
+    "w320": "0aeeedf2692ee95b"
+  },
+  "spec-kanban-009": {
+    "unbounded": "9d9a034f80afd452",
+    "w320": "9d9a034f80afd452"
+  },
+  "spec-kanban-010": {
+    "unbounded": "3303aed1f8588cd5",
+    "w320": "3303aed1f8588cd5"
+  },
+  "spec-kanban-011": {
+    "unbounded": "3303aed1f8588cd5",
+    "w320": "3303aed1f8588cd5"
+  },
+  "spec-kanban-012": {
+    "unbounded": "3303aed1f8588cd5",
+    "w320": "3303aed1f8588cd5"
+  },
+  "spec-kanban-013": {
+    "unbounded": "3303aed1f8588cd5",
+    "w320": "3303aed1f8588cd5"
+  },
+  "spec-kanban-014": {
+    "unbounded": "f3bf9c57b324981a",
+    "w320": "f3bf9c57b324981a"
+  },
+  "spec-kanban-015": {
+    "unbounded": "f70cbc6cf8395b29",
+    "w320": "f70cbc6cf8395b29"
+  },
+  "spec-kanban-016": {
+    "unbounded": "b39f11d4e396bfba",
+    "w320": "b39f11d4e396bfba"
+  },
+  "spec-kanban-017": {
+    "unbounded": "19764dd10b6bbfcc",
+    "w320": "19764dd10b6bbfcc"
+  },
+  "spec-kanban-018": {
+    "unbounded": "fd91391724cef12b",
+    "w320": "fd91391724cef12b"
+  },
+  "spec-kanban-019": {
+    "unbounded": "c60c9d5cad0db3ea",
+    "w320": "c60c9d5cad0db3ea"
+  },
+  "spec-kanban-020": {
+    "unbounded": "1d11758203cfd7bb",
+    "w320": "1d11758203cfd7bb"
+  },
+  "spec-kanban-021": {
+    "unbounded": "28edf700d34f79f6",
+    "w320": "28edf700d34f79f6"
+  },
+  "spec-kanban-022": {
+    "unbounded": "81d7dd4d31792869",
+    "w320": "81d7dd4d31792869"
+  },
+  "spec-kanban-023": {
+    "unbounded": "286ac6a659d61c72",
+    "w320": "286ac6a659d61c72"
+  },
+  "spec-kanban-024": {
+    "unbounded": "286ac6a659d61c72",
+    "w320": "286ac6a659d61c72"
+  },
+  "spec-kanban-025": {
+    "unbounded": "286ac6a659d61c72",
+    "w320": "286ac6a659d61c72"
+  },
+  "spec-kanban-026": {
+    "unbounded": "286ac6a659d61c72",
+    "w320": "286ac6a659d61c72"
+  },
+  "spec-kanban-027": {
+    "unbounded": "286ac6a659d61c72",
+    "w320": "286ac6a659d61c72"
+  },
+  "spec-kanban-028": {
+    "unbounded": "4312f1d8d325b6d5",
+    "w320": "4312f1d8d325b6d5"
+  },
+  "spec-kanban-029": {
+    "unbounded": "286ac6a659d61c72",
+    "w320": "286ac6a659d61c72"
+  }
+}

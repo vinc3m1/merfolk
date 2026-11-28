@@ -63,7 +63,8 @@ dependencies {
 // The shared conformance corpus at the repo root (see conformance/README.md).
 val conformanceDir: File = rootDir.resolve("../conformance").normalize()
 
-// MERFOLK_FAMILIES=a,b (or -Pmerfolk.families=a,b): the differential's inputs take only those families.
+// MERFOLK_FAMILIES=a,b (or -Pmerfolk.families=a,b): the scene digests and the differential's inputs
+// take only those families.
 val families: String = providers.gradleProperty("merfolk.families").orNull
     ?: providers.environmentVariable("MERFOLK_FAMILIES").getOrElse("")
 
@@ -71,6 +72,7 @@ tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    systemProperty("merfolk.families", families)
     testLogging {
         showStandardStreams = true
         events("failed")
@@ -85,9 +87,13 @@ tasks.register<Test>("regenFixtures") {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()
-    filter { includeTestsMatching("com.makeramen.merfolk.core.conformance.ConformanceTest") }
+    filter {
+        includeTestsMatching("com.makeramen.merfolk.core.conformance.ConformanceTest")
+        includeTestsMatching("com.makeramen.merfolk.core.conformance.CorpusDigestTest")
+    }
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
     systemProperty("merfolk.regenFixtures", "true")
+    systemProperty("merfolk.families", families)
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
     testLogging { showStandardStreams = true }

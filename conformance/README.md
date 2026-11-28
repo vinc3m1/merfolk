@@ -465,7 +465,26 @@ Input files (`fixture.json`, `request.json`) are ordinary JSON and need not be c
 | Kotlin | `cd kotlin && ./gradlew :merfolk-core:regenFixtures` |
 | Swift | `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests` |
 
-Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures, and the `pendingIn` and `pendingReason` of `mermaid-flowchart/` fixtures. Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
+Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures, and the `pendingIn` and `pendingReason` of `mermaid-flowchart/` fixtures, and the [scene digests](#scene-digests). Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
+
+## Scene digests
+
+The harvested corpora (`mermaid-<family>/`, about 4,900 real diagrams) check only the parse (`diagnostics`, `model`, `mermaidDb`), and the hand-written `*-scene` and `*-phone-fit` fixtures that pin geometry are a few hundred. So each `mermaid-<family>/` also holds `scene-digests.json`: for every fixture of the corpus (by its name inside the corpus), the digest of its scene at two viewports, both adaptive, with the test measurer:
+
+```json
+{
+  "demo-block-001": {
+    "unbounded": "7e7c254126f4c0e2",
+    "w320": "4e158ef43e9beda9"
+  }
+}
+```
+
+- `w320` is the width class of a phone's 358 points; `unbounded` has no width limit.
+- A digest is the first 16 hex digits of the SHA-256 of the scene's canonical JSON (the form of `scene.json`, UTF-8): a flowchart's lenient model through `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport, ADAPTIVE)` and `SceneBuilder.build`, any other family's through `Merfolk(limits).scene(model, TestTextMeasurer(), viewport, ADAPTIVE, now)`; `null` when there is no model or no scene, `"unwritable"` when the canonical writer cannot write it.
+- 64 bits are plenty to see a change; a full digest per fixture would triple the files' size (about 600 KB in all now).
+
+The runners (`CorpusDigestTest.kt`, `DigestConformanceTests.swift`) recompute every digest and fail on any difference, a missing or extra entry, or a file not in canonical form, naming the fixture and viewport. A digest does not say what changed: `python3 tools/xfuzz/xfuzz.py replay conformance/fixtures/<name>` writes both languages' full scenes of one fixture and the paths where they differ. `MERFOLK_FAMILIES=flowchart,pie` checks (and regenerates) only those families' files. Cost: about 4 s in Kotlin and 8 s in Swift debug on a 10-core Mac.
 
 ## Adding a fixture
 

@@ -1,0 +1,482 @@
+{
+  "demo-xychart-001": {
+    "unbounded": "5e1eb92e31bba0eb",
+    "w320": "22543076c69ad805"
+  },
+  "demo-xychart-002": {
+    "unbounded": "d9a812524392cc40",
+    "w320": "fe141480d3aa4c37"
+  },
+  "demo-xychart-003": {
+    "unbounded": "ea73d882366dc6e2",
+    "w320": "20f62702b3809c7c"
+  },
+  "demo-xychart-004": {
+    "unbounded": "f9269dcf1c0f6b2d",
+    "w320": "bc554c38c88854b9"
+  },
+  "demo-xychart-005": {
+    "unbounded": "c0ed87f76646a8a6",
+    "w320": "410f4947abaf7e39"
+  },
+  "demo-xychart-006": {
+    "unbounded": "3ca726a2cda19168",
+    "w320": "eb0007ae713403f0"
+  },
+  "demo-xychart-007": {
+    "unbounded": "a4dca98c31e71a0c",
+    "w320": "90c3b7286723fa32"
+  },
+  "demo-xychart-008": {
+    "unbounded": "80f317afececbaa8",
+    "w320": "6cf60fae67971d36"
+  },
+  "demo-xychart-009": {
+    "unbounded": "bbd9384f7d4c5576",
+    "w320": "ad682a0b96ac0092"
+  },
+  "demo-xychart-010": {
+    "unbounded": "ba6a6726a9e4ba1d",
+    "w320": "d245d867ddf74d7c"
+  },
+  "demo-xychart-011": {
+    "unbounded": "4991639a1f511b13",
+    "w320": "528bf9b72df2dac3"
+  },
+  "demo-xychart-012": {
+    "unbounded": "178b16e635dc4148",
+    "w320": "178b16e635dc4148"
+  },
+  "demo-xychart-013": {
+    "unbounded": "2725213c7ea2b099",
+    "w320": "2725213c7ea2b099"
+  },
+  "demo-xychart-014": {
+    "unbounded": "098c9f4cfb56327b",
+    "w320": "f288a6b040fa97c0"
+  },
+  "demo-xychart-015": {
+    "unbounded": "f1fd2f80b768a537",
+    "w320": "4ca37155b77ae2e3"
+  },
+  "demo-xychart-016": {
+    "unbounded": "e83cf3ef84c44995",
+    "w320": "e83cf3ef84c44995"
+  },
+  "demo-xychart-017": {
+    "unbounded": "286c1aeb3f15753e",
+    "w320": "286c1aeb3f15753e"
+  },
+  "demo-xychart-018": {
+    "unbounded": "4de588b7d38addd7",
+    "w320": "4de588b7d38addd7"
+  },
+  "demo-xychart-019": {
+    "unbounded": "e61fd3a182db9da1",
+    "w320": "baf3d3599da5503f"
+  },
+  "docs-intro-examples-010": {
+    "unbounded": "0556ebb8e461b9ba",
+    "w320": "9c44c7a3b39e0125"
+  },
+  "docs-syntax-xychart-001": {
+    "unbounded": "032cda61aab78eda",
+    "w320": "bc674a1d8e7c5f6c"
+  },
+  "docs-syntax-xychart-002": {
+    "unbounded": "eadd228fb8f65aaa",
+    "w320": "449f101479e629af"
+  },
+  "docs-syntax-xychart-003": {
+    "unbounded": "a41f62bba8b1528e",
+    "w320": "f4a91b4e24bbe255"
+  },
+  "docs-syntax-xychart-004": {
+    "unbounded": "5e0205533f9b6f3f",
+    "w320": "daeee74548e1a683"
+  },
+  "docs-syntax-xychart-005": {
+    "unbounded": "16f64dbe9b2bcaa8",
+    "w320": "8cd8be03e2fb4a47"
+  },
+  "docs-syntax-xychart-006": {
+    "unbounded": "6ab2d9763fef8598",
+    "w320": "0231779cf1d9ac30"
+  },
+  "docs-syntax-xychart-007": {
+    "unbounded": "44a3071f4f6451f1",
+    "w320": "a80d6f5d2e06a41a"
+  },
+  "docs-syntax-xychart-008": {
+    "unbounded": "993f73807200b196",
+    "w320": "39cbccd73b9761a9"
+  },
+  "e2e-xychart-nightly-check-correct-distances-between-data-points": {
+    "unbounded": "f8cdf4b02f9afd93",
+    "w320": "172c35690453fb05"
+  },
+  "e2e-xychart-nightly-check-data-labels-single-bar-horizontal": {
+    "unbounded": "550f9bbe364d4e46",
+    "w320": "dddd966271ecce03"
+  },
+  "e2e-xychart-nightly-check-data-labels-within-bars-horizontal": {
+    "unbounded": "7eeaf85a1e88e976",
+    "w320": "8dc9ed57595f1ff6"
+  },
+  "e2e-xychart-nightly-check-data-labels-within-bars-horizontal-many-bars": {
+    "unbounded": "75f36db76770cedf",
+    "w320": "e4edeea77aad8afb"
+  },
+  "e2e-xychart-nightly-check-label-rotation-clamped-above-limit": {
+    "unbounded": "e2f397d3bb1c705b",
+    "w320": "48b27e1dc50a7ab5"
+  },
+  "e2e-xychart-nightly-check-legends-for-named-plots": {
+    "unbounded": "8b8a1653e6fcab4d",
+    "w320": "b76db1497d4f7811"
+  },
+  "e2e-xychart-nightly-check-render-spark-bar-without-displaying-other-property": {
+    "unbounded": "63e93c191611c373",
+    "w320": "6a9cb8957a77666f"
+  },
+  "e2e-xychart-nightly-check-render-spark-line-with-plotreservedspacepercent": {
+    "unbounded": "8ff22cfcc48cf1e7",
+    "w320": "c35447870f1c1b9a"
+  },
+  "e2e-xychart-nightly-check-render-with-show-axis-label-false": {
+    "unbounded": "a01e5748f4c61136",
+    "w320": "8376bbeaa4c9288c"
+  },
+  "e2e-xychart-nightly-check-rotated-label-45-degrees": {
+    "unbounded": "1537f3aea9d533f6",
+    "w320": "c5a73451bb3decc9"
+  },
+  "e2e-xychart-nightly-check-should-drop-the-title-when-the-chart-is-too-short": {
+    "unbounded": "6284e92495f167ac",
+    "w320": "b680ecfef4f5a54e"
+  },
+  "e2e-xychart-nightly-check-should-keep-legend-inside-a-wide-chart-scaled-to-fit": {
+    "unbounded": "5229df1b658b2281",
+    "w320": "e6a9af87105e9ab2"
+  },
+  "e2e-xychart-nightly-check-should-render-a-chart-without-title": {
+    "unbounded": "ff1e08c6ec3e9dc1",
+    "w320": "eb3a70e769b0cf82"
+  },
+  "e2e-xychart-nightly-check-should-render-a-horizontal-line-chart-with-point-labels": {
+    "unbounded": "7878094648333a01",
+    "w320": "5d3139250635547c"
+  },
+  "e2e-xychart-nightly-check-should-render-a-line-chart-with-mixed-labels-some-points-labeled": {
+    "unbounded": "01aa50982c86d63f",
+    "w320": "0f74b75ca26a8a9b"
+  },
+  "e2e-xychart-nightly-check-should-render-a-line-chart-with-point-labels": {
+    "unbounded": "473850e29fa67dcc",
+    "w320": "1cbea0f260b8d269"
+  },
+  "e2e-xychart-nightly-check-should-render-a-single-bar-with-label-for-a-horizontal-xy-chart": {
+    "unbounded": "f018824a5a9b54fb",
+    "w320": "89414b2c07aa4f74"
+  },
+  "e2e-xychart-nightly-check-should-render-horizontal-bar-chart-with-labels-outside-bar": {
+    "unbounded": "c2a722a832666702",
+    "w320": "0ddd7d8c498d2d87"
+  },
+  "e2e-xychart-nightly-check-should-render-multiple-bar-plots-horizontally-with-labels-correc": {
+    "unbounded": "913aadee2dbe9baa",
+    "w320": "454038e7b003aca8"
+  },
+  "e2e-xychart-nightly-check-should-render-multiple-lines-where-only-one-has-labels": {
+    "unbounded": "fafde5b405c00602",
+    "w320": "335025ec33ec694a"
+  },
+  "e2e-xychart-nightly-check-should-render-negative-and-decimal-values-with-correct-labels-fo": {
+    "unbounded": "5d759a43c3e20ca8",
+    "w320": "68da9a83c5fac192"
+  },
+  "e2e-xychart-nightly-check-should-render-the-simplest-possible-xy-beta-chart": {
+    "unbounded": "1b5e920ead084e93",
+    "w320": "0293fd9b4a265ea9"
+  },
+  "e2e-xychart-nightly-check-should-render-the-simplest-possible-xy-chart": {
+    "unbounded": "eacfd89273d739a4",
+    "w320": "41e623d32094f22f"
+  },
+  "e2e-xychart-nightly-check-should-use-all-the-config-from-directive": {
+    "unbounded": "361658ba44ed44f8",
+    "w320": "c24d9bd8f61a2b89"
+  },
+  "e2e-xychart-nightly-check-x-axis-range-same-value": {
+    "unbounded": "912549f092c6d4fc",
+    "w320": "f379ce784f5f8e9b"
+  },
+  "e2e-xychart-nightly-check-x-axis-title-not-required": {
+    "unbounded": "6084d7c298d0a0d5",
+    "w320": "63caaec9e0230875"
+  },
+  "e2e-xychart-nightly-check-y-axis-title-not-required": {
+    "unbounded": "5cceb076db3d95a1",
+    "w320": "a1168c4e4efd32af"
+  },
+  "e2e-xychart-pr-check-decimals-and-negative-numbers-are-supported": {
+    "unbounded": "aee9da943723ba1f",
+    "w320": "4466502f505f77e6"
+  },
+  "e2e-xychart-pr-check-multiple-plots-can-be-rendered": {
+    "unbounded": "fe74460658d23b37",
+    "w320": "36d069962511f6b2"
+  },
+  "e2e-xychart-pr-check-should-render-a-chart-without-y-axis-with-different-range": {
+    "unbounded": "8878827b6a02067c",
+    "w320": "3607f85933339586"
+  },
+  "spec-xychart-jison-001": {
+    "unbounded": "e991823554808f84",
+    "w320": "c66bad18232b3063"
+  },
+  "spec-xychart-jison-002": {
+    "unbounded": "e991823554808f84",
+    "w320": "c66bad18232b3063"
+  },
+  "spec-xychart-jison-003": {
+    "unbounded": "135cc1e69f017644",
+    "w320": "94b28e3c83ad3ad2"
+  },
+  "spec-xychart-jison-004": {
+    "unbounded": "6f345f71b30dfd2f",
+    "w320": "1fa4df50b78ed3ed"
+  },
+  "spec-xychart-jison-005": {
+    "unbounded": "e991823554808f84",
+    "w320": "c66bad18232b3063"
+  },
+  "spec-xychart-jison-006": {
+    "unbounded": "c201d44a051048be",
+    "w320": "e8e9b611c34f9456"
+  },
+  "spec-xychart-jison-007": {
+    "unbounded": "e991823554808f84",
+    "w320": "c66bad18232b3063"
+  },
+  "spec-xychart-jison-008": {
+    "unbounded": "7c1f6d90838a0f35",
+    "w320": "d1782506dc776540"
+  },
+  "spec-xychart-jison-009": {
+    "unbounded": "7c1f6d90838a0f35",
+    "w320": "d1782506dc776540"
+  },
+  "spec-xychart-jison-010": {
+    "unbounded": "a2a8ca4cb3776786",
+    "w320": "02e557b19f940642"
+  },
+  "spec-xychart-jison-011": {
+    "unbounded": "a2a8ca4cb3776786",
+    "w320": "02e557b19f940642"
+  },
+  "spec-xychart-jison-012": {
+    "unbounded": "315ec32849912f76",
+    "w320": "00ead691ad67742b"
+  },
+  "spec-xychart-jison-013": {
+    "unbounded": "72481a59b57171f9",
+    "w320": "1b9b9d473d791f2c"
+  },
+  "spec-xychart-jison-014": {
+    "unbounded": "8afd9cc0ba4f948b",
+    "w320": "ebe00816d04588d0"
+  },
+  "spec-xychart-jison-015": {
+    "unbounded": "dccdffbc352c068b",
+    "w320": "f42d6f7b23d8586a"
+  },
+  "spec-xychart-jison-016": {
+    "unbounded": "ff45ef82bd29143b",
+    "w320": "8ba68390fe14a554"
+  },
+  "spec-xychart-jison-017": {
+    "unbounded": "a9d69d76a5665511",
+    "w320": "c64c4a1e3de16522"
+  },
+  "spec-xychart-jison-018": {
+    "unbounded": "e991823554808f84",
+    "w320": "c66bad18232b3063"
+  },
+  "spec-xychart-jison-019": {
+    "unbounded": "ff45ef82bd29143b",
+    "w320": "8ba68390fe14a554"
+  },
+  "spec-xychart-jison-020": {
+    "unbounded": "762a773b17f3744e",
+    "w320": "7ada1a4c8a5cfc69"
+  },
+  "spec-xychart-jison-021": {
+    "unbounded": "3c635fc03941fc76",
+    "w320": "07d69a123a3382b5"
+  },
+  "spec-xychart-jison-022": {
+    "unbounded": "f431248a2369e6ba",
+    "w320": "d6947b615ba12b0f"
+  },
+  "spec-xychart-jison-023": {
+    "unbounded": "44d95ff7424367a4",
+    "w320": "feb98acf6d309fad"
+  },
+  "spec-xychart-jison-024": {
+    "unbounded": "44d95ff7424367a4",
+    "w320": "feb98acf6d309fad"
+  },
+  "spec-xychart-jison-025": {
+    "unbounded": "dd86600e6793800b",
+    "w320": "4f0e6558d6b28e5c"
+  },
+  "spec-xychart-jison-026": {
+    "unbounded": "dd86600e6793800b",
+    "w320": "4f0e6558d6b28e5c"
+  },
+  "spec-xychart-jison-027": {
+    "unbounded": "fda4c04c1cb267a9",
+    "w320": "3c846a7f8643e0ec"
+  },
+  "spec-xychart-jison-028": {
+    "unbounded": "de888bcb3a084af1",
+    "w320": "bceddc4bbb949d69"
+  },
+  "spec-xychart-jison-029": {
+    "unbounded": "bb1794153412dbe4",
+    "w320": "219e0966ddba33d3"
+  },
+  "spec-xychart-jison-030": {
+    "unbounded": "e991823554808f84",
+    "w320": "c66bad18232b3063"
+  },
+  "spec-xychart-jison-031": {
+    "unbounded": "44d95ff7424367a4",
+    "w320": "feb98acf6d309fad"
+  },
+  "spec-xychart-jison-032": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-033": {
+    "unbounded": "3268849a3e7a234e",
+    "w320": "0f4e1247e269a275"
+  },
+  "spec-xychart-jison-034": {
+    "unbounded": "f6e2d289a2206f2c",
+    "w320": "e009e93372e0d9c8"
+  },
+  "spec-xychart-jison-035": {
+    "unbounded": "ac392dffd277f5d4",
+    "w320": "5fde23b86f7874d3"
+  },
+  "spec-xychart-jison-036": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-037": {
+    "unbounded": "0d4fb0d56da28131",
+    "w320": "7ee87acc8add804d"
+  },
+  "spec-xychart-jison-038": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-039": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-040": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-041": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-042": {
+    "unbounded": "661c98c3b7795d72",
+    "w320": "8e0af19dbbc7df57"
+  },
+  "spec-xychart-jison-043": {
+    "unbounded": "1d867d152452d5ed",
+    "w320": "2be35f80f2de219c"
+  },
+  "spec-xychart-jison-044": {
+    "unbounded": "89f3dba4a330f60e",
+    "w320": "c007348d640b0e24"
+  },
+  "spec-xychart-jison-045": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-046": {
+    "unbounded": "5717a5084b6efbe5",
+    "w320": "0230208b04352770"
+  },
+  "spec-xychart-jison-047": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-048": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-049": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-050": {
+    "unbounded": "288ee9065bdb8d3f",
+    "w320": "89eaf7b21aeb7cc2"
+  },
+  "spec-xychart-jison-051": {
+    "unbounded": "5487a653a59aa704",
+    "w320": "67c1dc510e984247"
+  },
+  "spec-xychart-jison-052": {
+    "unbounded": "1e0f69aaaf16bbf6",
+    "w320": "e039dce30844bbb1"
+  },
+  "spec-xychart-jison-053": {
+    "unbounded": "5628a19884c00ead",
+    "w320": "806f63b0910a9e2c"
+  },
+  "spec-xychart-jison-054": {
+    "unbounded": "709f108127dd4b2e",
+    "w320": "a64c8c4f701ba2c3"
+  },
+  "spec-xychart-jison-055": {
+    "unbounded": "d51ff7ef08784bb2",
+    "w320": "67fc25b3a1efb884"
+  },
+  "spec-xychart-jison-056": {
+    "unbounded": "bc0717f48fc3bf4a",
+    "w320": "760a85e93c33b2c3"
+  },
+  "spec-xychart-jison-057": {
+    "unbounded": "91345d36982d1a46",
+    "w320": "f5ce5ca76ee44c37"
+  },
+  "spec-xychart-jison-058": {
+    "unbounded": "49bcdc52a62f398e",
+    "w320": "d8ebc5bde17be953"
+  },
+  "spec-xychart-jison-059": {
+    "unbounded": "da3423dcc2b27b94",
+    "w320": "7de42b83b3f8df6b"
+  },
+  "spec-xychart-jison-060": {
+    "unbounded": "d07f6ff992cab102",
+    "w320": "b8f446fa68ed9230"
+  },
+  "spec-xychart-jison-061": {
+    "unbounded": "3cf39510b4a3860e",
+    "w320": "bd8cf67c376a9305"
+  },
+  "spec-xychart-jison-062": {
+    "unbounded": "8f168b7e29c30dec",
+    "w320": "4b7f15ae59264ec5"
+  }
+}

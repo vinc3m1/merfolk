@@ -217,19 +217,12 @@ enum SankeyScene {
     /// A node's label text as SVG shows it: its name, then its value when values are shown.
     static func labelText(_ model: SankeyModel, _ value: Double, _ name: String) -> String {
         let s = model.settings
-        if !s.showValues { return PieScene.displayText(name) }
-        return PieScene.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
+        if !s.showValues { return LabelText.displayText(name) }
+        return LabelText.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
     }
 
     /// JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value).
-    static func valueText(_ value: Double) -> String { JsNumber.string(jsRound(value * 100.0) / 100.0) }
-
-    private static func jsRound(_ x: Double) -> Double {
-        if x.isNaN || x.isInfinite { return x }
-        let f = x.rounded(.down)
-        let r = x - f >= 0.5 ? f + 1.0 : f
-        return r == 0.0 && x < 0.0 ? -0.0 : r
-    }
+    static func valueText(_ value: Double) -> String { JsNumber.string(Js.round(value * 100.0) / 100.0) }
 
     private static func build(
         _ model: SankeyModel, _ kept: [Bool], _ measurer: any TextMeasurer, _ fallback: Bool, _ theme: Theme, _ control: Control,
@@ -308,7 +301,7 @@ enum SankeyScene {
                 labelOps.append(.group(DrawOp.Group(node.elementId, ops)))
             }
             let rect = Box(x, y, w > 0.0 ? w : 0.0, h > 0.0 ? h : 0.0)
-            let bounds = labelBox.map { union(rect, $0) } ?? rect
+            let bounds = labelBox.map { Boxes.union(rect, $0) } ?? rect
             let spoken = node.id + ", " + s.prefix + valueText(l.nodeValue[i]) + s.suffix
             nodeElements[i] = SceneElement(node.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(rect, 0.0)), labelBox, spoken, 0, nil, node.range)
         }
@@ -514,14 +507,6 @@ enum SankeyScene {
         var lines: [TextLine] = []
         for line in t.lines { lines.append(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen)) }
         return DrawOp.Text(t.text, t.size, t.weight, t.color, Box(b.x + dx, b.y + dy, b.width, b.height), lines, t.spans, t.direction)
-    }
-
-    private static func union(_ a: Box, _ b: Box) -> Box {
-        let x0 = a.x < b.x ? a.x : b.x
-        let y0 = a.y < b.y ? a.y : b.y
-        let x1 = a.x + a.width > b.x + b.width ? a.x + a.width : b.x + b.width
-        let y1 = a.y + a.height > b.y + b.height ? a.y + a.height : b.y + b.height
-        return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
     /// A fitted layout, its label requests (wrapped) and their measures.

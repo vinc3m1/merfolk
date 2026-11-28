@@ -90,7 +90,7 @@ final class ArchitectureParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        text = PieParser.attributeQuotes(ctx.text)
+        text = MermaidLexing.attributeQuotes(ctx.text)
         n = text.count
         t = LangiumTerminals(text, ctx.virtualNewline)
     }

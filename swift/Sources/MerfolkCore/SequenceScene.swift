@@ -778,9 +778,7 @@ enum SequenceScene {
 
     // MARK: accessibility
 
-    private static func speakable(_ s: String) -> String {
-        utf16String(MermaidLexing.breakLines(s).utf16.map { $0 == ch("\n") ? ch(" ") : $0 })
-    }
+    private static func speakable(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }
 
     private static func name(_ model: SequenceModel, _ id: String?) -> String {
         guard let id else { return "" }

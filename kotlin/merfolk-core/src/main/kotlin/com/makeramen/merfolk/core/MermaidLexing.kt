@@ -89,7 +89,13 @@ internal object MermaidLexing {
     }
 
     /** JavaScript's `String.prototype.trim`. */
-    fun jsTrim(s: String): String = FlowParser.jsTrim(s)
+    fun jsTrim(s: String): String {
+        var start = 0
+        var end = s.length
+        while (start < end && CharClasses.isJsSpace(s[start])) start++
+        while (end > start && CharClasses.isJsSpace(s[end - 1])) end--
+        return s.substring(start, end)
+    }
 
     /** commonDb's setAccTitle, after the grammar's trim: leading white space removed (DOMPurify is not ported). */
     fun accTitle(value: String): String {
@@ -113,8 +119,123 @@ internal object MermaidLexing {
         return out.toString()
     }
 
+    /**
+     * Mermaid's cleanupText: in each `<tag …>` (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`. The
+     * length stays the same.
+     */
+    fun attributeQuotes(s: String): String {
+        if (s.indexOf('<') < 0 || s.indexOf("=\"") < 0) return s
+        val chars = s.toCharArray()
+        var i = 0
+        while (i + 1 < chars.size) {
+            if (chars[i] != '<' || !CharClasses.isWord(chars[i + 1])) {
+                i++
+                continue
+            }
+            // The tag runs to the next `>` (a word character is never one); with none, no tag
+            // starts here or later.
+            val gt = s.indexOf('>', i + 2)
+            if (gt < 0) break
+            var k = i + 2
+            while (k < gt) {
+                if (chars[k] == '=' && chars[k + 1] == '"') {
+                    // `="([^"]*)"`: with no closing quote before the `>`, no later `="` has one.
+                    val close = s.indexOf('"', k + 2)
+                    if (close < 0 || close >= gt) break
+                    chars[k + 1] = '\''
+                    chars[close] = '\''
+                    k = close + 1
+                    continue
+                }
+                k++
+            }
+            i = gt + 1
+        }
+        return String(chars)
+    }
+
     /** Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`, as the drawn labels of every family do. */
-    fun breakLines(s: String): String = FlowParser.breakLines(s)
+    fun breakLines(s: String): String {
+        if (s.indexOf('<') < 0) return s
+        val out = StringBuilder(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '<' && i + 2 < s.length && (s[i + 1] == 'b' || s[i + 1] == 'B') && (s[i + 2] == 'r' || s[i + 2] == 'R')) {
+                var j = i + 3
+                while (j < s.length && CharClasses.isJsSpace(s[j])) j++
+                if (j < s.length && s[j] == '/') j++
+                if (j < s.length && s[j] == '>') {
+                    out.append('\n')
+                    i = j + 1
+                    continue
+                }
+            }
+            out.append(c)
+            i++
+        }
+        return out.toString()
+    }
+
+    /**
+     * Where a word ends that more text may yet join to a later line, in [text] before [end]: it
+     * ends with `direction` and white space, then at most one letter a direction can start with
+     * (`t`, `b`, `r`, `l`, any case); or with `accTitle` or `accDescr` and white space. -1 when not.
+     */
+    fun heldWordEnd(text: String, end: Int): Int {
+        var q = end - 1
+        while (q >= 0 && CharClasses.isJsSpace(text[q])) q--
+        if (q < 0) return -1
+        if (q >= 1 && isDirectionStart(text[q]) && CharClasses.isJsSpace(text[q - 1])) {
+            var k = q - 1
+            while (k >= 0 && CharClasses.isJsSpace(text[k])) k--
+            if (endsWithWord(text, k + 1, "direction")) return k + 1
+        }
+        if (endsWithWord(text, q + 1, "direction") || endsWithWord(text, q + 1, "acctitle") || endsWithWord(text, q + 1, "accdescr")) {
+            return q + 1
+        }
+        return -1
+    }
+
+    private fun isDirectionStart(c: Char): Boolean {
+        val l = asciiLower(c)
+        return l == 't' || l == 'b' || l == 'r' || l == 'l'
+    }
+
+    /** Whether [text] before [end] ends with the lower-case [word], ignoring ASCII case. */
+    private fun endsWithWord(text: String, end: Int, word: String): Boolean {
+        if (end < word.length) return false
+        val from = end - word.length
+        for (k in word.indices) if (asciiLower(text[from + k]) != word[k]) return false
+        return true
+    }
+
+    /** Placeholders for an entity's `#` and `;`: neither white space, nor a word character, nor in any rule's class. */
+    private const val ENTITY_START = '\uFB02'
+    private const val ENTITY_END = '\u00DF'
+
+    /**
+     * [text] with each `#\w+;` (Mermaid's encodeEntities pattern, found left to right without
+     * overlap) having its `#` and `;` replaced by placeholders.
+     */
+    fun encodedView(text: String): CharArray {
+        val v = text.toCharArray()
+        var i = 0
+        while (i < v.size) {
+            if (v[i] == '#') {
+                var j = i + 1
+                while (j < v.size && CharClasses.isWord(v[j])) j++
+                if (j > i + 1 && j < v.size && v[j] == ';') {
+                    v[i] = ENTITY_START
+                    v[j] = ENTITY_END
+                    i = j + 1
+                    continue
+                }
+            }
+            i++
+        }
+        return v
+    }
 }
 
 /**

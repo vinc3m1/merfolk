@@ -56,11 +56,11 @@ internal class StateParser(private val ctx: ParseContext) {
     private val lexer = StateLexer(text)
     private var ahead: StateToken? = null
 
-    // A line that the next text may still turn into one token (ErParser.heldWordEnd: Mermaid's
+    // A line that the next text may still turn into one token (MermaidLexing.heldWordEnd: Mermaid's
     // `.*direction\s+(TB|BT|RL|LR)`, `accTitle\s*":"` and `accDescr\s*[:{]` match across line breaks, so
     // `direction L` is two states until an `R` makes it a direction). The statements ending on it, from
     // [heldStart] to [heldEnd], stay incomplete; [heldEnd] is -1 for none.
-    private val heldEnd: Int = ErParser.heldWordEnd(text, ctx.virtualNewline)
+    private val heldEnd: Int = MermaidLexing.heldWordEnd(text, ctx.virtualNewline)
     private val heldStart: Int
 
     init {

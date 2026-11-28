@@ -437,7 +437,7 @@ final class GanttParser {
                     )
                     return ctx.stopped ? -(i + 2) : skipTask(i)
                 }
-                if FlowParser.jsTrim(fields[first]) == Array(GanttParser.tags[k].utf16) {
+                if MermaidLexing.jsTrim(fields[first]) == Array(GanttParser.tags[k].utf16) {
                     tags[k] = true
                     first += 1
                     matched = true
@@ -447,7 +447,7 @@ final class GanttParser {
         var data: [String] = []
         var k = first
         while k < fields.count {
-            data.append(utf16String(FlowParser.jsTrim(fields[k])))
+            data.append(utf16String(MermaidLexing.jsTrim(fields[k])))
             k += 1
         }
         let id: String?

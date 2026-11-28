@@ -689,7 +689,7 @@ enum BlockScene {
             if !e.label.isEmpty { said += ": " + speakable(e.label) }
             elements.append(
                 SceneElement(
-                    e.elementId, .edge, boundsOf(points), .polyline(HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0)), labelBox,
+                    e.elementId, .edge, Boxes.boundsOf(points), .polyline(HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0)), labelBox,
                     said, elements.count, nil, e.range
                 )
             )
@@ -700,10 +700,7 @@ enum BlockScene {
     }
 
     /// A label read out: line breaks as spaces, trimmed.
-    private static func speakable(_ s: String) -> String {
-        let units = Array(MermaidLexing.breakLines(s).utf16).map { $0 == ch("\n") ? ch(" ") : $0 }
-        return utf16String(FlowParser.jsTrim(units))
-    }
+    private static func speakable(_ s: String) -> String { MermaidLexing.jsTrim(LabelText.oneLine(MermaidLexing.breakLines(s))) }
 
     private static func paintOf(_ color: Rgba?, _ token: String) -> ColorRef? {
         guard let color else { return .token(token) }
@@ -725,21 +722,6 @@ enum BlockScene {
         case .ellipse(let e): return .ellipse(DrawOp.Ellipse(e.centerX + x, e.centerY + y, e.radiusX, e.radiusY, fill, stroke))
         case .path(let p): return .path(DrawOp.Path(NodeShapes.shiftCommands(p.commands, x, y), fill, stroke))
         }
-    }
-
-    private static func boundsOf(_ points: [Point]) -> Box {
-        guard let first = points.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var minX = first.x
-        var minY = first.y
-        var maxX = minX
-        var maxY = minY
-        for q in points {
-            if q.x < minX { minX = q.x }
-            if q.y < minY { minY = q.y }
-            if q.x > maxX { maxX = q.x }
-            if q.y > maxY { maxY = q.y }
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     // MARK: The size guess

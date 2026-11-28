@@ -566,7 +566,7 @@ internal class FlowParser(
             addStatement(headerStart, newline + 1, StatementKind.HEADER, newline < virtualNewline)
             return
         }
-        val value = jsTrim(slice(d.start, d.end))
+        val value = MermaidLexing.jsTrim(slice(d.start, d.end))
         if (value == "BR") {
             problem(DiagnosticCode.UNSUPPORTED_SYNTAX, "Direction BR is not supported yet; using TB", d.end - 2, d.end)
             if (stopped) return
@@ -777,7 +777,7 @@ internal class FlowParser(
                 pendingTitle = titleMarkdown
             }
             headerEnd = expect(Tok.SQE, next, "']'") ?: return null
-            pendingId = jsTrim(written)
+            pendingId = MermaidLexing.jsTrim(written)
             val sep = peek()
             if (!isSeparator(sep.type)) {
                 failUnexpected(sep, "a line break or ';' after the subgraph title")
@@ -794,7 +794,7 @@ internal class FlowParser(
             }
             pendingId = if (hasSpace) null else written
             pendingTitle = cleanLabel(written)
-            if (markdown) pendingTitleMarkdown = jsTrim(written)
+            if (markdown) pendingTitleMarkdown = MermaidLexing.jsTrim(written)
         } else {
             failUnexpected(next, "a line break, ';' or '[' after the subgraph id")
             return null
@@ -1186,7 +1186,7 @@ internal class FlowParser(
                 return null
             }
             consume()
-            val source = jsTrim(slice(md.start, md.end))
+            val source = MermaidLexing.jsTrim(slice(md.start, md.end))
             labelMarkdown = source
             return source
         }
@@ -1338,7 +1338,7 @@ internal class FlowParser(
     // ---- Mermaid's FlowDB.destructLink, ported as written ----
 
     private fun destructStartLink(raw: String): MermaidLink {
-        var str = jsTrim(raw)
+        var str = MermaidLexing.jsTrim(raw)
         var type = "arrow_open"
         if (str.isNotEmpty()) {
             when (str[0]) {
@@ -1363,7 +1363,7 @@ internal class FlowParser(
     }
 
     private fun destructEndLink(raw: String): MermaidLink {
-        val str = jsTrim(raw)
+        val str = MermaidLexing.jsTrim(raw)
         var line = if (str.isEmpty()) "" else str.substring(0, str.length - 1)
         var type = "arrow_open"
         val last = if (str.isEmpty()) ' ' else str[str.length - 1]
@@ -1436,7 +1436,7 @@ internal class FlowParser(
                 entry.markdown = label
                 entry.spans = drawn.spans
             } else {
-                entry.label = breakLines(label)
+                entry.label = MermaidLexing.breakLines(label)
                 entry.markdown = null
                 entry.spans = emptyList()
             }
@@ -1549,7 +1549,7 @@ internal class FlowParser(
                 markdown = null
                 spans = emptyList()
                 if (link.markdown && raw != null) {
-                    val source = if (link.labelStart < 0) raw else jsTrim(slice(link.labelStart, link.labelEnd))
+                    val source = if (link.labelStart < 0) raw else MermaidLexing.jsTrim(slice(link.labelStart, link.labelEnd))
                     val drawn = MarkdownLabel.parse(cleanLabel(source), control)
                     markdown = source
                     label = drawn.text.ifEmpty { null }
@@ -1923,7 +1923,7 @@ internal class FlowParser(
                 }
                 consume()
                 st.isCallback = true
-                st.callback = jsTrim(slice(name.start, name.end))
+                st.callback = MermaidLexing.jsTrim(slice(name.start, name.end))
                 if (peek().type == Tok.CALLBACKARGS) {
                     val args = consume()
                     st.callbackArgs = slice(args.start, args.end)
@@ -2028,7 +2028,7 @@ internal class FlowParser(
         consume()
         // Mermaid sets no description from a block the input ends inside.
         val unclosed = keyword.type == Tok.ACC_DESCR_MULTILINE && peek().type == Tok.EOF && lexer.state() == LexState.ACC_DESCR_MULTILINE
-        st.value = if (unclosed) null else jsTrim(slice(v.start, v.end))
+        st.value = if (unclosed) null else MermaidLexing.jsTrim(slice(v.start, v.end))
         return v
     }
 
@@ -2501,62 +2501,7 @@ internal class FlowParser(
     }
 
     companion object {
-        /** JavaScript's String.prototype.trim. */
-        fun jsTrim(s: String): String {
-            var start = 0
-            var end = s.length
-            while (start < end && CharClasses.isJsSpace(s[start])) start++
-            while (end > start && CharClasses.isJsSpace(s[end - 1])) end--
-            return s.substring(start, end)
-        }
-
         /** Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`. */
-        fun cleanLabel(raw: String): String = breakLines(jsTrim(raw))
-
-        /** Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`. */
-        fun breakLines(s: String): String {
-            if (s.indexOf('<') < 0) return s
-            val out = StringBuilder(s.length)
-            var i = 0
-            while (i < s.length) {
-                val c = s[i]
-                if (c == '<' && i + 2 < s.length && (s[i + 1] == 'b' || s[i + 1] == 'B') && (s[i + 2] == 'r' || s[i + 2] == 'R')) {
-                    var j = i + 3
-                    while (j < s.length && CharClasses.isJsSpace(s[j])) j++
-                    if (j < s.length && s[j] == '/') j++
-                    if (j < s.length && s[j] == '>') {
-                        out.append('\n')
-                        i = j + 1
-                        continue
-                    }
-                }
-                out.append(c)
-                i++
-            }
-            return out.toString()
-        }
-
-        /** A range of original offsets without building a [MermaidSource], for sources over the length limit. */
-        fun plainRange(source: String, start: Int, end: Int): SourceRange {
-            var line = 1
-            var lineStart = 0
-            var startLine = 1
-            var startColumn = 1
-            var i = 0
-            while (true) {
-                if (i == start) {
-                    startLine = line
-                    startColumn = i - lineStart + 1
-                }
-                if (i == end || i >= source.length) break
-                val c = source[i]
-                if (c == '\n' || (c == '\r' && !(i + 1 < source.length && source[i + 1] == '\n'))) {
-                    line++
-                    lineStart = i + 1
-                }
-                i++
-            }
-            return SourceRange(start, end, startLine, startColumn, line, end - lineStart + 1)
-        }
+        fun cleanLabel(raw: String): String = MermaidLexing.breakLines(MermaidLexing.jsTrim(raw))
     }
 }

@@ -203,7 +203,7 @@ internal object SequenceTranscript {
         return speakable(p.label)
     }
 
-    private fun speakable(s: String): String = MermaidLexing.breakLines(s).replace('\n', ' ')
+    private fun speakable(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))
 
     private fun max(a: Double, b: Double): Double = kotlin.math.max(a, b)
 

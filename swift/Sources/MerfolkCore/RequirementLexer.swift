@@ -338,7 +338,7 @@ struct RequirementLexer {
             }
             // [\w][^:,\r\n\{\<\>\-\=]*
             while q < n && !RequirementLexer.isStringStop(text[q]) { q += 1 }
-            put(ReqTok.unqString, p, q, FlowParser.jsTrim(Array(text[p..<q])))
+            put(ReqTok.unqString, p, q, MermaidLexing.jsTrim(Array(text[p..<q])))
             return true
         }
         switch c {

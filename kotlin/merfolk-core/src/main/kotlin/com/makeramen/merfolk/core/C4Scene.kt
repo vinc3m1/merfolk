@@ -267,7 +267,7 @@ internal object C4Scene {
     // ---- Texts ----
 
     /** A text as Mermaid's SVG shows it: `<br>` breaks lines; a line break in the text is a space. */
-    private fun shown(s: String): String = MermaidLexing.breakLines(s.replace('\n', ' '))
+    private fun shown(s: String): String = MermaidLexing.breakLines(LabelText.oneLine(s))
 
     /** An element's label lines: the name, the type line, the description (each only when not empty). */
     private fun sections(e: C4Element): Array<String> {
@@ -1115,7 +1115,7 @@ internal object C4Scene {
             for (e in elements) {
                 els.add(
                     SceneElement(
-                        e.id, e.kind, movedBox(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds?.let { movedBox(it, mx, my) },
+                        e.id, e.kind, Boxes.moved(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds?.let { Boxes.moved(it, mx, my) },
                         e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange,
                     ),
                 )
@@ -1125,12 +1125,10 @@ internal object C4Scene {
         return Drawn(sheet.ops, elements, sheet.width, sheet.height)
     }
 
-    private fun movedBox(b: Box, dx: Double, dy: Double): Box = Box(b.x + dx, b.y + dy, b.width, b.height)
-
     private fun movedShape(s: HitShape, dx: Double, dy: Double): HitShape = when (s) {
         is HitShape.Ellipse -> HitShape.Ellipse(s.centerX + dx, s.centerY + dy, s.radiusX, s.radiusY)
         is HitShape.Polygon -> HitShape.Polygon(s.points.map { Point(it.x + dx, it.y + dy) })
-        is HitShape.RoundedRect -> HitShape.RoundedRect(movedBox(s.box, dx, dy), s.cornerRadius)
+        is HitShape.RoundedRect -> HitShape.RoundedRect(Boxes.moved(s.box, dx, dy), s.cornerRadius)
         is HitShape.Polyline -> HitShape.Polyline(s.points.map { Point(it.x + dx, it.y + dy) }, s.halfWidth)
     }
 
@@ -1138,7 +1136,7 @@ internal object C4Scene {
         val lines = ArrayList<TextLine>(op.lines.size)
         for (line in op.lines) lines.add(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen))
         val r = op.rotation?.let { TextRotation(it.degrees, it.pivotX + dx, it.pivotY + dy) }
-        return DrawOp.Text(op.text, op.size, op.weight, op.color, movedBox(op.box, dx, dy), lines, op.spans, op.direction, r)
+        return DrawOp.Text(op.text, op.size, op.weight, op.color, Boxes.moved(op.box, dx, dy), lines, op.spans, op.direction, r)
     }
 
     /** [op] moved by ([dx], [dy]); a group's ops one level down (a C4 scene's groups hold no groups). */
@@ -1701,11 +1699,7 @@ internal object C4Scene {
     private fun union(a: Box?, b: Box?): Box {
         if (a == null) return b ?: Box(0.0, 0.0, 0.0, 0.0)
         if (b == null) return a
-        val x0 = if (a.x < b.x) a.x else b.x
-        val y0 = if (a.y < b.y) a.y else b.y
-        val x1 = if (a.x + a.width > b.x + b.width) a.x + a.width else b.x + b.width
-        val y1 = if (a.y + a.height > b.y + b.height) a.y + a.height else b.y + b.height
-        return Box(x0, y0, x1 - x0, y1 - y0)
+        return Boxes.union(a, b)
     }
 
     private val GREY_LUMINANCE = ThemeColor.luminance(GREY)
@@ -1733,7 +1727,7 @@ internal object C4Scene {
         if (!techn.isNullOrEmpty()) sb.append(" [").append(techn).append(']')
         val descr = e.descr
         if (!descr.isNullOrEmpty()) sb.append(". ").append(descr)
-        return MermaidLexing.breakLines(sb.toString()).replace('\n', ' ')
+        return LabelText.oneLine(MermaidLexing.breakLines(sb.toString()))
     }
 
     private fun boundarySpoken(b: C4Boundary): String {
@@ -1744,7 +1738,7 @@ internal object C4Scene {
         if (!type.isNullOrEmpty()) sb.append(" [").append(type).append(']')
         val descr = b.descr
         if (!descr.isNullOrEmpty()) sb.append(". ").append(descr)
-        return MermaidLexing.breakLines(sb.toString()).replace('\n', ' ')
+        return LabelText.oneLine(MermaidLexing.breakLines(sb.toString()))
     }
 
     private fun relSpoken(model: C4Model, rel: C4Rel, k: Int): String {
@@ -1758,7 +1752,7 @@ internal object C4Scene {
         if (rel.label.isNotEmpty()) sb.append(": ").append(rel.label)
         val techn = rel.techn
         if (!techn.isNullOrEmpty()) sb.append(" [").append(techn).append(']')
-        return MermaidLexing.breakLines(sb.toString()).replace('\n', ' ')
+        return LabelText.oneLine(MermaidLexing.breakLines(sb.toString()))
     }
 
     /** What a relationship end is called: the element's or boundary's label, else its alias. */

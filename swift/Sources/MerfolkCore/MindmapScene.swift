@@ -532,7 +532,7 @@ enum MindmapScene {
             }
             let half = width / 2.0
             let bounds = Box(minX - half, minY - half, maxX - minX + width, maxY - minY + width)
-            let spoken = speakable(nodes[p].text) + " to " + speakable(child.text)
+            let spoken = LabelText.oneLine(nodes[p].text) + " to " + LabelText.oneLine(child.text)
             edgeElements.append(
                 SceneElement(edgeId(model, k), .edge, bounds, .polyline(HitShape.Polyline(pts, mx(half, 4.0))), nil, spoken, n + k - 1, nil, child.range)
             )
@@ -606,7 +606,7 @@ enum MindmapScene {
             }
             group.append(.text(SceneText.centered(requests[i], measured[i], centerX: cx, centerY: cy, color: .token(labelColor(node.section)))))
             nodeOps[i] = .group(DrawOp.Group(node.elementId, group))
-            nodeElements.append(SceneElement(node.elementId, .node, b, hit, nil, speakable(node.text), i, nil, node.range))
+            nodeElements.append(SceneElement(node.elementId, .node, b, hit, nil, LabelText.oneLine(node.text), i, nil, node.range))
         }
         for i in 1..<max(n, 1) where i < n {
             if let op = nodeOps[i] { ops.append(op) }
@@ -629,10 +629,6 @@ enum MindmapScene {
 
     private static func sourceTheme(_ model: MindmapModel) -> [ThemeOverride] {
         model.themeVariables.map { ThemeOverride($0.name, $0.value, range: $0.range) }
-    }
-
-    private static func speakable(_ s: String) -> String {
-        utf16String(Array(s.utf16).map { $0 == ch("\n") ? ch(" ") : $0 })
     }
 
     private static func mn(_ a: Double, _ b: Double) -> Double { a < b ? a : b }

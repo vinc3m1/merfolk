@@ -149,7 +149,7 @@ final class ErLexer {
         origin = o
         var l: [UInt16] = []
         l.reserveCapacity(b.count)
-        for c in b { l.append(ErLexer.asciiLower(c)) }
+        for c in b { l.append(asciiLower(c)) }
         low = l
         directions = DirectionRules(l, ErLexer.lowerDirections)
     }
@@ -315,7 +315,7 @@ final class ErLexer {
             number(c)
             return
         }
-        if keyword(ErLexer.asciiLower(c)) { return }
+        if keyword(asciiLower(c)) { return }
         if ErLexer.isText(c) {
             var e = p + 1
             while e < enc.count && ErLexer.isText(enc[e]) { e += 1 }
@@ -467,7 +467,7 @@ final class ErLexer {
             emit(ErTok.mdParent, p, p + 1)
             return true
         case ch("|"):
-            if ErLexer.asciiLower(d) == ch("o") && !isWordAt(p + 2) {
+            if asciiLower(d) == ch("o") && !isWordAt(p + 2) {
                 emit(ErTok.zeroOrOne, p, p + 2)
             } else if d == ch("|") {
                 emit(ErTok.onlyOne, p, p + 2)
@@ -478,7 +478,7 @@ final class ErLexer {
             }
             return true
         case ch("}"):
-            if ErLexer.asciiLower(d) == ch("o") && !isWordAt(p + 2) {
+            if asciiLower(d) == ch("o") && !isWordAt(p + 2) {
                 emit(ErTok.zeroOrMore, p, p + 2)
             } else if d == ch("|") {
                 emit(ErTok.oneOrMore, p, p + 2)
@@ -510,8 +510,8 @@ final class ErLexer {
             while isSpaceAt(p) { p += 1 }
             return
         }
-        let lc = ErLexer.asciiLower(c)
-        if (lc == ch("p") || lc == ch("f") || lc == ch("u")) && ErLexer.asciiLower(at(p + 1)) == ch("k") && !isWordAt(p + 2) {
+        let lc = asciiLower(c)
+        if (lc == ch("p") || lc == ch("f") || lc == ch("u")) && asciiLower(at(p + 1)) == ch("k") && !isWordAt(p + 2) {
             emit(ErTok.attributeKey, p, p + 2)
             return
         }
@@ -619,8 +619,6 @@ final class ErLexer {
     private static let styleState = 6
 
     private static let lowerDirections = ["tb", "bt", "rl", "lr"]
-
-    static func asciiLower(_ c: UInt16) -> UInt16 { c >= ch("A") && c <= ch("Z") ? c + 32 : c }
 
     /// `([^\x00-\x7F]|\w|\-|\*|\.)`: UNICODE_TEXT.
     static func isText(_ c: UInt16) -> Bool { c >= 128 || CharClasses.isWord(c) || c == ch("-") || c == ch("*") || c == ch(".") }

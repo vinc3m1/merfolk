@@ -127,7 +127,7 @@ internal object GanttLayout {
      * The title as Mermaid's SVG text shows it: each run of white space one space, none at either end
      * (`title    Plan` is drawn as `Plan`); null when nothing is left. The model keeps the source's text.
      */
-    fun shownTitle(model: GanttModel): String? = model.diagramTitle?.let { PieScene.displayText(it) }?.ifEmpty { null }
+    fun shownTitle(model: GanttModel): String? = model.diagramTitle?.let { LabelText.displayText(it) }?.ifEmpty { null }
 
     /** The sections of the tasks that take rows, first appearance first ([names]), and each task's among them ([of]; -1 for a `vert` marker). */
     class Categories(val names: List<String>, val of: IntArray)
@@ -186,32 +186,6 @@ internal object GanttLayout {
             val span = d1 - d0
             val u = if (span != 0.0) (t - d0) / span else 0.5
             return GanttDates.jsRound(0.0 * (1.0 - u) + range * u)
-        }
-    }
-
-    /** A stable merge sort of [order] by [less] (JavaScript's sort is stable; the comparators here are Mermaid's). */
-    fun stableSort(order: IntArray, compare: (Int, Int) -> Int) {
-        val n = order.size
-        if (n < 2) return
-        val tmp = IntArray(n)
-        var width = 1
-        while (width < n) {
-            var lo = 0
-            while (lo < n) {
-                val mid = minOf(lo + width, n)
-                val hi = minOf(lo + 2 * width, n)
-                var i = lo
-                var j = mid
-                var k = lo
-                while (i < mid && j < hi) {
-                    if (compare(order[j], order[i]) < 0) tmp[k++] = order[j++] else tmp[k++] = order[i++]
-                }
-                while (i < mid) tmp[k++] = order[i++]
-                while (j < hi) tmp[k++] = order[j++]
-                lo += 2 * width
-            }
-            for (x in 0 until n) order[x] = tmp[x]
-            width *= 2
         }
     }
 
@@ -387,10 +361,10 @@ internal object GanttLayout {
         var sceneHeight = h
         // drawRects: in Mermaid's order (sorted by start, `vert` markers last); the element table keeps model order.
         val drawOrder = IntArray(n) { it }
-        stableSort(drawOrder) { a, b -> compareStart(starts[a], starts[b]) }
+        StableSort.mergeSort(drawOrder) { a, b -> compareStart(starts[a], starts[b]) }
         // drawExcludeDays runs on the tasks sorted by start.
         val excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding)
-        stableSort(drawOrder) { a, b -> (if (tasks[a].vert) 1 else 0) - (if (tasks[b].vert) 1 else 0) }
+        StableSort.mergeSort(drawOrder) { a, b -> (if (tasks[a].vert) 1 else 0) - (if (tasks[b].vert) 1 else 0) }
         val bands = ArrayList<GanttSectionBand>()
         val seenOrders = HashSet<Int>() // lookup only, never iterated
         for (k in drawOrder) {
@@ -530,7 +504,7 @@ internal object GanttLayout {
     private fun maxIntersections(members: List<Int>, starts: DoubleArray, ends: DoubleArray, orders: IntArray, offset: Int): Int {
         val timeline = DoubleArray(members.size) { Double.NEGATIVE_INFINITY }
         val sorted = IntArray(members.size) { members[it] }
-        stableSort(sorted) { a, b ->
+        StableSort.mergeSort(sorted) { a, b ->
             val sa = starts[a]
             val sb = starts[b]
             val d = if (sa == GanttSchedule.UNSET || sb == GanttSchedule.UNSET) Double.NaN else sa - sb
@@ -987,7 +961,7 @@ internal object GanttLayout {
         val height = rowsBottom + (if (vertEnds.isEmpty()) 0.0 else 4.0 + vertEnds.size * vertLine) + PAD
 
         val order = IntArray(n) { it }
-        stableSort(order) { a, b -> compareStart(starts[a], starts[b]) }
+        StableSort.mergeSort(order) { a, b -> compareStart(starts[a], starts[b]) }
         val excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop)
         var today: DoubleArray? = null
         if (now != null && model.todayMarker != "off") {

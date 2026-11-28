@@ -275,7 +275,7 @@ enum GanttAxis {
 
     /// `interval.count(start, end)`: whole intervals between the two after flooring both.
     private static func count(_ interval: Interval, _ start: Double, _ end: Double, _ length: Double) -> Int {
-        ganttInt(((interval.floor(end) - interval.floor(start)) / length).rounded(.down))
+        kotlinInt(((interval.floor(end) - interval.floor(start)) / length).rounded(.down))
     }
 
     /// d3's dISO: the Thursday of the ISO week.

@@ -17,7 +17,7 @@ from Mermaid's JavaScript, in ways that compile and pass every test until an inp
                total (an index tie-break) or ties cannot be told apart.
   int-of-double `Int(x)`, `Int32(x)`, `Int64(x)` of a Double: traps on NaN and out of range, where
                Kotlin's `toInt()` gives 0 or saturates (and saturates to 32 bits). Use a saturating
-               helper (`ganttInt`, `ganttLong`), or say why the value is in range. Flagged when the
+               helper (`kotlinInt`, `kotlinLong`), or say why the value is in range. Flagged when the
                argument is not plainly an integer (a character, a code unit, a count).
   characters   `hasPrefix`, `hasSuffix`, `split(separator:)`, `String(x.dropFirst/dropLast/prefix/
                suffix(...))`: Characters (grapheme clusters), so a combining mark after the boundary

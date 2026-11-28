@@ -658,7 +658,7 @@ internal object BlockScene {
             if (e.label.isNotEmpty()) said += ": " + speakable(e.label)
             elements.add(
                 SceneElement(
-                    e.elementId, ElementKind.EDGE, boundsOf(points), HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0), labelBox,
+                    e.elementId, ElementKind.EDGE, Boxes.boundsOf(points), HitShape.Polyline(hit, edgeStroke(e, g).width / 2.0), labelBox,
                     said, elements.size, null, e.range,
                 ),
             )
@@ -670,7 +670,7 @@ internal object BlockScene {
 
     private fun spokenLabel(node: BlockNode): String = speakable(node.label ?: "")
 
-    private fun speakable(s: String): String = MermaidLexing.jsTrim(MermaidLexing.breakLines(s).replace('\n', ' '))
+    private fun speakable(s: String): String = MermaidLexing.jsTrim(LabelText.oneLine(MermaidLexing.breakLines(s)))
 
     private fun paintOf(color: Rgba?, token: String): ColorRef? {
         if (color == null) return ColorRef.Token(token)
@@ -690,21 +690,6 @@ internal object BlockScene {
         is ShapePart.Rect -> DrawOp.Rect(part.x + x, part.y + y, part.width, part.height, part.cornerRadius, fill, stroke)
         is ShapePart.Ellipse -> DrawOp.Ellipse(part.centerX + x, part.centerY + y, part.radiusX, part.radiusY, fill, stroke)
         is ShapePart.Path -> DrawOp.Path(NodeShapes.shiftCommands(part.commands, x, y), fill, stroke)
-    }
-
-    private fun boundsOf(points: List<Point>): Box {
-        if (points.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)
-        var minX = points[0].x
-        var minY = points[0].y
-        var maxX = minX
-        var maxY = minY
-        for (q in points) {
-            if (q.x < minX) minX = q.x
-            if (q.y < minY) minY = q.y
-            if (q.x > maxX) maxX = q.x
-            if (q.y > maxY) maxY = q.y
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     // ---- The size guess ----

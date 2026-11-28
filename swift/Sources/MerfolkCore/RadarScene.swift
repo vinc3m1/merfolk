@@ -12,7 +12,7 @@
 // three quarters of the way to the top-right corner, the title at the top.
 //
 // No trigonometry: axis i of n points at `i / n` of a turn from twelve o'clock, so its direction is
-// (sin, −cos) of that turn, which PieTrig.sinCosFraction gives: the quarter turns counted exactly in
+// (sin, −cos) of that turn, which Trig.sinCosFraction gives: the quarter turns counted exactly in
 // whole numbers and the rest by the pie chart's polynomials (exact 0 and ±1 at the quarter turns; for
 // any other axis count Mermaid's JavaScript cosines and sines differ from these in the last bits only).
 //
@@ -308,8 +308,8 @@ enum RadarScene {
         if model.max == nil {
             for c in model.curves {
                 var m = -Double.infinity
-                for e in c.entries { m = XyChartParser.jsMax(m, e) }
-                maxValue = XyChartParser.jsMax(maxValue, m)
+                for e in c.entries { m = Js.max(m, e) }
+                maxValue = Js.max(maxValue, m)
             }
         }
         let minValue = model.min
@@ -354,7 +354,7 @@ enum RadarScene {
             }
             var pts: [Point] = []
             for k in 0..<n {
-                let clipped = XyChartParser.jsMin(XyChartParser.jsMax(c.entries[k], minValue), maxValue)
+                let clipped = Js.min(Js.max(c.entries[k], minValue), maxValue)
                 let r = (radius * (clipped - minValue)) / (maxValue - minValue)
                 pts.append(Point(r * cosA[k], r * sinA[k]))
             }
@@ -483,7 +483,7 @@ enum RadarScene {
             var hit: HitShape?
             if let pts = curvePoints[k], finite(pts), curveCommands[k] != nil {
                 let moved = pts.map { Point($0.x + ox, $0.y + oy) }
-                bounds = boundsOf(moved)
+                bounds = Boxes.boundsOf(moved)
                 hit = moved.count >= 3 ? .polygon(HitShape.Polygon(moved)) : moved.count == 2 ? .polyline(HitShape.Polyline(moved, style.curveStroke / 2.0)) : nil
             }
             let b = bounds ?? legendRow ?? Box(ox, oy, 0.0, 0.0)
@@ -521,7 +521,7 @@ enum RadarScene {
         var cosA = [Double](repeating: 0.0, count: n)
         var sinA = [Double](repeating: 0.0, count: n)
         for i in 0..<n {
-            let sc = PieTrig.sinCosFraction(i, n)
+            let sc = Trig.sinCosFraction(i, n)
             cosA[i] = sc.0
             sinA[i] = -sc.1
         }
@@ -600,21 +600,6 @@ enum RadarScene {
         for (k, p) in points.enumerated() { out.append(k == 0 ? .moveTo(x: p.x, y: p.y) : .lineTo(x: p.x, y: p.y)) }
         out.append(.close)
         return out
-    }
-
-    private static func boundsOf(_ pts: [Point]) -> Box {
-        guard let first = pts.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var x0 = first.x
-        var y0 = first.y
-        var x1 = x0
-        var y1 = y0
-        for p in pts {
-            if p.x < x0 { x0 = p.x }
-            if p.y < y0 { y0 = p.y }
-            if p.x > x1 { x1 = p.x }
-            if p.y > y1 { y1 = p.y }
-        }
-        return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
     /// `EstimatedSize.of` for `model`, with each text's width guessed at 0.6 em a character and its height

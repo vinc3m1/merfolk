@@ -83,8 +83,17 @@ enum MermaidLexing {
         return lineEnd(text, p + 2)
     }
 
+    /// JavaScript's `String.prototype.trim`, on UTF-16 code units.
+    static func jsTrim(_ s: [UInt16]) -> [UInt16] {
+        var start = 0
+        var end = s.count
+        while start < end && CharClasses.isJsSpace(s[start]) { start += 1 }
+        while end > start && CharClasses.isJsSpace(s[end - 1]) { end -= 1 }
+        return Array(s[start..<end])
+    }
+
     /// JavaScript's `String.prototype.trim`.
-    static func jsTrim(_ s: String) -> String { utf16String(FlowParser.jsTrim(Array(s.utf16))) }
+    static func jsTrim(_ s: String) -> String { utf16String(jsTrim(Array(s.utf16))) }
 
     /// commonDb's setAccTitle, after the grammar's trim: leading white space removed (DOMPurify is not ported).
     static func accTitle(_ value: String) -> String {
@@ -111,8 +120,124 @@ enum MermaidLexing {
         return utf16String(out)
     }
 
+    /// Mermaid's cleanupText: in each `<tag …>` (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`. The
+    /// length stays the same.
+    static func attributeQuotes(_ s: [UInt16]) -> [UInt16] {
+        if !s.contains(ch("<")) || MermaidSource.indexOf(s, "=\"", 0) < 0 { return s }
+        var chars = s
+        var i = 0
+        while i + 1 < chars.count {
+            if chars[i] != ch("<") || !CharClasses.isWord(chars[i + 1]) {
+                i += 1
+                continue
+            }
+            // The tag runs to the next `>` (a word character is never one); with none, no tag
+            // starts here or later.
+            var gt = i + 2
+            while gt < s.count && s[gt] != ch(">") { gt += 1 }
+            if gt >= s.count { break }
+            var k = i + 2
+            while k < gt {
+                if chars[k] == ch("=") && chars[k + 1] == ch("\"") {
+                    // `="([^"]*)"`: with no closing quote before the `>`, no later `="` has one.
+                    var close = k + 2
+                    while close < s.count && s[close] != ch("\"") { close += 1 }
+                    if close >= s.count || close >= gt { break }
+                    chars[k + 1] = ch("'")
+                    chars[close] = ch("'")
+                    k = close + 1
+                    continue
+                }
+                k += 1
+            }
+            i = gt + 1
+        }
+        return chars
+    }
+
     /// Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`, as the drawn labels of every family do.
-    static func breakLines(_ s: String) -> String { FlowParser.breakLines(Array(s.utf16)) }
+    static func breakLines(_ s: [UInt16]) -> String {
+        if !s.contains(ch("<")) { return utf16String(s) }
+        var out: [UInt16] = []
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            let c = s[i]
+            if c == ch("<") && i + 2 < s.count && (s[i + 1] == ch("b") || s[i + 1] == ch("B")) && (s[i + 2] == ch("r") || s[i + 2] == ch("R")) {
+                var j = i + 3
+                while j < s.count && CharClasses.isJsSpace(s[j]) { j += 1 }
+                if j < s.count && s[j] == ch("/") { j += 1 }
+                if j < s.count && s[j] == ch(">") {
+                    out.append(ch("\n"))
+                    i = j + 1
+                    continue
+                }
+            }
+            out.append(c)
+            i += 1
+        }
+        return utf16String(out)
+    }
+
+    /// `breakLines` of a string.
+    static func breakLines(_ s: String) -> String { breakLines(Array(s.utf16)) }
+
+    /// Where a word ends that more text may yet join to a later line, in the context's text before
+    /// `end`: it ends with `direction` and white space, then at most one letter a direction can start
+    /// with (`t`, `b`, `r`, `l`, any case); or with `accTitle` or `accDescr` and white space. -1 when not.
+    static func heldWordEnd(_ ctx: ParseContext, _ end: Int) -> Int {
+        var q = end - 1
+        while q >= 0 && CharClasses.isJsSpace(ctx.char(q)) { q -= 1 }
+        if q < 0 { return -1 }
+        if q >= 1 && isDirectionStart(ctx.char(q)) && CharClasses.isJsSpace(ctx.char(q - 1)) {
+            var k = q - 1
+            while k >= 0 && CharClasses.isJsSpace(ctx.char(k)) { k -= 1 }
+            if endsWithWord(ctx, k + 1, "direction") { return k + 1 }
+        }
+        if endsWithWord(ctx, q + 1, "direction") || endsWithWord(ctx, q + 1, "acctitle") || endsWithWord(ctx, q + 1, "accdescr") {
+            return q + 1
+        }
+        return -1
+    }
+
+    private static func isDirectionStart(_ c: UInt16) -> Bool {
+        let l = asciiLower(c)
+        return l == ch("t") || l == ch("b") || l == ch("r") || l == ch("l")
+    }
+
+    /// Whether the context's text before `end` ends with the lower-case `word`, ignoring ASCII case.
+    private static func endsWithWord(_ ctx: ParseContext, _ end: Int, _ word: String) -> Bool {
+        let w = Array(word.utf16)
+        if end < w.count { return false }
+        let from = end - w.count
+        for k in 0..<w.count where asciiLower(ctx.char(from + k)) != w[k] { return false }
+        return true
+    }
+
+    /// Placeholders for an entity's `#` and `;`: neither white space, nor a word character, nor in any rule's class.
+    private static let entityStart: UInt16 = 0xFB02
+    private static let entityEnd: UInt16 = 0x00DF
+
+    /// `text` with each `#\w+;` (Mermaid's encodeEntities pattern, found left to right without overlap)
+    /// having its `#` and `;` replaced by placeholders.
+    static func encodedView(_ text: [UInt16]) -> [UInt16] {
+        var v = text
+        var i = 0
+        while i < v.count {
+            if v[i] == ch("#") {
+                var j = i + 1
+                while j < v.count && CharClasses.isWord(v[j]) { j += 1 }
+                if j > i + 1 && j < v.count && v[j] == ch(";") {
+                    v[i] = entityStart
+                    v[j] = entityEnd
+                    i = j + 1
+                    continue
+                }
+            }
+            i += 1
+        }
+        return v
+    }
 }
 
 /// The `.*direction\s+(TB|BT|RL|LR)[^\n]*` rules of the state, class and ER grammars (flow.jison adds

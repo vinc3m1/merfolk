@@ -547,7 +547,7 @@ internal object MindmapScene {
             }
             val half = width / 2.0
             val bounds = Box(minX - half, minY - half, maxX - minX + width, maxY - minY + width)
-            val spoken = speakable(nodes[p].text) + " to " + speakable(child.text)
+            val spoken = LabelText.oneLine(nodes[p].text) + " to " + LabelText.oneLine(child.text)
             edgeElements.add(
                 SceneElement(edgeId(model, k), ElementKind.EDGE, bounds, HitShape.Polyline(pts, max(half, 4.0)), null, spoken, n + k - 1, null, child.range),
             )
@@ -624,7 +624,7 @@ internal object MindmapScene {
             }
             group.add(SceneText.centered(requests[i], measured[i], cx, cy, ColorRef.Token(labelColor(node.section))))
             nodeOps[i] = DrawOp.Group(node.elementId, group)
-            nodeElements.add(SceneElement(node.elementId, ElementKind.NODE, box, hit, null, speakable(node.text), i, null, node.range))
+            nodeElements.add(SceneElement(node.elementId, ElementKind.NODE, box, hit, null, LabelText.oneLine(node.text), i, null, node.range))
         }
         for (i in 1 until n) ops.add(nodeOps[i] ?: continue)
         if (n > 0) nodeOps[0]?.let { ops.add(it) }
@@ -647,8 +647,6 @@ internal object MindmapScene {
         for (v in model.themeVariables) out.add(ThemeOverride(v.name, v.value, v.range))
         return out
     }
-
-    private fun speakable(s: String): String = s.replace('\n', ' ')
 
     private fun min(a: Double, b: Double): Double = if (a < b) a else b
 

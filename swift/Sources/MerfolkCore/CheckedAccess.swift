@@ -1,7 +1,10 @@
+// Kotlin's behaviour where Swift's traps or differs, for the whole core. The Kotlin code needs no
+// counterpart.
+//
 // Checked array access for the parser. Swift traps on an out-of-range index and a trap cannot be
 // caught, so every index that came from the input goes through these. Where Kotlin's `a[i]` would throw
 // (and the entry point would report MF9001), these return a fallback and set `fault`; the entry point
-// then reports the same MF9001. The Kotlin code needs no counterpart.
+// then reports the same MF9001.
 
 extension Array {
     /// `self[i]`, or `fallback` with `fault` set when `i` is out of range.
@@ -60,6 +63,26 @@ extension String {
     // parity: drops UTF-16 units: the helper the rule asks for.
     func utf16DropLast(_ n: Int) -> String { utf16String(utf16.dropLast(n)) }
 
+    /// Every `target` replaced with `with`, by UTF-16 units (Kotlin's `replace`).
+    func replacingAll(_ target: String, _ with: String) -> String {
+        let s = Array(self.utf16)
+        let t = Array(target.utf16)
+        if t.isEmpty { return self }
+        var out: [UInt16] = []
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            if i + t.count <= s.count && Array(s[i..<(i + t.count)]) == t {
+                out.append(contentsOf: with.utf16)
+                i += t.count
+            } else {
+                out.append(s[i])
+                i += 1
+            }
+        }
+        return utf16String(out)
+    }
+
     /// Kotlin's `split(c)` for an ASCII `separator`: the parts between each one, empty parts kept.
     func utf16Split(_ separator: UInt16) -> [String] {
         var parts: [String] = []
@@ -75,4 +98,26 @@ extension String {
         parts.append(utf16String(part))
         return parts
     }
+}
+
+// Kotlin's Double-to-integer conversions. Swift's `Int(x)` and `Int64(x)` trap on NaN and out of range,
+// where Kotlin's `toInt()` and `toLong()` give 0 or saturate; tools/check-parity.py flags the Swift
+// conversions in the core.
+
+/// Kotlin's `Double.toInt()`: NaN is 0, and values past `Int32`'s range saturate.
+func kotlinInt(_ x: Double) -> Int {
+    if x.isNaN { return 0 }
+    if x >= 2147483647.0 { return 2147483647 }
+    if x <= -2147483648.0 { return -2147483648 }
+    // parity: the saturating helper itself, after the NaN and range checks.
+    return Int(x)
+}
+
+/// Kotlin's `Double.toLong()`: NaN is 0, and values past `Int64`'s range saturate.
+func kotlinLong(_ x: Double) -> Int64 {
+    if x.isNaN { return 0 }
+    if x >= 9223372036854775807.0 { return Int64.max }
+    if x <= -9223372036854775808.0 { return Int64.min }
+    // parity: the saturating helper itself, after the NaN and range checks.
+    return Int64(x)
 }

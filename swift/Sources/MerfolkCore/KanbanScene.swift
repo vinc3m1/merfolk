@@ -384,7 +384,7 @@ enum KanbanScene {
     }
 
     /// What a node's text is read as: as drawn, on one line.
-    private static func spokenText(_ item: KanbanItem) -> String { KanbanFamily.oneLine(item.text) }
+    private static func spokenText(_ item: KanbanItem) -> String { LabelText.oneLine(item.text) }
 
     /// What a card is read as: its text, then its ticket, assignee and priority.
     private static func spokenCard(_ card: KanbanItem) -> String {

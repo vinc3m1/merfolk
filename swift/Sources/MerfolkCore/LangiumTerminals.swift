@@ -1,7 +1,8 @@
 // The terminals of Mermaid 12.2.0's common Langium grammar (packages/parser/src/language/common/
 // common.langium, MIT, Copyright (c) 2014 - 2022 Knut Sveidqvist; see THIRD_PARTY_NOTICES.md), as
-// Chevrotain matches them, for the packet and architecture lexers: internal. Port changes line by
-// line to LangiumTerminals.kt.
+// Chevrotain matches them, for the packet and architecture lexers, and the common value converter's
+// clean-ups of `title`, `accTitle` and `accDescr` values (`single` and `block`), which every Langium
+// family uses: internal. Port changes line by line to LangiumTerminals.kt.
 //
 // Each matcher answers where its terminal ends at a position, or -1. The lexers try their token types
 // in the order Langium's token builder gives them (checked against Mermaid's generated lexer: the
@@ -286,23 +287,23 @@ final class LangiumTerminals {
 
     /// TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space.
     func titleValue(_ s: Int, _ e: Int) -> String {
-        PieParser.single(text.checkedSlice(s + LangiumTerminals.titleWord.utf16.count, e, fault: &fault))
+        LangiumTerminals.single(text.checkedSlice(s + LangiumTerminals.titleWord.utf16.count, e, fault: &fault))
     }
 
     /// ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as `titleValue`, then commonDb's clean-up.
     func accTitleValue(_ s: Int, _ e: Int) -> String {
         var i = s + LangiumTerminals.accTitleWord.utf16.count
         while i < e && at(i) != ch(":") { i += 1 }
-        return MermaidLexing.accTitle(PieParser.single(text.checkedSlice(i + 1, e, fault: &fault)))
+        return MermaidLexing.accTitle(LangiumTerminals.single(text.checkedSlice(i + 1, e, fault: &fault)))
     }
 
     /// ACC_DESCR's value: a line as `titleValue`; a block with Langium's line clean-ups; then commonDb's.
     func accDescrValue(_ s: Int, _ e: Int) -> String {
         var i = s + LangiumTerminals.accDescrWord.utf16.count
         while i < e && (at(i) == ch(" ") || at(i) == ch("\t")) { i += 1 }
-        if at(i) == ch(":") { return MermaidLexing.accDescription(PieParser.single(text.checkedSlice(i + 1, e, fault: &fault))) }
+        if at(i) == ch(":") { return MermaidLexing.accDescription(LangiumTerminals.single(text.checkedSlice(i + 1, e, fault: &fault))) }
         while i < e && at(i) != ch("{") { i += 1 }
-        return MermaidLexing.accDescription(PieParser.block(text.checkedSlice(i + 1, e - 1, fault: &fault)))
+        return MermaidLexing.accDescription(LangiumTerminals.block(text.checkedSlice(i + 1, e - 1, fault: &fault)))
     }
 
     static let plain = 0
@@ -317,5 +318,95 @@ final class LangiumTerminals {
     /// JavaScript's `\w`: ASCII letters, digits and `_`.
     static func isWord(_ c: UInt16) -> Bool {
         (c >= ch("a") && c <= ch("z")) || (c >= ch("A") && c <= ch("Z")) || (c >= ch("0") && c <= ch("9")) || c == ch("_")
+    }
+
+    /// Langium's single-line clean-up: JavaScript's trim, then `[\t ]{2,}` as one space.
+    static func single(_ s: [UInt16]) -> String { utf16String(collapse(MermaidLexing.jsTrim(s))) }
+
+    /// `replace(/[\t ]{2,}/gm, ' ')`.
+    private static func collapse(_ s: [UInt16]) -> [UInt16] {
+        var out: [UInt16] = []
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            let c = s[i]
+            if (c == ch(" ") || c == ch("\t")) && i + 1 < s.count && (s[i + 1] == ch(" ") || s[i + 1] == ch("\t")) {
+                while i < s.count && (s[i] == ch(" ") || s[i] == ch("\t")) { i += 1 }
+                out.append(ch(" "))
+                continue
+            }
+            out.append(c)
+            i += 1
+        }
+        return out
+    }
+
+    /// Langium's block clean-up for `accDescr { … }`, four global multi-line replacements as JavaScript
+    /// runs them: `^\s*` and `\s+$` removed, `[\t ]{2,}` as one space, `[\n\r]{2,}` as one line break.
+    static func block(_ s: [UInt16]) -> String {
+        // ^\s* at every line start: white space runs that start a line go (blank lines with them).
+        var a: [UInt16] = []
+        a.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            if i == 0 || CharClasses.isDotLineEnd(s[i - 1]) {
+                var j = i
+                while j < s.count && CharClasses.isJsSpace(s[j]) { j += 1 }
+                if j > i {
+                    i = j
+                    continue
+                }
+            }
+            a.append(s[i])
+            i += 1
+        }
+        // \s+$: from each white space character, the longest run that ends at a line terminator
+        // (not taken) or at the end goes.
+        var b: [UInt16] = []
+        b.reserveCapacity(a.count)
+        i = 0
+        while i < a.count {
+            if !CharClasses.isJsSpace(a[i]) {
+                b.append(a[i])
+                i += 1
+                continue
+            }
+            var e = i
+            while e < a.count && CharClasses.isJsSpace(a[e]) { e += 1 }
+            var q = -1
+            if e == a.count {
+                q = e
+            } else {
+                var k = e - 1
+                while k > i {
+                    if CharClasses.isDotLineEnd(a[k]) {
+                        q = k
+                        break
+                    }
+                    k -= 1
+                }
+            }
+            if q < 0 {
+                b.append(a[i])
+                i += 1
+            } else {
+                i = q
+            }
+        }
+        let c = collapse(b)
+        var d: [UInt16] = []
+        d.reserveCapacity(c.count)
+        i = 0
+        while i < c.count {
+            let u = c[i]
+            if (u == ch("\n") || u == ch("\r")) && i + 1 < c.count && (c[i + 1] == ch("\n") || c[i + 1] == ch("\r")) {
+                while i < c.count && (c[i] == ch("\n") || c[i] == ch("\r")) { i += 1 }
+                d.append(ch("\n"))
+                continue
+            }
+            d.append(u)
+            i += 1
+        }
+        return utf16String(d)
     }
 }

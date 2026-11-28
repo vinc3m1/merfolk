@@ -2,7 +2,7 @@
 //
 // After Mermaid 12.2.0's kanban.jison and its kanban database (diagrams/kanban/, MIT License,
 // Copyright (c) 2014 - 2022 Knut Sveidqvist; see THIRD_PARTY_NOTICES.md), whose grammar is the
-// mindmap's with `kanban` for `mindmap` and shape data after a node: the tokens are MindmapLexer's in
+// mindmap's with `kanban` for `mindmap` and shape data after a node: the tokens are OutlineLexer's in
 // its kanban mode, and the statements are MindmapParser's. What the database does with them:
 //
 // - The first node's indentation is the column level: a node as indented is a column, any other node
@@ -20,7 +20,7 @@
 final class KanbanParser {
     private let ctx: ParseContext
     private let text: [UInt16]
-    private var tokens = MindmapTokens(types: [], starts: [], ends: [], endState: 0)
+    private var tokens = OutlineTokens(types: [], starts: [], ends: [], endState: 0)
 
     // The database, as Mermaid's kanban database keeps it: the columns, each with its cards.
     private var columns: [KanbanItem] = []
@@ -43,14 +43,14 @@ final class KanbanParser {
         let section = KanbanConfigSection()
         let reader = ctx.readConfig(section)
         if ctx.stopped { return ctx.result(nil) }
-        var lexer = MindmapLexer(text, kanban: true)
+        var lexer = OutlineLexer(text, kanban: true)
         tokens = lexer.tokenize()
         var i = header()
         while !ctx.stopped {
             if !ctx.charge(1) { break }
             let t = type(i)
-            if t == MindmapTok.end {
-                if tokens.endState != MindmapLexer.initial { problem(i, "") }
+            if t == OutlineTok.end {
+                if tokens.endState != OutlineLexer.initial { problem(i, "") }
                 break
             }
             i = statement(i)
@@ -61,7 +61,7 @@ final class KanbanParser {
 
     // MARK: Tokens
 
-    private func type(_ i: Int) -> Int { i >= 0 && i < tokens.size ? tokens.types[i] : MindmapTok.end }
+    private func type(_ i: Int) -> Int { i >= 0 && i < tokens.size ? tokens.types[i] : OutlineTok.end }
 
     private func start(_ i: Int) -> Int { i >= 0 && i < tokens.size ? tokens.starts[i] : text.count }
 
@@ -73,10 +73,10 @@ final class KanbanParser {
 
     private func tokenText(_ i: Int) -> String { utf16String(tokenUnits(i)) }
 
-    private func isStop(_ t: Int) -> Bool { t == MindmapTok.spaceline || t == MindmapTok.nl || t == MindmapTok.eof }
+    private func isStop(_ t: Int) -> Bool { t == OutlineTok.spaceline || t == OutlineTok.nl || t == OutlineTok.eof }
 
     private func isShapeData(_ t: Int) -> Bool {
-        t == MindmapTok.shapeDataStart || t == MindmapTok.shapeData || t == MindmapTok.shapeDataStr || t == MindmapTok.shapeDataEnd
+        t == OutlineTok.shapeDataStart || t == OutlineTok.shapeData || t == OutlineTok.shapeDataStr || t == OutlineTok.shapeDataEnd
     }
 
     /// The first index of `needle` in `[from, to)`, or -1.
@@ -91,11 +91,11 @@ final class KanbanParser {
 
     private func describe(_ i: Int) -> String {
         switch type(i) {
-        case MindmapTok.nl: return "a line break"
-        case MindmapTok.spaceline: return hasComment(i) ? "a comment" : "a blank line"
-        case MindmapTok.eof, MindmapTok.end: return "the end of the input"
-        case MindmapTok.spacelist: return "white space"
-        case MindmapTok.shapeDataStart: return "shape data"
+        case OutlineTok.nl: return "a line break"
+        case OutlineTok.spaceline: return hasComment(i) ? "a comment" : "a blank line"
+        case OutlineTok.eof, OutlineTok.end: return "the end of the input"
+        case OutlineTok.spacelist: return "white space"
+        case OutlineTok.shapeDataStart: return "shape data"
         default: return "'" + ctx.quote(tokenUnits(i)) + "'"
         }
     }
@@ -105,9 +105,9 @@ final class KanbanParser {
         var k = i
         while true {
             let t = type(k)
-            if t == MindmapTok.end || t == MindmapTok.eof || t == MindmapTok.nl { return k }
+            if t == OutlineTok.end || t == OutlineTok.eof || t == OutlineTok.nl { return k }
             // A SPACELINE with a line break in it; a comment alone runs to the line break that follows.
-            if t == MindmapTok.spaceline && hasNewline(k) { return k }
+            if t == OutlineTok.spaceline && hasNewline(k) { return k }
             k += 1
         }
     }
@@ -116,30 +116,30 @@ final class KanbanParser {
     /// strict-mode error or a lenient warning.
     private func problem(_ i: Int, _ message: String) {
         let t = type(i)
-        if t == MindmapTok.error {
+        if t == OutlineTok.error {
             let s = start(i)
             ctx.problem(.unrecognizedText, "Unrecognized text '" + utf16String(units(s, s + 1)) + "'", s, s + 1)
-        } else if t == MindmapTok.end && tokens.endState != MindmapLexer.initial {
+        } else if t == OutlineTok.end && tokens.endState != OutlineLexer.initial {
             // The input ended in a state with no `<<EOF>>` rule: inside brackets, a string, an icon or
             // shape data. Reported once, by the statement it cuts short or else at the end.
             if endReported { return }
             endReported = true
             let what: String
             switch tokens.endState {
-            case MindmapLexer.nstr: what = "A quoted text is not closed with '\"'"
-            case MindmapLexer.nstr2: what = "A Markdown text is not closed with '`\"'"
-            case MindmapLexer.icon: what = "An icon is not closed with ')'"
-            case MindmapLexer.shapeData: what = "Shape data is not closed with '}'"
-            case MindmapLexer.shapeDataStr: what = "A quoted text in shape data is not closed with '\"'"
+            case OutlineLexer.nstr: what = "A quoted text is not closed with '\"'"
+            case OutlineLexer.nstr2: what = "A Markdown text is not closed with '`\"'"
+            case OutlineLexer.icon: what = "An icon is not closed with ')'"
+            case OutlineLexer.shapeData: what = "Shape data is not closed with '}'"
+            case OutlineLexer.shapeDataStr: what = "A quoted text in shape data is not closed with '\"'"
             default: what = "A node's text is not closed with a bracket"
             }
             var s = i - 1
-            while s > 0 && type(s) != MindmapTok.nodeDstart && type(s) != MindmapTok.shapeDataStart && type(s) != MindmapTok.nl
-                && type(s) != MindmapTok.spaceline
+            while s > 0 && type(s) != OutlineTok.nodeDstart && type(s) != OutlineTok.shapeDataStart && type(s) != OutlineTok.nl
+                && type(s) != OutlineTok.spaceline
             {
                 s -= 1
             }
-            let opened = s >= 0 && (type(s) == MindmapTok.nodeDstart || type(s) == MindmapTok.shapeDataStart)
+            let opened = s >= 0 && (type(s) == OutlineTok.nodeDstart || type(s) == OutlineTok.shapeDataStart)
             let from = opened ? start(s) : s >= 0 ? end(s) : 0
             ctx.problem(.unterminated, what, from, max(from, ctx.virtualNewline))
         } else {
@@ -155,7 +155,7 @@ final class KanbanParser {
         // Shape data runs over lines in SHAPE_DATA tokens, never NL ones: it goes with the statement.
         let e = lineEndToken(at)
         let t = type(e)
-        if t == MindmapTok.end {
+        if t == OutlineTok.end {
             ctx.addStatement(start(first), max(start(first), ctx.virtualNewline), .skipped, false)
             return e
         }
@@ -172,7 +172,7 @@ final class KanbanParser {
     /// Whether the source holds the line break of the stop at token `i` (not the appended one).
     private func complete(_ i: Int) -> Bool {
         let t = type(i)
-        if t == MindmapTok.end || t == MindmapTok.eof { return false }
+        if t == OutlineTok.end || t == OutlineTok.eof { return false }
         let nl = find("\n", start(i), end(i))
         return nl >= 0 && nl < ctx.virtualNewline
     }
@@ -182,18 +182,18 @@ final class KanbanParser {
     /// `spaceLines? KANBAN NL?`: the index of the first statement token.
     private func header() -> Int {
         var i = 0
-        if type(0) == MindmapTok.spaceline {
+        if type(0) == OutlineTok.spaceline {
             i += 1
-            while type(i) == MindmapTok.spaceline || type(i) == MindmapTok.nl { i += 1 }
+            while type(i) == OutlineTok.spaceline || type(i) == OutlineTok.nl { i += 1 }
         }
-        if type(i) != MindmapTok.mindmap {
+        if type(i) != OutlineTok.mindmap {
             // Mermaid's detector takes `kanbanX`; its lexer does not.
             problem(i, "Expected 'kanban', found \(describe(i))")
             return skip(i, i)
         }
         let keyword = i
         i += 1
-        if type(i) == MindmapTok.nl {
+        if type(i) == OutlineTok.nl {
             ctx.addStatement(start(keyword), end(i), .header, start(i) < ctx.virtualNewline)
             return i + 1
         }
@@ -206,30 +206,30 @@ final class KanbanParser {
     private func statement(_ first: Int) -> Int {
         var i = first
         var level = 0
-        let indented = type(i) == MindmapTok.spacelist
+        let indented = type(i) == OutlineTok.spacelist
         if indented {
             level = end(i) - start(i)
             i += 1
         }
         let t = type(i)
-        if t == MindmapTok.nodeId || t == MindmapTok.nodeDstart {
+        if t == OutlineTok.nodeId || t == OutlineTok.nodeDstart {
             let nodeStart = start(i)
             var id: [UInt16]?
-            if t == MindmapTok.nodeId {
+            if t == OutlineTok.nodeId {
                 id = tokenUnits(i)
                 i += 1
             }
             let descr: [UInt16]
-            if type(i) == MindmapTok.nodeDstart {
+            if type(i) == OutlineTok.nodeDstart {
                 let opener = tokenText(i)
                 i += 1
-                if type(i) != MindmapTok.nodeDescr {
+                if type(i) != OutlineTok.nodeDescr {
                     problem(i, "Expected the node's text after '\(opener)', found \(describe(i))")
                     return skip(first, i)
                 }
                 descr = tokenUnits(i)
                 i += 1
-                if type(i) != MindmapTok.nodeDend {
+                if type(i) != OutlineTok.nodeDend {
                     problem(i, "Expected a closing bracket after the node's text, found \(describe(i))")
                     return skip(first, i)
                 }
@@ -240,12 +240,12 @@ final class KanbanParser {
             let nodeEnd = end(i - 1)
             // `shapeData`: SHAPE_DATA tokens, joined. Jison drops the `}`, so blocks one after another join.
             var metadata: [UInt16]?
-            if type(i) == MindmapTok.shapeDataStart {
+            if type(i) == OutlineTok.shapeDataStart {
                 var b: [UInt16] = []
                 while isShapeData(type(i)) {
                     let k = type(i)
-                    if k == MindmapTok.shapeData { b.append(contentsOf: tokenUnits(i)) }
-                    if k == MindmapTok.shapeDataStr { b.append(contentsOf: KanbanParser.lineBreaksAsBr(tokenUnits(i))) }
+                    if k == OutlineTok.shapeData { b.append(contentsOf: tokenUnits(i)) }
+                    if k == OutlineTok.shapeDataStr { b.append(contentsOf: KanbanParser.lineBreaksAsBr(tokenUnits(i))) }
                     i += 1
                 }
                 metadata = b
@@ -258,7 +258,7 @@ final class KanbanParser {
             if !addNode(level, id ?? descr, descr, metadata, nodeStart, nodeEnd, end(i - 1)) { return skipStatement(first, i) }
             return finish(first, i, .declaration)
         }
-        if t == MindmapTok.icon || t == MindmapTok.cssClass {
+        if t == OutlineTok.icon || t == OutlineTok.cssClass {
             let value = tokenText(i)
             i += 1
             if !isStop(type(i)) {
@@ -266,11 +266,11 @@ final class KanbanParser {
                 return skip(first, i)
             }
             if count == 0 {
-                let what = t == MindmapTok.icon ? "An icon" : "A class"
+                let what = t == OutlineTok.icon ? "An icon" : "A class"
                 ctx.problem(KanbanFamily.decorationWithoutNode, "\(what) needs a node before it", start(first), end(i - 1))
                 return skipStatement(first, i)
             }
-            decorateLast(t == MindmapTok.icon ? value : nil, t == MindmapTok.cssClass ? value : nil)
+            decorateLast(t == OutlineTok.icon ? value : nil, t == OutlineTok.cssClass ? value : nil)
             return finish(first, i, .style)
         }
         if indented {
@@ -281,11 +281,11 @@ final class KanbanParser {
             }
             return after(i)
         }
-        if t == MindmapTok.spaceline {
+        if t == OutlineTok.spaceline {
             // A blank line (or a comment) as a statement needs a stop after it: so Mermaid rejects a
             // blank line right after `kanban`. Lenient mode goes on with the next statement.
             if !isStop(type(i + 1)) {
-                let afterHeader = i > 0 && (type(i - 1) == MindmapTok.mindmap || type(i - 1) == MindmapTok.nl)
+                let afterHeader = i > 0 && (type(i - 1) == OutlineTok.mindmap || type(i - 1) == OutlineTok.nl)
                 let what = hasComment(i) ? "a comment" : "a blank line"
                 let place = afterHeader ? "right after 'kanban'" : "before \(describe(i + 1))"
                 ctx.problem(.unexpectedToken, "Mermaid does not allow \(what) \(place)", start(i), end(i))
@@ -313,7 +313,7 @@ final class KanbanParser {
     /// After the stop `stop`: the `stop NL` and `stop EOF` tokens that extend it, then the next statement.
     private func after(_ stop: Int) -> Int {
         var i = stop + 1
-        while type(i) == MindmapTok.nl || type(i) == MindmapTok.eof { i += 1 }
+        while type(i) == OutlineTok.nl || type(i) == OutlineTok.eof { i += 1 }
         return i
     }
 
@@ -405,7 +405,7 @@ final class KanbanParser {
         if let wrong = misplaced {
             ctx.problem(
                 KanbanFamily.cardWithoutColumn,
-                "'\(ctx.quote(Array(KanbanFamily.oneLine(wrong).utf16)))' is indented less than the first column, so Mermaid rejects the nodes after it",
+                "'\(ctx.quote(Array(LabelText.oneLine(wrong).utf16)))' is indented less than the first column, so Mermaid rejects the nodes after it",
                 nodeStart, nodeEnd
             )
             if ctx.stopped { return false }

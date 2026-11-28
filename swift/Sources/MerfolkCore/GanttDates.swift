@@ -21,24 +21,6 @@ struct GanttDateError: Error {
     let message: String
 }
 
-/// Kotlin's `Double.toInt()`: NaN is 0, and values past `Int32`'s range saturate.
-func ganttInt(_ x: Double) -> Int {
-    if x.isNaN { return 0 }
-    if x >= 2147483647.0 { return 2147483647 }
-    if x <= -2147483648.0 { return -2147483648 }
-    // parity: the saturating helper itself, after the NaN and range checks.
-    return Int(x)
-}
-
-/// Kotlin's `Double.toLong()`: NaN is 0, and values past `Int64`'s range saturate.
-func ganttLong(_ x: Double) -> Int64 {
-    if x.isNaN { return 0 }
-    if x >= 9223372036854775807.0 { return Int64.max }
-    if x <= -9223372036854775808.0 { return Int64.min }
-    // parity: the saturating helper itself, after the NaN and range checks.
-    return Int64(x)
-}
-
 enum GanttDates {
     static let msPerDay = 86400000.0
     static let msPerHour = 3600000.0
@@ -88,8 +70,8 @@ enum GanttDates {
         let m = trunc(month)
         let dt = trunc(date)
         if y < -1000000.0 || y > 1000000.0 || m < -10000000.0 || m > 10000000.0 { return .nan }
-        let mi = ganttLong(m)
-        var ym = ganttLong(y) + mi / 12
+        let mi = kotlinLong(m)
+        var ym = kotlinLong(y) + mi / 12
         var mn = mi % 12
         if mn < 0 {
             mn += 12
@@ -142,31 +124,31 @@ enum GanttDates {
     }
 
     // parity: civil's fields are Int64s.
-    static func year(_ t: Double) -> Int { Int(civil(ganttLong(dayOf(t))).0) }
+    static func year(_ t: Double) -> Int { Int(civil(kotlinLong(dayOf(t))).0) }
 
     // parity: civil's fields are Int64s.
-    static func month(_ t: Double) -> Int { Int(civil(ganttLong(dayOf(t))).1) }
+    static func month(_ t: Double) -> Int { Int(civil(kotlinLong(dayOf(t))).1) }
 
     // parity: civil's fields are Int64s.
-    static func dateOf(_ t: Double) -> Int { Int(civil(ganttLong(dayOf(t))).2) }
+    static func dateOf(_ t: Double) -> Int { Int(civil(kotlinLong(dayOf(t))).2) }
 
     /// 0 for Sunday to 6 for Saturday.
     static func weekday(_ t: Double) -> Int {
-        let w = (ganttLong(dayOf(t)) + 4) % 7
+        let w = (kotlinLong(dayOf(t)) + 4) % 7
         // parity: w is an Int64.
         return Int(w < 0 ? w + 7 : w)
     }
 
-    static func hours(_ t: Double) -> Int { ganttInt((timeInDay(t) / msPerHour).rounded(.down)) }
+    static func hours(_ t: Double) -> Int { kotlinInt((timeInDay(t) / msPerHour).rounded(.down)) }
 
-    // parity: an Int64 from ganttLong.
-    static func minutes(_ t: Double) -> Int { Int(ganttLong((timeInDay(t) / msPerMinute).rounded(.down)) % 60) }
+    // parity: an Int64 from kotlinLong.
+    static func minutes(_ t: Double) -> Int { Int(kotlinLong((timeInDay(t) / msPerMinute).rounded(.down)) % 60) }
 
-    // parity: an Int64 from ganttLong.
-    static func seconds(_ t: Double) -> Int { Int(ganttLong((timeInDay(t) / msPerSecond).rounded(.down)) % 60) }
+    // parity: an Int64 from kotlinLong.
+    static func seconds(_ t: Double) -> Int { Int(kotlinLong((timeInDay(t) / msPerSecond).rounded(.down)) % 60) }
 
-    // parity: an Int64 from ganttLong.
-    static func milliseconds(_ t: Double) -> Int { Int(ganttLong(timeInDay(t)) % 1000) }
+    // parity: an Int64 from kotlinLong.
+    static func milliseconds(_ t: Double) -> Int { Int(kotlinLong(timeInDay(t)) % 1000) }
 
     /// `Date.prototype.setDate`.
     static func setDate(_ t: Double, _ dt: Double) -> Double {
@@ -271,7 +253,7 @@ enum GanttDates {
         if isoWeekday(yearStart) > 4 { addDays += 7 }
         let first = add(yearStart, Double(addDays), "d")
         let weeks = (thursday - first) / (7.0 * msPerDay)
-        return ganttInt(trunc(weeks)) + 1
+        return kotlinInt(trunc(weeks)) + 1
     }
 
     @inline(__always)

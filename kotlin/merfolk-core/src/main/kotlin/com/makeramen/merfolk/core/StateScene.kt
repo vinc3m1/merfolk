@@ -100,7 +100,7 @@ internal object StateScene {
                     val box = Box(left, top, c.w, c.h)
                     clusterElements[view.node] = SceneElement(
                         node.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, CORNER), null,
-                        speakable(node.label), 0, parentOf(model, laidOut, i), node.range,
+                        LabelText.oneLine(node.label), 0, parentOf(model, laidOut, i), node.range,
                     )
                     continue
                 }
@@ -210,9 +210,9 @@ internal object StateScene {
                 bounds.add(Point(box.x + box.width, box.y + box.height))
             }
             var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
-            if (!edge.label.isNullOrEmpty()) said = said + ": " + speakable(edge.label)
+            if (!edge.label.isNullOrEmpty()) said = said + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
-                SceneElement(edge.elementId, ElementKind.EDGE, boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
+                SceneElement(edge.elementId, ElementKind.EDGE, Boxes.boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
             )
         }
 
@@ -275,10 +275,10 @@ internal object StateScene {
         StateKind.FORK -> "fork " + node.id
         StateKind.JOIN -> "join " + node.id
         StateKind.CHOICE -> "choice " + node.id
-        StateKind.NOTE -> "note: " + speakable(node.label)
+        StateKind.NOTE -> "note: " + LabelText.oneLine(node.label)
         else -> {
-            var s = speakable(MarkdownLabel.parse(node.label).text)
-            for (d in node.descriptions) s = s + ", " + speakable(MarkdownLabel.parse(d).text)
+            var s = LabelText.oneLine(MarkdownLabel.parse(node.label).text)
+            for (d in node.descriptions) s = s + ", " + LabelText.oneLine(MarkdownLabel.parse(d).text)
             s
         }
     }
@@ -321,8 +321,6 @@ internal object StateScene {
         return Stroke(color, w, style.strokeDash ?: emptyList())
     }
 
-    private fun speakable(label: String): String = label.replace('\n', ' ')
-
     private fun polygon(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {
         val commands = ArrayList<PathCommand>(points.size + 1)
         for (k in points.indices) {
@@ -335,21 +333,6 @@ internal object StateScene {
 
     private fun diamond(cx: Double, cy: Double, hw: Double, hh: Double): List<Point> =
         listOf(Point(cx, cy - hh), Point(cx + hw, cy), Point(cx, cy + hh), Point(cx - hw, cy))
-
-    private fun boundsOf(points: List<Point>): Box {
-        if (points.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)
-        var minX = points[0].x
-        var minY = points[0].y
-        var maxX = points[0].x
-        var maxY = points[0].y
-        for (p in points) {
-            if (p.x < minX) minX = p.x
-            if (p.y < minY) minY = p.y
-            if (p.x > maxX) maxX = p.x
-            if (p.y > maxY) maxY = p.y
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
-    }
 
     /** [path] as scene commands; [hit] gets its points, each curve as [CURVE_PIECES] straight pieces. */
     private fun commands(path: EdgePath, hit: MutableList<Point>): List<PathCommand> {

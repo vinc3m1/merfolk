@@ -779,7 +779,7 @@ enum ShapeData {
         }
         let raw = values["label"]
         var labelBlank = raw == nil || raw?.isNull == true
-        if let rawText = raw?.textValue, FlowParser.jsTrim(rawText).isEmpty { labelBlank = true }
+        if let rawText = raw?.textValue, MermaidLexing.jsTrim(rawText).isEmpty { labelBlank = true }
         let icon = text(values, "icon")
         if icon.unsupported { return unsupportedValue("icon") }
         let form = text(values, "form")

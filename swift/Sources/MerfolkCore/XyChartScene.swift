@@ -334,9 +334,9 @@ enum XyChartScene {
             recalculateScale()
         }
 
-        private func sinRotation() -> Double { PieTrig.sinTurn(rotation / 360.0) }
+        private func sinRotation() -> Double { Trig.sinTurn(rotation / 360.0) }
 
-        private func cosRotation() -> Double { PieTrig.cosTurn(rotation / 360.0) }
+        private func cosRotation() -> Double { Trig.cosTurn(rotation / 360.0) }
 
         private func spaceHorizontally(_ availableWidth: Double, _ availableHeightIn: Double) {
             var availableHeight = availableHeightIn
@@ -774,7 +774,7 @@ enum XyChartScene {
                     try flush(&items, texts, &group)
                 }
                 ops.append(.group(DrawOp.Group(plot.elementId, group)))
-                let bounds = boundsOf(pts)
+                let bounds = Boxes.boundsOf(pts)
                 let hit: HitShape = pts.count >= 2 ? .polyline(HitShape.Polyline(pts, lineWidth / 2.0)) : .roundedRect(HitShape.RoundedRect(bounds, 0.0))
                 var parts: [String] = []
                 for d in plot.data { parts.append(d.x + " " + (d.value.map { JsNumber.string($0) } ?? "no value")) }
@@ -845,21 +845,6 @@ enum XyChartScene {
     /// A filled rectangle as a path, so that it may stand outside an element's group (legend markers, the background).
     private static func rectangle(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> [PathCommand] {
         [.moveTo(x: x, y: y), .lineTo(x: x + w, y: y), .lineTo(x: x + w, y: y + h), .lineTo(x: x, y: y + h), .close]
-    }
-
-    private static func boundsOf(_ pts: [Point]) -> Box {
-        guard let first = pts.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var x0 = first.x
-        var y0 = first.y
-        var x1 = x0
-        var y1 = y0
-        for p in pts {
-            if p.x < x0 { x0 = p.x }
-            if p.y < y0 { y0 = p.y }
-            if p.x > x1 { x1 = p.x }
-            if p.y > y1 { y1 = p.y }
-        }
-        return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
     /// "x-axis: Month, jan to may", "y-axis: Revenue, 4000 to 11000".

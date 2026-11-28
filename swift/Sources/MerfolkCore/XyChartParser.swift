@@ -53,7 +53,7 @@ final class XyChartParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        enc = ClassEntityText(PieParser.attributeQuotes(ctx.text))
+        enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
         t = enc.text
     }
 
@@ -400,18 +400,18 @@ final class XyChartParser {
         if !hasSetXAxis {
             let prevMin = xKind == .linear ? xMin : Double.infinity
             let prevMax = xKind == .linear ? xMax : -Double.infinity
-            setXAxisRange(XyChartParser.jsMin(prevMin, 1.0), XyChartParser.jsMax(prevMax, Double(data.count)))
+            setXAxisRange(Js.min(prevMin, 1.0), Js.max(prevMax, Double(data.count)))
         }
         if xKind == .band && data.count > xCategories.count { data = Array(data[0..<xCategories.count]) }
         if !hasSetYAxis {
             var lo = Double.infinity
             var hi = -Double.infinity
             for v in data {
-                lo = XyChartParser.jsMin(lo, v)
-                hi = XyChartParser.jsMax(hi, v)
+                lo = Js.min(lo, v)
+                hi = Js.max(hi, v)
             }
-            yMin = XyChartParser.jsMin(yMin, lo)
-            yMax = XyChartParser.jsMax(yMax, hi)
+            yMin = Js.min(yMin, lo)
+            yMax = Js.max(yMax, hi)
         }
         var out: [XyChartDatum] = []
         if xKind == .band {
@@ -423,20 +423,6 @@ final class XyChartParser {
             for index in data.indices { out.append(XyChartDatum(JsNumber.string(xMin + Double(index) * step), data[index])) }
         }
         return out
-    }
-
-    /// JavaScript's smaller of two numbers (its `min`): NaN if either is, and -0 below +0.
-    static func jsMin(_ a: Double, _ b: Double) -> Double {
-        if a.isNaN || b.isNaN { return Double.nan }
-        if a == b { return a == 0.0 && a.sign == .minus ? a : b }
-        return a < b ? a : b
-    }
-
-    /// JavaScript's larger of two numbers (its `max`): NaN if either is, and +0 above -0.
-    static func jsMax(_ a: Double, _ b: Double) -> Double {
-        if a.isNaN || b.isNaN { return Double.nan }
-        if a == b { return a == 0.0 && a.sign == .plus ? a : b }
-        return a > b ? a : b
     }
 }
 

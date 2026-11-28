@@ -11,7 +11,7 @@ package com.makeramen.merfolk.core
 // comment and a `%` comment takes the line breaks after it, as Mermaid's lexer does.
 //
 // Mermaid lexes the text after encodeEntities, which turns each `#name;` into a placeholder with no
-// `#` or `;`: the lexer reads [SequenceLexer.encodedView] of the text, so `#35;` in a task's data does
+// `#` or `;`: the lexer reads [MermaidLexing.encodedView] of the text, so `#35;` in a task's data does
 // not end it; token text is taken from the text itself.
 
 internal object GanttTok {
@@ -58,7 +58,7 @@ internal object GanttTok {
 internal class GanttTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val values: IntArray, val size: Int)
 
 internal class GanttLexer(private val text: String) {
-    private val view = SequenceLexer.encodedView(text)
+    private val view = MermaidLexing.encodedView(text)
     private val n = text.length
 
     // Start conditions (jison's stack; INITIAL is never popped).

@@ -8,112 +8,18 @@ import kotlin.math.floor
 // percentages at the label arc's centroid, the title 200 above the centre) and pieStyles.ts (slice
 // outlines and opacity, the outer circle, the text colours and sizes), drawn with merfolk's ops in the
 // redux themes' colours. Internal. Port changes line by line to PieScene.swift. Arithmetic, floor,
-// ceil and the sine and cosine below only (tools/check-float-ops.sh).
+// ceil and Trig's sine and cosine only (tools/check-float-ops.sh).
 //
 // pieRenderer.ts and pieStyles.ts are (c) 2014 - 2022 Knut Sveidqvist, MIT licence; see
 // THIRD_PARTY_NOTICES.md.
 //
 // Mermaid draws with JavaScript's sine and cosine, which differ between platforms in the last
 // bit; merfolk's two cores must agree to the bit. So angles are kept in turns (a slice's share of the
-// whole), and [PieTrig] computes the sine and cosine of a turn with + - * / only: the turn is reduced
-// to an eighth of a circle exactly (a power-of-two multiply and a floor), and two Taylor polynomials
-// with fixed coefficients (1/3!, 1/5!, … 1/17! and 1/2!, … 1/16!, each the quotient of two exact
-// integers) are evaluated in Horner form, the same operations in the same order in both languages.
-// On an eighth of a circle the first term left out is below 2^-60, so the results are the correctly
-// rounded ones to within an ulp or two. SVG draws an arc exactly; merfolk's paths have cubic Béziers,
-// so each slice's arc is cut into pieces of at most an eighth of a turn, each the standard cubic whose
-// control arms are 4/3 of the tangent of a quarter of the piece's angle, times the radius: at most
-// 4.1e-6 of the radius off the circle (under a thousandth of a point at Mermaid's radius).
-
-/** Sine and cosine of a fraction of a turn, in arithmetic only (see the file comment). */
-internal object PieTrig {
-    private const val HALF_PI = 1.5707963267948966
-
-    private val S1 = -1.0 / 6.0
-    private val S2 = 1.0 / 120.0
-    private val S3 = -1.0 / 5040.0
-    private val S4 = 1.0 / 362880.0
-    private val S5 = -1.0 / 39916800.0
-    private val S6 = 1.0 / 6227020800.0
-    private val S7 = -1.0 / 1307674368000.0
-    private val S8 = 1.0 / 355687428096000.0
-
-    private val C1 = -1.0 / 2.0
-    private val C2 = 1.0 / 24.0
-    private val C3 = -1.0 / 720.0
-    private val C4 = 1.0 / 40320.0
-    private val C5 = -1.0 / 3628800.0
-    private val C6 = 1.0 / 479001600.0
-    private val C7 = -1.0 / 87178291200.0
-    private val C8 = 1.0 / 20922789888000.0
-
-    /** sin x for |x| ≤ π/4. */
-    private fun kernelSin(x: Double): Double {
-        val x2 = x * x
-        return x + x * x2 * (S1 + x2 * (S2 + x2 * (S3 + x2 * (S4 + x2 * (S5 + x2 * (S6 + x2 * (S7 + x2 * S8)))))))
-    }
-
-    /** cos x for |x| ≤ π/4. */
-    private fun kernelCos(x: Double): Double {
-        val x2 = x * x
-        return 1.0 + x2 * (C1 + x2 * (C2 + x2 * (C3 + x2 * (C4 + x2 * (C5 + x2 * (C6 + x2 * (C7 + x2 * C8)))))))
-    }
-
-    /** The sine of [t] turns (2π [t] radians), for a finite [t]. */
-    fun sinTurn(t: Double): Double = sincos(t, true)
-
-    /** The cosine of [t] turns, for a finite [t]. */
-    fun cosTurn(t: Double): Double = sincos(t, false)
-
-    /**
-     * The sine (index 0) and cosine (index 1) of [num]/[den] turns, for [num] at least 0 and [den] above
-     * 0, as a radar chart's axes need them: the quarter turn counted exactly in whole numbers
-     * (`4 num / den`), how far into it as one correctly rounded division (`(4 num mod den) / den`), so a
-     * multiple of a quarter turn is exactly 0 or ±1 and equal fractions give equal results.
-     */
-    fun sinCosFraction(num: Int, den: Int): DoubleArray {
-        if (den <= 0 || num < 0) return doubleArrayOf(0.0, 1.0)
-        val q4 = 4L * num.toLong()
-        val quadrant = ((q4 / den.toLong()) % 4L).toInt()
-        val f = (q4 % den.toLong()).toDouble() / den.toDouble()
-        return doubleArrayOf(fromQuarter(quadrant, f, true), fromQuarter(quadrant, f, false))
-    }
-
-    private fun sincos(t: Double, sine: Boolean): Double {
-        // The quarter turn t falls in, and how far into it (both exact: 4t is a power-of-two multiply).
-        val u = t * 4.0
-        val q = floor(u)
-        val f = u - q
-        var quadrant = (q - floor(q / 4.0) * 4.0).toInt()
-        if (quadrant < 0) quadrant += 4
-        return fromQuarter(quadrant, f, sine)
-    }
-
-    /** The sine or cosine of [quadrant] quarter turns and [f] of the next. */
-    private fun fromQuarter(quadrant: Int, f: Double, sine: Boolean): Double {
-        val s: Double
-        val c: Double
-        if (f <= 0.5) {
-            val x = f * HALF_PI
-            s = kernelSin(x)
-            c = kernelCos(x)
-        } else {
-            // The sine of a quarter turn less x is the cosine of x: the rest of the quarter is under an eighth.
-            val x = (1.0 - f) * HALF_PI
-            s = kernelCos(x)
-            c = kernelSin(x)
-        }
-        return when (quadrant) {
-            0 -> if (sine) s else c
-            1 -> if (sine) c else -s
-            2 -> if (sine) -s else -c
-            else -> if (sine) -c else s
-        }
-    }
-
-    /** The tangent of [t] turns, for |[t]| ≤ 1/32 (a quarter of a piece of arc). */
-    fun tanTurn(t: Double): Double = sinTurn(t) / cosTurn(t)
-}
+// whole), and [Trig] (Trig.kt) computes the sine and cosine of a turn with + - * / only. SVG draws an
+// arc exactly; merfolk's paths have cubic Béziers, so each slice's arc is cut into pieces of at most an
+// eighth of a turn, each the standard cubic whose control arms are 4/3 of the tangent of a quarter of
+// the piece's angle, times the radius: at most 4.1e-6 of the radius off the circle (under a thousandth
+// of a point at Mermaid's radius).
 
 internal object PieScene {
     // Theme tokens: Mermaid's own names, so host and source overrides of them apply.
@@ -279,22 +185,6 @@ internal object PieScene {
 
     private fun tok(name: String): ColorRef = ColorRef.Token(name)
 
-    /** CSS's white space handling for SVG text: runs of white space as one space, none at either end. */
-    fun displayText(s: String): String {
-        val out = StringBuilder(s.length)
-        var pending = false
-        for (c in s) {
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\u000C') {
-                pending = out.isNotEmpty()
-                continue
-            }
-            if (pending) out.append(' ')
-            pending = false
-            out.append(c)
-        }
-        return out.toString()
-    }
-
     /** JavaScript's `x.toFixed(0)` for a percentage: half rounds up, `NaN` and infinities as String() writes them. */
     fun toFixed0(x: Double): String {
         if (x.isNaN()) return "NaN"
@@ -438,13 +328,13 @@ internal object PieScene {
         val requests = ArrayList<TextRequest>(model.sections.size + arcs.size + 1)
         val legendTexts = ArrayList<String>(model.sections.size)
         for (s in model.sections) {
-            val label = displayText(s.label)
+            val label = LabelText.displayText(s.label)
             val text = if (model.showData) label + " [" + JsNumber.string(s.value) + "]" else label
             legendTexts.add(text)
             requests.add(TextRequest(text, st.legendSize))
         }
         for (a in arcs) requests.add(TextRequest(percent(model.sections[a.index].value, sum) + "%", st.sectionSize))
-        val title = model.drawnTitle?.let { displayText(it) } ?: ""
+        val title = model.drawnTitle?.let { LabelText.displayText(it) } ?: ""
         requests.add(TextRequest(title, st.titleSize))
         if (!control.charge(requests.size.toLong())) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         var fallback = false
@@ -534,8 +424,8 @@ internal object PieScene {
             if (box.y + box.height + half > maxY) maxY = box.y + box.height + half
             // The percentage: centred on the label arc's centroid, its baseline there.
             val mid = (a.start + a.end) / 2.0
-            val lx = px + textRadius * PieTrig.sinTurn(mid)
-            val ly = py - textRadius * PieTrig.cosTurn(mid)
+            val lx = px + textRadius * Trig.sinTurn(mid)
+            val ly = py - textRadius * Trig.cosTurn(mid)
             val m = measured[n + j]
             val top = ly - (if (m.lines.isEmpty()) 0.0 else m.lines[0].baseline)
             val text = SceneText.placed(requests[n + j], m, lx - m.width / 2.0, top, m.width, TextAlign.CENTER, tok(SECTION_TEXT))
@@ -605,12 +495,12 @@ internal object PieScene {
         val elements = ArrayList<SceneElement>(n)
         for (k in 0 until n) {
             val section = model.sections[k]
-            val legend = movedBox(legendBoxes[k] ?: Box(0.0, 0.0, 0.0, 0.0), dx, dy)
+            val legend = Boxes.moved(legendBoxes[k] ?: Box(0.0, 0.0, 0.0, 0.0), dx, dy)
             val sliceBox = sliceBoxes[k]
             val shape = sliceShapes[k]
-            val bounds = if (sliceBox == null) legend else movedBox(sliceBox, dx, dy)
+            val bounds = if (sliceBox == null) legend else Boxes.moved(sliceBox, dx, dy)
             val hit = if (shape == null) HitShape.RoundedRect(legend, 0.0) else movedShape(shape, dx, dy)
-            val spoken = displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
+            val spoken = LabelText.displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
             elements.add(SceneElement(section.elementId, ElementKind.NODE, bounds, hit, legend, spoken, k, null, section.range))
         }
 
@@ -637,19 +527,19 @@ internal object PieScene {
     private fun arcPath(cx: Double, cy: Double, r1: Double, r0: Double, t0: Double, t1: Double): List<PathCommand> {
         val out = ArrayList<PathCommand>()
         val full = (t1 - t0) * TAU > TAU - EPSILON
-        out.add(PathCommand.MoveTo(cx + r1 * PieTrig.sinTurn(t0), cy - r1 * PieTrig.cosTurn(t0)))
+        out.add(PathCommand.MoveTo(cx + r1 * Trig.sinTurn(t0), cy - r1 * Trig.cosTurn(t0)))
         arcTo(out, cx, cy, r1, t0, t1)
         if (full) {
             out.add(PathCommand.Close)
             if (r0 > EPSILON) {
-                out.add(PathCommand.MoveTo(cx + r0 * PieTrig.sinTurn(t1), cy - r0 * PieTrig.cosTurn(t1)))
+                out.add(PathCommand.MoveTo(cx + r0 * Trig.sinTurn(t1), cy - r0 * Trig.cosTurn(t1)))
                 arcTo(out, cx, cy, r0, t1, t0)
                 out.add(PathCommand.Close)
             }
             return out
         }
         if (r0 > EPSILON) {
-            out.add(PathCommand.LineTo(cx + r0 * PieTrig.sinTurn(t1), cy - r0 * PieTrig.cosTurn(t1)))
+            out.add(PathCommand.LineTo(cx + r0 * Trig.sinTurn(t1), cy - r0 * Trig.cosTurn(t1)))
             arcTo(out, cx, cy, r0, t1, t0)
         } else {
             out.add(PathCommand.LineTo(cx, cy))
@@ -665,14 +555,14 @@ internal object PieScene {
         if (pieces < 1) pieces = 1
         val step = (to - from) / pieces
         // The control arms: 4/3 of the tangent of a quarter of a piece's angle (negative going back), times the radius.
-        val arm = 4.0 / 3.0 * PieTrig.tanTurn(step / 4.0) * r
+        val arm = 4.0 / 3.0 * Trig.tanTurn(step / 4.0) * r
         for (j in 0 until pieces) {
             val a = from + step * j
             val b = if (j == pieces - 1) to else from + step * (j + 1)
-            val sa = PieTrig.sinTurn(a)
-            val ca = PieTrig.cosTurn(a)
-            val sb = PieTrig.sinTurn(b)
-            val cb = PieTrig.cosTurn(b)
+            val sa = Trig.sinTurn(a)
+            val ca = Trig.cosTurn(a)
+            val sb = Trig.sinTurn(b)
+            val cb = Trig.cosTurn(b)
             out.add(
                 PathCommand.CubicTo(
                     cx + r * sa + arm * ca, cy - r * ca + arm * sa,
@@ -690,12 +580,12 @@ internal object PieScene {
         if (steps < 1) steps = 1
         for (j in 0..steps) {
             val t = if (j == steps) t1 else t0 + (t1 - t0) * j / steps
-            points.add(Point(cx + r1 * PieTrig.sinTurn(t), cy - r1 * PieTrig.cosTurn(t)))
+            points.add(Point(cx + r1 * Trig.sinTurn(t), cy - r1 * Trig.cosTurn(t)))
         }
         if (r0 > EPSILON) {
             for (j in steps downTo 0) {
                 val t = if (j == steps) t1 else t0 + (t1 - t0) * j / steps
-                points.add(Point(cx + r0 * PieTrig.sinTurn(t), cy - r0 * PieTrig.cosTurn(t)))
+                points.add(Point(cx + r0 * Trig.sinTurn(t), cy - r0 * Trig.cosTurn(t)))
             }
         } else {
             points.add(Point(cx, cy))
@@ -717,12 +607,10 @@ internal object PieScene {
         return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
-    private fun movedBox(b: Box, dx: Double, dy: Double): Box = Box(b.x + dx, b.y + dy, b.width, b.height)
-
     private fun movedShape(s: HitShape, dx: Double, dy: Double): HitShape = when (s) {
         is HitShape.Ellipse -> HitShape.Ellipse(s.centerX + dx, s.centerY + dy, s.radiusX, s.radiusY)
         is HitShape.Polygon -> HitShape.Polygon(s.points.map { Point(it.x + dx, it.y + dy) })
-        is HitShape.RoundedRect -> HitShape.RoundedRect(movedBox(s.box, dx, dy), s.cornerRadius)
+        is HitShape.RoundedRect -> HitShape.RoundedRect(Boxes.moved(s.box, dx, dy), s.cornerRadius)
         is HitShape.Polyline -> HitShape.Polyline(s.points.map { Point(it.x + dx, it.y + dy) }, s.halfWidth)
     }
 
@@ -742,7 +630,7 @@ internal object PieScene {
         is DrawOp.Rect -> DrawOp.Rect(op.x + dx, op.y + dy, op.width, op.height, op.cornerRadius, op.fill, op.stroke)
         is DrawOp.Ellipse -> DrawOp.Ellipse(op.centerX + dx, op.centerY + dy, op.radiusX, op.radiusY, op.fill, op.stroke)
         is DrawOp.Text -> DrawOp.Text(
-            op.text, op.size, op.weight, op.color, movedBox(op.box, dx, dy),
+            op.text, op.size, op.weight, op.color, Boxes.moved(op.box, dx, dy),
             op.lines.map { TextLine(it.start, it.end, it.x + dx, it.baseline + dy, it.width, it.rtl) }, op.spans, op.direction,
         )
     }
@@ -757,11 +645,11 @@ internal object PieScene {
         val widths = DoubleArray(model.sections.size)
         for (k in model.sections.indices) {
             val s = model.sections[k]
-            var chars = displayText(s.label).length
+            var chars = LabelText.displayText(s.label).length
             if (model.showData) chars += 3 + JsNumber.string(s.value).length
             widths[k] = chars * st.legendSize * 0.6
         }
-        val title = model.drawnTitle?.let { displayText(it) } ?: ""
+        val title = model.drawnTitle?.let { LabelText.displayText(it) } ?: ""
         val titleWidth = title.length * st.titleSize * 0.6
         val p = plan(model, widths, titleWidth, st.legendSize, viewport, policy)
         val g = geometry(p.position, widths, titleWidth)

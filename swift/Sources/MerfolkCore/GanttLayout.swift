@@ -158,7 +158,7 @@ enum GanttLayout {
     /// (`title    Plan` is drawn as `Plan`); nil when nothing is left. The model keeps the source's text.
     static func shownTitle(_ model: GanttModel) -> String? {
         guard let title = model.diagramTitle else { return nil }
-        let shown = PieScene.displayText(title)
+        let shown = LabelText.displayText(title)
         return shown.isEmpty ? nil : shown
     }
 
@@ -201,7 +201,7 @@ enum GanttLayout {
             }
         }
         var order = Array(0..<index.count)
-        stableSort(&order) { a, b in values[a] < values[b] ? -1 : (values[a] > values[b] ? 1 : 0) }
+        StableSort.mergeSort(&order) { a, b in values[a] < values[b] ? -1 : (values[a] > values[b] ? 1 : 0) }
         return order.map { index[$0] } + other
     }
 
@@ -241,47 +241,6 @@ enum GanttLayout {
             let span = d1 - d0
             let u = span != 0.0 ? (t - d0) / span : 0.5
             return GanttDates.jsRound(0.0 * (1.0 - u) + range * u)
-        }
-    }
-
-    /// A stable merge sort of `order` by `compare` (JavaScript's sort is stable; the comparators here are Mermaid's).
-    static func stableSort(_ order: inout [Int], _ compare: (Int, Int) -> Int) {
-        let n = order.count
-        if n < 2 { return }
-        var tmp = [Int](repeating: 0, count: n)
-        var width = 1
-        while width < n {
-            var lo = 0
-            while lo < n {
-                let mid = min(lo + width, n)
-                let hi = min(lo + 2 * width, n)
-                var i = lo
-                var j = mid
-                var k = lo
-                while i < mid && j < hi {
-                    if compare(order[j], order[i]) < 0 {
-                        tmp[k] = order[j]
-                        j += 1
-                    } else {
-                        tmp[k] = order[i]
-                        i += 1
-                    }
-                    k += 1
-                }
-                while i < mid {
-                    tmp[k] = order[i]
-                    i += 1
-                    k += 1
-                }
-                while j < hi {
-                    tmp[k] = order[j]
-                    j += 1
-                    k += 1
-                }
-                lo += 2 * width
-            }
-            for x in 0..<n { order[x] = tmp[x] }
-            width *= 2
         }
     }
 
@@ -460,13 +419,13 @@ enum GanttLayout {
         var sceneHeight = h
         // drawRects: in Mermaid's order (sorted by start, `vert` markers last); the element table keeps model order.
         var drawOrder = Array(0..<n)
-        stableSort(&drawOrder) { a, b in compareStart(starts[a], starts[b]) }
+        StableSort.mergeSort(&drawOrder) { a, b in compareStart(starts[a], starts[b]) }
         // drawExcludeDays runs on the tasks sorted by start.
         let excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding)
-        stableSort(&drawOrder) { a, b in (tasks[a].vert ? 1 : 0) - (tasks[b].vert ? 1 : 0) }
+        StableSort.mergeSort(&drawOrder) { a, b in (tasks[a].vert ? 1 : 0) - (tasks[b].vert ? 1 : 0) }
         var bands: [GanttSectionBand] = []
         var seenOrders = Set<Int>() // lookup only, never iterated
-        let styles = ganttInt(m.sectionStyles)
+        let styles = kotlinInt(m.sectionStyles)
         for k in drawOrder where !tasks[k].vert {
             if !seenOrders.insert(orders[k]).inserted { continue }
             let c = categoryOf[k]
@@ -615,7 +574,7 @@ enum GanttLayout {
         var timeline = [Double](repeating: -Double.infinity, count: members.count)
         var sorted = members
         let current = orders
-        stableSort(&sorted) { a, b in
+        StableSort.mergeSort(&sorted) { a, b in
             let sa = starts[a]
             let sb = starts[b]
             let d = sa == GanttSchedule.unset || sb == GanttSchedule.unset ? Double.nan : sa - sb
@@ -660,7 +619,7 @@ enum GanttLayout {
         if minTime == GanttSchedule.unset || maxTime == GanttSchedule.unset { return out }
         if minTime.isNaN || maxTime.isNaN { return out }
         if yearsBetween(minTime, maxTime) > 5.0 { return out }
-        let dayTest = GanttDayTest(model, FlowParser.jsTrim(Array(model.dateFormat.utf16)))
+        let dayTest = GanttDayTest(model, MermaidLexing.jsTrim(Array(model.dateFormat.utf16)))
         var rangeStart = Double.nan
         var rangeEnd = Double.nan
         var d = minTime
@@ -773,7 +732,7 @@ enum GanttLayout {
                     let t = list[p]
                     let width = widths[w][p]
                     let cut = width > wrap && t.count > 1
-                        ? cutPieces(t, max(1, ganttInt((Double(t.count) * wrap / width).rounded(.down))))
+                        ? cutPieces(t, max(1, kotlinInt((Double(t.count) * wrap / width).rounded(.down))))
                         : nil
                     guard let cut, cut.count >= 2 else {
                         next.append(t)
@@ -1028,7 +987,7 @@ enum GanttLayout {
             nameOf[k] = nameIndex
             nameIndex += 1
         }
-        let styles = ganttInt(m.sectionStyles)
+        let styles = kotlinInt(m.sectionStyles)
         for k in 0..<n where !tasks[k].vert {
             let t = tasks[k]
             let c = categoryOf[k]
@@ -1085,7 +1044,7 @@ enum GanttLayout {
         let height = rowsBottom + (vertEnds.isEmpty ? 0.0 : 4.0 + Double(vertEnds.count) * vertLine) + pad
 
         var order = Array(0..<n)
-        stableSort(&order) { a, b in compareStart(starts[a], starts[b]) }
+        StableSort.mergeSort(&order) { a, b in compareStart(starts[a], starts[b]) }
         let excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop)
         var today: [Double]?
         if let now, model.todayMarker != "off" {

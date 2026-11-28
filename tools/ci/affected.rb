@@ -109,7 +109,7 @@ class StageMap
   end
 
   # The family a per-family file belongs to, or nil.
-  # A name in shared_stems wins over a family's pattern (FlowConfig is shared, though Flow*).
+  # A name in shared_stems wins over a family's pattern (FlowchartModel is shared, though Flowchart*).
   def family_of_file(path)
     return nil if shared_file?(path)
 

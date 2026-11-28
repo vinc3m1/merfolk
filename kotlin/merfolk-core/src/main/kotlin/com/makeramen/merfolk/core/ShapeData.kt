@@ -687,7 +687,7 @@ internal object ShapeData {
             markdown = !(t == "text" || t == "string")
         }
         val raw = values["label"]
-        val labelBlank = raw == null || raw is YamlScalar.Null || (raw is YamlScalar.Text && FlowParser.jsTrim(raw.value).isEmpty())
+        val labelBlank = raw == null || raw is YamlScalar.Null || (raw is YamlScalar.Text && MermaidLexing.jsTrim(raw.value).isEmpty())
         val icon = text(values, "icon")
         if (icon.unsupported) return unsupportedValue("icon")
         val form = text(values, "form")

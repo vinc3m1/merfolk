@@ -1430,7 +1430,7 @@ enum ClassScene {
         )
     }
 
-    private static func speakable(_ s: String) -> String { lines(s).replacingAll("\n", " ") }
+    private static func speakable(_ s: String) -> String { LabelText.oneLine(lines(s)) }
 
     /// A class read out: its annotations, name, attributes and methods.
     private static func classWords(_ c: ClassNodeModel) -> String {

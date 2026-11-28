@@ -3,112 +3,18 @@
 // percentages at the label arc's centroid, the title 200 above the centre) and pieStyles.ts (slice
 // outlines and opacity, the outer circle, the text colours and sizes), drawn with merfolk's ops in the
 // redux themes' colours. Internal. Port changes line by line to PieScene.kt. Arithmetic, floor,
-// ceil and the sine and cosine below only (tools/check-float-ops.sh).
+// ceil and Trig's sine and cosine only (tools/check-float-ops.sh).
 //
 // pieRenderer.ts and pieStyles.ts are (c) 2014 - 2022 Knut Sveidqvist, MIT licence; see
 // THIRD_PARTY_NOTICES.md.
 //
 // Mermaid draws with JavaScript's sine and cosine, which differ between platforms in the last
 // bit; merfolk's two cores must agree to the bit. So angles are kept in turns (a slice's share of the
-// whole), and `PieTrig` computes the sine and cosine of a turn with + - * / only: the turn is reduced
-// to an eighth of a circle exactly (a power-of-two multiply and a floor), and two Taylor polynomials
-// with fixed coefficients (1/3!, 1/5!, … 1/17! and 1/2!, … 1/16!, each the quotient of two exact
-// integers) are evaluated in Horner form, the same operations in the same order in both languages.
-// On an eighth of a circle the first term left out is below 2^-60, so the results are the correctly
-// rounded ones to within an ulp or two. SVG draws an arc exactly; merfolk's paths have cubic Béziers,
-// so each slice's arc is cut into pieces of at most an eighth of a turn, each the standard cubic whose
-// control arms are 4/3 of the tangent of a quarter of the piece's angle, times the radius: at most
-// 4.1e-6 of the radius off the circle (under a thousandth of a point at Mermaid's radius).
-
-/// Sine and cosine of a fraction of a turn, in arithmetic only (see the file comment).
-enum PieTrig {
-    private static let halfPi = 1.5707963267948966
-
-    private static let s1 = -1.0 / 6.0
-    private static let s2 = 1.0 / 120.0
-    private static let s3 = -1.0 / 5040.0
-    private static let s4 = 1.0 / 362880.0
-    private static let s5 = -1.0 / 39916800.0
-    private static let s6 = 1.0 / 6227020800.0
-    private static let s7 = -1.0 / 1307674368000.0
-    private static let s8 = 1.0 / 355687428096000.0
-
-    private static let c1 = -1.0 / 2.0
-    private static let c2 = 1.0 / 24.0
-    private static let c3 = -1.0 / 720.0
-    private static let c4 = 1.0 / 40320.0
-    private static let c5 = -1.0 / 3628800.0
-    private static let c6 = 1.0 / 479001600.0
-    private static let c7 = -1.0 / 87178291200.0
-    private static let c8 = 1.0 / 20922789888000.0
-
-    /// sin x for |x| ≤ π/4.
-    private static func kernelSin(_ x: Double) -> Double {
-        let x2 = x * x
-        return x + x * x2 * (s1 + x2 * (s2 + x2 * (s3 + x2 * (s4 + x2 * (s5 + x2 * (s6 + x2 * (s7 + x2 * s8)))))))
-    }
-
-    /// cos x for |x| ≤ π/4.
-    private static func kernelCos(_ x: Double) -> Double {
-        let x2 = x * x
-        return 1.0 + x2 * (c1 + x2 * (c2 + x2 * (c3 + x2 * (c4 + x2 * (c5 + x2 * (c6 + x2 * (c7 + x2 * c8)))))))
-    }
-
-    /// The sine of `t` turns (2π `t` radians), for a finite `t`.
-    static func sinTurn(_ t: Double) -> Double { sincos(t, true) }
-
-    /// The cosine of `t` turns, for a finite `t`.
-    static func cosTurn(_ t: Double) -> Double { sincos(t, false) }
-
-    /// The sine (`.0`) and cosine (`.1`) of `num`/`den` turns, for `num` at least 0 and `den` above 0, as
-    /// a radar chart's axes need them: the quarter turn counted exactly in whole numbers
-    /// (`4 num / den`), how far into it as one correctly rounded division (`(4 num mod den) / den`), so a
-    /// multiple of a quarter turn is exactly 0 or ±1 and equal fractions give equal results.
-    static func sinCosFraction(_ num: Int, _ den: Int) -> (Double, Double) {
-        if den <= 0 || num < 0 { return (0.0, 1.0) }
-        let q4 = 4 * num
-        let quadrant = (q4 / den) % 4
-        let f = Double(q4 % den) / Double(den)
-        return (fromQuarter(quadrant, f, true), fromQuarter(quadrant, f, false))
-    }
-
-    private static func sincos(_ t: Double, _ sine: Bool) -> Double {
-        // The quarter turn t falls in, and how far into it (both exact: 4t is a power-of-two multiply).
-        let u = t * 4.0
-        let q = u.rounded(.down)
-        let f = u - q
-        let r = q - (q / 4.0).rounded(.down) * 4.0
-        // parity: finite and below 8, checked.
-        var quadrant = r.isFinite && abs(r) < 8.0 ? Int(r) : 0
-        if quadrant < 0 { quadrant += 4 }
-        return fromQuarter(quadrant, f, sine)
-    }
-
-    /// The sine or cosine of `quadrant` quarter turns and `f` of the next.
-    private static func fromQuarter(_ quadrant: Int, _ f: Double, _ sine: Bool) -> Double {
-        let s: Double
-        let c: Double
-        if f <= 0.5 {
-            let x = f * halfPi
-            s = kernelSin(x)
-            c = kernelCos(x)
-        } else {
-            // The sine of a quarter turn less x is the cosine of x: the rest of the quarter is under an eighth.
-            let x = (1.0 - f) * halfPi
-            s = kernelCos(x)
-            c = kernelSin(x)
-        }
-        switch quadrant {
-        case 0: return sine ? s : c
-        case 1: return sine ? c : -s
-        case 2: return sine ? -s : -c
-        default: return sine ? -c : s
-        }
-    }
-
-    /// The tangent of `t` turns, for |`t`| ≤ 1/32 (a quarter of a piece of arc).
-    static func tanTurn(_ t: Double) -> Double { sinTurn(t) / cosTurn(t) }
-}
+// whole), and `Trig` (Trig.swift) computes the sine and cosine of a turn with + - * / only. SVG draws an
+// arc exactly; merfolk's paths have cubic Béziers, so each slice's arc is cut into pieces of at most an
+// eighth of a turn, each the standard cubic whose control arms are 4/3 of the tangent of a quarter of
+// the piece's angle, times the radius: at most 4.1e-6 of the radius off the circle (under a thousandth
+// of a point at Mermaid's radius).
 
 enum PieScene {
     // Theme tokens: Mermaid's own names, so host and source overrides of them apply.
@@ -286,23 +192,6 @@ enum PieScene {
 
     private static func tok(_ name: String) -> ColorRef { .token(name) }
 
-    /// CSS's white space handling for SVG text: runs of white space as one space, none at either end.
-    static func displayText(_ s: String) -> String {
-        var out: [UInt16] = []
-        out.reserveCapacity(s.utf16.count)
-        var pending = false
-        for c in s.utf16 {
-            if c == ch(" ") || c == ch("\t") || c == ch("\n") || c == ch("\r") || c == 0x0C {
-                pending = !out.isEmpty
-                continue
-            }
-            if pending { out.append(ch(" ")) }
-            pending = false
-            out.append(c)
-        }
-        return utf16String(out)
-    }
-
     /// JavaScript's `x.toFixed(0)` for a percentage: half rounds up, `NaN` and infinities as String() writes them.
     static func toFixed0(_ x: Double) -> String {
         if x.isNaN { return "NaN" }
@@ -453,13 +342,13 @@ enum PieScene {
         requests.reserveCapacity(model.sections.count + arcs.count + 1)
         var legendTexts: [String] = []
         for s in model.sections {
-            let label = displayText(s.label)
+            let label = LabelText.displayText(s.label)
             let text = model.showData ? label + " [" + JsNumber.string(s.value) + "]" : label
             legendTexts.append(text)
             requests.append(TextRequest(text, size: st.legendSize))
         }
         for a in arcs { requests.append(TextRequest(percent(model.sections[a.index].value, sum) + "%", size: st.sectionSize)) }
-        let title = model.drawnTitle.map { displayText($0) } ?? ""
+        let title = model.drawnTitle.map { LabelText.displayText($0) } ?? ""
         requests.append(TextRequest(title, size: st.titleSize))
         if !control.charge(requests.count) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var fallback = false
@@ -541,8 +430,8 @@ enum PieScene {
             if box.y + box.height + half > maxY { maxY = box.y + box.height + half }
             // The percentage: centred on the label arc's centroid, its baseline there.
             let mid = (a.start + a.end) / 2.0
-            let lx = px + textRadius * PieTrig.sinTurn(mid)
-            let ly = py - textRadius * PieTrig.cosTurn(mid)
+            let lx = px + textRadius * Trig.sinTurn(mid)
+            let ly = py - textRadius * Trig.cosTurn(mid)
             let m = measured[n + j]
             let top = ly - (m.lines.first?.baseline ?? 0.0)
             let text = SceneText.placed(requests[n + j], m, left: lx - m.width / 2.0, top: top, width: m.width, align: .center, color: tok(sectionText))
@@ -618,12 +507,12 @@ enum PieScene {
         elements.reserveCapacity(n)
         for k in 0..<n {
             let section = model.sections[k]
-            let legend = movedBox(legendBoxes[k] ?? Box(0.0, 0.0, 0.0, 0.0), dx, dy)
+            let legend = Boxes.moved(legendBoxes[k] ?? Box(0.0, 0.0, 0.0, 0.0), dx, dy)
             let sliceBox = sliceBoxes[k]
             let shape = sliceShapes[k]
-            let bounds = sliceBox.map { movedBox($0, dx, dy) } ?? legend
+            let bounds = sliceBox.map { Boxes.moved($0, dx, dy) } ?? legend
             let hit = shape.map { movedShape($0, dx, dy) } ?? .roundedRect(HitShape.RoundedRect(legend, 0.0))
-            let spoken = displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
+            let spoken = LabelText.displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
             elements.append(SceneElement(section.elementId, .node, bounds, hit, legend, spoken, k, nil, section.range))
         }
 
@@ -652,19 +541,19 @@ enum PieScene {
     private static func arcPath(_ cx: Double, _ cy: Double, _ r1: Double, _ r0: Double, _ t0: Double, _ t1: Double) -> [PathCommand] {
         var out: [PathCommand] = []
         let full = (t1 - t0) * tau > tau - epsilon
-        out.append(.moveTo(x: cx + r1 * PieTrig.sinTurn(t0), y: cy - r1 * PieTrig.cosTurn(t0)))
+        out.append(.moveTo(x: cx + r1 * Trig.sinTurn(t0), y: cy - r1 * Trig.cosTurn(t0)))
         arcTo(&out, cx, cy, r1, t0, t1)
         if full {
             out.append(.close)
             if r0 > epsilon {
-                out.append(.moveTo(x: cx + r0 * PieTrig.sinTurn(t1), y: cy - r0 * PieTrig.cosTurn(t1)))
+                out.append(.moveTo(x: cx + r0 * Trig.sinTurn(t1), y: cy - r0 * Trig.cosTurn(t1)))
                 arcTo(&out, cx, cy, r0, t1, t0)
                 out.append(.close)
             }
             return out
         }
         if r0 > epsilon {
-            out.append(.lineTo(x: cx + r0 * PieTrig.sinTurn(t1), y: cy - r0 * PieTrig.cosTurn(t1)))
+            out.append(.lineTo(x: cx + r0 * Trig.sinTurn(t1), y: cy - r0 * Trig.cosTurn(t1)))
             arcTo(&out, cx, cy, r0, t1, t0)
         } else {
             out.append(.lineTo(x: cx, y: cy))
@@ -682,14 +571,14 @@ enum PieScene {
         if pieces < 1 { pieces = 1 }
         let step = (to - from) / Double(pieces)
         // The control arms: 4/3 of the tangent of a quarter of a piece's angle (negative going back), times the radius.
-        let arm = 4.0 / 3.0 * PieTrig.tanTurn(step / 4.0) * r
+        let arm = 4.0 / 3.0 * Trig.tanTurn(step / 4.0) * r
         for j in 0..<pieces {
             let a = from + step * Double(j)
             let b = j == pieces - 1 ? to : from + step * Double(j + 1)
-            let sa = PieTrig.sinTurn(a)
-            let ca = PieTrig.cosTurn(a)
-            let sb = PieTrig.sinTurn(b)
-            let cb = PieTrig.cosTurn(b)
+            let sa = Trig.sinTurn(a)
+            let ca = Trig.cosTurn(a)
+            let sb = Trig.sinTurn(b)
+            let cb = Trig.cosTurn(b)
             out.append(
                 .cubicTo(
                     x1: cx + r * sa + arm * ca, y1: cy - r * ca + arm * sa,
@@ -709,12 +598,12 @@ enum PieScene {
         if steps < 1 { steps = 1 }
         for j in 0...steps {
             let t = j == steps ? t1 : t0 + (t1 - t0) * Double(j) / Double(steps)
-            points.append(Point(cx + r1 * PieTrig.sinTurn(t), cy - r1 * PieTrig.cosTurn(t)))
+            points.append(Point(cx + r1 * Trig.sinTurn(t), cy - r1 * Trig.cosTurn(t)))
         }
         if r0 > epsilon {
             for j in stride(from: steps, through: 0, by: -1) {
                 let t = j == steps ? t1 : t0 + (t1 - t0) * Double(j) / Double(steps)
-                points.append(Point(cx + r0 * PieTrig.sinTurn(t), cy - r0 * PieTrig.cosTurn(t)))
+                points.append(Point(cx + r0 * Trig.sinTurn(t), cy - r0 * Trig.cosTurn(t)))
             }
         } else {
             points.append(Point(cx, cy))
@@ -737,13 +626,11 @@ enum PieScene {
         return Box(x0, y0, x1 - x0, y1 - y0)
     }
 
-    private static func movedBox(_ b: Box, _ dx: Double, _ dy: Double) -> Box { Box(b.x + dx, b.y + dy, b.width, b.height) }
-
     private static func movedShape(_ s: HitShape, _ dx: Double, _ dy: Double) -> HitShape {
         switch s {
         case .ellipse(let e): .ellipse(HitShape.Ellipse(e.centerX + dx, e.centerY + dy, e.radiusX, e.radiusY))
         case .polygon(let p): .polygon(HitShape.Polygon(p.points.map { Point($0.x + dx, $0.y + dy) }))
-        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(movedBox(r.box, dx, dy), r.cornerRadius))
+        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(Boxes.moved(r.box, dx, dy), r.cornerRadius))
         case .polyline(let p): .polyline(HitShape.Polyline(p.points.map { Point($0.x + dx, $0.y + dy) }, p.halfWidth))
         }
     }
@@ -770,7 +657,7 @@ enum PieScene {
         case .text(let t):
             return .text(
                 DrawOp.Text(
-                    t.text, t.size, t.weight, t.color, movedBox(t.box, dx, dy),
+                    t.text, t.size, t.weight, t.color, Boxes.moved(t.box, dx, dy),
                     t.lines.map { TextLine($0.start, $0.end, $0.x + dx, $0.baseline + dy, $0.width, $0.rtl) }, t.spans, t.direction
                 )
             )
@@ -785,11 +672,11 @@ enum PieScene {
         var widths = [Double](repeating: 0.0, count: model.sections.count)
         for k in model.sections.indices {
             let s = model.sections[k]
-            var chars = displayText(s.label).utf16.count
+            var chars = LabelText.displayText(s.label).utf16.count
             if model.showData { chars += 3 + JsNumber.string(s.value).utf16.count }
             widths[k] = Double(chars) * st.legendSize * 0.6
         }
-        let title = model.drawnTitle.map { displayText($0) } ?? ""
+        let title = model.drawnTitle.map { LabelText.displayText($0) } ?? ""
         let titleWidth = Double(title.utf16.count) * st.titleSize * 0.6
         let p = plan(model, widths, titleWidth, st.legendSize, viewport, policy)
         let g = geometry(p.position, widths, titleWidth)

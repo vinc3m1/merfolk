@@ -1,6 +1,6 @@
 // The kanban board family's entry points: internal. Port changes line by line to KanbanFamily.kt.
 //
-// The lexer is MindmapLexer's kanban mode (MindmapParser.swift), the parser KanbanParser.swift (Mermaid
+// The lexer is OutlineLexer's kanban mode (OutlineLexer.swift), the parser KanbanParser.swift (Mermaid
 // 12.2.0's kanban.jison and kanban database), the model KanbanModel.swift, the layout and scene
 // KanbanScene.swift (Mermaid's kanban renderer and its kanbanSection and kanbanItem shapes). `Families`
 // and `DiagramModel` call only what is below.
@@ -61,9 +61,6 @@ enum KanbanFamily: DiagramFamily {
 
     /// A kanban board has no direction; never called.
     static func withDirection(_ model: KanbanModel, _ direction: FlowDirection) -> KanbanModel { model }
-
-    /// `s` on one line, for messages: each line break as a space.
-    static func oneLine(_ s: String) -> String { utf16String(Array(s.utf16).map { $0 == ch("\n") ? ch(" ") : $0 }) }
 
     static func longLabels(_ model: KanbanModel, _ labels: inout LongLabels) {
         for c in model.columns {

@@ -282,9 +282,9 @@ internal object XyChartScene {
             recalculateScale()
         }
 
-        private fun sinRotation(): Double = PieTrig.sinTurn(rotation / 360.0)
+        private fun sinRotation(): Double = Trig.sinTurn(rotation / 360.0)
 
-        private fun cosRotation(): Double = PieTrig.cosTurn(rotation / 360.0)
+        private fun cosRotation(): Double = Trig.cosTurn(rotation / 360.0)
 
         private fun spaceHorizontally(availableWidth: Double, availableHeightIn: Double) {
             var availableHeight = availableHeightIn
@@ -726,7 +726,7 @@ internal object XyChartScene {
                     flush(items, texts, group)
                 }
                 ops.add(DrawOp.Group(plot.elementId, group))
-                val bounds = boundsOf(pts)
+                val bounds = Boxes.boundsOf(pts)
                 val hit: HitShape = if (pts.size >= 2) HitShape.Polyline(pts, LINE_WIDTH / 2.0) else HitShape.RoundedRect(bounds, 0.0)
                 val parts = ArrayList<String>()
                 for (d in plot.data) parts.add(d.x + " " + (d.value?.let { JsNumber.string(it) } ?: "no value"))
@@ -790,21 +790,6 @@ internal object XyChartScene {
     private fun rectangle(x: Double, y: Double, w: Double, h: Double): List<PathCommand> = listOf(
         PathCommand.MoveTo(x, y), PathCommand.LineTo(x + w, y), PathCommand.LineTo(x + w, y + h), PathCommand.LineTo(x, y + h), PathCommand.Close,
     )
-
-    private fun boundsOf(pts: List<Point>): Box {
-        if (pts.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)
-        var x0 = pts[0].x
-        var y0 = pts[0].y
-        var x1 = x0
-        var y1 = y0
-        for (p in pts) {
-            if (p.x < x0) x0 = p.x
-            if (p.y < y0) y0 = p.y
-            if (p.x > x1) x1 = p.x
-            if (p.y > y1) y1 = p.y
-        }
-        return Box(x0, y0, x1 - x0, y1 - y0)
-    }
 
     /** "x-axis: Month, jan to may", "y-axis: Revenue, 4000 to 11000". */
     private fun axisSpoken(axis: Axis, isX: Boolean): String {

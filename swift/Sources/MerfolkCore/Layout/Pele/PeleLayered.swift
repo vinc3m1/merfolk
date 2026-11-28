@@ -5,7 +5,7 @@
 // comments, so an upstream diff can be applied by hand. Port changes line by line to PeleLayered.kt.
 // Differences from upstream, all without effect on the result:
 //  - typed arrays are [Int] and [Double]; Uint8Array flags are [Int] or [Bool], as in the Kotlin twin;
-//  - JavaScript arrays of numbers are Swift arrays; sorts go through StableSort (PeleJs.swift);
+//  - JavaScript arrays of numbers are Swift arrays; sorts go through StableSort (Js.swift);
 //  - a Set or Map that is only looked up is a Set/Dictionary or a flag array; none is iterated;
 //  - functions that return two numbers return them one at a time, or in a small array;
 //  - `Work` is charged at loop level (PeleLayout.swift) and throws `Stopped` to end the layout;

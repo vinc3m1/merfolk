@@ -5,12 +5,9 @@ import com.makeramen.merfolk.core.layout.pele.CNode
 import com.makeramen.merfolk.core.layout.pele.Crossings
 import com.makeramen.merfolk.core.layout.pele.Dir
 import com.makeramen.merfolk.core.layout.pele.EdgePath
-import com.makeramen.merfolk.core.layout.pele.IntCompare
-import com.makeramen.merfolk.core.layout.pele.Js
 import com.makeramen.merfolk.core.layout.pele.LayeredOptions
 import com.makeramen.merfolk.core.layout.pele.PathOp
 import com.makeramen.merfolk.core.layout.pele.PeleLayout
-import com.makeramen.merfolk.core.layout.pele.StableSort
 import com.makeramen.merfolk.core.layout.pele.clusterTitleX
 import com.makeramen.merfolk.core.layout.pele.cnode
 import com.makeramen.merfolk.core.layout.pele.endSide
@@ -1400,7 +1397,7 @@ internal object ClassScene {
         e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, order, e.parent, e.sourceRange, e.click, e.tooltip,
     )
 
-    private fun speakable(s: String): String = lines(s).replace('\n', ' ')
+    private fun speakable(s: String): String = LabelText.oneLine(lines(s))
 
     /** A class read out: its annotations, name, attributes and methods. */
     private fun classWords(c: ClassNodeModel): String {

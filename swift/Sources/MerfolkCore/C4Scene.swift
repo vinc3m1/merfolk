@@ -250,11 +250,7 @@ enum C4Scene {
     // MARK: Texts
 
     /// A text as Mermaid's SVG shows it: `<br>` breaks lines; a line break in the text is a space.
-    private static func shown(_ s: String) -> String {
-        var u = Array(s.utf16)
-        for k in u.indices where u[k] == ch("\n") { u[k] = ch(" ") }
-        return MermaidLexing.breakLines(utf16String(u))
-    }
+    private static func shown(_ s: String) -> String { MermaidLexing.breakLines(LabelText.oneLine(s)) }
 
     /// An element's label lines: the name, the type line, the description (each only when not empty).
     private static func sections(_ e: C4Element) -> [String] {
@@ -1151,7 +1147,7 @@ enum C4Scene {
             for e in elements {
                 els.append(
                     SceneElement(
-                        e.id, e.kind, movedBox(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds.map { movedBox($0, mx, my) },
+                        e.id, e.kind, Boxes.moved(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds.map { Boxes.moved($0, mx, my) },
                         e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange
                     )
                 )
@@ -1161,13 +1157,11 @@ enum C4Scene {
         return Drawn(ops: sheet.ops, elements: elements, width: sheet.width, height: sheet.height)
     }
 
-    private static func movedBox(_ b: Box, _ dx: Double, _ dy: Double) -> Box { Box(b.x + dx, b.y + dy, b.width, b.height) }
-
     private static func movedShape(_ s: HitShape, _ dx: Double, _ dy: Double) -> HitShape {
         switch s {
         case .ellipse(let e): .ellipse(HitShape.Ellipse(e.centerX + dx, e.centerY + dy, e.radiusX, e.radiusY))
         case .polygon(let p): .polygon(HitShape.Polygon(p.points.map { Point($0.x + dx, $0.y + dy) }))
-        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(movedBox(r.box, dx, dy), r.cornerRadius))
+        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(Boxes.moved(r.box, dx, dy), r.cornerRadius))
         case .polyline(let p): .polyline(HitShape.Polyline(p.points.map { Point($0.x + dx, $0.y + dy) }, p.halfWidth))
         }
     }
@@ -1176,7 +1170,7 @@ enum C4Scene {
         var lines: [TextLine] = []
         for line in t.lines { lines.append(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen)) }
         let r = t.rotation.map { TextRotation($0.degrees, $0.pivotX + dx, $0.pivotY + dy) }
-        return DrawOp.Text(t.text, t.size, t.weight, t.color, movedBox(t.box, dx, dy), lines, t.spans, t.direction, rotation: r)
+        return DrawOp.Text(t.text, t.size, t.weight, t.color, Boxes.moved(t.box, dx, dy), lines, t.spans, t.direction, rotation: r)
     }
 
     /// `op` moved by (`dx`, `dy`); a group's ops one level down (a C4 scene's groups hold no groups).
@@ -1749,11 +1743,7 @@ enum C4Scene {
     private static func union(_ a: Box?, _ b: Box?) -> Box {
         guard let a else { return b ?? Box(0.0, 0.0, 0.0, 0.0) }
         guard let b else { return a }
-        let x0 = a.x < b.x ? a.x : b.x
-        let y0 = a.y < b.y ? a.y : b.y
-        let x1 = a.x + a.width > b.x + b.width ? a.x + a.width : b.x + b.width
-        let y1 = a.y + a.height > b.y + b.height ? a.y + a.height : b.y + b.height
-        return Box(x0, y0, x1 - x0, y1 - y0)
+        return Boxes.union(a, b)
     }
 
     private static let greyLuminance = ThemeColor.luminance(grey)
@@ -1778,7 +1768,7 @@ enum C4Scene {
         if !e.label.isEmpty { sb += ": " + e.label }
         if let techn = e.techn, !techn.isEmpty { sb += " [" + techn + "]" }
         if let descr = e.descr, !descr.isEmpty { sb += ". " + descr }
-        return spaced(MermaidLexing.breakLines(sb))
+        return LabelText.oneLine(MermaidLexing.breakLines(sb))
     }
 
     private static func boundarySpoken(_ b: C4Boundary) -> String {
@@ -1786,7 +1776,7 @@ enum C4Scene {
         if !b.label.isEmpty { sb += ": " + b.label }
         if let type = b.type, !type.isEmpty { sb += " [" + type + "]" }
         if let descr = b.descr, !descr.isEmpty { sb += ". " + descr }
-        return spaced(MermaidLexing.breakLines(sb))
+        return LabelText.oneLine(MermaidLexing.breakLines(sb))
     }
 
     private static func relSpoken(_ model: C4Model, _ rel: C4Rel, _ k: Int) -> String {
@@ -1799,14 +1789,7 @@ enum C4Scene {
         sb += from + (rel.type == "birel" ? " and " : " to ") + to
         if !rel.label.isEmpty { sb += ": " + rel.label }
         if let techn = rel.techn, !techn.isEmpty { sb += " [" + techn + "]" }
-        return spaced(MermaidLexing.breakLines(sb))
-    }
-
-    /// Line breaks as spaces.
-    private static func spaced(_ s: String) -> String {
-        var u = Array(s.utf16)
-        for k in u.indices where u[k] == ch("\n") { u[k] = ch(" ") }
-        return utf16String(u)
+        return LabelText.oneLine(MermaidLexing.breakLines(sb))
     }
 
     /// What a relationship end is called: the element's or boundary's label, else its alias.

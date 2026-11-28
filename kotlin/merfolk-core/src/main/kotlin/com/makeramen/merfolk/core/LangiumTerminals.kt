@@ -2,8 +2,9 @@ package com.makeramen.merfolk.core
 
 // The terminals of Mermaid 12.2.0's common Langium grammar (packages/parser/src/language/common/
 // common.langium, MIT, Copyright (c) 2014 - 2022 Knut Sveidqvist; see THIRD_PARTY_NOTICES.md), as
-// Chevrotain matches them, for the packet and architecture lexers: internal. Port changes line by
-// line to LangiumTerminals.swift.
+// Chevrotain matches them, for the packet and architecture lexers, and the common value converter's
+// clean-ups of `title`, `accTitle` and `accDescr` values ([single] and [block]), which every Langium
+// family uses: internal. Port changes line by line to LangiumTerminals.swift.
 //
 // Each matcher answers where its terminal ends at a position, or -1. The lexers try their token types
 // in the order Langium's token builder gives them (checked against Mermaid's generated lexer: the
@@ -274,22 +275,22 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
     }
 
     /** TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space. */
-    fun titleValue(s: Int, e: Int): String = PieParser.single(text.substring(s + TITLE_WORD.length, e))
+    fun titleValue(s: Int, e: Int): String = single(text.substring(s + TITLE_WORD.length, e))
 
     /** ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as [titleValue], then commonDb's clean-up. */
     fun accTitleValue(s: Int, e: Int): String {
         var i = s + ACC_TITLE_WORD.length
         while (text[i] != ':') i++
-        return MermaidLexing.accTitle(PieParser.single(text.substring(i + 1, e)))
+        return MermaidLexing.accTitle(single(text.substring(i + 1, e)))
     }
 
     /** ACC_DESCR's value: a line as [titleValue]; a block with Langium's line clean-ups; then commonDb's. */
     fun accDescrValue(s: Int, e: Int): String {
         var i = s + ACC_DESCR_WORD.length
         while (text[i] == ' ' || text[i] == '\t') i++
-        if (text[i] == ':') return MermaidLexing.accDescription(PieParser.single(text.substring(i + 1, e)))
+        if (text[i] == ':') return MermaidLexing.accDescription(single(text.substring(i + 1, e)))
         while (text[i] != '{') i++
-        return MermaidLexing.accDescription(PieParser.block(text.substring(i + 1, e - 1)))
+        return MermaidLexing.accDescription(block(text.substring(i + 1, e - 1)))
     }
 
     internal companion object {
@@ -304,5 +305,94 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
 
         /** JavaScript's `\w`: ASCII letters, digits and `_`. */
         fun isWord(c: Char): Boolean = (c in 'a'..'z') || (c in 'A'..'Z') || (c in '0'..'9') || c == '_'
+
+        /** Langium's single-line clean-up: JavaScript's trim, then `[\t ]{2,}` as one space. */
+        fun single(s: String): String = collapse(MermaidLexing.jsTrim(s))
+
+        /** `replace(/[\t ]{2,}/gm, ' ')`. */
+        private fun collapse(s: String): String {
+            val out = StringBuilder(s.length)
+            var i = 0
+            while (i < s.length) {
+                val c = s[i]
+                if ((c == ' ' || c == '\t') && i + 1 < s.length && (s[i + 1] == ' ' || s[i + 1] == '\t')) {
+                    while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+                    out.append(' ')
+                    continue
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
+
+        /**
+         * Langium's block clean-up for `accDescr { … }`, four global multi-line replacements as JavaScript
+         * runs them: `^\s*` and `\s+$` removed, `[\t ]{2,}` as one space, `[\n\r]{2,}` as one line break.
+         */
+        fun block(s: String): String {
+            // ^\s* at every line start: white space runs that start a line go (blank lines with them).
+            val a = StringBuilder(s.length)
+            var i = 0
+            while (i < s.length) {
+                if (i == 0 || CharClasses.isDotLineEnd(s[i - 1])) {
+                    var j = i
+                    while (j < s.length && CharClasses.isJsSpace(s[j])) j++
+                    if (j > i) {
+                        i = j
+                        continue
+                    }
+                }
+                a.append(s[i])
+                i++
+            }
+            // \s+$: from each white space character, the longest run that ends at a line terminator
+            // (not taken) or at the end goes.
+            val t = a.toString()
+            val b = StringBuilder(t.length)
+            i = 0
+            while (i < t.length) {
+                if (!CharClasses.isJsSpace(t[i])) {
+                    b.append(t[i])
+                    i++
+                    continue
+                }
+                var e = i
+                while (e < t.length && CharClasses.isJsSpace(t[e])) e++
+                var q = -1
+                if (e == t.length) {
+                    q = e
+                } else {
+                    var k = e - 1
+                    while (k > i) {
+                        if (CharClasses.isDotLineEnd(t[k])) {
+                            q = k
+                            break
+                        }
+                        k--
+                    }
+                }
+                if (q < 0) {
+                    b.append(t[i])
+                    i++
+                } else {
+                    i = q
+                }
+            }
+            val c = collapse(b.toString())
+            val d = StringBuilder(c.length)
+            i = 0
+            while (i < c.length) {
+                val ch = c[i]
+                if ((ch == '\n' || ch == '\r') && i + 1 < c.length && (c[i + 1] == '\n' || c[i + 1] == '\r')) {
+                    while (i < c.length && (c[i] == '\n' || c[i] == '\r')) i++
+                    d.append('\n')
+                    continue
+                }
+                d.append(ch)
+                i++
+            }
+            return d.toString()
+        }
     }
 }

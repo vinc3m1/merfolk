@@ -247,19 +247,12 @@ internal object SankeyScene {
     /** A node's label text as SVG shows it: its name, then its value when values are shown. */
     fun labelText(model: SankeyModel, value: Double, name: String): String {
         val s = model.settings
-        if (!s.showValues) return PieScene.displayText(name)
-        return PieScene.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
+        if (!s.showValues) return LabelText.displayText(name)
+        return LabelText.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
     }
 
     /** JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value). */
-    fun valueText(value: Double): String = JsNumber.string(jsRound(value * 100.0) / 100.0)
-
-    private fun jsRound(x: Double): Double {
-        if (x.isNaN() || x.isInfinite()) return x
-        val f = kotlin.math.floor(x)
-        val r = if (x - f >= 0.5) f + 1.0 else f
-        return if (r == 0.0 && x < 0.0) -0.0 else r
-    }
+    fun valueText(value: Double): String = JsNumber.string(Js.round(value * 100.0) / 100.0)
 
     private fun build(
         model: SankeyModel,
@@ -345,7 +338,7 @@ internal object SankeyScene {
                 labelOps.add(DrawOp.Group(node.elementId, ops))
             }
             val rect = Box(x, y, if (w > 0.0) w else 0.0, if (h > 0.0) h else 0.0)
-            val bounds = if (labelBox == null) rect else union(rect, labelBox)
+            val bounds = if (labelBox == null) rect else Boxes.union(rect, labelBox)
             val spoken = node.id + ", " + s.prefix + valueText(l.nodeValue[i]) + s.suffix
             nodeElements[i] = SceneElement(node.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(rect, 0.0), labelBox, spoken, 0, null, node.range)
         }
@@ -383,7 +376,11 @@ internal object SankeyScene {
         // Reading order: column by column, top to bottom, each node followed by the links leaving it
         // in the order they leave (top to bottom).
         val order = IntArray(n) { it }
-        StableSortHelper.sortNodes(order, l)
+        val layers = l.layer
+        val tops = l.ny0
+        StableSort.sort(order, 0, order.size) { a, b ->
+            if (layers[a] != layers[b]) layers[a] - layers[b] else SankeyLayout.order(tops[a] - tops[b], 0)
+        }
         var next = 0
         val nodeOrder = IntArray(n)
         val linkOrder = IntArray(model.links.size) { -1 }
@@ -545,14 +542,6 @@ internal object SankeyScene {
         return DrawOp.Text(t.text, t.size, t.weight, t.color, Box(b.x + dx, b.y + dy, b.width, b.height), lines, t.spans, t.direction)
     }
 
-    private fun union(a: Box, b: Box): Box {
-        val x0 = if (a.x < b.x) a.x else b.x
-        val y0 = if (a.y < b.y) a.y else b.y
-        val x1 = if (a.x + a.width > b.x + b.width) a.x + a.width else b.x + b.width
-        val y1 = if (a.y + a.height > b.y + b.height) a.y + a.height else b.y + b.height
-        return Box(x0, y0, x1 - x0, y1 - y0)
-    }
-
     /** A fitted layout, its label requests (wrapped) and their measures. */
     private class Fit(val laid: Laid, val requests: ArrayList<TextRequest>, val measured: List<TextMeasurement>)
 
@@ -612,21 +601,5 @@ internal object SankeyScene {
         val kept = keptLinks(model, control) ?: return EstimatedSize.ZERO
         val scene = build(model, kept, TestTextMeasurer(), false, Theme.NEO_LITE, control, viewport, policy) ?: return EstimatedSize.ZERO
         return EstimatedSize(scene.width, scene.height)
-    }
-
-    /** The nodes in reading order: by column, then top to bottom (ties in model order). */
-    private object StableSortHelper {
-        fun sortNodes(order: IntArray, l: SankeyLayout) {
-            com.makeramen.merfolk.core.layout.pele.StableSort.sort(
-                order, 0, order.size,
-                com.makeramen.merfolk.core.layout.pele.IntCompare { a, b ->
-                    if (l.layer[a] != l.layer[b]) {
-                        l.layer[a] - l.layer[b]
-                    } else {
-                        SankeyLayout.order(l.ny0[a] - l.ny0[b], 0)
-                    }
-                },
-            )
-        }
     }
 }

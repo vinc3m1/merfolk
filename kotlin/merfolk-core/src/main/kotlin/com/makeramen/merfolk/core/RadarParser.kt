@@ -34,7 +34,7 @@ package com.makeramen.merfolk.core
 
 internal class RadarParser(private val ctx: ParseContext) {
     // Mermaid's cleanupText (attribute quotes) keeps every offset; encodeEntities' placeholders are mapped back.
-    private val enc = ClassEntityText(PieParser.attributeQuotes(ctx.text))
+    private val enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
     private val text: String = enc.text
     private val n = text.length
 
@@ -513,22 +513,22 @@ internal class RadarParser(private val ctx: ParseContext) {
     }
 
     /** TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space. */
-    private fun titleValue(s: Int, e: Int): String = ClassEntityText.decode(PieParser.single(text.substring(after(s, TITLE_WORD), e)))
+    private fun titleValue(s: Int, e: Int): String = ClassEntityText.decode(LangiumTerminals.single(text.substring(after(s, TITLE_WORD), e)))
 
     /** ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as [titleValue]. */
     private fun accTitleValue(s: Int, e: Int): String {
         var i = after(s, ACC_TITLE_WORD)
         while (text[i] != ':') i++
-        return ClassEntityText.decode(PieParser.single(text.substring(i + 1, e)))
+        return ClassEntityText.decode(LangiumTerminals.single(text.substring(i + 1, e)))
     }
 
     /** ACC_DESCR's value: a line as [titleValue]; a block with Langium's line clean-ups. */
     private fun accDescrValue(s: Int, e: Int): String {
         var i = after(s, ACC_DESCR_WORD)
         while (text[i] == ' ' || text[i] == '\t') i++
-        if (text[i] == ':') return ClassEntityText.decode(PieParser.single(text.substring(i + 1, e)))
+        if (text[i] == ':') return ClassEntityText.decode(LangiumTerminals.single(text.substring(i + 1, e)))
         while (text[i] != '{') i++
-        return ClassEntityText.decode(PieParser.block(text.substring(i + 1, e - 1)))
+        return ClassEntityText.decode(LangiumTerminals.block(text.substring(i + 1, e - 1)))
     }
 
     // ---- Lexer ----

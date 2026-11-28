@@ -13,6 +13,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T21:55-08:00 (the views' render loop: content identity, deadline and backing-store tests on Robolectric and the iOS Simulator)
 - **Revised**: 2026-11-27T22:30-08:00 (release readiness: the README family table check in the stage-map job, the staging repository check in the Android job, the release workflow, the Android size baseline with the notices)
 - **Revised**: 2026-11-28T03:15-08:00 (the family registry: the README family table check reads `Families.ALL`, and `FamilyRegistryTest`/`FamilyRegistryTests`, in the core jobs, check the hooks, the invariant generators, tools/oracle/families.mjs, conformance/diagnostics.md's table of families and the stage map's families against it)
+- **Revised**: 2026-11-28T03:20-08:00 (the stage map after the shared helpers moved out of family files: two `uses:` entries left; the config reader's file is `ConfigReader`; the parity lint's conversion helper is `kotlinInt`)
 
 ## Overview
 
@@ -76,7 +77,7 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 | A change to | Runs |
 |---|---|
-| shared core code (`Theme`, `Scene`, the Pele layout, `FlowConfig`, …; `shared_stems` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
+| shared core code (`Theme`, `Scene`, the Pele layout, `ConfigReader`, `Js`, …; `shared_stems` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
 | one family's core code, in either language (`Pie*.kt`, `PieScene.swift`, `PieConformance.kt`, …) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
 | core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
 | `conformance/fixtures/<family folder>/**` | both core jobs on that family (and its users), the fixture-diff report |
@@ -101,7 +102,7 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 **Guards** (`ruby tools/ci/affected.rb --lint`; the `changes` job runs them every time):
 
 - every core source file must belong to a family (by its name: `families:` in the map) or be named in `shared_stems`. One that is not is a warning, and a change to it runs everything;
-- a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {radar: [pie, xychart]}`, a change to pie or xychart also runs radar's fixtures. On 2026-11-27 the guard found such uses in seventeen families (helpers such as `FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieScene.displayText`, `PieTrig`, `SequenceLexer.encodedView`, `ErParser.heldWordEnd`, the mindmap lexer's tokens, `LayoutFlowchart`), recorded in the map; moving those helpers to shared files would let changes to flowchart, pie and others run fewer families. During this integration it caught two new ones (the Gantt title fix's use of pie's `displayText`, the state streaming fix's use of the ER parser);
+- a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {requirement: [er, flowchart]}`, a change to er or flowchart also runs requirement's fixtures. On 2026-11-27 the guard found such uses in seventeen families, nearly all helpers that lived in one family's files (`FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieScene.displayText`, `PieTrig`, `SequenceLexer.encodedView`, `ErParser.heldWordEnd`, the mindmap lexer's tokens); on 2026-11-28 those moved to shared files (`MermaidLexing`, `LangiumTerminals`, `LabelText`, `Trig`, `OutlineLexer`, `Js`, `Boxes`), and the map keeps two entries: the ER scene's layout with `LayoutFlowchart`, and the requirement scene's with that and the ER scene's drawing. During this integration it caught two new ones (the Gantt title fix's use of pie's `displayText`, the state streaming fix's use of the ER parser);
 - `job_requires:` names job flags that only work with another: every rule with `xfuzz` must also have `core_swift`, since the Swift core job runs the smoke's Swift half. A rule that breaks it is a map error.
 
 **Forcing a full run on a pull request**: add the `full-ci` label (that starts a full run at once), or put `[full-ci]` in the pull request title or the head commit's message (it applies from the next push), or run the CI workflow from the Actions tab on the branch ("Run workflow"). Adding any other label re-runs the same selection (the `labeled` event cannot be filtered by name without risking a skipped run that hides an earlier failure).
@@ -331,7 +332,7 @@ Updating expectations:
 
 - Scene digests change with any scene of a harvested diagram. The regenerators (`./gradlew :merfolk-core:regenFixtures`, `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests`) rewrite them; both in turn must leave the tree unchanged. A digest says only that a scene changed: `python3 tools/xfuzz/xfuzz.py replay conformance/fixtures/<name>` shows both languages' full scenes of that fixture, and the review tooling's fixture diff shows the scene.
 - The differential has no expectations: Kotlin and Swift must simply agree. A divergence is kept with both languages' JSON and the differing paths; `xfuzz.py minimise` shrinks it, and it becomes a conformance fixture and a fix in the wrong language (tools/xfuzz/README.md, which also lists what it has found).
-- A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `ganttInt`), or annotated with the reason it is safe.
+- A parity-lint hit is fixed with the UTF-16 helpers (`utf16HasPrefix`, `utf16Split`, `[[UInt16]: ...]` keys, `Planner.RequestKey`, `StableSort`, `kotlinInt`), or annotated with the reason it is safe.
 
 ## Invariant tests
 

@@ -331,7 +331,7 @@ final class BlockParser {
         case BlockTok.accDescr: return "'accDescr', which block diagrams do not take"
         case BlockTok.accDescrMultilineValue: return "an accessibility description, which block diagrams do not take"
         default:
-            let text = FlowParser.jsTrim(slice(k.start, k.end))
+            let text = MermaidLexing.jsTrim(slice(k.start, k.end))
             return text.isEmpty ? "a line break" : "'" + ctx.quote(ClassEntityText.decode(text)) + "'"
         }
     }
@@ -409,13 +409,13 @@ final class BlockParser {
                 return nil
             }
             let item = Item(BlockParser.classDefKind)
-            item.id = FlowParser.jsTrim(tok.value)
+            item.id = MermaidLexing.jsTrim(tok.value)
             advance()
             if tok.type != BlockTok.classDefStyleOpts {
                 problemAt(tok, "Expected styles after the class name, found \(describe(tok))")
                 return nil
             }
-            item.text = FlowParser.jsTrim(tok.value)
+            item.text = MermaidLexing.jsTrim(tok.value)
             advance()
             item.range = ctx.range(enc.start(stmtStart), enc.end(stmtStart, lastEnd))
             span(stmtStart, .style)
@@ -429,13 +429,13 @@ final class BlockParser {
                 return nil
             }
             let item = Item(isClass ? BlockParser.applyClass : BlockParser.applyStyles)
-            item.id = FlowParser.jsTrim(tok.value)
+            item.id = MermaidLexing.jsTrim(tok.value)
             advance()
             if tok.type != (isClass ? BlockTok.styleClass : BlockTok.styleDefinitionData) {
                 problemAt(tok, "Expected \(isClass ? "a class name" : "styles") after the ids, found \(describe(tok))")
                 return nil
             }
-            item.text = FlowParser.jsTrim(tok.value)
+            item.text = MermaidLexing.jsTrim(tok.value)
             advance()
             item.range = ctx.range(enc.start(stmtStart), enc.end(stmtStart, lastEnd))
             span(stmtStart, .style)
@@ -612,7 +612,7 @@ final class BlockParser {
 
     /// blockDB's edgeStrToEdgeData: the trimmed link's last character.
     private func arrowEnd(_ s: [UInt16]) -> BlockArrow {
-        guard let last = FlowParser.jsTrim(s).last else { return .none }
+        guard let last = MermaidLexing.jsTrim(s).last else { return .none }
         switch last {
         case ch("x"): return .cross
         case ch("o"): return .circle
@@ -623,7 +623,7 @@ final class BlockParser {
 
     /// blockDB's edgeStrToEdgeStartData: the trimmed link's first character.
     private func arrowStart(_ s: [UInt16]) -> BlockArrow {
-        guard let first = FlowParser.jsTrim(s).first else { return .open }
+        guard let first = MermaidLexing.jsTrim(s).first else { return .open }
         switch first {
         case ch("x"): return .cross
         case ch("o"): return .circle
@@ -699,7 +699,7 @@ final class BlockParser {
                 var styles = classStyles[id] ?? []
                 var text = classText[id] ?? []
                 for attrib in BlockParser.split(block.text) {
-                    let fixed = FlowParser.jsTrim(BlockParser.removeFirstSemicolon(attrib))
+                    let fixed = MermaidLexing.jsTrim(BlockParser.removeFirstSemicolon(attrib))
                     if BlockParser.contains(attrib, "color") {
                         let s1 = BlockParser.replaceFirst(fixed, "fill", "bgFill")
                         text.append(ClassEntityText.decode(BlockParser.replaceFirst(s1, "color", "fill")))
@@ -714,7 +714,7 @@ final class BlockParser {
                 for id in BlockParser.split(block.id ?? []) {
                     var found = map[id]
                     if found == nil {
-                        let trimmed = FlowParser.jsTrim(id)
+                        let trimmed = MermaidLexing.jsTrim(id)
                         let made = Item(BlockParser.block)
                         made.id = trimmed
                         made.type = .na

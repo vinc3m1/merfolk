@@ -436,6 +436,40 @@ import os
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct ThemeVariable : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let value: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public init(name: Swift::String, value: Swift::String, range: MerfolkCore::SourceRange)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ThemeVariable, b: MerfolkCore::ThemeVariable) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct FlowConfig : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public let curve: Swift::String?
+  @_spi(Preview) public let nodeSpacing: Swift::Double?
+  @_spi(Preview) public let rankSpacing: Swift::Double?
+  @_spi(Preview) public let wrappingWidth: Swift::Double?
+  @_spi(Preview) public let markdownAutoWrap: Swift::Bool
+  @_spi(Preview) public let inheritDir: Swift::Bool
+  @_spi(Preview) public init(themeVariables: [MerfolkCore::ThemeVariable] = [], curve: Swift::String? = nil, nodeSpacing: Swift::Double? = nil, rankSpacing: Swift::Double? = nil, wrappingWidth: Swift::Double? = nil, markdownAutoWrap: Swift::Bool = true, inheritDir: Swift::Bool = false)
+  @_spi(Preview) public static let `default`: MerfolkCore::FlowConfig
+  @_spi(Preview) public static let drawnCurves: [Swift::String]
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::FlowConfig, b: MerfolkCore::FlowConfig) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 public enum StopReason : Swift::Hashable, Swift::Sendable {
   case cancelled
   case workBudget
@@ -796,40 +830,6 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public static func of(_ model: MerfolkCore::DiagramModel?) -> MerfolkCore::EstimatedSize
   public var hashValue: Swift::Int {
     get
-  }
-}
-@_spi(Preview) public struct ThemeVariable : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
-  @_spi(Preview) public let name: Swift::String
-  @_spi(Preview) public let value: Swift::String
-  @_spi(Preview) public let range: MerfolkCore::SourceRange
-  @_spi(Preview) public init(name: Swift::String, value: Swift::String, range: MerfolkCore::SourceRange)
-  @_spi(Preview) public var description: Swift::String {
-    @_spi(Preview) get
-  }
-  @_spi(Preview) public static func == (a: MerfolkCore::ThemeVariable, b: MerfolkCore::ThemeVariable) -> Swift::Bool
-  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
-  @_spi(Preview) public var hashValue: Swift::Int {
-    @_spi(Preview) get
-  }
-}
-@_spi(Preview) public struct FlowConfig : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
-  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
-  @_spi(Preview) public let curve: Swift::String?
-  @_spi(Preview) public let nodeSpacing: Swift::Double?
-  @_spi(Preview) public let rankSpacing: Swift::Double?
-  @_spi(Preview) public let wrappingWidth: Swift::Double?
-  @_spi(Preview) public let markdownAutoWrap: Swift::Bool
-  @_spi(Preview) public let inheritDir: Swift::Bool
-  @_spi(Preview) public init(themeVariables: [MerfolkCore::ThemeVariable] = [], curve: Swift::String? = nil, nodeSpacing: Swift::Double? = nil, rankSpacing: Swift::Double? = nil, wrappingWidth: Swift::Double? = nil, markdownAutoWrap: Swift::Bool = true, inheritDir: Swift::Bool = false)
-  @_spi(Preview) public static let `default`: MerfolkCore::FlowConfig
-  @_spi(Preview) public static let drawnCurves: [Swift::String]
-  @_spi(Preview) public var description: Swift::String {
-    @_spi(Preview) get
-  }
-  @_spi(Preview) public static func == (a: MerfolkCore::FlowConfig, b: MerfolkCore::FlowConfig) -> Swift::Bool
-  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
-  @_spi(Preview) public var hashValue: Swift::Int {
-    @_spi(Preview) get
   }
 }
 @_spi(Preview) public enum DiagramModel : Swift::Hashable, Swift::Sendable {

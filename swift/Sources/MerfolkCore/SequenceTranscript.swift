@@ -212,7 +212,5 @@ enum SequenceTranscript {
         return speakable(p.label)
     }
 
-    private static func speakable(_ s: String) -> String {
-        utf16String(MermaidLexing.breakLines(s).utf16.map { $0 == ch("\n") ? ch(" ") : $0 })
-    }
+    private static func speakable(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }
 }

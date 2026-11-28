@@ -1,8 +1,5 @@
 package com.makeramen.merfolk.core
 
-import com.makeramen.merfolk.core.layout.pele.IntCompare
-import com.makeramen.merfolk.core.layout.pele.StableSort
-
 // The Sankey layout: d3-sankey 0.12.3's `sankey()` (src/sankey.js and src/align.js, BSD-3-Clause,
 // Copyright 2015, Mike Bostock; see THIRD_PARTY_NOTICES.md), as Mermaid 12.2.0's sankey renderer runs
 // it: node ids, `nodeWidth`, `nodePadding`, the alignment, the extent [[0, 0], [width, height]], six
@@ -120,7 +117,7 @@ internal class SankeyLayout(
 
     private fun computeNodeValues() {
         for (i in 0 until n) {
-            nodeValue[i] = jsMax(sum(sourceLinks[i]), sum(targetLinks[i]))
+            nodeValue[i] = Js.max(sum(sourceLinks[i]), sum(targetLinks[i]))
         }
     }
 
@@ -220,13 +217,13 @@ internal class SankeyLayout(
         columns = computeNodeLayers()
         var longest = 0
         for (c in columns) if (c.size > longest) longest = c.size
-        py = jsMin(dy, (y1 - y0) / (longest - 1).toDouble())
+        py = Js.min(dy, (y1 - y0) / (longest - 1).toDouble())
         initializeNodeBreadths()
         if (!charge()) return
         for (i in 0 until ITERATIONS) {
             if (stopped) return
             val alpha = ALPHA[i]
-            val beta = jsMax(1.0 - alpha, (i + 1).toDouble() / ITERATIONS.toDouble())
+            val beta = Js.max(1.0 - alpha, (i + 1).toDouble() / ITERATIONS.toDouble())
             relaxRightToLeft(alpha, beta)
             if (stopped) return
             relaxLeftToRight(alpha, beta)
@@ -441,22 +438,6 @@ internal class SankeyLayout(
 
         /** A comparator's sign for `d || tie`: [tie] when [d] is 0, -0 or NaN. */
         fun order(d: Double, tie: Int): Int = if (d < 0.0) -1 else if (d > 0.0) 1 else tie
-
-        /** JavaScript's max of two numbers: NaN when either is, +0 over -0. */
-        fun jsMax(a: Double, b: Double): Double {
-            if (a.isNaN() || b.isNaN()) return Double.NaN
-            if (a > b) return a
-            if (b > a) return b
-            return if (a == 0.0 && 1.0 / a < 0.0) b else a
-        }
-
-        /** JavaScript's min of two numbers: NaN when either is, -0 over +0. */
-        fun jsMin(a: Double, b: Double): Double {
-            if (a.isNaN() || b.isNaN()) return Double.NaN
-            if (a < b) return a
-            if (b < a) return b
-            return if (a == 0.0 && 1.0 / a > 0.0) b else a
-        }
 
         private fun floor(v: Double): Double = kotlin.math.floor(v)
     }

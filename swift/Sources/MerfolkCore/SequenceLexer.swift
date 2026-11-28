@@ -42,7 +42,7 @@ struct SequenceLexer {
 
     init(_ text: [UInt16]) {
         n = text.count
-        view = SequenceLexer.encodedView(text)
+        view = MermaidLexing.encodedView(text)
     }
 
     /// Restarts at `at` in the initial state (lenient mode's recovery after a bad statement).
@@ -566,29 +566,4 @@ struct SequenceLexer {
         .solidTop, .solidBottom, .stickTop, .stickBottom,
         .solidArrowTopReverse, .solidArrowBottomReverse, .stickArrowTopReverse, .stickArrowBottomReverse,
     ]
-
-    /// Placeholders for an entity's `#` and `;`: neither white space, nor a word character, nor in any rule's class.
-    private static let entityStart: UInt16 = 0xFB02
-    private static let entityEnd: UInt16 = 0x00DF
-
-    /// `text` with each `#\w+;` (Mermaid's encodeEntities pattern, found left to right without overlap)
-    /// having its `#` and `;` replaced by placeholders.
-    static func encodedView(_ text: [UInt16]) -> [UInt16] {
-        var v = text
-        var i = 0
-        while i < v.count {
-            if v[i] == ch("#") {
-                var j = i + 1
-                while j < v.count && CharClasses.isWord(v[j]) { j += 1 }
-                if j > i + 1 && j < v.count && v[j] == ch(";") {
-                    v[i] = entityStart
-                    v[j] = entityEnd
-                    i = j + 1
-                    continue
-                }
-            }
-            i += 1
-        }
-        return v
-    }
 }

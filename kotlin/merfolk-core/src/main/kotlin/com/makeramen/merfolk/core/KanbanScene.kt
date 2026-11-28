@@ -358,7 +358,7 @@ internal object KanbanScene {
     }
 
     /** What a node's text is read as: as drawn, on one line. */
-    private fun spoken(item: KanbanItem): String = item.text.replace('\n', ' ')
+    private fun spoken(item: KanbanItem): String = LabelText.oneLine(item.text)
 
     /** What a card is read as: its text, then its ticket, assignee and priority. */
     private fun spokenCard(card: KanbanItem): String {

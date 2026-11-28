@@ -61,7 +61,7 @@ final class GanttSchedule {
         renderEnd = [Double](repeating: .nan, count: n)
         processed = [Bool](repeating: false, count: n)
         manual = [Bool](repeating: false, count: n)
-        template = FlowParser.jsTrim(Array(model.dateFormat.utf16))
+        template = MermaidLexing.jsTrim(Array(model.dateFormat.utf16))
         dayTest = GanttDayTest(model, template)
         for k in 0..<n {
             let key = Array((model.tasks[k].id ?? GanttParser.undefined).utf16)
@@ -156,7 +156,7 @@ final class GanttSchedule {
 
     /// getStartDate: a timestamp, `after ids`, a date in the format, else JavaScript's date parser.
     private func getStartDate(_ raw: [UInt16]) throws -> Double {
-        let str = FlowParser.jsTrim(raw)
+        let str = MermaidLexing.jsTrim(raw)
         if (template == Array("x".utf16) || template == Array("X".utf16)) && !str.isEmpty && allDigits(str) {
             return GanttDates.timeClip(GanttDates.jsToNumber(str))
         }
@@ -240,7 +240,7 @@ final class GanttSchedule {
 
     /// getEndDate: `until ids`, a date in the format (a day later with `inclusiveEndDates`), else a duration from `prevTime`.
     private func getEndDate(_ prevTime: Double, _ raw: [UInt16]) throws -> Double {
-        let str = FlowParser.jsTrim(raw)
+        let str = MermaidLexing.jsTrim(raw)
         if let ids = referenceIds(str, "until") {
             var earliest = -1
             for id in ids {
@@ -377,7 +377,7 @@ final class GanttDayTest {
     /// Whether `date` is excluded; throws where the format does.
     func isInvalid(_ date: Double) throws -> Bool {
         if !date.isFinite { return try GanttSchedule.isInvalidDate(model, template, date) }
-        let day = ganttLong(GanttDates.dayOf(date))
+        let day = kotlinLong(GanttDates.dayOf(date))
         let formatted = isoFormat ? nil : try GanttDates.format(date, template)
         if includeDays.contains(day) || (formatted.map { includes.contains($0) } ?? false) { return false }
         let iso = GanttDates.isoWeekday(date)

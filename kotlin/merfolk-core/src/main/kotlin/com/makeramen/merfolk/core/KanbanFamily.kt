@@ -2,7 +2,7 @@ package com.makeramen.merfolk.core
 
 // The kanban board family's entry points: internal. Port changes line by line to KanbanFamily.swift.
 //
-// The lexer is MindmapLexer's kanban mode (MindmapParser.kt), the parser KanbanParser.kt (Mermaid
+// The lexer is OutlineLexer's kanban mode (OutlineLexer.kt), the parser KanbanParser.kt (Mermaid
 // 12.2.0's kanban.jison and kanban database), the model KanbanModel.kt, the layout and scene
 // KanbanScene.kt (Mermaid's kanban renderer and its kanbanSection and kanbanItem shapes). [Families]
 // and [DiagramModel] call only what is below.
@@ -76,9 +76,6 @@ internal object KanbanFamily : DiagramFamily<KanbanModel> {
     /** A kanban board has no direction; never called. */
     @Suppress("UNUSED_PARAMETER")
     override fun withDirection(model: KanbanModel, direction: FlowDirection): KanbanModel = model
-
-    /** [s] on one line, for messages: each line break as a space. */
-    fun oneLine(s: String): String = s.replace('\n', ' ')
 
     override fun longLabels(model: KanbanModel, labels: LongLabels) {
         for (c in model.columns) {

@@ -700,7 +700,7 @@ final class FlowParser: ProblemSink {
             addStatement(headerStart, newline + 1, .header, newline < virtualNewline)
             return
         }
-        let value = FlowParser.jsTrim(units(d.start, d.end))
+        let value = MermaidLexing.jsTrim(units(d.start, d.end))
         if value == Array("BR".utf16) {
             problem(.unsupportedSyntax, "Direction BR is not supported yet; using TB", d.end - 2, d.end)
             if stopped { return }
@@ -904,7 +904,7 @@ final class FlowParser: ProblemSink {
             }
             guard let e = expect(.SQE, next, "']'") else { return nil }
             headerEnd = e
-            pendingId = FlowParser.jsTrim(raw)
+            pendingId = MermaidLexing.jsTrim(raw)
             let sep = peek()
             if !isSeparator(sep.type) {
                 failUnexpected(sep, "a line break or ';' after the subgraph title")
@@ -921,7 +921,7 @@ final class FlowParser: ProblemSink {
             }
             pendingId = hasSpace ? nil : raw
             pendingTitle = FlowParser.cleanLabel(raw)
-            if markdown { pendingTitleMarkdown = utf16String(FlowParser.jsTrim(raw)) }
+            if markdown { pendingTitleMarkdown = utf16String(MermaidLexing.jsTrim(raw)) }
         } else {
             failUnexpected(next, "a line break, ';' or '[' after the subgraph id")
             return nil
@@ -1321,7 +1321,7 @@ final class FlowParser: ProblemSink {
                 return nil
             }
             consume()
-            let source = utf16String(FlowParser.jsTrim(units(md.start, md.end)))
+            let source = utf16String(MermaidLexing.jsTrim(units(md.start, md.end)))
             labelMarkdown = source
             return source
         }
@@ -1472,7 +1472,7 @@ final class FlowParser: ProblemSink {
     // ---- Mermaid's FlowDB.destructLink, ported as written (on UTF-16 code units) ----
 
     private func destructStartLink(_ raw: [UInt16]) -> MermaidLink {
-        var str = FlowParser.jsTrim(raw)
+        var str = MermaidLexing.jsTrim(raw)
         var type = "arrow_open"
         if let first = str.first {
             switch first {
@@ -1496,7 +1496,7 @@ final class FlowParser: ProblemSink {
     }
 
     private func destructEndLink(_ raw: [UInt16]) -> MermaidLink {
-        let str = FlowParser.jsTrim(raw)
+        let str = MermaidLexing.jsTrim(raw)
         var line = str.isEmpty ? [] : Array(str.dropLast())
         var type = "arrow_open"
         let last = str.last ?? ch(" ")
@@ -1642,7 +1642,7 @@ final class FlowParser: ProblemSink {
                 markdown = nil
                 spans = []
                 if link.markdown, let raw {
-                    let source = link.labelStart < 0 ? raw : utf16String(FlowParser.jsTrim(units(link.labelStart, link.labelEnd)))
+                    let source = link.labelStart < 0 ? raw : utf16String(MermaidLexing.jsTrim(units(link.labelStart, link.labelEnd)))
                     let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)), control)
                     markdown = source
                     label = drawn.text.isEmpty ? nil : drawn.text
@@ -2017,7 +2017,7 @@ final class FlowParser: ProblemSink {
             }
             consume()
             st.isCallback = true
-            st.callback = utf16String(FlowParser.jsTrim(units(name.start, name.end)))
+            st.callback = utf16String(MermaidLexing.jsTrim(units(name.start, name.end)))
             if peek().type == .CALLBACKARGS {
                 let args = consume()
                 st.callbackArgs = units(args.start, args.end)
@@ -2117,7 +2117,7 @@ final class FlowParser: ProblemSink {
         consume()
         // Mermaid sets no description from a block the input ends inside.
         let unclosed = keyword.type == .ACC_DESCR_MULTILINE && peek().type == .EOF && lexer.state() == .ACC_DESCR_MULTILINE
-        st.value = unclosed ? nil : FlowParser.jsTrim(units(v.start, v.end))
+        st.value = unclosed ? nil : MermaidLexing.jsTrim(units(v.start, v.end))
         return v
     }
 
@@ -2416,7 +2416,7 @@ final class FlowParser: ProblemSink {
                 entry.markdown = utf16String(label)
                 entry.spans = drawn.spans
             } else {
-                entry.label = FlowParser.breakLines(label)
+                entry.label = MermaidLexing.breakLines(label)
                 entry.markdown = nil
                 entry.spans = []
             }
@@ -2656,62 +2656,6 @@ final class FlowParser: ProblemSink {
         }
     }
 
-    /// JavaScript's String.prototype.trim, on UTF-16 code units.
-    static func jsTrim(_ s: [UInt16]) -> [UInt16] {
-        var start = 0
-        var end = s.count
-        while start < end && CharClasses.isJsSpace(s[start]) { start += 1 }
-        while end > start && CharClasses.isJsSpace(s[end - 1]) { end -= 1 }
-        return Array(s[start..<end])
-    }
-
     /// Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`.
-    static func cleanLabel(_ raw: [UInt16]) -> String { breakLines(jsTrim(raw)) }
-
-    /// Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`.
-    static func breakLines(_ s: [UInt16]) -> String {
-        if !s.contains(ch("<")) { return utf16String(s) }
-        var out: [UInt16] = []
-        out.reserveCapacity(s.count)
-        var i = 0
-        while i < s.count {
-            let c = s[i]
-            if c == ch("<") && i + 2 < s.count && (s[i + 1] == ch("b") || s[i + 1] == ch("B")) && (s[i + 2] == ch("r") || s[i + 2] == ch("R")) {
-                var j = i + 3
-                while j < s.count && CharClasses.isJsSpace(s[j]) { j += 1 }
-                if j < s.count && s[j] == ch("/") { j += 1 }
-                if j < s.count && s[j] == ch(">") {
-                    out.append(ch("\n"))
-                    i = j + 1
-                    continue
-                }
-            }
-            out.append(c)
-            i += 1
-        }
-        return utf16String(out)
-    }
-
-    /// A range of original offsets without building a `MermaidSource`, for sources over the length limit.
-    static func plainRange(_ source: [UInt16], _ start: Int, _ end: Int) -> SourceRange {
-        var line = 1
-        var lineStart = 0
-        var startLine = 1
-        var startColumn = 1
-        var i = 0
-        while true {
-            if i == start {
-                startLine = line
-                startColumn = i - lineStart + 1
-            }
-            if i == end || i >= source.count { break }
-            let c = source[i]
-            if c == ch("\n") || (c == ch("\r") && !(i + 1 < source.count && source[i + 1] == ch("\n"))) {
-                line += 1
-                lineStart = i + 1
-            }
-            i += 1
-        }
-        return SourceRange(start: start, end: end, startLine: startLine, startColumn: startColumn, endLine: line, endColumn: end - lineStart + 1)
-    }
+    static func cleanLabel(_ raw: [UInt16]) -> String { MermaidLexing.breakLines(MermaidLexing.jsTrim(raw)) }
 }

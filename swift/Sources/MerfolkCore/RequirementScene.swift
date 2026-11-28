@@ -469,7 +469,7 @@ enum RequirementScene {
             let spoken = speakable(names[key(edge.from)] ?? r.source) + " " + r.type + " " + speakable(names[key(edge.to)] ?? r.target)
             edgeElements.append(
                 SceneElement(
-                    r.elementId, .edge, SceneEr.boundsOf(bounds), .polyline(HitShape.Polyline(hit, lineWidth / 2.0)), labelBox, spoken, reading[nn + e],
+                    r.elementId, .edge, Boxes.boundsOf(bounds), .polyline(HitShape.Polyline(hit, lineWidth / 2.0)), labelBox, spoken, reading[nn + e],
                     nil, r.range
                 )
             )
@@ -548,17 +548,15 @@ enum RequirementScene {
         guard b.lines.count >= 2 else { return "" }
         var kind = Array(b.lines[0].text.utf16)
         if kind.count >= 4 { kind = Array(kind[2..<(kind.count - 2)]) }
-        var s = utf16String(kind) + " " + oneLine(b.lines[1].text)
+        var s = utf16String(kind) + " " + LabelText.oneLine(b.lines[1].text)
         for k in 2..<max(2, b.lines.count) {
-            s += (k == 2 ? ": " : ", ") + oneLine(b.lines[k].text)
+            s += (k == 2 ? ": " : ", ") + LabelText.oneLine(b.lines[k].text)
         }
         return s
     }
 
-    private static func oneLine(_ s: String) -> String { utf16String(Array(s.utf16).map { $0 == ch("\n") ? ch(" ") : $0 }) }
-
     /// A name as read aloud: as drawn, on one line.
-    private static func speakable(_ s: String) -> String { oneLine(display(s).text) }
+    private static func speakable(_ s: String) -> String { LabelText.oneLine(display(s).text) }
 
     private static func paint(_ color: Rgba?, _ token: ColorRef) -> ColorRef? {
         guard let color else { return token }

@@ -14,7 +14,7 @@ enum ClassText {
 
     private static func slice(_ s: [UInt16], _ from: Int, _ to: Int) -> [UInt16] { from < to ? Array(s[from..<to]) : [] }
 
-    private static func trim(_ s: [UInt16]) -> String { utf16String(FlowParser.jsTrim(s)) }
+    private static func trim(_ s: [UInt16]) -> String { utf16String(MermaidLexing.jsTrim(s)) }
 
     /// Mermaid's `new ClassMember(input, memberType)`: the member, or nil where Mermaid's constructor
     /// throws (a method whose text has no `(` with something before it and a `)` after it on one line,
@@ -53,7 +53,7 @@ enum ClassText {
                     }
                     var stop = rest
                     while stop < n && !isLineEnd(input[stop]) { stop += 1 }
-                    var r = FlowParser.jsTrim(slice(input, rest, stop))
+                    var r = MermaidLexing.jsTrim(slice(input, rest, stop))
                     if classifier.isEmpty, let last = r.last, last == ch("$") || last == ch("*") {
                         classifier = utf16String([last])
                         r.removeLast()

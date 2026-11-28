@@ -64,7 +64,7 @@ final class PieParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        text = PieParser.attributeQuotes(ctx.text)
+        text = MermaidLexing.attributeQuotes(ctx.text)
         n = text.count
         var last = -1
         var i = text.count - 1
@@ -330,23 +330,23 @@ final class PieParser {
 
     /// TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space.
     private func titleValue(_ s: Int, _ e: Int) -> String {
-        PieParser.single(text.checkedSlice(s + PieParser.titleWord.count, e, fault: &ctx.fault))
+        LangiumTerminals.single(text.checkedSlice(s + PieParser.titleWord.count, e, fault: &ctx.fault))
     }
 
     /// ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as `titleValue`.
     private func accTitleValue(_ s: Int, _ e: Int) -> String {
         var i = s + PieParser.accTitleWord.count
         while i < e && at(i) != ch(":") { i += 1 }
-        return PieParser.single(text.checkedSlice(i + 1, e, fault: &ctx.fault))
+        return LangiumTerminals.single(text.checkedSlice(i + 1, e, fault: &ctx.fault))
     }
 
     /// ACC_DESCR's value: a line as `titleValue`; a block with Mermaid's line clean-ups.
     private func accDescrValue(_ s: Int, _ e: Int) -> String {
         var i = s + PieParser.accDescrWord.count
         while i < e && (at(i) == ch(" ") || at(i) == ch("\t")) { i += 1 }
-        if at(i) == ch(":") { return PieParser.single(text.checkedSlice(i + 1, e, fault: &ctx.fault)) }
+        if at(i) == ch(":") { return LangiumTerminals.single(text.checkedSlice(i + 1, e, fault: &ctx.fault)) }
         while i < e && at(i) != ch("{") { i += 1 }
-        return PieParser.block(text.checkedSlice(i + 1, e - 1, fault: &ctx.fault))
+        return LangiumTerminals.block(text.checkedSlice(i + 1, e - 1, fault: &ctx.fault))
     }
 
     private func model(_ reader: ConfigReader?, _ section: PieConfigSection) -> PieModel {
@@ -682,131 +682,6 @@ final class PieParser {
     private static let titleWord = "title"
     private static let accTitleWord = "accTitle"
     private static let accDescrWord = "accDescr"
-
-    /// Langium's single-line clean-up: JavaScript's trim, then `[\t ]{2,}` as one space.
-    static func single(_ s: [UInt16]) -> String { utf16String(collapse(FlowParser.jsTrim(s))) }
-
-    /// `replace(/[\t ]{2,}/gm, ' ')`.
-    private static func collapse(_ s: [UInt16]) -> [UInt16] {
-        var out: [UInt16] = []
-        out.reserveCapacity(s.count)
-        var i = 0
-        while i < s.count {
-            let c = s[i]
-            if (c == ch(" ") || c == ch("\t")) && i + 1 < s.count && (s[i + 1] == ch(" ") || s[i + 1] == ch("\t")) {
-                while i < s.count && (s[i] == ch(" ") || s[i] == ch("\t")) { i += 1 }
-                out.append(ch(" "))
-                continue
-            }
-            out.append(c)
-            i += 1
-        }
-        return out
-    }
-
-    /// Langium's block clean-up for `accDescr { … }`, four global multi-line replacements as JavaScript
-    /// runs them: `^\s*` and `\s+$` removed, `[\t ]{2,}` as one space, `[\n\r]{2,}` as one line break.
-    static func block(_ s: [UInt16]) -> String {
-        // ^\s* at every line start: white space runs that start a line go (blank lines with them).
-        var a: [UInt16] = []
-        a.reserveCapacity(s.count)
-        var i = 0
-        while i < s.count {
-            if i == 0 || CharClasses.isDotLineEnd(s[i - 1]) {
-                var j = i
-                while j < s.count && CharClasses.isJsSpace(s[j]) { j += 1 }
-                if j > i {
-                    i = j
-                    continue
-                }
-            }
-            a.append(s[i])
-            i += 1
-        }
-        // \s+$: from each white space character, the longest run that ends at a line terminator
-        // (not taken) or at the end goes.
-        var b: [UInt16] = []
-        b.reserveCapacity(a.count)
-        i = 0
-        while i < a.count {
-            if !CharClasses.isJsSpace(a[i]) {
-                b.append(a[i])
-                i += 1
-                continue
-            }
-            var e = i
-            while e < a.count && CharClasses.isJsSpace(a[e]) { e += 1 }
-            var q = -1
-            if e == a.count {
-                q = e
-            } else {
-                var k = e - 1
-                while k > i {
-                    if CharClasses.isDotLineEnd(a[k]) {
-                        q = k
-                        break
-                    }
-                    k -= 1
-                }
-            }
-            if q < 0 {
-                b.append(a[i])
-                i += 1
-            } else {
-                i = q
-            }
-        }
-        let c = collapse(b)
-        var d: [UInt16] = []
-        d.reserveCapacity(c.count)
-        i = 0
-        while i < c.count {
-            let u = c[i]
-            if (u == ch("\n") || u == ch("\r")) && i + 1 < c.count && (c[i + 1] == ch("\n") || c[i + 1] == ch("\r")) {
-                while i < c.count && (c[i] == ch("\n") || c[i] == ch("\r")) { i += 1 }
-                d.append(ch("\n"))
-                continue
-            }
-            d.append(u)
-            i += 1
-        }
-        return utf16String(d)
-    }
-
-    /// Mermaid's cleanupText: in each `<tag …>` (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`. The
-    /// length stays the same.
-    static func attributeQuotes(_ s: [UInt16]) -> [UInt16] {
-        if !s.contains(ch("<")) || MermaidSource.indexOf(s, "=\"", 0) < 0 { return s }
-        var chars = s
-        var i = 0
-        while i + 1 < chars.count {
-            if chars[i] != ch("<") || !CharClasses.isWord(chars[i + 1]) {
-                i += 1
-                continue
-            }
-            // The tag runs to the next `>` (a word character is never one); with none, no tag
-            // starts here or later.
-            var gt = i + 2
-            while gt < s.count && s[gt] != ch(">") { gt += 1 }
-            if gt >= s.count { break }
-            var k = i + 2
-            while k < gt {
-                if chars[k] == ch("=") && chars[k + 1] == ch("\"") {
-                    // `="([^"]*)"`: with no closing quote before the `>`, no later `="` has one.
-                    var close = k + 2
-                    while close < s.count && s[close] != ch("\"") { close += 1 }
-                    if close >= s.count || close >= gt { break }
-                    chars[k + 1] = ch("'")
-                    chars[close] = ch("'")
-                    k = close + 1
-                    continue
-                }
-                k += 1
-            }
-            i = gt + 1
-        }
-        return chars
-    }
 }
 
 /// The `pie:` settings Mermaid's renderer reads (`config.schema.yaml`, PieDiagramConfig):

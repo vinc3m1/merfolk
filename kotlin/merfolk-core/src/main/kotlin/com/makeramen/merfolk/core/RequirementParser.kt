@@ -55,7 +55,7 @@ internal class RequirementParser(private val ctx: ParseContext) {
 
     // Where the appended line break is in the encoded text (its last character: anything from here on
     // is not in the source), and, in the parser's text, the line the next text may still turn into one
-    // token (ErParser.heldWordEnd: `direction`, `accTitle`, `accDescr`).
+    // token (MermaidLexing.heldWordEnd: `direction`, `accTitle`, `accDescr`).
     private val sourceEnd: Int = t.length - 1
     private val heldStart: Int
     private val heldEnd: Int
@@ -64,7 +64,7 @@ internal class RequirementParser(private val ctx: ParseContext) {
     private var endReported = false
 
     init {
-        val held = ErParser.heldWordEnd(ctx.text, ctx.virtualNewline)
+        val held = MermaidLexing.heldWordEnd(ctx.text, ctx.virtualNewline)
         heldEnd = held
         var h = held - 1
         while (h >= 0 && ctx.text[h] != '\n') h--

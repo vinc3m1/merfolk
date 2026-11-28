@@ -645,7 +645,7 @@ internal object TimelineScene {
         )
     }
 
-    private fun speakable(s: String): String = display(s).replace('\n', ' ')
+    private fun speakable(s: String): String = LabelText.oneLine(display(s))
 
     private fun min(a: Double, b: Double): Double = if (a < b) a else b
 

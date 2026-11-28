@@ -69,9 +69,6 @@ internal object MindmapFamily : DiagramFamily<MindmapModel> {
     @Suppress("UNUSED_PARAMETER")
     override fun withDirection(model: MindmapModel, direction: FlowDirection): MindmapModel = model
 
-    /** [s] on one line, for messages: each line break as a space. */
-    fun oneLine(s: String): String = s.replace('\n', ' ')
-
     override fun longLabels(model: MindmapModel, labels: LongLabels) {
         for (n in model.nodes) labels.check(n.range, LongLabels.lexed(n.label))
         labels.check(null, model.title)

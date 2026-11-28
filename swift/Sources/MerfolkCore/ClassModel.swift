@@ -79,28 +79,6 @@ package struct ClassMemberModel: Hashable, Sendable {
     }
 }
 
-extension String {
-    /// Every `target` replaced with `with`, by UTF-16 units (Kotlin's `replace`).
-    func replacingAll(_ target: String, _ with: String) -> String {
-        let s = Array(self.utf16)
-        let t = Array(target.utf16)
-        if t.isEmpty { return self }
-        var out: [UInt16] = []
-        out.reserveCapacity(s.count)
-        var i = 0
-        while i < s.count {
-            if i + t.count <= s.count && Array(s[i..<(i + t.count)]) == t {
-                out.append(contentsOf: with.utf16)
-                i += t.count
-            } else {
-                out.append(s[i])
-                i += 1
-            }
-        }
-        return utf16String(out)
-    }
-}
-
 /// A class: Mermaid's `ClassNode`. `id` without its generic, `type` the generic (`Shape~T~` gives
 /// `T`, empty for none), `label`, `cssClasses` as Mermaid keeps them, `parent` the namespace, `link`,
 /// `linkTarget`, `haveCallback`, `tooltip`; `callback` and `callbackArgs` for `click … call` and

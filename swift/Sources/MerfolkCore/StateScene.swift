@@ -94,7 +94,7 @@ enum StateScene {
                 let box = Box(left, top, c.w, c.h)
                 clusterElements[view.node] = SceneElement(
                     node.elementId, .cluster, box, .roundedRect(HitShape.RoundedRect(box, corner)), nil,
-                    speakable(node.label), 0, parentOf(model, laidOut, i), node.range
+                    LabelText.oneLine(node.label), 0, parentOf(model, laidOut, i), node.range
                 )
                 continue
             case StateKind.start:
@@ -208,10 +208,10 @@ enum StateScene {
                 bounds.append(Point(box.x + box.width, box.y + box.height))
             }
             var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
-            if let l = edge.label, !l.isEmpty { said = said + ": " + speakable(l) }
+            if let l = edge.label, !l.isEmpty { said = said + ": " + LabelText.oneLine(l) }
             edgeElements.append(
                 SceneElement(
-                    edge.elementId, .edge, boundsOf(bounds), .polyline(HitShape.Polyline(hitPoints, g.strokeWidth / 2.0)), labelBox, said, 0, nil,
+                    edge.elementId, .edge, Boxes.boundsOf(bounds), .polyline(HitShape.Polyline(hitPoints, g.strokeWidth / 2.0)), labelBox, said, 0, nil,
                     edge.range
                 )
             )
@@ -283,10 +283,10 @@ enum StateScene {
         case StateKind.fork: return "fork " + node.id
         case StateKind.join: return "join " + node.id
         case StateKind.choice: return "choice " + node.id
-        case StateKind.note: return "note: " + speakable(node.label)
+        case StateKind.note: return "note: " + LabelText.oneLine(node.label)
         default:
-            var s = speakable(MarkdownLabel.parse(node.label).text)
-            for d in node.descriptions { s = s + ", " + speakable(MarkdownLabel.parse(d).text) }
+            var s = LabelText.oneLine(MarkdownLabel.parse(node.label).text)
+            for d in node.descriptions { s = s + ", " + LabelText.oneLine(MarkdownLabel.parse(d).text) }
             return s
         }
     }
@@ -330,10 +330,6 @@ enum StateScene {
         return Stroke(color, w, style.strokeDash ?? [])
     }
 
-    private static func speakable(_ label: String) -> String {
-        utf16String(label.utf16.map { $0 == ch("\n") ? ch(" ") : $0 })
-    }
-
     private static func polygon(_ points: [Point], _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {
         var commands: [PathCommand] = []
         for k in 0..<points.count {
@@ -346,21 +342,6 @@ enum StateScene {
 
     private static func diamond(_ cx: Double, _ cy: Double, _ hw: Double, _ hh: Double) -> [Point] {
         [Point(cx, cy - hh), Point(cx + hw, cy), Point(cx, cy + hh), Point(cx - hw, cy)]
-    }
-
-    private static func boundsOf(_ points: [Point]) -> Box {
-        guard let first = points.first else { return Box(0.0, 0.0, 0.0, 0.0) }
-        var minX = first.x
-        var minY = first.y
-        var maxX = first.x
-        var maxY = first.y
-        for p in points {
-            if p.x < minX { minX = p.x }
-            if p.y < minY { minY = p.y }
-            if p.x > maxX { maxX = p.x }
-            if p.y > maxY { maxY = p.y }
-        }
-        return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
     /// `path` as scene commands; `hit` gets its points, each curve as `curvePieces` straight pieces.

@@ -148,7 +148,7 @@ final class SankeyLayout {
 
     private func computeNodeValues() {
         for i in 0..<n {
-            nodeValue[i] = SankeyLayout.jsMax(sum(sourceLinks[i]), sum(targetLinks[i]))
+            nodeValue[i] = Js.max(sum(sourceLinks[i]), sum(targetLinks[i]))
         }
     }
 
@@ -246,13 +246,13 @@ final class SankeyLayout {
         columns = computeNodeLayers()
         var longest = 0
         for c in columns where c.count > longest { longest = c.count }
-        py = SankeyLayout.jsMin(dy, (y1 - y0) / Double(longest - 1))
+        py = Js.min(dy, (y1 - y0) / Double(longest - 1))
         initializeNodeBreadths()
         if !charge() { return }
         for i in 0..<SankeyLayout.iterations {
             if stopped { return }
             let alpha = SankeyLayout.alpha[i]
-            let beta = SankeyLayout.jsMax(1.0 - alpha, Double(i + 1) / Double(SankeyLayout.iterations))
+            let beta = Js.max(1.0 - alpha, Double(i + 1) / Double(SankeyLayout.iterations))
             relaxRightToLeft(alpha, beta)
             if stopped { return }
             relaxLeftToRight(alpha, beta)
@@ -473,20 +473,4 @@ final class SankeyLayout {
 
     /// A comparator's sign for `d || tie`: `tie` when `d` is 0, -0 or NaN.
     static func order(_ d: Double, _ tie: Int) -> Int { d < 0.0 ? -1 : d > 0.0 ? 1 : tie }
-
-    /// JavaScript's max of two numbers: NaN when either is, +0 over -0.
-    static func jsMax(_ a: Double, _ b: Double) -> Double {
-        if a.isNaN || b.isNaN { return Double.nan }
-        if a > b { return a }
-        if b > a { return b }
-        return a == 0.0 && 1.0 / a < 0.0 ? b : a
-    }
-
-    /// JavaScript's min of two numbers: NaN when either is, -0 over +0.
-    static func jsMin(_ a: Double, _ b: Double) -> Double {
-        if a.isNaN || b.isNaN { return Double.nan }
-        if a < b { return a }
-        if b < a { return b }
-        return a == 0.0 && 1.0 / a > 0.0 ? b : a
-    }
 }

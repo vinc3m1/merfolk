@@ -7,8 +7,8 @@ through the same measurer and renderer and follows every rule below. Plan of rec
 
 ## API tiers
 
-Stable: `MermaidView`, `Mermaid()`, `MermaidState`, `MermaidDiagram` (with `render`, `toBitmap` and
-`draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
+Stable: `MermaidView`, `Mermaid()`, `MermaidState`, `MermaidDiagram` (with the suspend `render` and
+`bitmap`, their blocking `renderBlocking` and `bitmapBlocking`, and `draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
 `MermaidViewport`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
 Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget`, Compose's `rememberMermaidState` and
 `Mermaid(state)`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and

@@ -10,6 +10,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T21:15-08:00 (after the first CI run: the iOS golden with Han characters checked only where the simulator draws them; the Gantt fuzz finding fixed, so fuzz triage no longer names it)
 - **Revised**: 2026-11-27T23:45-08:00 (the worst-case timing tests' row: the design review's slow inputs in `AdversarialInputTest` and `AdversarialInputTests`, and as fuzz seeds in `fuzz-regressions`)
 - **Revised**: 2026-11-27T23:40-08:00 (worst-case timing tests: a section of their own, per-case bounds, the best of three runs, the lexer timed alone past the label limit, and the gap from the release and debug target)
+- **Revised**: 2026-11-27T21:55-08:00 (the views' render loop: content identity, deadline and backing-store tests on Robolectric and the iOS Simulator)
 
 ## Overview
 
@@ -134,6 +135,8 @@ cd kotlin && ANDROID_SERIAL=emulator-5600 ./gradlew :merfolk-android:connectedDe
 ```
 
 ### iOS tests
+
+The views' render loop ([2026-11-27-view-render-loop.md](design/2026-11-27-view-render-loop.md)) is tested the same way on each platform: content identity (the design review's regression: a good diagram, then an unrelated broken source on the same view, leaves nothing of the first on screen, in accessibility or under a tap; an incomplete edit keeps it), the parse off the main thread with a cached first frame (also after a long streamed reply elsewhere), the deadline and work budget (only the work's own time counts, and a render out of time is tried again), taps on pinned bands (a sequence diagram's participant row, a Gantt chart's task names, axis and corner), out of memory and low memory, culling, the bounded error and, on iOS, no backing store as big as a tall view, the host's background colour and the iOS 16 trait rule. Android: `MermaidViewContentTest` and `RenderPipelineTest` (merfolk-android, Robolectric), `MermaidContentTest` (merfolk-compose, Robolectric, with a diagram taller than `Constraints` can hold); iOS: `ContentIdentityTests`, `RenderPipelineTests` and `ParseCacheTests` (MerfolkUIKitTests; the last is serialized, since its memory warning empties the caches the others in it read). They are JVM and simulator unit tests, so they run in the Android modules job and the iOS job.
 
 The iOS job runs MerfolkUIKitTests and MerfolkGoldenTests (`xcodebuild test -scheme Merfolk-Package -only-testing:MerfolkUIKitTests -only-testing:MerfolkGoldenTests`, about 90 s locally) and the demo's UI tests (`xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo`, 12 tests, about 10 minutes locally, more than half of it `testAListOfDiagramsScrollsAndRowsPanWithoutFights`) on an iPhone simulator of the iOS version in `swift/Goldens/RUNTIME` (26.2); without goldens to check, any iPhone simulator will do. Result bundles and golden differences are uploaded when a step fails.
 
@@ -503,9 +506,9 @@ On 2026-11-27:
 
 | Artifact | Bytes |
 |---|---|
-| `merfolk-core` jar | 2,512,443 (5,280,176 of classes) |
-| `merfolk-android` AAR | 166,075 (374,769 of classes) |
-| `merfolk-compose` AAR | 72,051 (198,082 of classes) |
+| `merfolk-core` jar | 2,528,470 (5,311,685 of classes) |
+| `merfolk-android` AAR | 210,809 (477,743 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30) |
+| `merfolk-compose` AAR | 74,144 (202,258 of classes) |
 | iOS app growth with `MerfolkCore` (Xcode 27.2) | 4,838,712 |
 | with `MerfolkUIKit` (and the core) | 5,230,936 |
 | with `MerfolkSwiftUI` (and both) | 5,323,672 |

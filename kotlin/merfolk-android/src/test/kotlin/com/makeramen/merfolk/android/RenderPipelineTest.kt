@@ -129,9 +129,15 @@ class RenderPipelineTest {
         val pending = MermaidRendering.pending(request, MermaidState.Placeholder()) as MermaidState.Placeholder
         assertEquals(Merfolk().estimatedSize(source), pending.estimate)
         assertEquals(Merfolk().estimatedSize(source, 100.0).height, pending.estimatedHeight(100.0), 0.0)
-        // Once something is drawn, a pending render keeps it on screen.
-        val ready = MermaidState.Ready((render(source) as RenderResult.Ready).diagram)
+        // Once something of the same content is drawn, a pending render keeps it on screen; another
+        // content's diagram never stays for it.
+        val mine = RenderPipeline.render(
+            request.core, MermaidRendering.key(request.core, measurer, style), measurer, style.theme(), Control(), request.stream, request.lineage,
+        ) as RenderResult.Ready
+        val ready = MermaidState.Ready(mine.diagram)
         assertSame(ready, MermaidRendering.pending(request, ready))
+        val other = MermaidState.Ready((render(source) as RenderResult.Ready).diagram)
+        assertTrue(MermaidRendering.pending(request, other) is MermaidState.Placeholder)
         // For a width class, the estimate is the one for that width: a chain too wide for 284 dp is
         // guessed running down, as the planner will draw it.
         val chain = "flowchart LR\n  A --> B --> C\n"
@@ -326,11 +332,11 @@ class RenderPipelineTest {
         val keys = scenes.indices.map { RenderKey("k$it", null, "f", 14.0) }
         cache[keys[0]] = scenes[0]
         cache[keys[1]] = scenes[1]
-        assertSame(scenes[0], cache[keys[0]])
+        assertSame(scenes[0], cache[keys[0]]?.scene)
         cache[keys[2]] = scenes[2]
         assertNull(cache[keys[1]])
-        assertSame(scenes[0], cache[keys[0]])
-        assertSame(scenes[2], cache[keys[2]])
+        assertSame(scenes[0], cache[keys[0]]?.scene)
+        assertSame(scenes[2], cache[keys[2]]?.scene)
         assertEquals(2L * w, cache.weight())
         // Replacing a key counts it once.
         cache[keys[2]] = scenes[3]
@@ -342,6 +348,227 @@ class RenderPipelineTest {
         assertEquals(0L, small.weight())
         cache.clear()
         assertEquals(0L, cache.weight())
+    }
+
+    @Test
+    fun textWeighsByItsLength() {
+        val short = (render("flowchart TD\n  A[short]\n") as RenderResult.Ready).diagram.scene
+        val long = (render("flowchart TD\n  A[" + "word ".repeat(400) + "]\n") as RenderResult.Ready).diagram.scene
+        // The same ops; the long label's 2,000 characters weigh about 2,000 / 16 more (and its lines).
+        assertTrue("${SceneCache.weight(long)} vs ${SceneCache.weight(short)}", SceneCache.weight(long) >= SceneCache.weight(short) + 2000 / SceneCache.TEXT_UNITS_PER_WEIGHT)
+    }
+
+    // Content identity: a diagram is kept behind an error only for the stream that drew it.
+
+    @Test
+    fun anotherContentsDiagramIsNeverKeptBehindAnError() {
+        val a = MermaidStream()
+        val aRequest = assertNotNullAnd(a.update("flowchart TD\n  idA1 --> idA2\n", true))
+        val good = RenderPipeline.render(
+            aRequest.core, MermaidRendering.key(aRequest.core, measurer, style), measurer, style.theme(), Control(), aRequest.stream, aRequest.lineage,
+        ) as RenderResult.Ready
+        val shown = MermaidState.Ready(good.diagram)
+        // The same stream fails: its last good diagram stays.
+        val broken = render("info\n")
+        val same = MermaidRendering.next(broken, true, shown, aRequest.lineage) as MermaidState.Failed
+        assertSame(good.diagram, same.lastGood)
+        // Another stream fails: nothing of A stays, not even behind the error.
+        val b = MermaidStream()
+        assertTrue(b.lineage != a.lineage)
+        val other = MermaidRendering.next(broken, true, shown, b.lineage) as MermaidState.Failed
+        assertNull(other.lastGood)
+        // Held back while streaming, but never as A's diagram.
+        assertTrue(MermaidRendering.next(broken, false, shown, b.lineage) is MermaidState.Placeholder)
+        assertSame(shown, MermaidRendering.next(broken, false, shown, a.lineage))
+        assertTrue(MermaidRendering.next(RenderResult.Cancelled, true, shown, b.lineage) is MermaidState.Placeholder)
+    }
+
+    // The parse cache: a source seen before is not parsed again.
+
+    @Test
+    fun aSourceSeenBeforeIsNotParsedAgain() {
+        val source = "flowchart TD\n  pc1 --> pc2\n  pc2 --> pc3\n"
+        val parses = MermaidDebug.parseCounter.get()
+        // Streamed to its end, then the same text complete: the final update reuses the last parse.
+        val stream = MermaidStream()
+        stream.update(source, false)
+        val streamed = MermaidDebug.parseCounter.get() - parses
+        assertTrue(streamed >= 1)
+        assertNotNull(stream.update(source, true))
+        assertEquals(streamed, MermaidDebug.parseCounter.get() - parses)
+        // A second view with the same source: no parse at all, and it knows it can take it on the main thread.
+        assertTrue(RenderPipeline.hasParse(source))
+        assertNotNull(MermaidStream().update(source, true))
+        assertEquals(streamed, MermaidDebug.parseCounter.get() - parses)
+    }
+
+    // The deadline and the work budget.
+
+    @Test
+    fun aRenderPastItsDeadlineFailsWithMF3012AndIsNeverCached() {
+        val source = "flowchart TD\n  dl1 --> dl2\n"
+        val request = assertNotNullAnd(MermaidStream().update(source, true)).core
+        val expired = RenderLimits(0L, RenderLimits.WORK_BUDGET)
+        val result = runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = expired) }
+        result as RenderResult.Failed
+        assertEquals(listOf(DiagnosticCode.DEADLINE_EXCEEDED), result.diagnostics.map { it.code })
+        assertEquals("Stopped after the render deadline of 0 ms", result.diagnostics[0].message)
+        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
+        // With time to spare, the same render is drawn.
+        assertTrue(runBlocking { MermaidRendering.renderResult(request, measurer, style) } is RenderResult.Ready)
+    }
+
+    @Test
+    fun aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() {
+        val source = "flowchart TD\n" + (0 until 30).joinToString("\n") { "  wb$it --> wb${it + 1}" } + "\n"
+        val request = assertNotNullAnd(MermaidStream().update(source, true)).core
+        val small = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, 50L)
+        val result = runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = small) }
+        result as RenderResult.Failed
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, result.diagnostics.last().code)
+        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
+    }
+
+    @Test
+    fun theDefaultBudgetCoversTheLargestCorpusDiagramManyTimes() {
+        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 573,861 units.
+        assertTrue(RenderLimits.WORK_BUDGET >= 50L * 573_861L)
+        assertEquals(2_000_000_000L, RenderLimits.DEFAULT.deadlineNanos)
+    }
+
+    @Test
+    fun aParseStoppedByTheDeadlineStartsTheStreamAgain() {
+        val source = "flowchart TD\n  sp1 --> sp2\n  sp2 --> sp3\n"
+        val stream = MermaidStream()
+        val expired = RenderControl(RenderLimits(0L, RenderLimits.WORK_BUDGET)) { false }
+        // A complete source stopped mid-parse: nothing to show, nothing cached.
+        assertSame(MermaidStream.Step.Stopped, stream.update(source + "%% stopped\n", true, expired.control, false))
+        assertTrue(expired.expired)
+        assertFalse(RenderPipeline.hasParse(source + "%% stopped\n"))
+        // The next update parses it all again and draws.
+        assertTrue(stream.update(source + "%% stopped\n", true, Control(), false) is MermaidStream.Step.Render)
+        // Streaming, a stopped parse holds what is shown.
+        val partial = RenderControl(RenderLimits(0L, RenderLimits.WORK_BUDGET)) { false }
+        assertSame(MermaidStream.Step.Stopped, MermaidStream().update("flowchart TD\n  sq1 --> sq2\n", false, partial.control, false))
+    }
+
+    @Test
+    fun timeSpentWaitingBetweenTheParseAndTheLayoutDoesNotCountTowardTheDeadline() {
+        val stream = MermaidStream()
+        val rc = RenderControl(RenderLimits(1_000_000_000L, RenderLimits.WORK_BUDGET)) { false }
+        val update = MermaidRendering.SourceUpdate("flowchart TD\n  dw1 --> dw2\n", true, false)
+        val step = runBlocking { MermaidRendering.updateStream(stream, update, rc) } as MermaidStream.Step.Render
+        // The render goes back to the main thread and waits behind other views' renders, longer than the deadline.
+        Thread.sleep(1_500)
+        val result = runBlocking { MermaidRendering.renderResult(step.request.core, measurer, style, rc = rc) }
+        assertTrue("$result", result is RenderResult.Ready)
+        assertFalse(rc.expired)
+    }
+
+    @Test
+    fun onlyTheTimeInsideThePhasesCounts() {
+        var now = 0L
+        val rc = RenderControl(RenderLimits(100L, RenderLimits.WORK_BUDGET, clock = { now })) { false }
+        rc.phase { now += 60L }
+        now += 1_000L // between the phases
+        rc.phase {
+            now += 30L
+            assertTrue(rc.control.charge(1L))
+            now += 20L
+            assertFalse(rc.control.charge(1L))
+        }
+        assertTrue(rc.expired)
+    }
+
+    @Test
+    fun aStreamedReplyKeepsItsPrefixesOutOfTheSharedParseCache() {
+        // A list row's complete source, parsed once.
+        val row = "flowchart TD\n  rowA --> rowB\n  %% ${java.util.UUID.randomUUID()}\n"
+        assertNotNull(MermaidStream().update(row, true))
+        assertTrue(RenderPipeline.hasParse(row))
+        // A long streamed reply: 80 updates of about 2,000 code units each, far over the cache's 100,000 units.
+        val reply = MermaidStream()
+        val sb = StringBuilder("flowchart TD\n")
+        var text = ""
+        for (i in 0 until 80) {
+            sb.append("  sr$i[\"").append("a long label for statement number $i ".repeat(2)).append("\"] --> sr${i + 1}\n")
+            text = sb.toString()
+            reply.update(text, false)
+            assertFalse("no streamed prefix in the shared cache", RenderPipeline.hasParse(text))
+        }
+        // The row's parse is still there: scrolled back, it draws on its first frame.
+        assertTrue(RenderPipeline.hasParse(row))
+        // The reply's final text is the last streamed one: no second parse, and now shared.
+        val parses = MermaidDebug.parseCounter.get()
+        assertNotNull(reply.update(text, true))
+        assertEquals(parses, MermaidDebug.parseCounter.get())
+        assertTrue(RenderPipeline.hasParse(text))
+    }
+
+    @Test
+    fun theMainThreadNeverWaitsForAStreamThatIsParsing() {
+        val source = "flowchart TD\n  mt1 --> mt2\n  mt2 --> mt3\n"
+        val parsed = Merfolk().parse(source)
+        val stream = MermaidStream()
+        val inParse = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        // A render's parse that holds the stream (a cancelled one, until its next check).
+        val holding = Control(RenderLimits.WORK_BUDGET) {
+            inParse.countDown()
+            release.await()
+            false
+        }
+        val worker = Thread { stream.update("flowchart TD\n  mt0 --> mt1\n", true, holding, false) }
+        worker.start()
+        assertTrue(inParse.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        // The main thread's peek does not wait: it leaves the source to the render.
+        assertNull(stream.take(source, parsed, false))
+        assertNull(stream.current)
+        release.countDown()
+        worker.join(10_000)
+        // Free again: it takes the cached parse, with no parse of its own.
+        val parses = MermaidDebug.parseCounter.get()
+        val step = stream.take(source, parsed, false) as MermaidStream.Step.Render
+        assertSame(parsed, step.request.core.parse)
+        assertEquals(parses, MermaidDebug.parseCounter.get())
+        assertSame(step.request, stream.current)
+    }
+
+    @Test
+    fun aMeasurerThatRunsOutOfMemoryFailsTheRenderWithMF9001() {
+        val request = assertNotNullAnd(MermaidStream().update("flowchart TD\n  oom1 --> oom2\n", true)).core
+        val exhausted = object : TextMeasurer {
+            override val fingerprint: String = "out-of-memory"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> = throw OutOfMemoryError("test")
+        }
+        val result = runBlocking { MermaidRendering.renderResult(request, exhausted, style) }
+        result as RenderResult.Failed
+        assertEquals(listOf(DiagnosticCode.INTERNAL_ERROR), result.diagnostics.map { it.code })
+        assertEquals("Internal error in merfolk: out of memory", result.diagnostics[0].message)
+    }
+
+    @Test
+    fun cachesEmptyOnCriticalMemoryAndInTheBackgroundNotWhenTheUiIsHidden() {
+        @Suppress("DEPRECATION")
+        run {
+            assertFalse(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE))
+            assertFalse(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW))
+            assertTrue(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL))
+            assertFalse(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN))
+            assertTrue(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND))
+            assertTrue(RenderPipeline.clearsCachesAt(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
+        }
+    }
+
+    @Test
+    fun aSkippedCompleteUpdateEndsTheStream() {
+        val stream = MermaidStream()
+        val first = assertNotNullAnd(stream.update("flowchart LR\n  s1 --> s2\n", false))
+        // The complete update in between was skipped (a newer source came first): the next starts a new stream.
+        val next = (stream.update("flowchart LR\n  s1 --> s2\n  s2 --> s3\n", false, null, afterComplete = true) as MermaidStream.Step.Render).request
+        assertTrue(next.stream != first.stream)
+        assertEquals(first.lineage, next.lineage)
     }
 
     @Test

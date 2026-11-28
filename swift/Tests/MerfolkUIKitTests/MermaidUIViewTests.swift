@@ -168,7 +168,7 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(view) })
         window.layoutIfNeeded()
         view.displayNow()
-        let builds = MermaidDebug.sceneBuilds
+        let laidOut = view.diagram
         let renders = view.renderCount
         let draws = view.drawCount
         #expect(view.isDark == false)
@@ -183,7 +183,9 @@ struct MermaidUIViewTests {
         view.style = .dark
         view.displayNow()
         #expect(view.isDark)
-        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
+        // The same diagram, not a new layout (the process-wide scene count is not checked: tests
+        // running in parallel build scenes meanwhile).
+        #expect(view.diagram === laidOut, "no re-layout")
         #expect(view.renderCount == renders, "no new render")
         window.isHidden = true
     }
@@ -212,7 +214,7 @@ struct MermaidUIViewTests {
         }
         let before = try fillPixel()
         #expect(near((255, 255, 255), before), "default fill: \(before) at scale \(view.diagramFit()?.scale ?? 0), bounds \(view.bounds)")
-        let builds = MermaidDebug.sceneBuilds
+        let laidOut = view.diagram
         let renders = view.renderCount
         let draws = view.drawCount
         view.style = MermaidStyle(colorScheme: .light, colors: [.mainBkg: MermaidColor(argb: 0xffd0_2020)])
@@ -221,7 +223,9 @@ struct MermaidUIViewTests {
         #expect(view.drawCount > draws, "repainted")
         let filled = try fillPixel()
         #expect(near((0xd0, 0x20, 0x20), filled), "host colour: \(filled)")
-        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
+        // The same diagram, not a new layout (the process-wide scene count is not checked: tests
+        // running in parallel build scenes meanwhile).
+        #expect(view.diagram === laidOut, "no re-layout")
         #expect(view.renderCount == renders, "no new render")
         window.isHidden = true
     }
@@ -239,7 +243,7 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
-    @Test func aNewSourceCancelsTheRenderInFlightAndFailuresKeepTheLastGood() async throws {
+    @Test func aNewSourceCancelsTheRenderInFlightAndNeverKeepsAnotherDiagram() async throws {
         let view = MermaidUIView()
         let window = host(view)
         view.setSource(TestSupport.samples[2].source)
@@ -251,9 +255,21 @@ struct MermaidUIViewTests {
             if case .failed = view.state { return true }
             return false
         })
-        // The first new source never showed: its render was cancelled or ignored.
-        #expect(view.diagram === good)
+        // The first new source never showed (its render was cancelled), and the unrelated failure keeps
+        // nothing of the diagram before it.
+        #expect(view.diagram == nil)
         #expect(view.state.message?.hasPrefix("MF1001") == true)
+        // The same content failing keeps its last good diagram.
+        view.setSource(TestSupport.samples[2].source)
+        #expect(await waitUntil { isReady(view) })
+        let again = try #require(view.diagram)
+        #expect(again.elements.map(\.id) == good.elements.map(\.id))
+        view.setSource(TestSupport.samples[2].source + "\n" + (0...500).map { "  e\($0) --> f\($0)\n" }.joined())
+        #expect(await waitUntil {
+            if case .failed = view.state { return true }
+            return false
+        })
+        #expect(view.diagram === again)
         window.isHidden = true
     }
 

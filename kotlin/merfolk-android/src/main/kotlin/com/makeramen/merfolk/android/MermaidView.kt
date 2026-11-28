@@ -11,9 +11,11 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
+import android.os.Parcelable
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -37,6 +39,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.makeramen.merfolk.core.Tokens
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -50,12 +53,15 @@ import kotlin.math.sqrt
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8).
  *
- * [setSource] is cheap: it asks the view's [MermaidStream] whether anything visible changed (a
- * statement completed), and measuring and layout run on [Dispatchers.Default]. One render is in
- * flight at a time; when it finishes, the newest request is rendered and anything in between is
- * skipped. A render is cancelled (inside the core, through its `Control`) when the view leaves the
- * window or its font changes, and restarts on re-attach. States are [MermaidState.Placeholder],
- * [MermaidState.Ready] and [MermaidState.Failed]; a failed render keeps drawing the last good diagram.
+ * [setSource] is cheap: the parse of what changed (the view's [MermaidStream] decides whether a
+ * statement completed), measuring and layout all run on [Dispatchers.Default]; a source whose
+ * diagram was drawn before (a list row scrolled back) is shown on the same frame from the parse and
+ * scene caches. One render is in flight at a time; when it finishes, the newest source is rendered
+ * and anything in between is skipped. A render is cancelled (inside the core, through its `Control`)
+ * when the view leaves the window or its font changes, and restarts on re-attach; one that runs past
+ * 2 seconds or its work budget fails (`MF3012`, `MF3004`). States are [MermaidState.Placeholder],
+ * [MermaidState.Ready] and [MermaidState.Failed]; a failed render keeps drawing the last good diagram
+ * of the same content, never another's (see [setSource]).
  *
  * With `wrap_content` the view takes the diagram's own size, scaled down to fit the width it is
  * offered (never up), but by default never so far that body text drops below 11 sp ([zoom]): a
@@ -146,26 +152,51 @@ public class MermaidView @JvmOverloads constructor(
     public var tapToleranceDp: Float = 12f
 
     /** What the view shows now. */
-    public var state: MermaidState = MermaidState.Placeholder()
-        private set
+    public val state: MermaidState get() = loop.state
 
     /** The source passed to [setSource]. */
-    public var source: String = ""
-        private set
+    public val source: String get() = loop.source
 
     /** False while the source is still streaming in. */
-    public var isComplete: Boolean = true
-        private set
+    public val isComplete: Boolean get() = loop.isComplete
+
+    /** The content id passed to [setSource], or null when the source's own lineage tells content apart. */
+    public val contentId: Any? get() = loop.contentId
 
     private var measurer = StaticLayoutTextMeasurer.create(context, style.font)
     private var renderer = SceneRenderer(measurer)
     private var scope: CoroutineScope? = null
-    private val stream = MermaidStream()
 
-    /** The newest request, and the sequence number and layout target of the one whose result is on screen. */
-    private var request: MermaidRequest? = null
-    private var appliedSequence = 0L
-    private var appliedTarget: MermaidLayoutTarget? = null
+    /** Which source to show, its content, and the one render in flight. */
+    private val loop: MermaidRenderLoop = MermaidRenderLoop(
+        object : MermaidRenderLoop.Host {
+            override val measurer: StaticLayoutTextMeasurer get() = this@MermaidView.measurer
+            override val style: MermaidStyle get() = this@MermaidView.style
+
+            override fun target(): MermaidLayoutTarget? = this@MermaidView.target()
+
+            override fun launch(block: suspend () -> Unit): Job? = scope?.launch { block() }
+
+            override fun stateChanged(old: MermaidState) = this@MermaidView.stateChanged(old)
+
+            override fun contentChanged() {
+                // A fresh view's first source is not new content for a zoom restored before it.
+                if (loop.source.isEmpty() && loop.contentId == null) return
+                pendingRestore = null
+                resetZoom()
+            }
+        },
+    )
+
+    /** The render's deadline and work budget; tests lower them. */
+    internal var limits: RenderLimits
+        get() = loop.limits
+        set(value) {
+            loop.limits = value
+        }
+
+    /** A zoom and centre from saved instance state, put back once the diagram is laid out, if it is the same content. */
+    private var pendingRestore: SavedZoom? = null
 
     /** The content width in dp from the last measure (infinite when unbounded); NaN before the first. */
     private var availableWidthDp = Double.NaN
@@ -173,8 +204,6 @@ public class MermaidView @JvmOverloads constructor(
     /** True inside [onMeasure], which measures with the new state itself. */
     private var measuring = false
 
-    /** The one render in flight, if any. */
-    private var job: Job? = null
     private val accessibility = AccessibilityHelper()
     private var errorLayout: StaticLayout? = null
 
@@ -213,18 +242,24 @@ public class MermaidView @JvmOverloads constructor(
     private var zoomInActionId = NO_ID
     private var zoomOutActionId = NO_ID
 
-    /** Background renders started by this view (cache hits start none). For tests. */
-    public var renderCount: Int = 0
-        private set
+    /** Background renders started by this view (a source shown from the caches starts none). For tests. */
+    public val renderCount: Int get() = loop.renderCount
 
     /** Times this view drew a diagram. For tests. */
     public val drawCount: Int get() = renderer.drawCount
+
+    /** Lines of the default error message last drawn, for tests (bounded however long the message). */
+    internal val errorLines: Int get() = errorLayout?.lineCount ?: 0
+
+    /** Ops the last draw of the diagram drew (those inside the clip), for tests. */
+    internal val drawnOps: Int get() = renderer.lastDrawnOps
 
     init {
         ViewCompat.setAccessibilityDelegate(this, accessibility)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         contentDescription = null
         updateZoomActions()
+        RenderPipeline.registerTrimCallbacks(context)
     }
 
     /**
@@ -232,17 +267,27 @@ public class MermaidView @JvmOverloads constructor(
      * are complete are drawn, the drawing changes only when one completes, and errors are held back
      * with the last good diagram on screen (section 7). Call it with the whole text so far each time.
      *
-     * A source that does not continue the previous one (a recycled list row, a new chart) resets
-     * the zoom and pan to the initial fit; streaming text that grows keeps them.
+     * [contentId] says which piece of content this is (a chat message's id, a document's): the last
+     * good diagram is kept behind an error, and the zoom and pan are kept, only within one content.
+     * A new id is new content: the previous diagram, its accessibility elements and tap targets go at
+     * once, the render in flight is dropped, and the zoom and pan go back to the initial fit, so a
+     * recycled list row never shows the previous message's diagram, even when the new source fails.
+     * With no id (null), a source that does not continue the previous one (does not start with it)
+     * is new content; streaming text that grows is the same content. Pass an id where one content's
+     * text changes in the middle (an editor), so its last good diagram stays while the text is broken.
      */
     @JvmOverloads
-    public fun setSource(source: String, isComplete: Boolean = true) {
-        if (!source.startsWith(this.source)) resetZoom()
-        this.source = source
-        this.isComplete = isComplete
-        val next = stream.update(source, isComplete) ?: return
-        request = next
-        submit()
+    public fun setSource(source: String, isComplete: Boolean = true, contentId: Any? = null) {
+        loop.setSource(source, isComplete, contentId)
+    }
+
+    /**
+     * Shows nothing, as a new view: forgets the source, the content id, the diagram and the render in
+     * flight, and returns to the initial fit. For a list row being recycled, before its next
+     * [setSource].
+     */
+    public fun clear() {
+        loop.clear()
     }
 
     /** The diagram on screen: the ready one, or the last good one behind an error. */
@@ -271,7 +316,62 @@ public class MermaidView @JvmOverloads constructor(
     private fun syncViewport(): DiagramViewport? {
         val d = diagram ?: return null
         viewport.update(d, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom)
+        val r = pendingRestore
+        if (r != null && contentWidth() > 0 && contentHeight() > 0) {
+            pendingRestore = null
+            // Only for the content it was saved with, however late the host set the source.
+            if (zoom.gestures && r.isFor(source, contentId)) {
+                // The saved zoom, clamped, with the saved diagram point at the centre of the view.
+                val t = r.transform
+                viewport.zoomTo(t[0], 0.0, 0.0)
+                val s = viewport.scale
+                viewport.panTo(contentWidth() / 2.0 - t[1] * s, contentHeight() / 2.0 - t[2] * s)
+            }
+        }
         return viewport
+    }
+
+    /** The zoom and the diagram point at the centre of the view, for this content, or null at the initial fit (nothing to keep). */
+    private fun savedZoom(): SavedZoom? {
+        pendingRestore?.let { return it }
+        val v = syncViewport() ?: return null
+        val s = v.scale
+        if (!v.isUserTransformed || contentWidth() <= 0 || contentHeight() <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
+        val t = doubleArrayOf(v.zoom, (contentWidth() / 2.0 - v.panX) / s, (contentHeight() / 2.0 - v.panY) / s)
+        return SavedZoom.of(t, source, contentId)
+    }
+
+    /**
+     * Saves the zoom and pan (the zoom and the diagram point at the centre of the view), so they come
+     * back after the activity is recreated. As for any view, the view needs an id for the system to
+     * save it. The source is the host's to set again, before or after the state comes back; a
+     * different one starts at the initial fit. Only a fingerprint of the content is saved (the
+     * source's length and hash, the content id's hash), never its text.
+     */
+    override fun onSaveInstanceState(): Parcelable {
+        val bundle = Bundle()
+        bundle.putParcelable(STATE_SUPER, super.onSaveInstanceState())
+        savedZoom()?.let {
+            bundle.putDoubleArray(STATE_TRANSFORM, it.transform)
+            bundle.putLongArray(STATE_CONTENT, it.fingerprint)
+        }
+        return bundle
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is Bundle) {
+            super.onRestoreInstanceState(state)
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onRestoreInstanceState(state.getParcelable(STATE_SUPER))
+        val t = state.getDoubleArray(STATE_TRANSFORM) ?: return
+        val content = state.getLongArray(STATE_CONTENT) ?: return
+        if (t.size != 3 || !(t[0] > 0.0) || !t[1].isFinite() || !t[2].isFinite() || content.size != SavedZoom.FINGERPRINT_SIZE) return
+        // Checked against the content when it is put back (the host may set the source later).
+        pendingRestore = SavedZoom(t, content)
+        invalidate()
+        accessibility.invalidateRoot()
     }
 
     /**
@@ -284,62 +384,24 @@ public class MermaidView @JvmOverloads constructor(
         else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize).withClock(now)
     }
 
-    /**
-     * Shows the newest request for the current width class: at once when no layout is needed, else by
-     * a render after the one in flight.
-     */
+    /** Shows the newest source for the current width class: at once when nothing needs a render. */
     private fun submit() {
-        val req = request ?: return
-        val target = target()
-        if (target == null) {
-            // Laid out for a width not known yet: the placeholder until the first measure.
-            val pending = MermaidRendering.pending(req, state)
-            if (pending !== state) setState(pending)
-            return
-        }
-        if (req.sequence <= appliedSequence && target == appliedTarget) return
-        val known = MermaidRendering.peek(req, measurer, style, state, target)
-        if (known != null) {
-            apply(req, target, known)
-            return
-        }
-        val pending = MermaidRendering.pending(req, state, target)
-        if (pending !== state) setState(pending)
-        if (job != null) return // one in flight; it submits the newest request when it is done
-        val s = scope ?: return // rendered on attach
-        val m = measurer
-        val st = style
-        renderCount++
-        job = s.launch {
-            val next = MermaidRendering.render(req, m, st, state, target)
-            job = null
-            // A render for a width class the view has left is dropped; the newest one follows.
-            if (m === measurer && st.fontSize == style.fontSize && target == target()) apply(req, target, next)
-            submit()
-        }
+        loop.submit()
     }
 
-    private fun apply(req: MermaidRequest, target: MermaidLayoutTarget, newState: MermaidState) {
-        // A newer request is on screen already, or this one for this width class.
-        if (req.sequence < appliedSequence || (req.sequence == appliedSequence && target == appliedTarget)) return
-        appliedSequence = req.sequence
-        appliedTarget = target
-        if (newState !== state) setState(newState)
-    }
-
-    /** The measurer, font size or adaptation changed: stop the render in flight and render the newest request again. */
+    /** The measurer, font size or adaptation changed: stop the render in flight and render the newest source again. */
     private fun restartRender() {
-        job?.cancel()
-        job = null
-        appliedSequence = 0L
-        appliedTarget = null
-        submit()
+        loop.restart()
     }
 
-    private fun setState(newState: MermaidState) {
-        val oldDiagram = diagram
-        val oldState = state
-        state = newState
+    /** The loop's state changed from [oldState]: lay out, draw and tell the host. */
+    private fun stateChanged(oldState: MermaidState) {
+        val newState = state
+        val oldDiagram = when (oldState) {
+            is MermaidState.Ready -> oldState.diagram
+            is MermaidState.Failed -> oldState.lastGood
+            is MermaidState.Placeholder -> null
+        }
         errorLayout = null
         val d = diagram
         val sizeChanged = d == null || oldDiagram == null || d.width != oldDiagram.width || d.height != oldDiagram.height ||
@@ -370,16 +432,24 @@ public class MermaidView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + renderFailures)
         viewTreeObserver.addOnScrollChangedListener(scrollListener)
-        submit()
+        loop.attach()
+    }
+
+    /**
+     * What escapes a render: running out of memory fails that render, and the view goes on (the
+     * renders catch it themselves; this is for what they cannot). Anything else is a bug, rethrown.
+     */
+    private val renderFailures = CoroutineExceptionHandler { _, e ->
+        if (e !is OutOfMemoryError) throw e
+        loop.renderFailed()
     }
 
     override fun onDetachedFromWindow() {
         viewTreeObserver.removeOnScrollChangedListener(scrollListener)
-        // Cancelling stops the core at its next check; the newest request renders on re-attach.
-        job?.cancel()
-        job = null
+        // Cancelling stops the core at its next check; the newest source renders on re-attach.
+        loop.cancel()
         scope?.cancel()
         scope = null
         stopMotion()
@@ -567,14 +637,17 @@ public class MermaidView @JvmOverloads constructor(
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
             paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
             paint.color = if (dark) Color.rgb(0xff, 0xb4, 0xab) else Color.rgb(0xb3, 0x26, 0x1e)
-            val text = StringBuilder(failed.message)
+            val text = StringBuilder(clip(failed.message, ERROR_MESSAGE_CHARS))
             val range = failed.diagnostics.firstOrNull()?.range
             if (range != null) {
                 val line = source.lineSequence().drop(range.startLine - 1).firstOrNull()
-                if (line != null) text.append("\n› ").append(line.trimEnd())
+                if (line != null) text.append("\n› ").append(clip(line.trimEnd(), ERROR_LINE_CHARS))
             }
+            // Bounded, however long the message or the line: a few lines, cut with an ellipsis.
             StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setMaxLines(ERROR_MAX_LINES)
+                .setEllipsize(TextUtils.TruncateAt.END)
                 .build()
                 .also { errorLayout = it }
         }
@@ -962,11 +1035,27 @@ public class MermaidView @JvmOverloads constructor(
 
     override fun performClick(): Boolean = super.performClick()
 
-    /** The element under view pixel ([x], [y]), with [toleranceDp] of slack on screen; none in the padding. */
+    /**
+     * The element under view pixel ([x], [y]), with [toleranceDp] of slack on screen; none in the
+     * padding. A pinned header or column is hit where it is drawn, before what it covers.
+     */
     private fun elementAt(d: MermaidDiagram, x: Float, y: Float, toleranceDp: Float): MermaidElement? {
         if (x < paddingLeft || y < paddingTop || x > width - paddingRight || y > height - paddingBottom) return null
         val fit = diagramFit() ?: return null
-        return fit.hitTest(d, x - paddingLeft, y - paddingTop, toleranceDp)
+        if (!d.hasStickyHeader && !d.hasStickyColumn) return fit.hitTest(d, x - paddingLeft, y - paddingTop, toleranceDp)
+        val (visibleLeft, visibleTop) = visibleEdges()
+        return fit.hitTest(d, x - paddingLeft, y - paddingTop, toleranceDp, visibleLeft, visibleTop)
+    }
+
+    /** The left and top of what shows of the content box, in its pixels: above 0 once a scrolling parent has moved part of it out of sight. */
+    private fun visibleEdges(): Pair<Float, Float> {
+        var visibleLeft = 0f
+        var visibleTop = 0f
+        if (getLocalVisibleRect(visibleRect)) {
+            if (visibleRect.left - paddingLeft > visibleLeft) visibleLeft = (visibleRect.left - paddingLeft).toFloat()
+            if (visibleRect.top - paddingTop > visibleTop) visibleTop = (visibleRect.top - paddingTop).toFloat()
+        }
+        return visibleLeft to visibleTop
     }
 
     private fun fireTap(element: MermaidElement) {
@@ -1074,6 +1163,20 @@ public class MermaidView @JvmOverloads constructor(
 
     private companion object {
         const val ERROR_HEIGHT_DP = 64.0
+        const val ERROR_MESSAGE_CHARS = 300
+        const val ERROR_LINE_CHARS = 160
+        const val ERROR_MAX_LINES = 4
+        const val STATE_SUPER = "merfolk:super"
+        const val STATE_TRANSFORM = "merfolk:transform"
+        const val STATE_CONTENT = "merfolk:content"
+
+        /** [text] cut to [max] characters with an ellipsis, never inside a surrogate pair. */
+        fun clip(text: String, max: Int): String {
+            if (text.length <= max) return text
+            var end = max
+            if (Character.isHighSurrogate(text[end - 1])) end--
+            return text.substring(0, end) + "…"
+        }
         const val MIN_A11Y_SIZE_DP = 12f
         const val ZOOM_ANIMATION_MS = 250L
         const val ZOOM_STEP = 1.5
@@ -1093,4 +1196,39 @@ internal fun availableWidth(unbounded: Boolean, contentPx: Int, density: Double)
     unbounded -> Double.POSITIVE_INFINITY
     contentPx <= 0 -> null
     else -> contentPx / density
+}
+
+/**
+ * A saved zoom ([transform]: the zoom and the diagram point at the centre of the view) and the content
+ * it was saved for, as a [fingerprint]: the source's length and 64-bit hash, and whether there was a
+ * content id and its hash. Small in a `Parcel` whatever the source's length.
+ */
+internal class SavedZoom(val transform: DoubleArray, val fingerprint: LongArray) {
+    /**
+     * True when [source] with [contentId] is the content this was saved for: the same content id, or
+     * with none saved, a source that is the saved one or continues it (more of the same streaming text).
+     */
+    fun isFor(source: String, contentId: Any?): Boolean {
+        if (fingerprint[2] != 0L) return contentId != null && contentId.hashCode().toLong() == fingerprint[3]
+        val length = fingerprint[0]
+        return length in 0..source.length.toLong() && hash(source, length.toInt()) == fingerprint[1]
+    }
+
+    companion object {
+        const val FINGERPRINT_SIZE = 4
+
+        fun of(transform: DoubleArray, source: String, contentId: Any?): SavedZoom = SavedZoom(
+            transform,
+            longArrayOf(source.length.toLong(), hash(source, source.length), if (contentId != null) 1L else 0L, contentId?.hashCode()?.toLong() ?: 0L),
+        )
+
+        /** FNV-1a over the first [length] UTF-16 code units of [source]. */
+        fun hash(source: String, length: Int): Long {
+            var h = -0x340d631b7bdddcdbL // 0xcbf29ce484222325
+            for (i in 0 until length) {
+                h = (h xor source[i].code.toLong()) * 0x100000001b3L
+            }
+            return h
+        }
+    }
 }

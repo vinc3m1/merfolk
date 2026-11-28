@@ -1,22 +1,31 @@
 package com.makeramen.merfolk.android
 
+import android.content.ComponentCallbacks2
+import android.content.Context
+import android.content.res.Configuration
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Severity
+import com.makeramen.merfolk.core.SourceRange
+import com.makeramen.merfolk.core.StopReason
 import com.makeramen.merfolk.core.StreamRequest
 import com.makeramen.merfolk.core.StreamStep
 import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TextMeasurer
 import com.makeramen.merfolk.core.Theme
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.ReentrantLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -31,6 +40,12 @@ public object MermaidDebug {
     internal val cacheHitCounter = AtomicInteger()
     internal val cancelledCounter = AtomicInteger()
     internal val lastRenderNanosValue = AtomicLong()
+
+    /** Parses run by the views' streams (not answered from the parse cache). */
+    internal val parseCounter = AtomicInteger()
+
+    /** Renders stopped at their deadline or over their work budget. */
+    internal val stoppedCounter = AtomicInteger()
 
     /** Measure + layout + scene runs so far: each one is a re-layout. */
     public val sceneBuilds: Int get() = sceneBuildCounter.get()
@@ -57,6 +72,8 @@ public class MermaidRequest internal constructor(
     internal val sequence: Long,
     /** Which stream of its [MermaidStream] this is part of: a new one starts after each complete source. */
     internal val stream: Long = 0L,
+    /** The content its [MermaidStream] shows: one per stream object, so another's last good diagram is never kept. */
+    internal val lineage: Long = 0L,
 ) {
     public val source: String get() = core.source
     public val isComplete: Boolean get() = core.isFinal
@@ -65,36 +82,245 @@ public class MermaidRequest internal constructor(
 }
 
 /**
- * The streaming rules for one view (native architecture doc, section 7), over the core's
+ * The streaming rules for one diagram (native architecture doc, section 7), over the core's
  * `StreamingSession`: redraw only when a statement completes, hold errors and the direction until
- * the source is complete. Not thread-safe; views call it on the main thread.
+ * the source is complete. One stream is one piece of content: a view starts a new stream when it is
+ * given a new content id, or a source that does not continue the last, so a diagram from one stream
+ * is never kept behind another's error ([MermaidRendering.next]).
+ *
+ * [update] parses, so views call it off the main thread (inside their render), one call at a time.
+ * Complete sources' parses are cached by source, process-wide, so a source seen before costs no parse;
+ * a streamed prefix's parse is kept by its stream alone (the newest two), so a long streamed reply
+ * never pushes the list's rows out of that cache, and its final text is parsed once.
  */
 public class MermaidStream {
-    private val session = StreamingSession(RenderPipeline.merfolk)
+    /** Held by every update; the main thread only ever tries it ([take]). */
+    private val lock = ReentrantLock()
+
+    // Read and written under [lock], by the session's parse hook.
+    private var control: Control? = null
+    private var parsingComplete = false
+    private val recent = ArrayDeque<Pair<String, ParseResult>>(RECENT)
+
+    private val session = StreamingSession(RenderPipeline.merfolk) { source -> parse(source) }
     private var sequence = 0L
     private var lastComplete = true
     private var stream = 0L
 
-    /** The newest request, or null before the first. */
+    /** This stream's content, process-wide, so no two streams share one. */
+    internal val lineage: Long = LINEAGES.incrementAndGet()
+
+    /** The newest request, or null before the first. Never waits for an update in progress. */
+    @Volatile
     public var current: MermaidRequest? = null
         private set
 
     /** The request for [source], or null when what is on screen is still right (nothing to do). */
-    public fun update(source: String, isComplete: Boolean): MermaidRequest? {
+    public fun update(source: String, isComplete: Boolean): MermaidRequest? =
+        (update(source, isComplete, null, false) as? Step.Render)?.request
+
+    /**
+     * As the public [update], charging [control] for the parse. [afterComplete]: an update the caller
+     * skipped (a newer one came first) was complete, so this one starts a new stream. A parse the
+     * control stopped (cancelled, past the deadline or over the budget while streaming) leaves the
+     * session as new: the next update parses everything again.
+     */
+    internal fun update(source: String, isComplete: Boolean, control: Control?, afterComplete: Boolean): Step {
+        lock.lock()
+        try {
+            return updateLocked(source, isComplete, control, afterComplete)
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    /**
+     * The complete [source] with its [parsed] result, which the caller has (from the parse cache): on
+     * the main thread, with no parse and no wait. Null, and nothing done, when an update is in
+     * progress (a cancelled render's parse may still hold the stream): the render takes it instead.
+     */
+    internal fun take(source: String, parsed: ParseResult, afterComplete: Boolean): Step? {
+        if (!lock.tryLock()) return null
+        try {
+            remember(source, parsed)
+            return updateLocked(source, true, null, afterComplete)
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    private fun updateLocked(source: String, isComplete: Boolean, control: Control?, afterComplete: Boolean): Step {
+        if (afterComplete && !lastComplete) {
+            session.reset()
+            lastComplete = true
+        }
         // As the core's session: the update after a complete one starts a new stream. The planner's
         // prior decision is only ever one this stream made.
         if (lastComplete) stream = STREAMS.incrementAndGet()
         lastComplete = isComplete
-        val step = session.update(source, isComplete)
-        if (step !is StreamStep.Render) return null
+        this.control = control
+        parsingComplete = isComplete
+        val step = try {
+            session.update(source, isComplete)
+        } finally {
+            this.control = null
+        }
+        val stopped = control?.stopReason
+        if (stopped == StopReason.CANCELLED || (stopped != null && !isComplete)) {
+            session.reset()
+            lastComplete = true
+            return Step.Stopped
+        }
+        if (step !is StreamStep.Render) return Step.Unchanged
         sequence++
-        return MermaidRequest(step.request, sequence, stream).also { current = it }
+        return Step.Render(MermaidRequest(step.request, sequence, stream, lineage).also { current = it })
+    }
+
+    /**
+     * The session's parse of [source] (under [lock]): this stream's newest parses first, then the
+     * process-wide cache, which keeps only complete sources' parses.
+     */
+    private fun parse(source: String): ParseResult {
+        val mine = recent.firstOrNull { it.first == source }?.second
+        if (mine != null) {
+            if (parsingComplete) RenderPipeline.share(source, mine)
+            return mine
+        }
+        RenderFaults.at(RenderFaults.PARSE)
+        val c = control
+        val result = RenderPipeline.parse(source, c, share = parsingComplete)
+        if (c?.stopReason == null) remember(source, result)
+        return result
+    }
+
+    private fun remember(source: String, result: ParseResult) {
+        recent.removeAll { it.first == source }
+        if (recent.size >= RECENT) recent.removeFirst()
+        recent.addLast(source to result)
+    }
+
+    internal sealed class Step {
+        object Unchanged : Step()
+
+        class Render(val request: MermaidRequest) : Step()
+
+        /** The control stopped the parse: nothing to show from it. */
+        object Stopped : Step()
+
+        /** The update could not run (out of memory): [diagnostic] says why. */
+        class Failed(val diagnostic: Diagnostic) : Step()
     }
 
     private companion object {
         /** Stream numbers, process-wide, so no two views share one. */
         val STREAMS = AtomicLong()
+        val LINEAGES = AtomicLong()
+
+        /** Parses a stream keeps: an update's streamed text and its cut. */
+        const val RECENT = 2
     }
+}
+
+/**
+ * Faults tests inject at the stages of a render, to check that running out of memory there fails the
+ * render instead of crashing the app: [PARSE] (inside the stream's parse), [LAYOUT] (inside measure,
+ * layout and scene) and [LOOP] (in the render loop, outside both: the views' exception handlers).
+ * Null, and never set, outside tests.
+ */
+internal object RenderFaults {
+    const val PARSE = "parse"
+    const val LAYOUT = "layout"
+    const val LOOP = "loop"
+
+    @Volatile
+    @JvmField
+    var inject: ((String) -> Unit)? = null
+
+    fun at(stage: String) {
+        inject?.invoke(stage)
+    }
+}
+
+/**
+ * How long and how much one render of a view may take: the parse of what changed, then measure,
+ * layout and scene. Past either, the render stops (inside the core, at its next check) and the view
+ * shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is about 90 times
+ * the most any Mermaid corpus diagram uses; the deadline is time spent working on the render thread
+ * ([RenderControl.phase]), never time spent waiting for it. [clock] is [System.nanoTime] but in tests.
+ */
+internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long, val clock: () -> Long = System::nanoTime) {
+    companion object {
+        const val DEADLINE_MS: Long = 2_000L
+        const val WORK_BUDGET: Long = 50_000_000L
+        val DEFAULT = RenderLimits(DEADLINE_MS * 1_000_000L, WORK_BUDGET)
+    }
+}
+
+/**
+ * One render's [Control]: cancelled when [cancelled] says so (the coroutine's job), or once its work
+ * has taken [RenderLimits.deadlineNanos], which sets [expired]. Only time inside a [phase] counts (the
+ * parse, then the layout, each on the render thread): the hop back to the main thread between them,
+ * and any wait for a thread, do not. A check outside any phase starts one that runs to the end.
+ */
+internal class RenderControl(private val limits: RenderLimits, private val cancelled: () -> Boolean) {
+    /** Time spent in the phases that have ended, in nanoseconds. */
+    private val spent = AtomicLong(0L)
+
+    /** When the phase in progress began ([RenderLimits.clock]); [NOT_STARTED] between phases. */
+    private val phaseStart = AtomicLong(NOT_STARTED)
+    private val expiredFlag = AtomicBoolean(false)
+
+    val control = Control(limits.workBudget) {
+        when {
+            cancelled() -> true
+            active() >= limits.deadlineNanos -> {
+                expiredFlag.set(true)
+                true
+            }
+            else -> false
+        }
+    }
+
+    /** Time worked so far: the ended phases and the one in progress. */
+    private fun active(): Long {
+        val now = limits.clock()
+        phaseStart.compareAndSet(NOT_STARTED, now)
+        return spent.get() + (now - phaseStart.get())
+    }
+
+    /** Runs [block] (one phase of the render, on the render thread), counting its time toward the deadline. */
+    inline fun <T> phase(block: () -> T): T {
+        begin()
+        try {
+            return block()
+        } finally {
+            end()
+        }
+    }
+
+    /** A phase begins. */
+    fun begin() {
+        phaseStart.set(limits.clock())
+    }
+
+    /** The phase ends: its time is added to what the render has spent. */
+    fun end() {
+        val started = phaseStart.getAndSet(NOT_STARTED)
+        if (started != NOT_STARTED) spent.addAndGet(limits.clock() - started)
+    }
+
+    private companion object {
+        const val NOT_STARTED = Long.MIN_VALUE
+    }
+
+    /** True when the deadline, not the host, stopped the render. */
+    val expired: Boolean get() = expiredFlag.get()
+
+    /** The diagnostic for a render this control stopped at its deadline. */
+    fun deadlineDiagnostic(): Diagnostic = Diagnostic(
+        DiagnosticCode.DEADLINE_EXCEEDED, Severity.ERROR,
+        "Stopped after the render deadline of ${limits.deadlineNanos / 1_000_000L} ms", SourceRange(0, 0, 1, 1, 1, 1),
+    )
 }
 
 /**
@@ -133,16 +359,45 @@ internal object RenderPipeline {
     val merfolk: Merfolk = Merfolk()
 
     /**
-     * Process-wide scene cache (section 9), by count and by weight. Failed and cancelled renders are
-     * never cached.
+     * Process-wide scene cache (section 9), by count and by weight. Failed, cancelled and stopped
+     * renders are never cached.
      */
     private val cache = SceneCache(64)
 
     /**
-     * The answer when no layout is needed: nothing to draw, an error, or a cached scene. Null otherwise.
-     * [stream] is the request's stream, which the diagram keeps for the next render's prior decision.
+     * Process-wide parse cache of complete sources: a list row scrolled back parses once. Streamed
+     * prefixes stay with their stream ([MermaidStream]), so one long reply cannot evict every row.
      */
-    fun quick(request: StreamRequest, key: RenderKey, stream: Long = 0L): RenderResult? {
+    private val parses = ParseCache(64, ParseCache.MAX_UNITS)
+
+    /**
+     * The lenient parse of [source], from the cache or charged to [control]. Kept in the cache when
+     * [share] (a complete source) and [control] did not cut it short.
+     */
+    fun parse(source: String, control: Control?, share: Boolean = true): ParseResult {
+        parses[source]?.let { return it }
+        MermaidDebug.parseCounter.incrementAndGet()
+        val result = merfolk.parse(source, control = control)
+        if (share && control?.stopReason == null) parses[source] = result
+        return result
+    }
+
+    /** Keeps a complete [source]'s [result], parsed earlier by its stream, in the process-wide cache. */
+    fun share(source: String, result: ParseResult) {
+        if (!parses.contains(source)) parses[source] = result
+    }
+
+    /** [source]'s parse when it is cached: a stream can take it on the main thread with no parse ([MermaidStream.take]). */
+    fun cachedParse(source: String): ParseResult? = parses[source]
+
+    /** True when [source]'s parse is cached. */
+    fun hasParse(source: String): Boolean = parses.contains(source)
+
+    /**
+     * The answer when no layout is needed: nothing to draw, an error, or a cached scene. Null otherwise.
+     * [stream] and [lineage] are the request's, which the diagram keeps.
+     */
+    fun quick(request: StreamRequest, key: RenderKey, stream: Long = 0L, lineage: Long = 0L): RenderResult? {
         val model = request.model
         // No source at all is a placeholder, never an error.
         if (request.source.isBlank()) return RenderResult.Empty(EstimatedSize.ZERO)
@@ -159,31 +414,45 @@ internal object RenderPipeline {
         }
         val hit = cache[key] ?: return null
         MermaidDebug.cacheHitCounter.incrementAndGet()
-        return RenderResult.Ready(diagram(hit, request, stream))
+        return RenderResult.Ready(diagram(hit.scene, request, stream, lineage, hit.prepared))
     }
 
-    fun render(request: StreamRequest, key: RenderKey, measurer: TextMeasurer, theme: Theme, control: Control, stream: Long = 0L): RenderResult {
-        quick(request, key, stream)?.let { return it }
+    fun render(
+        request: StreamRequest,
+        key: RenderKey,
+        measurer: TextMeasurer,
+        theme: Theme,
+        control: Control,
+        stream: Long = 0L,
+        lineage: Long = 0L,
+    ): RenderResult {
+        quick(request, key, stream, lineage)?.let { return it }
         val model = request.model ?: return RenderResult.Empty(EstimatedSize.ZERO)
         val started = System.nanoTime()
+        RenderFaults.at(RenderFaults.LAYOUT)
         MermaidDebug.sceneBuildCounter.incrementAndGet()
         val prior = if (key.priorFlipped) AdaptationDecision.FLIPPED else null
         val result = merfolk.scene(model, measurer, theme, control, key.target.viewport(key.hold), key.target.policy, prior, key.target.now)
         val scene = result.scene
         if (scene == null) {
-            if (control.stopReason != null) {
+            if (control.stopReason == StopReason.CANCELLED) {
                 MermaidDebug.cancelledCounter.incrementAndGet()
                 return RenderResult.Cancelled
             }
+            if (control.stopReason != null) MermaidDebug.stoppedCounter.incrementAndGet()
             return RenderResult.Failed(request.diagnostics + result.diagnostics)
         }
+        // Paths and text layouts for the renderer, here off the main thread, kept with the scene.
+        val prepared = if (measurer is StaticLayoutTextMeasurer) PreparedScene.of(scene, measurer) else null
         MermaidDebug.lastRenderNanosValue.set(System.nanoTime() - started)
-        cache[key] = scene
-        return RenderResult.Ready(diagram(scene, request, stream))
+        cache.put(key, scene, prepared)
+        return RenderResult.Ready(diagram(scene, request, stream, lineage, prepared))
     }
 
-    private fun diagram(scene: Scene, request: StreamRequest, stream: Long): MermaidDiagram =
-        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isFinal, stream)
+    private fun diagram(scene: Scene, request: StreamRequest, stream: Long, lineage: Long, prepared: PreparedScene?): MermaidDiagram =
+        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isFinal, stream, lineage).also {
+            it.prepared = prepared
+        }
 
     /** Renders a complete [source] now, on this thread, for [target]. For tests. */
     fun renderComplete(
@@ -199,13 +468,50 @@ internal object RenderPipeline {
 
     fun clearCache() {
         cache.clear()
+        parses.clear()
+    }
+
+    /** The application contexts the trim callbacks are registered with: one in an app (tests make one per test). */
+    private val trimRegistered = java.util.WeakHashMap<Context, Boolean>()
+
+    /**
+     * True for the trim levels that empty both caches: the system is running critically low on memory
+     * while the app runs, or the app is in the background list (where its memory decides how soon it
+     * is killed). Not for `TRIM_MEMORY_UI_HIDDEN`: the app going to the background with memory to
+     * spare keeps its caches, as iOS keeps them until a memory warning.
+     */
+    @Suppress("DEPRECATION")
+    fun clearsCachesAt(level: Int): Boolean =
+        level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+
+    /** Empties both caches when the system runs low on memory ([clearsCachesAt]); registered once per application, by its first view. */
+    fun registerTrimCallbacks(context: Context) {
+        val app = context.applicationContext ?: context
+        synchronized(trimRegistered) {
+            if (trimRegistered.put(app, true) != null) return
+        }
+        app.registerComponentCallbacks(
+            object : ComponentCallbacks2 {
+                override fun onTrimMemory(level: Int) {
+                    if (clearsCachesAt(level)) clearCache()
+                }
+
+                override fun onConfigurationChanged(newConfig: Configuration) {}
+
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() {
+                    clearCache()
+                }
+            },
+        )
     }
 }
 
 /**
  * A small thread-safe LRU, by count and by weight: at most [capacity] scenes and [maxWeight] units of
  * [weight] in all. A scene heavier than [maxWeight] on its own is not kept. Plain Kotlin so the
- * pipeline runs in JVM unit tests.
+ * pipeline runs in JVM unit tests. Each scene keeps the renderer's paths and text layouts for it
+ * ([PreparedScene]), made off the main thread with the scene.
  *
  * Why a weight (performance note, docs/research/2026-11-22-performance.md): scenes range from a few
  * kilobytes to about 4 MB on the JVM (a sequence diagram of 3,400 messages at the 50,000-character
@@ -213,25 +519,28 @@ internal object RenderPipeline {
  * 130 bytes on the JVM and 160 to 250 in Swift; the default cap keeps the cache near 12 MB here.
  */
 internal class SceneCache(private val capacity: Int, private val maxWeight: Long = MAX_WEIGHT) {
-    private val map = LinkedHashMap<RenderKey, Scene>(16, 0.75f, true)
-    private val weights = HashMap<RenderKey, Int>()
+    class Entry(val scene: Scene, val prepared: PreparedScene?, val weight: Int)
+
+    private val map = LinkedHashMap<RenderKey, Entry>(16, 0.75f, true)
     private var total = 0L
 
     @Synchronized
-    operator fun get(key: RenderKey): Scene? = map[key]
+    operator fun get(key: RenderKey): Entry? = map[key]
+
+    operator fun set(key: RenderKey, value: Scene) {
+        put(key, value, null)
+    }
 
     @Synchronized
-    operator fun set(key: RenderKey, value: Scene) {
+    fun put(key: RenderKey, value: Scene, prepared: PreparedScene?) {
         remove(key)
         val w = weight(value)
         if (w > maxWeight) return
-        map[key] = value
-        weights[key] = w
+        map[key] = Entry(value, prepared, w)
         total += w
-        val eldest = map.keys.iterator()
+        val eldest = map.entries.iterator()
         while ((map.size > capacity || total > maxWeight) && eldest.hasNext()) {
-            val k = eldest.next()
-            total -= weights.remove(k) ?: 0
+            total -= eldest.next().value.weight
             eldest.remove()
         }
     }
@@ -243,19 +552,24 @@ internal class SceneCache(private val capacity: Int, private val maxWeight: Long
     @Synchronized
     fun clear() {
         map.clear()
-        weights.clear()
         total = 0L
     }
 
     private fun remove(key: RenderKey) {
-        if (map.remove(key) != null) total -= weights.remove(key) ?: 0
+        map.remove(key)?.let { total -= it.weight }
     }
 
     companion object {
         /** About 12 MB of scenes on the JVM, 20 MB in Swift. */
         const val MAX_WEIGHT: Long = 100_000L
 
-        /** A scene's weight: its draw ops (each group, path command and text line counts) and elements. */
+        /** Text code units per weight unit: the string, its glyphs and its line layouts. */
+        const val TEXT_UNITS_PER_WEIGHT: Int = 16
+
+        /**
+         * A scene's weight: its draw ops (each group, path command and text line counts), its text
+         * (one per [TEXT_UNITS_PER_WEIGHT] code units) and elements.
+         */
         fun weight(scene: Scene): Int {
             var n = scene.elements.size
             val stack = ArrayList<List<DrawOp>>()
@@ -271,13 +585,52 @@ internal class SceneCache(private val capacity: Int, private val maxWeight: Long
                     when (op) {
                         is DrawOp.Group -> stack.add(op.ops)
                         is DrawOp.Path -> n += op.commands.size
-                        is DrawOp.Text -> n += op.lines.size
+                        is DrawOp.Text -> n += op.lines.size + op.text.length / TEXT_UNITS_PER_WEIGHT
                         else -> {}
                     }
                 }
             }
             return n
         }
+    }
+}
+
+/**
+ * A small thread-safe LRU of lenient parses by source, at most [capacity] of them and [maxUnits]
+ * source code units in all (a parse's size follows its source's). Only parses no [Control] cut short.
+ */
+internal class ParseCache(private val capacity: Int, private val maxUnits: Long) {
+    private val map = LinkedHashMap<String, ParseResult>(16, 0.75f, true)
+    private var total = 0L
+
+    @Synchronized
+    operator fun get(source: String): ParseResult? = map[source]
+
+    @Synchronized
+    fun contains(source: String): Boolean = map.containsKey(source)
+
+    @Synchronized
+    operator fun set(source: String, result: ParseResult) {
+        map.remove(source)?.let { total -= source.length }
+        if (source.length > maxUnits) return
+        map[source] = result
+        total += source.length
+        val eldest = map.keys.iterator()
+        while ((map.size > capacity || total > maxUnits) && eldest.hasNext()) {
+            total -= eldest.next().length
+            eldest.remove()
+        }
+    }
+
+    @Synchronized
+    fun clear() {
+        map.clear()
+        total = 0L
+    }
+
+    companion object {
+        /** Twice the core's longest source (50,000 code units). */
+        const val MAX_UNITS: Long = 100_000L
     }
 }
 
@@ -303,18 +656,19 @@ public object MermaidRendering {
         target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
     ): MermaidState? {
         val key = key(request.core, measurer, style, target, prior(request, current))
-        val result = RenderPipeline.quick(request.core, key, request.stream) ?: return null
-        return next(result, request.isComplete, current)
+        val result = RenderPipeline.quick(request.core, key, request.stream, request.lineage) ?: return null
+        return next(result, request.isComplete, current, request.lineage)
     }
 
     /**
      * The state to show while [request] renders: a placeholder with the size estimate for [target]
-     * (laid out for its width class as the planner would, from the parse alone), or what is shown now.
+     * (laid out for its width class as the planner would, from the parse alone), or what is shown now
+     * when it is from [request]'s stream. A diagram from another stream is never shown for it.
      */
     @JvmStatic
     @JvmOverloads
     public fun pending(request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored): MermaidState =
-        if (current is MermaidState.Placeholder) {
+        if (current is MermaidState.Placeholder || !sameContent(current, request.lineage)) {
             MermaidState.Placeholder(EstimatedSize.of(request.core.model, target.viewport(streaming = false), target.policy))
         } else {
             current
@@ -323,7 +677,8 @@ public object MermaidRendering {
     /**
      * Measures, lays out and builds the scene on [Dispatchers.Default], then returns the state that
      * follows [current]. Cancelling the caller stops the core's work at its next check (the core's
-     * `Control`), and nothing is cached. [target] and [current] as for [peek].
+     * `Control`), and nothing is cached. A render that runs past the deadline (2 seconds) or its work
+     * budget stops the same way and fails (`MF3012`, `MF3004`). [target] and [current] as for [peek].
      */
     public suspend fun render(
         request: MermaidRequest,
@@ -331,8 +686,17 @@ public object MermaidRendering {
         style: MermaidStyle,
         current: MermaidState,
         target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
-    ): MermaidState = next(renderResult(request.core, measurer, style, target, prior(request, current), request.stream), request.isComplete, current)
+    ): MermaidState = next(
+        renderResult(request.core, measurer, style, target, prior(request, current), request.stream, request.lineage),
+        request.isComplete, current, request.lineage,
+    )
 
+    /**
+     * [request] measured, laid out and drawn into a scene on [Dispatchers.Default]. [rc] is the
+     * render's control when the caller made it (a view's, which also covered the parse); else one
+     * with [limits], cancelled with the caller. Cancelled by the caller: throws. Past the deadline: a
+     * failure with `MF3012`.
+     */
     internal suspend fun renderResult(
         request: StreamRequest,
         measurer: TextMeasurer,
@@ -340,17 +704,85 @@ public object MermaidRendering {
         target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
         prior: AdaptationDecision? = null,
         stream: Long = 0L,
+        lineage: Long = 0L,
+        limits: RenderLimits = RenderLimits.DEFAULT,
+        rc: RenderControl? = null,
     ): RenderResult {
         val key = key(request, measurer, style, target, prior)
         val theme = style.theme()
         return withContext(Dispatchers.Default) {
             val job = coroutineContext[Job]
-            val control = Control(isCancelled = { job != null && !job.isActive })
-            val result = RenderPipeline.render(request, key, measurer, theme, control, stream)
-            if (result === RenderResult.Cancelled) ensureActive()
+            val control = rc ?: RenderControl(limits) { job != null && !job.isActive }
+            val result = control.phase { guarded { RenderPipeline.render(request, key, measurer, theme, control.control, stream, lineage) } }
+            if (result === RenderResult.Cancelled) {
+                ensureActive()
+                if (control.expired) {
+                    MermaidDebug.stoppedCounter.incrementAndGet()
+                    return@withContext RenderResult.Failed(listOf(control.deadlineDiagnostic()))
+                }
+            }
             result
         }
     }
+
+    /**
+     * A view's stream takes [update] on [Dispatchers.Default]: its parse, charged to [rc]. Cancelled
+     * by the caller: throws.
+     */
+    internal suspend fun updateStream(stream: MermaidStream, update: SourceUpdate, rc: RenderControl): MermaidStream.Step =
+        withContext(Dispatchers.Default) {
+            val step = rc.phase {
+                try {
+                    stream.update(update.source, update.isComplete, rc.control, update.afterComplete)
+                } catch (e: OutOfMemoryError) {
+                    RenderPipeline.clearCache()
+                    MermaidStream.Step.Failed(outOfMemory())
+                }
+            }
+            if (step === MermaidStream.Step.Stopped) {
+                ensureActive()
+                MermaidDebug.stoppedCounter.incrementAndGet()
+            }
+            step
+        }
+
+    /**
+     * The state after [current] once [request] is laid out for [target] off the main thread, under the
+     * view's [rc] (which also timed the parse). Cancelled by the caller: throws.
+     */
+    internal suspend fun renderState(
+        request: MermaidRequest,
+        measurer: StaticLayoutTextMeasurer,
+        style: MermaidStyle,
+        current: MermaidState,
+        target: MermaidLayoutTarget,
+        rc: RenderControl,
+    ): MermaidState? {
+        val result = renderResult(request.core, measurer, style, target, prior(request, current), request.stream, request.lineage, rc = rc)
+        return next(result, request.isComplete, current, request.lineage)
+    }
+
+    /** The failed state for a complete source that could not be parsed (its deadline, out of memory) after [current]. */
+    internal fun stopped(diagnostics: List<Diagnostic>, current: MermaidState, lineage: Long): MermaidState =
+        MermaidState.Failed(diagnostics, lastGood(current, lineage))
+
+    /** A source a view was given and has not yet passed to its stream. [afterComplete] as for [MermaidStream.update]. */
+    internal class SourceUpdate(val source: String, val isComplete: Boolean, val afterComplete: Boolean)
+
+    /**
+     * Runs [block], turning running out of memory into a failure (and emptying the caches) instead of
+     * a crash: a very large diagram must not take the app down.
+     */
+    private inline fun guarded(block: () -> RenderResult): RenderResult = try {
+        block()
+    } catch (e: OutOfMemoryError) {
+        RenderPipeline.clearCache()
+        RenderResult.Failed(listOf(outOfMemory()))
+    }
+
+    /** `MF9001` for a render that ran out of memory. */
+    internal fun outOfMemory(): Diagnostic =
+        Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: out of memory", SourceRange(0, 0, 1, 1, 1, 1))
 
     internal fun key(
         request: StreamRequest,
@@ -372,26 +804,43 @@ public object MermaidRendering {
      * A new source starts with none, so a recycled list row never inherits another diagram's.
      */
     internal fun prior(request: MermaidRequest, current: MermaidState): AdaptationDecision? {
-        val shown = when (current) {
-            is MermaidState.Ready -> current.diagram
-            is MermaidState.Failed -> current.lastGood
-            is MermaidState.Placeholder -> null
-        } ?: return null
+        val shown = shownDiagram(current) ?: return null
         return if (shown.stream == request.stream && request.stream != 0L) shown.decision else null
     }
 
-    /** Folds a result into the state after [current]. Errors are held back while streaming. */
-    internal fun next(result: RenderResult, isComplete: Boolean, current: MermaidState): MermaidState {
-        val lastGood = when (current) {
-            is MermaidState.Ready -> current.diagram
-            is MermaidState.Failed -> current.lastGood
-            is MermaidState.Placeholder -> null
-        }
+    /** The diagram [state] shows: the ready one, or the last good one behind an error. */
+    private fun shownDiagram(state: MermaidState): MermaidDiagram? = when (state) {
+        is MermaidState.Ready -> state.diagram
+        is MermaidState.Failed -> state.lastGood
+        is MermaidState.Placeholder -> null
+    }
+
+    /** The diagram [current] shows, when it is [lineage]'s: only that one may stay behind an error. */
+    private fun lastGood(current: MermaidState, lineage: Long): MermaidDiagram? =
+        shownDiagram(current)?.takeIf { it.lineage == lineage }
+
+    /** True when what [current] shows (if anything) is [lineage]'s. */
+    private fun sameContent(current: MermaidState, lineage: Long): Boolean {
+        val shown = shownDiagram(current) ?: return true
+        return shown.lineage == lineage
+    }
+
+    /**
+     * Folds a result into the state after [current]. Errors are held back while streaming. The last
+     * good diagram is kept behind an error only when it is [lineage]'s: another stream's (a reused
+     * list row's previous message) is never shown for this one.
+     */
+    internal fun next(result: RenderResult, isComplete: Boolean, current: MermaidState, lineage: Long = 0L): MermaidState {
+        val lastGood = lastGood(current, lineage)
         return when (result) {
             is RenderResult.Empty -> MermaidState.Placeholder(result.estimate)
             is RenderResult.Ready -> MermaidState.Ready(result.diagram)
-            is RenderResult.Failed -> if (isComplete) MermaidState.Failed(result.diagnostics, lastGood) else current
-            RenderResult.Cancelled -> current
+            is RenderResult.Failed -> when {
+                isComplete -> MermaidState.Failed(result.diagnostics, lastGood)
+                sameContent(current, lineage) -> current
+                else -> MermaidState.Placeholder()
+            }
+            RenderResult.Cancelled -> if (sameContent(current, lineage)) current else MermaidState.Placeholder()
         }
     }
 }

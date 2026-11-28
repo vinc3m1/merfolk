@@ -1,0 +1,546 @@
+package com.makeramen.merfolk.android
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.os.SystemClock
+import android.util.SparseArray
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import com.makeramen.merfolk.core.DiagnosticCode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+import java.util.UUID
+
+/**
+ * MermaidView's render loop on Robolectric (the real StaticLayout measurer and canvas): content
+ * identity (a rebound row never shows, reads out or taps the previous diagram; an edit keeps its last
+ * good one), the parse off the main thread with a cached first frame, the deadline, taps on pinned
+ * labels, the saved zoom, culling and the bounded error message. The same cases run on the iOS
+ * Simulator in swift/Tests/MerfolkUIKitTests/ContentIdentityTests.swift.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
+class MermaidViewContentTest {
+    private lateinit var activity: Activity
+    private val looper get() = shadowOf(Looper.getMainLooper())
+
+    @Before
+    fun setUp() {
+        activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+    }
+
+    /** A view in the activity, as wide as it and as tall as its diagram. */
+    private fun view(): MermaidView {
+        val view = MermaidView(activity)
+        activity.setContentView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        idle()
+        return view
+    }
+
+    /** Runs the main looper (and lets the background renders run) until [condition], up to 20 s. */
+    private fun idleUntil(what: String, condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 20_000_000_000L
+        while (!condition() && System.nanoTime() < deadline) {
+            looper.idleFor(Duration.ofMillis(5))
+            Thread.sleep(5)
+        }
+        looper.idle()
+        assertTrue("timed out waiting for $what", condition())
+    }
+
+    private fun idle() {
+        looper.idle()
+    }
+
+    private fun ready(view: MermaidView): MermaidDiagram {
+        idleUntil("ready: ${view.state}") { view.state is MermaidState.Ready && view.height > 0 }
+        return view.diagram!!
+    }
+
+    /** A tap at view pixel ([x], [y]), as the finger would make it; the events it fired. */
+    private fun tap(view: MermaidView, x: Float, y: Float): List<MermaidTapEvent> {
+        val taps = ArrayList<MermaidTapEvent>()
+        view.onTap = { taps.add(it) }
+        val t = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0)
+        val up = MotionEvent.obtain(t, t + 50, MotionEvent.ACTION_UP, x, y, 0)
+        view.dispatchTouchEvent(down)
+        looper.idleFor(Duration.ofMillis(50))
+        view.dispatchTouchEvent(up)
+        // A single tap is confirmed once no second one can follow.
+        looper.idleFor(Duration.ofMillis(400))
+        down.recycle()
+        up.recycle()
+        return taps
+    }
+
+    /** The centre of [element] in view pixels. */
+    private fun centre(view: MermaidView, element: MermaidElement): Pair<Float, Float> {
+        val fit = view.diagramFit()!!
+        return (fit.toViewX(element.left + element.width / 2) + view.paddingLeft) to (fit.toViewY(element.top + element.height / 2) + view.paddingTop)
+    }
+
+    /** The accessibility children (one per element) the view exposes now. */
+    private fun accessibilityChildren(view: MermaidView): Int {
+        val provider = view.accessibilityNodeProvider ?: return 0
+        val host: AccessibilityNodeInfo = provider.createAccessibilityNodeInfo(View.NO_ID) ?: return 0
+        return host.childCount
+    }
+
+    private fun unique(source: String): String = source + "\n%% ${UUID.randomUUID()}\n"
+
+    private val goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]"
+
+    @Test
+    fun aReboundRowNeverShowsOrTapsThePreviousDiagram() {
+        val view = view()
+        view.setSource(unique(goodA))
+        val shown = ready(view)
+        assertTrue(shown.elements.isNotEmpty())
+        val (ax, ay) = centre(view, shown.elements.first { it.id == "node:A" })
+        assertEquals(listOf("node:A"), tap(view, ax, ay).map { it.id })
+        assertTrue(accessibilityChildren(view) > 0)
+        // Bound to an unrelated message whose diagram is broken: A goes on this frame, before any render.
+        view.setSource(unique("info\n"))
+        assertNull("the previous diagram is gone at once", view.diagram)
+        assertTrue(view.state is MermaidState.Placeholder)
+        assertNull(view.contentDescription)
+        assertEquals(0, accessibilityChildren(view))
+        assertTrue("no tap reaches the previous diagram", tap(view, ax, ay).isEmpty())
+        // Once B has failed, still nothing of A: not behind the error, not read out, not tapped.
+        idleUntil("B failed") { view.state is MermaidState.Failed }
+        val failed = view.state as MermaidState.Failed
+        assertNull(failed.lastGood)
+        assertNull(view.diagram)
+        assertEquals(0, accessibilityChildren(view))
+        assertTrue(tap(view, ax, ay).isEmpty())
+        assertTrue(view.contentDescription.toString().startsWith("Diagram error. MF1001"))
+    }
+
+    @Test
+    fun anEditToAnIncompleteSourceKeepsItsLastGoodDiagram() {
+        val view = view()
+        val source = unique(goodA)
+        view.setSource(source)
+        val good = ready(view)
+        // The text goes on with a statement that is not finished yet: what is drawn stays.
+        val incomplete = "$source  C --> D[\"op"
+        view.setSource(incomplete, false)
+        assertSame(good, view.diagram)
+        idleUntil("the partial diagram") { view.diagram?.isPartial == true }
+        assertTrue(view.state is MermaidState.Ready)
+        val shownBefore = view.diagram!!
+        assertEquals(good.elements.map { it.id }, shownBefore.elements.map { it.id })
+        // The text goes on into an error (past the edge limit): the same content, so A stays behind the error.
+        val tooMany = (0..500).joinToString("") { "  e$it --> f$it\n" }
+        view.setSource("$incomplete\"]\n$tooMany")
+        idleUntil("failed") { view.state is MermaidState.Failed }
+        val failed = view.state as MermaidState.Failed
+        assertEquals(DiagnosticCode.TOO_MANY_EDGES, failed.diagnostics.first { it.severity == com.makeramen.merfolk.core.Severity.ERROR }.code)
+        assertSame("what was on screen stays behind the error", shownBefore, failed.lastGood)
+        val (ax, ay) = centre(view, good.elements.first { it.id == "node:A" })
+        assertEquals(listOf("node:A"), tap(view, ax, ay).map { it.id })
+        assertTrue(accessibilityChildren(view) > 0)
+    }
+
+    @Test
+    fun aContentIdKeepsTheLastGoodDiagramAcrossAnEditInTheMiddle() {
+        val view = view()
+        val source = unique(goodA)
+        view.setSource(source, contentId = "doc-1")
+        val good = ready(view)
+        // An edit in the middle that breaks it: with the id, still the same document.
+        val broken = source.replace("flowchart TD", "flowchar TD")
+        view.setSource(broken, contentId = "doc-1")
+        assertSame(good, view.diagram)
+        idleUntil("failed") { view.state is MermaidState.Failed }
+        assertSame(good, (view.state as MermaidState.Failed).lastGood)
+        // Another id is other content, even with the same text.
+        view.setSource(broken, contentId = "doc-2")
+        assertNull(view.diagram)
+        idleUntil("failed again") { view.state is MermaidState.Failed }
+        assertNull((view.state as MermaidState.Failed).lastGood)
+        assertEquals("doc-2", view.contentId)
+        // Cleared for reuse: nothing at all.
+        view.clear()
+        assertTrue(view.state is MermaidState.Placeholder)
+        assertEquals("", view.source)
+        assertNull(view.contentId)
+    }
+
+    @Test
+    fun theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() {
+        val source = unique(goodA)
+        val first = view()
+        val parses = MermaidDebug.parseCounter.get()
+        first.setSource(source)
+        // setSource returned without parsing: the render parses, off the main thread.
+        assertEquals(parses, MermaidDebug.parseCounter.get())
+        assertTrue(first.state is MermaidState.Placeholder)
+        val drawn = ready(first)
+        assertEquals(1, first.renderCount)
+        // A second row with the same source: from the parse and scene caches, no render at all.
+        val builds = MermaidDebug.sceneBuilds
+        val second = MermaidView(activity)
+        val frame = FrameLayout(activity)
+        frame.addView(second, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(frame)
+        second.setSource(source)
+        second.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        assertTrue("ready in the measure pass: ${second.state}", second.state is MermaidState.Ready)
+        assertEquals(0, second.renderCount)
+        assertEquals(builds, MermaidDebug.sceneBuilds)
+        assertEquals(drawn.elements.map { it.id }, second.diagram!!.elements.map { it.id })
+    }
+
+    @Test
+    fun aRenderPastItsDeadlineFailsWithMF3012() {
+        val view = view()
+        view.limits = RenderLimits(0L, RenderLimits.WORK_BUDGET)
+        view.setSource(unique(goodA))
+        idleUntil("failed") { view.state is MermaidState.Failed }
+        val failed = view.state as MermaidState.Failed
+        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, failed.diagnostics.single().code)
+        assertTrue(failed.message.startsWith("MF3012: Stopped after the render deadline of 0 ms"))
+        // With time again, a new font size (a restart) draws it.
+        view.limits = RenderLimits.DEFAULT
+        view.style = MermaidStyle(fontSize = 15.0)
+        ready(view)
+    }
+
+    @Test
+    fun aTapOnThePinnedParticipantRowHitsTheParticipantNotWhatItCovers() {
+        val messages = (1..40).joinToString("\n") { "  Alice->>Bob: message number $it" }
+        val source = unique("sequenceDiagram\n  participant Alice\n  participant Bob\n$messages")
+        val view = MermaidView(activity)
+        val scroll = ScrollView(activity)
+        scroll.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(scroll, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view.setSource(source)
+        val d = ready(view)
+        assertTrue("a pinned row: ${d.adaptations}", d.hasStickyHeader)
+        val header = d.scene.stickyHeader!!
+        val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.Node }
+        val bob = d.elements.first { it.label.contains("Bob") && it.kind == MermaidElementKind.Node }
+        // Between the two participant boxes, further from both than a tap's tolerance.
+        val between = (alice.left + alice.width + bob.left) / 2
+        assertTrue("a gap between the boxes", bob.left - (alice.left + alice.width) > 2 * 12.0 + 2)
+        val fit = view.diagramFit()!!
+        // The parent scrolls the view's top out of sight: the participant row is pinned at the top of what shows.
+        val bandMiddle = (header.top + header.bottom) / 2
+        var scrolled = 0
+        var gapX = 0f
+        var gapY = 0f
+        for (by in 400..2400 step 37) {
+            scroll.scrollTo(0, by)
+            idle()
+            val y = by + (bandMiddle * fit.scale).toFloat()
+            // Between the two participant boxes, where a message line runs under the pinned row.
+            val behind = d.hitTest(between, fit.toDiagramY(y), 0.0)
+            if (behind != null && behind.kind == MermaidElementKind.Edge) {
+                scrolled = by
+                gapX = fit.toViewX(between)
+                gapY = y
+                break
+            }
+        }
+        assertTrue("found a message under the pinned row", scrolled > 0)
+        // The pinned row covers that message: a tap there hits nothing.
+        val covered = tap(view, gapX, gapY)
+        assertTrue("covered: $covered", covered.isEmpty())
+        // A tap on Alice's pinned box hits Alice.
+        val (aliceX, _) = centre(view, alice)
+        assertEquals(listOf(alice.id), tap(view, aliceX, gapY).map { it.id })
+    }
+
+    @Test
+    fun theZoomAndPanComeBackAfterTheActivityIsRecreated() {
+        val source = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
+        val view = view()
+        view.id = 4242
+        view.adaptation = MermaidAdaptation.AsAuthored
+        view.setSource(source)
+        ready(view)
+        val zoomIn = view.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
+        assertTrue(view.performAccessibilityAction(zoomIn.id, null))
+        looper.idleFor(Duration.ofMillis(400))
+        val zoomed = view.zoomLevel
+        val fit = view.diagramFit()!!
+        val saved = SparseArray<android.os.Parcelable>()
+        view.saveHierarchyState(saved)
+        // A new view for the recreated activity: the same source, then the saved state.
+        val again = view()
+        again.id = 4242
+        again.adaptation = MermaidAdaptation.AsAuthored
+        again.setSource(source)
+        again.restoreHierarchyState(saved)
+        ready(again)
+        assertEquals(zoomed, again.zoomLevel, 1e-6)
+        val back = again.diagramFit()!!
+        assertEquals(fit.offsetX, back.offsetX, 1f)
+        assertEquals(fit.offsetY, back.offsetY, 1f)
+        // Another diagram does not take it.
+        val other = view()
+        other.id = 4242
+        other.setSource(unique(goodA))
+        other.restoreHierarchyState(saved)
+        ready(other)
+        assertFalse(other.zoomLevel > 1.0)
+    }
+
+    @Test
+    fun aZoomedInDiagramDrawsOnlyWhatShows() {
+        val source = unique("flowchart TD\n" + (0 until 40).joinToString("\n") { "  n$it[Node $it] --> n${it + 1}[Node ${it + 1}]" })
+        val view = view()
+        view.setSource(source)
+        val d = ready(view)
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val all = view.drawnOps
+        assertTrue(all > 0)
+        // Zoomed in, a corner of it shows: far fewer ops are drawn.
+        val zoomIn = view.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
+        repeat(3) {
+            view.performAccessibilityAction(zoomIn.id, null)
+            looper.idleFor(Duration.ofMillis(400))
+        }
+        val small = Bitmap.createBitmap(view.width, minOf(view.height, 600), Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(small))
+        assertTrue("${view.drawnOps} of $all ops drawn", view.drawnOps < all / 2)
+        assertTrue(d.elements.size > 40)
+    }
+
+    @Test
+    fun aNamedFontsKeyCannotReadAsAnotherFontsOrAsMoreOfTheFingerprint() {
+        val plain = MermaidFont.Named("Inter", android.graphics.Typeface.DEFAULT)
+        // A name that, spliced in as it was, would have forged the font scale of the fingerprint.
+        val forging = MermaidFont.Named("Inter;fontScale=2.0", android.graphics.Typeface.DEFAULT)
+        assertEquals("named:5:Inter", plain.key)
+        assertEquals("named:19:Inter;fontScale=2.0", forging.key)
+        val a = StaticLayoutTextMeasurer.create(activity, plain).fingerprint
+        val b = StaticLayoutTextMeasurer.create(activity, forging).fingerprint
+        assertTrue(a != b)
+        assertTrue(b.contains("font=named:19:Inter;fontScale=2.0;"))
+        assertEquals(plain, MermaidFont.Named("Inter", android.graphics.Typeface.MONOSPACE))
+    }
+
+    @Test
+    fun theDefaultErrorStaysAFewLinesHoweverLongTheSourceLine() {
+        val view = view()
+        // One very long broken line: the error quotes it.
+        view.setSource(unique("flowchart TD\n  A[\"" + "x".repeat(20_000)))
+        idleUntil("failed") { view.state is MermaidState.Failed && view.height > 0 }
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        assertTrue("${view.errorLines} lines", view.errorLines in 1..4)
+    }
+
+    // The review of the render loop: the deadline counts work only, the shared parse cache keeps
+    // the rows', the saved zoom checks its content when it is put back, out of memory, low memory,
+    // and taps on a Gantt chart's pinned column.
+
+    @Test
+    fun aStreamedReplyDoesNotPushAListRowsParseOutOfTheCache() {
+        val row = unique(goodA)
+        val first = view()
+        first.setSource(row)
+        ready(first)
+        // Another view streams a long reply, each update rendered, then its final text.
+        val reply = view()
+        val sb = StringBuilder("flowchart TD\n")
+        for (i in 0 until 55) {
+            sb.append("  r$i[\"").append("label number $i for a long streamed reply ".repeat(3)).append("\"] --> r${i + 1}\n")
+            reply.setSource(sb.toString(), isComplete = false)
+            val next = "node:r${i + 1}"
+            idleUntil("$next drawn") { reply.diagram?.elements?.any { it.id == next } == true }
+        }
+        reply.setSource(sb.toString(), isComplete = true)
+        ready(reply)
+        // A fresh row with the first source, measured: drawn on its first frame, with no render.
+        val again = MermaidView(activity)
+        val frame = FrameLayout(activity)
+        frame.addView(again, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(frame)
+        again.setSource(row)
+        again.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        assertTrue("ready on the first measure: ${again.state}", again.state is MermaidState.Ready)
+        assertEquals(0, again.renderCount)
+    }
+
+    @Test
+    fun aLayoutThatRanOutOfTimeIsLaidOutAgainWhenTheViewIsBack() {
+        val view = view()
+        // The device is slow once the parse is done: the layout's own time passes the deadline.
+        val slow = java.util.concurrent.atomic.AtomicBoolean(false)
+        val offset = java.util.concurrent.atomic.AtomicLong(0L)
+        view.limits = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, RenderLimits.WORK_BUDGET) {
+            if (slow.get()) offset.addAndGet(3_000_000_000L)
+            System.nanoTime() + offset.get()
+        }
+        // The placeholder with the parse's estimate shows between the parse and the layout.
+        view.onStateChange = { if (it is MermaidState.Placeholder) slow.set(true) }
+        view.setSource(unique(goodA))
+        idleUntil("failed") { view.state is MermaidState.Failed }
+        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, (view.state as MermaidState.Failed).diagnostics.single().code)
+        // Back in a window (a list row scrolled back) with time to spare: laid out again, and drawn.
+        slow.set(false)
+        view.onStateChange = null
+        val parent = view.parent as ViewGroup
+        parent.removeView(view)
+        idle()
+        parent.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        ready(view)
+    }
+
+    @Test
+    fun runningOutOfMemoryAnywhereInARenderFailsItAndTheViewGoesOn() {
+        for (stage in listOf(RenderFaults.PARSE, RenderFaults.LAYOUT, RenderFaults.LOOP)) {
+            val view = view()
+            RenderFaults.inject = { if (it == stage) throw OutOfMemoryError("test") }
+            try {
+                view.setSource(unique(goodA))
+                idleUntil("failed at $stage") { view.state is MermaidState.Failed }
+            } finally {
+                RenderFaults.inject = null
+            }
+            val failed = view.state as MermaidState.Failed
+            assertEquals(stage, DiagnosticCode.INTERNAL_ERROR, failed.diagnostics.single().code)
+            assertEquals("Internal error in merfolk: out of memory", failed.diagnostics.single().message)
+            // The view goes on: the next source draws.
+            view.setSource(unique(goodA))
+            ready(view)
+        }
+    }
+
+    @Test
+    fun lowMemoryEmptiesTheCachesButGoingToTheBackgroundDoesNot() {
+        val source = unique(goodA)
+        val view = view()
+        view.setSource(source)
+        ready(view)
+        assertTrue(RenderPipeline.hasParse(source))
+        @Suppress("DEPRECATION")
+        run {
+            activity.application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+            assertTrue("kept when the UI is hidden", RenderPipeline.hasParse(source))
+            activity.application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+            assertFalse("emptied when memory runs critically low", RenderPipeline.hasParse(source))
+        }
+        // Back in the cache, then the system's low-memory call empties it too.
+        val again = view()
+        again.setSource(source)
+        ready(again)
+        assertTrue(RenderPipeline.hasParse(source))
+        @Suppress("DEPRECATION")
+        activity.application.onLowMemory()
+        assertFalse(RenderPipeline.hasParse(source))
+    }
+
+    @Test
+    fun aSavedZoomIsPutBackOnlyForItsOwnContentWhenTheSourceComesAfterIt() {
+        val source = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
+        val view = view()
+        view.id = 4243
+        view.adaptation = MermaidAdaptation.AsAuthored
+        view.setSource(source)
+        ready(view)
+        val zoomIn = view.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
+        assertTrue(view.performAccessibilityAction(zoomIn.id, null))
+        looper.idleFor(Duration.ofMillis(400))
+        val zoomed = view.zoomLevel
+        assertTrue(zoomed > 1.0)
+        val saved = SparseArray<android.os.Parcelable>()
+        view.saveHierarchyState(saved)
+        // Only a fingerprint of the content is saved, never its text.
+        val bundle = saved[4243] as android.os.Bundle
+        assertTrue(bundle.keySet().none { @Suppress("DEPRECATION") (bundle.get(it) as? String)?.contains("Seven") == true })
+        // The state comes back first, then the host loads another diagram: it starts at the initial fit.
+        val otherSource = unique("flowchart LR\n  P[Uno] --> Q[Dos] --> R[Tres] --> S[Cuatro] --> T[Cinco] --> U[Seis] --> V[Siete]")
+        val pristine = view()
+        pristine.adaptation = MermaidAdaptation.AsAuthored
+        pristine.setSource(otherSource)
+        ready(pristine)
+        val other = view()
+        other.id = 4243
+        other.adaptation = MermaidAdaptation.AsAuthored
+        other.restoreHierarchyState(saved)
+        other.setSource(otherSource)
+        ready(other)
+        assertEquals(pristine.zoomLevel, other.zoomLevel, 1e-9)
+        // The state first, then the same source: the zoom comes back.
+        val same = view()
+        same.id = 4243
+        same.adaptation = MermaidAdaptation.AsAuthored
+        same.restoreHierarchyState(saved)
+        same.setSource(source)
+        ready(same)
+        assertEquals(zoomed, same.zoomLevel, 1e-6)
+    }
+
+    @Test
+    fun aTapOnTheGanttPinnedColumnHitsTheTaskAndTheCornerHitsNothing() {
+        val tasks = (1 until 40).joinToString("\n") { "  Task number $it :t$it, after t${it - 1}, 3d" }
+        val source = unique("gantt\n  dateFormat YYYY-MM-DD\n  section Work\n  Task number 0 :t0, 2024-01-01, 3d\n$tasks")
+        val view = MermaidView(activity)
+        val scroll = ScrollView(activity)
+        scroll.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(scroll, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view.setSource(source)
+        val d = ready(view)
+        assertTrue("a pinned column: ${d.adaptations}", d.hasStickyColumn && d.hasStickyHeader)
+        val column = d.scene.stickyColumn!!
+        val header = d.scene.stickyHeader!!
+        // Scrolled sideways, the task names are pinned to the left of what shows, over the timeline.
+        val right = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT.id
+        repeat(2) { view.performAccessibilityAction(right, null) }
+        idle()
+        val fit = view.diagramFit()!!
+        val dx = StickyPin.shift(column.left, column.right, d.scene.width, fit.offsetX, fit.scale, 0f)
+        assertTrue("the column is pinned: $dx", dx > 0f)
+        // A task's name in the column, below the header.
+        val task = d.elements.first { it.top > header.bottom && it.left <= column.right && it.left + it.width >= column.left && it.label.contains("Task number 7") }
+        val cx = (maxOf(task.left, column.left) + minOf(task.left + task.width, column.right)) / 2
+        val cy = task.top + task.height / 2
+        val expected = d.hitTest(cx, cy, 0.0)
+        assertNotNull(expected)
+        val x = fit.toViewX(cx + dx) + view.paddingLeft
+        val y = fit.toViewY(cy) + view.paddingTop
+        assertEquals(listOf(expected!!.id), tap(view, x, y).map { it.id })
+        // The parent scrolls the header out of its place too: it is pinned at the top, and the corner
+        // where it meets the column hits nothing.
+        scroll.scrollTo(0, (fit.toViewY(header.bottom) + 200).toInt())
+        idle()
+        val visibleTop = scroll.scrollY.toFloat() - view.top
+        val dy = StickyPin.shift(header.top, header.bottom, d.scene.height, fit.offsetY, fit.scale, visibleTop)
+        assertTrue("the header is pinned: $dy", dy > 0f)
+        val bandY = fit.toViewY(header.top + dy + (header.bottom - header.top) / 2) + view.paddingTop
+        // The pinned header covers task rows: a tap on it, right of the column, never hits the task beneath.
+        val bandX = fit.toViewX(column.right + dx) + 120f
+        val beneath = d.hitTest(fit.toDiagramX(bandX - view.paddingLeft), fit.toDiagramY(bandY - view.paddingTop), 0.0)
+        assertTrue("a task beneath: $beneath", beneath?.id?.startsWith("task:") == true)
+        assertTrue(tap(view, bandX, bandY).none { it.id.startsWith("task:") })
+        val cornerY = bandY
+        val cornerX = fit.toViewX(column.left + dx + (column.right - column.left) / 2) + view.paddingLeft
+        assertTrue("corner: ${tap(view, cornerX, cornerY)}", tap(view, cornerX, cornerY).isEmpty())
+    }
+}

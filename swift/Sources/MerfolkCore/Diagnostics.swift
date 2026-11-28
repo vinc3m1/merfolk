@@ -118,6 +118,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// 1,999 and `…`. A warning, in both modes; the model keeps the whole text.
     public static let labelTooLong = DiagnosticCode("MF3011")
 
+    /// A view stopped a render that ran past its deadline (wall time, set by the view; the core never
+    /// reads a clock). Nothing is drawn and nothing is cached; a later render may finish.
+    public static let deadlineExceeded = DiagnosticCode("MF3012")
+
     /// A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored.
     public static let invalidThemeColor = DiagnosticCode("MF4001")
 
@@ -134,6 +138,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, ignoredConfig, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers, labelTooLong,
+        deadlineExceeded,
         invalidThemeColor, invalidStyleValue, internalError,
     ] + Families.familyCodes
 

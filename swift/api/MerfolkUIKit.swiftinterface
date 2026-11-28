@@ -233,6 +233,7 @@ public struct DiagramFit : Swift::Hashable, Swift::Sendable {
   public let offsetY: CoreFoundation::CGFloat
   public func toDiagram(_ point: CoreFoundation::CGPoint) -> CoreFoundation::CGPoint
   public func toView(_ rect: CoreFoundation::CGRect) -> CoreFoundation::CGRect
+  public func hitTest(_ diagram: MerfolkUIKit::MermaidDiagram, at point: CoreFoundation::CGPoint, tolerance: CoreFoundation::CGFloat, visibleLeft: CoreFoundation::CGFloat, visibleTop: CoreFoundation::CGFloat) -> MerfolkUIKit::MermaidElement?
   public static func of(width: Swift::Double, height: Swift::Double, in bounds: CoreFoundation::CGSize) -> MerfolkUIKit::DiagramFit
   public static func desiredSize(width: Swift::Double, height: Swift::Double, maxWidth: CoreFoundation::CGFloat?) -> CoreFoundation::CGSize
   public static func == (a: MerfolkUIKit::DiagramFit, b: MerfolkUIKit::DiagramFit) -> Swift::Bool
@@ -320,7 +321,7 @@ public struct MermaidRequest : Swift::Sendable, Swift::CustomStringConvertible {
     get
   }
 }
-final public class MermaidStream {
+final public class MermaidStream : @unchecked Swift::Sendable {
   final public var current: MerfolkUIKit::MermaidRequest? {
     get
   }
@@ -473,6 +474,9 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor final public var isComplete: Swift::Bool {
     get
   }
+  @_Concurrency::MainActor final public var contentID: Swift::AnyHashable? {
+    get
+  }
   @_Concurrency::MainActor final public var renderCount: Swift::Int {
     get
   }
@@ -484,7 +488,10 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   }
   @_Concurrency::MainActor @objc override dynamic public init(frame: CoreFoundation::CGRect)
   @_Concurrency::MainActor @objc required dynamic public init?(coder: Foundation::NSCoder)
-  @_Concurrency::MainActor final public func setSource(_ source: Swift::String, isComplete: Swift::Bool = true)
+  @available(iOS, introduced: 16.0, deprecated: 17.0, message: "iOS 17 registers for the traits instead")
+  @_Concurrency::MainActor @objc override final public func traitCollectionDidChange(_ previous: UIKit::UITraitCollection?)
+  @_Concurrency::MainActor final public func setSource(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil)
+  @_Concurrency::MainActor final public func clear()
   @_Concurrency::MainActor final public func diagramFit() -> MerfolkUIKit::DiagramFit?
   @_Concurrency::MainActor final public func setZoomScale(_ scale: CoreFoundation::CGFloat, animated: Swift::Bool)
   @_Concurrency::MainActor final public var isTransformed: Swift::Bool {
@@ -504,7 +511,6 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   }
   @_Concurrency::MainActor @objc override final public func sizeThatFits(_ size: CoreFoundation::CGSize) -> CoreFoundation::CGSize
   @_Concurrency::MainActor @objc override final public func layoutSubviews()
-  @_Concurrency::MainActor @objc override final public func draw(_ rect: CoreFoundation::CGRect)
   @_Concurrency::MainActor final public func element(at point: CoreFoundation::CGPoint, tolerance: CoreFoundation::CGFloat) -> MerfolkUIKit::MermaidElement?
   @_Concurrency::MainActor @objc override final public var accessibilityElements: [Any]? {
     @objc get

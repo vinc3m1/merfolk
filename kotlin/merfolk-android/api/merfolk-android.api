@@ -9,6 +9,7 @@ public final class com/makeramen/merfolk/android/DiagramFit {
 	public final fun getScale ()F
 	public final fun getZoom ()F
 	public final fun hitTest (Lcom/makeramen/merfolk/android/MermaidDiagram;FFF)Lcom/makeramen/merfolk/android/MermaidElement;
+	public final fun hitTest (Lcom/makeramen/merfolk/android/MermaidDiagram;FFFFF)Lcom/makeramen/merfolk/android/MermaidElement;
 	public static final fun of (DDFII)Lcom/makeramen/merfolk/android/DiagramFit;
 	public final fun toDiagramX (F)D
 	public final fun toDiagramY (F)D
@@ -244,6 +245,37 @@ public final class com/makeramen/merfolk/android/MermaidLayoutTarget$Companion {
 	public static synthetic fun of$default (Lcom/makeramen/merfolk/android/MermaidLayoutTarget$Companion;DLcom/makeramen/merfolk/android/MermaidAdaptation;DILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 }
 
+public final class com/makeramen/merfolk/android/MermaidRenderLoop {
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidRenderLoop$Companion;
+	public fun <init> (Lcom/makeramen/merfolk/android/MermaidRenderLoop$Host;)V
+	public final fun attach ()V
+	public final fun cancel ()V
+	public final fun clear ()V
+	public final fun getContentId ()Ljava/lang/Object;
+	public final fun getRenderCount ()I
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getState ()Lcom/makeramen/merfolk/android/MermaidState;
+	public final fun isComplete ()Z
+	public static final fun isNewContent (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)Z
+	public final fun renderFailed ()V
+	public final fun restart ()V
+	public final fun setSource (Ljava/lang/String;ZLjava/lang/Object;)Z
+	public final fun submit ()V
+}
+
+public final class com/makeramen/merfolk/android/MermaidRenderLoop$Companion {
+	public final fun isNewContent (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)Z
+}
+
+public abstract interface class com/makeramen/merfolk/android/MermaidRenderLoop$Host {
+	public abstract fun contentChanged ()V
+	public abstract fun getMeasurer ()Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+	public abstract fun getStyle ()Lcom/makeramen/merfolk/android/MermaidStyle;
+	public abstract fun launch (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/Job;
+	public abstract fun stateChanged (Lcom/makeramen/merfolk/android/MermaidState;)V
+	public abstract fun target ()Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
+}
+
 public final class com/makeramen/merfolk/android/MermaidRendering {
 	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidRendering;
 	public static final fun peek (Lcom/makeramen/merfolk/android/MermaidRequest;Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidState;)Lcom/makeramen/merfolk/android/MermaidState;
@@ -395,11 +427,13 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun canScrollHorizontally (I)Z
 	public fun canScrollVertically (I)Z
+	public final fun clear ()V
 	public fun computeScroll ()V
 	public final fun diagramFit ()Lcom/makeramen/merfolk/android/DiagramFit;
 	public fun dispatchKeyEvent (Landroid/view/KeyEvent;)Z
 	public fun draw (Landroid/graphics/Canvas;)V
 	public final fun getAdaptation ()Lcom/makeramen/merfolk/android/MermaidAdaptation;
+	public final fun getContentId ()Ljava/lang/Object;
 	public final fun getDiagram ()Lcom/makeramen/merfolk/android/MermaidDiagram;
 	public final fun getDrawCount ()I
 	public final fun getNow ()Ljava/lang/Long;
@@ -423,7 +457,8 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
 	public final fun setSource (Ljava/lang/String;)V
 	public final fun setSource (Ljava/lang/String;Z)V
-	public static synthetic fun setSource$default (Lcom/makeramen/merfolk/android/MermaidView;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun setSource (Ljava/lang/String;ZLjava/lang/Object;)V
+	public static synthetic fun setSource$default (Lcom/makeramen/merfolk/android/MermaidView;Ljava/lang/String;ZLjava/lang/Object;ILjava/lang/Object;)V
 	public final fun setStyle (Lcom/makeramen/merfolk/android/MermaidStyle;)V
 	public final fun setTapToleranceDp (F)V
 	public final fun setZoom (Lcom/makeramen/merfolk/android/MermaidZoom;)V

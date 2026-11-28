@@ -79,8 +79,9 @@ top-down tree at its root.
 
 **Keeping the transform.** Until the first gesture, any change (a streamed diagram that grows, a new
 view size, rotation) re-places the initial fit. After a gesture, the zoom and pan are kept, clamped
-to the new bounds. A source that does not start with the previous source (a recycled list row, a
-different chart) resets to the initial fit; streaming text that only grows does not. The Compose
+to the new bounds. New content resets to the initial fit: a new content id, or with none a source
+that does not start with the previous source (a recycled list row, a different chart); streaming
+text that only grows does not, and with an id neither does an edit in the middle. The Compose
 `Mermaid(state)` overload has no source: call `resetZoom()` on its viewport state, or with the
 default state wrap it in `key()`, to reset. A failed render that keeps the last good diagram keeps
 the transform too.

@@ -10,6 +10,16 @@ struct MermaidStyleTests {
         style.palette(dark: dark).color(token)?.hex()
     }
 
+    @Test func aNamedFontsKeyCannotReadAsAnotherFontsOrAsMoreOfTheFingerprint() {
+        // A name that, spliced in as it was, would have forged the category of the fingerprint.
+        #expect(MermaidFont.named("Inter").key == "named:5:Inter")
+        #expect(MermaidFont.named("Inter;category=X").key == "named:16:Inter;category=X")
+        let a = CoreTextMeasurer(font: .named("Inter"), contentSizeCategory: .large, locale: Locale(identifier: "en_US")).fingerprint
+        let b = CoreTextMeasurer(font: .named("Inter;category=X"), contentSizeCategory: .large, locale: Locale(identifier: "en_US")).fingerprint
+        #expect(a != b)
+        #expect(b.contains("font=named:16:Inter;category=X;"))
+    }
+
     @Test func noColoursDrawWithNeoLite() {
         let style = MermaidStyle()
         #expect(style.palette(dark: false) == Theme.neoLite.light)

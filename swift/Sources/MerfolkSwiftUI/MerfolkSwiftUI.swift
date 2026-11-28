@@ -45,6 +45,7 @@ import UIKit
 public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let source: String
     private let isComplete: Bool
+    private let contentID: AnyHashable?
     private let placeholder: ((Double) -> Placeholder)?
     private let error: ((MermaidState) -> ErrorContent)?
     private let viewportState: MermaidViewportState?
@@ -62,16 +63,21 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @State private var state: MermaidState = .placeholder(estimate: .zero)
 
     /// A diagram with custom placeholder and error views. `viewport` reads and sets its zoom from
-    /// code; by default the view keeps its own.
+    /// code; by default the view keeps its own. `contentID` says which piece of content `source` is (a
+    /// chat message's id, a document's), as for ``MermaidUIView/setSource(_:isComplete:contentID:)``:
+    /// the last good diagram is kept behind an error only within one content; with none, a source that
+    /// does not continue the previous one is new content.
     public init(
         _ source: String,
         isComplete: Bool = true,
+        contentID: AnyHashable? = nil,
         viewport: MermaidViewportState? = nil,
         @ViewBuilder placeholder: @escaping (_ estimatedHeight: Double) -> Placeholder,
         @ViewBuilder error: @escaping (_ failed: MermaidState) -> ErrorContent
     ) {
         self.source = source
         self.isComplete = isComplete
+        self.contentID = contentID
         self.viewportState = viewport
         self.placeholder = placeholder
         self.error = error
@@ -90,6 +96,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
         MermaidRepresentable(
             source: source,
             isComplete: isComplete,
+            contentID: contentID,
             style: resolvedStyle,
             contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
             tapTolerance: tapTolerance,
@@ -147,10 +154,11 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
 extension MermaidView where Placeholder == EmptyView, ErrorContent == EmptyView {
     /// A diagram with the default placeholder (empty space of the estimated height) and the
     /// default error message. `viewport` reads and sets its zoom from code; by default the view
-    /// keeps its own.
-    public init(_ source: String, isComplete: Bool = true, viewport: MermaidViewportState? = nil) {
+    /// keeps its own. `contentID` as for ``init(_:isComplete:contentID:viewport:placeholder:error:)``.
+    public init(_ source: String, isComplete: Bool = true, contentID: AnyHashable? = nil, viewport: MermaidViewportState? = nil) {
         self.source = source
         self.isComplete = isComplete
+        self.contentID = contentID
         self.viewportState = viewport
         self.placeholder = nil
         self.error = nil
@@ -333,6 +341,7 @@ extension EnvironmentValues {
 private struct MermaidRepresentable: UIViewRepresentable {
     let source: String
     let isComplete: Bool
+    let contentID: AnyHashable?
     let style: MermaidStyle
     let contentSizeCategory: UIContentSizeCategory
     let tapTolerance: CGFloat
@@ -393,7 +402,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.onStateChange = { [weak view] _ in
             if let view { report(view) }
         }
-        view.setSource(source, isComplete: isComplete)
+        view.setSource(source, isComplete: isComplete, contentID: contentID)
         // After the source, so a waiting zoom or snapshot is not dropped as belonging to an older one.
         if coordinator.viewportState !== viewportState {
             coordinator.viewportState?.detach(view)
@@ -456,9 +465,10 @@ public final class MermaidViewportState: ObservableObject {
     private weak var view: MermaidUIView?
     private var pendingRestore: MermaidViewportSnapshot?
     private var pendingZoom: CGFloat?
-    /// The source of the view last detached: a new view (a list row made again) gets the zoom back
-    /// only if its source continues this one, as a new source resets the zoom.
+    /// The source and content id of the view last detached: a new view (a list row made again) gets
+    /// the zoom back only for the same content, as new content resets the zoom.
     private var detachedSource: String?
+    private var detachedContentID: AnyHashable?
 
     /// A state at the initial fit, or one that puts `snapshot` back once the diagram is on screen.
     /// A snapshot whose scale is not above 0 or whose centre is not finite is dropped.
@@ -508,7 +518,7 @@ public final class MermaidViewportState: ObservableObject {
             // Delivered on a later turn of the run loop than the view update, so it may publish.
             self?.viewport = viewport
         }
-        if let old = detachedSource, !view.source.utf16.starts(with: old.utf16) { pendingRestore = nil }
+        if let old = detachedSource, MermaidUIView.isNewContent(old, detachedContentID, view.source, view.contentID) { pendingRestore = nil }
         if let snapshot = pendingRestore { view.restoreViewport(snapshot) }
         if let scale = pendingZoom { view.setZoomScale(scale, animated: false) }
         pendingRestore = nil
@@ -524,6 +534,7 @@ public final class MermaidViewportState: ObservableObject {
         if let snapshot = view.viewportSnapshot {
             pendingRestore = snapshot
             detachedSource = view.source
+            detachedContentID = view.contentID
         }
     }
 }

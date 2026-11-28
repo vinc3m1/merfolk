@@ -442,6 +442,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode {
 public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getALL ()Ljava/util/List;
 	public final fun getCANCELLED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getDEADLINE_EXCEEDED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getIGNORED_CONFIG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINTERNAL_ERROR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_DIRECTION ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -2332,7 +2333,8 @@ public final class com/makeramen/merfolk/core/StreamStep$Unchanged : com/makeram
 public final class com/makeramen/merfolk/core/StreamingSession {
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/core/Merfolk;)V
-	public synthetic fun <init> (Lcom/makeramen/merfolk/core/Merfolk;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/Merfolk;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/Merfolk;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCurrent ()Lcom/makeramen/merfolk/core/StreamRequest;
 	public final fun getMerfolk ()Lcom/makeramen/merfolk/core/Merfolk;
 	public final fun reset ()V

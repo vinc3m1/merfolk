@@ -53,6 +53,8 @@ kotlin {
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
         // Kotlin warns that 2.1 is deprecated; it is the floor on purpose (kotlin-floor).
         freeCompilerArgs.add("-Xsuppress-version-warnings")
+        // The render loop it shares with MermaidView (MermaidRenderLoop) is merfolk-android's internal tier.
+        optIn.add("com.makeramen.merfolk.core.MerfolkInternal")
     }
 }
 

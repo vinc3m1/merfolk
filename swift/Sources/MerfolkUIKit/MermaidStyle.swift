@@ -19,11 +19,13 @@ public enum MermaidFont: Hashable, Sendable {
     /// A font by PostScript or family name. Equal names are assumed to measure the same.
     case named(String)
 
-    /// Identifies the font in the measurer fingerprint and so in the scene cache key.
+    /// Identifies the font in the measurer fingerprint and so in the scene cache key. A name's key
+    /// carries its length (in UTF-16 code units, as on Android), so no name can read as another font's
+    /// key or as more of the fingerprint (a name with `;` in it).
     public var key: String {
         switch self {
         case .system: "system"
-        case .named(let name): "named:\(name)"
+        case .named(let name): "named:\(name.utf16.count):\(name)"
         }
     }
 }

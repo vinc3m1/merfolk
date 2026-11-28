@@ -1019,11 +1019,7 @@ enum SceneEr {
     }
 
     /// `s` as read aloud: as drawn (``display(_:_:)``), on one line.
-    private static func speakable(_ s: String, _ generics: Bool) -> String {
-        var out: [UInt16] = []
-        for c in display(s, generics).text.utf16 { out.append(c == ch("\n") ? ch(" ") : c) }
-        return utf16String(out)
-    }
+    private static func speakable(_ s: String, _ generics: Bool) -> String { LabelText.oneLine(display(s, generics).text) }
 
     private static func literal(_ color: Rgba?) -> ColorRef? { color.map { ColorRef.literal($0) } }
 

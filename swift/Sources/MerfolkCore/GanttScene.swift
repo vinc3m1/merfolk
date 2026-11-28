@@ -479,8 +479,7 @@ enum GanttScene {
             // stand outside the band.
             let row = c < g.sectionRows.count ? g.sectionRows[c] : Box(0, 0, 0, 0)
             let b = sectionBounds[c]
-            let broken = Array(MermaidLexing.breakLines(categories[c]).utf16).map { $0 == ch("\n") ? ch(" ") : $0 }
-            let name = utf16String(MermaidLexing.jsTrim(broken))
+            let name = MermaidLexing.jsTrim(LabelText.oneLine(MermaidLexing.breakLines(categories[c])))
             let index = firstSection[Array(categories[c].utf16)] ?? -1
             let first = max(firstTaskOfSection[c], 0)
             let range = index >= 0 && index < model.sectionRanges.count ? model.sectionRanges[index] : tasks[first].range

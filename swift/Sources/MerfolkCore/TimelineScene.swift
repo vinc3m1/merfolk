@@ -665,9 +665,7 @@ enum TimelineScene {
         )
     }
 
-    private static func speakable(_ s: String) -> String {
-        utf16String(Array(display(s).utf16).map { $0 == ch("\n") ? ch(" ") : $0 })
-    }
+    private static func speakable(_ s: String) -> String { LabelText.oneLine(display(s)) }
 
     private static func mn(_ a: Double, _ b: Double) -> Double { a < b ? a : b }
 

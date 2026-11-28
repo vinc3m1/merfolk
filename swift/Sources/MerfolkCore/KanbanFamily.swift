@@ -52,9 +52,6 @@ enum KanbanFamily {
 
     /// A kanban board has no direction; never called.
     static func withDirection(_ model: KanbanModel, _ direction: FlowDirection) -> KanbanModel { model }
-
-    /// `s` on one line, for messages: each line break as a space.
-    static func oneLine(_ s: String) -> String { utf16String(Array(s.utf16).map { $0 == ch("\n") ? ch(" ") : $0 }) }
 }
 
 /// The `kanban:` settings merfolk draws with: `sectionWidth` (a column's width) and `ticketBaseUrl` (a

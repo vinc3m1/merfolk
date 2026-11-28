@@ -49,9 +49,6 @@ enum MindmapFamily {
 
     /// A mindmap has no direction; never called.
     static func withDirection(_ model: MindmapModel, _ direction: FlowDirection) -> MindmapModel { model }
-
-    /// `s` on one line, for messages: each line break as a space.
-    static func oneLine(_ s: [UInt16]) -> [UInt16] { s.map { $0 == ch("\n") ? ch(" ") : $0 } }
 }
 
 /// The `mindmap:` settings merfolk draws with: `maxNodeWidth` (where labels wrap) and `colorBy`

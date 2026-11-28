@@ -700,10 +700,7 @@ enum BlockScene {
     }
 
     /// A label read out: line breaks as spaces, trimmed.
-    private static func speakable(_ s: String) -> String {
-        let units = Array(MermaidLexing.breakLines(s).utf16).map { $0 == ch("\n") ? ch(" ") : $0 }
-        return utf16String(MermaidLexing.jsTrim(units))
-    }
+    private static func speakable(_ s: String) -> String { MermaidLexing.jsTrim(LabelText.oneLine(MermaidLexing.breakLines(s))) }
 
     private static func paintOf(_ color: Rgba?, _ token: String) -> ColorRef? {
         guard let color else { return .token(token) }

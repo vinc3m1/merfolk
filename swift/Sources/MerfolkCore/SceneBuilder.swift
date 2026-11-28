@@ -207,7 +207,7 @@ package enum SceneBuilder {
                 boundsPoints.append(Point(label.x + label.width, label.y + label.height))
             }
             var spoken = endLabel(model, from) + " to " + endLabel(model, to) + markWords(edge)
-            if let edgeLabel = edge.label { spoken = spoken + ": " + speakable(edgeLabel) }
+            if let edgeLabel = edge.label { spoken = spoken + ": " + LabelText.oneLine(edgeLabel) }
             edgeElements.append(
                 SceneElement(
                     edge.elementId, .edge, boundsOf(boundsPoints),
@@ -246,7 +246,7 @@ package enum SceneBuilder {
                 nodeElements.append(
                     SceneElement(
                         node.elementId, .node, Box(x, y, placed.width, placed.height), hitShape, nil,
-                        speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range
+                        LabelText.oneLine(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range
                     )
                 )
                 continue
@@ -279,7 +279,7 @@ package enum SceneBuilder {
             nodeElements.append(
                 SceneElement(
                     node.elementId, .node, Box(x, y, placed.width, placed.height), hit, nil,
-                    speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                    LabelText.oneLine(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
                     click: node.click, tooltip: node.tooltip
                 )
             )
@@ -292,7 +292,7 @@ package enum SceneBuilder {
             clusterElements.append(
                 SceneElement(
                     cluster.elementId, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil,
-                    speakable(cluster.title), reading[nn + j], parentId(model, cluster.parent, clusterIndex), cluster.range
+                    LabelText.oneLine(cluster.title), reading[nn + j], parentId(model, cluster.parent, clusterIndex), cluster.range
                 )
             )
         }
@@ -843,19 +843,12 @@ package enum SceneBuilder {
     /// What an edge end is read as: a node's label or a cluster's title.
     private static func endLabel(_ model: FlowchartModel, _ end: Int) -> String {
         if end < 0 { return "" }
-        if end < model.nodes.count { return speakable(model.nodes[end].label) }
-        return speakable(model.clusters[end - model.nodes.count].title)
+        if end < model.nodes.count { return LabelText.oneLine(model.nodes[end].label) }
+        return LabelText.oneLine(model.clusters[end - model.nodes.count].title)
     }
 
     private static func parentId(_ model: FlowchartModel, _ parent: String?, _ clusterIndex: [[UInt16]: Int]) -> String? {
         guard let parent, let j = clusterIndex[Array(parent.utf16)] else { return nil }
         return model.clusters[j].elementId
-    }
-
-    /// Line breaks read as spaces. Works on scalars: a `Character` holding `\r\n` is not `\n`.
-    private static func speakable(_ label: String) -> String {
-        var out = String.UnicodeScalarView()
-        for scalar in label.unicodeScalars { out.append(scalar == "\n" ? " " : scalar) }
-        return String(out)
     }
 }

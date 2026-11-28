@@ -219,9 +219,7 @@ enum JourneyScene {
     }
 
     /// The text drawn for `s`: Mermaid's legend replaces `<br>` with a space.
-    private static func legendText(_ s: String) -> String {
-        utf16String(Array(MermaidLexing.breakLines(s).utf16).map { $0 == ch("\n") ? ch(" ") : $0 })
-    }
+    private static func legendText(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }
 
     /// drawActorLegend's lines for `person`: whole when it fits 360, else wrapped at spaces, long words cut with `-`.
     private static func legendLines(_ person: String, _ measure: Measure, _ size: Double) throws -> [String] {

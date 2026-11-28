@@ -158,7 +158,7 @@ enum GanttLayout {
     /// (`title    Plan` is drawn as `Plan`); nil when nothing is left. The model keeps the source's text.
     static func shownTitle(_ model: GanttModel) -> String? {
         guard let title = model.diagramTitle else { return nil }
-        let shown = PieScene.displayText(title)
+        let shown = LabelText.displayText(title)
         return shown.isEmpty ? nil : shown
     }
 

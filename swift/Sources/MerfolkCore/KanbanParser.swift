@@ -405,7 +405,7 @@ final class KanbanParser {
         if let wrong = misplaced {
             ctx.problem(
                 KanbanFamily.cardWithoutColumn,
-                "'\(ctx.quote(Array(KanbanFamily.oneLine(wrong).utf16)))' is indented less than the first column, so Mermaid rejects the nodes after it",
+                "'\(ctx.quote(Array(LabelText.oneLine(wrong).utf16)))' is indented less than the first column, so Mermaid rejects the nodes after it",
                 nodeStart, nodeEnd
             )
             if ctx.stopped { return false }

@@ -192,23 +192,6 @@ enum PieScene {
 
     private static func tok(_ name: String) -> ColorRef { .token(name) }
 
-    /// CSS's white space handling for SVG text: runs of white space as one space, none at either end.
-    static func displayText(_ s: String) -> String {
-        var out: [UInt16] = []
-        out.reserveCapacity(s.utf16.count)
-        var pending = false
-        for c in s.utf16 {
-            if c == ch(" ") || c == ch("\t") || c == ch("\n") || c == ch("\r") || c == 0x0C {
-                pending = !out.isEmpty
-                continue
-            }
-            if pending { out.append(ch(" ")) }
-            pending = false
-            out.append(c)
-        }
-        return utf16String(out)
-    }
-
     /// JavaScript's `x.toFixed(0)` for a percentage: half rounds up, `NaN` and infinities as String() writes them.
     static func toFixed0(_ x: Double) -> String {
         if x.isNaN { return "NaN" }
@@ -359,13 +342,13 @@ enum PieScene {
         requests.reserveCapacity(model.sections.count + arcs.count + 1)
         var legendTexts: [String] = []
         for s in model.sections {
-            let label = displayText(s.label)
+            let label = LabelText.displayText(s.label)
             let text = model.showData ? label + " [" + JsNumber.string(s.value) + "]" : label
             legendTexts.append(text)
             requests.append(TextRequest(text, size: st.legendSize))
         }
         for a in arcs { requests.append(TextRequest(percent(model.sections[a.index].value, sum) + "%", size: st.sectionSize)) }
-        let title = model.drawnTitle.map { displayText($0) } ?? ""
+        let title = model.drawnTitle.map { LabelText.displayText($0) } ?? ""
         requests.append(TextRequest(title, size: st.titleSize))
         if !control.charge(requests.count) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var fallback = false
@@ -529,7 +512,7 @@ enum PieScene {
             let shape = sliceShapes[k]
             let bounds = sliceBox.map { movedBox($0, dx, dy) } ?? legend
             let hit = shape.map { movedShape($0, dx, dy) } ?? .roundedRect(HitShape.RoundedRect(legend, 0.0))
-            let spoken = displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
+            let spoken = LabelText.displayText(section.label) + ", " + percent(section.value, sum) + "% (" + JsNumber.string(section.value) + ")"
             elements.append(SceneElement(section.elementId, .node, bounds, hit, legend, spoken, k, nil, section.range))
         }
 
@@ -691,11 +674,11 @@ enum PieScene {
         var widths = [Double](repeating: 0.0, count: model.sections.count)
         for k in model.sections.indices {
             let s = model.sections[k]
-            var chars = displayText(s.label).utf16.count
+            var chars = LabelText.displayText(s.label).utf16.count
             if model.showData { chars += 3 + JsNumber.string(s.value).utf16.count }
             widths[k] = Double(chars) * st.legendSize * 0.6
         }
-        let title = model.drawnTitle.map { displayText($0) } ?? ""
+        let title = model.drawnTitle.map { LabelText.displayText($0) } ?? ""
         let titleWidth = Double(title.utf16.count) * st.titleSize * 0.6
         let p = plan(model, widths, titleWidth, st.legendSize, viewport, policy)
         let g = geometry(p.position, widths, titleWidth)

@@ -250,11 +250,7 @@ enum C4Scene {
     // MARK: Texts
 
     /// A text as Mermaid's SVG shows it: `<br>` breaks lines; a line break in the text is a space.
-    private static func shown(_ s: String) -> String {
-        var u = Array(s.utf16)
-        for k in u.indices where u[k] == ch("\n") { u[k] = ch(" ") }
-        return MermaidLexing.breakLines(utf16String(u))
-    }
+    private static func shown(_ s: String) -> String { MermaidLexing.breakLines(LabelText.oneLine(s)) }
 
     /// An element's label lines: the name, the type line, the description (each only when not empty).
     private static func sections(_ e: C4Element) -> [String] {
@@ -1778,7 +1774,7 @@ enum C4Scene {
         if !e.label.isEmpty { sb += ": " + e.label }
         if let techn = e.techn, !techn.isEmpty { sb += " [" + techn + "]" }
         if let descr = e.descr, !descr.isEmpty { sb += ". " + descr }
-        return spaced(MermaidLexing.breakLines(sb))
+        return LabelText.oneLine(MermaidLexing.breakLines(sb))
     }
 
     private static func boundarySpoken(_ b: C4Boundary) -> String {
@@ -1786,7 +1782,7 @@ enum C4Scene {
         if !b.label.isEmpty { sb += ": " + b.label }
         if let type = b.type, !type.isEmpty { sb += " [" + type + "]" }
         if let descr = b.descr, !descr.isEmpty { sb += ". " + descr }
-        return spaced(MermaidLexing.breakLines(sb))
+        return LabelText.oneLine(MermaidLexing.breakLines(sb))
     }
 
     private static func relSpoken(_ model: C4Model, _ rel: C4Rel, _ k: Int) -> String {
@@ -1799,14 +1795,7 @@ enum C4Scene {
         sb += from + (rel.type == "birel" ? " and " : " to ") + to
         if !rel.label.isEmpty { sb += ": " + rel.label }
         if let techn = rel.techn, !techn.isEmpty { sb += " [" + techn + "]" }
-        return spaced(MermaidLexing.breakLines(sb))
-    }
-
-    /// Line breaks as spaces.
-    private static func spaced(_ s: String) -> String {
-        var u = Array(s.utf16)
-        for k in u.indices where u[k] == ch("\n") { u[k] = ch(" ") }
-        return utf16String(u)
+        return LabelText.oneLine(MermaidLexing.breakLines(sb))
     }
 
     /// What a relationship end is called: the element's or boundary's label, else its alias.

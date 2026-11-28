@@ -506,9 +506,9 @@ On 2026-11-27:
 
 | Artifact | Bytes |
 |---|---|
-| `merfolk-core` jar | 2,528,470 (5,311,685 of classes) |
-| `merfolk-android` AAR | 210,809 (477,743 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30) |
-| `merfolk-compose` AAR | 74,144 (202,258 of classes) |
+| `merfolk-core` jar | 2,578,369 (5,425,215 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28) |
+| `merfolk-android` AAR | 238,534 (543,202 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28) |
+| `merfolk-compose` AAR | 77,480 (213,573 of classes) |
 | iOS app growth with `MerfolkCore` (Xcode 27.2) | 4,838,712 |
 | with `MerfolkUIKit` (and the core) | 5,230,936 |
 | with `MerfolkSwiftUI` (and both) | 5,323,672 |

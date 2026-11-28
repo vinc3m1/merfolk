@@ -1,8 +1,8 @@
 # Bytes of merfolk's published Android artifacts (tools/size/android-size.py).
 toolchain	Kotlin 2.4.21, Android Gradle plugin 9.5.1
-merfolk-core.jar	2528470
-merfolk-core.jar classes (uncompressed)	5311685
-merfolk-android.aar	210809
-merfolk-android.aar classes (uncompressed)	477743
-merfolk-compose.aar	74144
-merfolk-compose.aar classes (uncompressed)	202258
+merfolk-core.jar	2578369
+merfolk-core.jar classes (uncompressed)	5425215
+merfolk-android.aar	238534
+merfolk-android.aar classes (uncompressed)	543202
+merfolk-compose.aar	77480
+merfolk-compose.aar classes (uncompressed)	213573

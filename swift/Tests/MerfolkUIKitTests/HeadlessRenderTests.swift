@@ -19,8 +19,8 @@ final class SlowMeasurer: TextMeasurer {
     private let milliseconds: UInt64
     private let holdAt: Int
     private let released = DispatchSemaphore(value: 0)
-    /// The measures so far, when the first one started, and when the one held started.
-    private let counter = OSAllocatedUnfairLock(initialState: (calls: 0, first: UInt64(0), held: UInt64(0)))
+    /// The measures so far, and whether the one at `holdAt` has started.
+    private let counter = OSAllocatedUnfairLock(initialState: (calls: 0, held: false))
 
     init(_ milliseconds: UInt64, _ name: String, holdAt: Int = 0) {
         self.milliseconds = milliseconds
@@ -31,29 +31,19 @@ final class SlowMeasurer: TextMeasurer {
     var calls: Int { counter.withLock { $0.calls } }
 
     /// True once the measure `holdAt` waits for ``release()``.
-    var isHeld: Bool { counter.withLock { $0.held != 0 } }
+    var isHeld: Bool { counter.withLock { $0.held } }
 
-    /// Lets the measure held go on (and any later one at `holdAt`, which there is not).
+    /// Lets the measure held go on.
     func release() { released.signal() }
 
-    /// How long the rest of a render of `total` measures would take uncancelled, in milliseconds: the
-    /// measures left at the pace of those before the one held on this machine (each one's work, the
-    /// core's between them, and the waits for a busy machine's cores), so a bound made from it holds
-    /// on a slow one.
-    func rest(of total: Int) -> UInt64 {
-        let (calls, first, held) = counter.withLock { ($0.calls, $0.first, $0.held) }
-        let done = held != 0 ? calls - 1 : calls
-        guard done > 0 else { return UInt64(total) * milliseconds }
-        let pace = Double((held != 0 ? held : DispatchTime.now().uptimeNanoseconds) - first) / 1_000_000 / Double(done)
-        return UInt64(Double(max(total - done, 0)) * max(pace, Double(milliseconds)))
-    }
+    /// The least time the measures after `done` of a render of `total` take, in milliseconds: their
+    /// own work alone, on any machine.
+    func rest(of total: Int, after done: Int) -> UInt64 { UInt64(max(total - done, 0)) * milliseconds }
 
     func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
         let hold = counter.withLock {
-            let now = DispatchTime.now().uptimeNanoseconds
-            if $0.calls == 0 { $0.first = now }
             $0.calls += 1
-            if $0.calls == holdAt { $0.held = now }
+            if $0.calls == holdAt { $0.held = true }
             return $0.calls == holdAt
         }
         if hold { released.wait() }
@@ -105,6 +95,11 @@ enum Headless {
 
     static func milliseconds(since start: UInt64) -> UInt64 { (DispatchTime.now().uptimeNanoseconds - start) / 1_000_000 }
 
+    /// Returns once the work on the render queue before this call has run.
+    static func drainRenderQueue() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in RenderQueue.queue.async { done.resume() } }
+    }
+
     /// `work` on a thread that is not the main one, waited for.
     static func offMain<T: Sendable>(_ work: @escaping @Sendable () -> T) -> T {
         let result = OSAllocatedUnfairLock<T?>(initialState: nil)
@@ -132,20 +127,18 @@ struct HeadlessRenderTests {
         let cache = SceneCache(capacity: 8)
         let render = Task { await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache) }
         try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
-        // Uncancelled, its 302 measures take more than a second; the rest of them, at this machine's pace.
-        let rest = slow.rest(of: 302)
-        let start = DispatchTime.now().uptimeNanoseconds
         render.cancel()
         let atCancel = slow.calls
-        slow.release()
+        // The task's result comes back while the render's tenth measure is still held: the task does
+        // not wait for the core, however slow the machine.
         let result = await render.value
-        let took = Headless.milliseconds(since: start)
-        #expect(took < rest / 4, "took \(took) ms to stop; the rest of the render would take \(rest) ms")
         #expect(Headless.isCancelled(result))
-        // The core stops at its next check, not when the result is dropped: no more than the measure
-        // that passed its check before the cancel.
-        try await Task.sleep(nanoseconds: 50_000_000)
-        #expect(slow.calls <= atCancel + 1, "measured \(slow.calls) of 302, \(atCancel) when cancelled")
+        #expect(slow.calls == atCancel)
+        // The core stops at its next check, not when the result is dropped: once the measure held
+        // goes on, no other measure of the 302.
+        slow.release()
+        await Headless.drainRenderQueue()
+        #expect(slow.calls == atCancel, "measured \(slow.calls) of 302, \(atCancel) when cancelled")
         #expect(HeadlessRender.cached(source, slow, Headless.style, Headless.transcript, cache: cache) == nil)
     }
 
@@ -163,17 +156,16 @@ struct HeadlessRenderTests {
             await HeadlessRender.render(Headless.sequence(10), queued, Headless.style, Headless.asAuthored, limits: Headless.generous, cache: cache)
         }
         try await Task.sleep(nanoseconds: 20_000_000)
-        // The queue is the holder's for the rest of its 302 measures.
-        let held = slow.rest(of: 302)
-        let start = DispatchTime.now().uptimeNanoseconds
         second.cancel()
+        // Back while the holder still holds the queue (its fifth measure waits for the release): it
+        // did not wait for the queue.
         #expect(Headless.isCancelled(await second.value))
-        let took = Headless.milliseconds(since: start)
-        #expect(took < held / 4, "waited \(took) ms for a queue held \(held) ms more")
+        #expect(slow.calls == 5)
         #expect(queued.calls == 0)
         holder.cancel()
         slow.release()
         _ = await holder.value
+        await Headless.drainRenderQueue()
         // Its turn on the queue comes after the cancellation: skipped, nothing measured.
         #expect(queued.calls == 0)
     }
@@ -187,15 +179,17 @@ struct HeadlessRenderTests {
             HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache)
         }
         try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
-        let rest = slow.rest(of: 302)
-        let start = DispatchTime.now().uptimeNanoseconds
         render.cancel()
         let atCancel = slow.calls
+        // Uncancelled, the measures after the one held would take at least this long on any machine.
+        let rest = slow.rest(of: 302, after: atCancel)
+        let start = DispatchTime.now().uptimeNanoseconds
         slow.release()
         let result = await render.value
         let took = Headless.milliseconds(since: start)
-        #expect(took < rest / 4, "took \(took) ms to stop; the rest of the render would take \(rest) ms")
-        #expect(slow.calls <= atCancel + 1, "measured \(slow.calls) of 302, \(atCancel) when cancelled")
+        #expect(took < rest, "took \(took) ms to stop; the rest of the render takes at least \(rest) ms")
+        // It stopped at its next check: no other measure of the 302.
+        #expect(slow.calls == atCancel, "measured \(slow.calls) of 302, \(atCancel) when cancelled")
         #expect(Headless.isCancelled(result))
         #expect(HeadlessRender.cached(source, slow, Headless.style, Headless.transcript, cache: cache) == nil)
     }

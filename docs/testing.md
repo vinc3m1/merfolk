@@ -7,6 +7,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T19:00-08:00 (one document for the whole safety net: the overview table; golden images, the Kotlin-against-Swift differential, invariant tests for every family and fixture-diff folded into the stage-aware CI and the nightly workflow)
 - **Revised**: 2026-11-27T19:10-08:00 (the gates in `.github/workflows/gates.yml` instead of steps in ci.yml's jobs; the Swift performance gate on Linux; coverage and the iOS size gate nightly; the first mutation runs' results)
 - **Revised**: 2026-11-27T19:40-08:00 (the gates folded into this document: their rows in the overview table and the CI costs, the stage map's rule for their tools, the four workflows; `MERFOLK_CONFORMANCE_ONLY` beside `MERFOLK_FAMILIES`; the scheduled full CI run is weekly)
+- **Revised**: 2026-11-27T21:15-08:00 (after the first CI run: the iOS golden with Han characters checked only where the simulator draws them; the Gantt fuzz finding fixed, so fuzz triage no longer names it)
 
 ## Overview
 
@@ -238,6 +239,13 @@ goldens hold for the version in `swift/Goldens/RUNTIME` (26.2, on both GitHub ma
 golden test fails with instructions on another major version. `xcodebuild -downloadPlatform iOS
 -buildVersion 26.2` installs the runtime. Android needs no pin: Robolectric bundles its fonts and draws
 the same images on macOS and Linux (to within the tolerance below).
+
+**Han characters on iOS depend on the host.** The system font's fallback for Chinese and kanji is
+PingFang, which the iOS 26.2 simulator loads on GitHub's macOS image but not on a macOS 27 host, where
+it draws them as missing-glyph boxes (Korean and kana come from fonts it loads everywhere). The one case
+with Han characters (`edge-cases/cjk`) is therefore its own test, `matchesGoldenWithHan`, enabled only
+where a CoreText check finds glyphs for them, and skipped with that reason elsewhere; its golden is the
+first CI run's image. Android draws Han on Robolectric and checks the case everywhere.
 
 **Tolerance.** Text is drawn with the platform's font (Robolectric's Roboto, iOS's SF Pro) at the
 positions the test measurer gave, so glyphs need not fill the measured widths; the goldens pin that as

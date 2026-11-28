@@ -393,6 +393,7 @@ package struct Scene: Hashable, Sendable {
         var order: [Int] = []
         order.reserveCapacity(elements.count)
         for i in elements.indices { order.append(i) }
+        // parity: a total order: the index breaks ties.
         let sorted = order.sorted { a, b in
             let oa = elements[a].accessibilityOrder
             let ob = elements[b].accessibilityOrder

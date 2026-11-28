@@ -336,6 +336,7 @@ final class GanttSchedule {
         let weekendStart = weekend == "friday" ? 5 : 6
         let iso = GanttDates.isoWeekday(date)
         if excludes.contains(Array("weekends".utf16)) && (iso == weekendStart || iso == weekendStart + 1) { return true }
+        // parity: fixed ASCII weekday names.
         if excludes.contains(Array(GanttDates.weekdayName(GanttDates.weekday(date)).lowercased().utf16)) { return true }
         return excludes.contains(formatted) || excludes.contains(dateOnly)
     }

@@ -264,6 +264,7 @@ struct PlannerAdapt {
         let row = Self.widestRow(top, bottom, box)
         let floor = metrics.fontSize * Self.wrapFloorEm
         // Widest first, the first of equals first.
+        // parity: a total order: the index breaks ties.
         let sorted = row.sorted { a, b in box[a] != box[b] ? box[a] > box[b] : a < b }
         // A little more than the overflow, so a measurer that rounds up cannot tip it back over.
         let overflow = layout.width - budget + Self.wrapMargin
@@ -293,6 +294,7 @@ struct PlannerAdapt {
             events.append(2 * i + 1)
         }
         func at(_ ev: Int) -> Double { ev % 2 == 0 ? top[ev / 2] : bottom[ev / 2] }
+        // parity: a total order: the index breaks ties.
         let sorted = events.sorted { a, b in
             let ya = at(a)
             let yb = at(b)

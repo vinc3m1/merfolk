@@ -36,6 +36,7 @@ public struct TestTextMeasurer: TextMeasurer {
 
     /// `request`'s text broken into lines at `wrapWidth`.
     private func breakText(_ request: TextRequest, _ runs: [TextSpan], _ rtl: [Bool], _ wrapWidth: Double) -> LineBreaker {
+        // parity: advanceUnits is an Int.
         let hyphenUnits = Int64(Self.advanceUnits(Self.hyphen, weight: request.weight, monospace: false))
         var breaker = LineBreaker(size: request.size, maxWidth: wrapWidth, reportBreaks: request.reportBreaks, hyphenUnits: hyphenUnits)
         var paragraph = 0
@@ -212,6 +213,7 @@ private struct LineBreaker {
 
     /// Adds one scalar that ends at UTF-16 offset `end`, in `weight` and the monospace font if `monospace`.
     mutating func add(_ scalar: Int, end: Int, weight: Int, monospace: Bool) {
+        // parity: advanceUnits is an Int.
         let units = Int64(TestTextMeasurer.advanceUnits(scalar, weight: weight, monospace: monospace))
         let wide = TestTextMeasurer.isWide(scalar)
         let space = scalar == TestTextMeasurer.space

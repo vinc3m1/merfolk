@@ -318,6 +318,7 @@ enum ShapeDataYaml {
             for _ in 0..<digits {
                 if c.i >= s.count { return Quoted(text: nil, unsupported: nil, invalid: "it has a bad escape in a string") }
                 guard let h = hexValue(c.cur) else { return Quoted(text: nil, unsupported: nil, invalid: "it has a bad escape in a string") }
+                // parity: h is a hex digit's value.
                 code = code * 16 + Int64(h)
                 c.i += 1
             }

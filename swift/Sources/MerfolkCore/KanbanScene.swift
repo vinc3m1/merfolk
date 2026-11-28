@@ -113,6 +113,7 @@ enum KanbanScene {
         }
         let room = viewport.widthClass.floor - padding * 2.0
         let fit = ((room + gap) / (own + gap)).rounded(.down)
+        // parity: fit is from 1 to 1,000,000 here.
         var perRow = fit < 1.0 ? 0 : fit >= 1_000_000.0 ? 1_000_000 : Int(fit)
         if perRow < 1 { perRow = 1 }
         if perRow >= n { return Plan(width: own, perRow: n, stacked: false) }

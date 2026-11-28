@@ -58,6 +58,7 @@ enum XyChartScale {
         if !(i2 >= i1) { return [] }
         let span = i2 - i1 + 1.0
         if !(span <= Double(maxTicks)) { return [] }
+        // parity: span is from 1 to maxTicks, checked above.
         let n = Int(span)
         var out: [Double] = []
         out.reserveCapacity(n)

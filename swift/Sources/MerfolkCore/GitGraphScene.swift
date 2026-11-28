@@ -373,6 +373,7 @@ enum GitGraphScene {
             for k in 0..<count { taken[laneIndex[k]].append(m[k]) }
         }
         if model.config.parallelCommits {
+            // parity: Doubles of commit positions: equal elements cannot be told apart.
             for i in 0..<laneCount { taken[i].sort() }
         }
         return Placed(

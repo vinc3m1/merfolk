@@ -142,6 +142,7 @@ enum ArchitectureScene {
 
     /// Maps the grid lines in use to consecutive indexes, so empty rows and columns take no room.
     private static func rank(_ values: [Int]) -> [Int: Int] {
+        // parity: Ints: equal elements cannot be told apart.
         let sorted = values.sorted()
         var out: [Int: Int] = [:] // lookup only, never iterated
         for v in sorted where out[v] == nil { out[v] = out.count }
@@ -157,6 +158,7 @@ enum ArchitectureScene {
         let gCount = model.groups.count
         let icon = s.icon
         let half = icon / 2.0
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var index: [String: Int] = [:] // lookup only, never iterated
         for i in 0..<nCount { index[model.nodes[i].id] = i }
 
@@ -967,6 +969,7 @@ enum ArchitectureScene {
         func rowOf(_ item: Int) -> Int { item < nCount ? grid.row[item] : grid.groupRow[item - nCount] }
         func colOf(_ item: Int) -> Int { item < nCount ? grid.col[item] : grid.groupCol[item - nCount] }
         for c in kids.indices {
+            // parity: a total order: the index breaks ties.
             kids[c].sort { a, b in
                 if rowOf(a) != rowOf(b) { return rowOf(a) < rowOf(b) }
                 if colOf(a) != colOf(b) { return colOf(a) < colOf(b) }

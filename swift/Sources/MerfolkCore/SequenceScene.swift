@@ -237,6 +237,7 @@ enum SequenceScene {
             }
         }
         // Notes at their event, activations after what they span, frames at their end (stable, as Kotlin's sort).
+        // parity: a total order: the index breaks ties (order).
         let sortedItems = items.sorted { a, b in a.at != b.at ? a.at < b.at : a.order < b.order }
         for it in sortedItems { middle.append(it.op) }
         // `rect` blocks are elements too (after the frames), though only their fill is drawn.
@@ -294,6 +295,7 @@ enum SequenceScene {
     /// The element table: participants, notes, messages, blocks, boxes; reading order participants, then source order.
     private static func orderElements(_ elements: [SceneElement], _ keys: [Int]) -> [SceneElement] {
         let idx = Array(0..<elements.count)
+        // parity: a total order: the index breaks ties.
         let byReading = idx.sorted { a, b in keys[a] != keys[b] ? keys[a] < keys[b] : a < b }
         var reading = [Int](repeating: 0, count: elements.count)
         for (r, i) in byReading.enumerated() { reading[i] = r }
@@ -304,6 +306,7 @@ enum SequenceScene {
             if e.id.utf16HasPrefix("block:") { return 3 }
             return 4
         }
+        // parity: a total order: the index breaks ties.
         let table = idx.sorted { a, b in
             let ra = rank(elements[a])
             let rb = rank(elements[b])
@@ -319,6 +322,7 @@ enum SequenceScene {
         }
         // Blocks were added in end order; the table lists them by their start.
         let blockItems = out.enumerated().filter { $0.element.id.utf16HasPrefix("block:") }
+        // parity: a total order: the index breaks ties (offset).
         let blocks = blockItems.sorted { a, b in
             let ia = blockIndex(a.element.id)
             let ib = blockIndex(b.element.id)
@@ -331,6 +335,7 @@ enum SequenceScene {
         return result
     }
 
+    // parity: parses a String, not a Double.
     private static func blockIndex(_ id: String) -> Int { Int(id.utf16DropFirst(6)) ?? 0 }
 
     // MARK: participants

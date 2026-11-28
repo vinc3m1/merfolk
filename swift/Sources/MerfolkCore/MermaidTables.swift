@@ -4,6 +4,7 @@
 
 enum MermaidTables {
     /// Mermaid's configKeys: sanitizeDirective drops every other key from frontmatter and directive config.
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let configKeySet: Set<String> = Set(
         """
         $ref THEME_COLOR_LIMIT activationBkgColor activationBorderColor activationWidth activeTaskBkgColor activeTaskBorderColor actorBkg
@@ -332,5 +333,6 @@ enum MermaidTables {
     static func letterNumberRanges() -> [Int] { letterNumber }
 
     /// Every config key, sorted, for the tests.
+    // parity: fixed ASCII names: String < is UTF-16 order on ASCII.
     static func configKeys() -> [String] { configKeySet.sorted() }
 }

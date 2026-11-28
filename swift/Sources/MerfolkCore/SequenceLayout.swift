@@ -146,7 +146,9 @@ struct SequenceGeometry {
     let messageFontSize: Double
     let noteFontSize: Double
     /// Block keywords (`loop`, `alt`, …) and autonumber labels, measured for the label tabs and number circles.
+    // parity: block keywords and sequence numbers, ASCII.
     let keywords: [String: TextMeasurement]
+    // parity: block keywords and sequence numbers, ASCII.
     let numbers: [String: TextMeasurement]
 }
 
@@ -459,11 +461,13 @@ final class SequenceLayout {
         let extraForTitle = titleRequest != nil ? 40.0 : 0.0
         let extraForNeoActors = !model.participants.isEmpty ? 30.0 : 0.0
         for a in actors where a.lifelineEnd < 0.0 { a.lifelineEnd = ey }
+        // parity: block keywords, ASCII.
         var keywords: [String: TextMeasurement] = [:] // lookup only, never iterated
         for loop in loops {
             let kw = SequenceScene.keyword(loop.kind)
             if keywords[kw] == nil { keywords[kw] = try measure(TextRequest(kw, size: messageFont)) }
         }
+        // parity: sequence numbers, ASCII digits.
         var numbers: [String: TextMeasurement] = [:] // lookup only, never iterated
         for m in messages {
             if !(m.sequenceVisible || conf.showSequenceNumbers) { continue }

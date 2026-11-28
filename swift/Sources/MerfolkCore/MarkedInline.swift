@@ -152,6 +152,7 @@ private final class MarkedLexer {
         let c = i >= 0 && i < t.count ? t[i] : 0
         if c >= 0xD800 && c <= 0xDBFF && i + 1 < end && i + 1 < t.count {
             let d = t[i + 1]
+            // parity: c and d are UTF-16 units.
             if d >= 0xDC00 && d <= 0xDFFF { return 0x10000 + ((Int(c) - 0xD800) << 10) + (Int(d) - 0xDC00) }
         }
         return Int(c)
@@ -432,6 +433,7 @@ private final class MarkedLexer {
         }
         let c0 = cp(m, p, len)
         // [^d]+(?=[^d]): a run of other characters, all but its last.
+        // parity: d is a UTF-16 unit.
         if c0 != Int(d) {
             var q = p
             var count = 0
@@ -447,6 +449,7 @@ private final class MarkedLexer {
         let runStart = p + l0
         var runEnd = runStart
         while runEnd < len && m[runEnd] == d { runEnd += 1 }
+        // parity: d is a UTF-16 unit.
         if runEnd == runStart || c0 == Int(d) { return nil }
         let after = runEnd < len ? cp(m, runEnd, len) : MarkedInline.none
         // (?!d)punct(d+)(?=\s|$)

@@ -265,6 +265,7 @@ package enum ElementStyles {
         if !isDecimal(value) { return nil }
         guard let d = Double(utf16String(value)) else { return nil }
         if d < 1.0 || d > 1000.0 { return nil }
+        // parity: d is from 1 to 1000, checked above.
         return Int(d)
     }
 

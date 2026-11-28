@@ -159,6 +159,7 @@ enum RadarScene {
         let resolved = ThemeResolver.resolve(dark, [], source)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
+        // parity: theme token names, fixed ASCII.
         var names = Set<String>() // lookup only, never iterated
         for e in base.entries { names.insert(e.name) }
         func add(_ name: String, _ c: Rgba) {
@@ -178,6 +179,7 @@ enum RadarScene {
         return Palette(entries)
     }
 
+    // parity: opacity is clamped to 0...1 from a digits-only number.
     private static func alpha(_ opacity: Double) -> Int { Int((opacity * 255.0 + 0.5).rounded(.down)) }
 
     /// The tokens a radar scene derives from others, from `resolved`, at the opacities `base` carries:

@@ -53,9 +53,11 @@ extension String {
     }
 
     /// Kotlin's `drop(n)`: without the first `n` UTF-16 units (not splitting a surrogate pair is the caller's job).
+    // parity: drops UTF-16 units: the helper the rule asks for.
     func utf16DropFirst(_ n: Int) -> String { utf16String(utf16.dropFirst(n)) }
 
     /// Kotlin's `dropLast(n)`.
+    // parity: drops UTF-16 units: the helper the rule asks for.
     func utf16DropLast(_ n: Int) -> String { utf16String(utf16.dropLast(n)) }
 
     /// Kotlin's `split(c)` for an ASCII `separator`: the parts between each one, empty parts kept.

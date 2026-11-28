@@ -317,6 +317,7 @@ enum BlockScene {
             if c > widest { widest = c }
         }
         if widest > BlockLayout.maxColumns { widest = BlockLayout.maxColumns }
+        // parity: widest is from 1 to maxColumns.
         return Int(widest)
     }
 

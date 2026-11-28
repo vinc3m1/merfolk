@@ -515,6 +515,7 @@ enum GanttScene {
     /// The elements with their reading positions set from `keys` (ties in table order).
     private static func ordered(_ elements: [SceneElement], _ keys: [Int]) -> [SceneElement] {
         let idx = Array(0..<elements.count)
+        // parity: a total order: the index breaks ties.
         let byReading = idx.sorted { a, b in keys[a] != keys[b] ? keys[a] < keys[b] : a < b }
         var reading = [Int](repeating: 0, count: elements.count)
         for (r, i) in byReading.enumerated() { reading[i] = r }

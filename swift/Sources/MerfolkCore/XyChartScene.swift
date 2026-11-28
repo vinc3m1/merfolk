@@ -148,6 +148,7 @@ enum XyChartScene {
     /// Measured texts by size and text, filled in batches.
     private final class Texts {
         private let measurer: any TextMeasurer
+        // parity: keys spell out UTF-16 units as numbers (key(_:_:)).
         private var index: [String: Int] = [:] // lookup only, never iterated
         private(set) var requests: [TextRequest] = []
         private var measured: [TextMeasurement] = []

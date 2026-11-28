@@ -78,6 +78,7 @@ enum PieTrig {
         let q = u.rounded(.down)
         let f = u - q
         let r = q - (q / 4.0).rounded(.down) * 4.0
+        // parity: finite and below 8, checked.
         var quadrant = r.isFinite && abs(r) < 8.0 ? Int(r) : 0
         if quadrant < 0 { quadrant += 4 }
         return fromQuarter(quadrant, f, sine)
@@ -256,6 +257,7 @@ enum PieScene {
         for k in 0..<Tokens.clusterSlots { entries.append(PaletteEntry(sliceColor(k), resolved.color(sliceColor(k)) ?? Rgba(0, 0, 0, 0xff))) }
         for t in tokens { entries.append(PaletteEntry(t, resolved.color(t) ?? Rgba(0, 0, 0, 0xff))) }
         let scaled = (opacity * 255.0 + 0.5).rounded(.down)
+        // parity: finite and from 0 to 255, checked.
         let alpha = scaled.isFinite && scaled >= 0.0 && scaled <= 255.0 ? Int(scaled) : 255
         let carrier = Palette([PaletteEntry(PieScene.opacity, Rgba(0, 0, 0, alpha))])
         entries.append(PaletteEntry(PieScene.opacity, Rgba(0, 0, 0, alpha)))
@@ -674,6 +676,7 @@ enum PieScene {
     private static func arcTo(_ out: inout [PathCommand], _ cx: Double, _ cy: Double, _ r: Double, _ from: Double, _ to: Double) {
         let span = to > from ? to - from : from - to
         let rawPieces = (span * 8.0).rounded(.up)
+        // parity: finite and below 1000, checked.
         var pieces = rawPieces.isFinite && rawPieces < 1_000.0 ? Int(rawPieces) : 1
         if pieces < 1 { pieces = 1 }
         let step = (to - from) / Double(pieces)
@@ -700,6 +703,7 @@ enum PieScene {
     private static func outlinePoints(_ cx: Double, _ cy: Double, _ r1: Double, _ r0: Double, _ t0: Double, _ t1: Double) -> [Point] {
         var points: [Point] = []
         let rawSteps = ((t1 - t0) * 64.0).rounded(.up)
+        // parity: finite and below 10,000, checked.
         var steps = rawSteps.isFinite && rawSteps < 10_000.0 ? Int(rawSteps) : 1
         if steps < 1 { steps = 1 }
         for j in 0...steps {

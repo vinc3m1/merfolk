@@ -113,6 +113,7 @@ final class XyChartParser {
             seen = true
             i += 1
             if type(i) == XyChartTok.chartOrientation {
+                // parity: only compared with ASCII words, which no case mapping difference reaches.
                 orientation = utf16String(raw(i)).lowercased() == "horizontal" ? .horizontal : .vertical
                 i += 1
             }
@@ -448,7 +449,9 @@ final class XyChartConfigSection: ConfigSection {
     override var key: String { "xyChart" }
     override var directiveConfigKey: String { "xychart" }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var numbers: [String: Double] = [:] // lookup only, never iterated
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var flags: [String: Bool] = [:] // lookup only, never iterated
     private var orientation: XyChartOrientation?
 
@@ -520,12 +523,16 @@ final class XyChartConfigSection: ConfigSection {
         )
     }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let numberKeys: Set<String> = [
         "width", "height", "titleFontSize", "titlePadding", "legendFontSize", "legendPadding", "plotReservedSpacePercent",
     ]
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let flagKeys: Set<String> = ["showTitle", "showLegend", "showDataLabel", "showDataLabelOutsideBar"]
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let axisNumberKeys: Set<String> = [
         "labelFontSize", "labelPadding", "titleFontSize", "titlePadding", "tickLength", "tickWidth", "axisLineWidth", "labelRotation",
     ]
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let axisFlagKeys: Set<String> = ["showLabel", "showTitle", "showTick", "showAxisLine"]
 }

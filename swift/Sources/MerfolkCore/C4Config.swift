@@ -14,6 +14,7 @@ final class C4ConfigSection: ConfigSection {
     override var key: String { "c4" }
     override var directiveConfigKey: String { "c4" }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var numbers: [String: Double] = [:] // lookup only, never iterated
     private var wrap: Bool?
 

@@ -10,7 +10,9 @@ final class GanttConfigSection: ConfigSection {
     override var key: String { "gantt" }
     override var directiveConfigKey: String { "gantt" }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var numbers: [String: Double] = [:] // lookup only, never iterated
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var texts: [String: String] = [:] // lookup only, never iterated
     private var topAxis = false
 

@@ -178,21 +178,33 @@ internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long) {
 
 /**
  * One render's [Control]: cancelled when [cancelled] says so (the coroutine's job), or once
- * [RenderLimits.deadlineNanos] have passed since it was made, which sets [expired].
+ * [RenderLimits.deadlineNanos] have passed since its work began ([begin], on the render thread: time
+ * spent waiting for a thread does not count), which sets [expired].
  */
 internal class RenderControl(private val limits: RenderLimits, private val cancelled: () -> Boolean) {
-    private val start = System.nanoTime()
+    /** When the work began ([System.nanoTime]); [NOT_STARTED] before. */
+    private val start = AtomicLong(NOT_STARTED)
     private val expiredFlag = AtomicBoolean(false)
 
     val control = Control(limits.workBudget) {
+        begin()
         when {
             cancelled() -> true
-            System.nanoTime() - start > limits.deadlineNanos -> {
+            System.nanoTime() - start.get() >= limits.deadlineNanos -> {
                 expiredFlag.set(true)
                 true
             }
             else -> false
         }
+    }
+
+    /** The work begins: the deadline counts from the first call. */
+    fun begin() {
+        start.compareAndSet(NOT_STARTED, System.nanoTime())
+    }
+
+    private companion object {
+        const val NOT_STARTED = Long.MIN_VALUE
     }
 
     /** True when the deadline, not the host, stopped the render. */
@@ -247,7 +259,7 @@ internal object RenderPipeline {
     private val cache = SceneCache(64)
 
     /** Process-wide parse cache, by source: a list row scrolled back, or a stream's final text, parses once. */
-    private val parses = ParseCache(32, ParseCache.MAX_UNITS)
+    private val parses = ParseCache(64, ParseCache.MAX_UNITS)
 
     /**
      * The lenient parse of [source], from the cache or charged to [control]. A parse [control] cut
@@ -570,6 +582,7 @@ public object MermaidRendering {
         return withContext(Dispatchers.Default) {
             val job = coroutineContext[Job]
             val control = rc ?: RenderControl(limits) { job != null && !job.isActive }
+            control.begin()
             val result = guarded { RenderPipeline.render(request, key, measurer, theme, control.control, stream, lineage) }
             if (result === RenderResult.Cancelled) {
                 ensureActive()
@@ -588,6 +601,7 @@ public object MermaidRendering {
      */
     internal suspend fun updateStream(stream: MermaidStream, update: SourceUpdate, rc: RenderControl): MermaidStream.Step =
         withContext(Dispatchers.Default) {
+            rc.begin()
             val step = try {
                 stream.update(update.source, update.isComplete, rc.control, update.afterComplete)
             } catch (e: OutOfMemoryError) {

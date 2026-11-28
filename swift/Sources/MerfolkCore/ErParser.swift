@@ -107,7 +107,7 @@ final class ErParser {
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastNewline = k
-        let held = ErParser.heldWordEnd(ctx, ctx.virtualNewline)
+        let held = MermaidLexing.heldWordEnd(ctx, ctx.virtualNewline)
         heldEnd = held
         var h = held - 1
         while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }
@@ -827,38 +827,4 @@ final class ErParser {
     private static let name = -2
 
     private static let directions: [FlowDirection] = [.tb, .bt, .rl, .lr]
-
-    /// Where a word ends that more text may yet join to a later line, in the context's text before
-    /// `end`: it ends with `direction` and white space, then at most one letter a direction can start
-    /// with (`t`, `b`, `r`, `l`, any case); or with `accTitle` or `accDescr` and white space. -1 when not.
-    static func heldWordEnd(_ ctx: ParseContext, _ end: Int) -> Int {
-        var q = end - 1
-        while q >= 0 && CharClasses.isJsSpace(ctx.char(q)) { q -= 1 }
-        if q < 0 { return -1 }
-        if q >= 1 && isDirectionStart(ctx.char(q)) && CharClasses.isJsSpace(ctx.char(q - 1)) {
-            var k = q - 1
-            while k >= 0 && CharClasses.isJsSpace(ctx.char(k)) { k -= 1 }
-            if endsWithWord(ctx, k + 1, "direction") { return k + 1 }
-        }
-        if endsWithWord(ctx, q + 1, "direction") || endsWithWord(ctx, q + 1, "acctitle") || endsWithWord(ctx, q + 1, "accdescr") {
-            return q + 1
-        }
-        return -1
-    }
-
-    private static func isDirectionStart(_ c: UInt16) -> Bool {
-        let l = asciiLower(c)
-        return l == ch("t") || l == ch("b") || l == ch("r") || l == ch("l")
-    }
-
-    /// Whether the context's text before `end` ends with the lower-case `word`, ignoring ASCII case.
-    private static func endsWithWord(_ ctx: ParseContext, _ end: Int, _ word: String) -> Bool {
-        let w = Array(word.utf16)
-        if end < w.count { return false }
-        let from = end - w.count
-        for k in 0..<w.count where asciiLower(ctx.char(from + k)) != w[k] { return false }
-        return true
-    }
-
-    private static func asciiLower(_ c: UInt16) -> UInt16 { c >= ch("A") && c <= ch("Z") ? c + 32 : c }
 }

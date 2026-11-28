@@ -9,7 +9,7 @@
 // comment and a `%` comment takes the line breaks after it, as Mermaid's lexer does.
 //
 // Mermaid lexes the text after encodeEntities, which turns each `#name;` into a placeholder with no
-// `#` or `;`: the lexer reads `SequenceLexer.encodedView` of the text, so `#35;` in a task's data does
+// `#` or `;`: the lexer reads `MermaidLexing.encodedView` of the text, so `#35;` in a task's data does
 // not end it; token text is taken from the text itself.
 
 enum GanttTok {
@@ -73,7 +73,7 @@ struct GanttLexer {
     private var tokens = GanttTokens()
 
     init(_ text: [UInt16]) {
-        view = SequenceLexer.encodedView(text)
+        view = MermaidLexing.encodedView(text)
         n = text.count
     }
 

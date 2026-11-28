@@ -161,7 +161,7 @@ final class StateParser {
     private let lexer: StateLexer
     private var ahead: StateToken?
 
-    // A line that the next text may still turn into one token (ErParser.heldWordEnd: Mermaid's
+    // A line that the next text may still turn into one token (MermaidLexing.heldWordEnd: Mermaid's
     // `.*direction\s+(TB|BT|RL|LR)`, `accTitle\s*":"` and `accDescr\s*[:{]` match across line breaks, so
     // `direction L` is two states until an `R` makes it a direction). The statements ending on it, from
     // `heldStart` to `heldEnd`, stay incomplete; `heldEnd` is -1 for none.
@@ -205,7 +205,7 @@ final class StateParser {
         text = ctx.text
         n = ctx.text.count
         lexer = StateLexer(ctx.text)
-        let held = ErParser.heldWordEnd(ctx, ctx.virtualNewline)
+        let held = MermaidLexing.heldWordEnd(ctx, ctx.virtualNewline)
         heldEnd = held
         var h = held - 1
         while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }

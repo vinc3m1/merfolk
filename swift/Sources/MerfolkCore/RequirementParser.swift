@@ -63,7 +63,7 @@ final class RequirementParser {
 
     // Where the appended line break is in the encoded text (its last character: anything from here on
     // is not in the source), and, in the parser's text, the line the next text may still turn into one
-    // token (ErParser.heldWordEnd: `direction`, `accTitle`, `accDescr`).
+    // token (MermaidLexing.heldWordEnd: `direction`, `accTitle`, `accDescr`).
     private let sourceEnd: Int
     private let heldStart: Int
     private let heldEnd: Int
@@ -76,7 +76,7 @@ final class RequirementParser {
         enc = ClassEntityText(ctx.text)
         t = enc.text
         sourceEnd = t.count - 1
-        let held = ErParser.heldWordEnd(ctx, ctx.virtualNewline)
+        let held = MermaidLexing.heldWordEnd(ctx, ctx.virtualNewline)
         heldEnd = held
         var h = held - 1
         while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }

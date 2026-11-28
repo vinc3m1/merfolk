@@ -14,6 +14,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T22:30-08:00 (release readiness: the README family table check in the stage-map job, the staging repository check in the Android job, the release workflow, the Android size baseline with the notices)
 - **Revised**: 2026-11-28T03:15-08:00 (the family registry: the README family table check reads `Families.ALL`, and `FamilyRegistryTest`/`FamilyRegistryTests`, in the core jobs, check the hooks, the invariant generators, tools/oracle/families.mjs, conformance/diagnostics.md's table of families and the stage map's families against it)
 - **Revised**: 2026-11-28T03:20-08:00 (the stage map after the shared helpers moved out of family files: two `uses:` entries left; the config reader's file is `ConfigReader`; the parity lint's conversion helper is `kotlinInt`)
+- **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: a family is its folders in the stage map (`families/<family>/` in Kotlin, `Families/<Family>/` in Swift, for code, unit tests and conformance hooks), shared code is the shared folders (`shared_dirs`), and `shared_stems` is gone)
 
 ## Overview
 
@@ -77,9 +78,9 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 | A change to | Runs |
 |---|---|
-| shared core code (`Theme`, `Scene`, the Pele layout, `ConfigReader`, `Js`, …; `shared_stems` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
-| one family's core code, in either language (`Pie*.kt`, `PieScene.swift`, `PieConformance.kt`, …) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
-| core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
+| shared core code: the registry at the top of the families folder and the shared folders, `api`, `parsing`, `layout` (with the Pele port), `scene`, `theme`, `text` and `runtime` (Swift: `Api`, `Parsing`, …; `shared_dirs` in the map) | both core jobs on every family, both regenerators, the differential smoke on every family, the Android golden images |
+| one family's core code, unit tests or conformance hooks, in either language: anything below its folders (`…/core/families/pie/`, `…/core/conformance/families/pie/`, `swift/Sources/MerfolkCore/Families/Pie/`, `swift/Tests/MerfolkCoreTests/Families/Pie/`, `swift/Tests/MerfolkCoreTests/Conformance/Families/Pie/`) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
+| the other core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
 | `conformance/fixtures/<family folder>/**` | both core jobs on that family (and its users), the fixture-diff report |
 | `conformance/fixtures/{test-measurer,theme,diagram-family,fuzz-regressions}/**` | both core jobs on the shared fixtures only, the fixture-diff report |
 | `conformance/render/**`, `kotlin/merfolk-core/src/testFixtures/**`, `swift/TestSupport/**` (the renderer's test set and the scene.json readers) | both core jobs (the readers' round trip, shared fixtures only), the golden images on both platforms |
@@ -101,7 +102,7 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 **Guards** (`ruby tools/ci/affected.rb --lint`; the `changes` job runs them every time):
 
-- every core source file must belong to a family (by its name: `families:` in the map) or be named in `shared_stems`. One that is not is a warning, and a change to it runs everything;
+- every core source file must be in a family's folder (`families:` and `family_dirs:` in the map) or a shared one (`shared_dirs:`). One that is not (a file left at the top of the core) is a warning, and a change to it runs everything;
 - a family's file (sources and tests) must not use a type, top-level function or property that only another family declares, unless the map's `uses:` says so; that is an error. With `uses: {requirement: [er, flowchart]}`, a change to er or flowchart also runs requirement's fixtures. On 2026-11-27 the guard found such uses in seventeen families, nearly all helpers that lived in one family's files (`FlowParser.jsTrim`, `PieParser.attributeQuotes`, `PieScene.displayText`, `PieTrig`, `SequenceLexer.encodedView`, `ErParser.heldWordEnd`, the mindmap lexer's tokens); on 2026-11-28 those moved to shared files (`MermaidLexing`, `LangiumTerminals`, `LabelText`, `Trig`, `OutlineLexer`, `Js`, `Boxes`), and the map keeps two entries: the ER scene's layout with `LayoutFlowchart`, and the requirement scene's with that and the ER scene's drawing. During this integration it caught two new ones (the Gantt title fix's use of pie's `displayText`, the state streaming fix's use of the ER parser);
 - `job_requires:` names job flags that only work with another: every rule with `xfuzz` must also have `core_swift`, since the Swift core job runs the smoke's Swift half. A rule that breaks it is a map error.
 
@@ -109,9 +110,9 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 
 **New jobs**: gate them with `needs: changes` and `if: needs.changes.outputs.<flag> == 'true'`, add the flag under `jobs:` in the map (and to the `changes` job's `outputs:`) if it is new, and add the paths that should run it. A job that must report on every pull request (as the fixture diff does) runs on `!cancelled() && needs.changes.result == 'success'` and gates its steps on the flag instead.
 
-**Trying the map**: `ruby tools/ci/affected.rb --files kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/PieScene.kt` prints the table for those paths; `--base origin/main` for your branch.
+**Trying the map**: `ruby tools/ci/affected.rb --files kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/families/pie/PieScene.kt` prints the table for those paths; `--base origin/main` for your branch.
 
-**Changing the map**: a new family adds its name and file patterns under `families:`, at its place in the cores' family registry, which the registry tests check (and its fixture folders follow the naming rule; conformance/README.md, "Adding a diagram family", has the rest); a new shared file adds its name to `shared_stems`; when the guard reports a cross-family use, either move the helper to shared code or add the `uses:` entry. Run `--lint` after.
+**Changing the map**: a new family adds its name and its two folder names (Kotlin's, the family's name, and Swift's) under `families:`, at its place in the cores' family registry, which the registry tests check (and its fixture folders follow the naming rule; conformance/README.md, "Adding a diagram family", has the rest); a new shared file goes in one of the shared folders, and a new shared folder in `shared_dirs:`; when the guard reports a cross-family use, either move the helper to shared code or add the `uses:` entry. Run `--lint` after.
 
 ### The Swift core on Linux
 

@@ -2,6 +2,7 @@
 
 - **Status**: Proposed
 - **Date**: 2026-11-16T00:58-08:00
+- **Revised**: 2026-11-28T04:00-08:00 (section 2: both cores in the same folders, one per family and seven for shared code)
 - **Revised**: 2026-11-27T23:45-08:00 (section 10: the label length limit as built, the source length check, and the bounds on work that no input may exceed)
 - **Revised**: 2026-11-27T23:25-08:00 (section 10: a Markdown label's drawn text and its accessibility label are cut, not kept whole; only the source text is)
 - **Decisions this builds on**: [two native implementations (ADR 0009)](../decisions/0009-two-native-implementations.md), [owner scope decisions (ADR 0008)](../decisions/0008-owner-scope-decisions-2026-11-15.md)
@@ -25,13 +26,15 @@ merfolk/
 ├── Package.swift                 # SwiftPM needs the manifest at the repo root to be added by URL; sources live in swift/
 ├── swift/
 │   ├── Sources/MerfolkCore/      # pure Swift: parser, model, measure interface, layout, theme, scene. No UIKit.
+│   │                             # Families/<Family>/ per family; Api, Parsing, Layout, Scene, Theme, Text, Runtime shared
 │   ├── Sources/MerfolkUIKit/     # CoreText measurer, CoreGraphics scene renderer, MermaidUIView
 │   ├── Sources/MerfolkSwiftUI/   # MermaidView (wraps MerfolkUIKit)
 │   ├── Tests/                    # unit tests + conformance runner (reads ../conformance)
 │   └── Demo/                     # sample iOS app
 ├── kotlin/
 │   ├── settings.gradle.kts
-│   ├── merfolk-core/             # pure Kotlin, JVM, no android.* imports. Same contents as MerfolkCore.
+│   ├── merfolk-core/             # pure Kotlin, JVM, no android.* imports. Same contents as MerfolkCore,
+│   │                             # in the same folders (families/<family>/, api, parsing, …; one package)
 │   ├── merfolk-android/          # StaticLayout measurer, android.graphics.Canvas renderer, MermaidView : View
 │   ├── merfolk-compose/          # Mermaid() composable (uses merfolk-android's measurer and renderer)
 │   └── demo/                     # sample Android app

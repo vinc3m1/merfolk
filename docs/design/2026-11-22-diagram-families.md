@@ -19,6 +19,7 @@ How sequence, state, class and ER diagrams plug into merfolk, so the four famili
 - **Revised**: 2026-11-22T13:50-08:00 (block diagrams, a thirteenth family: `DiagramFamily.BLOCK` (Swift `.block`), `BlockModel`, codes `MF1640` to `MF1659` and the like in each thousand on the branch (`MFx700` to `MFx719` once merged); the adaptation name `reflowColumns`; see [the block diagrams design](2026-11-22-block-diagrams.md))
 - **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams, a thirteenth family on the same extension points: `DiagramFamily.C4` (Swift `.c4`), `C4Family`, the `.c4` model case, codes `MFx640` to `MFx659` on the branch (the next block of 20 then; moved at merge to `MFx800` to `MFx819`, the next block in merge order, `MF1641` now `MF1801`); `Adaptations.WRAP_ROWS`; the theme resolver's scene palette includes the C4 tokens it derives; `JsNumber.parseInt`. See [the C4 design](2026-11-22-c4-diagrams.md))
 - **Revised**: 2026-11-28T03:15-08:00 (one family registry: the shared lists are gone. Each family is a `DiagramFamily` descriptor (`<Family>Family.kt` and `.swift`, the flowchart's in `FlowchartFamily`) and `Families.ALL` (Swift `Families.all`) lists them; `SUPPORTED` and `CODES` are the descriptor's `supported` and `codes`, and its code block is reserved there. The checklist for a new family is conformance/README.md's "Adding a diagram family", which the registry tests enforce)
+- **Revised**: 2026-11-28T04:00-08:00 (each family's files in its own folder in both cores, the conformance hooks too; the table below names them)
 - **Revised**: 2026-11-22T16:50-08:00 (round 7 merged one branch at a time: kanban and requirement, then C4, then the performance hardening, twenty-one families in all; family codes past packet take `MFx760` (kanban), `MFx780` (requirement) and `MFx800` (C4); the failed-state source is an `info` diagram, which merfolk still does not draw)
 
 ## What a source goes through
@@ -34,13 +35,13 @@ Until a family lands, its `parse` returns that same `MF1001` (`Sequence diagrams
 
 ## Extension points: the files each family owns
 
-Every family has the same files, already in place as stubs, in both languages (Kotlin package `com.makeramen.merfolk.core`, because the model is a subtype of the sealed `DiagramModel`; Swift module `MerfolkCore`). A family edits these and adds new files of its own (`Sequence*.kt`, `Sequence*.swift`, …); it does not need to edit the shared files below.
+Every family has the same files, already in place as stubs, in both languages (Kotlin package `com.makeramen.merfolk.core`, because the model is a subtype of the sealed `DiagramModel`; Swift module `MerfolkCore`). Since 2026-11-28 they are in the family's own folder: `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/families/<family>/` and `swift/Sources/MerfolkCore/Families/<Family>/`, with the package unchanged. A family edits these and adds new files of its own (`Sequence*.kt`, `Sequence*.swift`, …); it does not need to edit the shared files below.
 
 | What | Kotlin | Swift |
 |---|---|---|
 | Entry points: the `DiagramFamily` descriptor (since 2026-11-28; `SUPPORTED` and `CODES` before): names, detector ids, code block, `codes`, `configSection()`, `parse`, `scene`, `estimate`, `withDirection`, long labels, derived colours | `<Family>Family.kt` | `<Family>Family.swift` |
 | The model (preview tier): its fields, `direction`, `isEmpty` | `<Family>Model.kt` (`SequenceModel`, `StateModel`, `ClassModel`, `ErModel`) | `<Family>Model.swift`; `DiagramModel` has the cases `.sequence`, `.state`, `.classDiagram`, `.er` |
-| `model.json`, `stream.json` ids, the `mermaidDb` comparison | `src/test/.../conformance/<Family>Conformance.kt` | `swift/Tests/MerfolkCoreTests/<Family>Conformance.swift` |
+| `model.json`, `stream.json` ids, the `mermaidDb` comparison | `src/test/.../conformance/families/<family>/<Family>Conformance.kt` | `swift/Tests/MerfolkCoreTests/Conformance/Families/<Family>/<Family>Conformance.swift` |
 | Mermaid's database projection | `tools/oracle/families.mjs`, the family's entry | (shared) |
 | Fixtures | `conformance/fixtures/mermaid-<family>/` (harvested) and `conformance/fixtures/<family>-*/` (hand-written) | (shared) |
 | Diagnostic codes | the family's own section of `conformance/diagnostics.md`, in its range | |

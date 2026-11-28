@@ -29,7 +29,8 @@ class HeadlessRenderTest {
 
     /**
      * A sequence diagram as a transcript measures each message on its own, after a check of the
-     * render's control: with [Slow], a render slow by its length that stops at the next message.
+     * render's control: with [Slow], a render slow by its length that stops at the next message. One
+     * measure for each participant (two) and each message.
      */
     private val transcript = MermaidLayoutTarget.of(360.0, MermaidAdaptation.TRANSCRIPT)
 
@@ -41,8 +42,24 @@ class HeadlessRenderTest {
         val calls = AtomicInteger()
         override val fingerprint: String = "slow:$name"
 
+        /** When the first measure started. */
+        @Volatile private var first = 0L
+
+        /**
+         * How long the rest of a render of [total] measures would take uncancelled, in milliseconds:
+         * the measures left at the pace of those so far on this machine (each one's work, the core's
+         * between them, and the waits for a busy machine's cores), so a bound made from it holds on a
+         * slow one.
+         */
+        fun rest(total: Int): Long {
+            val done = calls.get()
+            if (done == 0) return total * millis
+            val pace = (System.nanoTime() - first) / 1_000_000.0 / done
+            return ((total - done).coerceAtLeast(0) * maxOf(pace, millis.toDouble())).toLong()
+        }
+
         override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
-            calls.incrementAndGet()
+            if (calls.getAndIncrement() == 0) first = System.nanoTime()
             val until = System.nanoTime() + millis * 1_000_000L
             while (System.nanoTime() < until) Thread.onSpinWait()
             return TestTextMeasurer().measure(batch)
@@ -84,20 +101,23 @@ class HeadlessRenderTest {
         runBlocking {
             val render = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, transcript) { generous } }
             waitFor("the layout to start") { slow.calls.get() >= 10 }
+            // Uncancelled, its 302 measures take more than a second; the rest of them, at this machine's pace.
+            val rest = slow.rest(302)
             val started = System.nanoTime()
             render.cancel()
+            val atCancel = slow.calls.get()
             try {
                 render.await()
                 fail("expected cancellation")
             } catch (e: CancellationException) {
                 // expected
             }
-            // Uncancelled, its 300 measures take more than a second.
             val tookMs = (System.nanoTime() - started) / 1_000_000
-            assertTrue("took $tookMs ms to stop", tookMs < 250)
+            assertTrue("took $tookMs ms to stop; the rest of the render would take $rest ms", tookMs < rest / 4)
+            // The core stops at its next check: no more than the measure that passed its check before the cancel.
+            val measured = slow.calls.get()
+            assertTrue("measured $measured of 302, $atCancel when cancelled", measured <= atCancel + 1)
         }
-        val measured = slow.calls.get()
-        assertTrue("measured $measured of 300 labels", measured < 100)
         assertEquals(cancelled + 1, MermaidDebug.cancelledRenders)
         assertTrue(HeadlessRender.idle())
         // Nothing of it is cached: the next render lays it out again, in full.
@@ -120,15 +140,17 @@ class HeadlessRenderTest {
         }
         worker.start()
         waitFor("the layout to start") { slow.calls.get() >= 10 }
+        val rest = slow.rest(302)
         val started = System.nanoTime()
         worker.interrupt()
+        val atInterrupt = slow.calls.get()
         worker.join(5_000)
         val tookMs = (System.nanoTime() - started) / 1_000_000
-        assertTrue("took $tookMs ms to stop", tookMs < 250)
+        assertTrue("took $tookMs ms to stop; the rest of the render would take $rest ms", tookMs < rest / 4)
         assertNull(result)
         // HeadlessRender leaves the status set; renderBlocking clears it as it throws.
         assertTrue(interruptedAfter)
-        assertTrue(slow.calls.get() < 100)
+        assertTrue("measured ${slow.calls.get()} of 302, $atInterrupt when interrupted", slow.calls.get() <= atInterrupt + 1)
         assertNull(HeadlessRender.cached(source, slow, style, transcript))
         assertTrue(HeadlessRender.idle())
     }

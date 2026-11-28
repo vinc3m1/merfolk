@@ -11,6 +11,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-27T23:45-08:00 (the worst-case timing tests' row: the design review's slow inputs in `AdversarialInputTest` and `AdversarialInputTests`, and as fuzz seeds in `fuzz-regressions`)
 - **Revised**: 2026-11-27T23:40-08:00 (worst-case timing tests: a section of their own, per-case bounds, the best of three runs, the lexer timed alone past the label limit, and the gap from the release and debug target)
 - **Revised**: 2026-11-27T21:55-08:00 (the views' render loop: content identity, deadline and backing-store tests on Robolectric and the iOS Simulator)
+- **Revised**: 2026-11-27T22:30-08:00 (release readiness: the README family table check in the stage-map job, the staging repository check in the Android job, the release workflow, the Android size baseline with the notices)
 
 ## Overview
 
@@ -25,13 +26,14 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Scene digests (~4,900 harvested Mermaid diagrams) | real-diagram scenes of every family, phone width and unbounded | PR, main (core jobs) | in the core jobs | the regenerators rewrite `scene-digests.json` |
 | Mermaid oracle | every recorded verdict still what Mermaid 12.2.0 says | PR (`tools/oracle/**`), main, nightly | ~10 / 0 | `tools/oracle` (its README) |
 | Float-ops check and parity lint | no transcendental maths or FMA in either core; no Swift construct known to make the cores disagree | every run (stage-map job) | <0.5 / 0 | fix the code or annotate why it is safe |
+| README family table | README.md's table of diagram families lists exactly `DiagramFamily`'s families (Kotlin and Swift alike) with each Mermaid corpus's current agreement counts | every run (stage-map job) | <0.1 / 0 | `python3 tools/readme-families.py --write` (the words of each row are in the script) |
 | ABI and API dumps | the public API of every module, Kotlin and Swift | PR (core, Android, iOS code), main | in the core, Android and iOS jobs | `./gradlew updateKotlinAbi`, `tools/swift-api-dump.sh --write` |
 | Invariant tests (21 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
 | Kotlin-against-Swift differential | both cores agree on generated diagrams, every stage | PR and main (smoke: 1,000 inputs, the changed families); nightly (15 minutes, a new seed) | smoke ~3 plus ~0.5 in the Swift core job; nightly ~25 / 0 | none: they must agree; a divergence becomes a fixture and a fix |
 | Fuzzers (Jazzer, MerfolkFuzz) | no crash, hang or failed check on hostile input | PR (smoke, the fuzzers), main; nightly (20 minutes each, corpus kept) | smoke ~4 + ~5; nightly ~25 + ~30 / 0 | a finding becomes a `fuzz-regressions` fixture |
 | Golden images, Android | the renderer (frozen scenes in `conformance/render/`) and the views, scene to pixels | PR (renderer, views, core, the goldens), main | ~6 alone, ~3 inside the Android job / 0 | `-Pmerfolk.recordGoldens` |
 | Golden images, iOS | the same on iOS 26.2 | PR (renderer, views, the goldens), main | 0 / ~3 inside the iOS job | `TEST_RUNNER_MERFOLK_RECORD_GOLDENS=1` |
-| Android modules | lint, JVM unit tests, publishing dry run | PR (Android code, Kotlin ABI), main | ~13 / 0 | edit the test |
+| Android modules | lint, JVM unit tests, publishing dry run and the staging repository check (`tools/release/check-bundle.py`: POMs, archives, checksums, the licences and notices in every jar and AAR) | PR (Android code, Kotlin ABI, `tools/release/`), main | ~13 / 0 | edit the test |
 | Android instrumented tests | the views and the demo on an API 34 emulator | PR (Android code), main | ~6 / 0 | edit the test |
 | iOS tests | Simulator builds (debug, release), MerfolkUIKitTests, the demo's UI tests | PR (iOS code), main | 0 / ~25 | edit the test |
 | fixture-diff report | nothing fails: before and after pictures of every changed fixture, for review | every pull request (report only when fixtures changed) | ~0.5 / 0 | none |
@@ -47,17 +49,17 @@ Totals, estimated: a typical pull request on one family's core code is about 31 
 
 ## CI and stage-aware selection
 
-Four workflows: `.github/workflows/ci.yml` (every pull request, every push to main, a weekly full run on Mondays at 09:00 UTC, and on demand), `.github/workflows/nightly.yml` (the slow checks, at 10:00 UTC and on demand), `.github/workflows/gates.yml` (the performance, size and coverage gates: pushes and pull requests its own path filters match, nightly at 07:41 UTC, on demand) and `.github/workflows/mutation.yml` (mutation testing, on the 1st of each month and on demand). The stage map below chooses ci.yml's jobs only; the gates have their own section, "Performance, size, coverage and mutation gates".
+Four workflows check the code (the fifth, `.github/workflows/release.yml`, releases: on a pushed version tag, or by hand as a dry run; docs/RELEASING.md): `.github/workflows/ci.yml` (every pull request, every push to main, a weekly full run on Mondays at 09:00 UTC, and on demand), `.github/workflows/nightly.yml` (the slow checks, at 10:00 UTC and on demand), `.github/workflows/gates.yml` (the performance, size and coverage gates: pushes and pull requests its own path filters match, nightly at 07:41 UTC, on demand) and `.github/workflows/mutation.yml` (mutation testing, on the 1st of each month and on demand). The stage map below chooses ci.yml's jobs only; the gates have their own section, "Performance, size, coverage and mutation gates".
 
 ### The CI jobs
 
 | Job (check name) | What it guards | Runner | Runs when (pull requests) |
 |---|---|---|---|
-| Stage map (what this change runs) | Picks the jobs below; the float-ops check (`tools/check-float-ops.sh`), the parity lint (`tools/check-parity.py`); the stage map's guards | Linux | always |
+| Stage map (what this change runs) | Picks the jobs below; the float-ops check (`tools/check-float-ops.sh`), the parity lint (`tools/check-parity.py`), the README family table (`tools/readme-families.py --check`); the stage map's guards | Linux | always |
 | Kotlin core (unit tests, conformance, ABI) | `:merfolk-core:check` (unit tests, invariant tests, the conformance corpus, the scene digests, the ABI dump, the bench compiled), the Jazzer harness compiled, the Kotlin regenerator leaves the corpus unchanged | Linux | core code, core tests, fixtures, the Kotlin ABI dump, the renderer's test set |
 | Differential smoke inputs (Kotlin) | 1,000 generated inputs of the changed families (seed 1) and their Kotlin digests, for the Swift core job | Linux | core code, core tests, the differential's tools, Kotlin's fuzz source set |
 | Swift core on Linux (unit tests, conformance, API, differential smoke) | `swift build --build-tests`, `swift test` (MerfolkCore's unit and invariant tests, the corpus, the scene digests), MerfolkCore's API dump (normalised), the Swift regenerator leaves the corpus unchanged, the differential smoke's Swift half, `swift build -c release` | Linux (`swift:6.3.3-noble`) | as the Kotlin core job, plus the Swift API dump |
-| Android modules (lint, unit tests, golden images, ABI, publishing) | `:merfolk-android:check :merfolk-compose:check :demo:check` (the golden images among them) and the publishing dry run; with only `golden_android` set, just the golden-image tests | Linux | Android library or demo code, the Kotlin ABI dump; core code, the Android goldens or the renderer's test set (goldens only) |
+| Android modules (lint, unit tests, golden images, ABI, publishing) | `:merfolk-android:check :merfolk-compose:check :demo:check` (the golden images among them), the publishing dry run and `tools/release/check-bundle.py` on its output; with only `golden_android` set, just the golden-image tests | Linux | Android library or demo code, the Kotlin ABI dump; core code, the Android goldens or the renderer's test set (goldens only) |
 | Android instrumented tests (API 34 emulator) | `connectedDebugAndroidTest` of merfolk-android and of the demo | Linux (KVM) | Android library code (both), demo code (the demo's) |
 | iOS (Simulator builds, UIKit tests, golden images, API dump, demo) | Debug and Release Simulator builds, MerfolkUIKitTests and MerfolkGoldenTests on an iOS 26.2 simulator, the three-module API dump, the demo build and its UI tests | macOS | UIKit/SwiftUI code (all), the demo (its build and UI tests), the Swift API dump; the iOS goldens or the renderer's test set (goldens only) |
 | Mermaid oracle (re-verify every recorded verdict) | `tools/ci/oracle-verify.sh` (below) | Linux | `tools/oracle/**` |
@@ -185,6 +187,8 @@ Estimates from local timings and the runners' usual speed; the first real runs w
 The differential's nightly run and the deep Swift invariants run on Linux: on macOS they would have cost about 250 and 80 billed minutes a week more. A night is about 147 Linux and 15 to 20 macOS minutes (nightly.yml and the gates); the weekly full CI run adds about 69 Linux and 28 macOS, nearly all of those its iOS job.
 
 ### Protecting main once the repository is public
+
+(The other going-public setting, private vulnerability reporting, is in [RELEASING.md](RELEASING.md), "Going public".)
 
 Make these CI checks required (Settings, Branches, the rule for `main`, "Require status checks to pass"); a check its job skipped counts as passing:
 
@@ -502,13 +506,13 @@ CI cost: see [Where they run](#where-they-run). The Swift gate builds and runs o
 
 Either fails when a size is more than 5% over its baseline, and reports one more than 5% under it so the baseline can be lowered. The sizes depend on the compiler, so each baseline records it (Kotlin and the Android Gradle plugin; the Xcode); with another compiler the margin is 15% and the run warns.
 
-On 2026-11-27:
+On 2026-11-27 (the jar and AARs since they carry the licences and notices, about 13 KB each; the iOS sizes measured again at 22:00 were 0.3% larger, within the margin):
 
 | Artifact | Bytes |
 |---|---|
-| `merfolk-core` jar | 2,578,369 (5,425,215 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28) |
-| `merfolk-android` AAR | 238,534 (543,202 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28) |
-| `merfolk-compose` AAR | 77,480 (213,573 of classes) |
+| `merfolk-core` jar | 2,591,538 (5,425,215 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28; the file includes the licences and notices) |
+| `merfolk-android` AAR | 251,799 (543,202 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28) |
+| `merfolk-compose` AAR | 90,745 (213,573 of classes) |
 | iOS app growth with `MerfolkCore` (Xcode 27.2) | 4,838,712 |
 | with `MerfolkUIKit` (and the core) | 5,230,936 |
 | with `MerfolkSwiftUI` (and both) | 5,323,672 |

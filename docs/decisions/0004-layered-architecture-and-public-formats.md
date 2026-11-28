@@ -2,7 +2,7 @@
 
 - **Status**: Proposed
 - **Date**: 2026-11-01T18:12-08:00
-- **Design docs**: [native architecture](../design/2026-11-16-native-architecture.md) §3, §4, §9 · [theming and look](../design/2026-11-01-theming-and-look.md) §3 · [architecture](../design/2026-11-01-architecture.md) §3
+- **Design docs**: [native architecture](../design/2026-11-16-native-architecture.md) §3, §4, §9 · [theming and look](../design/2026-11-01-theming-and-look.md) §3 · [architecture](../archive/design/2026-11-01-architecture.md) §3
 - **Depends on**: [ADR 0009](0009-two-native-implementations.md) (two native implementations, Kotlin and Swift)
 
 ## Context

@@ -1,7 +1,7 @@
 # Research: Rendering, Text Measurement, and the Native View Layer on Mobile
 
 - **Date:** 2026-11-01T17:48-08:00
-- **Author:** research subagent
+- **Author:** merfolk research notes
 - **Scope:** text measurement and shaping, rendering backends, large diagrams and interaction, accessibility, display-list format design, and view-layer APIs for merfolk.
 - **Confidence:** items marked **(uncertain)** were not confirmed against a primary source and should be checked before anyone relies on them.
 

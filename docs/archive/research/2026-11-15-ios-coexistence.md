@@ -1,5 +1,7 @@
 # Two Rust libraries in one iOS app: coexistence, size, debugging
 
+> **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
+
 Date: 2026-11-15T23:40-08:00. Spikes S1 (partial) and S4 (partial) from [platform strategy §10](../design/2026-11-01-platform-strategy.md).
 Every claim is tagged **[measured]** (we ran it) or **[inference]** (our reading, not tested).
 

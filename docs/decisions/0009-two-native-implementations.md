@@ -3,7 +3,7 @@
 - **Status**: Accepted
 - **Date**: 2026-11-16T00:53-08:00
 - **Supersedes**: [ADR 0003](0003-core-language-and-platform-strategy.md) (Rust core with native views)
-- **Evidence**: [design review](../design/2026-11-10-design-review.md), [iOS coexistence test](../research/2026-11-15-ios-coexistence.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
+- **Evidence**: [design review](../archive/design/2026-11-10-design-review.md), [iOS coexistence test](../archive/research/2026-11-15-ios-coexistence.md), [layout bake-off](../research/2026-11-15-layout-bake-off.md)
 
 ## Context
 

@@ -4,10 +4,10 @@
 
 - Date: 2026-11-01T19:08-08:00 (first proposal); rewritten 2026-11-16T00:59-08:00
 - Status: Proposed. The scope follows the owner's accepted decisions; the details still need owner review.
-- Authors: coordinator + design subagent
-- Decided elsewhere: [owner scope decisions](../decisions/0008-owner-scope-decisions-2026-11-15.md) (item 3, minimal theming), [two native implementations](../decisions/0009-two-native-implementations.md), and the [design review](2026-11-10-design-review.md) §3.6 (a), §4 and §5, which found this doc's tiers and precedence at odds with the architecture doc.
+- Authors: the merfolk maintainers
+- Decided elsewhere: [owner scope decisions](../decisions/0008-owner-scope-decisions-2026-11-15.md) (item 3, minimal theming), [two native implementations](../decisions/0009-two-native-implementations.md), and the [design review](../archive/design/2026-11-10-design-review.md) §3.6 (a), §4 and §5, which found this doc's tiers and precedence at odds with the architecture doc.
 
-**Sources.** [NLE] `docs/research/2026-11-01-neo-look-and-effects.md` (Mermaid 12's neo look and the cost of effects); [RTV] `docs/research/2026-11-01-rendering-text-and-views.md`; [ARCH] `docs/design/2026-11-01-architecture.md`. "(proposed)" marks a number this doc introduces; "(uncertain)" is carried over from the research.
+**Sources.** [NLE] `docs/research/2026-11-01-neo-look-and-effects.md` (Mermaid 12's neo look and the cost of effects); [RTV] `docs/research/2026-11-01-rendering-text-and-views.md`; [ARCH] `docs/archive/design/2026-11-01-architecture.md`. "(proposed)" marks a number this doc introduces; "(uncertain)" is carried over from the research.
 
 **Terms.** A *token* is one named style value, such as `nodeBorder` or `fontSize`; merfolk uses Mermaid's `themeVariables` names. A *look* is the shape style: padding, corner radius, which elements get a shadow. The *scene* is the draw list handed to the platform drawing code, the *player*. *khroma* is the small MIT colour library Mermaid uses to derive about 220 colours from a few seeds.
 

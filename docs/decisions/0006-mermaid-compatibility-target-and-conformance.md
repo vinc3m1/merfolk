@@ -2,7 +2,7 @@
 
 - **Status**: Proposed
 - **Date**: 2026-11-01T18:12-08:00
-- **Design docs**: [architecture](../design/2026-11-01-architecture.md) §9 · [native architecture](../design/2026-11-16-native-architecture.md) §6 · [layout strategy](../design/2026-11-01-layout-strategy.md) §8
+- **Design docs**: [architecture](../archive/design/2026-11-01-architecture.md) §9 · [native architecture](../design/2026-11-16-native-architecture.md) §6 · [layout strategy](../design/2026-11-01-layout-strategy.md) §8
 - **Sources**: citation tags ([MI], [LE], [IR], …) are defined in the architecture design doc.
 
 ## Context

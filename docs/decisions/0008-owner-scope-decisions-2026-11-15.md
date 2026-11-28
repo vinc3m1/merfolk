@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-15T23:26-08:00
-- **Source**: owner answers to the decision list that followed the [design review](../design/2026-11-10-design-review.md).
+- **Source**: owner answers to the decision list that followed the [design review](../archive/design/2026-11-10-design-review.md).
 
 ## Context
 

@@ -63,6 +63,27 @@ components.matching { it.name == "java" || it.name == "release" }.all {
     publishing.publications.create<MavenPublication>("maven") { from(component) }
 }
 
+// The licences and the third-party notices go into every published archive, under META-INF/merfolk/:
+// the code ported from Mermaid, Pele, khroma, d3 and others is MIT, BSD or ISC licensed, and those
+// licences ask that their notices travel with every copy (THIRD_PARTY_NOTICES.md; README, "Licences
+// and acknowledgements"). In a folder of merfolk's own so they never clash with another library's
+// META-INF/LICENSE-* when an app merges the core jar's resources into its APK. The AARs carry them at
+// the top level of the AAR, which apps do not merge. tools/release/check-bundle.py checks the staging
+// repository for them.
+val repoRoot = rootProject.layout.projectDirectory.dir("..")
+val legalFiles = files(
+    repoRoot.file("LICENSE-MIT"),
+    repoRoot.file("LICENSE-APACHE"),
+    repoRoot.file("THIRD_PARTY_NOTICES.md"),
+)
+// The JVM core's jar, sources jar and javadoc jar; an Android library's AAR and its sources and javadoc jars.
+val publishedArchives = setOf("jar", "sourcesJar", "javadocJar", "bundleReleaseAar", "sourceReleaseJar", "javaDocReleaseJar")
+tasks.withType<AbstractArchiveTask>().configureEach {
+    if (name in publishedArchives) {
+        from(legalFiles) { into("META-INF/merfolk") }
+    }
+}
+
 val inMemoryKey = providers.gradleProperty("signingInMemoryKey")
 if (inMemoryKey.isPresent || providers.gradleProperty("signing.keyId").isPresent) {
     signing {

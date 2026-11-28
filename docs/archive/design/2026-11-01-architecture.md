@@ -1,17 +1,19 @@
 # Architecture: pipeline, semantic model and conformance
 
+> **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
+
 - Date: 2026-11-01T18:12-08:00, revised 2026-11-16T01:05-08:00
 - Status: Proposed. Partly replaced; see the note below.
-- Authors: coordinator + writing subagent
-- ADRs: [0004 — Layered pipeline and stability tiers](../decisions/0004-layered-architecture-and-public-formats.md) · [0006 — Mermaid compatibility target and conformance](../decisions/0006-mermaid-compatibility-target-and-conformance.md) · [0007 — Default layout engine and adaptive policy](../decisions/0007-default-layout-engine-and-adaptive-policy.md) (replaces 0005)
-- Builds on: [0009 — Two native implementations, Kotlin and Swift](../decisions/0009-two-native-implementations.md), which supersedes 0003 (Rust core)
+- Authors: the merfolk maintainers
+- ADRs: [0004 — Layered pipeline and stability tiers](../../decisions/0004-layered-architecture-and-public-formats.md) · [0006 — Mermaid compatibility target and conformance](../../decisions/0006-mermaid-compatibility-target-and-conformance.md) · [0007 — Default layout engine and adaptive policy](../../decisions/0007-default-layout-engine-and-adaptive-policy.md) (replaces 0005)
+- Builds on: [0009 — Two native implementations, Kotlin and Swift](../../decisions/0009-two-native-implementations.md), which supersedes 0003 (Rust core)
 
-> **Partly replaced (2026-11-16).** merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../decisions/0009-two-native-implementations.md)).
+> **Partly replaced (2026-11-16).** merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../../decisions/0009-two-native-implementations.md)).
 >
 > - **Still holds here:** the pipeline stages (§1, §3), the semantic model (§3.2), the diagnostics shape, element ids (§4), the diagram families and their order (§9), the conformance approach (§9) and the limits (§12).
-> - **Replaced by the [native architecture doc](2026-11-16-native-architecture.md):** the Rust core and crates (§10), the native boundary (FFI) and `.so` size budgets (§2), the FlatBuffers scene bytes (§3.5), versioned public formats (§4), the resumable measurement job (§7), the platform packages (§11) and the milestones (§13). Its caching table (§9 there) is the one cache-key definition.
-> - **Replaced by the [layout-strategy doc](2026-11-01-layout-strategy.md):** layout engines (§8).
-> - **Theme (§6):** the [theming doc](2026-11-01-theming-and-look.md) is authoritative.
+> - **Replaced by the [native architecture doc](../../design/2026-11-16-native-architecture.md):** the Rust core and crates (§10), the native boundary (FFI) and `.so` size budgets (§2), the FlatBuffers scene bytes (§3.5), versioned public formats (§4), the resumable measurement job (§7), the platform packages (§11) and the milestones (§13). Its caching table (§9 there) is the one cache-key definition.
+> - **Replaced by the [layout-strategy doc](../../design/2026-11-01-layout-strategy.md):** layout engines (§8).
+> - **Theme (§6):** the [theming doc](../../design/2026-11-01-theming-and-look.md) is authoritative.
 >
 > The replaced sections keep their headings, so older links still land, but their bodies are now pointers. The earlier text is in git history (commit `3dc70b4` and before).
 
@@ -71,7 +73,7 @@ The stage table, with types and stability tiers, is [NA §3]. The notes below ad
 
 ### 3.3 Layout input: internal
 
-- **Graph families** (flowchart, class, state, ER, and later requirement, architecture and mindmap) build an internal layout graph for the shared layout engine. The engine is in the [layout-strategy doc](2026-11-01-layout-strategy.md).
+- **Graph families** (flowchart, class, state, ER, and later requirement, architecture and mindmap) build an internal layout graph for the shared layout engine. The engine is in the [layout-strategy doc](../../design/2026-11-01-layout-strategy.md).
 - **Other families** compute geometry directly in family code: sequence, gantt, timeline, gitGraph, pie, xychart, quadrant, kanban, packet and so on. This is "arithmetic over text sizes" [LE TL;DR, §1].
 - ELK JSON is not the engine's data model. It may come back later as an import and export adapter.
 
@@ -81,7 +83,7 @@ The layout result is internal. The conformance corpus writes it as `layout.json`
 
 ### 3.5 Scene: internal
 
-The scene is the one positioned output for every family. It is an immutable in-memory object, described in [NA §3]. The colour model (theme tokens, `classDef` literals) is in the [theming doc §3](2026-11-01-theming-and-look.md). What it caches under is in [NA §9].
+The scene is the one positioned output for every family. It is an immutable in-memory object, described in [NA §3]. The colour model (theme tokens, `classDef` literals) is in the [theming doc §3](../../design/2026-11-01-theming-and-look.md). What it caches under is in [NA §9].
 
 - **The core expands** markers and arrowheads into plain paths [RTV §5.1]. Text stays text. It is never outlined into glyphs, which keeps it selectable and accessible [PA "Avoid"].
 - **Core helpers over the scene:** hit-testing with priority node > edge label > edge > cluster, and accessibility order [NA §8].
@@ -92,7 +94,7 @@ The scene is the one positioned output for every family. It is an immutable in-m
 - **Ids** are strings. User ids are kept verbatim, and generated ids are deterministic. The format (`node:A`, `edge:A->B#0`, `cluster:S`) is in [NA §3]. Stable ids make diffing, animation and stable accessibility focus possible.
 - **Units** are logical points, y-down, with the origin at the top left.
 
-The versioned public formats that used to be here (envelopes, migrations, generated schemas) were dropped; see [ADR 0004](../decisions/0004-layered-architecture-and-public-formats.md).
+The versioned public formats that used to be here (envelopes, migrations, generated schemas) were dropped; see [ADR 0004](../../decisions/0004-layered-architecture-and-public-formats.md).
 
 ## 5. Worked example: a tiny flowchart
 
@@ -133,7 +135,7 @@ The later stages of this example (measurement, layout and scene) are not repeate
 
 ## 6. Theme
 
-The [theming doc](2026-11-01-theming-and-look.md) is authoritative for token tiers (metric, geometry, paint: dash patterns are geometry), precedence, the Mermaid theme ports and `classDef` colours. What each tier invalidates is in [NA §9].
+The [theming doc](../../design/2026-11-01-theming-and-look.md) is authoritative for token tiers (metric, geometry, paint: dash patterns are geometry), precedence, the Mermaid theme ports and `classDef` colours. What each tier invalidates is in [NA §9].
 
 ## 7. Text measurement
 
@@ -152,7 +154,7 @@ Replaced by [NA §4]. The resumable two-phase job existed to cross a native boun
 
 ## 8. Layout engines
 
-Replaced by the [layout-strategy doc](2026-11-01-layout-strategy.md) and [ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md). Their stance is "Mermaid semantics, merfolk geometry": no merfolk mode reproduces Mermaid's graph layout, and the adaptive phone-fit planner is the default in views.
+Replaced by the [layout-strategy doc](../../design/2026-11-01-layout-strategy.md) and [ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md). Their stance is "Mermaid semantics, merfolk geometry": no merfolk mode reproduces Mermaid's graph layout, and the adaptive phone-fit planner is the default in views.
 
 Two points from this section still hold:
 
@@ -182,14 +184,14 @@ For each fixture it records:
 
 ### 9.2 Comparisons
 
-The contract is the one in [ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md): language conformance for every family, geometry conformance only where Mermaid's maths is ported.
+The contract is the one in [ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md): language conformance for every family, geometry conformance only where Mermaid's maths is ported.
 
 | Stage | merfolk side | Oracle | Pass rule |
 |---|---|---|---|
 | Accept/reject | parser, strict mode | (1) | must agree. Error text need not match [MI "Implications" §3] |
 | Semantics | Mermaid-DB projection of the semantic model | (2) | normalized JSON equality, with a documented residual list |
 | Geometry, arithmetic families only (sequence, gantt, pie, …) | positioned output at the `unadapted` policy, **fed the oracle's recorded sizes** | (3) | coordinates within ε (proposed: 1 px) |
-| Geometry, graph families | merfolk's own layout | none | quality metrics and invariants, not geometry diffs ([layout-strategy §8](2026-11-01-layout-strategy.md)) |
+| Geometry, graph families | merfolk's own layout | none | quality metrics and invariants, not geometry diffs ([layout-strategy §8](../../design/2026-11-01-layout-strategy.md)) |
 | Render (loose) | scene → image | (4) | loose image gate only, last [MI "Implications" §9] |
 
 - **Replaying recorded sizes** separates layout bugs from font-metric differences [MI "Implications" §5].
@@ -201,7 +203,7 @@ The contract is the one in [ADR 0007](../decisions/0007-default-layout-engine-an
 - Also: the parser `*.spec.js` db assertions, which are the de facto grammar spec, and the 45 `*.sizes.json` layout fixtures [MI §2, §7].
 - **Secondary:** merman's 4,056 `.mmd` and 3,737 pinned upstream SVGs, **pending a per-file provenance/licence check** in its `fixtures/README.md` [MDD §4, "Recommendation"].
 - **Fuzzing:** per family, seeded from the corpus: Jazzer on the JVM, libFuzzer through SwiftPM [NA §10]. **Differential accept/reject** testing against pinned Mermaid runs in CI [PA "Reuse"].
-- **Scene and image checks:** the corpus compares scenes between Kotlin and Swift; image goldens are per platform ([theming doc §7](2026-11-01-theming-and-look.md)).
+- **Scene and image checks:** the corpus compares scenes between Kotlin and Swift; image goldens are per platform ([theming doc §7](../../design/2026-11-01-theming-and-look.md)).
 
 ## 10. Rust workspace
 
@@ -224,15 +226,15 @@ Replaced by the milestone table in [NA §12]: (1) walking skeleton, (2) Pele lay
 
 ## 14. Open questions / reviewer notes
 
-The writing subagent's flags from 2026-11-01, with their status on 2026-11-16.
+The open flags from 2026-11-01, with their status on 2026-11-16.
 
-1. **Default engine vs Mermaid 12's ELK default.** Settled: merfolk uses its own geometry for graph families and does not claim Mermaid's layout ([ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
+1. **Default engine vs Mermaid 12's ELK default.** Settled: merfolk uses its own geometry for graph families and does not claim Mermaid's layout ([ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
 2. **A bit-identical dagre path vs better compound handling.** Moot: there is no dagre engine.
-3. **Mermaid 12's default look needs gradients and shadows.** Settled by the [theming doc](2026-11-01-theming-and-look.md): v1 is solid colours plus a hard offset shadow, which needs no blur.
-4. **The ELK module and licensing.** Moot: ELK is deferred ([ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
+3. **Mermaid 12's default look needs gradients and shadows.** Settled by the [theming doc](../../design/2026-11-01-theming-and-look.md): v1 is solid colours plus a hard offset shadow, which needs no blur.
+4. **The ELK module and licensing.** Moot: ELK is deferred ([ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
 5. **A public measurement format.** Moot: measurement is an in-process interface, preview tier [NA §3, §4].
-6. **Literal `classDef` colours ignore dark mode.** Still true, as in Mermaid; see the [theming doc §4](2026-11-01-theming-and-look.md). An opt-in contrast adjustment could come later.
-7. **Positioning.** Settled: phone-fit layout is the default in views ([ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
+6. **Literal `classDef` colours ignore dark mode.** Still true, as in Mermaid; see the [theming doc §4](../../design/2026-11-01-theming-and-look.md). An opt-in contrast adjustment could come later.
+7. **Positioning.** Settled: phone-fit layout is the default in views ([ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md)).
 8. **Semantic-model stability is bounded by the baseline.** Still true (§3.2).
 9. **Thresholds** (conformance percentages, ε, limits) are proposals, not research findings. Still true.
 
@@ -245,8 +247,8 @@ The writing subagent's flags from 2026-11-01, with their status on 2026-11-16.
   - **§14.3: the default look leans neo-first, or a mobile-specific look**, customizable per client, with defined graceful-degradation paths for gradients and shadows. A theming/look design doc will follow.
 
   §8.2 and §13 will be revised once those docs land.
-- 2026-11-01T19:23-08:00 — **§8.2 is superseded** by the [layout-strategy design doc](2026-11-01-layout-strategy.md) and [ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md) (both Proposed). §8.3, §9.2 and the M0/M1 rows of §13 need matching edits once those are accepted.
-- 2026-11-16T01:05-08:00 — Brought in line with the two-native decision ([ADR 0009](../decisions/0009-two-native-implementations.md)), the owner scope decisions ([ADR 0008](../decisions/0008-owner-scope-decisions-2026-11-15.md)), the [native architecture doc](2026-11-16-native-architecture.md) and the revised layout strategy. Removes the contradictions listed in the [design review](2026-11-10-design-review.md) §5.
+- 2026-11-01T19:23-08:00 — **§8.2 is superseded** by the [layout-strategy design doc](../../design/2026-11-01-layout-strategy.md) and [ADR 0007](../../decisions/0007-default-layout-engine-and-adaptive-policy.md) (both Proposed). §8.3, §9.2 and the M0/M1 rows of §13 need matching edits once those are accepted.
+- 2026-11-16T01:05-08:00 — Brought in line with the two-native decision ([ADR 0009](../../decisions/0009-two-native-implementations.md)), the owner scope decisions ([ADR 0008](../../decisions/0008-owner-scope-decisions-2026-11-15.md)), the [native architecture doc](../../design/2026-11-16-native-architecture.md) and the revised layout strategy. Removes the contradictions listed in the [design review](2026-11-10-design-review.md) §5.
   - Added the note at the top saying which sections hold and which are replaced.
   - Replaced by pointers: the Rust workspace and crates (§10), platform packages (§11), the milestone table (§13), the resumable measurement job (§7.1), layout engines (§8, including the dagre default and the `merfolk-layout-elk` module), the theme split (§6), the scene encoding (§3.5) and the versioned public formats (§4). The worked example (§5) keeps only the source and the semantic model.
   - §3: the layout graph, positioned layout and scene are internal, not public formats. The parser uses an explicit stack, not recursive descent. Ranges are UTF-16. Lenient mode is the default in views.

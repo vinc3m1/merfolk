@@ -1,7 +1,9 @@
 # IR and interchange formats for merfolk's layer boundaries
 
+> **Archived 2026-11-27.** Written when merfolk was to be one Rust core with native views, a plan replaced on 2026-11-16 by two native implementations, Kotlin and Swift ([decision 0009](../../decisions/0009-two-native-implementations.md)). Kept for its reasoning; the plan of record is the [native architecture](../../design/2026-11-16-native-architecture.md). Its links to other documents may point at text that has since changed.
+
 - Date: 2026-11-01T17:42-08:00
-- Author: research subagent
+- Author: merfolk research notes
 - Status: research input. Not a decision; feeds a future ADR.
 
 ## TL;DR
@@ -376,7 +378,7 @@ Paint is `fill` + `stroke` (width, dash array, cap, join). Gradients and shadows
    - (b) contribute a scene/display-list layer upstream;
    - (c) differentiate deliberately (mobile-first perf, renderer-neutral scene, stable public IRs).
 
-   This is a strategic decision for the coordinator.
+   This is a strategic decision for the maintainers.
 9. **Offer compat adapters early**: Mermaid `LayoutData` in and out (lets merfolk layouts plug into mermaid.js via `registerLayoutLoaders`, and lets mermaid.js-parsed diagrams render natively), ELK, Excalidraw, draw.io and React Flow exports.
 
 ## Sources

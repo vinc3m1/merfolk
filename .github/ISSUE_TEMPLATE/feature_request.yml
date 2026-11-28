@@ -1,0 +1,18 @@
+name: Feature request
+description: Mermaid syntax merfolk does not read yet, a diagram type, or something a host app needs.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: For Mermaid syntax, a source that uses it and the diagnostic merfolk reports (such as MF2004 or MF1001).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What your app does with it, and what you do today instead.
+    validations:
+      required: true

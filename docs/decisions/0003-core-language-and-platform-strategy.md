@@ -2,7 +2,7 @@
 
 - **Status**: Superseded by [0009](0009-two-native-implementations.md) (two native implementations, Kotlin for Android and Swift for iOS)
 - **Date**: 2026-11-01T17:57-08:00
-- **Design doc**: [docs/design/2026-11-01-platform-strategy.md](../design/2026-11-01-platform-strategy.md)
+- **Design doc**: [docs/archive/design/2026-11-01-platform-strategy.md](../archive/design/2026-11-01-platform-strategy.md)
 
 ## Context
 

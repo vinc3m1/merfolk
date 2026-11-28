@@ -1,7 +1,7 @@
 # Pele layout in the Swift core: the twin of the Kotlin integration
 
 Date: 2026-11-21T20:20-08:00
-Author: integration subagent
+Author: merfolk integration notes
 Scope: milestone 2. This is the Swift twin of the [Kotlin integration](2026-11-21-pele-kotlin-integration.md). `Merfolk.scene` in Swift now lays out every flowchart with the Swift Pele port and draws subgraphs. MerfolkUIKit and the iOS demo show them too. That doc holds the decisions; this one records only what the Swift port added or checked.
 
 Tags: **[M]** measured in this run. **[S]** read in source code. **[I]** inference.

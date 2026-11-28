@@ -1,13 +1,13 @@
 # Performance and compatibility hardening
 
 - **Date**: 2026-11-22T14:30-08:00
-- **Author**: hardening subagent
+- **Author**: merfolk hardening notes
 - **Revised**: 2026-11-22T16:35-08:00 (re-checked after the merge over nine more families: "Re-checked after the merges" below; the demo's render perf test times every family's samples)
 - **Scope**: profile both cores and remove real hot spots without changing output; check the documented Android and iOS floors with throwaway consumer apps; measure and cut cold-start cost; measure scene size and cap the renderer caches. No new diagram types.
 
 Tags: **[M]** measured here. **[S]** read in source. **[I]** inference.
 
-All timings are medians on an Apple M5 Pro that other agents were loading at the same time (load averages 7 to 40), so absolute numbers move between runs by 10 to 30%. Before and after were always run **interleaved** (one before process, one after process, repeated), so drift hits both sides. "Before" is the base commit `0b0c8d5e` (exported with `git archive`), measured with this branch's harness.
+All timings are medians on an Apple M5 Pro that other builds were loading at the same time (load averages 7 to 40), so absolute numbers move between runs by 10 to 30%. Before and after were always run **interleaved** (one before process, one after process, repeated), so drift hits both sides. "Before" is the base commit `0b0c8d5e` (exported with `git archive`), measured with this branch's harness.
 
 ## Summary
 
@@ -233,7 +233,7 @@ A unit (`SceneCache.weight`: each draw op, group, path command, text line and el
 
 ### Android: a consumer at exactly the documented floors
 
-`scratchpad/compat-android/` (throwaway, not in the repo): Gradle 8.10.2 on JDK 21, AGP **8.6.0**, Kotlin **2.1.0** with the Compose compiler plugin 2.1.0, `compileSdk` **35**, `targetSdk` 35, `minSdk` 24, Compose BOM 2024.12.01 and activity-compose 1.9.3 (what such an app would pick), against `publishToMavenLocal` output (redirected with `-Dmaven.repo.local`). It uses `Mermaid()` for all 12 families and `MermaidView` from code.
+A throwaway app outside the repository: Gradle 8.10.2 on JDK 21, AGP **8.6.0**, Kotlin **2.1.0** with the Compose compiler plugin 2.1.0, `compileSdk` **35**, `targetSdk` 35, `minSdk` 24, Compose BOM 2024.12.01 and activity-compose 1.9.3 (what such an app would pick), against `publishToMavenLocal` output (redirected with `-Dmaven.repo.local`). It uses `Mermaid()` for all 12 families and `MermaidView` from code.
 
 - **Found**: `kotlinx-coroutines-android` 1.11.0 depends on kotlin-stdlib **2.2.20**, so every app was lifted above the documented Kotlin 2.1 floor, and R8 in AGP 8.6 warned five times that it could not parse that Kotlin metadata. **Fixed**: coroutines 1.10.2 (built with Kotlin 2.1, depends on stdlib 2.1.0; merfolk uses only basic APIs). The app now resolves kotlin-stdlib 2.1.21, builds debug and R8-minified release (no keep rules of its own, as the README says) without warnings, and draws every family with both views on the API 36 and **API 24** emulators, no crash in logcat [M].
 - A Compose app must add its own `foundation` (merfolk-compose keeps it an `implementation` dependency); expected, not a bug.
@@ -241,7 +241,7 @@ A unit (`SceneCache.weight`: each draw op, group, path command, text line and el
 
 ### iOS: a consumer at the deployment floor
 
-`scratchpad/compat-ios/` (XcodeGen, throwaway): iOS **16.0** deployment target, **Swift 5 language mode**, the package added **by URL** (a `file://` URL to this branch). Builds in Release for the simulator and for devices with no warnings from merfolk, and runs on the iOS 26.0 simulator (the oldest runtime installed) with every family [M].
+A throwaway app outside the repository (XcodeGen): iOS **16.0** deployment target, **Swift 5 language mode**, the package added **by URL** (a `file://` URL to this branch). Builds in Release for the simulator and for devices with no warnings from merfolk, and runs on the iOS 26.0 simulator (the oldest runtime installed) with every family [M].
 
 **Xcode 26.6 is not installable here**: only Xcode 27.2 is on this Mac, there are no other toolchains, and Apple's downloads need an Apple ID sign-in. So the check ran with the oldest toolchain available, Xcode 27.2 (Swift 6.4.2). The README claimed "Xcode 16 or newer", which nothing has built with; it now says the package is checked with CI's Xcode (26.6) and that Xcode 16 is untested.
 

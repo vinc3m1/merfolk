@@ -63,6 +63,10 @@ dependencies {
 // The shared conformance corpus at the repo root (see conformance/README.md).
 val conformanceDir: File = rootDir.resolve("../conformance").normalize()
 
+// MERFOLK_FAMILIES=a,b (or -Pmerfolk.families=a,b): the differential's inputs take only those families.
+val families: String = providers.gradleProperty("merfolk.families").orNull
+    ?: providers.environmentVariable("MERFOLK_FAMILIES").getOrElse("")
+
 tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
@@ -219,4 +223,36 @@ tasks.register("fuzzShort") {
     description = "Fuzzes both targets for 15 seconds each."
     group = "verification"
     dependsOn(fuzzShortTasks)
+}
+
+// The cross-language differential (tools/xfuzz/README.md). xfuzzGenerate writes generated inputs into
+// -Pxfuzz.dir=DIR (DIR/inputs); xfuzzDump runs every input there through every stage and writes each
+// stage's digest to DIR/kotlin.tsv, for tools/xfuzz/xfuzz.py to compare with the Swift dump's. Test code,
+// never published. -Pxfuzz.families=a,b (or MERFOLK_FAMILIES) keeps the generated inputs to those families.
+val xfuzzDir: String = providers.gradleProperty("xfuzz.dir").getOrElse(layout.buildDirectory.dir("xfuzz").get().asFile.absolutePath)
+val xfuzzFamilies: String = providers.gradleProperty("xfuzz.families").orNull ?: families
+val xfuzzGenerate = tasks.register<JavaExec>("xfuzzGenerate") {
+    description = "Generates differential inputs: -Pxfuzz.dir=DIR -Pxfuzz.seed=N -Pxfuzz.count=N [-Pxfuzz.families=a,b]."
+    group = "verification"
+    classpath = fuzz.runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.fuzz.XfuzzGenerate")
+    jvmArgs("-Xss512k", "-Xmx2g")
+    args(
+        file(xfuzzDir).resolve("inputs").absolutePath,
+        providers.gradleProperty("xfuzz.seed").getOrElse("1"),
+        providers.gradleProperty("xfuzz.count").getOrElse("200"),
+        conformanceDir.absolutePath,
+        xfuzzFamilies,
+    )
+}
+tasks.register<JavaExec>("xfuzzDump") {
+    description = "Runs the differential inputs in -Pxfuzz.dir=DIR through the Kotlin core: digests to DIR/kotlin.tsv, " +
+        "or with -Pxfuzz.full=true every stage's JSON to DIR/kotlin/."
+    group = "verification"
+    mustRunAfter(xfuzzGenerate)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.conformance.DifferentialDump")
+    jvmArgs("-Xss512k", "-Xmx2g")
+    args(file(xfuzzDir).absolutePath)
+    if (providers.gradleProperty("xfuzz.full").orNull == "true") args("--full")
 }

@@ -252,7 +252,7 @@ internal object Fixtures {
         return StageResult(actual, problems)
     }
 
-    private fun produce(fixture: Fixture, stage: String): JsonValue = when (stage) {
+    fun produce(fixture: Fixture, stage: String): JsonValue = when (stage) {
         "measure" -> measurementJson(TestTextMeasurer().measure(readRequest(File(fixture.dir, "request.json"))))
         "diagnostics" -> {
             val parsed = parseSource(fixture)

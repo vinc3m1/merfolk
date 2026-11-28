@@ -242,7 +242,7 @@ enum Fixtures {
         return StageResult(actual: actual, problems: problems)
     }
 
-    private static func produce(_ fixture: Fixture, _ stage: String) throws -> JsonValue {
+    static func produce(_ fixture: Fixture, _ stage: String) throws -> JsonValue {
         switch stage {
         case "measure":
             return try measurementJson(TestTextMeasurer().measure(readRequest(fixture.dir.appendingPathComponent("request.json"))))

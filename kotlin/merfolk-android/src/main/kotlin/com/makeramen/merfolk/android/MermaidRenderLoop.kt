@@ -16,7 +16,9 @@ import kotlinx.coroutines.currentCoroutineContext
  *   complete one skipped ends its stream.
  * - One render: the parse, then the placeholder's estimate on the main thread, then the layout, under
  *   one deadline (2 seconds) and work budget ([RenderLimits]). Past either, a complete source fails
- *   (`MF3011`, `MF3004`); a streaming one waits for more text, keeping what is on screen.
+ *   (`MF3011`, `MF3004`); a streaming one waits for more text, keeping what is on screen. The deadline
+ *   counts the parse's and the layout's own time, not the waits for a thread or between them; a
+ *   source that ran out of time is tried again on the next restart or attach.
  * - New content (a new content id, or with none a source that does not continue the last) starts a
  *   new [MermaidStream]: the render in flight is dropped and the state is a placeholder at once, so
  *   nothing of the previous content is shown, read out or tapped, even if the new source fails.

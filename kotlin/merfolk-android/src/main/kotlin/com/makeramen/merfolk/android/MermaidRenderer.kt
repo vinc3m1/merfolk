@@ -748,7 +748,7 @@ public object MermaidRendering {
 
     /**
      * The state after [current] once [request] is laid out for [target] off the main thread, under the
-     * view's [rc] (its deadline started with the parse). Cancelled by the caller: throws.
+     * view's [rc] (which also timed the parse). Cancelled by the caller: throws.
      */
     internal suspend fun renderState(
         request: MermaidRequest,

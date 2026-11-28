@@ -891,7 +891,7 @@ public enum MermaidRendering {
     }
 
     /// The state after `current` once `request` is laid out for `target` off the main thread, under
-    /// the view's `rc` (its deadline started with the parse). Cancelled by the caller: throws.
+    /// the view's `rc` (which also timed the parse). Cancelled by the caller: throws.
     static func renderState(
         _ request: MermaidRequest, _ measurer: CoreTextMeasurer, _ style: MermaidStyle, _ current: MermaidState, _ target: MermaidLayoutTarget,
         _ rc: RenderControl

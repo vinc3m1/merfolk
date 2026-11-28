@@ -112,7 +112,11 @@ enum JourneyScene {
             built = nil
         }
         if fallback && control.stopReason == nil {
-            built = try? build(model, Measure(measurer: TestTextMeasurer(), control: control), theme, control, viewport, policy, true)
+            do {
+                built = try build(model, Measure(measurer: TestTextMeasurer(), control: control), theme, control, viewport, policy, true)
+            } catch {
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+            }
         }
         guard control.stopReason == nil, let scene = built else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         return SceneResult(scene, [])
@@ -224,6 +228,7 @@ enum JourneyScene {
         if try measure.one(TextRequest(person, size: size)).width <= maxLabelWidth { return [person] }
         var lines: [String] = []
         var current: [UInt16] = []
+        // parity: splits an array of UTF-16 units, not a String.
         for word in Array(person.utf16).split(separator: ch(" "), omittingEmptySubsequences: false).map({ Array($0) }) {
             let test = current.isEmpty ? word : current + [ch(" ")] + word
             if try measure.one(TextRequest(utf16String(test), size: size)).width > maxLabelWidth {
@@ -439,7 +444,8 @@ enum JourneyScene {
     private static func legendOrder(_ actors: [String]) -> [Int] {
         var indices: [Int] = []
         for k in actors.indices where arrayIndex(actors[k]) >= 0 { indices.append(k) }
-        let byValue = indices.sorted { arrayIndex(actors[$0]) < arrayIndex(actors[$1]) }
+        // parity: a total order: the index breaks ties.
+        let byValue = indices.sorted { a, b in arrayIndex(actors[a]) != arrayIndex(actors[b]) ? arrayIndex(actors[a]) < arrayIndex(actors[b]) : a < b }
         var out: [Int] = []
         out.reserveCapacity(actors.count)
         for k in byValue { out.append(k) }

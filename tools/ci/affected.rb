@@ -48,6 +48,7 @@ class StageMap
     @core_sources = data.fetch('core_sources') { raise MapError, 'core_sources: missing' }
     @test_sources = data.fetch('test_sources') { raise MapError, 'test_sources: missing' }
     @rules = data.fetch('rules') { raise MapError, 'rules: missing' }
+    @job_requires = data.fetch('job_requires', {}) || {}
     validate
   end
 
@@ -70,6 +71,11 @@ class StageMap
         raise MapError, "#{key}: #{d} needs one {name} for the file name pattern" unless d.scan('{name}').size == 1
       end
     end
+    raise MapError, 'job_requires: must map job names to lists of jobs' unless @job_requires.is_a?(Hash)
+    @job_requires.each do |j, others|
+      raise MapError, "job_requires.#{j}: not a job" unless @jobs.key?(j)
+      Array(others).each { |o| raise MapError, "job_requires.#{j}: #{o} is not a job" unless @jobs.key?(o) }
+    end
     raise MapError, 'rules: must be a list' unless @rules.is_a?(Array) && !@rules.empty?
     @rules.each_with_index do |rule, i|
       raise MapError, "rules[#{i}]: needs a name" unless rule.is_a?(Hash) && rule['name'].is_a?(String)
@@ -81,6 +87,10 @@ class StageMap
       end
       raise MapError, "#{where}: needs jobs, or all: true" unless rule['all'] == true || rule['jobs'].is_a?(Array)
       Array(rule['jobs']).each { |j| raise MapError, "#{where}: #{j} is not a job" unless @jobs.key?(j) }
+      Array(rule['jobs']).each do |j|
+        missing = Array(@job_requires[j]) - Array(rule['jobs'])
+        raise MapError, "#{where}: #{j} needs #{missing.join(', ')} in the same rule (job_requires)" unless missing.empty?
+      end
       fam = rule['families']
       unless fam.nil? || %w[all none].include?(fam)
         raise MapError, "#{where}: families must be all or none (a family rule takes its family from the path)"

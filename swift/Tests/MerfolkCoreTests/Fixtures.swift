@@ -9,8 +9,10 @@ enum Fixtures {
     static let language = "swift"
     static let languages = ["kotlin", "swift"]
 
-    /// Geometry tolerance in thousandths: two steps of the three-decimal rounding.
-    static let geometryTolerance: Int64 = 2
+    /// Geometry tolerance in thousandths: none. Both languages compute every coordinate with the same
+    /// correctly rounded operations (tools/check-float-ops.sh), so they agree to the bit and so do their
+    /// three-decimal files; any difference is drift, not noise (conformance/README.md, comparison rules).
+    static let geometryTolerance: Int64 = 0
 
     /// Tolerance per stage file, in thousandths. Stages not listed here are not supported yet.
     private static let stageTolerance: [String: Int64] = [
@@ -289,7 +291,7 @@ enum Fixtures {
         return StageResult(actual: actual, problems: problems)
     }
 
-    private static func produce(_ fixture: Fixture, _ stage: String) throws -> JsonValue {
+    static func produce(_ fixture: Fixture, _ stage: String) throws -> JsonValue {
         switch stage {
         case "measure":
             return try measurementJson(TestTextMeasurer().measure(readRequest(fixture.dir.appendingPathComponent("request.json"))))

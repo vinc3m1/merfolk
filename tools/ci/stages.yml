@@ -34,7 +34,13 @@ jobs:
   golden_android: Android golden images, the renderer's (conformance/render/) and the views' (Linux, in the Android modules job)
   golden_ios: iOS golden images, the renderer's and the views' (macOS, in the iOS job)
   oracle: tools/oracle re-verified against Mermaid 12.2.0 (Linux)
-  fuzz: fuzz smoke, both fuzzers for a short run (Linux and macOS)
+  fuzz: fuzz smoke, both fuzzers for a short run (Linux)
+  xfuzz: Kotlin-against-Swift differential smoke, 1,000 generated diagrams through both cores (Linux; inputs in its own job, compared in the Swift core job)
+
+# A job flag that only works with others in the same run: every rule naming it must name them too.
+# The differential smoke's Swift half runs in the Swift core job.
+job_requires:
+  xfuzz: [core_swift]
 
 # The diagram families and the names of their own files (patterns without the extension). A family's
 # files are these names in each of family_dirs. The family names are the conformance folders' (see
@@ -194,11 +200,11 @@ rules:
 
   - name: a family's core code
     match: family_files
-    jobs: [core_kotlin, core_swift, regen, golden_android]
+    jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz]
 
   - name: shared core code
     match: shared_files
-    jobs: [core_kotlin, core_swift, regen, golden_android]
+    jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz]
     families: all
 
   # A core source file in no family and not in shared_stems: the guard warns; run everything.
@@ -207,10 +213,10 @@ rules:
     all: true
     warning: core code that tools/ci/stages.yml does not map to a family or to shared_stems, so everything runs; add it to one
 
-  # Test support (runners, JSON, fixtures loading, shared unit tests).
+  # Test support (runners, JSON, fixtures loading, the differential's dumps, shared unit tests).
   - name: shared core tests
     paths: ["kotlin/merfolk-core/src/test/**", "swift/Tests/MerfolkCoreTests/**"]
-    jobs: [core_kotlin, core_swift, regen]
+    jobs: [core_kotlin, core_swift, regen, xfuzz]
     families: all
 
   - name: a family's conformance fixtures
@@ -280,8 +286,18 @@ rules:
     jobs: [oracle]
 
   - name: fuzzers
-    paths: ["tools/fuzz/**", "swift/Fuzz/**", "kotlin/merfolk-core/src/fuzz/**"]
+    paths: ["tools/fuzz/**", "swift/Fuzz/**"]
     jobs: [fuzz]
+  # Kotlin's fuzz source set also holds the differential's generator (XfuzzGenerate).
+  - name: Kotlin fuzz source set
+    paths: ["kotlin/merfolk-core/src/fuzz/**"]
+    jobs: [fuzz, xfuzz, core_swift]
+    families: none
+
+  - name: the differential's driver
+    paths: ["tools/xfuzz/**"]
+    jobs: [xfuzz, core_swift]
+    families: none
 
   # Built by the core jobs (Kotlin's check compiles the bench; swift build builds every target).
   - name: bench and the Pele differential runner
@@ -289,9 +305,9 @@ rules:
     jobs: [core_kotlin, core_swift]
     families: none
 
-  # Runs in the always-on stage-map job.
-  - name: float-ops check
-    paths: ["tools/check-float-ops.sh"]
+  # Run in the always-on stage-map job.
+  - name: float-ops check and parity lint
+    paths: ["tools/check-float-ops.sh", "tools/check-parity.py"]
     jobs: []
 
   # Tools for people that CI does not run: the layout bake-off (research), the render-case manager.

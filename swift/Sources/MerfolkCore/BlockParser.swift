@@ -397,6 +397,7 @@ final class BlockParser {
                 ctx.fatal(.tooManyNodes, "More than \(ctx.limits.maxNodes) blocks", start(tok), end(tok), ctx.mode == .strict)
                 return nil
             }
+            // parity: count is digits the lexer read (or -1), checked against maxNodes above.
             blockCount += 1 + Int(count)
             advance()
             span(stmtStart, .declaration)

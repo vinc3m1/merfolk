@@ -64,6 +64,8 @@ Both are seeded from every `conformance/fixtures/**/source.mmd`.
 
 CI compiles both harnesses (`./gradlew :merfolk-core:compileFuzzKotlin`, and every Swift target on Linux), runs both for a short smoke on pull requests that touch the fuzzers, and for 20 minutes each in the nightly workflow, with the corpora kept in the Actions cache. A finding fails the run only once it is checked again without Jazzer (Kotlin) or with `--repro` (Swift); see docs/testing.md, "Fuzz triage".
 
+These fuzzers check that each core never throws, traps or hangs on its own. Whether the two cores agree is the cross-language differential's job ([tools/xfuzz/README.md](../xfuzz/README.md)), which reuses the Kotlin `FlowchartGenerator` with seeded choices.
+
 ## Kotlin (Jazzer)
 
 Jazzer 0.30.0 lives in `merfolk-core`'s own `fuzz` source set, so it is never on the main or test classpath and never in the published artifact. From `kotlin/`:

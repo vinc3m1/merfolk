@@ -201,7 +201,7 @@ A fixture may stop at any stage. A parser-only fixture has `diagnostics.json` an
 | File | Rule |
 |---|---|
 | diagnostics, model, ids, element order | exact |
-| layout, scene geometry | every number within **0.002** (two steps of the rounding below). CI also prints the largest difference seen, so drift shows before it fails. |
+| layout, scene geometry | every number within **0.002** (two steps of the rounding below). CI also prints the largest difference seen, so drift shows before it fails. Since 2026-11-27: exact (the measured difference was 0.000; see the corpus README's comparison rules). |
 | hits, stream | exact |
 
 ### 6.3 Avoiding float drift between Kotlin and Swift

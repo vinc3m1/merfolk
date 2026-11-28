@@ -71,15 +71,18 @@ dependencies {
 // The shared conformance corpus at the repo root (see conformance/README.md).
 val conformanceDir: File = rootDir.resolve("../conformance").normalize()
 
-// MERFOLK_FAMILIES=pie,gantt scopes the corpus to those families and the shared fixtures (CI sets it on pull
-// requests: tools/ci/affected.rb). A system property, so it is an input of the test task and of its cache key.
-val conformanceFamilies: String = providers.environmentVariable("MERFOLK_FAMILIES").getOrElse("")
+// MERFOLK_FAMILIES=pie,gantt (or -Pmerfolk.families=pie,gantt) scopes the corpus, the scene digests and the
+// differential's inputs to those families (and the corpus's shared fixtures); `all` or unset is every family,
+// `none` the shared fixtures only. CI sets it on pull requests (tools/ci/affected.rb). A system property, so it
+// is an input of the test task and of its cache key.
+val families: String = providers.gradleProperty("merfolk.families").orNull
+    ?: providers.environmentVariable("MERFOLK_FAMILIES").getOrElse("")
 
 tasks.test {
     useJUnitPlatform()
     inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
-    systemProperty("merfolk.families", conformanceFamilies)
+    systemProperty("merfolk.families", families)
     testLogging {
         showStandardStreams = true
         events("failed")
@@ -94,10 +97,13 @@ tasks.register<Test>("regenFixtures") {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()
-    filter { includeTestsMatching("com.makeramen.merfolk.core.conformance.ConformanceTest") }
+    filter {
+        includeTestsMatching("com.makeramen.merfolk.core.conformance.ConformanceTest")
+        includeTestsMatching("com.makeramen.merfolk.core.conformance.CorpusDigestTest")
+    }
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
     systemProperty("merfolk.regenFixtures", "true")
-    systemProperty("merfolk.families", conformanceFamilies)
+    systemProperty("merfolk.families", families)
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
     testLogging { showStandardStreams = true }
@@ -233,4 +239,36 @@ tasks.register("fuzzShort") {
     description = "Fuzzes both targets for 15 seconds each."
     group = "verification"
     dependsOn(fuzzShortTasks)
+}
+
+// The cross-language differential (tools/xfuzz/README.md). xfuzzGenerate writes generated inputs into
+// -Pxfuzz.dir=DIR (DIR/inputs); xfuzzDump runs every input there through every stage and writes each
+// stage's digest to DIR/kotlin.tsv, for tools/xfuzz/xfuzz.py to compare with the Swift dump's. Test code,
+// never published. -Pxfuzz.families=a,b (or MERFOLK_FAMILIES) keeps the generated inputs to those families.
+val xfuzzDir: String = providers.gradleProperty("xfuzz.dir").getOrElse(layout.buildDirectory.dir("xfuzz").get().asFile.absolutePath)
+val xfuzzFamilies: String = providers.gradleProperty("xfuzz.families").orNull ?: families
+val xfuzzGenerate = tasks.register<JavaExec>("xfuzzGenerate") {
+    description = "Generates differential inputs: -Pxfuzz.dir=DIR -Pxfuzz.seed=N -Pxfuzz.count=N [-Pxfuzz.families=a,b]."
+    group = "verification"
+    classpath = fuzz.runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.fuzz.XfuzzGenerate")
+    jvmArgs("-Xss512k", "-Xmx2g")
+    args(
+        file(xfuzzDir).resolve("inputs").absolutePath,
+        providers.gradleProperty("xfuzz.seed").getOrElse("1"),
+        providers.gradleProperty("xfuzz.count").getOrElse("200"),
+        conformanceDir.absolutePath,
+        xfuzzFamilies,
+    )
+}
+tasks.register<JavaExec>("xfuzzDump") {
+    description = "Runs the differential inputs in -Pxfuzz.dir=DIR through the Kotlin core: digests to DIR/kotlin.tsv, " +
+        "or with -Pxfuzz.full=true every stage's JSON to DIR/kotlin/."
+    group = "verification"
+    mustRunAfter(xfuzzGenerate)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.conformance.DifferentialDump")
+    jvmArgs("-Xss512k", "-Xmx4g")
+    args(file(xfuzzDir).absolutePath)
+    if (providers.gradleProperty("xfuzz.full").orNull == "true") args("--full")
 }

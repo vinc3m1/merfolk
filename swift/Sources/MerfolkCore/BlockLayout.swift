@@ -177,6 +177,7 @@ enum BlockLayout {
                 }
                 // Reflowed for a phone, each row as tall as its own tallest block (Mermaid: all as the tallest).
                 var rowOfChild = [Double](repeating: 0.0, count: children.count)
+                // parity: row numbers from rowOf: whole numbers from +0.0 up (columns 0 is laid out as auto), never -0.0 or NaN.
                 var rowMax: [Double: Double] = [:] // lookup only, never iterated
                 var rows: [Double] = []
                 if compact {
@@ -275,6 +276,7 @@ enum BlockLayout {
             if children.isEmpty { continue }
             let cols = columns[b]
             // Each row as tall as its tallest block, the rows' tops `padding` apart.
+            // parity: row numbers from rowOf: whole numbers from +0.0 up, never -0.0 or NaN.
             var rowHeight: [Double: Double] = [:] // lookup only, never iterated
             var rows: [Double] = []
             var colPos = 0.0
@@ -288,7 +290,9 @@ enum BlockLayout {
                 }
                 colPos += filled(span[c], cols, colPos)
             }
+            // parity: distinct row numbers (keys of rowHeight).
             rows.sort()
+            // parity: row numbers from rowOf: whole numbers from +0.0 up, never -0.0 or NaN.
             var rowOffset: [Double: Double] = [:] // lookup only, never iterated
             var offset = 0.0
             for r in rows {

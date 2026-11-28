@@ -1,0 +1,10 @@
+{
+  "description": "An emoji after an unclosed shape: the one-unit error token cuts its surrogate pair, and the message quotes U+FFFD in both languages (Kotlin quoted a lone surrogate).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

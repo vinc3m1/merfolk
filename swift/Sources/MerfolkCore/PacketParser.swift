@@ -569,6 +569,7 @@ final class PacketConfigSection: ConfigSection {
             switch key {
             case "bitsPerRow":
                 if let d, d >= 1.0, d <= 4096.0, d == d.rounded(.down) {
+                    // parity: d is whole and from 1 to 4096, checked above.
                     bitsPerRow = Int(d)
                     ok = true
                 } else {

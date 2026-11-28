@@ -148,6 +148,7 @@ enum XyChartScene {
     /// Measured texts by size and text, filled in batches.
     private final class Texts {
         private let measurer: any TextMeasurer
+        // parity: keys spell out UTF-16 units as numbers (key(_:_:)).
         private var index: [String: Int] = [:] // lookup only, never iterated
         private(set) var requests: [TextRequest] = []
         private var measured: [TextMeasurement] = []
@@ -461,7 +462,11 @@ enum XyChartScene {
         do {
             scene = try build(model, measurer, false, theme, control, viewport, policy)
         } catch {
-            scene = try? build(model, TestTextMeasurer(), true, theme, control, viewport, policy)
+            do {
+                scene = try build(model, TestTextMeasurer(), true, theme, control, viewport, policy)
+            } catch {
+                return SceneResult(nil, [Merfolk.internalErrorDiagnostic("the test measurer failed")])
+            }
         }
         guard control.stopReason == nil, let scene else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         return SceneResult(scene, [])

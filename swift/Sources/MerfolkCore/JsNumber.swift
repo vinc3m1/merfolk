@@ -15,6 +15,7 @@ enum JsNumber {
         let negative = d < 0.0
         let a = negative ? -d : d
         // An integer below 2^53 is its own shortest decimal, and below 10^21 JavaScript writes it plainly.
+        // parity: a is whole and below 2^53.
         if a < 9007199254740992.0 && a == a.rounded(.down) { return (negative ? "-" : "") + String(Int64(a)) }
         var out: [UInt16] = []
         let n = shortest(a, &out)

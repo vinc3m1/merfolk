@@ -62,6 +62,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams: the `mermaid-c4` corpus, recorded one source per process; `c4-parse`, `c4-scene`, `c4-stream`, `c4-phone-fit`; the section "C4 diagrams"; both languages)
 - **Revised**: 2026-11-22T15:05-08:00 (C4 review fixes: `c4-scene/config-colors` and `c4-scene/boundary-fill-text`, `settings.colors` in the C4 `model.json`; `c4-phone-fit/boundary-text-wider`, `labels-clear-context`, `labels-clear-container` and `huge-offset`; `c4-scene/context` reads its `Rel_Back` the way it points and `c4-phone-fit/wrap-rows` moves its labels and boundary texts; `c4-scene/self-nested` described as Mermaid draws it; both languages)
 - **Revised**: 2026-11-22T16:50-08:00 (round 7 integration: kanban boards, requirement diagrams and C4 diagrams merged after the XY, radar, Sankey, block, architecture and packet families, then the performance hardening; their family codes moved to the next free blocks (kanban `MFx760`, requirement `MFx780`, C4 `MFx800`), the two kanban and one C4 diagnostics fixtures with them; 6,133 fixtures, 6,108 passing and 25 pending in both languages, every earlier corpus unchanged)
+- **Revised**: 2026-11-27T15:50-08:00 (geometry is compared exactly: the 0.002 tolerance hid drift and the measured difference was 0.000 in both languages)
 - **Revised**: 2026-11-27T16:32-08:00 (`MERFOLK_FAMILIES` scopes both runners to some families' fixtures and the shared ones, for stage-aware CI; no fixture changed)
 - **Revised**: 2026-11-27T17:30-08:00 (golden images: `conformance/render/`, the renderer's own test set of frozen scenes and view sources (its README, docs/testing.md); `flowchart-shapes/every-shape`; a Gantt chart's title drawn with its white space collapsed as SVG text shows it, fixtures `gantt-scene/title-white-space` and `title-only-white-space`, `gantt-scene/basic` and `gantt-phone-fit/release-plan` regenerated; both languages)
 
@@ -221,13 +222,13 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 
 #### `estimate.json`
 
-`[{"width": null, "estimated": {"width", "height"}}, {"width": 320, "estimated": {...}}]`: `Merfolk(limits).estimatedSize(source, width)` with no width limit (`null`, +∞) and at 320 points. Decimals follow the geometry tolerance.
+`[{"width": null, "estimated": {"width", "height"}}, {"width": 320, "estimated": {...}}]`: `Merfolk(limits).estimatedSize(source, width)` with no width limit (`null`, +∞) and at 320 points. Exact.
 
 #### `viewports.json` and `adapt.json`
 
 `viewports.json` is a non-empty array of cases, each what a view passes the planner: `{"width": points or null, "minTextSize": 11, "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`, only `width` required (`null` is unbounded). The runner turns the width into its width class, as views do, and runs `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles, viewport, policy, prior)` on the lenient model (`styles.json` as for layout), then builds the scene. A model of another family goes through `Merfolk(limits).scene(model, TestTextMeasurer(), viewport, policy, prior)` instead, which fits it as that family's scene does.
 
-`adapt.json` has one entry per case, in order: `widthClass` (`w320`, or `unbounded`), `minTextSize`, `streaming`, `policy` and `prior` as planned; `report`, the whole adaptation report (`adaptations`, a list of `compactSpacing`, `wrapLabels`, `narrowNodes`, `flipDirection` in that order; `direction` drawn; `wrapWidth`, or `null` when neither `wrapLabels` nor `narrowNodes` is there; `wrappedLabels`; `fits`; `fitTextSize`; `measureRounds`; `layouts`; `decision`, `{"flipped"}`; `measurerFallback`); `layout`, in the form of `layout.json` (for another family, `scene` in the form of `scene.json` instead, and the report's adaptations are that family's, such as a class diagram's `wrapParts`); and `reading`, the scene's element ids in reading order. Decimals follow the geometry tolerance; the rest is exact. See [Phone fit](#phone-fit-the-adaptive-planners-tier-1) for what the planner does.
+`adapt.json` has one entry per case, in order: `widthClass` (`w320`, or `unbounded`), `minTextSize`, `streaming`, `policy` and `prior` as planned; `report`, the whole adaptation report (`adaptations`, a list of `compactSpacing`, `wrapLabels`, `narrowNodes`, `flipDirection` in that order; `direction` drawn; `wrapWidth`, or `null` when neither `wrapLabels` nor `narrowNodes` is there; `wrappedLabels`; `fits`; `fitTextSize`; `measureRounds`; `layouts`; `decision`, `{"flipped"}`; `measurerFallback`); `layout`, in the form of `layout.json` (for another family, `scene` in the form of `scene.json` instead, and the report's adaptations are that family's, such as a class diagram's `wrapParts`); and `reading`, the scene's element ids in reading order. Exact. See [Phone fit](#phone-fit-the-adaptive-planners-tier-1) for what the planner does.
 
 #### `overrides.json` and `theme.json`
 
@@ -425,7 +426,7 @@ The sources in `fixtures/mermaid-flowchart/` are taken from [mermaid-js/mermaid]
 | File | Rule |
 |---|---|
 | `diagnostics`, `model`, ids, element order | exact |
-| `measure`, `layout`, `scene`, `adapt` geometry | every decimal within **0.002** (two steps of the three-decimal rounding); everything else exact |
+| `measure`, `layout`, `scene`, `adapt`, `estimate` geometry | exact, like everything else (see below) |
 | `hits`, `stream`, `sceneDiagnostics`, `theme` | exact |
 
 How the runners apply this:
@@ -433,7 +434,8 @@ How the runners apply this:
 - Both sides are compared as parsed JSON trees. The runner writes its actual result with the canonical writer below and parses it back, so both sides are in the same form.
 - Objects must have the same keys; arrays the same length; strings, booleans and `null` must be equal.
 - A number written **without** a `.` or exponent is an integer (an offset, a count, an index) and must match exactly. An integer never matches a decimal: `3` and `3.000` differ.
-- A decimal must have one to three decimal places and no exponent. Decimals are compared as whole thousandths, so the tolerance check is exact integer arithmetic: `|expected - actual| ≤ 2` thousandths for geometry stages, `0` for exact stages.
+- A decimal must have one to three decimal places and no exponent. Decimals are compared as whole thousandths, in exact integer arithmetic, and must be equal.
+- Geometry used to be allowed 0.002 (two steps of the three-decimal rounding). Both languages compute every coordinate with the same correctly rounded operations in the same order ([`tools/check-float-ops.sh`](../tools/check-float-ops.sh) bans the rest), and the largest difference both runners measured over the whole corpus was 0.000, so on 2026-11-27 the tolerance became 0: a thousandth of drift is a bug to find, not noise to hide. The runners still print the largest difference, and `Fixtures.compare` still takes a tolerance, should a stage ever genuinely need one (none does).
 
 ## `pendingIn`
 
@@ -467,7 +469,26 @@ Input files (`fixture.json`, `request.json`) are ordinary JSON and need not be c
 | Kotlin | `cd kotlin && ./gradlew :merfolk-core:regenFixtures` |
 | Swift | `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests` |
 
-Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures, and the `pendingIn` and `pendingReason` of `mermaid-flowchart/` fixtures. Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
+Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures, and the `pendingIn` and `pendingReason` of `mermaid-flowchart/` fixtures, and the [scene digests](#scene-digests). Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
+
+## Scene digests
+
+The harvested corpora (`mermaid-<family>/`, about 4,900 real diagrams) check only the parse (`diagnostics`, `model`, `mermaidDb`), and the hand-written `*-scene` and `*-phone-fit` fixtures that pin geometry are a few hundred. So each `mermaid-<family>/` also holds `scene-digests.json`: for every fixture of the corpus (by its name inside the corpus), the digest of its scene at two viewports, both adaptive, with the test measurer:
+
+```json
+{
+  "demo-block-001": {
+    "unbounded": "7e7c254126f4c0e2",
+    "w320": "4e158ef43e9beda9"
+  }
+}
+```
+
+- `w320` is the width class of a phone's 358 points; `unbounded` has no width limit.
+- A digest is the first 16 hex digits of the SHA-256 of the scene's canonical JSON (the form of `scene.json`, UTF-8): a flowchart's lenient model through `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport, ADAPTIVE)` and `SceneBuilder.build`, any other family's through `Merfolk(limits).scene(model, TestTextMeasurer(), viewport, ADAPTIVE, now)`; `null` when there is no model or no scene, `"unwritable"` when the canonical writer cannot write it.
+- 64 bits are plenty to see a change; a full digest per fixture would triple the files' size (about 600 KB in all now).
+
+The runners (`CorpusDigestTest.kt`, `DigestConformanceTests.swift`) recompute every digest and fail on any difference, a missing or extra entry, or a file not in canonical form, naming the fixture and viewport. A digest does not say what changed: `python3 tools/xfuzz/xfuzz.py replay conformance/fixtures/<name>` writes both languages' full scenes of one fixture and the paths where they differ. `MERFOLK_FAMILIES=flowchart,pie` checks (and regenerates) only those families' files. Cost: about 4 s in Kotlin and 8 s in Swift debug on a 10-core Mac.
 
 ## Adding a fixture
 

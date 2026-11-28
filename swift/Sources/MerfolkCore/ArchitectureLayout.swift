@@ -73,6 +73,7 @@ enum ArchitectureLayout {
         var order: [Int] = []
         var cells: [Int64: Int] = [:] // lookup only, never iterated
         var large: [Int] = []
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var reach: [String: Int] = [:] // lookup only, never iterated
         var first = 0
         var ax = 0
@@ -122,6 +123,7 @@ enum ArchitectureLayout {
             while cy < py + h[item] {
                 var cx = px
                 while cx < px + w[item] {
+                    // parity: cx and cy are Ints.
                     cells[(Int64(cx) + ArchitectureLayout.offset) * ArchitectureLayout.span + Int64(cy) + ArchitectureLayout.offset] = item
                     cx += 1
                 }
@@ -146,6 +148,7 @@ enum ArchitectureLayout {
             while cy < ry + rh {
                 var cx = rx
                 while cx < rx + rw {
+                    // parity: cx and cy are Ints.
                     if let hit = cells[(Int64(cx) + ArchitectureLayout.offset) * ArchitectureLayout.span + Int64(cy) + ArchitectureLayout.offset] {
                         return hit
                     }
@@ -219,6 +222,7 @@ enum ArchitectureLayout {
                         wanted.append(at - (dx != 0 ? ay : ax))
                     }
                     if wanted.count > 1 {
+                        // parity: Ints: equal elements cannot be told apart.
                         wanted.sort()
                         if dx != 0 { by = wanted[(wanted.count - 1) >> 1] } else { bx = wanted[(wanted.count - 1) >> 1] }
                     }
@@ -246,7 +250,9 @@ enum ArchitectureLayout {
         let nCount = model.nodes.count
         let gCount = model.groups.count
         let root = gCount
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var nodeIndex: [String: Int] = [:] // lookup only, never iterated
+        // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var groupIndex: [String: Int] = [:] // lookup only, never iterated
         // Items are nodes (0..<N) then groups (N..<N + G). Containers are groups (0..<G) then the root.
         let p = Placer(nCount, nCount + gCount, root)
@@ -383,9 +389,11 @@ enum ArchitectureLayout {
                 minY[part] = y0
                 partW[part] = x1 - x0
                 partH[part] = y1 - y0
+                // parity: the part sizes are Ints.
                 area += Int64(partW[part]) * Int64(partH[part])
                 if partW[part] > widest { widest = partW[part] }
             }
+            // parity: the square root of an Int64 area that the node limits keep small.
             let root2 = Int((Double(area) * 2.0).squareRoot().rounded(.up))
             let limit = widest > root2 ? widest : root2
             var cx = 0

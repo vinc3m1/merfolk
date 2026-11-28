@@ -198,6 +198,7 @@ class ParseContext: ProblemSink {
         var end = 0
         while end < virtualNewline && char(end) != ch("\n") { end += 1 }
         let name = detected.displayName
+        // parity: a family's display name, ASCII.
         let message = name.prefix(1).uppercased() + name.dropFirst() +
             " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
         fatal(.notAFlowchart, message, 0, end, true)

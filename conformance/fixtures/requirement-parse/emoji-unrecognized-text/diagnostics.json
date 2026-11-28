@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '�'",
+      "range": {
+        "end": 23,
+        "endColumn": 4,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a requirement, an element, a relationship or a style, found '}'",
+      "range": {
+        "end": 32,
+        "endColumn": 4,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '�'",
+      "range": {
+        "end": 23,
+        "endColumn": 4,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

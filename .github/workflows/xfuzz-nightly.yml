@@ -1,0 +1,91 @@
+# The cross-language differential, long run (tools/xfuzz/README.md): Kotlin and Swift run tens of
+# thousands of generated diagrams of every family through every stage and must agree byte for byte.
+# Both languages on one machine, so macOS (billed at 10x the Linux rate): about 25 minutes a night by
+# default. The seed rotates with the date, so each night sees new inputs; a run is repeated by
+# dispatching it with the seed from its summary.
+
+name: Differential (nightly)
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes of generated inputs
+        default: "15"
+      seed:
+        description: First round's seed (empty for one from today's date)
+        default: ""
+      families:
+        description: Families to generate, comma-separated (empty for all)
+        default: ""
+
+concurrency:
+  group: xfuzz-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  differential:
+    name: Kotlin against Swift
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Toolchain
+        run: |
+          echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          xcodebuild -version
+          swift --version 2>&1
+
+      - name: Seed
+        id: seed
+        env:
+          SEED: ${{ inputs.seed }}
+        run: |
+          if [ -n "$SEED" ]; then seed="$SEED"; else seed="$(date -u +%Y%m%d)000"; fi
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          echo "First round's seed: $seed" >> "$GITHUB_STEP_SUMMARY"
+
+      # The Swift tests with the optimiser on (several times faster than debug for the dumps).
+      - name: Build the Swift tests (release)
+        run: swift build --build-tests -c release -Xswiftc -enable-testing
+
+      - name: Differential
+        env:
+          MINUTES: ${{ inputs.minutes || '15' }}
+          MERFOLK_FAMILIES: ${{ inputs.families }}
+          SEED: ${{ steps.seed.outputs.seed }}
+        run: >-
+          python3 tools/xfuzz/xfuzz.py --skip-swift-build --out "$RUNNER_TEMP/xfuzz"
+          run --seed "$SEED" --count 5000 --minutes "$MINUTES"
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/xfuzz/summary.txt" ]; then
+            { echo '```'; head -c 60000 "$RUNNER_TEMP/xfuzz/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Each divergence: its input (source.mmd, steps.json, viewports.json), both languages' full JSON
+      # and the differing paths (diff.txt). Minimise one with `xfuzz.py minimise <dir>`.
+      - name: Upload divergences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-divergences
+          path: |
+            ${{ runner.temp }}/xfuzz/divergences/
+            ${{ runner.temp }}/xfuzz/summary.txt
+          if-no-files-found: ignore

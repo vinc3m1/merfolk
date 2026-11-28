@@ -49,8 +49,12 @@ internal object Fixtures {
     const val LANGUAGE = "kotlin"
     val LANGUAGES = listOf("kotlin", "swift")
 
-    /** Geometry tolerance in thousandths: two steps of the three-decimal rounding. */
-    const val GEOMETRY_TOLERANCE = 2L
+    /**
+     * Geometry tolerance in thousandths: none. Both languages compute every coordinate with the same
+     * correctly rounded operations (tools/check-float-ops.sh), so they agree to the bit and so do their
+     * three-decimal files; any difference is drift, not noise (conformance/README.md, comparison rules).
+     */
+    const val GEOMETRY_TOLERANCE = 0L
 
     /** Tolerance per stage file, in thousandths. Stages not listed here are not supported yet. */
     private val STAGE_TOLERANCE = mapOf(
@@ -295,7 +299,7 @@ internal object Fixtures {
         return StageResult(actual, problems)
     }
 
-    private fun produce(fixture: Fixture, stage: String): JsonValue = when (stage) {
+    fun produce(fixture: Fixture, stage: String): JsonValue = when (stage) {
         "measure" -> measurementJson(TestTextMeasurer().measure(readRequest(File(fixture.dir, "request.json"))))
         "diagnostics" -> {
             val parsed = parseSource(fixture)
@@ -720,8 +724,8 @@ internal object Fixtures {
         a.form?.let { m["form"] = JsonString(it) }
         a.pos?.let { m["pos"] = JsonString(it) }
         a.constraint?.let { m["constraint"] = JsonString(it) }
-        a.width?.let { m["width"] = Json.decimal(it) }
-        a.height?.let { m["height"] = Json.decimal(it) }
+        a.width?.let { m["width"] = Json.decimalOrNull(it) }
+        a.height?.let { m["height"] = Json.decimalOrNull(it) }
         return JsonObject(m)
     }
 
@@ -924,9 +928,9 @@ internal object Fixtures {
             )
         }
         config.curve?.let { m["curve"] = JsonString(it) }
-        config.nodeSpacing?.let { m["nodeSpacing"] = Json.decimal(it) }
-        config.rankSpacing?.let { m["rankSpacing"] = Json.decimal(it) }
-        config.wrappingWidth?.let { m["wrappingWidth"] = Json.decimal(it) }
+        config.nodeSpacing?.let { m["nodeSpacing"] = Json.decimalOrNull(it) }
+        config.rankSpacing?.let { m["rankSpacing"] = Json.decimalOrNull(it) }
+        config.wrappingWidth?.let { m["wrappingWidth"] = Json.decimalOrNull(it) }
         if (!config.markdownAutoWrap) m["markdownAutoWrap"] = JsonBool(false)
         if (config.inheritDir) m["inheritDir"] = JsonBool(true)
         return JsonObject(m)

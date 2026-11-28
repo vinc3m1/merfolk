@@ -281,6 +281,7 @@ final class C4Db {
         if bounds >= 1.0 { boundaryInRow = bounds }
     }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private static let textFields: Set<String> = ["label", "descr", "techn", "type"]
     private static let attrs = ["sprite", "tags", "link"]
     private static let boundaryAttrs = ["tags", "link"]

@@ -388,6 +388,7 @@ final class GanttParser {
 
     /// ganttDb's `mergeTokens`: lower case, split at white space and commas, empty ones dropped, no repeats.
     private func mergeTokens(_ into: inout [[UInt16]], _ txt: String) {
+        // parity: only compared with ASCII words, which no case mapping difference reaches.
         let lower = Array(txt.lowercased().utf16)
         var k = 0
         while k < lower.count {

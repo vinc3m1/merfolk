@@ -271,6 +271,7 @@ final class MermaidSource {
             }
             lineStart = lineEnd + 1
         }
+        // parity: Ints: equal elements cannot be told apart.
         dropped.sort()
         return dropped
     }

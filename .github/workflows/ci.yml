@@ -48,6 +48,7 @@ jobs:
       golden_ios: ${{ steps.affected.outputs.golden_ios }}
       oracle: ${{ steps.affected.outputs.oracle }}
       fuzz: ${{ steps.affected.outputs.fuzz }}
+      xfuzz: ${{ steps.affected.outputs.xfuzz }}
       families: ${{ steps.affected.outputs.families }}
       full: ${{ steps.affected.outputs.full }}
     steps:
@@ -56,9 +57,14 @@ jobs:
           fetch-depth: 0
 
       # Layout and scene code in both languages may use + - * / and sqrt only (native architecture
-      # doc, section 6.3). Every run: it takes a second.
+      # doc, section 6.3), in every core file. Every run: it takes a second.
       - name: No transcendental maths in layout or scene code
         run: tools/check-float-ops.sh
+
+      # Swift constructs that have made the two cores disagree (String-keyed maps, unstable sorts,
+      # Int(Double), Character-based prefixes), each fixed or annotated with why it is safe. A second.
+      - name: Parity lint of the Swift core
+        run: python3 tools/check-parity.py
 
       # Also runs the map's guards: an unmapped core file warns (and runs everything), a family's file
       # that uses another family's code without a `uses` entry fails this job.
@@ -132,10 +138,58 @@ jobs:
           name: kotlin-core-reports
           path: kotlin/merfolk-core/build/reports/
 
-  swift-core:
-    name: Swift core on Linux (unit tests, conformance, API)
+  # The cross-language differential's per-push smoke, Kotlin half (tools/xfuzz/README.md): a fixed
+  # seed's generated diagrams, each run through every stage, as per-stage digests. The swift-core job
+  # runs the same inputs through Swift and compares. A job of its own, so swift-core waits only for
+  # this (a few minutes, while the other jobs run), not for the Kotlin core job.
+  xfuzz-inputs:
+    name: Differential smoke inputs (Kotlin)
     needs: changes
-    if: needs.changes.outputs.core_swift == 'true'
+    if: needs.changes.outputs.xfuzz == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # compileSdk is 37.1; the runner image may not have that platform yet (the build configures the
+      # Android modules).
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Seed 1, 1,000 inputs of the families the change touches (every family for shared code or the
+      # tools): about 10 s here after compiling, 20 to 40 s for Swift's debug build.
+      - name: Generate inputs and Kotlin digests
+        env:
+          FAMILIES: ${{ needs.changes.outputs.families }}
+        run: |
+          if [ "$FAMILIES" = none ]; then FAMILIES=all; fi
+          ./gradlew :merfolk-core:xfuzzGenerate :merfolk-core:xfuzzDump --console=plain \
+            -Pxfuzz.dir="$RUNNER_TEMP/xfuzz" -Pxfuzz.seed=1 -Pxfuzz.count=1000 -Pxfuzz.families="$FAMILIES"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-smoke
+          path: |
+            ${{ runner.temp }}/xfuzz/inputs/
+            ${{ runner.temp }}/xfuzz/kotlin.tsv
+          retention-days: 3
+
+  swift-core:
+    name: Swift core on Linux (unit tests, conformance, API, differential smoke)
+    # The differential smoke at the end needs xfuzz-inputs; this job runs without it when that job was
+    # skipped or failed (its own check then shows the failure).
+    needs: [changes, xfuzz-inputs]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.core_swift == 'true' }}
     runs-on: ubuntu-latest
     # Swift 6.3.3, the compiler of the macOS image's Xcode 26.6: the oldest Swift the package supports
     # is the one its tests run on.
@@ -168,6 +222,32 @@ jobs:
       - name: The Swift regenerator leaves the corpus unchanged
         if: needs.changes.outputs.regen == 'true'
         run: tools/ci/regen-clean.sh swift
+
+      # The differential smoke, Swift half: xfuzz-inputs' inputs through the debug build above, every
+      # stage's digest compared with Kotlin's. A divergence fails with the inputs and Swift's JSON
+      # uploaded; `python3 tools/xfuzz/xfuzz.py replay <input>` shows what differs on a machine with both.
+      - name: Get the differential smoke's inputs
+        if: needs.xfuzz-inputs.result == 'success'
+        uses: actions/download-artifact@v7
+        with:
+          name: xfuzz-smoke
+          # In the workspace: in a container job, runner.temp names the host's folder, not the container's.
+          path: .build/xfuzz-smoke
+
+      - name: Differential smoke (Swift against Kotlin)
+        if: needs.xfuzz-inputs.result == 'success'
+        run: |
+          # The image has no Python; the comparison needs only its standard library.
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
+          python3 tools/xfuzz/xfuzz.py --swift-config debug --skip-swift-build check-swift .build/xfuzz-smoke
+
+      - name: Upload differential divergences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xfuzz-smoke-divergences
+          path: .build/xfuzz-smoke/divergences/
+          if-no-files-found: ignore
 
       # Every target with the optimiser on, as apps' release builds compile the core.
       - name: Build (release)

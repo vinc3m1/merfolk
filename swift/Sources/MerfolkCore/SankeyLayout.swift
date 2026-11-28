@@ -233,6 +233,7 @@ final class SankeyLayout {
             let a = align(i, x).rounded(.down)
             var l = a < Double(x - 1) ? a : Double(x - 1)
             if l < 0.0 { l = 0.0 }
+            // parity: l is clamped to 0...x - 1 and NaN is checked.
             layer[i] = l.isNaN ? 0 : Int(l) // Kotlin's toInt() of NaN is 0
             nx0[i] = x0 + Double(layer[i]) * kx
             nx1[i] = nx0[i] + dx

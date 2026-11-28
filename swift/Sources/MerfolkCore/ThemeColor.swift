@@ -174,6 +174,7 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     private static func channel8(_ v: Double) -> Int {
         let n = jsRound(v)
+        // parity: from 0 to 255, checked.
         return n >= 255.0 ? 255 : (n <= 0.0 ? 0 : Int(n))
     }
 
@@ -415,6 +416,7 @@ enum ThemeColorParser {
         for i in 1..<s.count {
             let d = hexDigit(s[i])
             if d < 0 { return nil }
+            // parity: d is a hex digit's value.
             dec = dec * 16 + Int64(d)
         }
         let hasAlpha = length % 4 == 0

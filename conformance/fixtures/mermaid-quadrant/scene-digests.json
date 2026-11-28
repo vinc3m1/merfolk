@@ -1,0 +1,202 @@
+{
+  "demo-quadrantchart-001": {
+    "unbounded": "344964773b1bdfd9",
+    "w320": "7337eb4ef37d3622"
+  },
+  "demo-quadrantchart-002": {
+    "unbounded": "f59f0088c4aa1cb0",
+    "w320": "0d0b826e2968c1a9"
+  },
+  "docs-intro-examples-009": {
+    "unbounded": "ab99e244de4bfc10",
+    "w320": "d7d656cffb6b101a"
+  },
+  "docs-syntax-quadrantchart-002": {
+    "unbounded": "828903fb79b95234",
+    "w320": "9376e050dba630de"
+  },
+  "docs-syntax-quadrantchart-003": {
+    "unbounded": "67ee082eb92eec82",
+    "w320": "2951e30ae5e76933"
+  },
+  "e2e-quadrant-chart-nightly-check-should-able-to-render-x-axis-on-bottom": {
+    "unbounded": "4d324abf54933daf",
+    "w320": "79d1bdb26fae026a"
+  },
+  "e2e-quadrant-chart-nightly-check-should-render-both-axes-labels-on-the-left-and-bottom-if": {
+    "unbounded": "513b9b730fe4fef9",
+    "w320": "e655e6da488a552f"
+  },
+  "e2e-quadrant-chart-nightly-check-should-render-if-only-chart-type-is-provided": {
+    "unbounded": "d3b820429e5d15f9",
+    "w320": "dd3fbdf8dac4b3d9"
+  },
+  "e2e-quadrant-chart-nightly-check-should-render-without-title": {
+    "unbounded": "889e4c3350264236",
+    "w320": "b2750f629e93bbac"
+  },
+  "e2e-quadrant-chart-pr-check-it-should-render-data-points-with-styles": {
+    "unbounded": "043503128ff694c3",
+    "w320": "05faf635227407ec"
+  },
+  "e2e-quadrant-chart-pr-check-it-should-render-data-points-with-styles-classes": {
+    "unbounded": "4e3b1943ba7ff118",
+    "w320": "0a5c306b41e6224d"
+  },
+  "e2e-quadrant-chart-pr-check-should-able-to-render-x-axis-on-bottom-and-y-axis-on-right": {
+    "unbounded": "4d324abf54933daf",
+    "w320": "79d1bdb26fae026a"
+  },
+  "e2e-quadrant-chart-pr-check-should-able-to-render-y-axis-on-right-side": {
+    "unbounded": "4d324abf54933daf",
+    "w320": "79d1bdb26fae026a"
+  },
+  "e2e-quadrant-chart-pr-check-should-render-a-complete-quadrant-chart": {
+    "unbounded": "f230f4ef606edc9a",
+    "w320": "34634b06947e29bc"
+  },
+  "e2e-quadrant-chart-pr-check-should-render-without-points": {
+    "unbounded": "4d324abf54933daf",
+    "w320": "79d1bdb26fae026a"
+  },
+  "e2e-quadrant-chart-pr-check-should-render-x-axis-labels-in-the-center-if-x-axis-has-two-la": {
+    "unbounded": "030164aeb7f5d42e",
+    "w320": "cb10671706590ec5"
+  },
+  "e2e-quadrant-chart-pr-check-should-render-y-axis-labels-in-the-center-if-y-axis-has-two-la": {
+    "unbounded": "ed1b3a2804edccfc",
+    "w320": "5d0f3d31db2da835"
+  },
+  "e2e-quadrant-chart-pr-check-should-use-all-the-config": {
+    "unbounded": "1caccbfda563cb49",
+    "w320": "17e500c7eba1b183"
+  },
+  "e2e-quadrant-chart-pr-check-should-use-all-the-theme-variable": {
+    "unbounded": "115637ec548d37f4",
+    "w320": "b4841ea33b646010"
+  },
+  "spec-quadrant-jison-003": {
+    "unbounded": "e23b90fa464823da",
+    "w320": "7f71ca4161e2e869"
+  },
+  "spec-quadrant-jison-004": {
+    "unbounded": "dfc24e90b53b8ae6",
+    "w320": "a92c413e2bcaa91f"
+  },
+  "spec-quadrant-jison-005": {
+    "unbounded": "eb7b3437f3c6ed99",
+    "w320": "c65fb10020661c3c"
+  },
+  "spec-quadrant-jison-006": {
+    "unbounded": "d3af27fde733c1e9",
+    "w320": "3a050fa4032a8f8a"
+  },
+  "spec-quadrant-jison-007": {
+    "unbounded": "5b55eecf8f9024fb",
+    "w320": "f23e415744e5fcbb"
+  },
+  "spec-quadrant-jison-008": {
+    "unbounded": "991f64ed565e3c71",
+    "w320": "9e790632311ebf60"
+  },
+  "spec-quadrant-jison-009": {
+    "unbounded": "17e3a54963eac956",
+    "w320": "6482a9a4b2fc0306"
+  },
+  "spec-quadrant-jison-010": {
+    "unbounded": "0cd8b9e9bccccc60",
+    "w320": "e8fcc05f4aaedd14"
+  },
+  "spec-quadrant-jison-011": {
+    "unbounded": "1c578c4ef26e4245",
+    "w320": "ea58b9912fae822c"
+  },
+  "spec-quadrant-jison-012": {
+    "unbounded": "32683c6e9301d07d",
+    "w320": "074cb76fd71f1fff"
+  },
+  "spec-quadrant-jison-013": {
+    "unbounded": "bcb9b58f8b125918",
+    "w320": "4a50c3b8a8573f8d"
+  },
+  "spec-quadrant-jison-016": {
+    "unbounded": "e7800d452a4b12cb",
+    "w320": "a6e960ea0c8c4e53"
+  },
+  "spec-quadrant-jison-019": {
+    "unbounded": "70f9c54757a34fd9",
+    "w320": "c317437db2c3456f"
+  },
+  "spec-quadrant-jison-022": {
+    "unbounded": "37c94cd6da803133",
+    "w320": "57ebb2248c502460"
+  },
+  "spec-quadrant-jison-025": {
+    "unbounded": "58a7ebc4dce81cc5",
+    "w320": "a493645b9efdf97b"
+  },
+  "spec-quadrant-jison-028": {
+    "unbounded": "7e141307a5a9f684",
+    "w320": "1ee0d3a6f6b73014"
+  },
+  "spec-quadrant-jison-032": {
+    "unbounded": "a1d0e7c6ef26d97f",
+    "w320": "5eb4aa0ab10a4b9a"
+  },
+  "spec-quadrant-jison-033": {
+    "unbounded": "567fff93c16be30f",
+    "w320": "be96c1ce7c5546c0"
+  },
+  "spec-quadrant-jison-034": {
+    "unbounded": "460700caef7edd4f",
+    "w320": "9cd1f7349e9de6cc"
+  },
+  "spec-quadrant-jison-035": {
+    "unbounded": "d357dff137f62c11",
+    "w320": "274e89160cf7ced4"
+  },
+  "spec-quadrant-jison-036": {
+    "unbounded": "8d2dd267001caab5",
+    "w320": "9fe73f7441a72b8f"
+  },
+  "spec-quadrant-jison-037": {
+    "unbounded": "5a2cc363c50fca10",
+    "w320": "defef10abae5ac2b"
+  },
+  "spec-quadrant-jison-038": {
+    "unbounded": "6df1f2c1fefedbf0",
+    "w320": "293af962f01b70e0"
+  },
+  "spec-quadrant-jison-039": {
+    "unbounded": "c4de90f1eaf50ac6",
+    "w320": "00c0aa848f8f98eb"
+  },
+  "spec-quadrant-jison-040": {
+    "unbounded": "d3aede9920614e29",
+    "w320": "2e112e31fee00c13"
+  },
+  "spec-quadrant-jison-041": {
+    "unbounded": "a97962b17a403d11",
+    "w320": "264694d7d1af9684"
+  },
+  "spec-quadrant-jison-042": {
+    "unbounded": "bbe47755a00480eb",
+    "w320": "ad8a2f0dde192342"
+  },
+  "spec-quadrant-jison-043": {
+    "unbounded": "1d78a763956d994a",
+    "w320": "649fc1d223ca54bd"
+  },
+  "spec-quadrant-jison-044": {
+    "unbounded": "d0f66bbb495dfe37",
+    "w320": "6a018d75fcf63732"
+  },
+  "spec-quadrant-jison-045": {
+    "unbounded": "e17fda8371a88301",
+    "w320": "0b8fd5a31f161c7a"
+  },
+  "spec-quadrant-jison-046": {
+    "unbounded": "25f776123949de41",
+    "w320": "f487ce9f3feeec06"
+  }
+}

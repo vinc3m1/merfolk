@@ -1180,8 +1180,10 @@ package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
             var next = r[v]
             // Swift: `Int(_:)` is safe here, since a bound that is not infinite is a whole rank.
             if outs > ins && hi != Double.infinity {
+                // parity: a bound that is not infinite is a whole rank.
                 next = Int(hi)
             } else if ins > outs && lo != -Double.infinity {
+                // parity: a bound that is not infinite is a whole rank.
                 next = Int(lo)
             }
             if next != r[v] {
@@ -1208,12 +1210,15 @@ package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
     }
     for i in 0..<n {
         if nodes[i].kind == Kind.START_PORT {
+            // parity: ranks are whole numbers within the node count.
             r[i] = Int(min - Double(step))
         } else if nodes[i].kind == Kind.END_PORT {
+            // parity: ranks are whole numbers within the node count.
             r[i] = Int(max + Double(step))
         }
     }
     if startPorts { min -= Double(step) }
+    // parity: ranks are whole numbers within the node count.
     for i in 0..<n { nodes[i].rank = Int(Double(r[i]) - min) }
 }
 

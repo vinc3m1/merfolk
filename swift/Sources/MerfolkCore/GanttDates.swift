@@ -26,6 +26,7 @@ func ganttInt(_ x: Double) -> Int {
     if x.isNaN { return 0 }
     if x >= 2147483647.0 { return 2147483647 }
     if x <= -2147483648.0 { return -2147483648 }
+    // parity: the saturating helper itself, after the NaN and range checks.
     return Int(x)
 }
 
@@ -34,6 +35,7 @@ func ganttLong(_ x: Double) -> Int64 {
     if x.isNaN { return 0 }
     if x >= 9223372036854775807.0 { return Int64.max }
     if x <= -9223372036854775808.0 { return Int64.min }
+    // parity: the saturating helper itself, after the NaN and range checks.
     return Int64(x)
 }
 
@@ -139,24 +141,31 @@ enum GanttDates {
         return (m <= 2 ? y + 1 : y, m - 1, d)
     }
 
+    // parity: civil's fields are Int64s.
     static func year(_ t: Double) -> Int { Int(civil(ganttLong(dayOf(t))).0) }
 
+    // parity: civil's fields are Int64s.
     static func month(_ t: Double) -> Int { Int(civil(ganttLong(dayOf(t))).1) }
 
+    // parity: civil's fields are Int64s.
     static func dateOf(_ t: Double) -> Int { Int(civil(ganttLong(dayOf(t))).2) }
 
     /// 0 for Sunday to 6 for Saturday.
     static func weekday(_ t: Double) -> Int {
         let w = (ganttLong(dayOf(t)) + 4) % 7
+        // parity: w is an Int64.
         return Int(w < 0 ? w + 7 : w)
     }
 
     static func hours(_ t: Double) -> Int { ganttInt((timeInDay(t) / msPerHour).rounded(.down)) }
 
+    // parity: an Int64 from ganttLong.
     static func minutes(_ t: Double) -> Int { Int(ganttLong((timeInDay(t) / msPerMinute).rounded(.down)) % 60) }
 
+    // parity: an Int64 from ganttLong.
     static func seconds(_ t: Double) -> Int { Int(ganttLong((timeInDay(t) / msPerSecond).rounded(.down)) % 60) }
 
+    // parity: an Int64 from ganttLong.
     static func milliseconds(_ t: Double) -> Int { Int(ganttLong(timeInDay(t)) % 1000) }
 
     /// `Date.prototype.setDate`.
@@ -721,6 +730,7 @@ enum GanttDates {
             case "MMM", "MMMM":
                 var index = 0
                 for k in 0..<months.count {
+                    // parity: month names are fixed ASCII.
                     let name = step.token == "MMM" ? String(months[k].prefix(3)) : months[k]
                     if Array(name.utf16) == value {
                         index = k + 1
@@ -942,6 +952,7 @@ enum GanttDates {
                 var i = 0
                 while pos < s.count && GanttDates.at(s, pos) == ch("0") { pos += 1 }
                 while pos < s.count && GanttDates.at(s, pos) >= ch("0") && GanttDates.at(s, pos) <= ch("9") {
+                    // parity: a UTF-16 unit.
                     if i < 9 { n = n * 10 + (Int(GanttDates.at(s, pos)) - Int(ch("0"))) }
                     i += 1
                     pos += 1
@@ -1277,7 +1288,9 @@ enum GanttDates {
         // TimeZoneComposer::Write.
         var offsetSeconds = Double.nan
         if tz.sign != none {
+            // parity: Ints.
             let h = Int64(tz.hour == none ? 0 : tz.hour)
+            // parity: Ints.
             let m = Int64(tz.minute == none ? 0 : tz.minute)
             let total = h * 3600 + m * 60
             if total > 1073741823 || total < 0 { return .nan }

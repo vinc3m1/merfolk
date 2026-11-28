@@ -1,0 +1,11 @@
+{
+  "description": "Two cards whose ids differ only by Unicode normalisation are two ids, card:é and card:e + U+0301, as in Mermaid (Swift's String-keyed counter made the second card:é#2).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

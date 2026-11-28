@@ -1,0 +1,314 @@
+{
+  "demo-architecture-001": {
+    "unbounded": "829c5bd930ce29d7",
+    "w320": "905976f37a9ad1ad"
+  },
+  "demo-architecture-002": {
+    "unbounded": "b4c6d0680a6fe792",
+    "w320": "92490a7ddd0f8ae3"
+  },
+  "demo-architecture-005": {
+    "unbounded": "d049027548b355aa",
+    "w320": "b31e1c92f72035de"
+  },
+  "demo-architecture-006": {
+    "unbounded": "f75d353a715c329b",
+    "w320": "548bcf16dce51a02"
+  },
+  "demo-architecture-007": {
+    "unbounded": "57aa65e6e83ca4a5",
+    "w320": "9e3aaf23b01460cf"
+  },
+  "demo-architecture-008": {
+    "unbounded": "69ddf9df0d10c2c4",
+    "w320": "18829caeaeb9d5fd"
+  },
+  "demo-architecture-010": {
+    "unbounded": "b25f5ee9c80fd2f3",
+    "w320": "81d61cb8cf0b52ee"
+  },
+  "demo-architecture-011": {
+    "unbounded": "4d33ee42999ec75f",
+    "w320": "af767b412fb10a8b"
+  },
+  "demo-architecture-randomize-001": {
+    "unbounded": "03f486e9208d9aa4",
+    "w320": "60ebc35736d29103"
+  },
+  "demo-architecture-randomize-002": {
+    "unbounded": "209ac33d3df83975",
+    "w320": "86ec2e6fb79a1897"
+  },
+  "docs-syntax-architecture-001": {
+    "unbounded": "cf87d0f0fec9544b",
+    "w320": "29e61128826a555b"
+  },
+  "docs-syntax-architecture-002": {
+    "unbounded": "9147e32fa314535b",
+    "w320": "e982b3a2cfc01f70"
+  },
+  "docs-syntax-architecture-003": {
+    "unbounded": "b47308632b36eddc",
+    "w320": "205fa3518a450f6e"
+  },
+  "docs-syntax-architecture-004": {
+    "unbounded": "c0cd0f5451c12df5",
+    "w320": "2f2ae290ff0392eb"
+  },
+  "docs-syntax-architecture-005": {
+    "unbounded": "fc18f11591a587d8",
+    "w320": "9185295171006cc0"
+  },
+  "docs-syntax-architecture-006": {
+    "unbounded": "b99287ba5af512b2",
+    "w320": "372587228bd187cf"
+  },
+  "e2e-architecture-nightly-check-should-align-siblings-in-a-row-when-their-edges-feed-a-comm": {
+    "unbounded": "6c4fdd8107a51ed9",
+    "w320": "78864f212d455687"
+  },
+  "e2e-architecture-nightly-check-should-render-a-grid-via-combined-row-column-alignments": {
+    "unbounded": "f038a71240552fd5",
+    "w320": "acdbe8dd77c412e5"
+  },
+  "e2e-architecture-nightly-check-should-render-a-simple-architecture-diagram-with-titleandac": {
+    "unbounded": "f1ebeaf08bc2195f",
+    "w320": "39852a2bc16b14f6"
+  },
+  "e2e-architecture-nightly-check-should-render-an-architecture-diagram-with-directional-arro": {
+    "unbounded": "2ec026394931a14d",
+    "w320": "7a996c96b260a50d"
+  },
+  "e2e-architecture-nightly-check-should-render-an-architecture-diagram-with-simple-junction": {
+    "unbounded": "d80dc5c7ba4c5315",
+    "w320": "cd3e862d10953993"
+  },
+  "e2e-architecture-nightly-check-should-render-an-architecture-diagram-with-the-fallback-ico": {
+    "unbounded": "170799ec0cd8fbfc",
+    "w320": "170799ec0cd8fbfc"
+  },
+  "e2e-architecture-nightly-check-should-render-edges-at-correct-length": {
+    "unbounded": "d4a9b23390f61ade",
+    "w320": "d4a9b23390f61ade"
+  },
+  "e2e-architecture-nightly-check-should-stack-three-same-port-databases-in-a-column-without": {
+    "unbounded": "9d8cddabded26e0e",
+    "w320": "0b6539614d70262e"
+  },
+  "e2e-architecture-pr-check-should-render-a-deterministic-layout-for-a-complex-deeply-nested": {
+    "unbounded": "9b37a8544a2cb456",
+    "w320": "9ae79c0731342756"
+  },
+  "e2e-architecture-pr-check-should-render-a-deterministic-layout-with-an-explicit-seed-overr": {
+    "unbounded": "af7be7f09ddb1bc7",
+    "w320": "4b589696b20cc30b"
+  },
+  "e2e-architecture-pr-check-should-render-a-simple-architecture-diagram-with-groups": {
+    "unbounded": "2420665c6d6a8ce6",
+    "w320": "3768209b753a2bfa"
+  },
+  "e2e-architecture-pr-check-should-render-an-architecture-diagram-with-a-reasonable-height": {
+    "unbounded": "d15151641a65bbc8",
+    "w320": "4d51ebb1699873fb"
+  },
+  "e2e-architecture-pr-check-should-render-an-architecture-diagram-with-complex-junction-edge": {
+    "unbounded": "b3b32554066b49e4",
+    "w320": "abbcc08177311494"
+  },
+  "e2e-architecture-pr-check-should-render-an-architecture-diagram-with-edge-labels": {
+    "unbounded": "fecbf0b00590b95b",
+    "w320": "7e89d01feae82dd0"
+  },
+  "e2e-architecture-pr-check-should-render-an-architecture-diagram-with-group-edges": {
+    "unbounded": "09c24af14a9ab604",
+    "w320": "237deb3b7d37fb91"
+  },
+  "e2e-architecture-pr-check-should-render-an-architecture-diagram-with-groups-within-groups": {
+    "unbounded": "69d05e5386f5d4b3",
+    "w320": "30f27ff45553f77a"
+  },
+  "e2e-architecture-pr-check-should-render-an-architecture-diagram-with-split-directioning": {
+    "unbounded": "74ce13bd21a31ccb",
+    "w320": "74ce13bd21a31ccb"
+  },
+  "e2e-architecture-visual-check-should-render-a-linear-chain-with-an-increased-idealedgeleng": {
+    "unbounded": "2d37db7951a15caa",
+    "w320": "cf0e03f4757e2d65"
+  },
+  "spec-architecture-001": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-002": {
+    "unbounded": "9c61156764ac54bf",
+    "w320": "9c61156764ac54bf"
+  },
+  "spec-architecture-002-2": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-003": {
+    "unbounded": "049fcb9a58add852",
+    "w320": "049fcb9a58add852"
+  },
+  "spec-architecture-003-2": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-004": {
+    "unbounded": "049fcb9a58add852",
+    "w320": "049fcb9a58add852"
+  },
+  "spec-architecture-004-2": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-005": {
+    "unbounded": "ae8466237fe4ec29",
+    "w320": "ae8466237fe4ec29"
+  },
+  "spec-architecture-005-2": {
+    "unbounded": "cb9fae3799c40cae",
+    "w320": "cb9fae3799c40cae"
+  },
+  "spec-architecture-006": {
+    "unbounded": "d3430453a78d2ed3",
+    "w320": "d3430453a78d2ed3"
+  },
+  "spec-architecture-006-2": {
+    "unbounded": "cb9fae3799c40cae",
+    "w320": "cb9fae3799c40cae"
+  },
+  "spec-architecture-007": {
+    "unbounded": "cb9fae3799c40cae",
+    "w320": "cb9fae3799c40cae"
+  },
+  "spec-architecture-008": {
+    "unbounded": "62681cf26e8d646d",
+    "w320": "87cae692d347d3fa"
+  },
+  "spec-architecture-008-2": {
+    "unbounded": "cb9fae3799c40cae",
+    "w320": "cb9fae3799c40cae"
+  },
+  "spec-architecture-009": {
+    "unbounded": "412fec7fdfed838e",
+    "w320": "980b3fe98f0e997d"
+  },
+  "spec-architecture-009-2": {
+    "unbounded": "cb9fae3799c40cae",
+    "w320": "cb9fae3799c40cae"
+  },
+  "spec-architecture-010": {
+    "unbounded": "d149d94cfec62cd6",
+    "w320": "bac788bdb9c08b20"
+  },
+  "spec-architecture-011": {
+    "unbounded": "3647cdff1e4a002a",
+    "w320": "4345770a5430a3b4"
+  },
+  "spec-architecture-011-2": {
+    "unbounded": "866cef70e74783d7",
+    "w320": "866cef70e74783d7"
+  },
+  "spec-architecture-012": {
+    "unbounded": "032ff4306b5bf77d",
+    "w320": "348d88908f960c80"
+  },
+  "spec-architecture-012-2": {
+    "unbounded": "866cef70e74783d7",
+    "w320": "866cef70e74783d7"
+  },
+  "spec-architecture-013": {
+    "unbounded": "888fdef468e690f1",
+    "w320": "888fdef468e690f1"
+  },
+  "spec-architecture-013-2": {
+    "unbounded": "32bd6dc39341e683",
+    "w320": "32bd6dc39341e683"
+  },
+  "spec-architecture-014": {
+    "unbounded": "e982de9ed644bf38",
+    "w320": "e982de9ed644bf38"
+  },
+  "spec-architecture-014-2": {
+    "unbounded": "32bd6dc39341e683",
+    "w320": "32bd6dc39341e683"
+  },
+  "spec-architecture-015": {
+    "unbounded": "01ea62306c7eac63",
+    "w320": "01ea62306c7eac63"
+  },
+  "spec-architecture-015-2": {
+    "unbounded": "0c01768e13517bf0",
+    "w320": "0c01768e13517bf0"
+  },
+  "spec-architecture-016": {
+    "unbounded": "8943f1f9ecd2faec",
+    "w320": "8943f1f9ecd2faec"
+  },
+  "spec-architecture-016-2": {
+    "unbounded": "4fd977a3eaa783d7",
+    "w320": "4fd977a3eaa783d7"
+  },
+  "spec-architecture-017": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-017-2": {
+    "unbounded": "4150fa20cf3f32a8",
+    "w320": "4150fa20cf3f32a8"
+  },
+  "spec-architecture-018": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-018-2": {
+    "unbounded": "819505087b4600ae",
+    "w320": "819505087b4600ae"
+  },
+  "spec-architecture-019": {
+    "unbounded": "ce58baeab1788c56",
+    "w320": "ce58baeab1788c56"
+  },
+  "spec-architecture-019-2": {
+    "unbounded": "c8d286d2f5425325",
+    "w320": "c8d286d2f5425325"
+  },
+  "spec-architecture-020": {
+    "unbounded": "1a9e762bde006d52",
+    "w320": "89fadce905756ee6"
+  },
+  "spec-architecture-020-2": {
+    "unbounded": "ce16d5d859cd059c",
+    "w320": "ce16d5d859cd059c"
+  },
+  "spec-architecture-021": {
+    "unbounded": "083682aeb1985e7c",
+    "w320": "083682aeb1985e7c"
+  },
+  "spec-architecture-022": {
+    "unbounded": "01a2b9fbdee5ca00",
+    "w320": "01a2b9fbdee5ca00"
+  },
+  "spec-architecture-023": {
+    "unbounded": "5ce64a4a42faf7fe",
+    "w320": "5ce64a4a42faf7fe"
+  },
+  "spec-architecture-024": {
+    "unbounded": "2134e415295ce629",
+    "w320": "2134e415295ce629"
+  },
+  "spec-architecture-025": {
+    "unbounded": "32612b36656fdbac",
+    "w320": "32612b36656fdbac"
+  },
+  "spec-architecture-026": {
+    "unbounded": "3cfd45d3e51cbc0a",
+    "w320": "3cfd45d3e51cbc0a"
+  },
+  "spec-architecture-027": {
+    "unbounded": "09b87ebc3c91d92b",
+    "w320": "09b87ebc3c91d92b"
+  }
+}

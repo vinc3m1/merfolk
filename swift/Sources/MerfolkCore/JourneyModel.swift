@@ -94,6 +94,7 @@ public struct JourneyModel: Hashable, Sendable, CustomStringConvertible {
         }
         var order: [Int] = []
         for i in names.indices { order.append(i) }
+        // parity: a total order: the index breaks ties (the keys are UTF-16 units).
         order.sort { a, b in
             let ka = keys[a]
             let kb = keys[b]

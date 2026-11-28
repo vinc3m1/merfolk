@@ -1,0 +1,12 @@
+{
+  "description": "A todayMarker style whose comma is followed by a combining mark still splits there, by UTF-16 units: the line is 5 wide (Swift split on Characters, where the comma and the mark are one).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "now": 1715862896789,
+  "provenance": "found by the cross-language differential (tools/xfuzz), hand-reduced for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

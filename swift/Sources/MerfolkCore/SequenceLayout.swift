@@ -146,7 +146,9 @@ struct SequenceGeometry {
     let messageFontSize: Double
     let noteFontSize: Double
     /// Block keywords (`loop`, `alt`, …) and autonumber labels, measured for the label tabs and number circles.
+    // parity: block keywords and sequence numbers, ASCII.
     let keywords: [String: TextMeasurement]
+    // parity: block keywords and sequence numbers, ASCII.
     let numbers: [String: TextMeasurement]
 }
 
@@ -176,7 +178,9 @@ final class SequenceLayout {
 
     private func wraps(_ p: SequenceParticipant) -> Bool { p.wrap || forceWrap }
 
-    private var cache: [TextRequest: TextMeasurement] = [:] // lookup only, never iterated
+    // By UTF-16 text, as Kotlin's `TextRequest.equals` compares (a `TextRequest` key would merge canonically
+    // equivalent labels: `é` written precomposed and decomposed measured once, with the wrong offsets).
+    private var cache: [Planner.RequestKey: TextMeasurement] = [:] // lookup only, never iterated
 
     /// A label as Mermaid's `wrapLabel` wraps it to `maxWidth`: a word too wide for a line is broken
     /// with hyphens, and a label with a line break of its own is not wrapped at all. The phone fit's
@@ -188,9 +192,10 @@ final class SequenceLayout {
     }
 
     private func measure(_ r: TextRequest) throws -> TextMeasurement {
-        if let hit = cache[r] { return hit }
+        let key = Planner.RequestKey(r)
+        if let hit = cache[key] { return hit }
         let m = try measurer.measure(r)
-        cache[r] = m
+        cache[key] = m
         return m
     }
 
@@ -456,11 +461,13 @@ final class SequenceLayout {
         let extraForTitle = titleRequest != nil ? 40.0 : 0.0
         let extraForNeoActors = !model.participants.isEmpty ? 30.0 : 0.0
         for a in actors where a.lifelineEnd < 0.0 { a.lifelineEnd = ey }
+        // parity: block keywords, ASCII.
         var keywords: [String: TextMeasurement] = [:] // lookup only, never iterated
         for loop in loops {
             let kw = SequenceScene.keyword(loop.kind)
             if keywords[kw] == nil { keywords[kw] = try measure(TextRequest(kw, size: messageFont)) }
         }
+        // parity: sequence numbers, ASCII digits.
         var numbers: [String: TextMeasurement] = [:] // lookup only, never iterated
         for m in messages {
             if !(m.sequenceVisible || conf.showSequenceNumbers) { continue }

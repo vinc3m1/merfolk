@@ -111,8 +111,8 @@ internal object ClassConformance : FamilyConformance {
             val j = LinkedHashMap<String, JsonValue>()
             if (cfg.hideEmptyMembersBox) j["hideEmptyMembersBox"] = JsonBool(true)
             if (!cfg.hierarchicalNamespaces) j["hierarchicalNamespaces"] = JsonBool(false)
-            cfg.nodeSpacing?.let { j["nodeSpacing"] = Json.decimal(it) }
-            cfg.rankSpacing?.let { j["rankSpacing"] = Json.decimal(it) }
+            cfg.nodeSpacing?.let { j["nodeSpacing"] = Json.decimalOrNull(it) }
+            cfg.rankSpacing?.let { j["rankSpacing"] = Json.decimalOrNull(it) }
             o["config"] = JsonObject(j)
         }
         return JsonObject(o)

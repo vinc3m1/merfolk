@@ -90,8 +90,11 @@ final class SequenceConfigSection: ConfigSection {
     override var key: String { "sequence" }
     override var directiveConfigKey: String { "sequence" }
 
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var numbers: [String: Double] = [:] // lookup only, never iterated
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var flags: [String: Bool] = [:] // lookup only, never iterated
+    // parity: fixed ASCII names without K, ; or a backquote, which have no canonical twins.
     private var texts: [String: String] = [:] // lookup only, never iterated
 
     /// The top-level `wrap` (frontmatter `config.wrap` or an init directive's), JavaScript truthiness.

@@ -176,6 +176,66 @@ internal object MermaidLexing {
         }
         return out.toString()
     }
+
+    /**
+     * Where a word ends that more text may yet join to a later line, in [text] before [end]: it
+     * ends with `direction` and white space, then at most one letter a direction can start with
+     * (`t`, `b`, `r`, `l`, any case); or with `accTitle` or `accDescr` and white space. -1 when not.
+     */
+    fun heldWordEnd(text: String, end: Int): Int {
+        var q = end - 1
+        while (q >= 0 && CharClasses.isJsSpace(text[q])) q--
+        if (q < 0) return -1
+        if (q >= 1 && isDirectionStart(text[q]) && CharClasses.isJsSpace(text[q - 1])) {
+            var k = q - 1
+            while (k >= 0 && CharClasses.isJsSpace(text[k])) k--
+            if (endsWithWord(text, k + 1, "direction")) return k + 1
+        }
+        if (endsWithWord(text, q + 1, "direction") || endsWithWord(text, q + 1, "acctitle") || endsWithWord(text, q + 1, "accdescr")) {
+            return q + 1
+        }
+        return -1
+    }
+
+    private fun isDirectionStart(c: Char): Boolean {
+        val l = asciiLower(c)
+        return l == 't' || l == 'b' || l == 'r' || l == 'l'
+    }
+
+    /** Whether [text] before [end] ends with the lower-case [word], ignoring ASCII case. */
+    private fun endsWithWord(text: String, end: Int, word: String): Boolean {
+        if (end < word.length) return false
+        val from = end - word.length
+        for (k in word.indices) if (asciiLower(text[from + k]) != word[k]) return false
+        return true
+    }
+
+    /** Placeholders for an entity's `#` and `;`: neither white space, nor a word character, nor in any rule's class. */
+    private const val ENTITY_START = '\uFB02'
+    private const val ENTITY_END = '\u00DF'
+
+    /**
+     * [text] with each `#\w+;` (Mermaid's encodeEntities pattern, found left to right without
+     * overlap) having its `#` and `;` replaced by placeholders.
+     */
+    fun encodedView(text: String): CharArray {
+        val v = text.toCharArray()
+        var i = 0
+        while (i < v.size) {
+            if (v[i] == '#') {
+                var j = i + 1
+                while (j < v.size && CharClasses.isWord(v[j])) j++
+                if (j > i + 1 && j < v.size && v[j] == ';') {
+                    v[i] = ENTITY_START
+                    v[j] = ENTITY_END
+                    i = j + 1
+                    continue
+                }
+            }
+            i++
+        }
+        return v
+    }
 }
 
 /**

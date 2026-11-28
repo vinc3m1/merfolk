@@ -32,7 +32,7 @@ internal class SequenceLexer(private val text: String) {
     private val n = text.length
 
     /** The text as Mermaid's lexer sees it after encodeEntities (same length; see the file comment). */
-    private val view: CharArray = encodedView(text)
+    private val view: CharArray = MermaidLexing.encodedView(text)
 
     private val stack = ArrayList<Int>()
 
@@ -567,32 +567,5 @@ internal class SequenceLexer(private val text: String) {
             SequenceEventKind.SOLID_ARROW_TOP_REVERSE, SequenceEventKind.SOLID_ARROW_BOTTOM_REVERSE,
             SequenceEventKind.STICK_ARROW_TOP_REVERSE, SequenceEventKind.STICK_ARROW_BOTTOM_REVERSE,
         )
-
-        /** Placeholders for an entity's `#` and `;`: neither white space, nor a word character, nor in any rule's class. */
-        private const val ENTITY_START = '\uFB02'
-        private const val ENTITY_END = '\u00DF'
-
-        /**
-         * [text] with each `#\w+;` (Mermaid's encodeEntities pattern, found left to right without
-         * overlap) having its `#` and `;` replaced by placeholders.
-         */
-        fun encodedView(text: String): CharArray {
-            val v = text.toCharArray()
-            var i = 0
-            while (i < v.size) {
-                if (v[i] == '#') {
-                    var j = i + 1
-                    while (j < v.size && CharClasses.isWord(v[j])) j++
-                    if (j > i + 1 && j < v.size && v[j] == ';') {
-                        v[i] = ENTITY_START
-                        v[j] = ENTITY_END
-                        i = j + 1
-                        continue
-                    }
-                }
-                i++
-            }
-            return v
-        }
     }
 }

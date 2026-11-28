@@ -24,7 +24,7 @@ package com.makeramen.merfolk.core
 internal class PieParser(private val ctx: ParseContext) {
     // Mermaid's cleanupText rewrites `="…"` inside HTML tags as `='…'` before anything else; the
     // rewrite keeps every offset, so the lexer reads this copy and ranges stay the text's.
-    private val text: String = attributeQuotes(ctx.text)
+    private val text: String = MermaidLexing.attributeQuotes(ctx.text)
     private val n = text.length
 
     // The current token.
@@ -304,22 +304,22 @@ internal class PieParser(private val ctx: ParseContext) {
     }
 
     /** TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space. */
-    private fun titleValue(s: Int, e: Int): String = single(text.substring(s + TITLE_WORD.length, e))
+    private fun titleValue(s: Int, e: Int): String = LangiumTerminals.single(text.substring(s + TITLE_WORD.length, e))
 
     /** ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as [titleValue]. */
     private fun accTitleValue(s: Int, e: Int): String {
         var i = s + ACC_TITLE_WORD.length
         while (text[i] != ':') i++
-        return single(text.substring(i + 1, e))
+        return LangiumTerminals.single(text.substring(i + 1, e))
     }
 
     /** ACC_DESCR's value: a line as [titleValue]; a block with Mermaid's line clean-ups. */
     private fun accDescrValue(s: Int, e: Int): String {
         var i = s + ACC_DESCR_WORD.length
         while (text[i] == ' ' || text[i] == '\t') i++
-        if (text[i] == ':') return single(text.substring(i + 1, e))
+        if (text[i] == ':') return LangiumTerminals.single(text.substring(i + 1, e))
         while (text[i] != '{') i++
-        return block(text.substring(i + 1, e - 1))
+        return LangiumTerminals.block(text.substring(i + 1, e - 1))
     }
 
     private fun model(reader: ConfigReader?, section: PieConfigSection): PieModel {
@@ -652,130 +652,6 @@ internal class PieParser(private val ctx: ParseContext) {
         private const val TITLE_WORD = "title"
         private const val ACC_TITLE_WORD = "accTitle"
         private const val ACC_DESCR_WORD = "accDescr"
-
-        /** Langium's single-line clean-up: JavaScript's trim, then `[\t ]{2,}` as one space. */
-        fun single(s: String): String = collapse(MermaidLexing.jsTrim(s))
-
-        /** `replace(/[\t ]{2,}/gm, ' ')`. */
-        private fun collapse(s: String): String {
-            val out = StringBuilder(s.length)
-            var i = 0
-            while (i < s.length) {
-                val c = s[i]
-                if ((c == ' ' || c == '\t') && i + 1 < s.length && (s[i + 1] == ' ' || s[i + 1] == '\t')) {
-                    while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
-                    out.append(' ')
-                    continue
-                }
-                out.append(c)
-                i++
-            }
-            return out.toString()
-        }
-
-        /**
-         * Langium's block clean-up for `accDescr { … }`, four global multi-line replacements as JavaScript
-         * runs them: `^\s*` and `\s+$` removed, `[\t ]{2,}` as one space, `[\n\r]{2,}` as one line break.
-         */
-        fun block(s: String): String {
-            // ^\s* at every line start: white space runs that start a line go (blank lines with them).
-            val a = StringBuilder(s.length)
-            var i = 0
-            while (i < s.length) {
-                if (i == 0 || CharClasses.isDotLineEnd(s[i - 1])) {
-                    var j = i
-                    while (j < s.length && CharClasses.isJsSpace(s[j])) j++
-                    if (j > i) {
-                        i = j
-                        continue
-                    }
-                }
-                a.append(s[i])
-                i++
-            }
-            // \s+$: from each white space character, the longest run that ends at a line terminator
-            // (not taken) or at the end goes.
-            val t = a.toString()
-            val b = StringBuilder(t.length)
-            i = 0
-            while (i < t.length) {
-                if (!CharClasses.isJsSpace(t[i])) {
-                    b.append(t[i])
-                    i++
-                    continue
-                }
-                var e = i
-                while (e < t.length && CharClasses.isJsSpace(t[e])) e++
-                var q = -1
-                if (e == t.length) {
-                    q = e
-                } else {
-                    var k = e - 1
-                    while (k > i) {
-                        if (CharClasses.isDotLineEnd(t[k])) {
-                            q = k
-                            break
-                        }
-                        k--
-                    }
-                }
-                if (q < 0) {
-                    b.append(t[i])
-                    i++
-                } else {
-                    i = q
-                }
-            }
-            val c = collapse(b.toString())
-            val d = StringBuilder(c.length)
-            i = 0
-            while (i < c.length) {
-                val ch = c[i]
-                if ((ch == '\n' || ch == '\r') && i + 1 < c.length && (c[i + 1] == '\n' || c[i + 1] == '\r')) {
-                    while (i < c.length && (c[i] == '\n' || c[i] == '\r')) i++
-                    d.append('\n')
-                    continue
-                }
-                d.append(ch)
-                i++
-            }
-            return d.toString()
-        }
-
-        /**
-         * Mermaid's cleanupText: in each `<tag …>` (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`. The
-         * length stays the same.
-         */
-        fun attributeQuotes(s: String): String {
-            if (s.indexOf('<') < 0 || s.indexOf("=\"") < 0) return s
-            val chars = s.toCharArray()
-            var i = 0
-            while (i + 1 < chars.size) {
-                if (chars[i] != '<' || !CharClasses.isWord(chars[i + 1])) {
-                    i++
-                    continue
-                }
-                // The tag runs to the next `>` (a word character is never one); with none, no tag
-                // starts here or later.
-                val gt = s.indexOf('>', i + 2)
-                if (gt < 0) break
-                var k = i + 2
-                while (k < gt) {
-                    if (chars[k] == '=' && chars[k + 1] == '"') {
-                        // `="([^"]*)"`: with no closing quote before the `>`, no later `="` has one.
-                        val close = s.indexOf('"', k + 2)
-                        if (close < 0 || close >= gt) break
-                        chars[k + 1] = '\''
-                        chars[close] = '\''
-                        k = close + 1
-                        continue
-                    }
-                    k++
-                }
-                i = gt + 1
-            }
-            return String(chars)
-        }
     }
 }
 

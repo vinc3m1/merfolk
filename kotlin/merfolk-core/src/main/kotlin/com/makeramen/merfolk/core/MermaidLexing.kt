@@ -119,6 +119,41 @@ internal object MermaidLexing {
         return out.toString()
     }
 
+    /**
+     * Mermaid's cleanupText: in each `<tag …>` (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`. The
+     * length stays the same.
+     */
+    fun attributeQuotes(s: String): String {
+        if (s.indexOf('<') < 0 || s.indexOf("=\"") < 0) return s
+        val chars = s.toCharArray()
+        var i = 0
+        while (i + 1 < chars.size) {
+            if (chars[i] != '<' || !CharClasses.isWord(chars[i + 1])) {
+                i++
+                continue
+            }
+            // The tag runs to the next `>` (a word character is never one); with none, no tag
+            // starts here or later.
+            val gt = s.indexOf('>', i + 2)
+            if (gt < 0) break
+            var k = i + 2
+            while (k < gt) {
+                if (chars[k] == '=' && chars[k + 1] == '"') {
+                    // `="([^"]*)"`: with no closing quote before the `>`, no later `="` has one.
+                    val close = s.indexOf('"', k + 2)
+                    if (close < 0 || close >= gt) break
+                    chars[k + 1] = '\''
+                    chars[close] = '\''
+                    k = close + 1
+                    continue
+                }
+                k++
+            }
+            i = gt + 1
+        }
+        return String(chars)
+    }
+
     /** Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`, as the drawn labels of every family do. */
     fun breakLines(s: String): String {
         if (s.indexOf('<') < 0) return s

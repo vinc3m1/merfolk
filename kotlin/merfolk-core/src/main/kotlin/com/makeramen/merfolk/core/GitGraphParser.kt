@@ -648,14 +648,14 @@ internal object GitGraphText {
     /** `title([\t ][^\n\r]*|)`, its value trimmed with runs of tabs and spaces made one space. */
     fun title(token: String): String {
         val at = token.indexOf("title")
-        return single(token.substring(at + 5))
+        return LangiumTerminals.single(token.substring(at + 5))
     }
 
     /** `accTitle[\t ]*:([^\n\r]*)`, trimmed and collapsed; setAccTitle then drops leading white space. */
     fun accTitle(token: String): String {
         val at = token.indexOf("accTitle")
         val colon = token.indexOf(':', at + 8)
-        return MermaidLexing.accTitle(single(token.substring(colon + 1)))
+        return MermaidLexing.accTitle(LangiumTerminals.single(token.substring(colon + 1)))
     }
 
     /** `accDescr(?:[\t ]*:([^\n\r]*)|\s*{([^}]*)})`: the line form as [accTitle]; the block form's lines cleaned. */
@@ -664,96 +664,13 @@ internal object GitGraphText {
         var p = at + 8
         while (p < token.length && (token[p] == ' ' || token[p] == '\t')) p++
         val value = if (p < token.length && token[p] == ':') {
-            single(token.substring(p + 1))
+            LangiumTerminals.single(token.substring(p + 1))
         } else {
             val open = token.indexOf('{', at + 8)
             val close = token.indexOf('}', open + 1)
-            block(token.substring(open + 1, close))
+            LangiumTerminals.block(token.substring(open + 1, close))
         }
         return MermaidLexing.accDescription(value)
-    }
-
-    /** `.trim().replace(/[\t ]{2,}/gm, ' ')`. */
-    private fun single(s: String): String = collapseBlanks(MermaidLexing.jsTrim(s))
-
-    /** The block form's clean-up: `/^\s*\/gm`, `/\s+$/gm` and `/[\t ]{2,}/gm` removed or made one space, `/[\n\r]{2,}/gm` one `\n`. */
-    private fun block(s: String): String {
-        // `^\s*` (multiline): white space right after a line terminator (or at the start) goes, with any line breaks in it.
-        val a = StringBuilder(s.length)
-        var i = 0
-        while (i < s.length) {
-            if ((i == 0 || isLineTerminator(s[i - 1])) && CharClasses.isJsSpace(s[i])) {
-                while (i < s.length && CharClasses.isJsSpace(s[i])) i++
-                continue
-            }
-            a.append(s[i])
-            i++
-        }
-        // `\s+$` (multiline): in each run of white space, everything before its last line terminator
-        // (after its first character), or the whole run at the end of the text.
-        val t = a.toString()
-        val b = StringBuilder(t.length)
-        i = 0
-        while (i < t.length) {
-            if (!CharClasses.isJsSpace(t[i])) {
-                b.append(t[i])
-                i++
-                continue
-            }
-            var e = i
-            while (e < t.length && CharClasses.isJsSpace(t[e])) e++
-            var cut = -1
-            if (e == t.length) {
-                cut = e
-            } else {
-                var j = e - 1
-                while (j > i) {
-                    if (isLineTerminator(t[j])) {
-                        cut = j
-                        break
-                    }
-                    j--
-                }
-            }
-            if (cut < 0) b.append(t, i, e) else b.append(t, cut, e)
-            i = e
-        }
-        val c = collapseBlanks(b.toString())
-        // `[\n\r]{2,}` → `\n`.
-        val d = StringBuilder(c.length)
-        i = 0
-        while (i < c.length) {
-            if (c[i] == '\n' || c[i] == '\r') {
-                var e = i
-                while (e < c.length && (c[e] == '\n' || c[e] == '\r')) e++
-                if (e - i >= 2) d.append('\n') else d.append(c[i])
-                i = e
-                continue
-            }
-            d.append(c[i])
-            i++
-        }
-        return d.toString()
-    }
-
-    private fun isLineTerminator(c: Char): Boolean = c == '\n' || c == '\r' || c == ' ' || c == ' '
-
-    /** `/[\t ]{2,}/g` → one space. */
-    private fun collapseBlanks(s: String): String {
-        val out = StringBuilder(s.length)
-        var i = 0
-        while (i < s.length) {
-            if (s[i] == ' ' || s[i] == '\t') {
-                var e = i
-                while (e < s.length && (s[e] == ' ' || s[e] == '\t')) e++
-                if (e - i >= 2) out.append(' ') else out.append(s[i])
-                i = e
-                continue
-            }
-            out.append(s[i])
-            i++
-        }
-        return out.toString()
     }
 }
 

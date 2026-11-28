@@ -103,6 +103,9 @@ internal object RequirementScene {
 
     private fun boxes(model: RequirementModel): List<NodeText> {
         val out = ArrayList<NodeText>(model.requirements.size + model.elements.size)
+        // The parser copies a class's declarations onto each of its elements, as Mermaid's database
+        // does: each distinct list is resolved once.
+        val lists = StyleListCache()
         for (r in model.requirements) {
             val lines = ArrayList<MarkdownText>(6)
             lines.add(MarkdownText("<<" + r.type + ">>", emptyList()))
@@ -112,7 +115,7 @@ internal object RequirementScene {
             if (r.risk.isNotEmpty()) lines.add(display("Risk: " + r.risk))
             if (r.verifyMethod.isNotEmpty()) lines.add(display("Verification: " + r.verifyMethod))
             val divided = r.requirementId.isNotEmpty() || r.text.isNotEmpty() || r.risk.isNotEmpty()
-            out.add(NodeText(lines, ElementStyles.resolve(r.styles), divided))
+            out.add(NodeText(lines, lists.resolve(r.styles), divided))
         }
         for (e in model.elements) {
             val lines = ArrayList<MarkdownText>(4)
@@ -120,7 +123,7 @@ internal object RequirementScene {
             lines.add(display(e.name))
             if (e.type.isNotEmpty()) lines.add(display("Type: " + e.type))
             if (e.docRef.isNotEmpty()) lines.add(display("Doc Ref: " + e.docRef))
-            out.add(NodeText(lines, ElementStyles.resolve(e.styles), e.type.isNotEmpty()))
+            out.add(NodeText(lines, lists.resolve(e.styles), e.type.isNotEmpty()))
         }
         return out
     }

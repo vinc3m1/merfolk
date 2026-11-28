@@ -229,18 +229,21 @@ internal object ClassScene {
     /** `<br>` and the two characters `\n` as line breaks, as Mermaid's labels draw them. */
     private fun lines(s: String): String = MermaidLexing.breakLines(s.replace("\\n", "\n"))
 
-    /** A class's element style: its classDefs' declarations, by its CSS classes, then its own. */
-    private fun classStyle(model: ClassModel, c: ClassNodeModel): ResolvedStyle {
+    /** Each CSS class's declarations: every classDef of that name's, split at commas. */
+    private fun classStyles(model: ClassModel): ClassStyleCache = ClassStyleCache { name ->
         val declarations = ArrayList<String>()
-        for (name in c.cssClasses.split(' ')) {
-            for (def in model.classDefs) {
-                if (def.id != name) continue
-                for (s in def.styles) for (part in s.split(',')) declarations.add(part)
-            }
+        for (def in model.classDefs) {
+            if (def.id != name) continue
+            for (s in def.styles) for (part in s.split(',')) declarations.add(part)
         }
-        declarations.addAll(c.styles)
-        if (declarations.isEmpty()) return ResolvedStyle.NONE
-        return ElementStyles.resolve(declarations)
+        declarations
+    }
+
+    /** A class's element style: its classDefs' declarations, by its CSS classes ([classes]), then its own. */
+    private fun classStyle(c: ClassNodeModel, classes: ClassStyleCache): ResolvedStyle {
+        var style = ResolvedStyle.NONE
+        for (name in c.cssClasses.split(' ')) style = ElementStyles.merge(style, classes.of(name))
+        return ElementStyles.merge(style, ElementStyles.resolve(c.styles))
     }
 
     private fun measure(model: ClassModel, graph: Graph, measurer: TextMeasurer, theme: Theme): Measured {
@@ -253,6 +256,7 @@ internal object ClassScene {
             return requests.size - 1
         }
         val texts = ArrayList<Texts>(graph.nodes.size)
+        val classes = classStyles(model)
         for (node in graph.nodes) {
             val t = Texts()
             t.fontSize = size
@@ -260,7 +264,7 @@ internal object ClassScene {
                 NAMESPACE -> if (node.label.isNotEmpty()) t.label = add(TextRequest(node.label, size))
                 CLASS -> {
                     val c = model.classes[node.index]
-                    val style = classStyle(model, c)
+                    val style = classStyle(c, classes)
                     t.style = style
                     val fontSize = style.fontSize ?: size
                     t.fontSize = fontSize

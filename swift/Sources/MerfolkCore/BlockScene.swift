@@ -139,16 +139,19 @@ enum BlockScene {
     }
 
     /// The declarations a block is drawn with: its classes' styles in order, then its own `style`.
-    private static func declarations(_ model: BlockModel, _ node: BlockNode) -> [String] {
-        var out: [String] = []
-        if let classes = node.classes {
-            for c in classes {
-                guard let def = model.classDef(c) else { continue }
-                out.append(contentsOf: def.styles)
-            }
+    /// Each class's declarations: its first classDef's.
+    private static func classStyles(_ model: BlockModel) -> ClassStyleCache {
+        ClassStyleCache { name in model.classDef(name)?.styles ?? [] }
+    }
+
+    /// A block's style: its classes' declarations (`classes`), then its own.
+    private static func styleOf(_ node: BlockNode, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = ResolvedStyle.none
+        if let names = node.classes {
+            for c in names { style = ElementStyles.merge(style, classes.of(c)) }
         }
-        if let styles = node.styles { out.append(contentsOf: styles) }
-        return out
+        if let styles = node.styles { style = ElementStyles.merge(style, ElementStyles.resolve(styles)) }
+        return style
     }
 
     /// A block's label as drawn: `<br>` as a line break, nothing for none.
@@ -189,9 +192,10 @@ enum BlockScene {
         var requests = [TextRequest?](repeating: nil, count: n)
         var batch: [TextRequest] = []
         var slot = [Int](repeating: -1, count: n)
+        let classes = classStyles(model)
         for i in order {
             let node = model.nodes[i]
-            styles[i] = ElementStyles.resolve(declarations(model, node))
+            styles[i] = styleOf(node, classes)
             if !shown(model, mapped, i) { continue }
             let text = labelText(node)
             if text.isEmpty || blank(node.label ?? "") { continue }

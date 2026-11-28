@@ -118,18 +118,17 @@ internal object BlockScene {
     }
 
     /** The declarations a block is drawn with: its classes' styles in order, then its own `style`. */
-    private fun declarations(model: BlockModel, node: BlockNode): List<String> {
-        val out = ArrayList<String>()
-        val classes = node.classes
-        if (classes != null) {
-            for (c in classes) {
-                val def = model.classDef(c) ?: continue
-                for (s in def.styles) out.add(s)
-            }
-        }
+    /** Each class's declarations: its first classDef's. */
+    private fun classStyles(model: BlockModel): ClassStyleCache = ClassStyleCache { name -> model.classDef(name)?.styles ?: emptyList() }
+
+    /** A block's style: its classes' declarations ([classes]), then its own. */
+    private fun styleOf(node: BlockNode, classes: ClassStyleCache): ResolvedStyle {
+        var style = ResolvedStyle.NONE
+        val names = node.classes
+        if (names != null) for (c in names) style = ElementStyles.merge(style, classes.of(c))
         val styles = node.styles
-        if (styles != null) for (s in styles) out.add(s)
-        return out
+        if (styles != null) style = ElementStyles.merge(style, ElementStyles.resolve(styles))
+        return style
     }
 
     /** A block's label as drawn: `<br>` as a line break, nothing for none. */
@@ -169,9 +168,10 @@ internal object BlockScene {
         val requests = arrayOfNulls<TextRequest>(n)
         val batch = ArrayList<TextRequest>()
         val slot = IntArray(n) { -1 }
+        val classes = classStyles(model)
         for (i in order) {
             val node = model.nodes[i]
-            styles[i] = ElementStyles.resolve(declarations(model, node))
+            styles[i] = styleOf(node, classes)
             if (!shown(model, mapped, i)) continue
             val text = labelText(node)
             if (text.isEmpty() || blank(node.label ?: "")) continue

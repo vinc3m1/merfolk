@@ -117,6 +117,8 @@ internal object SceneEr {
         val flow: FlowchartModel,
         /** Per relationship, its edge in [flow], or -1 when an end is not drawn. */
         val edgeOf: IntArray,
+        /** The classes' declarations, each resolved once. */
+        val classes: ClassStyleCache,
     )
 
     /** The diagram as the layout sees it. */
@@ -172,7 +174,12 @@ internal object SceneEr {
             val stroke = if (r.identifying) EdgeStroke.SOLID else EdgeStroke.DOTTED
             edges.add(FlowEdge(r.elementId, r.entityA, r.entityB, stroke, EdgeHead.NONE, 1, r.role.ifEmpty { null }, r.range, r.elementId))
         }
-        return Drawn(entities, subgraphs, FlowchartModel(model.direction, nodes, edges, clusters), edgeOf)
+        val classes = ClassStyleCache { name ->
+            val out = ArrayList<String>()
+            compile(model, name, out)
+            out
+        }
+        return Drawn(entities, subgraphs, FlowchartModel(model.direction, nodes, edges, clusters), edgeOf, classes)
     }
 
     /** An entity's declarations, in the order they apply: the `default` class's, its classes', its `style`s. */
@@ -182,6 +189,20 @@ internal object SceneEr {
         for (c in entity.classes) compile(model, c, out)
         out.addAll(entity.styles)
         return out
+    }
+
+    /** What [entity] is drawn with: [declarations] resolved, the classes' from [classes]. */
+    fun style(entity: ErEntity, classes: ClassStyleCache): ResolvedStyle {
+        var style = classes.of(ElementStyles.DEFAULT_CLASS)
+        for (c in entity.classes) style = ElementStyles.merge(style, classes.of(c))
+        return ElementStyles.merge(style, ElementStyles.resolve(entity.styles))
+    }
+
+    /** What [subgraph] is drawn with: [declarations] resolved, the classes' from [classes]. */
+    fun style(subgraph: ErSubgraph, classes: ClassStyleCache): ResolvedStyle {
+        var style = ResolvedStyle.NONE
+        for (c in subgraph.classes) style = ElementStyles.merge(style, classes.of(c))
+        return ElementStyles.merge(style, ElementStyles.resolve(subgraph.styles))
     }
 
     /** A subgraph's declarations: its classes', then its `style`s. */
@@ -293,7 +314,7 @@ internal object SceneEr {
         val cells = ArrayList<Int>()
         for (i in drawn.entities.indices) {
             val e = drawn.entities[i]
-            val style = ElementStyles.resolve(declarations(model, e))
+            val style = style(e, drawn.classes)
             val size = style.fontSize ?: m.fontSize
             val weight = style.fontWeight ?: SceneBuilder.LABEL_WEIGHT
             nodeAt[i] = requests.size
@@ -544,7 +565,7 @@ internal object SceneEr {
             val s = drawn.subgraphs[j]
             val placed = layout.clusters[j]
             val box = placed.box
-            val style = ElementStyles.resolve(declarations(model, s))
+            val style = style(s, drawn.classes)
             val fill = paint(style.fill, ColorRef.Token(Tokens.CLUSTER_BKG))
             val border = stroke(style, ColorRef.Token(Tokens.NODE_BORDER), g.clusterStrokeWidth)
             val ops = ArrayList<DrawOp>(3)
@@ -810,7 +831,7 @@ internal object SceneEr {
             val entity = drawn.entities[i]
             val b = boxes[i]
             val placed = layout.nodes[i]
-            val style = ElementStyles.resolve(declarations(model, entity))
+            val style = style(entity, drawn.classes)
             val s = i % Tokens.CLUSTER_SLOTS
             val fill = paint(style.fill, ColorRef.Token(Tokens.clusterFill(s)))
             val borderColor = paint(style.stroke, ColorRef.Token(Tokens.clusterBorder(s)))

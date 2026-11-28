@@ -240,17 +240,22 @@ enum ClassScene {
         return out
     }
 
-    /// A class's element style: its classDefs' declarations, by its CSS classes, then its own.
-    private static func classStyle(_ model: ClassModel, _ c: ClassNodeModel) -> ResolvedStyle {
-        var declarations: [String] = []
-        for name in split(c.cssClasses, " ") {
+    /// Each CSS class's declarations: every classDef of that name's, split at commas.
+    private static func classStyles(_ model: ClassModel) -> ClassStyleCache {
+        ClassStyleCache { name in
+            var declarations: [String] = []
             for def in model.classDefs where def.id.utf16.elementsEqual(name.utf16) {
                 for s in def.styles { declarations.append(contentsOf: split(s, ",")) }
             }
+            return declarations
         }
-        declarations.append(contentsOf: c.styles)
-        if declarations.isEmpty { return .none }
-        return ElementStyles.resolve(declarations)
+    }
+
+    /// A class's element style: its classDefs' declarations, by its CSS classes (`classes`), then its own.
+    private static func classStyle(_ c: ClassNodeModel, _ classes: ClassStyleCache) -> ResolvedStyle {
+        var style = ResolvedStyle.none
+        for name in split(c.cssClasses, " ") { style = ElementStyles.merge(style, classes.of(name)) }
+        return ElementStyles.merge(style, ElementStyles.resolve(c.styles))
     }
 
     private static func measure(_ model: ClassModel, _ graph: Graph, _ measurer: any TextMeasurer, _ theme: Theme) -> Measured {
@@ -270,6 +275,7 @@ enum ClassScene {
         }
         var texts: [Texts] = []
         texts.reserveCapacity(graph.nodes.count)
+        let classes = classStyles(model)
         for node in graph.nodes {
             let t = Texts()
             t.fontSize = size
@@ -278,7 +284,7 @@ enum ClassScene {
                 if !node.label.isEmpty { t.label = add(TextRequest(node.label, size: size)) }
             case classKind:
                 let c = model.classes[node.index]
-                let style = classStyle(model, c)
+                let style = classStyle(c, classes)
                 t.style = style
                 let fontSize = style.fontSize ?? size
                 t.fontSize = fontSize

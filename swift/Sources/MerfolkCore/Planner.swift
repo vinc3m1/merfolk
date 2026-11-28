@@ -138,15 +138,17 @@ struct ResolvedStyles {
     let clusters: [ResolvedStyle]
 
     static func of(_ model: FlowchartModel) -> ResolvedStyles {
+        let classes = ElementStyles.classStyles(model)
         var nodes: [ResolvedStyle] = []
         nodes.reserveCapacity(model.nodes.count)
-        for node in model.nodes { nodes.append(ElementStyles.resolve(ElementStyles.node(model, node))) }
+        for node in model.nodes { nodes.append(ElementStyles.nodeStyle(model, node, classes)) }
         var edges: [ResolvedStyle] = []
         edges.reserveCapacity(model.edges.count)
-        for edge in model.edges { edges.append(ElementStyles.resolve(ElementStyles.edge(model, edge))) }
+        let defaults = ElementStyles.resolve(model.defaultEdgeStyles)
+        for edge in model.edges { edges.append(ElementStyles.edgeStyle(edge, classes, defaults)) }
         var clusters: [ResolvedStyle] = []
         clusters.reserveCapacity(model.clusters.count)
-        for cluster in model.clusters { clusters.append(ElementStyles.resolve(ElementStyles.cluster(model, cluster))) }
+        for cluster in model.clusters { clusters.append(ElementStyles.clusterStyle(cluster, classes)) }
         return ResolvedStyles(nodes: nodes, edges: edges, clusters: clusters)
     }
 }

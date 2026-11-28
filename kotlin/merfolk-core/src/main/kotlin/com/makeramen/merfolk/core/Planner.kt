@@ -96,12 +96,14 @@ public class PlannedLayout(
 internal class ResolvedStyles(val nodes: List<ResolvedStyle>, val edges: List<ResolvedStyle>, val clusters: List<ResolvedStyle>) {
     companion object {
         fun of(model: FlowchartModel): ResolvedStyles {
+            val classes = ElementStyles.classStyles(model)
             val nodes = ArrayList<ResolvedStyle>(model.nodes.size)
-            for (node in model.nodes) nodes.add(ElementStyles.resolve(ElementStyles.node(model, node)))
+            for (node in model.nodes) nodes.add(ElementStyles.nodeStyle(model, node, classes))
             val edges = ArrayList<ResolvedStyle>(model.edges.size)
-            for (edge in model.edges) edges.add(ElementStyles.resolve(ElementStyles.edge(model, edge)))
+            val defaults = ElementStyles.resolve(model.defaultEdgeStyles)
+            for (edge in model.edges) edges.add(ElementStyles.edgeStyle(edge, classes, defaults))
             val clusters = ArrayList<ResolvedStyle>(model.clusters.size)
-            for (cluster in model.clusters) clusters.add(ElementStyles.resolve(ElementStyles.cluster(model, cluster)))
+            for (cluster in model.clusters) clusters.add(ElementStyles.clusterStyle(cluster, classes))
             return ResolvedStyles(nodes, edges, clusters)
         }
     }

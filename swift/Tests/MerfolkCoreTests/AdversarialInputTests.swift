@@ -9,62 +9,99 @@ struct AdversarialInputTests {
 
     private static func rep(_ s: String, _ n: Int) -> String { String(repeating: s, count: n) }
 
-    private static func classDefs(_ header: String, _ node: (Int) -> String, _ nodes: Int) -> String {
-        header + "\nclassDef c " + [String](repeating: "stroke-width:1px", count: 1_400).joined(separator: ",") + "\n"
+    private static func classDefs(_ header: String, _ node: (Int) -> String, _ nodes: Int, _ declaration: String = "stroke-width:1px") -> String {
+        header + "\nclassDef c " + [String](repeating: declaration, count: 1_400).joined(separator: ",") + "\n"
             + (0..<nodes).map(node).joined()
     }
 
-    private static let cases: [(String, String)] = [
-        // Markdown labels: marked's rules scan ahead from every start on text that never closes.
-        ("emphasis that never closes", md(rep("**a ", 12_000))),
-        ("single emphasis", md(rep("*a ", 16_000))),
-        ("underscores", md(rep("_a ", 16_000))),
-        ("nested emphasis", md(rep("*", 20_000) + "a" + rep("*", 20_000))),
-        ("HTML comments never closed", md(rep("<!--", 12_000))),
-        ("processing instructions", md(rep("<?", 20_000))),
-        ("strikethrough never closed", md(rep("~~a~ ", 9_000))),
-        ("links never closed", md(rep("[a](", 12_000))),
-        ("a link title of escaped quotes", md("[a](x \"" + rep("\\\"", 20_000))),
-        ("code spans in link labels", md(rep("[`a", 15_000))),
-        ("escapes", md(rep("\\!", 20_000))),
-        ("URL trailing punctuation", md("www.a" + rep(")", 40_000))),
-        ("an address domain", md("a@" + rep("a.-", 15_000))),
-        ("autolink addresses", md(rep("<a@", 15_000))),
-        ("address characters", md(rep("~", 45_000) + "a")),
-        ("many long Markdown labels", "graph TD\n" + (0..<20).map { "n\($0)[\"`" + rep("**a ", 600) + "`\"]\n" }.joined()),
-        ("a state label read as Markdown", "stateDiagram-v2\ns1: " + rep("**a ", 12_000)),
-        ("a requirement text read as Markdown", "requirementDiagram\nrequirement r {\n  text: \"" + rep("**a ", 12_000) + "\"\n}"),
+    /// `edges` edges `aN-->bN`, then one `linkStyle` naming them all with `count` × `declaration`.
+    private static func linkStyles(_ edges: Int, _ declaration: String, _ count: Int, withDefault: Bool = false) -> String {
+        let list = [String](repeating: declaration, count: count).joined(separator: ",")
+        return "graph TD\n" + (0..<edges).map { "a\($0)-->b\($0)\n" }.joined() + (withDefault ? "linkStyle default " + list + "\n" : "")
+            + "linkStyle " + (0..<edges).map { "\($0)" }.joined(separator: ",") + " " + list
+    }
+
+    /// Each case, its source, and the most CPU time it may take in a debug build, as `swift test` builds
+    /// (both parses and both scenes). Alone, a case takes 60 to 730 ms on an M5 Pro; beside the rest of
+    /// the suite, two to three and a half times that, CPU time included (the slower cores). The bound is
+    /// about three times the time under load, at least 600 ms: it fails on work that grows too fast
+    /// (the slow inputs took seconds in release builds, tens of seconds in debug), not on a 2x change.
+    /// A release build takes 3 to 130 ms on each; the sequence diagrams, over 100 ms, cost their
+    /// thousands of messages (a sequence diagram that size without activations takes about as long),
+    /// not their activations.
+    private struct Case {
+        let name: String
+        let source: String
+        let boundMs: Int
+
+        init(_ name: String, _ source: String, _ boundMs: Int = 600) {
+            self.name = name
+            self.source = source
+            self.boundMs = boundMs
+        }
+    }
+
+    private static let cases: [Case] = [
+        // Markdown labels: marked's rules scan ahead from every start on text that never closes. Cut to
+        // the label length limit before they are lexed; the lexer alone on the whole text is
+        // theLexerStaysNearLinearOnTextPastTheLimit.
+        Case("emphasis that never closes", md(rep("**a ", 12_000))),
+        Case("single emphasis", md(rep("*a ", 16_000))),
+        Case("underscores", md(rep("_a ", 16_000))),
+        Case("nested emphasis", md(rep("*", 20_000) + "a" + rep("*", 20_000))),
+        Case("HTML comments never closed", md(rep("<!--", 12_000))),
+        Case("processing instructions", md(rep("<?", 20_000))),
+        Case("strikethrough never closed", md(rep("~~a~ ", 9_000))),
+        Case("links never closed", md(rep("[a](", 12_000))),
+        // A `"` or a backtick ends a flowchart Markdown string: these two are state descriptions.
+        Case("a link title of escaped quotes", "stateDiagram-v2\ns1: [a](x \"" + rep("\\\"", 20_000)),
+        Case("code spans in link labels", "stateDiagram-v2\ns1: " + rep("[`a", 15_000)),
+        Case("escapes", md(rep("\\!", 20_000))),
+        Case("URL trailing punctuation", md("www.a" + rep(")", 40_000))),
+        Case("an address domain", md("a@" + rep("a.-", 15_000))),
+        Case("autolink addresses", md(rep("<a@", 15_000))),
+        Case("address characters", md(rep("~", 45_000) + "a")),
+        Case("many long Markdown labels", "graph TD\n" + (0..<20).map { "n\($0)[\"`" + rep("**a ", 600) + "`\"]\n" }.joined(), 1_500),
+        Case("a state label read as Markdown", "stateDiagram-v2\ns1: " + rep("**a ", 12_000), 1_200),
+        Case("a requirement text read as Markdown", "requirementDiagram\nrequirement r {\n  text: \"" + rep("**a ", 12_000) + "\"\n}", 1_200),
         // A label past the length limit is drawn cut.
-        ("a long plain label", "graph TD\nA[\"" + rep("x ", 24_000) + "\"]"),
+        Case("a long plain label", "graph TD\nA[\"" + rep("x ", 24_000) + "\"]", 1_200),
         // classDef with thousands of declarations on thousands of elements.
-        ("flowchart classDef", classDefs("graph TD", { "n\($0):::c\n" }, 1_900)),
-        ("class diagram classDef", classDefs("classDiagram", { "class n\($0):::c\n" }, 1_500)),
-        ("state classDef", classDefs("stateDiagram-v2", { "n\($0):::c\n" }, 1_900)),
-        ("ER classDef", classDefs("erDiagram", { "n\($0):::c\n" }, 1_900)),
-        ("block classDef", classDefs("block-beta", { "n\($0)\nclass n\($0) c\n" }, 1_000)),
-        ("requirement classDef", classDefs("requirementDiagram", { "element n\($0) {\n}\nclass n\($0) c\n" }, 700)),
+        Case("flowchart classDef", classDefs("graph TD", { "n\($0):::c\n" }, 1_900), 2_700),
+        // The class parser reads only colours in a classDef (no `stroke-width`).
+        Case("class diagram classDef", classDefs("classDiagram", { "class n\($0):::c\n" }, 1_500, "fill:#fff"), 2_000),
+        Case("state classDef", classDefs("stateDiagram-v2", { "n\($0)\nclass n\($0) c\n" }, 1_200), 2_200),
+        Case("ER classDef", classDefs("erDiagram", { "n\($0):::c\n" }, 1_900), 2_400),
+        Case("block classDef", classDefs("block-beta", { "n\($0)\nclass n\($0) c\n" }, 1_000), 2_100),
+        Case("requirement classDef", classDefs("requirementDiagram", { "element n\($0) {\n}\nclass n\($0) c\n" }, 700), 2_200),
+        // One linkStyle of thousands of declarations on hundreds of edges.
+        Case("linkStyle on many edges", linkStyles(490, "stroke:#000", 1_500), 1_600),
+        Case("linkStyle of widths on many edges", linkStyles(490, "stroke-width:1px", 1_000, withDefault: true), 1_600),
         // Journeys with thousands of actors.
-        ("a task with thousands of actors", "journey\nsection S\nTask: 5: " + (0..<7_000).map { "a\($0)" }.joined(separator: ",")),
-        (
+        Case("a task with thousands of actors", "journey\nsection S\nTask: 5: " + (0..<7_000).map { "a\($0)" }.joined(separator: ","), 1_000),
+        Case(
             "many tasks with many actors",
-            "journey\nsection S\n" + (0..<300).map { t in "T\(t): 5: " + (0..<20).map { a in "a\(a)\(t)" }.joined(separator: ",") + "\n" }.joined()
+            "journey\nsection S\n" + (0..<300).map { t in "T\(t): 5: " + (0..<20).map { a in "a\(a)\(t)" }.joined(separator: ",") + "\n" }.joined(), 1_100
         ),
         // Sequence diagrams with thousands of nested activations.
-        ("nested activations", "sequenceDiagram\n" + rep("A->>+B: x\n", 4_900)),
-        ("activations between messages", "sequenceDiagram\n" + rep("activate B\nA->>B: x\n", 2_400)),
-        (
+        Case("nested activations", "sequenceDiagram\n" + rep("A->>+B: x\n", 4_900), 2_600),
+        Case("activations between messages", "sequenceDiagram\n" + rep("activate B\nA->>B: x\n", 2_400), 1_400),
+        Case(
             "activations ended in the middle",
-            "sequenceDiagram\nA->>B: x\n" + rep("activate A\nactivate B\n", 1_100) + "A->>B: y\n" + rep("deactivate A\n", 1_100)
+            "sequenceDiagram\nA->>B: x\n" + rep("activate A\nactivate B\n", 1_100) + "A->>B: y\n" + rep("deactivate A\n", 1_100), 2_300
         ),
-        ("activations and deactivations", "sequenceDiagram\n" + rep("A->>+B: x\nB-->>-A: y\n", 2_300)),
+        Case("activations and deactivations", "sequenceDiagram\n" + rep("A->>+B: x\nB-->>-A: y\n", 2_300), 2_000),
     ]
 
+    /// Both parses and both scenes of `source`, or what went wrong. Each parse must report no error, so
+    /// a case that stops parsing (and so stops reaching the code it is for) fails instead of passing
+    /// quickly.
     private func run(_ source: String) -> String? {
         let merfolk = Merfolk()
         var lenient: ParseResult?
         for mode in [ParseMode.strict, .lenient] {
             let parsed = merfolk.parse(source, mode: mode)
-            if parsed.diagnostics.contains(where: { $0.code == .internalError }) { return "\(parsed.diagnostics)" }
+            if parsed.diagnostics.contains(where: { $0.severity == .error }) { return "\(parsed.diagnostics)" }
             lenient = parsed
         }
         guard let model = lenient?.model else { return "no model" }
@@ -76,16 +113,54 @@ struct AdversarialInputTests {
     }
 
     @Test func adversarialInputsStayFast() {
-        // Both parses and both scenes: in a release build each case takes 4 to 150 ms here, the most
-        // for the 4,900-message sequence diagrams (their size, not their activations); in a debug
-        // build up to 2 s.
-        for (name, source) in Self.cases {
-            #expect(source.utf16.count <= 50_000, "\(name): \(source.utf16.count) units")
+        for c in Self.cases {
+            #expect(c.source.utf16.count <= 50_000, "\(c.name): \(c.source.utf16.count) units")
             var problem: String?
-            let ms = cpuMillis(5_000) { problem = run(source) }
-            print("adversarial input: \(ms) ms for \(name)")
-            #expect(problem == nil, "\(name): \(problem ?? "")")
-            #expect(ms < 5_000, "took \(ms) ms on \(name)")
+            let ms = cpuMillis(c.boundMs) { problem = run(c.source) }
+            print("adversarial input: \(ms) ms for \(c.name)")
+            #expect(problem == nil, "\(c.name): \(problem ?? "")")
+            #expect(ms < c.boundMs, "took \(ms) ms on \(c.name), bound \(c.boundMs)")
+        }
+    }
+
+    /// Markdown texts past the label length limit, which the parsers cut before lexing: the lexer itself
+    /// on all of each, so a lexer that went back to scanning ahead from every delimiter fails here.
+    /// Each takes 5 to 70 ms in a debug build here alone and up to 170 under load, deep emphasis about
+    /// 320 and 730 (its frames' delimiter indexes); quadratic scanning takes many seconds.
+    private static let lexerCases: [(String, String)] = [
+        ("emphasis that never closes", rep("**a ", 12_000)),
+        ("single emphasis", rep("*a ", 16_000)),
+        ("underscores", rep("_a ", 16_000)),
+        ("nested emphasis", rep("*", 20_000) + "a" + rep("*", 20_000)),
+        ("HTML comments never closed", rep("<!--", 12_000)),
+        ("processing instructions", rep("<?", 20_000)),
+        ("strikethrough never closed", rep("~~a~ ", 9_000)),
+        ("links never closed", rep("[a](", 12_000)),
+        ("images never closed", rep("![a](", 9_600)),
+        ("a link title of escaped quotes", "[a](x \"" + rep("\\\"", 20_000)),
+        ("code spans in link labels", rep("[`a", 15_000)),
+        ("escapes", rep("\\!", 20_000)),
+        ("URL trailing punctuation", "www.a" + rep(")", 40_000)),
+        ("an address domain", "a@" + rep("a.-", 15_000)),
+        ("autolink addresses", rep("<a@", 15_000)),
+        ("address characters", rep("~", 45_000) + "a"),
+    ]
+
+    @Test func theLexerStaysNearLinearOnTextPastTheLimit() {
+        for (name, text) in Self.lexerCases {
+            let units = Array(text.utf16)
+            #expect((40_000...50_000).contains(units.count), "\(name): \(units.count) units")
+            var out: [UInt16] = []
+            var styles: [Int] = []
+            let bound = name == "nested emphasis" ? 2_000 : 500
+            let ms = cpuMillis(bound) {
+                out = []
+                styles = []
+                MarkedInline.lex(units, &out, &styles)
+            }
+            print("adversarial lexer input: \(ms) ms for \(name)")
+            #expect(ms < bound, "took \(ms) ms on \(name), bound \(bound)")
+            #expect(!out.isEmpty, "\(name)")
         }
     }
 

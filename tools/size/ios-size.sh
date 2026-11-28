@@ -12,7 +12,7 @@
 #       CLANG_COVERAGE_MAPPING=NO
 #
 # which this script runs into .build/xcode-size unless --products names an existing
-# Build/Products/Release-iphoneos directory (CI passes the one its release build made).
+# Build/Products/Release-iphoneos directory (a CI job that already made such a build can pass it).
 # CLANG_COVERAGE_MAPPING=NO matters: xcodebuild builds the package's scheme with code coverage
 # instrumentation otherwise (about 1.9 MB more in MerfolkCore.o), which an app's own scheme does not.
 #

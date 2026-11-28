@@ -1,0 +1,229 @@
+# The performance, size and coverage gates (docs/testing.md, "Performance, size, coverage and
+# mutation gates"). A workflow of its own, beside ci.yml, so neither has to know about the other.
+#
+# Every change (push to main, pull request) that can move a number, Linux only:
+#   - kotlin:      the Kotlin performance gate and the Android size gate;
+#   - swift-perf:  the Swift performance gate, in the swift:6.3.3-noble container.
+# Nightly and on demand, as well:
+#   - coverage-kotlin: Kover's reports and the per-family table (report only, never fails on a number);
+#   - apple (macOS):   Swift coverage (MerfolkCore on macOS, the view layers on a simulator) and the
+#                      iOS size gate (a Release build for devices). macOS minutes are billed at 10x,
+#                      so this one is not run per change.
+#
+# Nothing here is needed by ci.yml, and nothing here repeats its checks.
+
+name: Gates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kotlin/**"
+      - "swift/Sources/**"
+      - "swift/Bench/**"
+      - "Package.swift"
+      - "conformance/fixtures/mermaid-*/**"
+      - "tools/perf/**"
+      - "tools/size/**"
+      - "tools/coverage/**"
+      - ".github/workflows/gates.yml"
+  pull_request:
+    paths:
+      - "kotlin/**"
+      - "swift/Sources/**"
+      - "swift/Bench/**"
+      - "Package.swift"
+      - "conformance/fixtures/mermaid-*/**"
+      - "tools/perf/**"
+      - "tools/size/**"
+      - "tools/coverage/**"
+      - ".github/workflows/gates.yml"
+  schedule:
+    # 07:41 UTC every night.
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  kotlin:
+    name: Kotlin performance gate and Android size gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # compileSdk is 37.1; the runner image may not have that platform yet (as in ci.yml).
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Work units (exact, the file shared with Swift) and calibrated wall time against tools/perf/.
+      # What it measured is uploaded, so a wall-time baseline can be taken from this machine.
+      - name: Performance gate
+        env:
+          MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
+        run: ./gradlew :merfolk-core:perfGate --console=plain
+
+      - name: Upload the performance measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-kotlin
+          path: ${{ runner.temp }}/perf/
+          if-no-files-found: ignore
+
+      # Builds the merfolk-core jar and the two release AARs, as published, and compares them with
+      # tools/size/android.tsv: fails if one grew more than 5%.
+      - name: Size gate (Android artifacts)
+        env:
+          MERFOLK_SIZE_OUT: ${{ runner.temp }}/size
+        run: python3 -I ../tools/size/android-size.py --check
+
+      - name: Upload the size measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: size-android
+          path: ${{ runner.temp }}/size/
+          if-no-files-found: ignore
+
+  swift-perf:
+    name: Swift performance gate (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: swift:6.3.3-noble
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only the bench and MerfolkCore, with the optimiser on; the same work units as Kotlin's
+      # (tools/perf/work-units.tsv) and calibrated wall time against tools/perf/time-swift.tsv.
+      - name: Performance gate
+        env:
+          MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
+        run: |
+          swift build -c release --product MerfolkBench
+          .build/release/MerfolkBench gate tools/perf
+
+      - name: Upload the performance measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-swift
+          path: ${{ runner.temp }}/perf/
+          if-no-files-found: ignore
+
+  coverage-kotlin:
+    name: Kotlin code coverage (report)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Runs merfolk-core's tests and the Android modules' unit tests with Kover, then writes the
+      # merged reports and the per-family table (run summary). Never fails on a number.
+      - name: Code coverage
+        run: |
+          ./gradlew koverXmlReport koverHtmlReport --console=plain
+          python3 -I ../tools/coverage/coverage-table.py --kotlin build/reports/kover/report.xml | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-kotlin
+          path: kotlin/build/reports/kover/
+          if-no-files-found: ignore
+
+  apple:
+    name: Swift code coverage and iOS size gate (macOS)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # The image's default Xcode, as ci.yml's Swift job uses it.
+      - name: Toolchain (the image's Xcode)
+        run: |
+          developer_dir=$(xcode-select -p)
+          echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+          { echo '```'; xcodebuild -version; swift --version 2>&1; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # MerfolkCore's unit and conformance tests with coverage on (macOS).
+      - name: Test with coverage (macOS)
+        run: swift test --enable-code-coverage
+
+      # MerfolkUIKit and MerfolkSwiftUI compile empty on macOS: their coverage comes from the
+      # UIKit tests on a simulator from the image, the first available iPhone.
+      - name: Test MerfolkUIKit with coverage on an iOS Simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::no available iPhone simulator on this image"
+            exit 1
+          fi
+          xcodebuild test \
+            -scheme Merfolk-Package \
+            -destination "id=$udid" \
+            -only-testing:MerfolkUIKitTests \
+            -derivedDataPath .build/xcode \
+            -enableCodeCoverage YES \
+            -resultBundlePath .build/uikit-tests.xcresult \
+            -quiet
+
+      - name: Code coverage report
+        run: tools/coverage/swift-coverage.sh --xcresult .build/uikit-tests.xcresult "$RUNNER_TEMP/coverage-swift" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-swift
+          path: ${{ runner.temp }}/coverage-swift/
+          if-no-files-found: ignore
+
+      # How much an app grows with MerfolkCore, MerfolkUIKit and MerfolkSwiftUI: a Release build for
+      # iOS devices (arm64), as an app's is, without the coverage instrumentation xcodebuild adds to
+      # the package scheme otherwise, then four probe links against tools/size/ios.tsv.
+      - name: Size gate (iOS app growth)
+        env:
+          MERFOLK_SIZE_OUT: ${{ runner.temp }}/size
+        run: tools/size/ios-size.sh --check
+
+      - name: Upload the size measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: size-ios
+          path: ${{ runner.temp }}/size/
+          if-no-files-found: ignore

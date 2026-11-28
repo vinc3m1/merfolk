@@ -128,14 +128,15 @@ final class DiagramCell: UICollectionViewCell {
             model?.viewportChanged(key, viewport)
         }
         diagram.adaptation = model.adaptation
-        diagram.setSource(sample.source)
+        // The sample's id is the content: a reused cell never shows the previous row's diagram.
+        diagram.setSource(sample.source, contentID: sample.id)
         setNeedsLayout()
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
         // A reused cell shows nothing until its new diagram is ready (or cached).
-        diagram.setSource("")
+        diagram.clear()
     }
 
     private func heights(width: CGFloat) -> (title: CGFloat, diagram: CGFloat) {

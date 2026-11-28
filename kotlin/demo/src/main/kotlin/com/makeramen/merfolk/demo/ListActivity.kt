@@ -117,8 +117,9 @@ class ListActivity : ComponentActivity() {
             holder.title.text = sample.title
             holder.diagram.tag = rowTag(sample.id)
             holder.diagram.onTap = { lastTap = "${sample.id}: ${it.id}" }
-            // A recycled row gets a source that does not continue the last one: zoom and pan reset.
-            holder.diagram.setSource(sample.source)
+            // A recycled row is new content (its sample's id): the previous row's diagram, zoom and
+            // pan are gone at once, even while the new one renders or if it fails.
+            holder.diagram.setSource(sample.source, contentId = sample.id)
         }
     }
 

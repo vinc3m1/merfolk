@@ -310,9 +310,15 @@ package final class MermaidStream: @unchecked Sendable {
     /// update the caller skipped (a newer one came first) was complete, so this one starts a new
     /// stream. A parse the control stopped (cancelled, past the deadline, or over the budget while
     /// streaming) leaves the session as new: the next update parses everything again.
-    func update(_ source: String, isComplete: Bool, control: Control?, afterComplete: Bool) -> Step {
+    ///
+    /// `cancelled`, read once the update holds the stream: true when its render was cancelled before
+    /// it got there, and so does nothing (`.stopped`). The render pool runs two renders at once, so a
+    /// cancelled render's update can reach the stream after the update of the render that replaced
+    /// it: it must not put its older source back in the session, nor its request in ``current``.
+    func update(_ source: String, isComplete: Bool, control: Control?, afterComplete: Bool, cancelled: () -> Bool = { false }) -> Step {
         lock.lock()
         defer { lock.unlock() }
+        if cancelled() { return .stopped }
         return updateLocked(source, isComplete: isComplete, control: control, afterComplete: afterComplete)
     }
 
@@ -1020,7 +1026,9 @@ package enum MermaidRendering {
     /// the caller: throws.
     static func updateStream(_ stream: MermaidStream, _ update: SourceUpdate, _ rc: RenderControl) async throws(CancellationError) -> MermaidStream.Step {
         let step = await RenderQueue.run(rc) { () -> MermaidStream.Step in
-            stream.update(update.source, isComplete: update.isComplete, control: rc.control, afterComplete: update.afterComplete)
+            stream.update(
+                update.source, isComplete: update.isComplete, control: rc.control, afterComplete: update.afterComplete, cancelled: { rc.isCancelled }
+            )
         }
         if Task.isCancelled { throw CancellationError() }
         if case .stopped = step { MermaidDebug.counters.withLock { $0.stopped += 1 } }

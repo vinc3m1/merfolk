@@ -655,6 +655,31 @@ struct RenderPipelineTests {
         #expect(next.lineage == first.lineage)
     }
 
+    @Test func anUpdateCancelledBeforeItGetsTheStreamLeavesItAsTheNewerOneLeftIt() async throws {
+        // Two renders run at once: a cancelled render's update can reach the stream after the update
+        // of the render that replaced it. Its older source must change nothing.
+        let stream = MermaidStream()
+        let old = "flowchart TD\n  co1 --> co2\n%% \(UUID().uuidString)\n"
+        let newer = "flowchart TD\n  cn1 --> cn2\n%% \(UUID().uuidString)\n"
+        let fresh = RenderControl(Headless.generous)
+        let shown = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: newer, isComplete: true, afterComplete: false), fresh)
+        guard case .render(let r) = shown else {
+            Issue.record("no request")
+            return
+        }
+        let cancelled = RenderControl(Headless.generous)
+        cancelled.cancel()
+        let late = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: old, isComplete: true, afterComplete: false), cancelled)
+        guard case .stopped = late else {
+            Issue.record("the late update was taken: \(late)")
+            return
+        }
+        #expect(stream.current?.sequence == r.sequence)
+        #expect(stream.current?.source == newer)
+        // The session still has the newer source: the same text again is nothing new.
+        #expect(stream.update(newer, isComplete: true) == nil)
+    }
+
     @Test func aClockThatIsNotATimeIsNoClockAndNeverTraps() {
         // A NaN interval is no clock (Android's milliseconds cannot be one); describing any time never traps.
         #expect(MermaidLayoutTarget.asAuthored.withClock(Date(timeIntervalSince1970: .nan)) == .asAuthored)

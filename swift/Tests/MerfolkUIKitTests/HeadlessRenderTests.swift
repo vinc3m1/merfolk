@@ -304,51 +304,65 @@ extension ParseCacheTests {
     @Test func aDiagramRenderedBeforeComesFromTheCachesWithNoWork() async throws {
         let source = "flowchart LR\n  cachedA --> cachedB\n%% \(UUID().uuidString)\n"
         let cache = SceneCache(capacity: 8)
-        guard case .ready = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) else {
-            Issue.record("not ready")
-            return
-        }
         // No parse, no layout, no measure, and no phase timed (the render queue is not used). Both
         // calls parse and lay out only inside a phase, so no phase timed is no parse and no layout:
         // MermaidDebug.parses would say so too, but it counts the whole process's parses, and the
-        // suites that run beside this one parse.
-        let measurer = UntouchableMeasurer()
-        let phases = OSAllocatedUnfairLock(initialState: 0)
-        let watched = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: RenderLimits.defaultWorkBudget) {
-            phases.withLock { $0 += 1 }
-            return DispatchTime.now().uptimeNanoseconds
-        }
-        guard case .ready = await HeadlessRender.render(source, measurer, Headless.style, Headless.asAuthored, limits: watched, cache: cache) else {
-            Issue.record("not ready")
-            return
-        }
-        guard case .ready = HeadlessRender.renderSync(source, measurer, Headless.style, Headless.asAuthored, limits: watched, cache: cache) else {
-            Issue.record("not ready")
-            return
+        // suites that run beside this one parse. The parse cache is the process's: the other suites'
+        // parses can evict this one between the two renders, so the first render runs again and the
+        // second is checked again, up to three times.
+        var measurer = UntouchableMeasurer()
+        var phases = 0
+        for _ in 0..<3 {
+            guard case .ready = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) else {
+                Issue.record("not ready")
+                return
+            }
+            measurer = UntouchableMeasurer()
+            let timed = OSAllocatedUnfairLock(initialState: 0)
+            let watched = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: RenderLimits.defaultWorkBudget) {
+                timed.withLock { $0 += 1 }
+                return DispatchTime.now().uptimeNanoseconds
+            }
+            guard case .ready = await HeadlessRender.render(source, measurer, Headless.style, Headless.asAuthored, limits: watched, cache: cache) else {
+                Issue.record("not ready")
+                return
+            }
+            guard case .ready = HeadlessRender.renderSync(source, measurer, Headless.style, Headless.asAuthored, limits: watched, cache: cache) else {
+                Issue.record("not ready")
+                return
+            }
+            phases = timed.withLock { $0 }
+            if measurer.calls == 0 && phases == 0 { break }
         }
         #expect(measurer.calls == 0)
-        #expect(phases.withLock { $0 } == 0)
+        #expect(phases == 0)
     }
 
     @Test func aDiagramAViewRenderedIsAnsweredFromItsCaches() async throws {
         // A view's render (its stream's parse, then MermaidRendering's layout) leaves the parse and the
         // scene that a headless render of the same source, measurer and target finds.
+        // The caches are the process's: the other suites' renders can evict this one's parse or scene
+        // before the headless render, so a view renders it again and it is checked again, up to three times.
         let source = "pie\n  \"viewA\" : 1\n  \"viewB\" : 2\n%% \(UUID().uuidString)\n"
-        let stream = MermaidStream()
-        let rc = RenderControl()
-        let step = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: source, isComplete: true, afterComplete: false), rc)
-        guard case .render(let request) = step else {
-            Issue.record("no request")
-            return
-        }
-        guard case .ready = try await MermaidRendering.renderResult(request.core, TestTextMeasurer(), Headless.style, rc: rc) else {
-            Issue.record("not ready")
-            return
-        }
-        let measurer = UntouchableMeasurer()
-        guard case .ready = await HeadlessRender.render(source, measurer, Headless.style, Headless.asAuthored) else {
-            Issue.record("not ready")
-            return
+        var measurer = UntouchableMeasurer()
+        for _ in 0..<3 {
+            let stream = MermaidStream()
+            let rc = RenderControl()
+            let step = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: source, isComplete: true, afterComplete: false), rc)
+            guard case .render(let request) = step else {
+                Issue.record("no request")
+                return
+            }
+            guard case .ready = try await MermaidRendering.renderResult(request.core, TestTextMeasurer(), Headless.style, rc: rc) else {
+                Issue.record("not ready")
+                return
+            }
+            measurer = UntouchableMeasurer()
+            guard case .ready = await HeadlessRender.render(source, measurer, Headless.style, Headless.asAuthored) else {
+                Issue.record("not ready")
+                return
+            }
+            if measurer.calls == 0 { break }
         }
         #expect(measurer.calls == 0)
     }

@@ -74,7 +74,9 @@ extension MermaidDiagram {
     /// large diagram drawn offscreen, prefer ``image(style:dark:scale:)``.
     public func draw(in context: CGContext, style: MermaidStyle = MermaidStyle(), dark: Bool? = nil) {
         let isDark = dark ?? style.isDark(UITraitCollection.current)
-        let renderer = SceneRenderer(measurer: measuredWith ?? CoreTextMeasurer(font: style.font))
+        // Off the main thread, CoreText lines of its own: the diagram's may be on screen in a view,
+        // drawn on the main thread meanwhile, and CoreText's lines are for one thread at a time.
+        let renderer = SceneRenderer(measurer: measuredWith ?? CoreTextMeasurer(font: style.font), usesDiagramPreparation: Thread.isMainThread)
         if style.drawBackground {
             renderer.drawBackground(style, self, in: context, dark: isDark, rect: CGRect(origin: .zero, size: size))
         }

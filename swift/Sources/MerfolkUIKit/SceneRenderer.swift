@@ -56,8 +56,15 @@ package final class SceneRenderer {
     /// Ops drawn by the last `draw` (those inside the clip), for tests.
     package private(set) var lastDrawnOps = 0
 
-    package init(measurer: CoreTextMeasurer) {
+    /// Whether a diagram's own preparation is drawn (``PreparedScene``); else this renderer makes its own.
+    private let usesDiagramPreparation: Bool
+
+    /// `usesDiagramPreparation` false: draws with lines and paths of its own (made by the measurer that
+    /// made the diagram's, when it has them), for a draw off the main thread: a cached diagram's are
+    /// the views', drawn on the main thread.
+    package init(measurer: CoreTextMeasurer, usesDiagramPreparation: Bool = true) {
         self.measurer = measurer
+        self.usesDiagramPreparation = usesDiagramPreparation
     }
 
     /// Draws `diagram` with the scene's dark palette when `dark`, else its light one.
@@ -317,10 +324,11 @@ package final class SceneRenderer {
 
     /// `diagram`'s preparation: the one it came with, else this renderer's own, made on first use.
     private func prepare(_ diagram: MermaidDiagram) -> PreparedScene {
-        if let p = diagram.prepared { return p }
+        if usesDiagramPreparation, let p = diagram.prepared { return p }
         if let current = prepared, preparedFor === diagram { return current }
         prepareCount += 1
-        let p = PreparedScene(diagram.scene, measurer: measurer)
+        // A copy of the diagram's own preparation, when it has one: made by the measurer that made it.
+        let p = PreparedScene(diagram.scene, measurer: diagram.prepared?.measurer ?? measurer)
         prepared = p
         preparedFor = diagram
         return p
@@ -342,17 +350,23 @@ package final class SceneRenderer {
 }
 
 /// A scene's paths and lines, ready to draw, for its main ops and its pinned header, column and
-/// corner. Made once per scene by the measurer that measured it (off the main thread in the views,
-/// kept with the scene in the scene cache), then only read. CoreText lines and CoreGraphics paths are
-/// immutable once made, and safe to draw from any thread.
+/// corner. Made once per scene by the measurer that measured it (on a lane of the render pool in the
+/// views, kept with the scene in the scene cache), then only read, on the main thread: CoreText's
+/// layout objects (`CTLine`) are to be used on one thread at a time, so a draw off the main thread
+/// (``MermaidDiagram/image(style:dark:scale:)``, `draw(in:)` from another thread) prepares lines of
+/// its own. CoreGraphics paths are immutable once made.
 package final class PreparedScene: @unchecked Sendable {
-    // @unchecked: every field is a let of immutable CoreText and CoreGraphics objects, never changed after init.
+    // @unchecked: every field is a let of CoreText and CoreGraphics objects, never changed after init, and
+    // drawn on the main thread only (its lines are made on one lane, then handed over).
     let ops: [Op]
     let sticky: [Op]
     let column: [Op]
     let corner: [Op]
+    /// The measurer that made it (and measured the scene).
+    let measurer: CoreTextMeasurer
 
     init(_ scene: Scene, measurer: CoreTextMeasurer) {
+        self.measurer = measurer
         var fonts: [FontKey: CTFont] = [:]
         ops = Self.flatten(scene.ops, measurer, &fonts)
         sticky = Self.flatten(scene.stickyHeader?.ops ?? [], measurer, &fonts)

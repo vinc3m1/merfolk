@@ -120,11 +120,13 @@ class MermaidViewZoomTest {
         val origin = screenOf(v)
         val cx = origin[0] + onMain { v.width } / 2f
         val cy = origin[1] + onMain { v.height } / 2f
-        // The zoom follows the span from the first move: twice as far apart, twice the zoom.
+        // The zoom follows the span from the first move: twice as far apart, twice the zoom. Within 5 %:
+        // a busy emulator's input resampling still lands the last move a few pixels past where the
+        // fingers stopped (seen at +1.0 % on CI), and a zoom that ignored the fingers would be far off.
         touch.pinch(cx, cy, 500f, 1000f)
         instrumentation.waitForIdleSync()
         val zoomed = onMain { v.scale }
-        assertEquals("zoomed in: $zoom -> $zoomed", zoom * 2.0, zoomed, zoom * 0.02)
+        assertEquals("zoomed in: $zoom -> $zoomed", zoom * 2.0, zoomed, zoom * 0.1)
         assertTrue(onMain { v.canScrollVertically(1) || v.canScrollVertically(-1) })
         assertEquals("scene builds, renders, height", before, counters(v))
         // A tap on a node now on screen still finds it.

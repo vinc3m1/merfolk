@@ -161,12 +161,23 @@ enum HeadlessRender {
     }
 
     /// `source` for `target` from a task: the parse, then measure, layout and scene, each on the
-    /// render queue. `.cancelled` when the task was cancelled, at once (it does not wait for the queue).
+    /// render queue. `.cancelled` when the task was cancelled, at once (it does not wait for the queue,
+    /// nor for an identical render in progress). Identical requests at once render once: the others
+    /// wait for it and are answered from the caches, or render themselves if it was cancelled or failed.
     static func render(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
         cache: SceneCache = RenderPipeline.cache
     ) async -> RenderResult {
         if let known = cached(source, measurer, style, target, cache: cache) { return known }
+        // A source longer than the parse cache holds is never shared: it is not hashed (the core rejects it anyway).
+        let key = ParseCache.fits(source, ParseCache.maxUnits) ? InFlight.Key(source, measurer, style, target, cache) : nil
+        if let key {
+            while !(await inFlight.claim(key)) {
+                if Task.isCancelled { return .cancelled }
+                if let known = cached(source, measurer, style, target, cache: cache) { return known }
+            }
+        }
+        defer { if let key { inFlight.release(key) } }
         if Task.isCancelled { return .cancelled }
         let rc = RenderControl(limits)
         guard let step = await RenderQueue.runUnlessCancelled(rc, { parse(source, rc) }) else { return .cancelled }
@@ -176,6 +187,70 @@ enum HeadlessRender {
             return .cancelled
         }
         return result
+    }
+
+    /// The async renders in progress, by request.
+    static let inFlight = InFlight()
+
+    /// The async renders in progress, each released when it ends, however it ends; a caller with the
+    /// same request waits for it (Android's `HeadlessRender.inFlight`).
+    final class InFlight: Sendable {
+        /// What a request is before its parse: two equal keys render the same diagram into the same cache.
+        struct Key: Hashable, Sendable {
+            let source: SourceKey
+            let fingerprint: String
+            let fontSize: Double
+            let target: MermaidLayoutTarget
+            let cache: ObjectIdentifier
+
+            init(_ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, _ cache: SceneCache) {
+                self.source = SourceKey(source: source)
+                self.fingerprint = measurer.fingerprint
+                self.fontSize = style.fontSize
+                self.target = target
+                self.cache = ObjectIdentifier(cache)
+            }
+        }
+
+        private struct State {
+            var next = 0
+            /// Each render in progress, with the callers waiting for it.
+            var renders: [Key: [Int: CheckedContinuation<Bool, Never>]] = [:]
+        }
+
+        private let state = OSAllocatedUnfairLock(initialState: State())
+
+        /// True when this caller renders `key` (it must ``release(_:)`` it). False once the render of
+        /// `key` in progress has ended, or at once when the calling task is cancelled.
+        func claim(_ key: Key) async -> Bool {
+            let id = state.withLock { s in
+                s.next += 1
+                return s.next
+            }
+            return await withTaskCancellationHandler {
+                await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+                    let answer: Bool? = state.withLock { s in
+                        if s.renders[key] == nil {
+                            s.renders[key] = [:]
+                            return true
+                        }
+                        // Cancelled before the continuation was stored: the handler found nothing to resume.
+                        if Task.isCancelled { return false }
+                        s.renders[key]?[id] = continuation
+                        return nil
+                    }
+                    if let answer { continuation.resume(returning: answer) }
+                }
+            } onCancel: {
+                state.withLock { $0.renders[key]?.removeValue(forKey: id) }?.resume(returning: false)
+            }
+        }
+
+        /// The render of `key` has ended: the callers waiting for it go on.
+        func release(_ key: Key) {
+            guard let waiting = state.withLock({ $0.renders.removeValue(forKey: key) }) else { return }
+            for continuation in waiting.values { continuation.resume(returning: false) }
+        }
     }
 
     /// `source` for `target` on this thread, each phase timed as on the render queue. Stopped by the

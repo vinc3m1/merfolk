@@ -6,6 +6,10 @@ import SwiftUI
 struct DemoApp: App {
     @StateObject private var model = DemoModel()
 
+    init() {
+        SlowDevice.start(busyMs: DemoSettings.slowMainMs)
+    }
+
     var body: some Scene {
         WindowGroup {
             DemoScreen(model: model)
@@ -17,7 +21,8 @@ struct DemoApp: App {
 /// `-sample <id>` (show one sample only; `stream` shows none but the streaming one),
 /// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart),
 /// `-screen list` (the long list of 30 diagrams instead of the samples), `-adaptation asAuthored`
-/// (lay every diagram out as authored; by default they adapt to the width).
+/// (lay every diagram out as authored; by default they adapt to the width), `-slowMainMs <n>` (keep the
+/// main thread busy, as on a slow machine).
 enum DemoSettings {
     static var showsList: Bool { UserDefaults.standard.string(forKey: "screen") == "list" }
 
@@ -39,6 +44,10 @@ enum DemoSettings {
     }
 
     static var streamSample: String? { UserDefaults.standard.string(forKey: "streamSample") }
+
+    /// Milliseconds the main thread is kept busy out of every one and a half times as many: a stand-in
+    /// for a slow machine (the CI runners). 0, the default, for none.
+    static var slowMainMs: Int { UserDefaults.standard.integer(forKey: "slowMainMs") }
 
     static var adaptation: MermaidAdaptation {
         switch UserDefaults.standard.string(forKey: "adaptation") {
@@ -226,5 +235,26 @@ struct StreamCheck {
     var summary: String {
         "steps \(steps) · ids \(ids?.count ?? 0) · partial \(partial ? "yes" : "no") · failed \(failures) · violations "
             + (violations.isEmpty ? "none" : violations.joined(separator: "; "))
+    }
+}
+
+/// Keeps the main thread busy `busyMs` out of every `1.5 * busyMs` milliseconds, as a slow machine's
+/// would be: UI tests launch with `-slowMainMs` to see what a slow CI runner sees.
+enum SlowDevice {
+    static func start(busyMs: Int) {
+        guard busyMs > 0 else { return }
+        let thread = Thread {
+            while true {
+                let done = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async {
+                    usleep(useconds_t(busyMs * 1000))
+                    done.signal()
+                }
+                done.wait()
+                usleep(useconds_t(busyMs * 500))
+            }
+        }
+        thread.qualityOfService = .userInteractive
+        thread.start()
     }
 }

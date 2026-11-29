@@ -468,6 +468,32 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun anUpdateCancelledBeforeItGetsTheStreamLeavesItAsTheNewerOneLeftIt() {
+        // A view's renders run at once on Dispatchers.Default: a cancelled render's update can reach
+        // the stream after the update of the render that replaced it. Its older source must change nothing.
+        val stream = MermaidStream()
+        val old = "flowchart TD\n  co1 --> co2\n%% ${java.util.UUID.randomUUID()}\n"
+        val newer = "flowchart TD\n  cn1 --> cn2\n%% ${java.util.UUID.randomUUID()}\n"
+        // The older source was seen before: its parse is cached, so no check in a parse can stop it.
+        assertNotNull(MermaidStream().update(old, true))
+        val fresh = RenderControl(RenderLimits.DEFAULT) { false }
+        val shown = runBlocking { MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(newer, true, false), fresh) }
+        shown as MermaidStream.Step.Render
+        val cancelled = RenderControl(RenderLimits.DEFAULT) { true }
+        val late = runBlocking { MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(old, true, false), cancelled) }
+        assertSame("the late update was taken: $late", MermaidStream.Step.Stopped, late)
+        assertSame(shown.request, stream.current)
+        // The session still has the newer source: the same text again is nothing new.
+        assertNull(stream.update(newer, true))
+        // A late source never seen before (its parse would stop at its first check) leaves it so too.
+        val unseen = "flowchart TD\n  cu1 --> cu2\n%% ${java.util.UUID.randomUUID()}\n"
+        val lateUnseen = runBlocking { MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(unseen, true, false), cancelled) }
+        assertSame(MermaidStream.Step.Stopped, lateUnseen)
+        assertSame(shown.request, stream.current)
+        assertNull(stream.update(newer, true))
+    }
+
+    @Test
     fun aParseStoppedByTheDeadlineStartsTheStreamAgain() {
         val source = "flowchart TD\n  sp1 --> sp2\n  sp2 --> sp3\n"
         val stream = MermaidStream()

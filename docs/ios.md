@@ -101,9 +101,12 @@ view.onTap = { event in print("tapped", event.id) }
 view.onStateChange = { state in print(state) }
 ```
 
-`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. When a diagram's height changes (it finished rendering, or a streamed diagram grew), ask the table to measure again. Pass the message's id as the content id: a reused cell given a different message drops the previous diagram at once (its accessibility elements and tap targets too) and shows the new one's placeholder, and keeps nothing of it behind an error, while the updates of one streaming message keep their diagram:
+`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. In a table, set `selfSizingInvalidation` to `.enabledIncludingConstraints` (iOS 16): when a diagram's height changes (it finished rendering, or a streamed diagram grew), the table sizes the row again by itself. Do not call `performBatchUpdates` from `onStateChange`: it is called inside `setSource`, so inside `cellForRowAt`, where UIKit reports an internal inconsistency and the table jumps. Pass the message's id as the content id: a reused cell given a different message drops the previous diagram at once (its accessibility elements and tap targets too) and shows the new one's placeholder, and keeps nothing of it behind an error, while the updates of one streaming message keep their diagram:
 
 ```swift
+tableView.rowHeight = UITableView.automaticDimension
+tableView.selfSizingInvalidation = .enabledIncludingConstraints  // a row follows its diagram's height
+
 final class DiagramCell: UITableViewCell {
     private let diagram = MermaidUIView()
 
@@ -114,7 +117,8 @@ final class DiagramCell: UITableViewCell {
 
     required init?(coder: NSCoder) { nil }
 
-    /// Call with the whole text so far on every update of message `id`.
+    /// Call with the whole text so far on every update of message `id`: from `cellForRowAt`, which
+    /// `tableView.reconfigureRows(at:)` calls again for a streamed update of a row on screen.
     func show(id: AnyHashable, source: String, isComplete: Bool) {
         // A different id is new content: nothing of the previous message stays on screen.
         diagram.setSource(source, isComplete: isComplete, contentID: id)
@@ -129,11 +133,6 @@ final class DiagramCell: UITableViewCell {
             view.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
             view.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
         ])
-        view.onStateChange = { [weak self] _ in
-            // The diagram's height changed: let the table measure the row again.
-            guard let table = self?.superview as? UITableView else { return }
-            table.performBatchUpdates(nil)
-        }
     }
 }
 ```

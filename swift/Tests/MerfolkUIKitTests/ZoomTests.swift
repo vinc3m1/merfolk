@@ -216,6 +216,213 @@ struct ZoomViewTests {
         window.isHidden = true
     }
 
+    /// Pixels darker than mid grey in what `view` draws now, on white.
+    func darkPixels(_ view: UIView) throws -> Int {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(view.bounds)
+            view.layer.render(in: ctx.cgContext)
+        }
+        let pixels = try #require(Pixels(image))
+        var dark = 0
+        for y in 0..<pixels.height {
+            for x in 0..<pixels.width {
+                let (r, g, b) = pixels.at(x, y)
+                if r + g + b < 3 * 110 { dark += 1 }
+            }
+        }
+        return dark
+    }
+
+    /// A table sizes a cell to zero width or height for a moment (a row it measures again, a cell it
+    /// hides) and then back. The wide diagram must come back as it was: the inner scroll view's content
+    /// size (without it the diagram is drawn off to one side, so the row looks blank, and it no longer
+    /// pans), and, once zoomed in, the zoom and the scroll position.
+    @Test(arguments: [CGSize(width: 390, height: 0), CGSize(width: 0, height: 200)], [false, true])
+    func aViewSizedToZeroAndBackKeepsItsDiagram(_ squeezed: CGSize, _ zoomed: Bool) async throws {
+        let view = MermaidUIView(frame: CGRect(x: 0, y: 100, width: 390, height: 200))
+        view.options.adaptation = .asAuthored
+        view.setSource(Self.wide)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        #expect(await waitUntil { view.diagram != nil })
+        // As tall as the diagram, as a self-sizing cell makes it.
+        let size = CGSize(width: 390, height: view.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity)).height)
+        view.frame.size = size
+        view.layoutIfNeeded()
+        if zoomed {
+            view.zoom(to: 2, animated: false)
+            view.scrollView.setContentOffset(CGPoint(x: view.scrollView.contentOffset.x + 300, y: view.scrollView.contentOffset.y + 40), animated: false)
+            // Settled, as after a drag: the sharp detail view covers what shows.
+            view.scrollView.delegate?.scrollViewDidEndDecelerating?(view.scrollView)
+        }
+        view.displayNow()
+        let s = try scroll(view)
+        let before = (content: s.contentSize, offset: s.contentOffset, scale: view.scale, dark: try darkPixels(view))
+        #expect(s.canScrollHorizontally)
+        #expect(before.dark > 0)
+
+        view.frame.size = squeezed
+        view.layoutIfNeeded()
+        view.frame.size = size
+        view.layoutIfNeeded()
+        view.displayNow()
+
+        #expect(s.contentSize == before.content, "content size \(before.content) -> \(s.contentSize)")
+        #expect(abs(view.scale - before.scale) < 0.001, "scale \(before.scale) -> \(view.scale)")
+        #expect(view.isTransformed == zoomed)
+        #expect(s.contentOffset == before.offset, "offset \(before.offset) -> \(s.contentOffset)")
+        let dark = try darkPixels(view)
+        #expect(abs(dark - before.dark) <= before.dark / 50, "the diagram is drawn where it was: dark pixels \(before.dark) -> \(dark)")
+        // It still pans sideways, and a sideways drag is its own.
+        #expect(s.canScrollHorizontally)
+        #expect(s.takesDrag(CGPoint(x: -40, y: 2)))
+        let x = view.viewport?.visibleRect.minX ?? -1
+        s.setContentOffset(CGPoint(x: s.contentOffset.x + 100, y: s.contentOffset.y), animated: false)
+        #expect((view.viewport?.visibleRect.minX ?? -1) > x + 10, "panned sideways")
+        window.isHidden = true
+    }
+
+    /// A self-sizing table cell holding a `MermaidUIView`, pinned to the content view's margins.
+    final class TableCell: UITableViewCell {
+        let diagram = MermaidUIView()
+        /// Asks the table to measure the row again on every state change, which comes from inside
+        /// `cellForRowAt`: the table sizes some cells to zero for a moment.
+        var measuresAgain = false
+
+        override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+            super.init(style: style, reuseIdentifier: reuseIdentifier)
+            diagram.options.adaptation = .asAuthored
+            diagram.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview(diagram)
+            NSLayoutConstraint.activate([
+                diagram.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+                diagram.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+                diagram.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
+                diagram.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
+            ])
+            diagram.onStateChange = { [weak self] _ in
+                guard let self, self.measuresAgain, let table = self.superview as? UITableView else { return }
+                table.performBatchUpdates(nil)
+            }
+        }
+
+        required init?(coder: NSCoder) { nil }
+    }
+
+    @MainActor
+    final class TableRows: NSObject, UITableViewDataSource {
+        let rows: [String]
+        let measuresAgain: Bool
+
+        init(_ rows: [String], measuresAgain: Bool) {
+            self.rows = rows
+            self.measuresAgain = measuresAgain
+        }
+
+        func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { rows.count }
+
+        func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+            let cell = tableView.dequeueReusableCell(withIdentifier: "diagram", for: indexPath)
+            guard let diagramCell = cell as? TableCell else { return cell }
+            diagramCell.measuresAgain = measuresAgain
+            diagramCell.diagram.setSource(rows[indexPath.row], contentID: indexPath.row)
+            return cell
+        }
+    }
+
+    /// The host probe that found the zero-size bug (2026-11-29): a table of small, wide and tall
+    /// diagrams, scrolled down and back up in steps. Every row on screen keeps a content size that
+    /// matches its diagram, so it draws, and every wide row pans: with cells that measure their row
+    /// again from `onStateChange`, and with the table's own `selfSizingInvalidation`. A reused cell
+    /// often shows a wide diagram the size of its last one: new content of the same size is covered too.
+    @Test(arguments: [true, false])
+    func wideRowsInATablePan(_ measuresAgain: Bool) async throws {
+        let tag = UUID().uuidString.prefix(8)
+        let rows = (0..<24).map { i -> String in
+            switch i % 3 {
+            case 0: return "flowchart LR\n  A[Row \(i)] --> B[small]\n%% \(tag)"
+            case 1: return Self.wide.replacingOccurrences(of: "Write the code", with: "Row \(i)") + "\n%% \(tag)"
+            default: return "flowchart TD\n  A[Row \(i)] --> n1[Box 1]\n" + (1..<6).map { "  n\($0) --> n\($0 + 1)[Box \($0 + 1)]" }.joined(separator: "\n") + "\n%% \(tag)"
+            }
+        }
+        let source = TableRows(rows, measuresAgain: measuresAgain)
+        let table = UITableView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), style: .plain)
+        if !measuresAgain { table.selfSizingInvalidation = .enabledIncludingConstraints }
+        table.register(TableCell.self, forCellReuseIdentifier: "diagram")
+        table.rowHeight = UITableView.automaticDimension
+        table.estimatedRowHeight = 200
+        table.dataSource = source
+        let window = UIWindow(frame: table.frame)
+        let root = UIViewController()
+        window.rootViewController = root
+        root.view.addSubview(table)
+        window.isHidden = false
+        window.layoutIfNeeded()
+
+        var problems: [String] = []
+        var checked = 0
+        func check(_ step: String) {
+            table.layoutIfNeeded()
+            for case let cell as TableCell in table.visibleCells {
+                guard let row = table.indexPath(for: cell)?.row, let d = cell.diagram.diagram, cell.diagram.bounds.width > 0, cell.diagram.bounds.height > 0 else { continue }
+                let view = cell.diagram
+                let s = view.scrollView
+                checked += 1
+                let expected = CGSize(width: d.width * view.scale, height: d.height * view.scale)
+                if abs(s.contentSize.width - expected.width) > 1 || abs(s.contentSize.height - expected.height) > 1 {
+                    problems.append("\(step) row \(row): content size \(s.contentSize), diagram at its scale \(expected)")
+                }
+                if row % 3 == 1, !((s as? DiagramScrollView)?.canScrollHorizontally ?? false) { problems.append("\(step) row \(row) (wide) does not pan") }
+            }
+        }
+        func scroll(to y: CGFloat) async {
+            let end = max(0, table.contentSize.height - table.bounds.height)
+            table.setContentOffset(CGPoint(x: 0, y: min(y, end)), animated: false)
+            // The rows on screen render and the table measures them again.
+            _ = await waitUntil(5) {
+                table.layoutIfNeeded()
+                return table.visibleCells.allSatisfy { ($0 as? TableCell)?.diagram.diagram != nil }
+            }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            check("y=\(Int(y))")
+        }
+        var y: CGFloat = 0
+        await scroll(to: 0)
+        while y < table.contentSize.height - table.bounds.height {
+            y += 300
+            await scroll(to: y)
+        }
+        while y > 0 {
+            y -= 300
+            await scroll(to: max(0, y))
+        }
+        #expect(checked > 20, "rows checked: \(checked)")
+        #expect(problems.isEmpty, "\(problems.count) problems: \(problems.prefix(4))")
+        window.isHidden = true
+    }
+
+    /// A reused cell clears its view and is given the same diagram again (the row scrolled away and
+    /// back): a diagram of the same size as the one before must get its content size back too.
+    @Test func aClearedViewGivenTheSameDiagramAgainPansIt() async throws {
+        let (view, window) = try await ready(Self.wide)
+        let s = try scroll(view)
+        let before = s.contentSize
+        #expect(s.canScrollHorizontally)
+        view.clear()
+        view.setSource(Self.wide)
+        #expect(await waitUntil { view.diagram != nil })
+        window.layoutIfNeeded()
+        #expect(s.contentSize == before, "content size \(before) -> \(s.contentSize)")
+        #expect(s.canScrollHorizontally)
+        #expect(view.viewport?.visibleRect.minX == 0, "at the leading edge, as before")
+        window.isHidden = true
+    }
+
     @Test func fitWidthShowsTheWholeDiagram() async throws {
         let (view, window) = try await ready(Self.wide, fit: .width)
         let d = try #require(view.diagram)

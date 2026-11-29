@@ -200,15 +200,29 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func update() {
         scrollView.frame = owner.bounds
         let bounds = owner.bounds.size
-        guard let d = owner.diagram, bounds.width > 0, bounds.height > 0, d.width > 0, d.height > 0 else {
+        guard let d = owner.diagram, d.width > 0, d.height > 0 else {
+            // Nothing to show. With no zoomed view the scroll view has no zoom to keep, so the zoomed
+            // view goes back to a new one's (no transform, no size): the next diagram, even one the
+            // size of the last, is set up afresh, its content size with it.
             contentView.isHidden = true
             detailView.isHidden = true
             shown = nil
             levels = nil
             configuring = true
+            contentView.transform = .identity
+            contentView.frame = .zero
             scrollView.contentInset = .zero
             scrollView.contentSize = .zero
             configuring = false
+            return
+        }
+        guard bounds.width > 0, bounds.height > 0 else {
+            // No room for now: a table sizes a cell to zero width or height for a moment. The set-up
+            // for the diagram stays (the zoomed view, its content size, the zoom and the scroll
+            // position), so it is all there when the room comes back. Zoom calls wait until then.
+            contentView.isHidden = true
+            detailView.isHidden = true
+            levels = nil
             return
         }
         let zoomEnabled = owner.isZoomEnabled

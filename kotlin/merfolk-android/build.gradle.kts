@@ -67,6 +67,8 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.androidx.test.core)
+    // RowHeightTest: MermaidView rows in a RecyclerView (a test dependency only; the library has none on it).
+    testImplementation(libs.androidx.recyclerview)
 
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.androidx.test.core)

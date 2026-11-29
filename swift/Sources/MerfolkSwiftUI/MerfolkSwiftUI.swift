@@ -397,12 +397,14 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.onStateChange = { [weak view] _ in
             if let view { report(view) }
         }
-        view.setSource(source, isComplete: isComplete, contentID: contentID)
-        // After the source, so a waiting zoom or snapshot is not dropped as belonging to an older one.
+        // A list that reuses this view for another message hands it that message's state: the old state
+        // takes the view's zoom before the new source resets it, so it has it for its own message.
         if coordinator.viewportState !== viewportState {
             coordinator.viewportState?.detach(view)
             coordinator.viewportState = viewportState
         }
+        view.setSource(source, isComplete: isComplete, contentID: contentID)
+        // After the source, so a waiting zoom or snapshot is not dropped as belonging to an older one.
         viewportState?.attach(view)
     }
 

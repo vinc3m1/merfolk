@@ -278,6 +278,65 @@ struct ViewportStateTests {
         window.isHidden = true
     }
 
+    /// One row of a list: a message's diagram with the message's own viewport state.
+    struct Row: View {
+        let source: String
+        let id: String
+        @ObservedObject var viewport: MermaidViewportState
+
+        var body: some View {
+            VStack {
+                MermaidView(source, contentID: id, viewport: viewport)
+                    .mermaidOptions(MermaidOptions(adaptation: .asAuthored))
+                Spacer()
+            }
+        }
+    }
+
+    /// A list reuses one `MermaidView` for another message, each message with a state of its own: the
+    /// outgoing message's state keeps its zoom, and gets it back when the view shows that message again.
+    @Test func aReusedViewKeepsEachMessagesZoomInItsOwnState() async throws {
+        let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
+        let first = MermaidViewportState()
+        let second = MermaidViewportState()
+        let controller = UIHostingController(rootView: Row(source: Self.wide, id: "m1", viewport: first))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        func shows(_ id: String, _ label: String) -> MermaidUIView? {
+            controller.view.layoutIfNeeded()
+            guard let v = ZoomViewTests().findMermaidViews(in: controller.view).first, v.contentID == AnyHashable(id),
+                v.diagram?.elements.contains(where: { $0.label == label }) == true
+            else { return nil }
+            return v
+        }
+        #expect(await support.waitUntil { shows("m1", "Write the code") != nil })
+        let view = try #require(shows("m1", "Write the code"))
+        first.zoom(to: 2)
+        view.scrollView.setContentOffset(CGPoint(x: view.scrollView.contentOffset.x + 300, y: view.scrollView.contentOffset.y), animated: false)
+        let saved = try #require(first.snapshot)
+
+        // The row shows the second message: it starts at its fit, and the first message's state keeps its zoom.
+        controller.rootView = Row(source: other, id: "m2", viewport: second)
+        #expect(await support.waitUntil { shows("m2", "Draft the code") != nil })
+        #expect(try #require(shows("m2", "Draft the code")) === view, "the same view, reused")
+        #expect(!view.isTransformed)
+        #expect(first.snapshot == saved, "the first message's zoom is kept in its state")
+        second.zoom(to: 1.5)
+        let savedSecond = try #require(second.snapshot)
+
+        // Back to the first message: its zoom comes back; then the second's.
+        controller.rootView = Row(source: Self.wide, id: "m1", viewport: first)
+        #expect(await support.waitUntil { shows("m1", "Write the code") != nil && close(view.scale, 2) }, "scale \(view.scale)")
+        let centre = try self.centre(view)
+        #expect(close(centre.x, saved.center.x, 0.5) && close(centre.y, saved.center.y, 0.5), "\(centre) vs \(saved.center)")
+        #expect(second.snapshot == savedSecond)
+        controller.rootView = Row(source: other, id: "m2", viewport: second)
+        #expect(await support.waitUntil { shows("m2", "Draft the code") != nil && close(view.scale, 1.5) }, "scale \(view.scale)")
+        #expect(view.isTransformed)
+        window.isHidden = true
+    }
+
     @Test func aViewMadeAgainGetsTheZoomBack() async throws {
         let state = MermaidViewportState()
         let (view, window) = try await hosted(state)

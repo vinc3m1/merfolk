@@ -146,10 +146,16 @@ public class MermaidStream {
      * skipped (a newer one came first) was complete, so this one starts a new stream. A parse the
      * control stopped (cancelled, past the deadline or over the budget while streaming) leaves the
      * session as new: the next update parses everything again.
+     *
+     * [cancelled], read once the update holds the stream: true when its render was cancelled before
+     * it got there, and so does nothing ([Step.Stopped]). Views render on [kotlinx.coroutines.Dispatchers.Default],
+     * so a cancelled render's update can reach the stream after the update of the render that
+     * replaced it: it must not put its older source back in the session, nor its request in [current].
      */
-    internal fun update(source: String, isComplete: Boolean, control: Control?, afterComplete: Boolean): Step {
+    internal fun update(source: String, isComplete: Boolean, control: Control?, afterComplete: Boolean, cancelled: () -> Boolean = { false }): Step {
         lock.lock()
         try {
+            if (cancelled()) return Step.Stopped
             return updateLocked(source, isComplete, control, afterComplete)
         } finally {
             lock.unlock()
@@ -289,6 +295,9 @@ internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long, val c
  * and any wait for a thread, do not. A check outside any phase starts one that runs to the end.
  */
 internal class RenderControl(private val limits: RenderLimits, private val cancelled: () -> Boolean) {
+    /** True once the render was cancelled (its coroutine's job, for a view's). */
+    val isCancelled: Boolean get() = cancelled()
+
     /** Time spent in the phases that have ended, in nanoseconds. */
     private val spent = AtomicLong(0L)
 
@@ -797,13 +806,14 @@ public object MermaidRendering {
 
     /**
      * A view's stream takes [update] on [Dispatchers.Default]: its parse, charged to [rc]. Cancelled
-     * by the caller: throws.
+     * by the caller: throws, and an update whose render was cancelled before it held the stream
+     * changes nothing there ([MermaidStream.update]'s `cancelled`).
      */
     internal suspend fun updateStream(stream: MermaidStream, update: SourceUpdate, rc: RenderControl): MermaidStream.Step =
         withContext(Dispatchers.Default) {
             val step = rc.phase {
                 try {
-                    stream.update(update.source, update.isComplete, rc.control, update.afterComplete)
+                    stream.update(update.source, update.isComplete, rc.control, update.afterComplete) { rc.isCancelled }
                 } catch (e: OutOfMemoryError) {
                     RenderPipeline.clearCache()
                     MermaidStream.Step.Failed(outOfMemory())

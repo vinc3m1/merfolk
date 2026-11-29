@@ -95,9 +95,50 @@ enum Headless {
 
     static func milliseconds(since start: UInt64) -> UInt64 { (DispatchTime.now().uptimeNanoseconds - start) / 1_000_000 }
 
-    /// Returns once the work on the render queue before this call has run.
-    static func drainRenderQueue() async {
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in RenderQueue.queue.async { done.resume() } }
+    /// Returns once the work given to `pool` before this call has run: one piece of work for each lane,
+    /// each waiting until all of them run, so every lane has finished what it had before.
+    static func drainRenderQueue(_ pool: RenderPool = RenderQueue.pool) async {
+        let lanes = pool.laneCount
+        let arrived = OSAllocatedUnfairLock(initialState: 0)
+        let together = DispatchSemaphore(value: 0)
+        let left = OSAllocatedUnfairLock(initialState: lanes)
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            for _ in 0..<lanes {
+                pool.async {
+                    let n = arrived.withLock { a in
+                        a += 1
+                        return a
+                    }
+                    if n == lanes {
+                        for _ in 1..<lanes { together.signal() }
+                    } else {
+                        together.wait()
+                    }
+                    if left.withLock({ l in
+                        l -= 1
+                        return l
+                    }) == 0 {
+                        done.resume()
+                    }
+                }
+            }
+        }
+    }
+
+    /// Holds `lanes` lanes of `pool` (all of them by default) until the returned release is called:
+    /// returns once they all wait.
+    static func holdLanes(_ pool: RenderPool, _ lanes: Int? = nil) -> @Sendable () -> Void {
+        let count = lanes ?? pool.laneCount
+        let gate = DispatchSemaphore(value: 0)
+        let started = DispatchSemaphore(value: 0)
+        for _ in 0..<count {
+            pool.async {
+                started.signal()
+                gate.wait()
+            }
+        }
+        for _ in 0..<count { started.wait() }
+        return { for _ in 0..<count { gate.signal() } }
     }
 
     /// `work` on a thread that is not the main one, waited for.
@@ -143,30 +184,38 @@ struct HeadlessRenderTests {
     }
 
     @Test func aRenderCancelledWhileQueuedReturnsWithoutWaitingForTheQueue() async throws {
-        // A slow render holds the render queue; a second one, queued behind it, is cancelled.
+        // A slow render holds one lane of a pool of the views' size, other work the others; a second
+        // render, queued behind them, is cancelled.
+        let pool = RenderPool(lanes: RenderQueue.laneCount, label: "test.cancelledWhileQueued")
         let slow = SlowMeasurer(4, "holder", holdAt: 5)
         defer { slow.release() }
         let cache = SceneCache(capacity: 8)
         let holder = Task {
-            await HeadlessRender.render(Headless.sequence(), slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache)
+            await HeadlessRender.render(
+                Headless.sequence(), slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache, pool: pool
+            )
         }
-        try await Headless.waitFor("the first render to hold the queue") { slow.isHeld }
+        try await Headless.waitFor("the first render to hold a lane") { slow.isHeld }
+        let releaseOthers = Headless.holdLanes(pool, pool.laneCount - 1)
         let queued = SlowMeasurer(0, "queued")
         let second = Task {
-            await HeadlessRender.render(Headless.sequence(10), queued, Headless.style, Headless.asAuthored, limits: Headless.generous, cache: cache)
+            await HeadlessRender.render(
+                Headless.sequence(10), queued, Headless.style, Headless.asAuthored, limits: Headless.generous, cache: cache, pool: pool
+            )
         }
         try await Task.sleep(nanoseconds: 20_000_000)
         second.cancel()
-        // Back while the holder still holds the queue (its fifth measure waits for the release): it
-        // did not wait for the queue.
+        // Back while the holder still holds its lane (its fifth measure waits for the release): it
+        // did not wait for one.
         #expect(Headless.isCancelled(await second.value))
         #expect(slow.calls == 5)
         #expect(queued.calls == 0)
         holder.cancel()
         slow.release()
+        releaseOthers()
         _ = await holder.value
-        await Headless.drainRenderQueue()
-        // Its turn on the queue comes after the cancellation: skipped, nothing measured.
+        await Headless.drainRenderQueue(pool)
+        // Its turn on the pool comes after the cancellation: skipped, nothing measured.
         #expect(queued.calls == 0)
     }
 

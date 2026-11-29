@@ -501,19 +501,26 @@ final class RenderControl: Sendable {
     }
 }
 
-/// The queue every view renders on: its own serial queue, so long synchronous work never holds a
-/// thread of Swift's shared cooperative pool. One render at a time across views; each is bounded by
-/// its deadline and work budget.
+/// Where every view and headless render runs: a pool of ``laneCount`` lanes, serial dispatch queues of
+/// merfolk's own (so long synchronous work never holds a thread of Swift's shared cooperative pool),
+/// fed first come, first served from one waiting list. Two lanes, so that one slow render (a huge or
+/// hostile diagram, which may run until its deadline) never holds up every other diagram in the app;
+/// not more, since a render is CPU work on a phone with few fast cores, and the main thread needs one.
+/// Android renders on `Dispatchers.Default`, as many at once as it has cores.
 enum RenderQueue {
-    static let queue = DispatchQueue(label: "com.makeramen.merfolk.render", qos: .userInitiated)
+    /// Renders that may run at once.
+    static let laneCount = 2
 
-    /// `work` on the render queue. Cancelling the calling task cancels `rc`, so the work stops at its
-    /// next check; the result still comes back (callers check for cancellation).
-    static func run<T: Sendable>(_ rc: RenderControl, _ work: @escaping @Sendable () -> T) async -> T {
+    /// The pool the views and `MermaidDiagram.render` share.
+    static let pool = RenderPool(lanes: laneCount, label: "com.makeramen.merfolk.render")
+
+    /// `work` on a lane of `pool`, in its turn. Cancelling the calling task cancels `rc`, so the work
+    /// stops at its next check; the result still comes back (callers check for cancellation).
+    static func run<T: Sendable>(_ rc: RenderControl, pool: RenderPool = RenderQueue.pool, _ work: @escaping @Sendable () -> T) async -> T {
         await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<T, Never>) in
-                queue.async {
-                    // Only the time the work takes counts toward the deadline, not the wait for the queue.
+                pool.async {
+                    // Only the time the work takes counts toward the deadline, not the wait for a lane.
                     rc.begin()
                     let result = work()
                     rc.end()
@@ -525,17 +532,18 @@ enum RenderQueue {
         }
     }
 
-    /// `work` on the render queue, or nil once the calling task is cancelled: at once, without waiting
-    /// for the queue (a render queued behind another view's is not waited for), and the work, if it
-    /// has started, stops at its next check. Work whose turn comes after the cancellation is skipped.
-    static func runUnlessCancelled<T: Sendable>(_ rc: RenderControl, _ work: @escaping @Sendable () -> T) async -> T? {
+    /// `work` on a lane of `pool`, in its turn, or nil once the calling task is cancelled: at once,
+    /// without waiting for a lane (a render queued behind other views' is not waited for), and the
+    /// work, if it has started, stops at its next check. Work whose turn comes after the cancellation
+    /// is skipped.
+    static func runUnlessCancelled<T: Sendable>(_ rc: RenderControl, pool: RenderPool = RenderQueue.pool, _ work: @escaping @Sendable () -> T) async -> T? {
         let pending = OSAllocatedUnfairLock<CheckedContinuation<T?, Never>?>(initialState: nil)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<T?, Never>) in
                 pending.withLock { $0 = continuation }
                 // Cancelled before the continuation was stored: the handler found nothing to resume.
                 if rc.isCancelled { claim(pending)?.resume(returning: nil) }
-                queue.async {
+                pool.async {
                     var result: T?
                     if !rc.isCancelled {
                         rc.begin()
@@ -557,6 +565,67 @@ enum RenderQueue {
             let continuation = slot
             slot = nil
             return continuation
+        }
+    }
+}
+
+/// A fixed number of lanes, each a serial dispatch queue, fed in order from one waiting list: work
+/// starts in the order it was given, as soon as a lane is free, and at most one piece of work runs on
+/// each lane. No thread ever waits for a lane: work that has to wait is a closure in the list.
+final class RenderPool: Sendable {
+    private struct State {
+        /// Work given and not started yet, oldest first.
+        var waiting: [@Sendable () -> Void] = []
+        /// The lanes running nothing.
+        var idle: [Int]
+        /// Work running now, and the most ever at once (for tests).
+        var running = 0
+        var mostAtOnce = 0
+    }
+
+    let lanes: [DispatchQueue]
+    private let state: OSAllocatedUnfairLock<State>
+
+    init(lanes count: Int, label: String) {
+        precondition(count > 0, "a pool needs a lane")
+        lanes = (0..<count).map { DispatchQueue(label: "\(label).\($0)", qos: .userInitiated) }
+        state = OSAllocatedUnfairLock(initialState: State(idle: Array((0..<count).reversed())))
+    }
+
+    var laneCount: Int { lanes.count }
+
+    /// Work given and not started yet. For tests.
+    var waitingCount: Int { state.withLock { $0.waiting.count } }
+
+    /// The most pieces of work that have run at once. For tests.
+    var mostAtOnce: Int { state.withLock { $0.mostAtOnce } }
+
+    /// Runs `work` on a lane once the work given before it has started and a lane is free.
+    func async(_ work: @escaping @Sendable () -> Void) {
+        let lane = state.withLock { s -> Int? in
+            s.waiting.append(work)
+            return s.idle.popLast()
+        }
+        if let lane { lanes[lane].async { self.drain(lane) } }
+    }
+
+    /// Runs the waiting work on `lane`, oldest first, until there is none; then the lane is idle.
+    private func drain(_ lane: Int) {
+        while let work = next(lane) {
+            work()
+            state.withLock { $0.running -= 1 }
+        }
+    }
+
+    private func next(_ lane: Int) -> (@Sendable () -> Void)? {
+        state.withLock { s in
+            guard !s.waiting.isEmpty else {
+                s.idle.append(lane)
+                return nil
+            }
+            s.running += 1
+            s.mostAtOnce = max(s.mostAtOnce, s.running)
+            return s.waiting.removeFirst()
         }
     }
 }

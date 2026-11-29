@@ -12,12 +12,12 @@ extension MermaidDiagram {
     /// ``draw(in:style:dark:)`` or ``image(style:dark:scale:)``, or read its elements.
     ///
     /// Call it from anywhere, the main actor included: the work runs where the views render, on
-    /// their serial render queue (never a thread of Swift's cooperative pool), with their parse and
-    /// scene caches, so a diagram already cached (one a view shows at the same width class, style and
-    /// text size) returns at once with no parse or layout. Each render has the views' limits: a
-    /// 2-second deadline for its own work (`MF3012`; time waiting for the queue does not count) and
-    /// ``MermaidConfiguration/workBudget`` (`MF3004`). Concurrent calls for the same diagram render it
-    /// once: the queue runs them in turn, and the later ones find it cached.
+    /// their render pool (two lanes of merfolk's own, never a thread of Swift's cooperative pool), with
+    /// their parse and scene caches, so a diagram already cached (one a view shows at the same width
+    /// class, style and text size) returns at once with no parse or layout. Each render has the views'
+    /// limits: a 2-second deadline for its own work (`MF3012`; time waiting for a lane does not count)
+    /// and ``MermaidConfiguration/workBudget`` (`MF3004`). Concurrent calls for the same diagram render
+    /// it once: the later ones wait for the first and find it cached.
     ///
     /// Cancelling the calling task stops the work at the core's next check, or before it starts, and
     /// throws a ``MermaidFailure`` whose ``MermaidFailure/isCancelled`` is true (its diagnostic is
@@ -168,7 +168,7 @@ enum HeadlessRender {
     /// wait for it and are answered from the caches, or render themselves if it was cancelled or failed.
     static func render(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
-        cache: SceneCache = RenderPipeline.cache
+        cache: SceneCache = RenderPipeline.cache, pool: RenderPool = RenderQueue.pool
     ) async -> RenderResult {
         if let known = cached(source, measurer, style, target, cache: cache) { return known }
         // A source longer than the parse cache holds is never shared: it is not hashed (the core rejects it anyway).
@@ -182,10 +182,10 @@ enum HeadlessRender {
         defer { if let key { inFlight.release(key) } }
         if Task.isCancelled { return .cancelled }
         let rc = RenderControl(limits)
-        guard let step = await RenderQueue.runUnlessCancelled(rc, { parse(source, rc) }) else { return .cancelled }
+        guard let step = await RenderQueue.runUnlessCancelled(rc, pool: pool, { parse(source, rc) }) else { return .cancelled }
         guard case .request(let request) = step else { return step.result }
         let theme = style.theme()
-        guard let result = await RenderQueue.runUnlessCancelled(rc, { layout(request, measurer, style, theme, target, rc, cache) }) else {
+        guard let result = await RenderQueue.runUnlessCancelled(rc, pool: pool, { layout(request, measurer, style, theme, target, rc, cache) }) else {
             return .cancelled
         }
         return result

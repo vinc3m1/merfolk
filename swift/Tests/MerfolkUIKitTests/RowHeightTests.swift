@@ -117,15 +117,15 @@ struct RowHeightTests {
         cell.contentView.addSubview(controller.view)
         scroll.addSubview(cell)
         window.addSubview(scroll)
-        // The render queue held until the cell is hidden: the diagram, and SwiftUI's state for it, arrive
-        // while it is.
+        // Every lane of the render pool held until the cell is hidden: the diagram, and SwiftUI's state
+        // for it, arrive while it is.
         let gate = DispatchSemaphore(value: 0)
-        RenderQueue.queue.async { gate.wait() }
+        for _ in 0..<RenderQueue.laneCount { RenderQueue.pool.async { gate.wait() } }
         window.isHidden = false
         controller.view.layoutIfNeeded()
         let view = try #require(findMermaidView(in: controller.view))
         cell.isHidden = true
-        gate.signal()
+        for _ in 0..<RenderQueue.laneCount { gate.signal() }
         #expect(await waitUntil { states.contains { $0.diagram != nil } })
         await spin(50)
         #expect(cell.invalidations == 0)

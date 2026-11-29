@@ -7,7 +7,8 @@ import UIKit
 ///
 /// ``setSource(_:isComplete:contentID:)`` is cheap: the parse of what changed (the view's
 /// ``MermaidStream`` decides whether a statement completed), measuring and layout all run on a render
-/// queue of their own, never on the main thread or Swift's shared pool; a source whose diagram was
+/// pool of merfolk's own (two lanes, so one slow diagram does not hold up the others), never on the
+/// main thread or Swift's shared pool; a source whose diagram was
 /// drawn before (a cell scrolled back) is shown on the same frame from the parse and scene caches. One
 /// render is in flight at a time; when it finishes, the newest source is rendered and anything in
 /// between is skipped. A render is cancelled (inside the core, through its `Control`) when the view

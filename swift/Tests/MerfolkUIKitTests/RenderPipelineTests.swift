@@ -577,8 +577,8 @@ struct RenderPipelineTests {
             Issue.record("no request")
             return
         }
-        // Other views' renders hold the queue for longer than the deadline before the layout's turn.
-        RenderQueue.queue.async { Thread.sleep(forTimeInterval: 1.5) }
+        // Other views' renders hold every lane for longer than the deadline before the layout's turn.
+        for _ in 0..<RenderQueue.laneCount { RenderQueue.pool.async { Thread.sleep(forTimeInterval: 1.5) } }
         let result = try await MermaidRendering.renderResult(r.core, measurer, MermaidStyle(), rc: rc)
         guard case .ready = result else {
             Issue.record("not ready: \(result)")

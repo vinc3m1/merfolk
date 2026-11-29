@@ -312,10 +312,22 @@ struct MermaidUIViewTests {
         first.setSource(source)
         let window = host(first)
         #expect(await waitUntil { isReady(first) })
-        let second = MermaidUIView()
-        second.setSource(source)
-        // Laid out for its width, it is ready as soon as it knows the width, before it is in a window.
-        _ = second.sizeThatFits(CGSize(width: first.bounds.width, height: .infinity))
+        // Laid out for its width, the second is ready as soon as it knows the width, before it is in a
+        // window. The caches are the process's, and the other suites' renders (and the parse cache
+        // tests' emptying) can drop this source's parse or scene meanwhile: the first view draws it
+        // again, from the caches or once more, just before, up to three times.
+        var second = MermaidUIView()
+        for attempt in 0..<3 {
+            if attempt > 0 {
+                first.setSource("")
+                first.setSource(source)
+                #expect(await waitUntil { isReady(first) })
+            }
+            second = MermaidUIView()
+            second.setSource(source)
+            _ = second.sizeThatFits(CGSize(width: first.bounds.width, height: .infinity))
+            if isReady(second) { break }
+        }
         #expect(isReady(second), "ready before it is in a window")
         #expect(second.renderCount == 0)
         #expect(second.diagram?.scene == first.diagram?.scene)

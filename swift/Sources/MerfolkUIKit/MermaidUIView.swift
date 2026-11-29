@@ -230,6 +230,9 @@ public final class MermaidUIView: UIView {
     /// on an element that is still there (a streamed diagram, a resize, a host update).
     private var accessibilityElementsByID: [String: MermaidAccessibilityElement] = [:]
     private var lastLayoutSize = CGSize.zero
+    /// The view's size changed while it was hidden in a window: the self-sizing cell around it is sized
+    /// again once it shows (``resizeCellIfShown()``).
+    private var sizeChangedWhileHidden = false
 
     public override init(frame: CGRect) {
         measurer = CoreTextMeasurer()
@@ -439,7 +442,10 @@ public final class MermaidUIView: UIView {
         var sizeChanged = d == nil || oldDiagram == nil || d?.width != oldDiagram?.width || d?.height != oldDiagram?.height
         if case .placeholder(let a) = oldState, case .placeholder(let b) = newState, a == b { sizeChanged = false }
         updateAccessibility()
-        if sizeChanged { invalidateIntrinsicContentSize() }
+        if sizeChanged {
+            invalidateIntrinsicContentSize()
+            hostSizeChanged()
+        }
         updateBackground()
         updateErrorView()
         zoom.update()
@@ -478,6 +484,7 @@ public final class MermaidUIView: UIView {
             loop.attach()
             zoom.updateBacking()  // the screen scale may differ
             observeScrollingParent()
+            resizeCellIfShown()
         }
     }
 
@@ -495,6 +502,8 @@ public final class MermaidUIView: UIView {
                 self?.updateStickyHeader()
                 // What shows of a view taller than the screen moves: the sharp part follows it.
                 self?.zoom.updateBacking()
+                // A row the list kept hidden (prefetched, or pushed off screen) is scrolled into view.
+                self?.resizeCellIfShown()
             }
         }
     }
@@ -613,6 +622,7 @@ public final class MermaidUIView: UIView {
     }
 
     public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        resizeCellIfShown()
         let maxWidth: CGFloat? = size.width.isFinite && size.width > 0 ? size.width : nil
         if let maxWidth { planWidth(maxWidth) } else if size.width == .infinity { planWidth(.infinity) }
         if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth, minimumScale: restFloor) }
@@ -626,6 +636,7 @@ public final class MermaidUIView: UIView {
 
     public override func layoutSubviews() {
         super.layoutSubviews()
+        resizeCellIfShown()
         // Laid out with no width: a UIKit host that sizes the view from its intrinsic width alone.
         if bounds.width <= 0 && window != nil { planUnbounded() }
         if backgroundLayer.frame != bounds { backgroundLayer.frame = bounds }
@@ -639,6 +650,48 @@ public final class MermaidUIView: UIView {
         updateStickyHeader()
         updateErrorView()
     }
+
+    /// The size the host lays the view out at changed (a new diagram, placeholder or error; the
+    /// SwiftUI view also calls it when what it sizes the view by changes). On screen, the host hears of
+    /// it as usual. In a window but hidden (a cell a list prefetched, or keeps for a row it may show
+    /// again), the list may not size the row again when it shows it: a SwiftUI `List` lays the row's
+    /// content out at the new size but keeps the cell's old height, so a diagram that arrived meanwhile
+    /// is drawn over the next row. The view remembers it, and sizes the cell again once it shows. Out
+    /// of a window, nothing: a view is measured when it is put in one, and renders only in one.
+    package func hostSizeChanged() {
+        if window != nil && !isShowing { sizeChangedWhileHidden = true }
+    }
+
+    /// True when the view is in a window and neither it nor any view above it is hidden.
+    private var isShowing: Bool {
+        guard window != nil else { return false }
+        var v: UIView? = self
+        while let view = v {
+            if view.isHidden { return false }
+            v = view.superview
+        }
+        return true
+    }
+
+    /// After a size change while hidden, once the view shows (laid out, sized, scrolled or moved into a
+    /// window): on the next turn of the main queue, the self-sizing cell around it (a SwiftUI `List`
+    /// row's, a `UICollectionView` or `UITableView` cell) is asked for its size again, as is the view's
+    /// own host. Once per change; with no cell around it, only the view's own intrinsic size.
+    private func resizeCellIfShown() {
+        guard sizeChangedWhileHidden, isShowing else { return }
+        sizeChangedWhileHidden = false
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.cellResizes += 1
+            self.invalidateIntrinsicContentSize()
+            var v = self.superview
+            while let view = v, !(view is UICollectionViewCell || view is UITableViewCell) { v = view.superview }
+            v?.invalidateIntrinsicContentSize()
+        }
+    }
+
+    /// Times the view asked the cell around it for its size again after a size change while hidden, for tests.
+    package private(set) var cellResizes = 0
 
     // MARK: Drawing
 

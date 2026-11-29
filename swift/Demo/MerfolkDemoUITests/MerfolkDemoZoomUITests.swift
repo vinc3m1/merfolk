@@ -235,6 +235,25 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         }
     }
 
+    /// On a slow machine every row is as tall as its diagram. There, a row the list keeps hidden (one it
+    /// prefetched, or one the rows above pushed off screen as their diagrams arrived) gets its diagram
+    /// while hidden; a SwiftUI `List` kept such a row at the height it had then, and the diagram was
+    /// drawn over the next row's title (CI on GitHub's macOS runners, 2026-11-28). `-slowMainMs` keeps
+    /// the demo's main thread busy two thirds of the time, which shows it every run on a fast Mac.
+    /// Every snapshot `settledFrames` takes checks the rows' heights. The SwiftUI list only: the UIKit
+    /// list's cells passed this before the fix too, and the other list test checks both.
+    @MainActor
+    func testListRowsAreAsTallAsTheirDiagramsOnASlowMachine() throws {
+        for variant in ["swiftui"] {
+            let app = launch(["-variant", variant, "-screen", "list", "-slowMainMs", "30"])
+            XCTAssertTrue(app.staticTexts["title:\(variant):row0"].waitForExistence(timeout: 20), "\(variant): list shown")
+            let frames = try scrollDown(app, variant) { $0.shows($0.diagrams[29]) && $0.shows($0.titles[29]) }
+            XCTAssertEqual(frames.overlaps, [], "\(variant): a row is shorter than its diagram")
+            shoot(app, "\(variant)-slow-list-bottom")
+            app.terminate()
+        }
+    }
+
     /// The list screen as one snapshot of the app shows it: the screen, the list, and each row's title
     /// and diagram by row index. One query for all of it: an element lookup per row is one query each.
     private struct ListFrames: Equatable {
@@ -251,6 +270,14 @@ final class MerfolkDemoZoomUITests: XCTestCase {
 
         /// The part of the list a touch can start in: clear of the home indicator at the bottom.
         var reachableMaxY: CGFloat { min(list.maxY, screen.maxY - 60) - 20 }
+
+        /// Rows whose diagram reaches into the next row's title: a row shorter than its diagram.
+        var overlaps: [String] {
+            diagrams.keys.sorted().compactMap { row in
+                guard let d = diagrams[row], let next = titles[row + 1], d.minY < next.minY, d.maxY > next.minY + 1 else { return nil }
+                return "row \(row)'s diagram \(d) reaches row \(row + 1)'s title \(next)"
+            }
+        }
     }
 
     @MainActor
@@ -299,6 +326,8 @@ final class MerfolkDemoZoomUITests: XCTestCase {
                 break
             }
         }
+        // Every row as tall as its diagram, whichever rows are on screen.
+        XCTAssertEqual(last.overlaps, [], "\(variant): a row is shorter than its diagram")
         return last
     }
 

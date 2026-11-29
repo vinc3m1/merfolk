@@ -342,6 +342,14 @@ private struct MermaidRepresentable: UIViewRepresentable {
     /// The viewport state attached to the view, so a new one (or none) detaches the old.
     final class Coordinator {
         var viewportState: MermaidViewportState?
+        /// What the view was last sized by: a change reaches ``MermaidUIView/hostSizeChanged()``.
+        var sizedBy: Sizing?
+    }
+
+    /// What SwiftUI sizes the hosted view by, from the view's state.
+    struct Sizing: Equatable {
+        let diagramSize: CGSize?
+        let estimate: EstimatedSize?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -357,6 +365,12 @@ private struct MermaidRepresentable: UIViewRepresentable {
     }
 
     private func update(_ view: MermaidUIView, _ coordinator: Coordinator) {
+        // A state change applied while a List keeps the row hidden: the row is sized again when it shows.
+        let sizing = Sizing(diagramSize: diagramSize, estimate: estimate)
+        if coordinator.sizedBy != sizing {
+            coordinator.sizedBy = sizing
+            view.hostSizeChanged()
+        }
         view.contentSizeCategoryOverride = contentSizeCategory
         view.style = style
         view.tapTolerance = tapTolerance

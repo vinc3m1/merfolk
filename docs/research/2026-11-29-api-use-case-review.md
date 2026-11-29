@@ -124,7 +124,7 @@ All three are unconfirmed.
 - **A fresh chat history starts every render at once.** The default placeholder is 0 tall until the parse finishes (`MermaidDiagram.kt:476`, `MermaidRenderLoop.kt:139`), so the first frame lays out every row and starts every render. The list tests work around this with a 160 dp placeholder (`LazyRowHeightTest.kt:128-131`). The estimated height exists and should be used from the first frame.
 - **Rows jump as a streamed diagram grows**, once per completed statement, with no animation. That is fine as a default; an opt-in animated height change would help chat apps.
 - **Every element of every diagram is its own screen reader stop.** In a long chat that is a lot of swiping. There is no summary-only mode for list rows, and UIKit resets `isAccessibilityElement` on every state change (`MermaidUIView.swift:847-860`), so a host cannot collapse it itself.
-- **No prefetch.** `MermaidDiagram.render(…)` at the row's width warms the views' cache (`ios.md:185`), but this is not documented as prefetch. It must match the view's width class, style, text size and options exactly. On iOS it shares the single render queue with visible rows at the same priority.
+- **No prefetch.** `MermaidDiagram.render(…)` at the row's width warms the views' cache (`ios.md:185`), but this is not documented as prefetch. It must match the view's width class, style, text size and options exactly. On iOS it shares the render pool with visible rows, first come first served, with no priority. Since `c58f5f280`, which landed during this review, the pool has two lanes, not one queue.
 
 ## 2. Gestures: defaults and what a host can change
 

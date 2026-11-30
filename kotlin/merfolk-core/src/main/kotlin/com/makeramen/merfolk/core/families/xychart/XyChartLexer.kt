@@ -72,7 +72,12 @@ internal object XyChartTok {
     fun isEol(t: Int): Boolean = t == NEWLINE || t == SEMI || t == EOF
 }
 
-internal class XyChartTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int)
+/**
+ * The tokens of one source. [endState] is the lexer's state when the input ran out, before its rules'
+ * last try ([XyChartLexer.STRING] when it ended inside a string), or the state it stopped in at a
+ * lexical error.
+ */
+internal class XyChartTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int, val endState: Int)
 
 internal class XyChartLexer(private val t: String) {
     private val n = t.length
@@ -84,6 +89,9 @@ internal class XyChartLexer(private val t: String) {
     private var depth = 0
     private var state = INITIAL
     private var p = 0
+
+    // The state when the input ran out.
+    private var endState = INITIAL
 
     private fun emit(type: Int, s: Int, e: Int) {
         if (size == types.size) {
@@ -317,7 +325,10 @@ internal class XyChartLexer(private val t: String) {
         var done = false
         while (!done) {
             // Jison's next(): once the input is empty, the rules are tried one last time.
-            if (p >= n) done = true
+            if (p >= n) {
+                done = true
+                endState = state
+            }
             val rules = RULES[state]
             var matched = -1
             var end = -1
@@ -332,7 +343,7 @@ internal class XyChartLexer(private val t: String) {
             if (matched < 0) {
                 if (p < n) {
                     emit(XyChartTok.ERROR, p, p)
-                    return XyChartTokens(types, starts, ends, size)
+                    return XyChartTokens(types, starts, ends, size, state)
                 }
                 break
             }
@@ -340,10 +351,10 @@ internal class XyChartLexer(private val t: String) {
             p = end
         }
         emit(XyChartTok.END, n, n)
-        return XyChartTokens(types, starts, ends, size)
+        return XyChartTokens(types, starts, ends, size, endState)
     }
 
-    private companion object {
+    companion object {
         const val INITIAL = 0
         const val AXIS_DATA = 1
         const val AXIS_BAND_DATA = 2
@@ -355,7 +366,7 @@ internal class XyChartLexer(private val t: String) {
         const val ACC_DESCR_MULTILINE = 8
 
         /** The text rule 26 matches, lower-case (the rule is case-insensitive). */
-        val BROKEN_RULE: String = "`)" + " ".repeat(36) + "{ this.pushstate(md_string); }\n<md_string>(?:(?!`\").)+" +
+        private val BROKEN_RULE: String = "`)" + " ".repeat(36) + "{ this.pushstate(md_string); }\n<md_string>(?:(?!`\").)+" +
             " ".repeat(18) + "{ return md_str; }\n<md_string>(?:`"
 
         private val SHARED = intArrayOf(26, 27, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46)
@@ -363,7 +374,7 @@ internal class XyChartLexer(private val t: String) {
         private fun rules(vararg head: Int): IntArray = head + SHARED
 
         /** Each state's rules, in the compiled table's order (its `conditions`). */
-        val RULES: Array<IntArray> = arrayOf(
+        private val RULES: Array<IntArray> = arrayOf(
             rules(0, 1, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22),
             rules(0, 1, 2, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24),
             rules(0, 1, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22, 25),

@@ -70,10 +70,14 @@ enum XyChartTok {
     static func isEol(_ t: Int) -> Bool { t == newline || t == semi || t == eof }
 }
 
+/// The tokens of one source. `endState` is the lexer's state when the input ran out, before its rules'
+/// last try (`XyChartLexer.string` when it ended inside a string), or the state it stopped in at a
+/// lexical error.
 struct XyChartTokens {
     let types: [Int]
     let starts: [Int]
     let ends: [Int]
+    let endState: Int
     var size: Int { types.count }
 }
 
@@ -86,6 +90,9 @@ final class XyChartLexer {
     private var stack: [Int] = []
     private var state = XyChartLexer.initial
     private var p = 0
+
+    // The state when the input ran out.
+    private var endState = XyChartLexer.initial
 
     init(_ t: [UInt16]) {
         self.t = t
@@ -314,7 +321,10 @@ final class XyChartLexer {
         var done = false
         while !done {
             // Jison's next(): once the input is empty, the rules are tried one last time.
-            if p >= n { done = true }
+            if p >= n {
+                done = true
+                endState = state
+            }
             let rules = state >= 0 && state < XyChartLexer.rules.count ? XyChartLexer.rules[state] : []
             var matched = -1
             var end = -1
@@ -329,7 +339,7 @@ final class XyChartLexer {
             if matched < 0 {
                 if p < n {
                     emit(XyChartTok.error, p, p)
-                    return XyChartTokens(types: types, starts: starts, ends: ends)
+                    return XyChartTokens(types: types, starts: starts, ends: ends, endState: state)
                 }
                 break
             }
@@ -337,15 +347,15 @@ final class XyChartLexer {
             p = end
         }
         emit(XyChartTok.end, n, n)
-        return XyChartTokens(types: types, starts: starts, ends: ends)
+        return XyChartTokens(types: types, starts: starts, ends: ends, endState: endState)
     }
 
-    private static let initial = 0
+    static let initial = 0
     private static let axisData = 1
     private static let axisBandData = 2
     private static let data = 3
     private static let dataInner = 4
-    private static let string = 5
+    static let string = 5
     private static let accTitle = 6
     private static let accDescr = 7
     private static let accDescrMultiline = 8

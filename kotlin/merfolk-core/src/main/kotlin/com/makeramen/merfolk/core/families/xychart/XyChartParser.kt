@@ -158,8 +158,9 @@ internal class XyChartParser(private val ctx: ParseContext) {
             ctx.problem(DiagnosticCode.UNRECOGNIZED_TEXT, "Unrecognized text '${unrecognized(i)}'", s, s + unrecognized(i).length)
             return
         }
-        // A string the input ended in: the lexer ran it to the end, and Jison gave one more empty STR there.
-        if (ty == XyChartTok.STR && i > 0 && type(i - 1) == XyChartTok.STR && tokens.ends[i - 1] >= t.length) {
+        // A string the input ended in ([XyChartTokens.endState]): the lexer ran it to the end, and Jison gave
+        // one more empty STR there, the last token before the END.
+        if (tokens.endState == XyChartLexer.STRING && i == tokens.size - 2 && type(i - 1) == XyChartTok.STR) {
             ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with '\"'", openQuote(start(i - 1)), ctx.virtualNewline)
             return
         }

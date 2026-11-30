@@ -28,7 +28,7 @@ final class XyChartParser {
     private let ctx: ParseContext
     private let enc: ClassEntityText
     private let t: [UInt16]
-    private var tokens = XyChartTokens(types: [], starts: [], ends: [])
+    private var tokens = XyChartTokens(types: [], starts: [], ends: [], endState: XyChartLexer.initial)
 
     /// The index of the last line break or `;` token in the source itself (not the virtual line break), or -1.
     private var lastSourceEol = -1
@@ -178,8 +178,9 @@ final class XyChartParser {
             ctx.problem(.unrecognizedText, "Unrecognized text '\(unrecognized(i))'", s, s + unrecognizedUnits(i).count)
             return
         }
-        // A string the input ended in: the lexer ran it to the end, and Jison gave one more empty STR there.
-        if ty == XyChartTok.str && i > 0 && type(i - 1) == XyChartTok.str && i - 1 < tokens.size && tokens.ends[i - 1] >= t.count {
+        // A string the input ended in (`XyChartTokens.endState`): the lexer ran it to the end, and Jison gave
+        // one more empty STR there, the last token before the END.
+        if tokens.endState == XyChartLexer.string && i == tokens.size - 2 && type(i - 1) == XyChartTok.str {
             ctx.problem(.unterminated, "A quoted text is not closed with '\"'", openQuote(start(i - 1)), ctx.virtualNewline)
             return
         }

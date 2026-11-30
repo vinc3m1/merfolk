@@ -182,8 +182,9 @@ public final class MermaidUIView: UIView {
     /// settles in one turn report once, with the latest viewport.
     public var onViewportChange: ((MermaidViewport) -> Void)?
 
-    /// Also called on every settle, after ``onViewportChange``: the SwiftUI view's viewport state.
-    package var onViewportSettle: ((MermaidViewport) -> Void)?
+    /// Also called on every settle, after ``onViewportChange``, and with nil when the diagram goes:
+    /// the SwiftUI view's viewport state.
+    package var onViewportSettle: ((MermaidViewport?) -> Void)?
 
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { diagramTransform.viewport }
@@ -969,10 +970,12 @@ public final class MermaidUIView: UIView {
         return true
     }
 
-    /// The diagram settled at a new scale or scroll position.
-    func viewportDidSettle(_ viewport: MermaidViewport) {
-        if window != nil && UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
-        onViewportChange?(viewport)
+    /// The diagram settled at a new scale or scroll position, or went (nil).
+    func viewportDidSettle(_ viewport: MermaidViewport?) {
+        if let viewport {
+            if window != nil && UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
+            onViewportChange?(viewport)
+        }
         onViewportSettle?(viewport)
     }
 
@@ -1291,7 +1294,7 @@ extension MermaidUIView: MermaidRenderLoopHost {
         // A new diagram starts at rest, and a zoom waiting for one is dropped; a fresh view's first
         // content is not new content for a zoom set before it.
         if loop.source.isEmpty && loop.contentID == nil && loop.givenDiagram == nil { return }
-        diagramTransform.forgetTransform(dropPending: true)
+        diagramTransform.contentChanged()
     }
 }
 #endif

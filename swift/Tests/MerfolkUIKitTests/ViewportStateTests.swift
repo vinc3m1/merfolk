@@ -579,5 +579,34 @@ struct ViewportStateTests {
         #expect(!other.isTransformed)
         window2.isHidden = true
     }
+
+    /// A list reuses the view for another message whose diagram rests where the last one did: that
+    /// message's state still learns where it rests. And a source with no diagram to show publishes nil.
+    @Test func eachContentPublishesItsViewportAndNoDiagramPublishesNil() async throws {
+        let first = MermaidViewportState()
+        let second = MermaidViewportState()
+        let controller = UIHostingController(rootView: Row(source: Self.wide, id: "m1", viewport: first))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return first.viewport != nil
+        })
+        // The same text as another message: the same diagram, at the same place.
+        controller.rootView = Row(source: Self.wide, id: "m2", viewport: second)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return second.viewport != nil
+        })
+        #expect(second.viewport == first.viewport)
+        // A broken source of a new message: no diagram, so nil.
+        controller.rootView = Row(source: "flowchart LR\n  A -->", id: "m3", viewport: second)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return second.viewport == nil
+        })
+    }
 }
 #endif

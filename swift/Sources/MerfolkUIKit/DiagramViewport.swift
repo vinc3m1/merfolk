@@ -120,6 +120,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     private var restored: MermaidViewportSnapshot?
     private var configuring = false
     private var lastReported: MermaidViewport?
+    /// New content: the next settle is reported even where it rests as the last one did (a reused
+    /// row whose new diagram is the size of its last), so the owner hears of the new content.
+    private var reportOwed = false
     /// A viewport report is scheduled for the next turn of the main run loop.
     private var reportScheduled = false
 
@@ -191,6 +194,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             scrollView.contentInset = .zero
             scrollView.contentSize = .zero
             configuring = false
+            // The diagram went (new content, `clear()`): report that there is none.
+            settle()
             return
         }
         guard bounds.width > 0, bounds.height > 0 else {
@@ -409,6 +414,12 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         if dropPending { pending = DeferredViewport() }
     }
 
+    /// New content: back to the initial fit, dropping what waits, and its first settle is reported.
+    func contentChanged() {
+        forgetTransform(dropPending: true)
+        reportOwed = true
+    }
+
     /// The scale and the diagram point at the view's centre, or nil at the initial fit (nothing to
     /// keep) and before a diagram is on screen (unless a snapshot is waiting to be applied: then
     /// that, at the scale of a zoom asked after it).
@@ -438,19 +449,28 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         )
     }
 
-    /// Tells the owner where the diagram rests, if that changed, on the next turn of the main run
-    /// loop: never from inside layout or a SwiftUI view update. Settles in one turn report once.
+    /// Tells the owner where the diagram rests (nil once it has none), if that changed, on the next
+    /// turn of the main run loop: never from inside layout or a SwiftUI view update. Settles in one
+    /// turn report once.
     private func settle() {
-        guard let v = viewport, v != lastReported, !reportScheduled else { return }
+        guard !reportScheduled, owesReport(viewport) else { return }
         reportScheduled = true
         Task { @MainActor [weak self] in self?.report() }
     }
 
     private func report() {
         reportScheduled = false
-        guard let v = viewport, v != lastReported else { return }
+        let v = viewport
+        guard owesReport(v) else { return }
+        if v != nil { reportOwed = false }
         lastReported = v
         owner.viewportDidSettle(v)
+    }
+
+    /// A change, or new content's first diagram (owed until there is one: a nil before it does not
+    /// settle the debt).
+    private func owesReport(_ v: MermaidViewport?) -> Bool {
+        v != lastReported || (reportOwed && v != nil)
     }
 
     // MARK: Zooming and scrolling

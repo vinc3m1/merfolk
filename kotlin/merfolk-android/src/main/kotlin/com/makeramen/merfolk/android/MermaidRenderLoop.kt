@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import android.os.Looper
 import com.makeramen.merfolk.android.MermaidRendering.SourceUpdate
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EstimatedSize
@@ -7,8 +8,11 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
 
 /**
  * The render loop of one view, shared by [MermaidView] and the Compose `Mermaid()` (MerfolkUIKit's
@@ -291,7 +295,7 @@ public class MermaidRenderLoop(private val host: Host) {
             if (waiting is Pending.Waiting) {
                 val taken = waiting.update
                 pending = Pending.Parsing(taken, null)
-                val step = MermaidRendering.updateStream(str, taken, rc)
+                val step = backOnMain { MermaidRendering.updateStream(str, taken, rc) }
                 if (!isCurrent(self, str)) return
                 // Past the deadline or the budget: a complete source fails; a streaming one waits for more.
                 val timedOut = step === MermaidStream.Step.Stopped && taken.isComplete && rc.expired
@@ -323,7 +327,7 @@ public class MermaidRenderLoop(private val host: Host) {
                 if (req != null && target != null) {
                     val m = host.measurer
                     val st = host.style
-                    val next = MermaidRendering.renderState(req, m, st, state, target, rc)
+                    val next = backOnMain { MermaidRendering.renderState(req, m, st, state, target, rc) }
                     if (!isCurrent(self, str)) return
                     // A render for a width class the view has left is dropped; the newest one follows.
                     if (next != null && m === host.measurer && st.fontSize == host.style.fontSize && target == host.target()) {
@@ -336,6 +340,18 @@ public class MermaidRenderLoop(private val host: Host) {
             if (job === self) job = null
         }
         if (stream === str) submit()
+    }
+
+    /**
+     * [work], a wait for the parse or the layout on [Dispatchers.Default], then back on the main
+     * thread, however it ends. The host's dispatcher brings a render back there itself in an app
+     * (`MermaidView`'s main one, a composition's); an unconfined one (the v1 Compose test rule's) went
+     * on on the worker that finished the work, writing the loop's fields and the view's state there.
+     */
+    private suspend inline fun <T> backOnMain(work: () -> T): T = try {
+        work()
+    } finally {
+        if (!Looper.getMainLooper().isCurrentThread) withContext(NonCancellable + Dispatchers.Main) {}
     }
 
     /** Shows [newState], the result of [req] for [target], unless a newer one is on screen. */

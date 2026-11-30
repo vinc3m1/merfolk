@@ -661,6 +661,8 @@ struct RenderPipelineTests {
         let stream = MermaidStream()
         let old = "flowchart TD\n  co1 --> co2\n%% \(UUID().uuidString)\n"
         let newer = "flowchart TD\n  cn1 --> cn2\n%% \(UUID().uuidString)\n"
+        // The older source was seen before: its parse is cached, so no check in a parse can stop it.
+        #expect(MermaidStream().update(old, isComplete: true) != nil)
         let fresh = RenderControl(Headless.generous)
         let shown = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: newer, isComplete: true, afterComplete: false), fresh)
         guard case .render(let r) = shown else {
@@ -677,6 +679,17 @@ struct RenderPipelineTests {
         #expect(stream.current?.sequence == r.sequence)
         #expect(stream.current?.source == newer)
         // The session still has the newer source: the same text again is nothing new.
+        #expect(stream.update(newer, isComplete: true) == nil)
+        // A late source never seen before (its parse would stop at its first check) leaves it so too.
+        let unseen = "flowchart TD\n  cu1 --> cu2\n%% \(UUID().uuidString)\n"
+        let lateUnseen = try await MermaidRendering.updateStream(
+            stream, MermaidRendering.SourceUpdate(source: unseen, isComplete: true, afterComplete: false), cancelled
+        )
+        guard case .stopped = lateUnseen else {
+            Issue.record("the late unseen update was taken: \(lateUnseen)")
+            return
+        }
+        #expect(stream.current?.sequence == r.sequence)
         #expect(stream.update(newer, isComplete: true) == nil)
     }
 

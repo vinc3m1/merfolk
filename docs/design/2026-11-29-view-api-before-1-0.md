@@ -614,6 +614,20 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
 
 **The risk** is a hosting container that proposes a small, finite height while sizing itself, such as an estimated row height in `UIHostingConfiguration` or a `UIHostingController` cell. The step that makes this change runs the review's hosting checks again (section 4).
 
+**Found while building step 6 (2026-11-30T00:55-08:00): the table above cannot be built as written. Step 6 is on hold for a decision.** Measured on an iPhone 17 Pro simulator (iOS 26.2), logging every height SwiftUI proposed:
+- **Frames work.** With the table's rule, `.frame(height: 200)` and `.frame(maxHeight: 200)`, in a `VStack` and in a `ScrollView`, make the view 200 points tall, and the diagram pans inside. A frame taller than the diagram leaves the view at the diagram's height.
+- **A stack does not give a rigid view its height first.** In `VStack { Text; MermaidView; Spacer(); Text }` on an 844-point screen, the stack asks for the view's height at 0 and at infinity (both answered 678, the diagram's height), then offers it its share, 408 points. The rule takes the share, so the view is 408 points tall with the spacer beside it. A diagram shorter than its share gets its whole height.
+- **`List` rows break.** `List` lays a row out at its cell's current height, and the row's `VStack` passes its share of that height down. When a diagram arrives while its row is hidden, that height is stale: the view was offered 304, then 173 points for a 566-point diagram, kept 173, and the row never grew. The demo's `testListRowsAreAsTallAsTheirDiagramsOnASlowMachine` fails (2 of 2 runs): a vertical drag on the row pans the diagram instead of scrolling the list. Today's sizing passes it on the same code. Before, the view ignored the stale height, and the cell was sized again once it showed.
+- **The other hosts pass.** UIHostingConfiguration cells and the table cell pass `MerfolkDemoHostUITests` with the rule. The UIHostingController-in-a-cell test failed once (12 flings did not reach the bottom); that failure was not isolated.
+- **A history-based rule is not reliable.** Treating a finite height offered in the same main-queue turn as a probe at infinity as a stack's share (so: `desired`) passed every test above, `List` included. But when the hosting view is laid out again at another height (a keyboard, a resize), the stack offers the share again without asking at infinity first. The view then flips between 678 points and the share (335 to 375 points).
+
+No rule that looks only at the proposal tells a frame's 200 points from a stack's or a list's share: all three are a finite height smaller than the diagram. The options for the owner:
+1. **Opt in.** Keep today's sizing by default, and cap only when the host asks: a merfolk modifier, or the zoom value's contain fit. This is safe in lists and stacks, but leaves a plain `.frame(height:)` drawing over its neighbours.
+2. **By default, as written.** Fix `List` rows some other way. No such fix is known.
+3. **Layout priority.** `MermaidView` gives itself `.layoutPriority(1)`, so a stack offers it everything but the other views' smallest sizes. That fixes the `Spacer` case, but not `List` rows, and it changes how a horizontal stack shares its width with the view.
+
+The attempt (the rule, its tests and the history-based variant) is not on main.
+
 ### 3.5 The viewer
 
 **Behaviour shared by all four:**
@@ -761,3 +775,4 @@ Each step lands in this order: Kotlin commit, then Swift commit. Each commit inc
 - 2026-11-29T23:26-08:00: proposed.
 - 2026-11-29T23:39-08:00: accepted; the five open questions settled on their recommendations (the owner may reopen any).
 - 2026-11-30T00:11-08:00: step 1 landed. Two changes to the plan: `MermaidStrings` moves in step 2, not step 1, because Kotlin's `roleDescription(element)` takes a `MermaidElement`, which moves then; and Swift's `MermaidOptions(adaptation:now:timeZone:)` takes `timeZone: TimeZone? = nil`, so the `Date` form, like the core's, reads the device's zone when the view renders unless given one.
+- 2026-11-30T00:55-08:00: section 3.4: building step 6 showed that the rule as written breaks `List` rows whose diagrams arrive while hidden, and that a stack offers the view only its share; step 6 is on hold for a decision.

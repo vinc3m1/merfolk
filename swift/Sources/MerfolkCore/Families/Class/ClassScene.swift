@@ -869,27 +869,23 @@ enum ClassScene {
             guard let tight = attempt(turned, true) else { return nil }
             return tight.width < loose.width ? tight : loose
         }
-        let across = model.dir == .lr || model.dir == .rl
-        var chosen: Drawn?
+        let flip = FlipPolicy.of(canFlip: adaptive && ClassFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
         var turned = false
-        let stayTurned = prior?.flipped == true && viewport.streaming && across && adaptive
-        if stayTurned {
-            chosen = fitted(true)
-            turned = true
-        } else {
-            let first = fitted(false)
-            chosen = first
-            // Pele's turnToFit: down instead when across does not fit, the width is under its
-            // breakpoint (640), and down is narrower.
-            if let first, across && adaptive && first.width > maxWidth && maxWidth < 640 {
-                if let down = fitted(true) {
-                    if down.width < first.width {
-                        chosen = down
-                        turned = true
-                    }
-                } else {
-                    chosen = nil
+        // While a turn holds, across is not laid out at all.
+        let first = flip.holds ? nil : fitted(false)
+        var chosen = first
+        // Pele's turnToFit: down instead when across does not fit, the width is under its breakpoint
+        // (640), and down is narrower. After a turn, FlipPolicy's rule says whether it stays (the
+        // breakpoint is for a new turn only).
+        let across = first.map { flip.tries($0.width) && (maxWidth < 640 || flip.priorFlipped) } ?? false
+        if flip.holds || across {
+            if let down = fitted(true) {
+                if first.map({ flip.narrower(down.width, $0.width) }) ?? true {
+                    chosen = down
+                    turned = true
                 }
+            } else {
+                chosen = nil
             }
         }
         guard let drawn = chosen else {

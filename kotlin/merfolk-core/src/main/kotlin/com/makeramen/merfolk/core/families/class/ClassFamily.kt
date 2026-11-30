@@ -57,6 +57,9 @@ internal object ClassFamily : DiagramFamily<ClassModel> {
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
     override fun estimate(model: ClassModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = ClassScene.estimate(model, viewport, policy)
 
+    /** A diagram running across (LR, RL). */
+    override fun canFlip(model: ClassModel): Boolean = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
+
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     override fun withDirection(model: ClassModel, direction: FlowDirection): ClassModel = model.withDirection(direction)
 

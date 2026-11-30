@@ -853,26 +853,21 @@ internal object ClassScene {
             val tight = attempt(turned, true) ?: return null
             return if (tight.width < loose.width) tight else loose
         }
-        val across = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
-        var chosen: Drawn?
+        val flip = FlipPolicy.of(adaptive && ClassFamily.canFlip(model), budget, viewport.streaming, prior)
         var turned = false
-        val stayTurned = prior?.flipped == true && viewport.streaming && across && adaptive
-        if (stayTurned) {
-            chosen = fitted(true)
-            turned = true
-        } else {
-            val first = fitted(false)
-            chosen = first
-            // Pele's turnToFit: down instead when across does not fit, the width is under its
-            // breakpoint (640), and down is narrower.
-            if (first != null && across && adaptive && first.width > maxWidth && maxWidth < 640) {
-                val down = fitted(true)
-                if (down == null) {
-                    chosen = null
-                } else if (down.width < first.width) {
-                    chosen = down
-                    turned = true
-                }
+        // While a turn holds, across is not laid out at all.
+        val first = if (flip.holds) null else fitted(false)
+        var chosen = first
+        // Pele's turnToFit: down instead when across does not fit, the width is under its breakpoint
+        // (640), and down is narrower. After a turn, FlipPolicy's rule says whether it stays (the
+        // breakpoint is for a new turn only).
+        if (flip.holds || (first != null && flip.tries(first.width) && (maxWidth < 640 || flip.priorFlipped))) {
+            val down = fitted(true)
+            if (down == null) {
+                chosen = null
+            } else if (first == null || flip.narrower(down.width, first.width)) {
+                chosen = down
+                turned = true
             }
         }
         val drawn = chosen

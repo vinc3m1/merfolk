@@ -52,6 +52,9 @@ enum ClassFamily: DiagramFamily {
         ClassScene.estimate(model, viewport: viewport, policy: policy)
     }
 
+    /// A diagram running across (LR, RL).
+    static func canFlip(_ model: ClassModel) -> Bool { model.dir == .lr || model.dir == .rl }
+
     /// `model` drawn in `direction`, for the streaming session's direction hold.
     static func withDirection(_ model: ClassModel, _ direction: FlowDirection) -> ClassModel { model.withDirection(direction) }
 

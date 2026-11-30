@@ -805,6 +805,16 @@ public final class com/makeramen/merfolk/core/EstimatedSize$Companion {
 	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;)Lcom/makeramen/merfolk/core/EstimatedSize;
 }
 
+public final class com/makeramen/merfolk/core/FlipPolicy {
+	public static final field Companion Lcom/makeramen/merfolk/core/FlipPolicy$Companion;
+	public static final fun canFlip (Lcom/makeramen/merfolk/core/DiagramModel;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/FlipPolicy$Companion {
+	public final fun canFlip (Lcom/makeramen/merfolk/core/DiagramModel;)Z
+}
+
 public final class com/makeramen/merfolk/core/FlowClassDef {
 	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
 	public fun equals (Ljava/lang/Object;)Z

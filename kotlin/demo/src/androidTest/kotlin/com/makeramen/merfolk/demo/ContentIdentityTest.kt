@@ -28,6 +28,7 @@ import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidTapEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -133,8 +134,17 @@ class ContentIdentityTest {
         onMain {
             v.setSource(unique("info\n"))
             assertNull("the previous diagram is gone at once", v.diagram)
-            assertTrue(v.state is MermaidState.Placeholder)
-            assertNull(v.contentDescription)
+            // A placeholder, or already the new source's failure: a parse that finishes before the
+            // main thread waits for it goes on on the spot (kotlinx's withContext does not dispatch a
+            // result that is already there), as on CI's emulator in run 46480807871.
+            val s = v.state
+            assertTrue("$s", s is MermaidState.Placeholder || (s is MermaidState.Failed && s.lastGood == null))
+            // Nothing of A is read out: no description yet, or the failure's.
+            if (s is MermaidState.Placeholder) {
+                assertNull(v.contentDescription)
+            } else {
+                assertFalse("${v.contentDescription}", v.contentDescription?.contains("Alpha") == true)
+            }
         }
         assertEquals(0, accessibilityChildren(v))
         waitFor("B failed") { v.state is MermaidState.Failed }

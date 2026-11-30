@@ -79,6 +79,42 @@ public class MermaidGestures private constructor(public val id: String) {
 }
 
 /**
+ * How many fingers pan a diagram in its view (see `kotlin/merfolk-android/README.md`, "Pan and zoom").
+ * Taps, long presses and screen-reader scrolling are the same with either. Ignored with
+ * [MermaidGestures.NONE].
+ *
+ * An open value, not an enum: a `when` over it keeps an `else` branch. Hosts use the constants; equal
+ * by [id].
+ *
+ * @property id the choice's name: `oneFinger` or `twoFingers`.
+ */
+public class MermaidPan private constructor(public val id: String) {
+    override fun equals(other: Any?): Boolean = other is MermaidPan && id == other.id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = id
+
+    public companion object {
+        /**
+         * One finger pans: a sideways drag on a diagram wider than the view, and an up or down drag on
+         * a zoomed one until its edge, are the diagram's; other drags go to the scrolling parent. The
+         * default.
+         */
+        @JvmField
+        public val ONE_FINGER: MermaidPan = MermaidPan("oneFinger")
+
+        /**
+         * Two fingers pan, and pinch with [MermaidGestures.PAN_AND_ZOOM]; every one-finger drag goes to
+         * the scrolling parent, whatever its direction, as with a map in a scrolling page. A list may
+         * already have taken the drag when the second finger lands a moment after the first.
+         */
+        @JvmField
+        public val TWO_FINGERS: MermaidPan = MermaidPan("twoFingers")
+    }
+}
+
+/**
  * Pan and zoom for a Mermaid view: the one gesture value every view takes. Zoom and pan are a view
  * transform: they never re-measure, re-lay out or rebuild the scene (native architecture doc,
  * section 9).
@@ -94,6 +130,9 @@ public class MermaidGestures private constructor(public val id: String) {
  * @property gestures which touches move the diagram: [MermaidGestures.PAN_AND_ZOOM] (the default),
  *   [MermaidGestures.PAN] (no zoom, but a diagram larger than the view still pans) or
  *   [MermaidGestures.NONE].
+ * @property pan how many fingers pan: [MermaidPan.ONE_FINGER] (the default), or
+ *   [MermaidPan.TWO_FINGERS], with which a one-finger drag always goes to the scrolling parent.
+ *   Ignored with [MermaidGestures.NONE].
  * @property doubleTap with [MermaidGestures.PAN_AND_ZOOM], whether a double tap zooms: it steps
  *   through the zoom stops, and a single tap waits for the double-tap timeout. False, or any other
  *   [gestures]: no double-tap zoom (nor the View's double-tap-and-drag zoom), and taps fire at once.
@@ -107,39 +146,44 @@ public class MermaidZoom @JvmOverloads constructor(
     public val fit: MermaidFit = MermaidFit.READABLE,
     public val minTextSize: Double = DEFAULT_MIN_TEXT_SIZE,
     public val gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
+    public val pan: MermaidPan = MermaidPan.ONE_FINGER,
     public val doubleTap: Boolean = true,
     public val maxScale: Double = DEFAULT_MAX_SCALE,
 ) {
     /** These options with [fit]. */
-    public fun withFit(fit: MermaidFit): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, doubleTap, maxScale)
+    public fun withFit(fit: MermaidFit): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, pan, doubleTap, maxScale)
 
     /** These options with [minTextSize]. */
-    public fun withMinTextSize(minTextSize: Double): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, doubleTap, maxScale)
+    public fun withMinTextSize(minTextSize: Double): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, pan, doubleTap, maxScale)
 
     /** These options with [gestures]. */
-    public fun withGestures(gestures: MermaidGestures): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, doubleTap, maxScale)
+    public fun withGestures(gestures: MermaidGestures): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, pan, doubleTap, maxScale)
+
+    /** These options with [pan]. */
+    public fun withPan(pan: MermaidPan): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, pan, doubleTap, maxScale)
 
     /** These options with [doubleTap]. */
-    public fun withDoubleTap(doubleTap: Boolean): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, doubleTap, maxScale)
+    public fun withDoubleTap(doubleTap: Boolean): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, pan, doubleTap, maxScale)
 
     /** These options with [maxScale]. */
-    public fun withMaxScale(maxScale: Double): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, doubleTap, maxScale)
+    public fun withMaxScale(maxScale: Double): MermaidZoom = MermaidZoom(fit, minTextSize, gestures, pan, doubleTap, maxScale)
 
     override fun equals(other: Any?): Boolean =
         other is MermaidZoom && fit == other.fit && minTextSize == other.minTextSize && gestures == other.gestures &&
-            doubleTap == other.doubleTap && maxScale == other.maxScale
+            pan == other.pan && doubleTap == other.doubleTap && maxScale == other.maxScale
 
     override fun hashCode(): Int {
         var result = fit.hashCode()
         result = 31 * result + minTextSize.hashCode()
         result = 31 * result + gestures.hashCode()
+        result = 31 * result + pan.hashCode()
         result = 31 * result + doubleTap.hashCode()
         result = 31 * result + maxScale.hashCode()
         return result
     }
 
     override fun toString(): String =
-        "MermaidZoom(fit=$fit, minTextSize=$minTextSize, gestures=$gestures, doubleTap=$doubleTap, maxScale=$maxScale)"
+        "MermaidZoom(fit=$fit, minTextSize=$minTextSize, gestures=$gestures, pan=$pan, doubleTap=$doubleTap, maxScale=$maxScale)"
 
     /** True unless [gestures] is [MermaidGestures.NONE]: a drag pans a diagram larger than the view. For the views. */
     @MerfolkInternal
@@ -148,6 +192,13 @@ public class MermaidZoom @JvmOverloads constructor(
     /** True with [MermaidGestures.PAN_AND_ZOOM]: pinch, `zoomTo` and the zoom actions zoom. For the views. */
     @MerfolkInternal
     public val zooms: Boolean get() = gestures == MermaidGestures.PAN_AND_ZOOM
+
+    /**
+     * True when only two fingers pan ([pans] and [MermaidPan.TWO_FINGERS]): every one-finger drag is
+     * the scrolling parent's. For the views.
+     */
+    @MerfolkInternal
+    public val twoFingerPan: Boolean get() = pans && pan == MermaidPan.TWO_FINGERS
 
     /** True when a double tap zooms ([zooms] and [doubleTap]), so a single tap waits for the double-tap timeout. For the views. */
     @MerfolkInternal
@@ -187,7 +238,7 @@ public class MermaidZoom @JvmOverloads constructor(
          */
         public const val CONTAIN_MAX_SCALE: Double = 2.0
 
-        /** For a diagram in a list row or a message: the readable fit, pan and zoom, double tap on. Equals `MermaidZoom()`, the views' default. */
+        /** For a diagram in a list row or a message: the readable fit, pan and zoom with one finger, double tap on. Equals `MermaidZoom()`, the views' default. */
         @JvmField
         public val INLINE: MermaidZoom = MermaidZoom()
 
@@ -195,7 +246,7 @@ public class MermaidZoom @JvmOverloads constructor(
         @JvmField
         public val FIXED: MermaidZoom = MermaidZoom(fit = MermaidFit.WIDTH, gestures = MermaidGestures.NONE, doubleTap = false)
 
-        /** For a diagram on a screen of its own (a full-screen viewer): the [MermaidFit.CONTAIN] fit, pan and zoom, double tap on. */
+        /** For a diagram on a screen of its own (a full-screen viewer): the [MermaidFit.CONTAIN] fit, pan and zoom with one finger, double tap on. */
         @JvmField
         public val VIEWER: MermaidZoom = MermaidZoom(fit = MermaidFit.CONTAIN)
 

@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,9 +43,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.compose.MermaidViewportState
+import com.makeramen.merfolk.compose.rememberMermaidViewportState
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPan
 import com.makeramen.merfolk.core.MermaidZoom
 
 /**
@@ -82,9 +86,12 @@ class ListActivity : ComponentActivity() {
     var lazyState: LazyListState? = null
         private set
 
+    /** The LazyColumn rows' viewport states by sample id, for tests (main thread). */
+    val lazyViewports = HashMap<String, MermaidViewportState>()
+
     private var adaptation = MermaidAdaptation.ADAPTIVE
 
-    /** The rows' zoom: the default, or other gestures when the intent asks (the gesture tests do). */
+    /** The rows' zoom: the default, or other gestures or the two-finger pan when the intent asks (the gesture tests do). */
     private var zoom = MermaidZoom.INLINE
 
     private var presses = Presses.NONE
@@ -94,6 +101,7 @@ class ListActivity : ComponentActivity() {
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
         adaptation = intent?.getStringExtra(EXTRA_ADAPTATION)?.let { id -> MainActivity.ADAPTATIONS.firstOrNull { it.id == id } } ?: MermaidAdaptation.ADAPTIVE
         intent?.getStringExtra(EXTRA_GESTURES)?.let { id -> GESTURES.firstOrNull { it.id == id } }?.let { zoom = zoom.withGestures(it) }
+        intent?.getStringExtra(EXTRA_PAN)?.let { id -> PANS.firstOrNull { it.id == id } }?.let { zoom = zoom.withPan(it) }
         presses = intent?.getStringExtra(EXTRA_PRESSES)?.let { Presses.valueOf(it) } ?: Presses.NONE
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
@@ -184,10 +192,13 @@ class ListActivity : ComponentActivity() {
                         items(Samples.list, key = { it.id }) { sample ->
                             Column {
                                 Text(sample.title, style = MaterialTheme.typography.titleMedium)
+                                val viewport = rememberMermaidViewportState()
+                                SideEffect { lazyViewports[sample.id] = viewport }
                                 Mermaid(
                                     source = sample.source,
                                     options = MermaidOptions(adaptation),
                                     zoom = zoom,
+                                    viewportState = viewport,
                                     onTap = { lastTap = "${sample.id}: ${it.id}" },
                                     onBackgroundTap = if (presses == Presses.HANDLERS) { _ -> lastBackgroundTap = sample.id } else null,
                                     onLongPress = if (presses == Presses.HANDLERS) {
@@ -210,10 +221,12 @@ class ListActivity : ComponentActivity() {
         const val EXTRA_ADAPTATION = "adaptation"
         const val EXTRA_GESTURES = "gestures"
         const val EXTRA_PRESSES = "presses"
+        const val EXTRA_PAN = "pan"
         const val RECYCLER_TAG = "recycler"
         const val LAZY_TAG = "lazy"
 
         private val GESTURES = listOf(MermaidGestures.NONE, MermaidGestures.PAN, MermaidGestures.PAN_AND_ZOOM)
+        private val PANS = listOf(MermaidPan.ONE_FINGER, MermaidPan.TWO_FINGERS)
 
         fun rowTag(id: String): String = "row:$id"
 
@@ -223,9 +236,10 @@ class ListActivity : ComponentActivity() {
             adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE,
             gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
             presses: Presses = Presses.NONE,
+            pan: MermaidPan = MermaidPan.ONE_FINGER,
         ): Intent =
             Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.id)
-                .putExtra(EXTRA_GESTURES, gestures.id).putExtra(EXTRA_PRESSES, presses.name)
+                .putExtra(EXTRA_GESTURES, gestures.id).putExtra(EXTRA_PRESSES, presses.name).putExtra(EXTRA_PAN, pan.id)
 
         private fun dp(context: Context, value: Float): Int =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()

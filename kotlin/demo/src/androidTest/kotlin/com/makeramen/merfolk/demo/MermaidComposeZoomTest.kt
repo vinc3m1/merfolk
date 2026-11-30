@@ -23,7 +23,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.makeramen.merfolk.android.MermaidDebug
@@ -33,6 +36,7 @@ import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPan
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
@@ -204,6 +208,90 @@ class MermaidComposeZoomTest {
         assertEquals(range, maxScrollX(), 0.5f)
         assertNull(diagramNode.fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions))
         assertEquals("scene builds, height", before, counters())
+    }
+
+    private fun scrollY(): Float = diagramNode.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+
+    /**
+     * Two fingers 200 px apart side by side, the first at [start] (in the diagram's own coordinates),
+     * the second landing [lagMs] after it, while the first holds still or, when [firstMoves], is
+     * already moving at the drag's speed; then both dragged by [by] over 400 ms and lifted.
+     */
+    private fun twoFingerDrag(start: Offset, by: Offset, lagMs: Long, firstMoves: Boolean = false) {
+        diagramNode.performTouchInput {
+            val perMs = by / 400f
+            down(0, start)
+            var first = start
+            var t = 0L
+            while (t < lagMs) {
+                val step = minOf(10L, lagMs - t)
+                t += step
+                if (firstMoves) first = start + perMs * t.toFloat()
+                moveTo(0, first, delayMillis = step)
+            }
+            val gap = Offset(200f, 0f)
+            down(1, first + gap)
+            for (i in 1..20) {
+                updatePointerTo(0, first + by * (i / 20f))
+                updatePointerTo(1, first + gap + by * (i / 20f))
+                move(delayMillis = 20)
+            }
+            up(1)
+            up(0)
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun withTheTwoFingerPanOneFingerNeverPansAndTwoFingersPanAndPinch() {
+        zoom = MermaidZoom.INLINE.withPan(MermaidPan.TWO_FINGERS)
+        setUp()
+        val before = counters()
+        val size = diagramNode.fetchSemanticsNode().size
+        val middle = Offset(size.width / 2f, size.height / 2f)
+        // A pinch zooms, so the wide diagram overflows both ways.
+        val range = maxScrollX()
+        pinchAbout(middle)
+        assertTrue("pinched: $range -> ${maxScrollX()}", maxScrollX() > range * 1.5f)
+        // One finger, every way: the diagram stays.
+        val scroll = scrollX() to scrollY()
+        diagramNode.performTouchInput { swipeLeft() }
+        diagramNode.performTouchInput { swipeRight() }
+        diagramNode.performTouchInput { swipeUp() }
+        diagramNode.performTouchInput { swipeDown() }
+        rule.waitForIdle()
+        assertEquals("one finger never pans", scroll, scrollX() to scrollY())
+        // Two fingers pan, the second landing with the first or 50 or 100 ms after it, the first still or moving.
+        for (firstMoves in listOf(false, true)) {
+            for (lag in listOf(0L, 50L, 100L)) {
+                for (by in listOf(Offset(-150f, -40f), Offset(150f, 40f))) {
+                    val x = scrollX()
+                    val y = scrollY()
+                    twoFingerDrag(middle - Offset(100f, 0f), by, lag, firstMoves)
+                    // Fingers moving left show more to the right: the scroll position grows.
+                    val where = "by $by, second finger $lag ms later, first ${if (firstMoves) "moving" else "still"}"
+                    assertEquals(where, x - by.x, scrollX(), 3f)
+                    assertEquals(where, y - by.y, scrollY(), 3f)
+                }
+            }
+        }
+        assertEquals("scene builds, height", before, counters())
+        // The screen reader still scrolls, and the zoom actions are still there.
+        val x = scrollX()
+        val scrollBy = diagramNode.fetchSemanticsNode().config[SemanticsActions.ScrollBy]
+        rule.runOnIdle { scrollBy.action!!.invoke(100f, 0f) }
+        rule.waitForIdle()
+        assertEquals(x + 100f, scrollX(), 1f)
+        assertEquals(listOf("Zoom in", "Zoom out"), diagramNode.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label })
+        // With pan only, two fingers still pan, and a pinch zooms nothing.
+        rule.runOnIdle { zoom = zoom.withGestures(MermaidGestures.PAN) }
+        rule.waitForIdle()
+        val rest = maxScrollX()
+        val x0 = scrollX()
+        twoFingerDrag(middle - Offset(100f, 0f), Offset(-150f, 0f), 0L)
+        assertEquals(x0 + 150f, scrollX(), 3f)
+        pinchAbout(middle)
+        assertEquals("no zoom", rest, maxScrollX(), 0.5f)
     }
 
     @Test

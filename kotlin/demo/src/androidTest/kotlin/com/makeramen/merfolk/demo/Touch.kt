@@ -83,6 +83,48 @@ class Touch(private val instrumentation: Instrumentation) {
     }
 
     /**
+     * Two fingers [gap] px apart side by side, the first at ([x], [y]), dragged together by ([dx],
+     * [dy]) over [durationMs] once both are down. The second lands [lagMs] after the first: until then
+     * the first holds still, or, when [firstMoves], it is already moving at the drag's speed (as a
+     * finger that lands first and goes straight on). Lifted [hold] (still for a while, so nothing
+     * flings) or straight from the move (so a list that still owned the drag would fling).
+     */
+    fun twoFingerDrag(
+        x: Float, y: Float, dx: Float, dy: Float, lagMs: Long, firstMoves: Boolean = false, gap: Float = 200f,
+        durationMs: Long = 400, steps: Int = 20, hold: Boolean = true,
+    ) {
+        val t = SystemClock.uptimeMillis()
+        val vx = dx / durationMs
+        val vy = dy / durationMs
+        // Where the first finger is when the second lands.
+        val x0 = if (firstMoves) x + vx * lagMs else x
+        val y0 = if (firstMoves) y + vy * lagMs else y
+        send(event(t, t, MotionEvent.ACTION_DOWN, listOf(floatArrayOf(x, y))))
+        // Moves every 10 ms until the second finger lands.
+        var at = 10L
+        while (at < lagMs) {
+            val px = if (firstMoves) x + vx * at else x
+            val py = if (firstMoves) y + vy * at else y
+            send(event(t, t + at, MotionEvent.ACTION_MOVE, listOf(floatArrayOf(px, py))))
+            at += 10
+        }
+        fun both(fx: Float, fy: Float) = listOf(floatArrayOf(fx, fy), floatArrayOf(fx + gap, fy))
+        val landed = t + lagMs
+        send(event(t, landed, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), both(x0, y0)))
+        for (i in 1..steps) {
+            val f = i.toFloat() / steps
+            send(event(t, landed + durationMs * i / steps, MotionEvent.ACTION_MOVE, both(x0 + dx * f, y0 + dy * f)))
+        }
+        var end = landed + durationMs
+        if (hold) {
+            for (i in 1..5) send(event(t, end + 40L * i, MotionEvent.ACTION_MOVE, both(x0 + dx, y0 + dy)))
+            end += 200
+        }
+        send(event(t, end + 10, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), both(x0 + dx, y0 + dy)))
+        send(event(t, end + 20, MotionEvent.ACTION_UP, both(x0 + dx, y0 + dy).take(1)))
+    }
+
+    /**
      * Two fingers either side of ([cx], [cy]) on a horizontal line (a vertical one when [vertical]),
      * from [startSpan] apart to [endSpan] apart.
      */

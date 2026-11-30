@@ -228,10 +228,11 @@ rebuild the scene, and the view keeps its size while the user zooms. Tests check
 | `fit` | `READABLE` | The initial fit. `WIDTH`: scaled down to fit the width (and a bounded height), never up past 1x. `READABLE`: the same, but never below `minTextSize`. `CONTAIN`: as large as fits both ways, up to 2x (`MermaidZoom.CONTAIN_MAX_SCALE`) and `maxScale`, with the view taking the width and height it is offered: for a diagram on a screen of its own. |
 | `minTextSize` | 11 sp | The smallest body text (`MermaidStyle.fontSize`) the readable fit allows. 11 sp is Material's smallest type size. |
 | `gestures` | `PAN_AND_ZOOM` | Which touches move the diagram (`MermaidGestures`). `PAN_AND_ZOOM`: drag, fling, pinch, double tap and the zoom actions. `PAN`: drag and fling pan a diagram larger than the view, with no pinch, no double-tap zoom and no zoom actions, so the scale stays at the initial fit. `NONE`: no touch moves the diagram, and every drag goes to the scrolling parent. |
+| `pan` | `ONE_FINGER` | How many fingers pan (`MermaidPan`). `ONE_FINGER`: the drag rules below. `TWO_FINGERS`: every one-finger drag goes to the scrolling parent, whatever its direction, and two fingers pan (and pinch, with `PAN_AND_ZOOM`); see "Two fingers" below. Ignored with `NONE`. |
 | `doubleTap` | true | With `PAN_AND_ZOOM`: a double tap zooms (and, on the View, a double tap and drag), so a single tap waits for the double-tap timeout. False, or any other `gestures`: no double-tap zoom, and taps fire at once. |
 | `maxScale` | 4 | The most a pinch, a double tap or `zoomTo` enlarges, relative to the natural size (1 = one diagram point per dp). |
 
-`MermaidZoom.INLINE` is the default, `MermaidZoom()`, for list rows. `MermaidZoom.FIXED` is fit width with no gestures and no double tap, for a picture: the list always scrolls. `MermaidZoom.VIEWER` is the contain fit with pan and zoom, for a full-screen viewer. Change one field with the `with…` functions: `MermaidZoom.INLINE.withGestures(MermaidGestures.PAN)`.
+`MermaidZoom.INLINE` is the default, `MermaidZoom()`, for list rows. `MermaidZoom.FIXED` is fit width with no gestures and no double tap, for a picture: the list always scrolls. `MermaidZoom.VIEWER` is the contain fit with pan and zoom, for a full-screen viewer. All three pan with one finger. Change one field with the `with…` functions: `MermaidZoom.INLINE.withGestures(MermaidGestures.PAN)`, `MermaidZoom.INLINE.withPan(MermaidPan.TWO_FINGERS)`.
 
 Whatever the gestures, taps and screen-reader activation work, and screen-reader scrolling and focus pan a diagram larger than the view, so no part of it is out of a screen reader's reach. With `PAN`, a wide diagram in a list row still pans sideways while the row never zooms: the choice for a row that should not zoom but must not cut a wide chart off.
 
@@ -355,7 +356,8 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 `gestures` says which of these run: all of them with `PAN_AND_ZOOM`; drag and fling with `PAN`
 (a second finger is no pinch: the first goes on with its drag); none with `NONE`, where the View
 never holds the list back and its drags all go to the parent. The double tap (and quick scale) runs
-only with `PAN_AND_ZOOM` and `doubleTap`.
+only with `PAN_AND_ZOOM` and `doubleTap`. `pan` says whether one finger drags and flings (below) or
+only two fingers pan ("Two fingers").
 
 - **Drag** (one finger). Ownership is decided once the finger passes the touch slop and kept to the
   end of the gesture:
@@ -377,6 +379,31 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
   itself rather than waiting for `ScaleGestureDetector`'s ~27 mm minimum). Once a second finger is
   down, the gesture is a pinch to its end: there is no drag to decide, so the parent never takes it,
   and the finger left after it keeps panning.
+- **Two fingers** (`pan = TWO_FINGERS`): the diagram never takes a one-finger drag, whatever its
+  direction and zoom, and never holds the list back on touch down; `canScrollHorizontally` and
+  `canScrollVertically` are false, so a `SwipeRefreshLayout` or `ViewPager2` around it takes
+  one-finger drags too. A second finger down holds the list back and starts a two-finger move: it
+  pans as the point between the fingers moves, and pinches too with `PAN_AND_ZOOM` (with `PAN` it
+  only pans). On the View the finger left after it keeps panning; in Compose it does nothing. Taps,
+  double taps, long presses and screen-reader scrolling are as with one finger.
+  - **When the second finger lands late.** A list takes a drag once its first finger passes the touch
+    slop (8 dp, about 1.3 mm). Fingers that land together, or a first finger that waits for the
+    second, pan the diagram however far apart in time they land. A first finger already moving
+    when it lands passes the slop in about 30 ms at a moderate pace (45 mm/s); measured on an API 36
+    emulator with a 300 px drag over 400 ms (demo `ListScrollTest`, `MermaidComposeZoomTest`), the
+    second finger landing 0, 50 and 100 ms later:
+
+    | First finger | Second finger | `RecyclerView` of `MermaidView` | `LazyColumn` of `Mermaid()` |
+    |---|---|---|---|
+    | still until the second lands | 0, 50 or 100 ms later | the diagram pans, the list stays | the diagram pans, the list stays |
+    | moving up | with it (0 ms) | the diagram pans, the list stays | the diagram pans, the list stays |
+    | moving up | 50 or 100 ms later | the list scrolls to the end of the touch (313 and 351 px); the diagram does not move | the list scrolls 13 and 50 px, then stops with no fling, and the diagram pans the rest |
+    | moving sideways | 0, 50 or 100 ms later | the diagram pans (a vertical list never takes a sideways drag) | the diagram pans |
+
+    So what a user feels: in a `RecyclerView`, putting a finger down and scrolling, then
+    adding a second, keeps scrolling the list, and a two-finger pan starts with both fingers down; in
+    a `LazyColumn` a second finger stops the list and pans the diagram. A `ComposeView` row of a
+    `RecyclerView` behaves as the `RecyclerView` does.
 - **Double tap**: zooms about the tapped point to the first of fit, readable and 2 × readable (at
   most `maxScale`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
   readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. With `Contain`,
@@ -388,7 +415,9 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
   (`tapTolerance`, 12 dp) is on screen, so it is divided by the zoom. With double-tap zoom on
   (`PAN_AND_ZOOM` and `doubleTap`), a tap fires once the double-tap timeout (300 ms) has passed;
   otherwise at once, on release. A tap that hits no element is a tap on empty space
-  (`onBackgroundTap`). A finger that stops a fling is not a tap.
+  (`onBackgroundTap`). A finger that stops a fling is not a tap, nor is one that moved past the
+  touch slop, whoever took the drag (Compose's own `detectTapGestures` would take a swipe that
+  nothing consumed for a tap, so `Mermaid()` uses a tap detector of its own).
 - **Long press**, only while something listens (`onLongPress`; on the View also a long-clickable
   view): one finger still inside the touch slop at the platform's long-press timeout, not the second
   press of a double tap and with no second finger. The View has `GestureDetector` report it and then
@@ -397,7 +426,7 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
   the touch, which cancels the tap, the drags and the list.
 - **New content under a finger** (the View): when the content changes while a finger is down (a
   new content id, a source that does not continue the last, `clear()`, or the diagram gone to a
-  placeholder or an error), a new fit, or new `gestures` or `doubleTap`, the rest of that gesture does
+  placeholder or an error), a new fit, or new `gestures`, `pan` or `doubleTap`, the rest of that gesture does
   nothing: no pan, zoom, fling or tap, on the old diagram or the new one. A stretched edge springs
   back, and the new diagram stays at its initial fit until the next finger down. A stream of the
   same content that grows keeps the gesture. In the View the gesture is one value (`Gesture` in

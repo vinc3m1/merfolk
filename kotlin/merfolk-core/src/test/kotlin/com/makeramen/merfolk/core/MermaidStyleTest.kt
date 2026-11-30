@@ -62,12 +62,18 @@ class MermaidStyleTest {
         assertEquals(14.0, zoom.withMinTextSize(14.0).minTextSize)
         assertNotEquals(zoom, zoom.withGestures(MermaidGestures.PAN))
         assertNotEquals(zoom, zoom.withDoubleTap(false))
+        val two = zoom.withPan(MermaidPan.TWO_FINGERS)
+        assertNotEquals(zoom, two)
+        assertNotEquals(zoom.hashCode(), two.hashCode())
+        assertEquals(MermaidPan.TWO_FINGERS, two.withGestures(MermaidGestures.PAN).withDoubleTap(false).pan)
+        assertEquals(zoom, two.withPan(MermaidPan.ONE_FINGER))
+        assertTrue(two.toString().contains("pan=twoFingers"))
     }
 
     @Test
     fun theZoomPresetsAndTheGestures() {
         assertEquals(MermaidZoom(), MermaidZoom.INLINE)
-        assertEquals(MermaidZoom(MermaidFit.READABLE, 11.0, MermaidGestures.PAN_AND_ZOOM, true, 4.0), MermaidZoom.INLINE)
+        assertEquals(MermaidZoom(MermaidFit.READABLE, 11.0, MermaidGestures.PAN_AND_ZOOM, MermaidPan.ONE_FINGER, true, 4.0), MermaidZoom.INLINE)
         assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, gestures = MermaidGestures.NONE, doubleTap = false), MermaidZoom.FIXED)
         assertEquals(MermaidZoom(fit = MermaidFit.CONTAIN), MermaidZoom.VIEWER)
         assertEquals(listOf("none", "pan", "panAndZoom"), listOf(MermaidGestures.NONE, MermaidGestures.PAN, MermaidGestures.PAN_AND_ZOOM).map { it.id })
@@ -86,6 +92,17 @@ class MermaidStyleTest {
         val pan = inline.withGestures(MermaidGestures.PAN)
         assertTrue(pan.pans && !pan.zooms && !pan.doubleTapZooms)
         assertFalse(MermaidZoom.FIXED.pans || MermaidZoom.FIXED.zooms || MermaidZoom.FIXED.doubleTapZooms)
+        // Every preset pans with one finger; two fingers only where something pans, and a new pan is
+        // no narrowing.
+        for (preset in listOf(MermaidZoom.INLINE, MermaidZoom.FIXED, MermaidZoom.VIEWER)) assertEquals(MermaidPan.ONE_FINGER, preset.pan)
+        assertEquals(listOf("oneFinger", "twoFingers"), listOf(MermaidPan.ONE_FINGER, MermaidPan.TWO_FINGERS).map { it.id })
+        assertEquals("twoFingers", MermaidPan.TWO_FINGERS.toString())
+        val two = inline.withPan(MermaidPan.TWO_FINGERS)
+        assertTrue(two.twoFingerPan && two.zooms && two.doubleTapZooms)
+        assertTrue(two.withGestures(MermaidGestures.PAN).twoFingerPan)
+        assertFalse(two.withGestures(MermaidGestures.NONE).twoFingerPan)
+        assertFalse(inline.twoFingerPan)
+        assertFalse(two.returnsToFitFrom(inline) || inline.returnsToFitFrom(two))
     }
 
     @Test

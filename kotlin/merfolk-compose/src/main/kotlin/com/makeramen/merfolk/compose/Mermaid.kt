@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -36,6 +35,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
@@ -412,6 +417,8 @@ private fun MermaidDiagramContent(
     }
     val pans = zoom.pans
     val zooms = zoom.zooms
+    // With the two-finger pan, one finger never moves the diagram: its drags are the list's.
+    val twoFingers = zoom.twoFingerPan
     val view = LocalView.current
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
@@ -547,23 +554,25 @@ private fun MermaidDiagramContent(
                 }
             }
             .clipToBounds()
-            .shareDragsWithViewParent(view, holder, pans, zooms, { press.longPressed }) { sync() }
+            .shareDragsWithViewParent(view, holder, pans, oneFinger = !twoFingers, twoFingers = zooms || twoFingers, { press.longPressed }) { sync() }
             .overscroll(overscroll)
             .scrollable(
-                horizontal, Orientation.Horizontal, enabled = pans && holder.pansHorizontally,
+                horizontal, Orientation.Horizontal, enabled = pans && !twoFingers && holder.pansHorizontally,
                 overscrollEffect = overscroll,
             )
             .scrollable(
-                vertical, Orientation.Vertical, enabled = pans && holder.pansVertically,
+                vertical, Orientation.Vertical, enabled = pans && !twoFingers && holder.pansVertically,
                 overscrollEffect = overscroll,
             )
             // Keyed on the state too: a host can pass another, and a handler that kept the old one
             // would zoom a transform no longer on screen. And on the whole zoom value, so a new one
             // never leaves a handler that reads the old gestures.
             .pointerInput(holder, zoom) {
-                if (!zooms) return@pointerInput
-                // Two fingers: zoom about the point between them, and pan as they move together.
-                // Consumed, so neither the diagram's drags nor the parent list move meanwhile.
+                if (!zooms && !twoFingers) return@pointerInput
+                // Two fingers: zoom about the point between them (only when the gestures zoom), and
+                // pan as they move together. Consumed, so neither the diagram's drags nor the parent
+                // list move meanwhile; a list already dragging when the second finger lands stops
+                // there, with no fling.
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     do {
@@ -576,7 +585,7 @@ private fun MermaidDiagramContent(
                             val centroid = event.calculateCentroid(useCurrent = true)
                             val v = sync()
                             v.panBy(pan.x.toDouble(), pan.y.toDouble())
-                            v.zoomBy(change.toDouble(), centroid.x.toDouble(), centroid.y.toDouble())
+                            if (zooms) v.zoomBy(change.toDouble(), centroid.x.toDouble(), centroid.y.toDouble())
                             holder.changed()
                             for (c in event.changes) if (c.positionChanged()) c.consume()
                         }
@@ -585,7 +594,7 @@ private fun MermaidDiagramContent(
             }
             .pointerInput(holder, diagram, zoom) {
                 // With no double tap to wait for, a tap fires on release.
-                detectTapGestures(
+                detectTaps(
                     onDoubleTap = if (zoom.doubleTapZooms) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->
                         val element = hit(offset)
@@ -661,6 +670,80 @@ private const val ZOOM_STEP = 1.5
 private class PressState {
     var longPressed = false
 }
+
+/**
+ * Taps and, with [onDoubleTap], double taps, as `detectTapGestures` finds them (the same timeouts, the
+ * first tap firing when no second follows or the second is no tap), except that a finger that moves
+ * past the touch slop is a drag and no tap, whoever takes the drag, as on the View
+ * (`GestureDetector`). `detectTapGestures` takes a swipe that nothing consumes and that ends inside the
+ * composable for a tap, and two of them for a double tap: a sideways swipe across a vertical list, or
+ * any one-finger swipe with the two-finger pan or no gestures. With no [onDoubleTap], a tap fires on
+ * release.
+ */
+private suspend fun PointerInputScope.detectTaps(onDoubleTap: ((Offset) -> Unit)?, onTap: (Offset) -> Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        down.consume()
+        val up = awaitTapUp(down) ?: return@awaitEachGesture
+        up.consume()
+        if (onDoubleTap == null) {
+            onTap(up.position)
+            return@awaitEachGesture
+        }
+        val secondDown = awaitSecondDown(up)
+        if (secondDown == null) {
+            onTap(up.position)
+            return@awaitEachGesture
+        }
+        secondDown.consume()
+        // Null when the second press outlasts the long-press timeout; empty when it is no tap.
+        val second = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { listOfNotNull(awaitTapUp(secondDown)) }
+        val secondUp = second?.firstOrNull()
+        if (secondUp != null) {
+            secondUp.consume()
+            onDoubleTap(secondUp.position)
+            return@awaitEachGesture
+        }
+        // The first press was a tap; a held or dragged second one does nothing more.
+        onTap(up.position)
+        if (second == null) {
+            do {
+                val event = awaitPointerEvent()
+                for (c in event.changes) c.consume()
+            } while (event.changes.any { it.pressed })
+        }
+    }
+}
+
+/**
+ * The up that ends a tap begun by [down], or null when the press is no tap: a change was consumed (a
+ * drag, the two-finger pan or a long press took it), or a finger left the composable, or [down]'s
+ * finger moved past the touch slop.
+ */
+private suspend fun AwaitPointerEventScope.awaitTapUp(down: PointerInputChange): PointerInputChange? {
+    val slop = viewConfiguration.touchSlop
+    while (true) {
+        val event = awaitPointerEvent()
+        val change = event.changes.firstOrNull { it.id == down.id }
+        if (change != null && (change.position - down.position).getDistance() > slop) return null
+        if (event.changes.all { it.changedToUp() }) return event.changes[0]
+        if (event.changes.any { it.isConsumed || it.isOutOfBounds(size, extendedTouchPadding) }) return null
+        // A drag consumed further out (a list) shows on the final pass of the same event.
+        val check = awaitPointerEvent(PointerEventPass.Final)
+        if (check.changes.any { it.isConsumed }) return null
+    }
+}
+
+/** The next finger down within the double-tap timeout of [firstUp] (and not sooner than its minimum), or null. */
+private suspend fun AwaitPointerEventScope.awaitSecondDown(firstUp: PointerInputChange): PointerInputChange? =
+    withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
+        val earliest = firstUp.uptimeMillis + viewConfiguration.doubleTapMinTimeMillis
+        var change: PointerInputChange
+        do {
+            change = awaitFirstDown()
+        } while (change.uptimeMillis < earliest)
+        change
+    }
 
 /**
  * A long press, while [enabled]: one finger down for the long-press timeout without passing the touch

@@ -21,6 +21,7 @@ import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFont
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPan
 import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStrings
@@ -821,6 +822,94 @@ class MermaidViewContentTest {
         drag(view, view.width * 0.8f, cy, view.width * 0.2f, cy)
         assertEquals(start, view.diagramFit()!!.offsetX, 0f)
         assertFalse(view.canScrollHorizontally(1))
+    }
+
+    /**
+     * Two fingers 200 px apart side by side, the first at ([x], [y]) on [target] (in its pixels), the
+     * second landing 10 ms later, dragged together by ([dx], [dy]) in ten moves, then lifted.
+     */
+    private fun twoFingerDrag(target: View, x: Float, y: Float, dx: Float, dy: Float) {
+        val t = SystemClock.uptimeMillis()
+        fun event(time: Long, action: Int, f: Float, count: Int): MotionEvent {
+            val properties = Array(count) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }
+            val coords = Array(count) { i -> MotionEvent.PointerCoords().apply { this.x = x + 200f * i + dx * f; this.y = y + dy * f } }
+            return MotionEvent.obtain(t, time, action, count, properties, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
+        }
+        target.dispatchTouchEvent(event(t, MotionEvent.ACTION_DOWN, 0f, 1))
+        target.dispatchTouchEvent(event(t + 10, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 0f, 2))
+        for (i in 1..10) {
+            looper.idleFor(Duration.ofMillis(10))
+            target.dispatchTouchEvent(event(t + 10 + 10L * i, MotionEvent.ACTION_MOVE, i / 10f, 2))
+        }
+        target.dispatchTouchEvent(event(t + 130, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 1f, 2))
+        target.dispatchTouchEvent(event(t + 140, MotionEvent.ACTION_UP, 1f, 1))
+        looper.idleFor(Duration.ofMillis(400))
+    }
+
+    @Test
+    fun withTheTwoFingerPanOneFingerDragsAreTheParentsAndTwoFingersPan() {
+        // A wide diagram, as authored, zoomed so it overflows both ways, in a scroll view.
+        val view = MermaidView(activity)
+        view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        view.zoom = MermaidZoom.INLINE.withPan(MermaidPan.TWO_FINGERS)
+        val column = android.widget.LinearLayout(activity)
+        column.orientation = android.widget.LinearLayout.VERTICAL
+        column.addView(View(activity), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200))
+        column.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        column.addView(View(activity), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 4000))
+        val scroll = ScrollView(activity)
+        scroll.addView(column, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(scroll, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view.setSource(unique(wideChart))
+        ready(view)
+        val rest = view.scale
+        view.zoomTo(rest * 3)
+        idle()
+        val v = view.viewport!!
+        assertTrue("zoomed: ${view.scale}", view.scale > rest * 2)
+        // It overflows every way, but one finger never scrolls it: a parent that asks takes the drag.
+        assertTrue(v.visibleBounds.width < view.diagram!!.width && v.visibleBounds.height < view.diagram!!.height)
+        for (direction in listOf(-1, 1)) {
+            assertFalse(view.canScrollHorizontally(direction))
+            assertFalse(view.canScrollVertically(direction))
+        }
+        val top = view.top.toFloat()
+        val cy = top + view.height / 2f
+        val fit = view.diagramFit()!!.let { it.offsetX to it.offsetY }
+        // One finger, sideways: the diagram stays (with one-finger pan it would pan).
+        hold(scroll, view.width * 0.8f, cy, 0L, dx = -view.width * 0.6f)
+        assertEquals(fit, view.diagramFit()!!.let { it.offsetX to it.offsetY })
+        assertEquals(0, scroll.scrollY)
+        // One finger, up: the scroll view scrolls, and the diagram stays (with one-finger pan, zoomed, it would pan).
+        hold(scroll, view.width / 2f, cy, 0L, dy = -300f)
+        assertTrue("scrolled: ${scroll.scrollY}", scroll.scrollY > 100)
+        assertEquals(fit, view.diagramFit()!!.let { it.offsetX to it.offsetY })
+        // (Once its fling is over: a scroll view still flinging takes the next touch from the start.)
+        looper.idleFor(Duration.ofSeconds(5))
+        scroll.scrollTo(0, 0)
+        idle()
+        // Two fingers pan both ways, and the scroll view stays put.
+        twoFingerDrag(scroll, view.width * 0.3f, cy, -150f, -60f)
+        val moved = view.diagramFit()!!
+        assertEquals(fit.first - 150f, moved.offsetX, 2f)
+        assertEquals(fit.second - 60f, moved.offsetY, 2f)
+        assertEquals(0, scroll.scrollY)
+        // A pinch still zooms...
+        val zoomed = view.scale
+        pinch(view, view.width / 2f, view.height / 2f)
+        assertTrue("pinched: $zoomed -> ${view.scale}", view.scale > zoomed)
+        // ...and with pan only two fingers pan but never zoom.
+        view.zoom = view.zoom.withGestures(MermaidGestures.PAN)
+        assertEquals(rest, view.scale, 0.0)
+        val start = view.diagramFit()!!.offsetX
+        twoFingerDrag(scroll, view.width * 0.3f, cy, -150f, 0f)
+        assertEquals(start - 150f, view.diagramFit()!!.offsetX, 2f)
+        pinch(view, view.width / 2f, view.height / 2f)
+        assertEquals(rest, view.scale, 0.0)
+        assertFalse(view.canScrollHorizontally(1))
+        // Back to one finger: the view scrolls for its parent again.
+        view.zoom = view.zoom.withPan(MermaidPan.ONE_FINGER)
+        assertTrue(view.canScrollHorizontally(1))
     }
 
     @Test

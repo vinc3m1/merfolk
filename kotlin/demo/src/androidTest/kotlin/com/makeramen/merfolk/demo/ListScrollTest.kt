@@ -3,6 +3,7 @@
 package com.makeramen.merfolk.demo
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onChild
@@ -17,6 +18,7 @@ import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidGestures
+import com.makeramen.merfolk.core.MermaidPan
 import com.makeramen.merfolk.core.MermaidState
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -26,6 +28,9 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 // Thirty diagrams in a RecyclerView and in a LazyColumn, driven by real touch input: vertical drags
 // scroll the list, horizontal drags and pinches stay in the diagram, and a zoomed diagram pans
@@ -49,10 +54,11 @@ class ListScrollTest {
         kind: ListActivity.Kind,
         gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
         presses: ListActivity.Presses = ListActivity.Presses.NONE,
+        pan: MermaidPan = MermaidPan.ONE_FINGER,
     ): ActivityScenario<ListActivity> =
         ActivityScenario.launch<ListActivity>(
             // As authored, so that the wide rows pan sideways.
-            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED, gestures, presses),
+            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED, gestures, presses, pan),
         ).also { scenario = it }
 
     private fun <T> onMain(block: () -> T): T {
@@ -264,8 +270,9 @@ class ListScrollTest {
     private fun launchLazy(
         gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
         presses: ListActivity.Presses = ListActivity.Presses.NONE,
+        pan: MermaidPan = MermaidPan.ONE_FINGER,
     ): ActivityScenario<ListActivity> {
-        val s = launch(ListActivity.Kind.LazyColumn, gestures, presses)
+        val s = launch(ListActivity.Kind.LazyColumn, gestures, presses, pan)
         compose.waitUntil(15_000) {
             runCatching { lazyScroll("row2", horizontal = true).second > 0f }.getOrDefault(false)
         }
@@ -424,5 +431,216 @@ class ListScrollTest {
         touch.swipe(b.centerX(), b.centerY(), b.centerX(), b.centerY() - 600f, hold = true)
         compose.waitForIdle()
         assertTrue("the list scrolled: $before -> ${lazyPosition(s)}", lazyPosition(s) != before)
+    }
+
+    // The two-finger pan (view API design, section 2.5): one finger never moves the diagram, so every
+    // one-finger drag is the list's, whatever its direction; two fingers pan, and pinch.
+
+    /** One-finger drags from a row's centre: up, down, sideways both ways, diagonally up and down. */
+    private val oneFingerDrags = listOf(0f to -300f, 0f to 300f, -300f to 0f, 300f to 0f, -300f to -150f, 300f to 150f)
+
+    /** Two-finger drags on a zoomed row: sideways both ways, up and down. */
+    private val twoFingerDrags = listOf(-200f to 0f, 200f to 0f, 0f to -60f, 0f to 60f)
+
+    /**
+     * How far a two-finger pan of [d] px may land from [d]: the device's input resampling moves an
+     * injected drag about 2 % further than its points (306 px for 300 on an API 36 emulator), on the
+     * View and in Compose alike.
+     */
+    private fun panSlack(d: Float): Float = abs(d) * 0.05f + 3f
+
+    /** Checks the list moved [moved] px (positive: on, as a finger moving up scrolls it) for a one-finger drag of [dy]. */
+    private fun assertListFollowed(moved: Float, dx: Float, dy: Float) {
+        when {
+            dy < 0f -> assertTrue("the list scrolled $moved px after one finger ($dx, $dy)", moved > abs(dy) / 3)
+            dy > 0f -> assertTrue("the list scrolled $moved px after one finger ($dx, $dy)", moved < -abs(dy) / 3)
+            else -> assertEquals("a vertical list has no sideways scroll ($dx, $dy)", 0f, moved, 0.5f)
+        }
+    }
+
+    @Test
+    fun recyclerViewWithTheTwoFingerPanOneFingerScrollsTheListAndTwoFingersPanAndPinch() {
+        val (list, row) = recyclerAndRow(launch(ListActivity.Kind.RecyclerView, pan = MermaidPan.TWO_FINGERS), "row2")
+        val offset = onMain { list.computeVerticalScrollOffset() }
+        val builds = MermaidDebug.sceneBuilds
+        fun pan() = onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } }
+        // A pinch zooms the wide diagram, and the list stays put.
+        val rest = onMain { row.scale }
+        var c = centreOnScreen(row)
+        touch.pinch(c[0], c[1], 480f, 940f)
+        Thread.sleep(300)
+        assertTrue("pinched: $rest -> ${onMain { row.scale }}", onMain { row.scale } > rest * 1.5)
+        assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
+        // Two fingers pan it every way, and the list stays still.
+        for ((dx, dy) in twoFingerDrags) {
+            val p0 = pan()
+            c = centreOnScreen(row)
+            touch.twoFingerDrag(c[0] - 100f, c[1], dx, dy, lagMs = 0)
+            Thread.sleep(300)
+            val p1 = pan()
+            assertEquals("two fingers ($dx, $dy): $p0 -> $p1", p0.first + dx, p1.first, panSlack(dx))
+            assertEquals("two fingers ($dx, $dy): $p0 -> $p1", p0.second + dy, p1.second, panSlack(dy))
+            assertEquals("the list stays still after two fingers ($dx, $dy)", offset, onMain { list.computeVerticalScrollOffset() })
+        }
+        assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
+        // Zoomed, it overflows every way, but one finger never moves it: up and down scroll the list,
+        // sideways moves nothing, and a parent that asks sees nothing to scroll.
+        assertFalse(onMain { row.canScrollHorizontally(1) || row.canScrollHorizontally(-1) || row.canScrollVertically(1) || row.canScrollVertically(-1) })
+        val still = pan()
+        for ((dx, dy) in oneFingerDrags) {
+            val before = onMain { list.computeVerticalScrollOffset() }
+            c = centreOnScreen(row)
+            touch.swipe(c[0], c[1], c[0] + dx, c[1] + dy, hold = true)
+            Thread.sleep(300)
+            assertEquals("the diagram stays after one finger ($dx, $dy)", still, pan())
+            assertListFollowed((onMain { list.computeVerticalScrollOffset() } - before).toFloat(), dx, dy)
+        }
+    }
+
+    @Test
+    fun lazyColumnWithTheTwoFingerPanOneFingerScrollsTheListAndTwoFingersPanAndPinch() {
+        val s = launchLazy(pan = MermaidPan.TWO_FINGERS)
+        val before = lazyPosition(s)
+        val builds = MermaidDebug.sceneBuilds
+        val range = lazyScroll("row2", horizontal = true).second
+        var b = lazyRowBounds("row2")
+        // A pinch zooms the wide diagram, and the list stays put.
+        touch.pinch(b.centerX(), b.centerY(), 480f, 940f)
+        compose.waitForIdle()
+        assertTrue("pinched: $range -> ${lazyScroll("row2", horizontal = true).second}", lazyScroll("row2", horizontal = true).second > range * 1.5f)
+        assertEquals(before, lazyPosition(s))
+        // Two fingers pan it every way, and the list stays still.
+        for ((dx, dy) in twoFingerDrags) {
+            val p0 = lazyPan(s)
+            b = lazyRowBounds("row2")
+            touch.twoFingerDrag(b.centerX() - 100f, b.centerY(), dx, dy, lagMs = 0)
+            compose.waitForIdle()
+            val p1 = lazyPan(s)
+            assertEquals("two fingers ($dx, $dy): $p0 -> $p1", p0.first + dx, p1.first, panSlack(dx))
+            assertEquals("two fingers ($dx, $dy): $p0 -> $p1", p0.second + dy, p1.second, panSlack(dy))
+            assertEquals("the list stays still after two fingers ($dx, $dy)", before, lazyPosition(s))
+        }
+        assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
+        // One finger never moves it: up and down scroll the list, sideways moves nothing.
+        val still = lazyPan(s)
+        for ((dx, dy) in oneFingerDrags) {
+            b = lazyRowBounds("row2")
+            touch.swipe(b.centerX(), b.centerY(), b.centerX() + dx, b.centerY() + dy, hold = true)
+            compose.waitForIdle()
+            assertEquals("the diagram stays after one finger ($dx, $dy)", still, lazyPan(s))
+            assertListFollowed(b.top - lazyRowBounds("row2").top, dx, dy)
+        }
+    }
+
+    /** The pan of row2's diagram in the LazyColumn: where its top-left corner sits in the row, in pixels. */
+    private fun lazyPan(s: ActivityScenario<ListActivity>): Pair<Float, Float> =
+        read(s) { it.lazyViewports.getValue("row2").offset.let { o -> o.x to o.y } }
+
+    /**
+     * A two-finger drag whose second finger lands [lagMs] after the first, the first holding still or
+     * already moving at the drag's speed ([firstMoves]), and what came of it: how far the list moved
+     * (positive: on) and how far the diagram panned.
+     */
+    private class Trial(val dx: Float, val dy: Float, val firstMoves: Boolean, val lagMs: Long) {
+        var listMoved = 0f
+        var panned = 0f
+
+        /** How far the first finger went before the second landed. */
+        val travelled: Float get() = if (firstMoves) hypot(dx, dy) * lagMs / TRIAL_MS else 0f
+
+        override fun toString(): String =
+            "($dx, $dy) over $TRIAL_MS ms, first finger ${if (firstMoves) "moving" else "still"}, second $lagMs ms later: " +
+                "list ${listMoved.roundToInt()} px, diagram ${panned.roundToInt()} px"
+    }
+
+    /**
+     * Up (the list's way) and sideways (never a vertical list's), with the first finger still or
+     * moving, and the second landing 0, 50 and 100 ms after it.
+     */
+    private fun trials(): List<Trial> = listOf(0f to -300f, -300f to 0f).flatMap { (dx, dy) ->
+        listOf(false, true).flatMap { moves -> listOf(0L, 50L, 100L).map { Trial(dx, dy, moves, it) } }
+    }
+
+    private val touchSlop = android.view.ViewConfiguration.get(ApplicationProvider.getApplicationContext()).scaledTouchSlop
+
+    /** True when the first finger moved up past the touch slop before the second landed: the list takes the drag then. */
+    private fun listFirst(t: Trial): Boolean = t.dy != 0f && t.travelled > touchSlop
+
+    @Test
+    fun recyclerViewWithTheTwoFingerPanTheSecondFingerLanding0_50Or100MsLater() {
+        val s = launch(ListActivity.Kind.RecyclerView, pan = MermaidPan.TWO_FINGERS)
+        val trials = trials()
+        for (t in trials) {
+            // Each from the same place: the row's diagram zoomed in about its centre, the list as it was.
+            val (list, row) = recyclerAndRow(s, "row2")
+            onMain {
+                row.resetZoom()
+                row.zoomTo(2.0)
+            }
+            val offset = onMain { list.computeVerticalScrollOffset() }
+            val p0 = onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } }
+            val c = centreOnScreen(row)
+            touch.twoFingerDrag(c[0] - 100f, c[1], t.dx, t.dy, t.lagMs, t.firstMoves, durationMs = TRIAL_MS)
+            Thread.sleep(300)
+            t.listMoved = (onMain { list.computeVerticalScrollOffset() } - offset).toFloat()
+            val p1 = onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } }
+            t.panned = hypot(p1.first - p0.first, p1.second - p0.second)
+            onMain { list.scrollBy(0, -t.listMoved.roundToInt()) }
+        }
+        Log.i(TAG, "RecyclerView, the two-finger pan:\n" + trials.joinToString("\n"))
+        // The list intercepts once the first finger passes the touch slop, before the second lands:
+        // the diagram then never hears of the second. Otherwise the second finger holds the list back.
+        for (t in trials) {
+            if (listFirst(t)) {
+                assertTrue("the list's: $t", t.listMoved > 100f && t.panned == 0f)
+            } else {
+                assertTrue("the diagram's: $t", t.panned > 100f && t.listMoved == 0f)
+            }
+        }
+    }
+
+    @Test
+    fun lazyColumnWithTheTwoFingerPanTheSecondFingerLanding0_50Or100MsLater() {
+        val s = launchLazy(pan = MermaidPan.TWO_FINGERS)
+        val trials = trials()
+        for (t in trials) {
+            // Each from the same place: the row's diagram zoomed in about its centre, the list as it was.
+            val position = lazyPosition(s)
+            s.onActivity {
+                val viewport = it.lazyViewports.getValue("row2")
+                viewport.resetZoom()
+                viewport.zoomTo(2.0)
+            }
+            compose.waitForIdle()
+            val top = lazyRowBounds("row2").top
+            val p0 = lazyPan(s)
+            val b = lazyRowBounds("row2")
+            // Lifted straight from the move: a list still dragging would fling.
+            touch.twoFingerDrag(b.centerX() - 100f, b.centerY(), t.dx, t.dy, t.lagMs, t.firstMoves, durationMs = TRIAL_MS, hold = false)
+            compose.waitForIdle()
+            t.listMoved = top - lazyRowBounds("row2").top
+            val p1 = lazyPan(s)
+            t.panned = hypot(p1.first - p0.first, p1.second - p0.second)
+            s.onActivity { it.lazyState!!.requestScrollToItem(position.first, position.second) }
+            compose.waitForIdle()
+        }
+        Log.i(TAG, "LazyColumn, the two-finger pan:\n" + trials.joinToString("\n"))
+        // The list drags once the first finger passes the touch slop; the second finger then takes the
+        // drag from it (Compose hands it to the diagram), and the list stops where it was, with no fling.
+        for (t in trials) {
+            assertTrue("the diagram's: $t", t.panned > 100f)
+            if (listFirst(t)) {
+                assertTrue("the list moved only until the second finger landed: $t", t.listMoved > 0f && t.listMoved <= t.travelled + 2f)
+            } else {
+                assertEquals("the list stays still: $t", 0f, t.listMoved, 0.5f)
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "ListScrollTest"
+
+        /** How long a trial's fingers take to drag once both are down. */
+        const val TRIAL_MS = 400L
     }
 }

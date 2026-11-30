@@ -32,6 +32,7 @@ import com.makeramen.merfolk.compose.MermaidViewportState
 import com.makeramen.merfolk.compose.rememberMermaidViewportState
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidElementKind
+import com.makeramen.merfolk.core.MermaidPan
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidZoom
@@ -80,6 +81,9 @@ class ComposeViewInRecyclerViewTest {
     private var recycler: RecyclerView? = null
     private val list: RecyclerView get() = recycler!!
     private lateinit var rows: Rows
+
+    /** The rows' zoom; a test sets it before [show]. */
+    private var zoom = MermaidZoom.INLINE
 
     private fun <T> onMain(block: () -> T): T {
         var result: T? = null
@@ -137,6 +141,7 @@ class ComposeViewInRecyclerViewTest {
                     isComplete = msg.done,
                     contentId = msg.id,
                     options = HostMessages.OPTIONS,
+                    zoom = zoom,
                     viewportState = viewport,
                     onStateChange = { stateChanged(msg, it) },
                 )
@@ -561,6 +566,39 @@ class ComposeViewInRecyclerViewTest {
             "zoomed: at the edge the list scrolls (the same swipe or the next)",
             list1 > 100 || list2 > 100,
             "list scrolled $list1 px in the same 1200 px swipe, $list2 px in the next 600 px swipe",
+        )
+        checks.assertAll()
+    }
+
+    @Test
+    fun withTheTwoFingerPanOneFingerScrollsTheListAndTwoFingersPan() {
+        // The View list is never held back for one finger: the drag that pans the wide diagram with
+        // one-finger pan (aSidewaysSwipePansAWideDiagramAndNotTheList), a little up, scrolls the list.
+        zoom = MermaidZoom.INLINE.withPan(MermaidPan.TWO_FINGERS)
+        val checks = HostChecks("ComposeViewInRecyclerView.twoFingerPan")
+        show()
+        val id = "m10"
+        placeTop(id, 1000)
+        val c = centre(id)
+        val x0 = range(id, horizontal = true).first
+        val s0 = onMain { seen.listScrolled }
+        inject { touch.swipe(c[0] + 300f, c[1], c[0] - 300f, c[1] - 150f, hold = true) }
+        val x1 = range(id, horizontal = true).first
+        val moved1 = onMain { seen.listScrolled } - s0
+        checks.check(
+            "one finger, mostly sideways and a little up: the list scrolls, the diagram stays",
+            x1 == x0 && moved1 > 50,
+            "diagram horizontal scroll ${x0.roundToInt()} -> ${x1.roundToInt()} px, list scrolled $moved1 px",
+        )
+        val c2 = centre(id)
+        val s1 = onMain { seen.listScrolled }
+        inject { touch.twoFingerDrag(c2[0] - 100f, c2[1], -200f, 0f, lagMs = 0) }
+        val x2 = range(id, horizontal = true).first
+        val moved2 = onMain { seen.listScrolled } - s1
+        checks.check(
+            "two fingers pan the wide diagram, not the list",
+            x2 - x1 > 150f && moved2 == 0,
+            "diagram horizontal scroll ${x1.roundToInt()} -> ${x2.roundToInt()} px, list scrolled $moved2 px",
         )
         checks.assertAll()
     }

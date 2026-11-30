@@ -13,12 +13,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
@@ -27,6 +29,7 @@ import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -163,6 +166,40 @@ class MermaidPressTest {
         }
         compose.mainClock.advanceTimeBy(500) // past the double-tap timeout: no tap comes later either
         assertTrue("$heard", heard.none { it.startsWith("long press") })
+    }
+
+    @Test
+    fun aSwipeIsNoTapAndTwoSwipesAreNoDoubleTap() {
+        // Nothing here takes a drag (the small diagram does not pan, and there is no list), so the
+        // whole swipe reaches the tap detector, as every one-finger swipe does with the two-finger pan.
+        show(unique(small))
+        fun zoomed() = diagram().fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue() > 0f
+        val y = centreOf("Build, node").y
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput { swipe(Offset(20f, y), Offset(300f, y), durationMillis = 200) }
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals("a swipe is no tap", emptyList<String>(), heard)
+        // Two quick swipes are no double tap: the diagram keeps its scale.
+        diagram().performTouchInput {
+            swipe(Offset(20f, y), Offset(300f, y), durationMillis = 100)
+            advanceEventTime(50)
+            swipe(Offset(300f, y), Offset(20f, y), durationMillis = 100)
+        }
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(emptyList<String>(), heard)
+        assertFalse("no zoom", zoomed())
+        // A tap that wobbles inside the touch slop is still a tap, and a double tap still zooms.
+        diagram().performTouchInput {
+            down(Offset(20f, y))
+            moveBy(Offset(4f, 3f))
+            up()
+        }
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(listOf("background"), heard)
+        diagram().performTouchInput { doubleClick(Offset(20f, y)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertTrue("a double tap zooms", zoomed())
+        assertEquals(listOf("background"), heard)
     }
 
     @Test

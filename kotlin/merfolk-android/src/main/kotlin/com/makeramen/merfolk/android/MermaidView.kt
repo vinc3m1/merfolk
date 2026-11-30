@@ -128,7 +128,7 @@ public class MermaidView @JvmOverloads constructor(
             if (field == value) return
             val replan = field.minTextSize != value.minTextSize && options.adaptation == MermaidAdaptation.ADAPTIVE
             // Back at the initial fit, or other gestures: a finger down does nothing more.
-            val reset = field.fit != value.fit || field.gestures != value.gestures || field.doubleTap != value.doubleTap
+            val reset = field.fit != value.fit || field.gestures != value.gestures || field.pan != value.pan || field.doubleTap != value.doubleTap
             field = value
             if (replan) submit()
             stopMotion()
@@ -1061,12 +1061,15 @@ public class MermaidView @JvmOverloads constructor(
         val v = syncViewport() ?: return super.onTouchEvent(event)
         val pans = zoom.pans
         val zooms = zoom.zooms
+        val twoFingers = zoom.twoFingerPan
         if (action == MotionEvent.ACTION_DOWN) {
             // A finger that stops a fling or a zoom animation is not a tap, and keeps the gesture.
             tapSuppressed = !scroller.isFinished || zoomAnimator?.isRunning == true
             // A list intercepts as soon as a drag passes its touch slop, which is also ours: while the
             // diagram can pan at all, hold the list back until this view has decided whose drag it is.
-            if (tapSuppressed || (pans && (v.overflowsHorizontally || v.overflowsVertically))) {
+            // With the two-finger pan every one-finger drag is the list's: nothing to hold back until
+            // a second finger lands.
+            if (!twoFingers && (tapSuppressed || (pans && (v.overflowsHorizontally || v.overflowsVertically)))) {
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
             stopMotion()
@@ -1087,8 +1090,9 @@ public class MermaidView @JvmOverloads constructor(
             return true
         }
         when (action) {
-            // Without zoom a second finger is no pinch: the first finger goes on with its drag.
-            MotionEvent.ACTION_POINTER_DOWN -> if (zooms) pinchDown(event)
+            // Without zoom a second finger is no pinch: the first finger goes on with its drag. With
+            // the two-finger pan it starts the two-finger move, which pans (and zooms only with zoom).
+            MotionEvent.ACTION_POINTER_DOWN -> if (zooms || twoFingers) pinchDown(event)
             MotionEvent.ACTION_MOVE -> when (val g = gesture) {
                 is Gesture.Pinch -> if (event.pointerCount >= 2) pinchMove(g, event, v)
                 is Gesture.Pending, is Gesture.Pan -> if (!scaleDetector.isInProgress) dragMove(event, v)
@@ -1112,8 +1116,9 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     /**
-     * A second (or later) finger down: from here the gesture is a pinch, whatever the fingers do. No
-     * drag to decide, so the parent never gets it, and the finger left after it keeps panning.
+     * A second (or later) finger down: from here the gesture is a pinch, whatever the fingers do (with
+     * the two-finger pan and no zoom, a pinch that only pans). No drag to decide, so the parent never
+     * gets it, and the finger left after it keeps panning.
      */
     private fun pinchDown(event: MotionEvent) {
         parent?.requestDisallowInterceptTouchEvent(true)
@@ -1175,9 +1180,10 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     /**
-     * Two or more fingers moved: zoom by how much their span changed, about the point between them,
-     * and pan as that point moves. From the first move, whatever the span (the platform's scale
-     * detector waits for about 27 mm, so a pinch from close fingers would do nothing for a while).
+     * Two or more fingers moved: zoom by how much their span changed, about the point between them
+     * (only when the gestures zoom), and pan as that point moves. From the first move, whatever the
+     * span (the platform's scale detector waits for about 27 mm, so a pinch from close fingers would
+     * do nothing for a while).
      */
     private fun pinchMove(pinch: Gesture.Pinch, event: MotionEvent, v: DiagramViewport) {
         val lastX = pinch.focusX
@@ -1186,7 +1192,7 @@ public class MermaidView @JvmOverloads constructor(
         trackPinch(pinch, event, -1)
         v.panBy((pinch.focusX - lastX).toDouble(), (pinch.focusY - lastY).toDouble())
         // Spans under the touch slop are mostly noise: no zoom from them.
-        if (lastSpan >= touchSlop && pinch.span >= touchSlop) {
+        if (zoom.zooms && lastSpan >= touchSlop && pinch.span >= touchSlop) {
             v.zoomBy((pinch.span / lastSpan).toDouble(), (pinch.focusX - paddingLeft).toDouble(), (pinch.focusY - paddingTop).toDouble())
         }
         invalidate()
@@ -1220,7 +1226,11 @@ public class MermaidView @JvmOverloads constructor(
         pinch.span = sqrt(spanX * spanX + spanY * spanY)
     }
 
-    /** One finger moved: decides whose drag it is once past the touch slop, then pans if it is the view's. */
+    /**
+     * One finger moved: decides whose drag it is once past the touch slop, then pans if it is the
+     * view's. With the two-finger pan every one-finger drag is the parent's (the finger left after a
+     * pinch is a pan already, and keeps panning).
+     */
     private fun dragMove(event: MotionEvent, v: DiagramViewport) {
         val g = gesture
         val index = event.findPointerIndex(g.pointer)
@@ -1228,7 +1238,8 @@ public class MermaidView @JvmOverloads constructor(
         val x = event.getX(index)
         val y = event.getY(index)
         if (g is Gesture.Pending) {
-            when (v.dragOwner((x - g.downX).toDouble(), (y - g.downY).toDouble(), touchSlop.toDouble())) {
+            val owner = v.dragOwner((x - g.downX).toDouble(), (y - g.downY).toDouble(), touchSlop.toDouble())
+            when (if (zoom.twoFingerPan && owner != DiagramViewport.Drag.UNDECIDED) DiagramViewport.Drag.PARENT else owner) {
                 DiagramViewport.Drag.UNDECIDED -> {}
                 DiagramViewport.Drag.HORIZONTAL -> {
                     // Ours from here: the list must not take it.
@@ -1240,7 +1251,7 @@ public class MermaidView @JvmOverloads constructor(
                     gesture = Gesture.Pan(g.pointerId, x, y, PanMode.VERTICAL)
                 }
                 DiagramViewport.Drag.PARENT -> {
-                    // Held back on the way down; the list takes it on the next move.
+                    // Held back on the way down (not with the two-finger pan); the list takes it on the next move.
                     parent?.requestDisallowInterceptTouchEvent(false)
                     gesture = Gesture.Parent(g.pointerId)
                 }
@@ -1428,11 +1439,13 @@ public class MermaidView @JvmOverloads constructor(
         zoomOutActionId = ViewCompat.addAccessibilityAction(this, strings.zoomOut) { _, _ -> zoomStep(1.0 / ZOOM_STEP) }
     }
 
+    // With the two-finger pan the view never scrolls with one finger, so a parent that asks (a
+    // SwipeRefreshLayout, a ViewPager2) takes every one-finger drag.
     override fun canScrollHorizontally(direction: Int): Boolean =
-        zoom.pans && syncViewport()?.canPanHorizontally(direction) == true
+        zoom.pans && !zoom.twoFingerPan && syncViewport()?.canPanHorizontally(direction) == true
 
     override fun canScrollVertically(direction: Int): Boolean =
-        zoom.pans && syncViewport()?.canPanVertically(direction) == true
+        zoom.pans && !zoom.twoFingerPan && syncViewport()?.canPanVertically(direction) == true
 
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         if (scrollForAccessibility(action)) return true

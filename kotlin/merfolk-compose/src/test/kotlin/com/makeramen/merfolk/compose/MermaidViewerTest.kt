@@ -26,12 +26,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.ViewerChrome
 import com.makeramen.merfolk.android.renderBlocking
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidStrings
 import com.makeramen.merfolk.core.MermaidViewportSnapshot
+import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -92,11 +95,16 @@ class MermaidViewerTest {
         assertEquals("no render", builds, MermaidDebug.sceneBuilds)
         assertEquals("no parse", parses, MermaidDebug.parses)
         compose.onAllNodesWithContentDescription("One, node").assertCountEquals(1)
-        // At the viewer's fit, the diagram filling what the bar leaves.
+        // At the viewer's fit, the diagram filling what the bar leaves inside a 16 dp margin, the
+        // contain fit computed in that box.
         assertFalse(state.isTransformed)
         assertNull(state.snapshot)
-        assertEquals(360 * 2, state.width)
-        assertEquals((800 - 56) * 2, state.height)
+        val inset = ViewerChrome.DIAGRAM_INSET_DP.toInt()
+        assertEquals((360 - 2 * inset) * 2, state.width)
+        assertEquals((800 - 56 - 2 * inset) * 2, state.height)
+        val contain = DiagramFit.containZoom(d.width * 2, d.height * 2, state.width.toDouble(), state.height.toDouble(), MermaidZoom.VIEWER.maxScale)
+        assertTrue("fitted to the box, not enlarged to the 2x cap: $contain", contain < MermaidZoom.CONTAIN_MAX_SCALE)
+        assertEquals(contain, state.scale, 1e-6)
     }
 
     @Test

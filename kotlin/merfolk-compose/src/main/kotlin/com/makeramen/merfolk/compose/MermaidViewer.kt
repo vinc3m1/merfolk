@@ -57,9 +57,10 @@ import java.util.concurrent.atomic.AtomicInteger
  * A diagram full screen (view API design, section 3.5): a bar at the top with a close button on the
  * leading side and, on the trailing side, copy source (when [source] is given and [showsCopySource])
  * and the host's [share] slot, and the diagram under it, filling the rest with the
- * [MermaidZoom.VIEWER] zoom. It is a composable, not a screen: show it in your own `Dialog` (with
- * `DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)`) or screen, and
- * close that in [onClose] and in the dialog's `onDismissRequest`, which back calls.
+ * [MermaidZoom.VIEWER] zoom inside a 16 dp margin. It is a composable, not a screen: show it in your
+ * own `Dialog` (with `DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows =
+ * false)`) or screen, and close that in [onClose] and in the dialog's `onDismissRequest`, which back
+ * calls.
  *
  * It shows [diagram] (a row's, from the press event or the state) as it was laid out, with no render.
  * Pass a [viewportState] restoring the row's zoom (`MermaidViewportState(restoring = row.snapshot)`)
@@ -135,9 +136,10 @@ public fun MermaidViewer(
             }
             share?.invoke(shown)
         }
+        // A margin around the diagram: the contain fit is computed inside it.
         Mermaid(
             MermaidState.Ready(shown),
-            Modifier.fillMaxWidth().weight(1f),
+            Modifier.fillMaxWidth().weight(1f).padding(ViewerChrome.DIAGRAM_INSET_DP.dp),
             style = style,
             zoom = zoom,
             viewportState = if (authoredMode) own else viewportState,

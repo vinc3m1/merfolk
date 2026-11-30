@@ -44,6 +44,12 @@ public object ViewerChrome {
     public const val BAR_PADDING_DP: Float = 4f
 
     /**
+     * The margin around the diagram, in dp, on each side: the diagram view's padding, so the contain
+     * fit leaves it clear of the screen's edges, the bar and the bottom of the safe area.
+     */
+    public const val DIAGRAM_INSET_DP: Float = 16f
+
+    /**
      * The bar's colour (and the viewer's, around the diagram): the diagram's `background` under
      * [style] for the light or [dark] scheme, opaque. A style whose background is clear gives white,
      * or black in the dark scheme.

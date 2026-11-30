@@ -112,9 +112,27 @@ class MermaidViewerTest {
         assertEquals(MermaidZoom.VIEWER, viewer.zoom)
         assertNull("at the initial fit", viewer.viewportSnapshot)
         // The diagram fills what the bar leaves.
-        val bar = (ViewerChrome.BAR_HEIGHT_DP * activity.resources.displayMetrics.density).toInt()
-        assertEquals(viewer.height - bar, viewer.mermaidView.height)
-        assertEquals(viewer.width, viewer.mermaidView.width)
+        val density = activity.resources.displayMetrics.density
+        val bar = (ViewerChrome.BAR_HEIGHT_DP * density).toInt()
+        val v = viewer.mermaidView
+        assertEquals(viewer.height - bar, v.height)
+        assertEquals(viewer.width, v.width)
+        // Inside a 16 dp margin, its padding: the contain fit is computed in the box inside it.
+        val inset = (ViewerChrome.DIAGRAM_INSET_DP * density).toInt()
+        assertEquals(listOf(inset, inset, inset, inset), listOf(v.paddingLeft, v.paddingTop, v.paddingRight, v.paddingBottom))
+        val boxWidth = v.width - 2 * inset
+        val boxHeight = v.height - 2 * inset
+        val contain = DiagramFit.containZoom(d.width * density, d.height * density, boxWidth.toDouble(), boxHeight.toDouble(), v.zoom.maxScale)
+        assertTrue("fitted to the box, not enlarged to the 2x cap: $contain", contain < MermaidZoom.CONTAIN_MAX_SCALE)
+        assertEquals(contain, v.scale, 1e-6)
+        // Whole inside the box, and against it on one axis.
+        val fit = v.diagramFit()!!
+        val left = fit.toViewX(0.0)
+        val top = fit.toViewY(0.0)
+        val right = fit.toViewX(d.width)
+        val bottom = fit.toViewY(d.height)
+        assertTrue("inside the margin: $left, $top, $right, $bottom in $boxWidth x $boxHeight", left >= -0.5f && top >= -0.5f && right <= boxWidth + 0.5f && bottom <= boxHeight + 0.5f)
+        assertTrue("against the margin on one axis", (left < 0.5f && right > boxWidth - 0.5f) || (top < 0.5f && bottom > boxHeight - 0.5f))
     }
 
     /** A row zoomed in and panned along, and its snapshot. */
@@ -159,7 +177,7 @@ class MermaidViewerTest {
         val c = centre(viewer)
         assertEquals(rowCentre[0], c[0], 0.5)
         // The viewer is taller than the row: its centre is the row's, kept off the diagram's edges.
-        val shows = viewer.height / (snapshot.scale * activity.resources.displayMetrics.density)
+        val shows = (viewer.height - viewer.paddingTop - viewer.paddingBottom) / (snapshot.scale * activity.resources.displayMetrics.density)
         val h = viewer.diagram!!.height
         val y = if (h <= shows) h / 2 else rowCentre[1].coerceIn(shows / 2, h - shows / 2)
         assertEquals(y, c[1], 0.5)

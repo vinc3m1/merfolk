@@ -353,6 +353,7 @@ public final class com/makeramen/merfolk/android/ViewerChrome {
 	public static final field BAR_HEIGHT_DP F
 	public static final field BAR_PADDING_DP F
 	public static final field BUTTON_DP F
+	public static final field DIAGRAM_INSET_DP F
 	public static final field GLYPH_DP F
 	public static final field INSTANCE Lcom/makeramen/merfolk/android/ViewerChrome;
 	public final fun barColor (Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidDiagram;Z)I

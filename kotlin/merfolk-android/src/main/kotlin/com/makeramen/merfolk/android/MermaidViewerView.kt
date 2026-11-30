@@ -36,10 +36,10 @@ import kotlinx.coroutines.launch
 /**
  * A diagram full screen: a bar at the top with a close button on the leading side and, on the
  * trailing side, copy source (when a source is given) and share (when the host gives [onShare]), and
- * the diagram under it, filling the rest with the [MermaidZoom.VIEWER] zoom (view API design, section
- * 3.5). [MermaidViewerDialog] shows it in a full-window dialog; put it in a `DialogFragment` or a
- * screen of your own for a viewer that survives the activity being recreated
- * (`kotlin/merfolk-android/README.md`, "Full screen").
+ * the diagram under it, filling the rest with the [MermaidZoom.VIEWER] zoom inside a 16 dp margin
+ * ([mermaidView]'s padding; view API design, section 3.5). [MermaidViewerDialog] shows it in a
+ * full-window dialog; put it in a `DialogFragment` or a screen of your own for a viewer that survives
+ * the activity being recreated (`kotlin/merfolk-android/README.md`, "Full screen").
  *
  * It shows the diagram it is given ([setDiagram]: a row's, from the press event's `diagram` or
  * [MermaidView.diagram]) without rendering it again. Hand it the row's zoom with [restoreViewport] and
@@ -156,6 +156,9 @@ public class MermaidViewerView @JvmOverloads constructor(
         closeButton.setOnClickListener { onClose?.invoke() }
         copyButton.setOnClickListener { copySource() }
         shareButton.setOnClickListener { shown()?.let { d -> onShare?.invoke(d) } }
+        // A margin around the diagram: the contain fit is computed inside it.
+        val inset = (ViewerChrome.DIAGRAM_INSET_DP * density).toInt()
+        mermaidView.setPadding(inset, inset, inset, inset)
         column.orientation = LinearLayout.VERTICAL
         column.addView(bar, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, (ViewerChrome.BAR_HEIGHT_DP * density).toInt()))
         column.addView(mermaidView, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))

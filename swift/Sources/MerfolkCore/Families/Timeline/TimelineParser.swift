@@ -39,10 +39,14 @@ enum TimelineTok {
     static let end = 15
 }
 
+/// The tokens of one source, ending with `TimelineTok.end`. `endState` is the lexer's state when the
+/// input ran out: `TimelineLexer.initial` (EOF comes before the END) unless it ran out in an
+/// accessibility value or description, whose value at the end is then the last token before the END.
 struct TimelineTokens {
     let types: [Int]
     let starts: [Int]
     let ends: [Int]
+    let endState: Int
 
     var size: Int { types.count }
 }
@@ -54,6 +58,9 @@ struct TimelineLexer {
     private var types: [Int] = []
     private var starts: [Int] = []
     private var ends: [Int] = []
+
+    // Jison's state when the input ran out: the accessibility states are the only ones it can end in.
+    private var endState = TimelineLexer.initial
 
     init(_ text: [UInt16]) {
         self.text = text
@@ -165,7 +172,11 @@ struct TimelineLexer {
                 put(TimelineTok.accTitle, p, e)
                 let v = lineEnd(e)
                 put(TimelineTok.accTitleValue, e, v)
-                if v >= n { break } // the value took nothing at the very end: no EOF token
+                if v >= n {
+                    // The value took nothing at the very end: no EOF token.
+                    endState = TimelineLexer.accTitle
+                    break
+                }
                 p = v
                 continue
             }
@@ -174,7 +185,10 @@ struct TimelineLexer {
                 put(TimelineTok.accDescr, p, e)
                 let v = lineEnd(e)
                 put(TimelineTok.accDescrValue, e, v)
-                if v >= n { break }
+                if v >= n {
+                    endState = TimelineLexer.accDescr
+                    break
+                }
                 p = v
                 continue
             }
@@ -186,6 +200,7 @@ struct TimelineLexer {
                     // `[^\}]*` to the end, then once more empty: no EOF token.
                     put(TimelineTok.accDescrMultilineValue, e, n)
                     put(TimelineTok.accDescrMultilineValue, n, n)
+                    endState = TimelineLexer.accDescrMultiline
                     break
                 }
                 if close > e { put(TimelineTok.accDescrMultilineValue, e, close) }
@@ -221,8 +236,13 @@ struct TimelineLexer {
             p += 1
         }
         put(TimelineTok.end, n, n)
-        return TimelineTokens(types: types, starts: starts, ends: ends)
+        return TimelineTokens(types: types, starts: starts, ends: ends, endState: endState)
     }
+
+    static let initial = 0
+    static let accTitle = 1
+    static let accDescr = 2
+    static let accDescrMultiline = 3
 }
 
 /// Parses a timeline as Mermaid's grammar does (a header, then statements in any order, no separators)
@@ -231,7 +251,7 @@ final class TimelineParser {
     private let ctx: ParseContext
     private let enc: ClassEntityText
     private let text: [UInt16]
-    private var tokens = TimelineTokens(types: [], starts: [], ends: [])
+    private var tokens = TimelineTokens(types: [], starts: [], ends: [], endState: TimelineLexer.initial)
 
     private var direction = FlowDirection.lr
     private var title: String?
@@ -318,7 +338,7 @@ final class TimelineParser {
         let t = type(i)
         if t == TimelineTok.invalid {
             ctx.problem(.unrecognizedText, "Unrecognized text \(describe(i))" + invalidHint(i), s, e)
-        } else if t == TimelineTok.end && i > 0 && type(i - 1) == TimelineTok.accDescrMultilineValue {
+        } else if t == TimelineTok.end && i > 0 && tokens.endState == TimelineLexer.accDescrMultiline {
             let from = sourceStart(start(i - 1))
             ctx.problem(.unterminated, "An accessibility description is not closed with '}'", from, max(from, ctx.virtualNewline))
         } else if t == TimelineTok.end {
@@ -400,7 +420,7 @@ final class TimelineParser {
             span(i, i, .title)
             return i + 1
         case TimelineTok.accTitle, TimelineTok.accDescr:
-            if type(i + 2) == TimelineTok.end {
+            if endedInState(i + 1) {
                 // The value took nothing at the very end: Jison then has no EOF token.
                 return unterminated(i, i + 2)
             }
@@ -409,7 +429,10 @@ final class TimelineParser {
             span(i, i + 1, .accessibility)
             return i + 2
         case TimelineTok.accDescrMultilineValue:
-            if type(i + 1) == TimelineTok.accDescrMultilineValue || type(i + 1) == TimelineTok.end {
+            // The input ended inside it (`TimelineTokens.endState`): its text runs to the end and the
+            // lexer gave one more empty value there. A description straight after a closed one
+            // (`accDescr {a} accDescr {b}`) is read as unclosed too, though Mermaid takes both.
+            if endedInState(i + 1) || endedInState(i) || type(i + 1) == TimelineTok.accDescrMultilineValue {
                 return unterminated(i, tokens.size - 1)
             }
             accDescr = MermaidLexing.accDescription(MermaidLexing.jsTrim(tokenText(i)))
@@ -461,6 +484,10 @@ final class TimelineParser {
             return skip(i, i)
         }
     }
+
+    /// Whether token `k` is the last before the END, a value the lexer gave as the input ran out in an
+    /// accessibility state (`TimelineTokens.endState`): no EOF follows it.
+    private func endedInState(_ k: Int) -> Bool { k == tokens.size - 2 && tokens.endState != TimelineLexer.initial }
 
     /// The input ended inside the statement at token `first` (an accessibility value or description),
     /// where Jison gives no EOF token: the problem at `endToken` (the END), and the END to stop at.

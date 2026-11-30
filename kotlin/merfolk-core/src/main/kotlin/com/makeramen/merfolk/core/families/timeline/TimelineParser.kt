@@ -42,7 +42,12 @@ internal object TimelineTok {
     const val END = 15
 }
 
-internal class TimelineTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int)
+/**
+ * The tokens of one source, ending with [TimelineTok.END]. [endState] is the lexer's state when the
+ * input ran out: [TimelineLexer.INITIAL] (EOF comes before the END) unless it ran out in an
+ * accessibility value or description, whose value at the end is then the last token before the END.
+ */
+internal class TimelineTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int, val endState: Int)
 
 /** Lexes [text], the encoded text ([ClassEntityText.text]). Offsets are into [text]. */
 internal class TimelineLexer(private val text: String) {
@@ -51,6 +56,9 @@ internal class TimelineLexer(private val text: String) {
     private var starts = IntArray(64)
     private var ends = IntArray(64)
     private var size = 0
+
+    // Jison's state when the input ran out: the accessibility states are the only ones it can end in.
+    private var endState = INITIAL
 
     private fun put(type: Int, start: Int, end: Int) {
         if (size == types.size) {
@@ -160,7 +168,11 @@ internal class TimelineLexer(private val text: String) {
                 put(TimelineTok.ACC_TITLE, p, e)
                 val v = lineEnd(e)
                 put(TimelineTok.ACC_TITLE_VALUE, e, v)
-                if (v >= n) break // the value took nothing at the very end: no EOF token
+                if (v >= n) {
+                    // The value took nothing at the very end: no EOF token.
+                    endState = ACC_TITLE
+                    break
+                }
                 p = v
                 continue
             }
@@ -169,7 +181,10 @@ internal class TimelineLexer(private val text: String) {
                 put(TimelineTok.ACC_DESCR, p, e)
                 val v = lineEnd(e)
                 put(TimelineTok.ACC_DESCR_VALUE, e, v)
-                if (v >= n) break
+                if (v >= n) {
+                    endState = ACC_DESCR
+                    break
+                }
                 p = v
                 continue
             }
@@ -180,6 +195,7 @@ internal class TimelineLexer(private val text: String) {
                     // `[^\}]*` to the end, then once more empty: no EOF token.
                     put(TimelineTok.ACC_DESCR_MULTILINE_VALUE, e, n)
                     put(TimelineTok.ACC_DESCR_MULTILINE_VALUE, n, n)
+                    endState = ACC_DESCR_MULTILINE
                     break
                 }
                 if (close > e) put(TimelineTok.ACC_DESCR_MULTILINE_VALUE, e, close)
@@ -215,7 +231,14 @@ internal class TimelineLexer(private val text: String) {
             p++
         }
         put(TimelineTok.END, n, n)
-        return TimelineTokens(types, starts, ends, size)
+        return TimelineTokens(types, starts, ends, size, endState)
+    }
+
+    companion object {
+        const val INITIAL = 0
+        const val ACC_TITLE = 1
+        const val ACC_DESCR = 2
+        const val ACC_DESCR_MULTILINE = 3
     }
 }
 
@@ -299,7 +322,7 @@ internal class TimelineParser(private val ctx: ParseContext) {
         val t = type(i)
         when {
             t == TimelineTok.INVALID -> ctx.problem(DiagnosticCode.UNRECOGNIZED_TEXT, "Unrecognized text ${describe(i)}" + invalidHint(i), s, e)
-            t == TimelineTok.END && i > 0 && type(i - 1) == TimelineTok.ACC_DESCR_MULTILINE_VALUE ->
+            t == TimelineTok.END && i > 0 && tokens.endState == TimelineLexer.ACC_DESCR_MULTILINE ->
                 ctx.problem(DiagnosticCode.UNTERMINATED, "An accessibility description is not closed with '}'", sourceStart(start(i - 1)), maxOf(sourceStart(start(i - 1)), ctx.virtualNewline))
             t == TimelineTok.END ->
                 ctx.problem(DiagnosticCode.UNTERMINATED, "The accessibility text is missing at the end of the input", sourceStart(start(maxOf(0, i - 2))), ctx.virtualNewline)
@@ -374,7 +397,7 @@ internal class TimelineParser(private val ctx: ParseContext) {
                 return i + 1
             }
             TimelineTok.ACC_TITLE, TimelineTok.ACC_DESCR -> {
-                if (type(i + 2) == TimelineTok.END) {
+                if (endedInState(i + 1)) {
                     // The value took nothing at the very end: Jison then has no EOF token.
                     return unterminated(i, i + 2)
                 }
@@ -384,7 +407,10 @@ internal class TimelineParser(private val ctx: ParseContext) {
                 return i + 2
             }
             TimelineTok.ACC_DESCR_MULTILINE_VALUE -> {
-                if (type(i + 1) == TimelineTok.ACC_DESCR_MULTILINE_VALUE || type(i + 1) == TimelineTok.END) {
+                // The input ended inside it ([TimelineTokens.endState]): its text runs to the end and the
+                // lexer gave one more empty value there. A description straight after a closed one
+                // (`accDescr {a} accDescr {b}`) is read as unclosed too, though Mermaid takes both.
+                if (endedInState(i + 1) || endedInState(i) || type(i + 1) == TimelineTok.ACC_DESCR_MULTILINE_VALUE) {
                     return unterminated(i, tokens.size - 1)
                 }
                 accDescr = MermaidLexing.accDescription(MermaidLexing.jsTrim(tokenText(i)))
@@ -449,6 +475,12 @@ internal class TimelineParser(private val ctx: ParseContext) {
             }
         }
     }
+
+    /**
+     * Whether token [k] is the last before the END, a value the lexer gave as the input ran out in an
+     * accessibility state ([TimelineTokens.endState]): no EOF follows it.
+     */
+    private fun endedInState(k: Int): Boolean = k == tokens.size - 2 && tokens.endState != TimelineLexer.INITIAL
 
     /**
      * The input ended inside the statement at token [first] (an accessibility value or description),

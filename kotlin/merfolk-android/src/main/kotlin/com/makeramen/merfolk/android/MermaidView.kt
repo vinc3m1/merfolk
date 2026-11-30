@@ -210,6 +210,8 @@ public class MermaidView @JvmOverloads constructor(
     private var measuring = false
 
     private val accessibility = AccessibilityHelper()
+
+    /** The default error message, laid out for the failure on screen; [drawError] checks its colour, size and width. */
     private var errorLayout: StaticLayout? = null
 
     // Pan and zoom: a view transform over the diagram, never a re-layout.
@@ -257,6 +259,12 @@ public class MermaidView @JvmOverloads constructor(
 
     /** Lines of the default error message last drawn, for tests (bounded however long the message). */
     internal val errorLines: Int get() = errorLayout?.lineCount ?: 0
+
+    /** The colour of the default error message last drawn (0 before one), for tests. */
+    internal val errorColor: Int get() = errorLayout?.paint?.color ?: 0
+
+    /** The width the default error message last drawn wraps at, in pixels (0 before one), for tests. */
+    internal val errorWrapWidth: Int get() = errorLayout?.width ?: 0
 
     /** Ops the last draw of the diagram drew (those inside the clip), for tests. */
     internal val drawnOps: Int get() = renderer.lastDrawnOps
@@ -745,10 +753,15 @@ public class MermaidView @JvmOverloads constructor(
         }
         val width = contentWidth()
         if (width <= 0) return
-        val layout = errorLayout ?: run {
+        val color = if (dark) Color.rgb(0xff, 0xb4, 0xab) else Color.rgb(0xb3, 0x26, 0x1e)
+        val textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
+        // Laid out once per failure, and again when what it was laid out with changes: a new colour
+        // scheme, night mode, font scale, width or padding (none of them a new state).
+        val cached = errorLayout?.takeIf { it.width == width && it.paint.color == color && it.paint.textSize == textSize }
+        val layout = cached ?: run {
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
-            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
-            paint.color = if (dark) Color.rgb(0xff, 0xb4, 0xab) else Color.rgb(0xb3, 0x26, 0x1e)
+            paint.textSize = textSize
+            paint.color = color
             val text = StringBuilder(clip(failed.message, ERROR_MESSAGE_CHARS))
             val range = failed.diagnostics.firstOrNull()?.range
             if (range != null) {

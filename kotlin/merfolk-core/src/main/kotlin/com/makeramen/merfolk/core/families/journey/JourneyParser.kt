@@ -39,8 +39,12 @@ internal object JourneyTok {
     const val INVALID = 14
 }
 
-/** The tokens of one source, offsets into the encoded text. */
-internal class JourneyTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int)
+/**
+ * The tokens of one source, offsets into the encoded text. [endState] is the lexer's state when the
+ * input ran out: [JourneyLexer.INITIAL] (the last token is EOF) unless it ran out in an accessibility
+ * value or description, whose empty value is then the last token.
+ */
+internal class JourneyTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int, val endState: Int)
 
 /** journey.jison's lexer on [t], the entity-encoded text (see the file comment). */
 internal class JourneyLexer(private val t: String) {
@@ -49,6 +53,9 @@ internal class JourneyLexer(private val t: String) {
     private var starts = IntArray(64)
     private var ends = IntArray(64)
     private var size = 0
+
+    // Jison's state when the input ran out: the accessibility states are the only ones it can end in.
+    private var endState = INITIAL
 
     private fun emit(type: Int, s: Int, e: Int) {
         if (size == types.size) {
@@ -176,7 +183,10 @@ internal class JourneyLexer(private val t: String) {
                     var e = p
                     while (e < n && t[e] != '}') e++
                     emit(JourneyTok.ACC_DESCR_MULTILINE_VALUE, p, e)
-                    if (p >= n) return result()
+                    if (p >= n) {
+                        endState = ACC_DESCR_MULTILINE
+                        return result()
+                    }
                     p = e
                 }
                 continue
@@ -218,10 +228,19 @@ internal class JourneyLexer(private val t: String) {
     private fun value(p: Int, type: Int): Int {
         val e = lineEnd(p)
         emit(type, p, e)
-        return if (p >= n) -1 else e
+        if (p < n) return e
+        endState = if (type == JourneyTok.ACC_TITLE_VALUE) ACC_TITLE else ACC_DESCR
+        return -1
     }
 
-    private fun result(): JourneyTokens = JourneyTokens(types, starts, ends, size)
+    private fun result(): JourneyTokens = JourneyTokens(types, starts, ends, size, endState)
+
+    companion object {
+        const val INITIAL = 0
+        const val ACC_TITLE = 1
+        const val ACC_DESCR = 2
+        const val ACC_DESCR_MULTILINE = 3
+    }
 }
 
 internal class JourneyParser(private val ctx: ParseContext) {
@@ -276,7 +295,8 @@ internal class JourneyParser(private val ctx: ParseContext) {
             }
             if (ty == JourneyTok.EOF) break
             if (ty == JourneyTok.END) {
-                // A rule ran on the empty rest of the input, so the grammar never got its EOF.
+                // Past the last token with no EOF: the lexer ended in an accessibility state
+                // ([JourneyTokens.endState]), so the grammar never got its EOF.
                 if (!endReported) endWithoutEof(i)
                 break
             }
@@ -339,20 +359,20 @@ internal class JourneyParser(private val ctx: ParseContext) {
             }
             JourneyTok.ACC_TITLE -> {
                 if (type(i + 1) != JourneyTok.ACC_TITLE_VALUE) return fail(i + 1, "Expected an accessibility title, found ${describe(i + 1)}")
-                if (type(i + 2) == JourneyTok.END) return accAtEnd(i)
+                if (endedInState(i + 1)) return accAtEnd(i)
                 accTitle = MermaidLexing.accTitle(MermaidLexing.jsTrim(tokenText(i + 1)))
                 statement(i, i + 2, StatementKind.ACCESSIBILITY)
                 return i + 2
             }
             JourneyTok.ACC_DESCR -> {
                 if (type(i + 1) != JourneyTok.ACC_DESCR_VALUE) return fail(i + 1, "Expected an accessibility description, found ${describe(i + 1)}")
-                if (type(i + 2) == JourneyTok.END) return accAtEnd(i)
+                if (endedInState(i + 1)) return accAtEnd(i)
                 accDescr = MermaidLexing.accDescription(MermaidLexing.jsTrim(tokenText(i + 1)))
                 statement(i, i + 2, StatementKind.ACCESSIBILITY)
                 return i + 2
             }
             JourneyTok.ACC_DESCR_MULTILINE_VALUE -> {
-                if (type(i + 1) == JourneyTok.END) {
+                if (endedInState(i)) {
                     // `accDescr {` with no `}`: the lexer runs to the end and the grammar never sees EOF.
                     val keyword = accDescrKeyword(start(i))
                     endReported = true
@@ -422,6 +442,12 @@ internal class JourneyParser(private val ctx: ParseContext) {
         val score = JsNumber.parse(ClassEntityText.decode(scoreText))
         tasks.add(JourneyTask("task:" + tasks.size, name, currentSection, score, people, ctx.range(start(i), end(i + 1))))
     }
+
+    /**
+     * Whether token [k] is the last, the value the lexer gave as the input ran out in an accessibility
+     * state ([JourneyTokens.endState]): no EOF follows it.
+     */
+    private fun endedInState(k: Int): Boolean = k == tokens.size - 1 && tokens.endState != JourneyLexer.INITIAL
 
     /** Where the `accDescr` keyword before a multi-line value at [valueStart] starts. */
     private fun accDescrKeyword(valueStart: Int): Int {

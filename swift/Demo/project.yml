@@ -1,7 +1,7 @@
 # XcodeGen spec for the demo app. The generated MerfolkDemo.xcodeproj is checked in, so Xcode alone
 # can open and build it; regenerate with `xcodegen` in this folder after changing this file.
 #
-# UI tests, from the repository root, on a simulator of your choice:
+# UI tests and the hosted tests (MerfolkDemoTests), from the repository root, on a simulator of your choice:
 #   xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo \
 #     -destination 'platform=iOS Simulator,name=iPhone 17'
 # Library tests on the simulator (MerfolkUIKitTests, plus the core):
@@ -46,6 +46,20 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         TARGETED_DEVICE_FAMILY: "1,2"
+  # Tests hosted in the demo app, for what needs a UIApplication: presenting and dismissing the
+  # full-screen viewers. They import the package's modules from the app they run in.
+  MerfolkDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MerfolkDemoTests
+    dependencies:
+      - target: MerfolkDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.makeramen.merfolk.demo.tests
+        GENERATE_INFOPLIST_FILE: YES
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
   MerfolkDemoUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -65,7 +79,9 @@ schemes:
     build:
       targets:
         MerfolkDemo: all
+        MerfolkDemoTests: [test]
         MerfolkDemoUITests: [test]
     test:
       targets:
+        - MerfolkDemoTests
         - MerfolkDemoUITests

@@ -1,0 +1,138 @@
+import MerfolkSwiftUI
+import MerfolkUIKit
+import SwiftUI
+import UIKit
+import XCTest
+
+/// The full-screen viewers presented and dismissed for real, inside the demo app (the package's own
+/// tests run with no app, where nothing can be presented): `MermaidViewerController` hands its zoom to
+/// `onClose` once, whether its close button, VoiceOver's escape or code dismissed it; SwiftUI's
+/// `MermaidViewer` in a full-screen cover hands its zoom back through its `MermaidViewportState` when
+/// the cover is dismissed from code. Its close button (the environment's `dismiss`) is the demo's UI
+/// test's, MerfolkDemoViewerUITests.
+@MainActor
+final class ViewerPresentationTests: XCTestCase {
+    private let source = "flowchart LR\n  A[Write the code] --> B[Open a pull request] --> C{Review passes?}\n  C -->|yes| D[Merge to main] --> E([Build the release])"
+
+    /// The controller things are presented on: the top of the demo's key window.
+    private func top() throws -> UIViewController {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = try XCTUnwrap(scenes.flatMap(\.windows).first { $0.isKeyWindow } ?? scenes.first?.windows.first)
+        var top = try XCTUnwrap(window.rootViewController)
+        while let next = top.presentedViewController { top = next }
+        return top
+    }
+
+    private func wait(_ what: String, timeout: TimeInterval = 30, _ condition: () -> Bool) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            if Date() > deadline {
+                XCTFail("timed out waiting for \(what)")
+                return
+            }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+
+    private func button(_ label: String, in view: UIView) -> UIButton? {
+        if let b = view as? UIButton, b.accessibilityLabel == label { return b }
+        for sub in view.subviews { if let b = button(label, in: sub) { return b } }
+        return nil
+    }
+
+    private func mermaidView(in view: UIView) -> MermaidUIView? {
+        if let m = view as? MermaidUIView { return m }
+        for sub in view.subviews { if let m = mermaidView(in: sub) { return m } }
+        return nil
+    }
+
+    /// A viewer presented from the top controller, started from a zoom of 2, laid out.
+    private func presented() async throws -> MermaidViewerController {
+        let diagram = try await MermaidDiagram.render(source, width: 390)
+        let viewer = MermaidViewerController(diagram: diagram, source: source)
+        viewer.restoreViewport(MermaidViewportSnapshot(scale: 2, center: CGPoint(x: diagram.width / 2, y: diagram.height / 2)))
+        try top().present(viewer, animated: false)
+        await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+        return viewer
+    }
+
+    func testTheControllerHandsItsZoomBackWhenDismissedFromCode() async throws {
+        let viewer = try await presented()
+        var closed: [MermaidViewportSnapshot?] = []
+        viewer.onClose = { closed.append($0) }
+        XCTAssertEqual(viewer.mermaidView.scale, 2, accuracy: 0.001, "started from the row's zoom")
+        viewer.mermaidView.zoom(to: 3, animated: false)
+        // Dismissed by its presenter, from code.
+        viewer.presentingViewController?.dismiss(animated: false)
+        await wait("onClose") { !closed.isEmpty }
+        XCTAssertEqual(closed.count, 1)
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 3, accuracy: 0.001)
+    }
+
+    func testTheCloseButtonDismissesAndHandsTheZoomBackOnce() async throws {
+        let viewer = try await presented()
+        var closed: [MermaidViewportSnapshot?] = []
+        viewer.onClose = { closed.append($0) }
+        let close = try XCTUnwrap(button("Close", in: viewer.view))
+        close.sendActions(for: .touchUpInside)
+        await wait("dismissed") { viewer.presentingViewController == nil && !closed.isEmpty }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(closed.count, 1, "once")
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 2, accuracy: 0.001)
+    }
+
+    func testVoiceOversEscapeClosesTheViewerAtItsFit() async throws {
+        let viewer = try await presented()
+        var closed: [MermaidViewportSnapshot?] = []
+        viewer.onClose = { closed.append($0) }
+        // Zoomed: the diagram view takes the escape and returns to its fit; then the controller closes.
+        XCTAssertTrue(viewer.mermaidView.accessibilityPerformEscape())
+        XCTAssertNotNil(viewer.presentingViewController)
+        XCTAssertFalse(viewer.mermaidView.accessibilityPerformEscape())
+        XCTAssertTrue(viewer.accessibilityPerformEscape())
+        await wait("dismissed") { viewer.presentingViewController == nil && !closed.isEmpty }
+        XCTAssertEqual(closed.count, 1)
+        XCTAssertNil(closed.first ?? nil, "at its fit: nothing to hand back")
+    }
+
+    final class Presenter: ObservableObject {
+        @Published var shown = false
+    }
+
+    struct Covering: View {
+        @ObservedObject var presenter: Presenter
+        let diagram: MermaidDiagram
+        let viewport: MermaidViewportState
+        let dismissed: () -> Void
+
+        var body: some View {
+            Color.clear.fullScreenCover(isPresented: $presenter.shown, onDismiss: dismissed) {
+                MermaidViewer(diagram, viewport: viewport)
+            }
+        }
+    }
+
+    func testTheSwiftUIViewersStateHandsItsZoomBackWhenTheCoverIsDismissedFromCode() async throws {
+        let diagram = try await MermaidDiagram.render(source, width: 390)
+        let viewport = MermaidViewportState(restoring: MermaidViewportSnapshot(scale: 2, center: CGPoint(x: diagram.width / 2, y: diagram.height / 2)))
+        let presenter = Presenter()
+        var handedBack: [MermaidViewportSnapshot?] = []
+        let host = UIHostingController(rootView: Covering(presenter: presenter, diagram: diagram, viewport: viewport) { handedBack.append(viewport.snapshot) })
+        try top().present(host, animated: false)
+        await wait("the host shown") { host.view.window != nil }
+        presenter.shown = true
+        await wait("the cover's viewer laid out") {
+            guard let cover = host.presentedViewController, let view = mermaidView(in: cover.view) else { return false }
+            return view.viewport != nil
+        }
+        let view = try XCTUnwrap(host.presentedViewController.flatMap { mermaidView(in: $0.view) })
+        XCTAssertEqual(view.scale, 2, accuracy: 0.001, "started from the row's zoom")
+        view.zoom(to: 3, animated: false)
+        // Dismissed from code: the presenting state goes false.
+        presenter.shown = false
+        await wait("the cover dismissed") { !handedBack.isEmpty }
+        XCTAssertEqual(try XCTUnwrap(handedBack.first ?? nil).scale, 3, accuracy: 0.001)
+        host.dismiss(animated: false)
+        await wait("the host dismissed") { host.presentingViewController == nil }
+    }
+}

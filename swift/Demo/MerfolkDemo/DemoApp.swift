@@ -92,6 +92,15 @@ final class DemoModel: ObservableObject {
     @Published var viewports: [String: String] = [:]
     /// The last tap, shown at the top.
     @Published var lastTap = "Tap a node or an edge"
+    /// What the last full-screen viewer handed back when it closed (see `viewerClosed`).
+    @Published var lastViewer = "Tap a diagram's empty space to open it full screen"
+    /// The SwiftUI list's open viewer, shown in a full-screen cover; nil when closed.
+    @Published var viewer: OpenedViewer?
+    /// The SwiftUI list's last viewer, kept past its cover's dismissal to hand its zoom back.
+    private var lastOpened: OpenedViewer?
+    /// Each SwiftUI list row's zoom, by row key, as a host's model keeps one per message: the viewer
+    /// starts from it and hands its own back.
+    private var rowViewports: [String: MermaidViewportState] = [:]
     /// Per diagram (`uikit:shapes`): its state, and how long it took to become ready.
     @Published var statuses: [String: String] = [:]
 
@@ -172,6 +181,36 @@ final class DemoModel: ObservableObject {
         lastTap = text
     }
 
+    /// The zoom of the SwiftUI list's row `key`.
+    func rowViewport(_ key: String) -> MermaidViewportState {
+        if let state = rowViewports[key] { return state }
+        let state = MermaidViewportState()
+        rowViewports[key] = state
+        return state
+    }
+
+    /// Opens the SwiftUI list row `key`'s diagram full screen, from the row's zoom.
+    func openViewer(_ key: String, _ sample: Sample, _ diagram: MermaidDiagram) {
+        let opened = OpenedViewer(key: key, sample: sample, diagram: diagram, viewport: MermaidViewportState(restoring: rowViewport(key).snapshot))
+        lastOpened = opened
+        viewer = opened
+    }
+
+    /// The SwiftUI list's cover was dismissed, however: the row gets the viewer's zoom.
+    func swiftUIViewerDismissed() {
+        guard let opened = lastOpened else { return }
+        lastOpened = nil
+        let row = rowViewport(opened.key)
+        let snapshot = opened.viewport.snapshot
+        if let snapshot { row.restore(snapshot) } else { row.resetZoom() }
+        viewerClosed(snapshot)
+    }
+
+    /// "viewer closed · scale 2.31", or "viewer closed at the fit": the UI tests read it.
+    func viewerClosed(_ snapshot: MermaidViewportSnapshot?) {
+        lastViewer = snapshot.map { "viewer closed · scale " + String(format: "%.2f", $0.scale) } ?? "viewer closed at the fit"
+    }
+
     func viewportChanged(_ key: String, _ viewport: MermaidViewport) {
         viewports[key] = Self.describe(viewport)
         viewports["last"] = "\(key) · " + Self.describe(viewport)
@@ -208,6 +247,15 @@ final class DemoModel: ObservableObject {
         let scale = String(format: "%.2f", v.scale)
         return "scale \(scale) · x \(Int(v.visibleBounds.left.rounded())) · y \(Int(v.visibleBounds.top.rounded())) · rest \(v.isAtRest ? "yes" : "no")"
     }
+}
+
+/// A diagram the SwiftUI list shows full screen: its row, its diagram and the viewer's zoom.
+struct OpenedViewer: Identifiable {
+    let id = UUID()
+    let key: String
+    let sample: Sample
+    let diagram: MermaidDiagram
+    let viewport: MermaidViewportState
 }
 
 /// The streaming rules, checked in the app as states arrive (the UI tests read `summary`): no

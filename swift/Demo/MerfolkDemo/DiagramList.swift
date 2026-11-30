@@ -5,7 +5,9 @@ import SwiftUI
 import UIKit
 
 /// The long list screen in SwiftUI: 30 `MermaidView`s in a `List`. Vertical drags scroll the list;
-/// wide diagrams pan sideways inside their rows; pinch and double-tap zoom a row in place.
+/// wide diagrams pan sideways inside their rows; pinch and double-tap zoom a row in place. A tap on a
+/// diagram's empty space opens it full screen (`MermaidViewer` in a full-screen cover), from the
+/// row's zoom, and the row gets the viewer's zoom back when it closes.
 struct SwiftUIList: View {
     @ObservedObject var model: DemoModel
 
@@ -16,8 +18,9 @@ struct SwiftUIList: View {
                 Text(sample.title)
                     .font(.headline)
                     .accessibilityIdentifier("title:\(key)")
-                MermaidView(sample.source)
+                MermaidView(sample.source, viewport: model.rowViewport(key))
                     .onMermaidTap { model.tapped(.swiftui, $0) }
+                    .onMermaidBackgroundTap { model.openViewer(key, sample, $0.diagram) }
                     .onMermaidViewportChange { model.viewportChanged(key, $0) }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .contain)
@@ -28,6 +31,12 @@ struct SwiftUIList: View {
         .listStyle(.plain)
         .mermaidOptions(MermaidOptions(adaptation: model.adaptation))
         .accessibilityIdentifier("list")
+        .fullScreenCover(item: $model.viewer, onDismiss: { model.swiftUIViewerDismissed() }) { opened in
+            MermaidViewer(opened.diagram, source: opened.sample.source, viewport: opened.viewport) { _ in
+                ShareLink(item: opened.sample.source)
+            }
+            .onMermaidViewportChange { model.viewportChanged("viewer", $0) }
+        }
     }
 }
 
@@ -89,7 +98,25 @@ final class DiagramListViewController: UIViewController, UICollectionViewDataSou
         let sample = Samples.list[indexPath.item]
         let key = "uikit:\(sample.id)"
         diagramCell.show(sample, key: key, model: model)
+        diagramCell.onOpen = { [weak self] row, event in self?.openViewer(row, sample, event.diagram) }
         return diagramCell
+    }
+
+    /// Opens `row`'s diagram full screen, from its zoom; the row gets the viewer's zoom back when it is
+    /// dismissed, if it still shows `sample` (a reused cell shows another by then).
+    private func openViewer(_ row: MermaidUIView, _ sample: Sample, _ diagram: MermaidDiagram) {
+        let viewer = MermaidViewerController(diagram: diagram, source: sample.source, style: row.style)
+        if let snapshot = row.viewportSnapshot { viewer.restoreViewport(snapshot) }
+        viewer.mermaidView.onViewportChange = { [weak model] in model?.viewportChanged("viewer", $0) }
+        viewer.onShare = { [weak viewer] _ in
+            viewer?.present(UIActivityViewController(activityItems: [sample.source], applicationActivities: nil), animated: true)
+        }
+        viewer.onClose = { [weak row, weak model] snapshot in
+            model?.viewerClosed(snapshot)
+            guard let row, row.contentID == AnyHashable(sample.id) else { return }
+            if let snapshot { row.restoreViewport(snapshot) } else { row.resetZoom(animated: false) }
+        }
+        present(viewer, animated: true)
     }
 }
 
@@ -101,6 +128,8 @@ final class DiagramCell: UICollectionViewCell {
 
     private let title = UILabel()
     private let diagram = MermaidUIView()
+    /// A tap on the diagram's empty space: the list opens it full screen.
+    var onOpen: ((MermaidUIView, MermaidPressEvent) -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -124,6 +153,10 @@ final class DiagramCell: UICollectionViewCell {
         title.accessibilityIdentifier = "title:\(key)"
         diagram.accessibilityIdentifier = "diagram:\(key)"
         diagram.onTap = { [weak model] event in model?.tapped(.uikit, event) }
+        diagram.onBackgroundTap = { [weak self] event in
+            guard let self else { return }
+            self.onOpen?(self.diagram, event)
+        }
         diagram.onViewportChange = { [weak model] viewport in
             model?.viewportChanged(key, viewport)
         }

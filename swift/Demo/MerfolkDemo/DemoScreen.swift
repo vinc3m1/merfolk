@@ -63,6 +63,10 @@ struct DemoScreen: View {
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("last-viewport")
+                Text(model.lastViewer)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("last-viewer")
             }
             HStack {
                 Button("Stream") { model.startStream() }

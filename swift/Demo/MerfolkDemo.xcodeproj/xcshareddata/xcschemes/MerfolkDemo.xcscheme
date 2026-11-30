@@ -29,6 +29,20 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "38D54E523EF1511E7C1D4805"
+               BuildableName = "MerfolkDemoTests.xctest"
+               BlueprintName = "MerfolkDemoTests"
+               ReferencedContainer = "container:MerfolkDemo.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "9C42DD812AF8CE3C9916ACE3"
                BuildableName = "MerfolkDemoUITests.xctest"
                BlueprintName = "MerfolkDemoUITests"
@@ -53,6 +67,17 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "38D54E523EF1511E7C1D4805"
+               BuildableName = "MerfolkDemoTests.xctest"
+               BlueprintName = "MerfolkDemoTests"
+               ReferencedContainer = "container:MerfolkDemo.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
          <TestableReference
             skipped = "NO"
             parallelizable = "NO">

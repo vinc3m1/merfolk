@@ -128,9 +128,7 @@ internal class SequenceGeometry(
     val boundsStopX: Double,
     val conf: SequenceConfig,
     val rowHeight: Double,
-    val actorFontSize: Double,
     val messageFontSize: Double,
-    val noteFontSize: Double,
     /** Block keywords (`loop`, `alt`, …) and autonumber labels, measured for the label tabs and number circles. */
     val keywords: Map<String, TextMeasurement>,
     val numbers: Map<String, TextMeasurement>,
@@ -507,7 +505,7 @@ internal class SequenceLayout(
             actors, boxes, messages, notes, loops, drawnActivations,
             bx - conf.diagramMarginX, -(conf.diagramMarginY + extraForTitle), width,
             height + extraForTitle + extraForNeoActors, titleRequest, titleMeasured, -25.0, bx, ex, conf, rowHeight,
-            actorFont, messageFont, noteFont, keywords, numbers,
+            messageFont, keywords, numbers,
         )
     }
 

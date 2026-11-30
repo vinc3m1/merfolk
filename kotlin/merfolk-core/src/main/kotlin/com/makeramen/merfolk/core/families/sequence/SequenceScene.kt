@@ -87,7 +87,6 @@ internal object SequenceScene {
         fun sx(x: Double): Double = x - ox
         fun sy(y: Double): Double = y - oy
         val shadow = tok(Tokens.SHADOW_COLOR)
-        val background = tok(Tokens.BACKGROUND)
         val layers = Ops()
         val elements = ArrayList<SceneElement>()
         val orderKeys = ArrayList<Int>()

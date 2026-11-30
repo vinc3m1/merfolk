@@ -148,9 +148,7 @@ struct SequenceGeometry {
     let boundsStopX: Double
     let conf: SequenceConfig
     let rowHeight: Double
-    let actorFontSize: Double
     let messageFontSize: Double
-    let noteFontSize: Double
     /// Block keywords (`loop`, `alt`, …) and autonumber labels, measured for the label tabs and number circles.
     // parity: block keywords and sequence numbers, ASCII.
     let keywords: [String: TextMeasurement]
@@ -537,8 +535,8 @@ final class SequenceLayout {
             actors: actors, boxes: boxes, messages: messages, notes: notes, loops: loops, activations: drawnActivations,
             originX: bx - conf.diagramMarginX, originY: -(conf.diagramMarginY + extraForTitle), width: width,
             height: height + extraForTitle + extraForNeoActors, titleRequest: titleRequest, title: titleMeasured, titleY: -25.0,
-            boundsStartX: bx, boundsStopX: ex, conf: conf, rowHeight: rowHeight, actorFontSize: actorFont,
-            messageFontSize: messageFont, noteFontSize: noteFont, keywords: keywords, numbers: numbers
+            boundsStartX: bx, boundsStopX: ex, conf: conf, rowHeight: rowHeight,
+            messageFontSize: messageFont, keywords: keywords, numbers: numbers
         )
     }
 

@@ -222,7 +222,6 @@ enum XyChartScene {
         var showAxisLine = false
         var outerPadding = 0.0
         var titleTextHeight = 0.0
-        var labelTextHeight = 0.0
 
         /// The label turn in degrees: the setting when within ±90, else none.
         let rotation: Double
@@ -354,7 +353,6 @@ enum XyChartScene {
                     if turned > heightRequired { heightRequired = turned }
                 }
                 heightRequired += cfg.labelPadding * 2.0
-                labelTextHeight = space.1
                 if heightRequired <= availableHeight {
                     availableHeight -= heightRequired
                     showLabel = true
@@ -448,7 +446,6 @@ enum XyChartScene {
         let titleH: Double
         let plotX: Double
         let plotY: Double
-        let plotW: Double
         let plotH: Double
         let legend: [Int]
         let legendX: Double
@@ -678,7 +675,7 @@ enum XyChartScene {
         let legendY = plotY + ((chartHeight - legendSpace.2) / 2.0 > 0.0 ? (chartHeight - legendSpace.2) / 2.0 : 0.0)
         return Layout(
             cfg: cfg, xAxis: xAxis, yAxis: yAxis, titleShown: titleShown, titleX: center - halfWidth, titleW: halfWidth * 2.0, titleH: titleH,
-            plotX: plotX, plotY: plotY, plotW: chartWidth, plotH: chartHeight, legend: legendSpace.0, legendX: plotX + chartWidth, legendY: legendY
+            plotX: plotX, plotY: plotY, plotH: chartHeight, legend: legendSpace.0, legendX: plotX + chartWidth, legendY: legendY
         )
     }
 

@@ -184,7 +184,6 @@ internal object XyChartScene {
         var showAxisLine = false
         var outerPadding = 0.0
         var titleTextHeight = 0.0
-        var labelTextHeight = 0.0
 
         /** The label turn in degrees: the setting when within ±90, else none. */
         val rotation: Double = if (cfg.labelRotation >= -90.0 && cfg.labelRotation <= 90.0) cfg.labelRotation else 0.0
@@ -302,7 +301,6 @@ internal object XyChartScene {
                     if (turned > heightRequired) heightRequired = turned
                 }
                 heightRequired += cfg.labelPadding * 2.0
-                labelTextHeight = space[1]
                 if (heightRequired <= availableHeight) {
                     availableHeight -= heightRequired
                     showLabel = true
@@ -396,7 +394,6 @@ internal object XyChartScene {
         val titleH: Double,
         val plotX: Double,
         val plotY: Double,
-        val plotW: Double,
         val plotH: Double,
         val legend: List<Int>,
         val legendX: Double,
@@ -629,7 +626,7 @@ internal object XyChartScene {
         if (center > cfg.width - halfWidth) center = cfg.width - halfWidth
         val legendY = plotY + (if ((chartHeight - legend.third) / 2.0 > 0.0) (chartHeight - legend.third) / 2.0 else 0.0)
         return Layout(
-            cfg, xAxis, yAxis, titleShown, center - halfWidth, halfWidth * 2.0, titleH, plotX, plotY, chartWidth, chartHeight,
+            cfg, xAxis, yAxis, titleShown, center - halfWidth, halfWidth * 2.0, titleH, plotX, plotY, chartHeight,
             legend.first, plotX + chartWidth, legendY,
         )
     }

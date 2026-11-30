@@ -1,7 +1,8 @@
 # Validation: what the phone will do with a source, in one call
 
 - **Date**: 2026-11-29T23:17-08:00
-- **Status**: accepted by the owner (item 4 of the [decision record on the view API's shape before 1.0](../decisions/0010-api-shape-before-1-0.md)); written before the code, Kotlin and Swift in the same commits
+- **Status**: implemented in both cores, both command lines and both view modules' rule (accepted by the owner as item 4 of the [decision record on the view API's shape before 1.0](../decisions/0010-api-shape-before-1-0.md)); written before the code
+- **Revised**: 2026-11-30T00:30-08:00 (as built: no cascade rule, since lenient mode makes none; the hints' exact words; the Swift command line's targets; exit status 66 for an input that is not UTF-8 too; conformance/cli/)
 - **Evidence**: section 5 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (what exists, what web Mermaid does, the eight model mistakes)
 
 ## The problem
@@ -69,7 +70,7 @@ Hints never change the verdict. Warnings from the lints do (they say the phone d
 - **Strict's error**, when it starts where no lenient diagnostic does, is added as a warning (the phone skips the statement; Mermaid rejects the source). Strict mode stops at its first error, which nearly always has a lenient twin at the same character (an `MF1003` of either; lenient's `MF2005` where strict says `MF1004`); the twin is kept and the strict one dropped. So `mermaidAccepts` false always comes with at least one warning or error in the list.
 - **The layout's diagnostics**: an `MF3006` or `MF3004` with no scene, or a warning with the scene (`MF2521`, `MF2681`). The views drop the second kind today; `validate` keeps it.
 - **The lints' warnings**.
-- **One mistake, one diagnostic.** A lenient diagnostic with the same code and message as the one before it, on the next line, is the same mistake repeated by the recovery and is left out. (The probe of the eight mistakes found no other cascade: lenient mode skips one statement per problem.)
+- **One mistake, one diagnostic.** Lenient mode skips one statement per problem, and a probe of the eight mistakes and a dozen more (unclosed strings, labels, blocks, class bodies, stray `end`, `else` outside `alt`) found no cascade to collapse. The same mistake on several lines (`A -> B` three times) stays several diagnostics, each with its own place to fix; the only twins are strict mode's and lenient mode's at the same character, merged above.
 - Then sorted by where they start (stable, so equal starts keep the order above).
 
 ### The phase
@@ -95,15 +96,15 @@ A hint is one English sentence on a diagnostic, for a model or a person, saying 
 
 | Mistake | When | Hint |
 |---|---|---|
-| Smart quotes used as label quotes | an error or warning on a line with `“` `”` `‘` or `’` | `Use straight double quotes (") around the label; “ and ” are text to Mermaid, not quotes`, with the line's label fixed when it is `id[“…”]` |
-| A fence or prose before the header | an `MF1001` whose first line is a code fence, or that has a diagram header on a later line | `Remove the Markdown code fence lines (```mermaid and ```); the source starts with the diagram type`, or `Remove the text before line N; the source starts with the diagram type (line N: 'flowchart TD')` |
-| A misspelt diagram type | an `MF1001` whose first word is near a header merfolk draws (an edit distance of at most 2, transpositions counted once, and at most a third of the word; any case; or a prefix of four or more letters: `sequence`, `class`, `state`) | `Did you mean 'flowchart'?` |
-| `end` as an id | an `MF1003` over the text `end` | `'end' is a keyword: write the id as 'End' or 'END', or give the node a label: endNode[end]` |
-| A label with `()[]{}|` not in quotes | an `MF1003` or `MF1004` in a flowchart at one of those characters inside a node's label | `Put the label in double quotes: A["foo (bar)"]`, the line's own node with its label quoted |
-| A flowchart-style pipe label in a sequence message | an `MF1003` or `MF1004` in a sequence diagram on a message line with `|…|` after the arrow | `A sequence message's text goes after a colon: Alice->>Bob: hello (|text| is flowchart syntax)`, from the line itself |
-| `MF2009` | always | `Leave the icon out` (and for an architecture diagram, `or use one of the built-in icons: cloud, database, disk, internet, server`) |
-| `MF5001` | always | `Remove the code fence line` |
-| `MF5002` | always | `Add the diagram's statements after the header, such as 'A --> B'` (each family's own example) |
+| Smart quotes used as label quotes | an error or warning on a line with `“` or `”` (single smart quotes are apostrophes in text, and harmless) | `Use straight double quotes (") around the label; “ and ” are text to Mermaid, not quotes: A["foo (bar)"] --> B`, the line with the quotes straightened |
+| A fence or prose before the header | an `MF1001` whose first line is a code fence, or with a later line that starts with a header merfolk draws | `Remove the Markdown code fence line '```mermaid' and the closing '```'; the source starts with the diagram type, here 'flowchart TD'`, or `Remove the text before 'flowchart TD'; the source starts with the diagram type` |
+| A misspelt diagram type | an `MF1001` with no Mermaid type detected (or a flowchart header that is not one, `graphs TD`) whose first word is near a header merfolk draws: the same in any case, else an edit distance of at most 2 (a swap of neighbours counted once) and at most a third of the word, else a prefix of four or more letters (`sequence`, `class`, `state`) | `Did you mean 'flowchart'? Write the first line as 'flowchart TD'` |
+| `end` as an id | an `MF1003` in a flowchart over the text `end` with something before it on its line (a stray `end` alone has no subgraph to close, which its message says) | `'end' is a keyword: write the id as 'End' or 'END', or give the node a label, such as endNode[end]` |
+| A label with `()[]{}|` not in quotes | an `MF1003` or `MF1004` in a flowchart at one of those characters inside a node's shape (`A[`, `B((`, `C{`) on its line, when the label has no `"` | `Put the label in double quotes: A["foo (bar)"]`, the line's own node with its label quoted |
+| A flowchart-style pipe label in a sequence message | an `MF1003` or `MF1004` in a sequence diagram on a line with `|` | `A sequence message's text goes after a colon: Alice->>Bob: hello (|text| is flowchart syntax)`, from the line itself when it has that shape, else in general |
+| `MF2009` | always | `Leave the icon out: merfolk has no icon fonts or icon packs`; for an image `Leave the image out: merfolk does not fetch images`; in an architecture diagram `Use one of the built-in icons (cloud, database, disk, internet, server), or leave the icon out` |
+| `MF5001` | always | `Remove the code fence line: it is Markdown, not part of the diagram` |
+| `MF5002` | always | `Add the diagram's statements after the header, such as 'A --> B'`, each type's own example (flowchart, sequence, class, state, ER, pie and Gantt), else without one |
 
 Hints are English and may be improved; like messages they are the same in both languages, which the fixtures check.
 
@@ -143,13 +144,13 @@ warning MF1003 (parse) at line 2, column 9: Expected ']', found '('
 merfolk check [--json] [--strict] [file ...]
 ```
 
-- Files, or standard input when there is none or the file is `-` (shown as `<stdin>`), read as UTF-8 (a file that is not UTF-8 is an error, the same in both languages).
+- Files, or standard input when there is none or the file is `-` (shown as `<stdin>`), read as UTF-8, a byte order mark kept (a file that is not UTF-8 is an error, the same in both languages).
 - Text: for each input, its name, `: ` and the plain-text form. `--json`: one line per input, the JSON form with a first key `"file"`.
 - `--strict` also fails a source Mermaid 12.2.0 rejects, for a gate in front of web clients as well as phones.
-- Exit codes, the worst over the inputs: 0 every input draws; 1 some input draws with warnings; 2 some input fails (with `--strict`, or Mermaid rejects it); 64 a usage error (`EX_USAGE`); 66 an input that cannot be read (`EX_NOINPUT`, which is not a verdict on the diagram, so it is not 2).
+- Exit codes, the worst over the inputs: 0 every input draws; 1 some input draws with warnings; 2 some input fails (with `--strict`, or Mermaid rejects it); 64 a usage error (`EX_USAGE`); 66 an input that cannot be read or is not UTF-8 (`EX_NOINPUT`, which is not a verdict on the diagram, so it is not 2). Usage errors and unreadable inputs are reported on standard error.
 - Kotlin: the Gradle module `kotlin/merfolk-cli` (package `com.makeramen.merfolk.cli`); `./gradlew :merfolk-cli:cliJar` builds `merfolk-cli/build/libs/merfolk-cli.jar`, self-contained (the core and the Kotlin standard library inside, with merfolk's licences and THIRD_PARTY_NOTICES.md in `META-INF/`), run as `java -jar merfolk-cli.jar check …`. Not published to Maven.
-- Swift: the executable target `MerfolkCLI` in `swift/CLI/`, with no product, like the bench and the fuzzer, so what apps get from the package does not change; `swift run MerfolkCLI check …`, or `swift build -c release --product MerfolkCLI`. It builds on macOS and Linux.
-- Both run the same cases in `conformance/cli/` (arguments, input, expected output and exit code), so they print the same bytes.
+- Swift: the executable target `MerfolkCLI` (`swift/CLI/MerfolkCLI`, which reads the files) and the library target `MerfolkCheck` (`swift/CLI/MerfolkCheck`, everything else, which `MerfolkCLITests` runs without a process), with no product, like the bench and the fuzzer, so what apps get from the package does not change; `swift run MerfolkCLI check …`, or `swift build -c release --product MerfolkCLI`. It builds and passes its tests on macOS and on Linux (`swift:6.3.3-noble`, CI's image).
+- Both run the same cases in `conformance/cli/` (its README: the arguments, standard input, the expected standard output and error, and the exit status), which the Kotlin tests write and the Swift tests must match, so the two print the same bytes.
 
 ## What validation cannot see
 
@@ -162,3 +163,4 @@ merfolk check [--json] [--strict] [file ...]
 ## History
 
 - 2026-11-29T23:17-08:00 — Written, before the code.
+- 2026-11-30T00:30-08:00 — Revised as built: no cascade rule (lenient mode makes no cascades), the hints' exact words, the Swift command line's two targets, exit status 66 for an input that is not UTF-8 too, and conformance/cli/.

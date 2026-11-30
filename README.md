@@ -301,6 +301,41 @@ A diagram's own `themeVariables`, `classDef` and `style` statements draw over th
 - Every word is English by default and replaceable: `MermaidConfiguration.strings` (`MermaidStrings`) has the summary, the role descriptions (Android), the failure text, the zoom actions and the page-scroll announcement (iOS).
 - VoiceOver keeps its place across updates: an element still there after a render (a streamed diagram, a resize) keeps its accessibility element and its focus.
 
+## Checking a diagram before it reaches the phone
+
+A model's diagram can be checked on a server, in a CI step or inside an agent's loop before any phone sees it. `validate` answers in one call what the phone will do with a source, and why, from the cores alone (plain JVM with the Kotlin standard library, or `MerfolkCore`, which builds on Linux):
+
+```kotlin
+val v = Merfolk().validate(source)   // never throws
+v.verdict              // DRAWS, DRAWS_WITH_WARNINGS or FAILS: what the views would show
+v.mermaidAccepts       // the strict parse: on Mermaid's own corpus, never true where Mermaid 12.2.0 rejects it
+v.mermaidDiagramType   // Mermaid's id, as mermaid.parse gives it: "flowchart-v2", "sequence", …
+v.diagnostics          // each with its code, severity, range, phase (parse, layout, limit) and a fix hint
+v.toJson()             // one line of JSON, diagnostics shaped like the Language Server Protocol's
+v.toPromptText()       // the same as plain text, for a model to read
+```
+
+```swift
+let v = Merfolk().validate(source)
+if v.verdict == .fails || !v.mermaidAccepts { reply(v.toPromptText()) }
+```
+
+- **A server gate**: pass a diagram on when `verdict` is not `FAILS`; add `mermaidAccepts` when web clients on Mermaid 12.2.0 will show it too. Strict acceptance turns away a few things Mermaid accepts (merfolk's limits, diagram types it does not draw), never the other way round on the harvested corpus.
+- **An agent loop**: give the model `toPromptText()` and let it try again. Each diagnostic shows the line, a caret under the problem and, for the mistakes models make most, a hint with the fix: quote a label with `(` or `[`, `End` for an `end` id, remove a code fence or the prose before the header, did you mean `flowchart`, straight quotes for smart ones, a colon for a flowchart-style label in a sequence message.
+
+  ```
+  fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+  warning MF1003 (parse) at line 2, column 9: Expected ']', found '('
+    2 |   A[foo (bar)] --> B
+      |         ^
+    hint: Put the label in double quotes: A["foo (bar)"]
+  ```
+
+- **The command line**, for a shell, CI or an MCP tool: `merfolk check [--json] [--strict] [file ...]` reads files or standard input. `--json` prints one line per input; `--strict` also fails what Mermaid rejects. The exit status is the worst over the inputs: 0 draws, 1 draws with warnings, 2 fails, 64 a usage error, 66 an input that cannot be read. The Kotlin build is one self-contained jar (`cd kotlin && ./gradlew :merfolk-cli:cliJar`, then `java -jar merfolk-cli/build/libs/merfolk-cli.jar check diagram.mmd`); the Swift one runs on macOS and Linux (`swift run MerfolkCLI check diagram.mmd`). Both print the same bytes.
+
+`validate` lays the diagram out with a deterministic test measurer and the views' work budget, which stands in for the views' 2-second deadline: a diagram that draws here could still run out of time on a slow phone, and real fonts wrap labels a little differently. It also warns of what merfolk reads but does not draw, such as icons (`MF2009`), and of a stray code fence drawn as a node (`MF5001`). Each code's entry is in [conformance/diagnostics.md](conformance/diagnostics.md); the design is in [docs/design/2026-11-29-validation.md](docs/design/2026-11-29-validation.md).
+
 ## Stability
 
 merfolk follows [Semantic Versioning](https://semver.org). Before 1.0, a minor release (0.2, 0.3) may break the API, and every break is listed in [CHANGELOG.md](CHANGELOG.md); a patch release never breaks it. After 1.0, breaking changes wait for a major release.

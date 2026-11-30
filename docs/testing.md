@@ -27,6 +27,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-29T23:45-08:00 (the Android View's default error message redrawn in a new colour scheme or night mode and wrapped at a new width or padding, with no new render: `DefaultErrorTest`)
 - **Revised**: 2026-11-30T00:06-08:00 (the render loop's states: `MermaidRenderLoopTest` on Robolectric and `RenderLoopTests` on the iOS Simulator, with a hook that holds an iOS render where it hops back to the main actor)
 - **Revised**: 2026-11-30T00:07-08:00 (content that changes or goes under a finger on the Android View: no stretch left, no jump or zoom on the next diagram, a growing stream keeps the drag: `GestureContentTest`, with the platform's stretch put back on Robolectric)
+- **Revised**: 2026-11-30T00:20-08:00 (validation: the `merfolk check` cases both command lines run, the corpus's `validate` stage and its shared `validate` folder)
 
 ## Overview
 
@@ -35,6 +36,7 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Layer | What it guards | Where it runs | CI minutes (Linux / macOS) | Updating expectations |
 |---|---|---|---|---|
 | Unit tests, both cores | each component's own rules | PR (core code), main | inside the core jobs | edit the test |
+| `merfolk check`, both command lines | the same output and exit status for the same input: the cases in `conformance/cli/` (its README), run by `kotlin/merfolk-cli`'s `CheckTest` and the Swift `MerfolkCLITests`; `validate`'s JSON and text forms are the corpus's `validate` stage | PR (the command line, core code), main | inside the core jobs | `./gradlew :merfolk-cli:test -Pmerfolk.regenCli`, then Swift must match |
 | Worst-case timing tests, both cores | inputs under the limits that once took seconds stay fast, in CPU time so parallel tests do not count: `FlowParserTest`, `GanttSceneTest` and `AdversarialInputTest` (Markdown labels that never close, and the lexer alone on them past the label length limit, the limit itself, `classDef` on thousands of elements, one `linkStyle` on hundreds of edges, journeys with thousands of actors, thousands of sequence activations, a 20,000,000-unit source), each with its Swift twin, each case with its own bound ([below](#worst-case-timing-tests)); the same shapes, small, are `conformance/fixtures/fuzz-regressions` fixtures, so both fuzzers start from them | PR (core code), main | inside the core jobs | none: a slow input is a bug; add each one found |
 | Conformance corpus (~6,180 fixtures) | parse, model, layout, scene, streaming, phone fit and estimate output of both cores, byte for byte the same files, geometry exact | PR (scoped to the changed families), main | Kotlin core job ~8, Swift core job ~13 (with everything below marked "core jobs") | both regenerators, review the diff (fixture-diff) |
 | Regenerators leave git clean | the committed corpus is exactly what each language writes | PR (core code, fixtures), main | in the core jobs | run the regenerator, commit |

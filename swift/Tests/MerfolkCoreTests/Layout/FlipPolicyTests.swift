@@ -83,4 +83,30 @@ struct FlipPolicyTests {
         }
         #expect(FlipPolicy.of(canFlip: false, budget: budget, streaming: false, prior: flipped).stayBar == budget)
     }
+
+    @Test func theFamiliesSayWhichDiagramsMayTurn() throws {
+        struct NoModel: Error {}
+        func can(_ source: String) throws -> Bool {
+            guard let model = Merfolk().parse(source).model else { throw NoModel() }
+            return FlipPolicy.canFlip(model)
+        }
+        #expect(try can("flowchart LR\n  A --> B\n"))
+        #expect(try can("flowchart RL\n  A --> B\n"))
+        #expect(!(try can("flowchart TD\n  A --> B\n")))
+        // A cluster's own direction an edge crosses is drawn as the top level: the top level stays.
+        #expect(!(try can("flowchart LR\n  subgraph S\n    direction TB\n    A --> B\n  end\n  B --> C\n")))
+        #expect(try can("stateDiagram-v2\n  direction LR\n  A --> B\n"))
+        #expect(!(try can("stateDiagram-v2\n  A --> B\n")))
+        #expect(try can("classDiagram\n  direction LR\n  A --> B\n"))
+        #expect(try can("requirementDiagram\n  direction LR\n  requirement r {\n  id: 1\n  }\n"))
+        #expect(try can("gitGraph\n  commit\n"))
+        #expect(!(try can("gitGraph TB:\n  commit\n")))
+        #expect(try can("timeline\n  2024 : a\n"))
+        #expect(try can("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n"))
+        #expect(!(try can("architecture-beta\n  service a(server)[A]\n")))
+        #expect(try can("mindmap\n  root\n    child\n"))
+        #expect(!(try can("mindmap\n  root\n")))
+        #expect(!(try can("pie\n  \"a\" : 1\n")))
+        #expect(!(try can("sequenceDiagram\n  A->>B: hi\n")))
+    }
 }

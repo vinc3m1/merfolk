@@ -88,7 +88,7 @@ public class FlipPolicy private constructor(
          * Whether [model]'s family may turn it to fit a narrow width, so that a view passes the prior
          * decision back for it: a left-to-right or right-to-left flowchart (no cluster's own direction
          * drawn as the top level), state, class or requirement diagram, a left-to-right gitGraph or
-         * timeline, an architecture diagram, a mindmap of more than one node.
+         * timeline, an architecture diagram or mindmap of more than one node.
          */
         @JvmStatic
         public fun canFlip(model: DiagramModel): Boolean = Families.canFlip(model)

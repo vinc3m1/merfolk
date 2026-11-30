@@ -89,4 +89,27 @@ class FlipPolicyTest {
         }
         assertEquals(budget, FlipPolicy.of(false, budget, false, flipped).stayBar)
     }
+
+    @Test
+    fun theFamiliesSayWhichDiagramsMayTurn() {
+        fun can(source: String): Boolean = FlipPolicy.canFlip(Merfolk().parse(source).model!!)
+        assertTrue(can("flowchart LR\n  A --> B\n"))
+        assertTrue(can("flowchart RL\n  A --> B\n"))
+        assertFalse(can("flowchart TD\n  A --> B\n"))
+        // A cluster's own direction an edge crosses is drawn as the top level: the top level stays.
+        assertFalse(can("flowchart LR\n  subgraph S\n    direction TB\n    A --> B\n  end\n  B --> C\n"))
+        assertTrue(can("stateDiagram-v2\n  direction LR\n  A --> B\n"))
+        assertFalse(can("stateDiagram-v2\n  A --> B\n"))
+        assertTrue(can("classDiagram\n  direction LR\n  A --> B\n"))
+        assertTrue(can("requirementDiagram\n  direction LR\n  requirement r {\n  id: 1\n  }\n"))
+        assertTrue(can("gitGraph\n  commit\n"))
+        assertFalse(can("gitGraph TB:\n  commit\n"))
+        assertTrue(can("timeline\n  2024 : a\n"))
+        assertTrue(can("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n"))
+        assertFalse(can("architecture-beta\n  service a(server)[A]\n"))
+        assertTrue(can("mindmap\n  root\n    child\n"))
+        assertFalse(can("mindmap\n  root\n"))
+        assertFalse(can("pie\n  \"a\" : 1\n"))
+        assertFalse(can("sequenceDiagram\n  A->>B: hi\n"))
+    }
 }

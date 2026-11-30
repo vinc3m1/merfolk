@@ -8,11 +8,13 @@ through the same measurer and renderer and follows every rule below. Plan of rec
 ## API tiers
 
 Stable: `MermaidView`, `Mermaid()` (from a source, and `Mermaid(state)` for a diagram the host
-already has), `MermaidState`, `MermaidDiagram` (with the suspend `render` and
+already has), the full-screen viewers (`MermaidViewerDialog`, `MermaidViewerView`, Compose's
+`MermaidViewer`), `MermaidState`, `MermaidDiagram` (with the suspend `render` and
 `bitmap`, their blocking `renderBlocking` and `bitmapBlocking`, and `draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
 `MermaidViewport`, `MermaidViewportSnapshot`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
 Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget` and Compose's `rememberMermaidState`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
-tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the streaming session
+tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the viewers' bar
+(`ViewerChrome`, `ViewerGlyph`), the streaming session
 and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the
 views' test counters. iOS keeps the same split with `package` access and `@_spi`.
 
@@ -146,21 +148,15 @@ pressed (always null for a tap on empty space), and `x`, `y` and `viewBounds` in
 They are what a host builds "tap to open full screen" and a copy or share menu from.
 
 ```kotlin
-// Compose: tap the diagram to open it full screen; hold it for a menu (a DropdownMenu of your own:
-// Copy source, Share).
+// Compose: tap the diagram to open it full screen (MermaidViewer, "Full screen" below); hold it for
+// a menu (a DropdownMenu of your own: Copy source, Share).
 var open by remember { mutableStateOf<MermaidDiagram?>(null) }
 var menu by remember { mutableStateOf(false) }
 Mermaid(message.text, contentId = message.id, onBackgroundTap = { open = it.diagram }, onLongPress = { menu = true })
-open?.let { diagram ->
-    Dialog(onDismissRequest = { open = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Mermaid(MermaidState.Ready(diagram), Modifier.fillMaxSize(), zoom = MermaidZoom.VIEWER)
-    }
-}
 
-// Views: the same, with a menu anchored to the view.
-// openFullScreen: a screen of yours whose MermaidView has zoom = MermaidZoom.VIEWER, then
-// setDiagram(diagram) and restoreViewport(snapshot), so it opens at the row's zoom.
-view.onBackgroundTap = { event -> openFullScreen(event.diagram, view.viewportSnapshot) }
+// Views: the same, with a menu anchored to the view. openViewer shows a MermaidViewerDialog
+// ("Full screen" below), at the row's zoom.
+view.onBackgroundTap = { event -> openViewer(event.diagram, view.viewportSnapshot) }
 view.onLongPress = {
     val menu = PopupMenu(view.context, view)
     menu.menu.add("Copy source").setOnMenuItemClickListener {
@@ -208,6 +204,65 @@ view.onLongPress = { row.performLongClick() }
 
 In Compose an outer `Modifier.clickable` does not fire on the diagram either (its tap detector consumes
 the release): pass the same action as `onBackgroundTap`.
+
+## Full screen
+
+`MermaidViewerDialog` shows a diagram full screen: the row's, from the press event, as it was drawn, with no new render, as large as fits up to twice its size (`MermaidZoom.VIEWER`). A bar inside the system bars and the cutout has a close button on the leading side and, on the trailing side, copy source (when you pass the source; `viewer.showsCopySource` turns it off) and share (when you set `viewer.onShare`). The bar and the space around the diagram take the diagram's `background` colour and the glyphs its `lineColor`, for the style's scheme; the buttons are 48 dp, read as buttons by TalkBack, labelled with `MermaidStrings.close`, `copySource` and `share`. It is a framework `Dialog` that fills the window edge to edge, so it needs no AppCompat or fragment library. Its close button calls `dismiss()` and back calls `cancel()`, so the dismiss listener is the one place to hand the viewer's zoom back to the row, however it closed:
+
+```kotlin
+row.onBackgroundTap = { event ->
+    val dialog = MermaidViewerDialog(context, event.diagram, message.text)
+    dialog.viewer.style = row.style
+    dialog.viewer.onShare = { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message.text), null)) }
+    row.viewportSnapshot?.let(dialog::restoreViewport)
+    dialog.setOnDismissListener {
+        if (row.contentId != message.id) return@setOnDismissListener  // a recycled row shows another message now
+        dialog.viewportSnapshot?.let(row::restoreViewport) ?: row.resetZoom()
+    }
+    dialog.show()
+}
+```
+
+A viewer back at its fit hands nothing back (`viewportSnapshot` is null), and the row resets. With `asAuthored` (`MermaidViewerDialog(context, diagram, source, asAuthored = true)`) the viewer renders the source again laid out as authored, through `MermaidDiagram.render` and its caches, and swaps it in when it is ready; until then, and if that fails, it keeps the given diagram. Its layout differs from the row's, so it then starts at its fit and hands nothing back.
+
+**Rotation.** A framework dialog does not survive its activity being recreated: dismiss it in `onDestroy`, or let the activity handle the change. For a viewer that does survive, put a `MermaidViewerView` (the dialog's content, public) in a `DialogFragment` of your own and keep the message and the zoom in its arguments and saved state:
+
+```kotlin
+class DiagramViewerFragment : DialogFragment() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NO_FRAME, android.R.style.Theme_DeviceDefault_NoActionBar)
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val viewer = MermaidViewerView(requireContext())
+        viewer.mermaidView.id = R.id.diagram_viewer  // an id of yours, so the diagram's view saves its zoom across the rotation
+        viewer.onClose = { dismiss() }
+        val source = requireArguments().getString("source")!!
+        lifecycleScope.launch {
+            // The row's diagram comes back from the views' caches; laid out as it was, at the row's width.
+            val diagram = MermaidDiagram.render(requireContext(), source, widthDp = requireArguments().getDouble("widthDp"))
+            viewer.setDiagram(diagram, source)
+            if (savedInstanceState == null) MermaidViewportSnapshot.fromBundle(requireArguments().getBundle("zoom"))?.let(viewer::restoreViewport)
+        }
+        return viewer
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        // Hand the zoom back, through the fragment result API, to the screen that owns the row.
+        val viewer = view as? MermaidViewerView ?: return
+        setFragmentResult("diagram_viewer", bundleOf("zoom" to viewer.viewportSnapshot?.toBundle()))
+    }
+}
+```
+
+`MermaidViewerView` also goes in a screen of your own (an activity, a navigation destination): it pads its bar and diagram by the window's insets, so it can be laid out edge to edge. `viewer.mermaidView` is the diagram's view, for what the viewer does not wrap (`onLongPress`, `onViewportChange`). In Compose, `MermaidViewer` is the same viewer, in a `Dialog` of yours (the main README's "Full screen").
 
 ## Pan and zoom
 

@@ -239,16 +239,15 @@ A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element`
 A tap that hits no element goes to `onBackgroundTap`, and a long press, on an element or on empty space, to `onLongPress` (properties of `MermaidView` and `MermaidUIView`, `Mermaid()` parameters, and SwiftUI's `.onMermaidBackgroundTap` and `.onMermaidLongPress`). Each gives a `MermaidPressEvent`: the `diagram` on screen, the `element` pressed (null, or nil, on empty space) and `x`, `y` and `viewBounds` as above. merfolk does nothing with them itself; they are how an app opens a diagram full screen when it is tapped, or offers to copy or share it when it is held:
 
 ```kotlin
-// Compose: a tap opens the diagram full screen (the given diagram, drawn as it is); a hold opens your menu.
-Mermaid(source, onBackgroundTap = { fullScreen = it.diagram }, onLongPress = { menuOpen = true })
-fullScreen?.let { Dialog({ fullScreen = null }, DialogProperties(usePlatformDefaultWidth = false)) { Mermaid(MermaidState.Ready(it), Modifier.fillMaxSize(), zoom = MermaidZoom.VIEWER) } }
-// Views: view.onBackgroundTap = { openFullScreen(it.diagram) }; view.onLongPress = { PopupMenu(context, view).apply { menu.add("Copy source"); menu.add("Share") }.show() }
+// Compose: a tap opens the diagram full screen (the next section); a hold opens your menu.
+Mermaid(source, onBackgroundTap = { open = it.diagram }, onLongPress = { menuOpen = true })
+// Views: view.onBackgroundTap = { MermaidViewerDialog(context, it.diagram, source).show() }; view.onLongPress = { PopupMenu(context, view).apply { menu.add("Copy source"); menu.add("Share") }.show() }
 ```
 
 ```swift
-// SwiftUI (docs/ios.md has the full-screen cover): a tap opens the diagram; with no .onMermaidLongPress, the hold is .contextMenu's.
+// SwiftUI: a tap opens the diagram full screen (the next section); with no .onMermaidLongPress, the hold is .contextMenu's.
 MermaidView(source)
-    .onMermaidBackgroundTap { fullScreen = $0.diagram }
+    .onMermaidBackgroundTap { opened = Opened(diagram: $0.diagram) }
     .contextMenu { Button("Copy source") { UIPasteboard.general.string = source }; ShareLink(item: source) }
 ```
 
@@ -275,7 +274,39 @@ let image = await diagram.image()                                   // drawn off
 
 A cancelled render throws `CancellationException` on Android and a `MermaidFailure` whose `isCancelled` is true (`MF3005`) on iOS. On a background thread of your own, `MermaidDiagram.renderBlocking(…)` and `diagram.bitmapBlocking(…)` (Android; from Java, `MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, source)` and `MermaidDiagrams.bitmapBlocking(diagram, context)`) or `MermaidDiagram.renderSync(…)` and `diagram.imageSync(…)` (iOS) do the same work on that thread; never call them on the main thread (debug builds warn when you do).
 
-`MermaidConfiguration` is the one place for process-wide settings: the core's `limits`, the scene cache's `cacheSize` and `clearCache()`, the `workBudget` of each render (50,000,000 units by default; each render also has a 2-second deadline), and `strings`, the words screen readers hear (`MermaidStrings`: the summary, such as "Pie chart, 3 slices", the failure text, the zoom actions and the action that taps the diagram, "Open"), English by default. `MermaidOptions` carries what a view lays a diagram out for: the adaptation and the clock a Gantt chart's today line marks (`MermaidView.options`, `Mermaid(options = …)`, `MermaidUIView.options`, `.mermaidOptions(_:)`).
+`MermaidConfiguration` is the one place for process-wide settings: the core's `limits`, the scene cache's `cacheSize` and `clearCache()`, the `workBudget` of each render (50,000,000 units by default; each render also has a 2-second deadline), and `strings`, the words screen readers hear (`MermaidStrings`: the summary, such as "Pie chart, 3 slices", the failure text, the zoom actions, the action that taps the diagram, "Open", and the full-screen viewer's buttons), English by default. `MermaidOptions` carries what a view lays a diagram out for: the adaptation and the clock a Gantt chart's today line marks (`MermaidView.options`, `Mermaid(options = …)`, `MermaidUIView.options`, `.mermaidOptions(_:)`).
+
+### Full screen
+
+Each UI module has a full-screen viewer: `MermaidViewer` in Compose and SwiftUI, `MermaidViewerController` in UIKit, and `MermaidViewerDialog` for Android Views (with `MermaidViewerView` for a screen or `DialogFragment` of your own). It shows the row's diagram as it is, with no new render, as large as fits up to twice its size (`MermaidZoom.VIEWER`), under a bar in the diagram's own colours: close, copy source (when you pass the source) and share (when you give it a share action). It starts from the row's zoom and hands its own back when it closes, however it was closed. With `asAuthored` and the source it lays the diagram out again as written, for a diagram the row adapted to its width; it then starts at its fit and hands nothing back. It is a view, not a screen: you present it.
+
+```kotlin
+val row = rememberMermaidViewportState()
+var open by remember { mutableStateOf<MermaidDiagram?>(null) }
+Mermaid(message.text, isComplete = message.done, contentId = message.id, viewportState = row, onBackgroundTap = { open = it.diagram })
+open?.let { diagram ->
+    val viewer = remember(diagram) { MermaidViewportState(restoring = row.snapshot) }
+    val close = { viewer.snapshot?.let(row::restore) ?: row.resetZoom(); open = null }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        MermaidViewer(diagram, onClose = close, source = message.text, viewportState = viewer)
+    }
+}
+```
+
+```swift
+struct Opened: Identifiable { let id = UUID(); let diagram: MermaidDiagram }
+@StateObject private var row = MermaidViewportState()
+@State private var opened: Opened?
+@State private var viewer = MermaidViewportState()
+
+MermaidView(message.text, contentID: message.id, viewport: row)
+    .onMermaidBackgroundTap { viewer = MermaidViewportState(restoring: row.snapshot); opened = Opened(diagram: $0.diagram) }
+    .fullScreenCover(item: $opened, onDismiss: { if let s = viewer.snapshot { row.restore(s) } else { row.resetZoom() } }) { opened in
+        MermaidViewer(opened.diagram, source: message.text, viewport: viewer) { _ in ShareLink(item: message.text) }
+    }
+```
+
+The Android Views and UIKit spellings, and how the Android dialog survives a rotation, are in [kotlin/merfolk-android/README.md](kotlin/merfolk-android/README.md) and [docs/ios.md](docs/ios.md), "Full screen". The buttons' labels are `MermaidStrings.close`, `copySource` and `share`.
 
 ## Theming
 

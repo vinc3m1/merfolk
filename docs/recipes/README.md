@@ -24,6 +24,10 @@ Keep the diagram's view alive between updates (the recipes reuse views by positi
 
 A tapped element's `click` link is data; see the README, "Opening a tapped link safely", for a scheme allow-list. The recipes call `openDiagramLink` (Kotlin) or `DiagramLinks.allowedURL` (Swift) from there.
 
+## Full screen
+
+A tap on a diagram's empty space can open it full screen with the viewers in merfolk's UI modules (`MermaidViewer` in Compose and SwiftUI, `MermaidViewerController`, `MermaidViewerDialog`); the README's "Full screen" shows the few lines, and every recipe's diagram view takes the same `onBackgroundTap`.
+
 ## Splitting a message at its mermaid fences
 
 The splitter the Markwon, Textual and Down recipes share. It finds top-level fences only (a fence inside a list or a block quote stays in the text), and holds back a last line that may still become a fence, so a half-typed ```` ```merm ```` never flashes as text.

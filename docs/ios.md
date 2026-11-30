@@ -104,28 +104,7 @@ struct ZoomableDiagram: View {
 }
 ```
 
-A diagram you already have (a row's, in a full-screen viewer; one from `MermaidDiagram.render`) is shown with no render by `MermaidView(diagram:contentID:viewport:)`: ready on its first frame, with no placeholder, drawn as it was laid out (the style's colours and background apply; its font, size, the proposed width and the adaptation do not, so give it the style it was rendered with) and from its own CoreText lines, so it draws exactly what the row drew. The row's zoom goes with it through a snapshot, and comes back when the viewer closes:
-
-```swift
-// The row: MermaidView(message.text, contentID: message.id, viewport: row), its diagram from
-// .onMermaidStateChange { shown = $0.diagram }. The viewer, in a full-screen cover:
-struct DiagramViewer: View {
-    let diagram: MermaidDiagram
-    let row: MermaidViewportState
-    @StateObject private var viewport: MermaidViewportState
-
-    init(diagram: MermaidDiagram, row: MermaidViewportState) {
-        self.diagram = diagram
-        self.row = row
-        _viewport = StateObject(wrappedValue: MermaidViewportState(restoring: row.snapshot))
-    }
-
-    var body: some View {
-        MermaidView(diagram: diagram, viewport: viewport)
-            .onDisappear { if let s = viewport.snapshot { row.restore(s) } else { row.resetZoom() } }
-    }
-}
-```
+A diagram you already have (a row's, in a full-screen viewer; one from `MermaidDiagram.render`) is shown with no render by `MermaidView(diagram:contentID:viewport:)`: ready on its first frame, with no placeholder, drawn as it was laid out (the style's colours and background apply; its font, size, the proposed width and the adaptation do not, so give it the style it was rendered with) and from its own CoreText lines, so it draws exactly what the row drew. The row's zoom goes with it through a snapshot, and comes back when the viewer closes: `MermaidViewer` does both ("Full screen", below).
 
 ## UIKit
 
@@ -216,26 +195,57 @@ A tap that hits no element (empty space, or farther than the tap tolerance from 
 - Neither fires on a placeholder, or an error with no diagram.
 - VoiceOver: double-tap-and-hold on an element is a real long press there. There is no empty space to activate, so while `onBackgroundTap` is set every element has a custom action that calls it, `MermaidStrings.backgroundTapAction` ("Open"), at the view's centre.
 
-A tap to open the diagram full screen, and a menu to copy or share it:
+A tap that opens the diagram full screen is the next section. A menu to copy or share it is the host's own: with no `.onMermaidLongPress` the hold is `.contextMenu`'s (`.contextMenu { Button("Copy source") { UIPasteboard.general.string = message.text }; ShareLink(item: message.text) }`), and in UIKit a cell's `UIContextMenuInteraction`'s. Use `onLongPress` when the press needs the element (a menu for that node, anchored at `event.viewFrame`).
+
+## Full screen
+
+`MermaidViewerController` (UIKit) and `MermaidViewer` (SwiftUI) show a diagram full screen: the row's, from the press event, as it was drawn, with no new render, as large as fits up to twice its size (`MermaidZoom.viewer`). A bar inside the safe area has a close button on the leading side and, on the trailing side, copy source (when you pass `source`; `showsCopySource` turns it off) and share (when you give it a share action). The bar and the space around the diagram take the diagram's `background` colour, and the SF Symbols (`xmark`, `doc.on.doc`, `square.and.arrow.up`) its `lineColor`, for the style's scheme. The buttons are 44 points, labelled with `MermaidStrings.close`, `copySource` and `share`. VoiceOver's escape gesture first returns a zoomed diagram to its fit, then closes the viewer.
+
+Each starts from the row's zoom and hands its own back when it closes, however it was closed, so the row shows what the reader last looked at; a viewer back at its fit hands nothing back, and the row resets. With `asAuthored` and a `source`, the viewer renders the source again laid out as authored (through `MermaidDiagram.render` and its caches) and swaps it in when it is ready; until then, and if that fails, it keeps the given diagram. Its layout differs from the row's, so it then starts at its fit and hands nothing back.
+
+UIKit: the controller sets `modalPresentationStyle = .fullScreen` (a sheet's swipe down would fight the diagram's vertical pan), and its close button dismisses it (or pops it from a navigation stack). `onClose` runs once, however it was dismissed (its button, VoiceOver's escape, `dismiss` from code), with the viewer's snapshot:
 
 ```swift
-struct Shown: Identifiable { let id = UUID(); let diagram: MermaidDiagram }
-@State private var fullScreen: Shown?
-
-MermaidView(message.text, contentID: message.id)
-    .onMermaidBackgroundTap { fullScreen = Shown(diagram: $0.diagram) }
-    // The host's own menu: with no .onMermaidLongPress the hold is the menu's.
-    .contextMenu {
-        Button("Copy source") { UIPasteboard.general.string = message.text }
-        ShareLink(item: message.text)
+cell.diagram.onBackgroundTap = { [weak self, weak row = cell.diagram] event in
+    guard let self, let row else { return }
+    let viewer = MermaidViewerController(diagram: event.diagram, source: message.text, style: row.style)
+    if let snapshot = row.viewportSnapshot { viewer.restoreViewport(snapshot) }
+    viewer.onShare = { [weak viewer] _ in
+        viewer?.present(UIActivityViewController(activityItems: [message.text], applicationActivities: nil), animated: true)
     }
-    .fullScreenCover(item: $fullScreen) { shown in
-        // The diagram the row drew, with no render; add a close button of your own.
-        MermaidView(diagram: shown.diagram).mermaidZoom(.viewer)
+    viewer.onClose = { [weak row] snapshot in
+        guard let row, row.contentID == AnyHashable(message.id) else { return }  // a reused cell shows another message now
+        if let snapshot { row.restoreViewport(snapshot) } else { row.resetZoom(animated: false) }
+    }
+    self.present(viewer, animated: true)
+}
+```
+
+`viewer.mermaidView` is the diagram's view, for what the controller does not wrap (`onLongPress`, `onViewportChange`); `onTap` is the controller's own.
+
+SwiftUI: present `MermaidViewer` in a `.fullScreenCover`. It takes its style from `.mermaidStyle`, as `MermaidView` does (apply the row's to the cover), and `.onMermaidTap`, `.onMermaidLongPress` and `.onMermaidViewportChange` reach its diagram; a tap on its empty space opens nothing, even under the `.onMermaidBackgroundTap` that opened it. Close calls `onClose`, or with none the environment's `dismiss`. The share slot is a view of yours, given the diagram on screen (a `ShareLink`, shown icon only in the bar's colour). Keep the viewer's `MermaidViewportState` beside the cover, so `onDismiss` can hand its zoom back:
+
+```swift
+struct Opened: Identifiable { let id = UUID(); let diagram: MermaidDiagram }
+@StateObject private var row = MermaidViewportState()
+@State private var opened: Opened?
+@State private var viewer = MermaidViewportState()
+
+MermaidView(message.text, contentID: message.id, viewport: row)
+    .onMermaidBackgroundTap { event in
+        viewer = MermaidViewportState(restoring: row.snapshot)
+        opened = Opened(diagram: event.diagram)
+    }
+    .fullScreenCover(item: $opened, onDismiss: {
+        if let snapshot = viewer.snapshot { row.restore(snapshot) } else { row.resetZoom() }
+    }) { opened in
+        MermaidViewer(opened.diagram, source: message.text, viewport: viewer) { _ in
+            ShareLink(item: message.text)
+        }
     }
 ```
 
-In UIKit, `view.onBackgroundTap = { [weak self] in self?.present(viewer(for: $0.diagram), animated: true) }` with a `MermaidUIView` given the diagram (`setDiagram(_:)`, `zoom = .viewer`), and a cell's `UIContextMenuInteraction` for the menu. Use `onLongPress` when the press needs the element (a menu for that node, anchored at `event.viewFrame`).
+In a `List`, keep one `MermaidViewportState` per message in your model (the demo's `DemoModel.rowViewport(_:)`) and the open viewer in the model too. A viewer of your own is a `MermaidView(diagram:viewport:)` under `.mermaidZoom(.viewer)` with chrome of yours.
 
 ## Light, dark and Dynamic Type
 
@@ -243,7 +253,7 @@ With `colorScheme: .automatic` (the default) a view follows its trait collection
 
 ## Accessibility
 
-Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. While there is an `onBackgroundTap`, every element has an "Open" action that calls it, and double-tap-and-hold on an element is a long press there. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
+Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. While there is an `onBackgroundTap`, every element has an "Open" action that calls it, and double-tap-and-hold on an element is a long press there. The full-screen viewer's buttons are labelled buttons, and the escape gesture closes the viewer once its diagram is at its fit. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
 
 ## Images and drawing without a view
 

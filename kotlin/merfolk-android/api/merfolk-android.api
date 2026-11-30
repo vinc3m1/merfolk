@@ -343,21 +343,17 @@ public final class com/makeramen/merfolk/android/SceneRenderer {
 	public final fun backgroundColor (Lcom/makeramen/merfolk/core/MermaidDiagram;Z)I
 	public final fun backgroundColor (Lcom/makeramen/merfolk/core/MermaidStyle;Z)I
 	public final fun backgroundColor (Lcom/makeramen/merfolk/core/Palette;)I
-	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;Z)V
 	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZZ)V
 	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/Palette;)V
 	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Z)V
 	public static synthetic fun draw$default (Lcom/makeramen/merfolk/android/SceneRenderer;Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZZILjava/lang/Object;)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;ZFF)V
-	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidDiagram;ZFF)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidDiagram;ZFFZ)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidStyle;ZFF)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/Palette;FF)V
 	public static synthetic fun drawBackground$default (Lcom/makeramen/merfolk/android/SceneRenderer;Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidDiagram;ZFFZILjava/lang/Object;)V
-	public final fun drawStickyColumn (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FFF)V
 	public final fun drawStickyColumn (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FFFZ)V
 	public static synthetic fun drawStickyColumn$default (Lcom/makeramen/merfolk/android/SceneRenderer;Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FFFZILjava/lang/Object;)V
-	public final fun drawStickyHeader (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FF)V
 	public final fun drawStickyHeader (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FFZ)V
 	public static synthetic fun drawStickyHeader$default (Lcom/makeramen/merfolk/android/SceneRenderer;Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FFZILjava/lang/Object;)V
 	public final fun getDrawCount ()I

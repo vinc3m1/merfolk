@@ -70,20 +70,12 @@ public object UnreadTokens {
 
     /** Logs each of [style]'s colour tokens no family draws with or derives from, once a process, if the app is debuggable. */
     public fun warn(context: Context, style: MermaidStyle) {
-        if (style.colors.isEmpty()) return
-        if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
-        val fresh = synchronized(warned) { style.colors.keys.map { it.name }.filter { it !in warned }.onEach { warned.add(it) } }
-        if (fresh.isEmpty()) return
-        for (token in style.copyWithOnly(fresh).unreadTokens()) {
-            Log.w(
-                TAG,
-                "MermaidStyle colour token '${token.name}' is drawn by no diagram family, so it changes nothing: a misspelt " +
-                    "name, or one Mermaid's default theme does not use (such as git0). The README's Theming table says which token paints what.",
-            )
+        if (style.colors.isEmpty() || (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+        for (token in style.unreadTokens()) {
+            if (synchronized(warned) { warned.add(token.name) }) Log.w("Merfolk", MESSAGE.replace("%s", token.name))
         }
     }
 
-    private fun MermaidStyle.copyWithOnly(names: List<String>): MermaidStyle = withColors(colors.filterKeys { it.name in names })
-
-    private const val TAG = "Merfolk"
+    private const val MESSAGE = "MermaidStyle colour token '%s' is drawn by no diagram family, so it changes nothing: a misspelt name, " +
+        "or one Mermaid's default theme does not use (such as git0). The README's Theming table says which token paints what."
 }

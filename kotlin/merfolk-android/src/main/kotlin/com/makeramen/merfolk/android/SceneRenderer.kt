@@ -102,7 +102,6 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      * [MermaidStyle.colors] applied, and with [high] contrast, the high-contrast colours and the
      * contrast floor. A colour change is a repaint: the scene and its paths are reused.
      */
-    @JvmOverloads
     public fun draw(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean, high: Boolean = false) {
         val palette = style.palette(dark, diagram, high)
         drawCount++
@@ -152,7 +151,6 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      * content-box pixels ([visibleTop] is 0, or more once a scrolling parent has moved part of the view
      * out of sight). Nothing for a diagram without one ([MermaidDiagram.hasStickyHeader]).
      */
-    @JvmOverloads
     public fun drawStickyHeader(
         canvas: Canvas,
         diagram: MermaidDiagram,
@@ -197,7 +195,6 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      * more once a scrolling parent has moved part of the view out of sight). Nothing for a diagram
      * without one ([MermaidDiagram.hasStickyColumn]).
      */
-    @JvmOverloads
     public fun drawStickyColumn(
         canvas: Canvas,
         diagram: MermaidDiagram,
@@ -340,7 +337,6 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     }
 
     /** As the other [drawBackground], with [style]'s `background` over [diagram]'s source `themeVariables`, with [high] contrast or not. */
-    @JvmOverloads
     public fun drawBackground(canvas: Canvas, style: MermaidStyle, diagram: MermaidDiagram, dark: Boolean, width: Float, height: Float, high: Boolean = false) {
         drawBackground(canvas, style.palette(dark, diagram, high), width, height)
     }

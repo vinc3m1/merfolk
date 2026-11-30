@@ -1,0 +1,11 @@
+inputs/mistake-3-subgraph-without-end.mmd: draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1005 (parse) at line 2, column 3: Subgraph 'S' is not closed with 'end' before the end of the input
+  2 |   subgraph S
+    |   ^^^^^^^^^^
+
+inputs/mistake-7-init-not-json.mmd: draws: the phone draws it; Mermaid 12.2.0 accepts it (flowchart-v2)
+
+info MF2008 (parse) at line 1, column 1: The directive is not valid JSON, so Mermaid ignores every init directive
+  1 | %%{init: {"theme": dark}}%%
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^

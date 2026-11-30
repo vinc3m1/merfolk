@@ -1,0 +1,52 @@
+inputs/mistake-1-label-parens.mmd: fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1003 (parse) at line 2, column 9: Expected ']', found '('
+  2 |   A[foo (bar)] --> B
+    |         ^
+  hint: Put the label in double quotes: A["foo (bar)"]
+
+inputs/mistake-2-end-as-id.mmd: fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1003 (parse) at line 2, column 13: 'end' is a keyword and cannot be a node id
+  2 |   start --> end
+    |             ^^^
+  hint: 'end' is a keyword: write the id as 'End' or 'END', or give the node a label, such as endNode[end]
+
+inputs/mistake-3-subgraph-without-end.mmd: draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1005 (parse) at line 2, column 3: Subgraph 'S' is not closed with 'end' before the end of the input
+  2 |   subgraph S
+    |   ^^^^^^^^^^
+
+inputs/mistake-4-message-without-colon.mmd: fails: the phone draws nothing; Mermaid 12.2.0 rejects it (sequence)
+
+warning MF1003 (parse) at line 2, column 20: Expected ':' and the message; found the end of the line
+  2 |   Alice->>Bob hello
+    |                    ^
+
+inputs/mistake-5-code-fence.mmd: fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detected)
+
+error MF1001 (parse) at line 1, column 1: Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found '```mermaid'
+  1 | ```mermaid
+    | ^^^^^^^^^^
+  hint: Remove the Markdown code fence line '```mermaid' and the closing '```'; the source starts with the diagram type, here 'flowchart TD'
+
+inputs/mistake-6-misspelt-type.mmd: fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detected)
+
+error MF1001 (parse) at line 1, column 1: Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'flowchar TD'
+  1 | flowchar TD
+    | ^^^^^^^^^^^
+  hint: Did you mean 'flowchart'? Write the first line as 'flowchart TD'
+
+inputs/mistake-7-init-not-json.mmd: draws: the phone draws it; Mermaid 12.2.0 accepts it (flowchart-v2)
+
+info MF2008 (parse) at line 1, column 1: The directive is not valid JSON, so Mermaid ignores every init directive
+  1 | %%{init: {"theme": dark}}%%
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+inputs/mistake-8-smart-quotes.mmd: fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1003 (parse) at line 2, column 10: Expected ']', found '('
+  2 |   A[“foo (bar)”] --> B
+    |          ^
+  hint: Use straight double quotes (") around the label; “ and ” are text to Mermaid, not quotes: A["foo (bar)"] --> B

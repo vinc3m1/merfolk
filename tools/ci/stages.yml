@@ -255,6 +255,13 @@ rules:
     jobs: [xfuzz, core_swift]
     families: none
 
+  # The merfolk check command line and the cases both command lines run (docs/design/2026-11-29-validation.md):
+  # the Kotlin core job checks merfolk-cli, and swift build and swift test build and test MerfolkCLI.
+  - name: the command line
+    paths: ["kotlin/merfolk-cli/**", "swift/CLI/**", "swift/Tests/MerfolkCLITests/**", "conformance/cli/**"]
+    jobs: [core_kotlin, core_swift]
+    families: none
+
   # Built by the core jobs (Kotlin's check compiles the bench; swift build builds every target).
   - name: bench and the Pele differential runner
     paths: ["kotlin/merfolk-core/src/bench/**", "swift/Bench/**", "swift/PeleDiff/**"]

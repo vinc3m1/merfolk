@@ -1,0 +1,10 @@
+check
+--json
+inputs/mistake-1-label-parens.mmd
+inputs/mistake-2-end-as-id.mmd
+inputs/mistake-3-subgraph-without-end.mmd
+inputs/mistake-4-message-without-colon.mmd
+inputs/mistake-5-code-fence.mmd
+inputs/mistake-6-misspelt-type.mmd
+inputs/mistake-7-init-not-json.mmd
+inputs/mistake-8-smart-quotes.mmd

@@ -1,0 +1,5 @@
+check
+--json
+inputs/valid-flowchart.mmd
+inputs/valid-sequence.mmd
+inputs/valid-pie.mmd

@@ -330,3 +330,25 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
+
+## Kotlin standard library and JetBrains annotations (the command-line jar only)
+
+- Source: https://github.com/JetBrains/kotlin (`org.jetbrains.kotlin:kotlin-stdlib`) and https://github.com/JetBrains/java-annotations (`org.jetbrains:annotations` 13.0, which the standard library depends on)
+- Used for: nothing is ported from them. The `merfolk check` jar (`kotlin/merfolk-cli`, `./gradlew :merfolk-cli:cliJar`) bundles both, unchanged, so it runs with `java -jar` alone; the published libraries do not bundle them, they depend on them. The jar carries this file and merfolk's licences in `META-INF/merfolk/`.
+- License: Apache-2.0, the same text as [LICENSE-APACHE](LICENSE-APACHE)
+
+```
+Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```

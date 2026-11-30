@@ -1,0 +1,1 @@
+merfolk: inputs/latin1.mmd: is not UTF-8 text

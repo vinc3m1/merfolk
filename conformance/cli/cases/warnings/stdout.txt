@@ -1,0 +1,6 @@
+inputs/closing-fence.mmd: draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 accepts it (flowchart-v2)
+
+warning MF5001 (parse) at line 3, column 1: The Markdown code fence '```' is drawn as a node labelled '```'
+  3 | ```
+    | ^^^
+  hint: Remove the code fence line: it is Markdown, not part of the diagram

@@ -1,0 +1,4 @@
+check
+--strict
+inputs/mistake-3-subgraph-without-end.mmd
+inputs/mistake-7-init-not-json.mmd

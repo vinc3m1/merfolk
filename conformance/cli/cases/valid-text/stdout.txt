@@ -1,0 +1,5 @@
+inputs/valid-flowchart.mmd: draws: the phone draws it; Mermaid 12.2.0 accepts it (flowchart-v2)
+
+inputs/valid-sequence.mmd: draws: the phone draws it; Mermaid 12.2.0 accepts it (sequence)
+
+inputs/valid-pie.mmd: draws: the phone draws it; Mermaid 12.2.0 accepts it (pie)

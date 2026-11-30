@@ -133,10 +133,11 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
       # merfolk-core's unit and conformance tests (the corpus scoped by MERFOLK_FAMILIES), its public
-      # API dump (./gradlew updateKotlinAbi rewrites it), the bench compiled; and the Jazzer fuzz
-      # harness compiled so it does not rot (tools/fuzz/README.md).
+      # API dump (./gradlew updateKotlinAbi rewrites it), the bench compiled; the Jazzer fuzz harness
+      # compiled so it does not rot (tools/fuzz/README.md); and the merfolk check command line, its
+      # shared cases in conformance/cli/ and its self-contained jar.
       - name: Check
-        run: ./gradlew :merfolk-core:check :merfolk-core:compileFuzzKotlin --console=plain
+        run: ./gradlew :merfolk-core:check :merfolk-core:compileFuzzKotlin :merfolk-cli:check :merfolk-cli:cliJar --console=plain
 
       # The regenerator must write back exactly the corpus that is committed (tools/ci/regen-clean.sh).
       - name: The Kotlin regenerator leaves the corpus unchanged

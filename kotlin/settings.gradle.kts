@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 rootProject.name = "merfolk"
 
 include(":merfolk-core")
+include(":merfolk-cli")
 include(":merfolk-android")
 include(":merfolk-compose")
 include(":demo")

@@ -185,6 +185,18 @@ enum Samples {
             """
     )
 
+    /// Other content as wide as `wide`, for `-swapOnDrag`: it replaces `wide` under a finger.
+    static let wideNext = Sample(
+        id: "wide", title: wide.title,
+        source: """
+            flowchart LR
+              P[Plan the work] --> Q[Split it up] --> R{Estimate fits?}
+              R -->|yes| S[Start the sprint] --> T([Demo the result]) --> U[Ask for feedback]
+              R -->|no| V(Cut the scope) --> Q
+              U --> W((Next))
+            """
+    )
+
     /// The long list screen: 30 diagrams, every sample in turn, each one a distinct source.
     static let list: [Sample] = (0..<30).map { i in
         let pool = all + [wide]

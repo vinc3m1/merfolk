@@ -27,7 +27,8 @@ struct DemoApp: App {
 /// `-screen list` (the long list of 30 diagrams instead of the samples), `-screen hosts -host <host>` (30
 /// diagrams in another list host: HostLists.swift), `-adaptation asAuthored`
 /// (lay every diagram out as authored; by default they adapt to the width), `-slowMainMs <n>` (keep the
-/// main thread busy, as on a slow machine).
+/// main thread busy, as on a slow machine), `-swapOnDrag YES` (the UIKit wide sample shows other
+/// content 0.3 s into the first drag on it, under the finger).
 enum DemoSettings {
     static var showsList: Bool { UserDefaults.standard.string(forKey: "screen") == "list" }
 
@@ -53,6 +54,9 @@ enum DemoSettings {
     /// Milliseconds the main thread is kept busy out of every one and a half times as many: a stand-in
     /// for a slow machine (the CI runners). 0, the default, for none.
     static var slowMainMs: Int { UserDefaults.standard.integer(forKey: "slowMainMs") }
+
+    /// The UIKit wide sample's source changes to `Samples.wideNext` 0.3 s into the first drag on it.
+    static var swapOnDrag: Bool { UserDefaults.standard.bool(forKey: "swapOnDrag") }
 
     static var adaptation: MermaidAdaptation {
         switch UserDefaults.standard.string(forKey: "adaptation") {

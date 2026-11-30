@@ -492,6 +492,19 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         return true
     }
 
+    /// New content, or none, under a finger, or other gestures: what is left of the touch does nothing
+    /// (as on Android). Turning a recognizer off and on again cancels what it was recognizing, and it
+    /// takes none of the touches already down, so the rest of the touch neither pans, zooms nor taps,
+    /// and a pulled edge springs back; the next finger down starts afresh. Only recognizers with a
+    /// touch: a fling already under way is not a touch.
+    func loseGesture() {
+        let recognizers: [UIGestureRecognizer?] = [scrollView.panGestureRecognizer, scrollView.pinchGestureRecognizer, tap, doubleTap, longPress]
+        for case let r? in recognizers where r.isEnabled && (r.numberOfTouches > 0 || r.state == .began || r.state == .changed) {
+            r.isEnabled = false
+            r.isEnabled = true
+        }
+    }
+
     /// Back to the initial fit: the rest scale, centred on the first node.
     func reset(animated: Bool) {
         forgetTransform(dropPending: true)

@@ -57,6 +57,35 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         app.descendants(matching: .any)["diagram:\(key)"].firstMatch
     }
 
+    /// New content under a finger, as on Android: the rest of the drag does nothing to the new diagram,
+    /// which stays at its initial fit until the next drag. The demo gives the wide sample other content
+    /// 0.3 s into the drag (`-swapOnDrag`), which goes on for about 3 s more.
+    @MainActor
+    func testTheRestOfADragDoesNotPanNewContent() throws {
+        let app = launch(["-variant", "uikit", "-sample", "wide", "-swapOnDrag", "YES"])
+        let zoom = app.staticTexts["zoom:uikit:wide"]
+        XCTAssertTrue(wait(zoom, label: "label BEGINSWITH 'scale'", []), "no viewport: \(zoom.label)")
+        let rest = try XCTUnwrap(viewport(zoom.label), zoom.label)
+        XCTAssertEqual(rest.x, 0)
+        let view = diagram(app, "uikit:wide")
+        XCTAssertTrue(view.waitForExistence(timeout: 5))
+        let frame = view.frame
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: frame.maxX - 20, dy: frame.midY))
+        let end = origin.withOffset(CGVector(dx: frame.minX + 20, dy: frame.midY))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: XCUIGestureVelocity(100), thenHoldForDuration: 0.3)
+        XCTAssertTrue(app.descendants(matching: .any)["node:W"].waitForExistence(timeout: 10), "no new content")
+        sleep(1)
+        let after = try XCTUnwrap(viewport(zoom.label), zoom.label)
+        shoot(app, "uikit-wide-new-content-after-drag")
+        XCTAssertEqual(after.x, 0, "the rest of the drag panned the new diagram: \(zoom.label)")
+        XCTAssertEqual(after.scale, rest.scale, accuracy: 0.001, "the new diagram rests at its initial fit")
+        // The next drag pans it.
+        view.swipeLeft()
+        XCTAssertTrue(wait(zoom, label: "NOT (label CONTAINS ' x 0 ')", []), "a new drag did not pan: \(zoom.label)")
+        app.terminate()
+    }
+
     /// The SwiftUI sample's buttons zoom and reset through its MermaidViewportState, with no new layout.
     @MainActor
     func testTheSwiftUIViewportStateZoomsAndResetsFromCode() throws {

@@ -135,6 +135,10 @@ public final class MermaidUIView: UIView {
         didSet {
             guard zoom != oldValue else { return }
             if zoom.returnsToFit(from: oldValue) { diagramTransform.forgetTransform(dropPending: false) }
+            // Other gestures: a finger down does nothing more.
+            if zoom.fit != oldValue.fit || zoom.gestures != oldValue.gestures || zoom.pan != oldValue.pan || zoom.doubleTap != oldValue.doubleTap {
+                diagramTransform.loseGesture()
+            }
             zoomOptionsChanged()
             // An adaptive layout is planned for the text size too.
             if zoom.minTextSize != oldValue.minTextSize && options.adaptation == .adaptive { submit() }
@@ -549,6 +553,8 @@ public final class MermaidUIView: UIView {
         let d = newState.diagram
         var sizeChanged = d == nil || oldDiagram == nil || d?.width != oldDiagram?.width || d?.height != oldDiagram?.height
         if case .placeholder(let a) = oldState, case .placeholder(let b) = newState, a == b { sizeChanged = false }
+        // No diagram: a finger still down was on the last one.
+        if d == nil { diagramTransform.loseGesture() }
         updateAccessibility()
         if sizeChanged {
             invalidateIntrinsicContentSize()
@@ -1295,6 +1301,8 @@ extension MermaidUIView: MermaidRenderLoopHost {
         // content is not new content for a zoom set before it.
         if loop.source.isEmpty && loop.contentID == nil && loop.givenDiagram == nil { return }
         diagramTransform.contentChanged()
+        // A finger still down was on the last content: the rest of its gesture does nothing.
+        diagramTransform.loseGesture()
     }
 }
 #endif

@@ -97,6 +97,7 @@ final class SamplesViewController: UIViewController {
             diagram.options.now = Samples.ganttNow
             subscriptions.append(model.$adaptation.dropFirst().sink { diagram.options.adaptation = $0 })
             diagram.setSource(sample.source)
+            if sample.id == "wide" && DemoSettings.swapOnDrag { swapOnDrag(diagram) }
             stack.addArrangedSubview(diagram)
             stack.setCustomSpacing(16, after: diagram)
         }
@@ -113,6 +114,18 @@ final class SamplesViewController: UIViewController {
             }
         })
     }
+
+    /// Watches drags on `diagram` beside its own pan, without taking any: 0.3 s into the first, with
+    /// the finger still down, the diagram gets other content (`-swapOnDrag`, for the UI tests).
+    private func swapOnDrag(_ diagram: MermaidUIView) {
+        let watcher = DragWatcher { [weak diagram] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { diagram?.setSource(Samples.wideNext.source) }
+        }
+        dragWatcher = watcher
+        diagram.addGestureRecognizer(watcher.recognizer)
+    }
+
+    private var dragWatcher: DragWatcher?
 
     /// Where a diagram settled after the last pan or zoom, for the UI tests.
     static func zoomLabel(_ key: String) -> UILabel {
@@ -175,5 +188,31 @@ final class SamplesViewController: UIViewController {
             diagram.setSource(text, isComplete: complete)
         })
         subscriptions.append(model.$streamChecks.sink { checks in check.text = checks["uikit"] ?? "" })
+    }
+}
+
+/// A pan recognizer that only watches: it recognizes beside every other and cancels no touches, and
+/// calls `began` once, when the first drag begins.
+private final class DragWatcher: NSObject, UIGestureRecognizerDelegate {
+    let recognizer = UIPanGestureRecognizer()
+    private var began: (() -> Void)?
+
+    init(began: @escaping () -> Void) {
+        self.began = began
+        super.init()
+        recognizer.cancelsTouchesInView = false
+        recognizer.delaysTouchesEnded = false
+        recognizer.delegate = self
+        recognizer.addTarget(self, action: #selector(moved(_:)))
+    }
+
+    @objc private func moved(_ recognizer: UIPanGestureRecognizer) {
+        guard recognizer.state == .began, let began else { return }
+        self.began = nil
+        began()
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        true
     }
 }

@@ -565,7 +565,7 @@ only two fingers pan ("Two fingers").
   ends the gesture as for new content (below), holding the parent back; Compose uses a detector of its
   own (`detectTapGestures`' long press ignores the slop and a second finger) that consumes the rest of
   the touch, which cancels the tap, the drags and the list.
-- **New content under a finger** (both views): when the content changes while a finger is
+- **New content under a finger** (both views, and iOS): when the content changes while a finger is
   down (a new content id, a source that does not continue the last, a given diagram from other
   content, `clear()`, or the diagram gone to a placeholder or an error), a new fit, or new
   `gestures`, `pan` or `doubleTap`, the rest of that gesture does nothing: no pan, zoom, fling or
@@ -574,7 +574,7 @@ only two fingers pan ("Two fingers").
   down. A stream of the same content that grows keeps the gesture. In the View the gesture is one
   value (`Gesture` in `MermaidView`: idle, pending inside the touch slop, pan, the parent's, pinch,
   double tap, lost) with one place that ends it; Compose consumes the rest of the touch, as after a
-  long press.
+  long press; iOS turns its recognizers off and on again, which cancels what they were recognizing.
 
 ### Accessibility
 

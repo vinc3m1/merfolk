@@ -36,7 +36,7 @@ enum RequirementFamily: DiagramFamily {
 
     /// `Merfolk.scene` for `model`. Under `LayoutPolicy.adaptive`, a diagram running across that does not
     /// fit `viewport` at readable size is drawn running down instead when that is narrower; after that
-    /// (`prior`) the turn is kept.
+    /// (`prior`) it stays turned or turns back by `FlipPolicy`'s rule.
     static func scene(
         _ model: RequirementModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
@@ -59,6 +59,9 @@ enum RequirementFamily: DiagramFamily {
         for k in model.relationships.indices where k < drawn.edgeOf.count && drawn.edgeOf[k] >= 0 { ids.append(model.relationships[k].elementId) }
         return ids
     }
+
+    /// A diagram running across (LR, RL).
+    static func canFlip(_ model: RequirementModel) -> Bool { model.direction == .lr || model.direction == .rl }
 
     /// `model` drawn in `direction`, for the streaming session's direction hold.
     static func withDirection(_ model: RequirementModel, _ direction: FlowDirection) -> RequirementModel {

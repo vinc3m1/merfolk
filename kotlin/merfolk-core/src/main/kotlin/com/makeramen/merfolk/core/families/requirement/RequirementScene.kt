@@ -32,8 +32,8 @@ import kotlin.math.abs
 //
 // Adaptive, for a bounded width the diagram does not fit at readable size: a diagram running across is
 // drawn running down instead when that is narrower (Adaptations.FLIP_DIRECTION; after that, [prior]
-// keeps the turn); then, if it still does not fit, the names and fields wrap at the width class less
-// 60 (Adaptations.WRAP_LABELS).
+// keeps the turn or turns back by FlipPolicy's rule); then, if it still does not fit, the names and
+// fields wrap at the width class less 60 (Adaptations.WRAP_LABELS).
 
 internal object RequirementScene {
     // requirementBox's padding and the gap under the name.
@@ -275,17 +275,18 @@ internal object RequirementScene {
         try {
             val budget = viewport.budget(theme.metrics.fontSize)
             val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY
-            val across = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
+            val flip = FlipPolicy.of(adaptive && RequirementFamily.canFlip(model), budget, viewport.streaming, prior)
             val turned = if (model.direction == FlowDirection.RL) FlowDirection.BT else FlowDirection.TB
             val adaptations = ArrayList<String>()
             var decision = AdaptationDecision.NONE
-            var best = attempt(if (adaptive && across && prior?.flipped == true) turned else model.direction, null)
+            // While a turn holds, across is not laid out at all.
+            var best = attempt(if (flip.holds) turned else model.direction, null)
             if (best.direction != model.direction) {
                 adaptations.add(Adaptations.FLIP_DIRECTION)
                 decision = AdaptationDecision(true)
-            } else if (adaptive && across && best.layout.width > budget) {
+            } else if (flip.tries(best.layout.width)) {
                 val other = attempt(turned, null)
-                if (other.layout.width < best.layout.width) {
+                if (flip.narrower(other.layout.width, best.layout.width)) {
                     best = other
                     adaptations.add(Adaptations.FLIP_DIRECTION)
                     decision = AdaptationDecision(true)

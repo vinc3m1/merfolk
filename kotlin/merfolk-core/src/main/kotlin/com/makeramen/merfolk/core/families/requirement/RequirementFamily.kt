@@ -37,7 +37,7 @@ internal object RequirementFamily : DiagramFamily<RequirementModel> {
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a diagram running across that does not
      * fit [viewport] at readable size is drawn running down instead when that is narrower; after that
-     * ([prior]) the turn is kept.
+     * ([prior]) it stays turned or turns back by [FlipPolicy]'s rule.
      */
     override fun scene(
         model: RequirementModel,
@@ -66,6 +66,9 @@ internal object RequirementFamily : DiagramFamily<RequirementModel> {
         for (k in model.relationships.indices) if (drawn.edgeOf[k] >= 0) ids.add(model.relationships[k].elementId)
         return ids
     }
+
+    /** A diagram running across (LR, RL). */
+    override fun canFlip(model: RequirementModel): Boolean = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     override fun withDirection(model: RequirementModel, direction: FlowDirection): RequirementModel = RequirementModel(

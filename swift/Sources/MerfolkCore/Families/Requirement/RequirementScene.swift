@@ -26,8 +26,8 @@
 //
 // Adaptive, for a bounded width the diagram does not fit at readable size: a diagram running across is
 // drawn running down instead when that is narrower (Adaptations.flipDirection; after that, `prior`
-// keeps the turn); then, if it still does not fit, the names and fields wrap at the width class less
-// 60 (Adaptations.wrapLabels).
+// keeps the turn or turns back by FlipPolicy's rule); then, if it still does not fit, the names and
+// fields wrap at the width class less 60 (Adaptations.wrapLabels).
 
 enum RequirementScene {
     // requirementBox's padding and the gap under the name.
@@ -293,17 +293,18 @@ enum RequirementScene {
         do {
             let budget = viewport.budget(theme.metrics.fontSize)
             let adaptive = policy == .adaptive && budget != Double.infinity
-            let across = model.direction == .lr || model.direction == .rl
+            let flip = FlipPolicy.of(canFlip: adaptive && RequirementFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
             let turned: FlowDirection = model.direction == .rl ? .bt : .tb
             var adaptations: [String] = []
             var decision = AdaptationDecision.none
-            var best = try attempt(adaptive && across && prior?.flipped == true ? turned : model.direction, nil)
+            // While a turn holds, across is not laid out at all.
+            var best = try attempt(flip.holds ? turned : model.direction, nil)
             if best.direction != model.direction {
                 adaptations.append(Adaptations.flipDirection)
                 decision = AdaptationDecision(flipped: true)
-            } else if adaptive && across && best.layout.width > budget {
+            } else if flip.tries(best.layout.width) {
                 let other = try attempt(turned, nil)
-                if other.layout.width < best.layout.width {
+                if flip.narrower(other.layout.width, best.layout.width) {
                     best = other
                     adaptations.append(Adaptations.flipDirection)
                     decision = AdaptationDecision(flipped: true)

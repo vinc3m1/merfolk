@@ -1,6 +1,6 @@
 # Markwon (Android Views)
 
-[Markwon](https://github.com/noties/Markwon) draws Markdown into a `TextView`, which cannot hold a view. So the message is split at its mermaid fences ([the splitter](README.md#splitting-a-message-at-its-mermaid-fences)), Markwon draws each text part into a `TextView`, and each diagram is a `MermaidView`, in a vertical `LinearLayout`.
+[Markwon](https://github.com/noties/Markwon) draws Markdown into a `TextView`, which cannot hold a view. So the message is split with merfolk's `MermaidMarkdown.split` ([how](README.md#splitting-a-message-at-its-mermaid-fences)), Markwon draws each text part into a `TextView`, and each diagram is a `MermaidView`, in a vertical `LinearLayout`.
 
 ```kotlin
 dependencies {
@@ -17,6 +17,10 @@ import android.util.AttributeSet
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.core.MarkdownPart
+import com.makeramen.merfolk.core.MermaidMarkdown
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import io.noties.markwon.Markwon
 
 /**
@@ -33,7 +37,10 @@ class MarkwonMessageView @JvmOverloads constructor(
     private var messageId: Any? = null
 
     /** Called when a diagram element is tapped; see "Opening a tapped link" in the README. */
-    var onDiagramTap: ((com.makeramen.merfolk.core.MermaidTapEvent) -> Unit)? = null
+    var onDiagramTap: ((MermaidTapEvent) -> Unit)? = null
+
+    /** The diagrams' colours and fonts, such as your theme's (README, "Theming"). */
+    var diagramStyle: MermaidStyle = MermaidStyle()
 
     init {
         orientation = VERTICAL
@@ -44,7 +51,7 @@ class MarkwonMessageView @JvmOverloads constructor(
             removeAllViews()
             this.messageId = messageId
         }
-        val parts = splitMermaid(markdown, isComplete)
+        val parts = MermaidMarkdown.split(markdown, isComplete)
         parts.forEachIndexed { index, part ->
             when (part) {
                 is MarkdownPart.Text -> {
@@ -55,7 +62,9 @@ class MarkwonMessageView @JvmOverloads constructor(
                     val view = childAt<MermaidView>(index) {
                         MermaidView(context).apply { onTap = { event -> onDiagramTap?.invoke(event) } }
                     }
-                    view.setSource(part.source, isComplete = part.isComplete)
+                    view.style = diagramStyle
+                    // The content id: this message's, and the diagram's place in it.
+                    view.setSource(part.source, part.isComplete, contentId = "$messageId-${part.index}")
                 }
             }
         }
@@ -85,4 +94,4 @@ message.setMessage(reply.id, reply.textSoFar, isComplete = reply.isDone)
 
 In a `RecyclerView`, call `setMessage` from `onBindViewHolder`: the message id makes a reused row start from fresh views.
 
-Checked to compile on 2026-11-27 with Markwon 4.6.2 (Markwon's last release, 2021).
+Checked to compile on 2026-11-27 with Markwon 4.6.2 (Markwon's last release, 2021), before the move to `MermaidMarkdown.split` (see [the recipes' README](README.md)).

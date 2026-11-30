@@ -178,7 +178,7 @@ MermaidView(message.text, isComplete: message.done, contentID: message.id)     /
 view.setSource(message.text, isComplete: message.done, contentID: message.id)  // MermaidUIView
 ```
 
-To draw the ```` ```mermaid ```` fences of a Markdown message, see the [recipes](docs/recipes/) for Markwon, compose-markdown, MarkdownUI, Textual and Down.
+To draw the ```` ```mermaid ```` fences of a streamed Markdown message, split it with `MermaidMarkdown.split(text, isComplete)` in the core: Markdown text for your Markdown library, and for each fence its source, whether it has closed (its own `isComplete`), and an `index` that, with the message's id, is the view's content id. It reads fences as CommonMark does, in list items and block quotes too, and holds back a half-typed fence line ([design](docs/design/2026-11-30-markdown-fences.md)). The [recipes](docs/recipes/) show it with Markwon, mikepenz's multiplatform-markdown-renderer, MarkdownUI, Textual and Down.
 
 ### Opening a tapped link safely
 

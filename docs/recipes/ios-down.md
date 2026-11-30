@@ -1,6 +1,6 @@
 # Down (UIKit)
 
-[Down](https://github.com/johnxnguyen/Down) renders Markdown to an `NSAttributedString`, which cannot hold a view. So the message is split at its mermaid fences ([the splitter](README.md#splitting-a-message-at-its-mermaid-fences)), Down draws each text part into a `UITextView`, and each diagram is a `MermaidUIView`, in a vertical `UIStackView`.
+[Down](https://github.com/johnxnguyen/Down) renders Markdown to an `NSAttributedString`, which cannot hold a view. So the message is split with merfolk's `MermaidMarkdown.split` ([how](README.md#splitting-a-message-at-its-mermaid-fences)), Down draws each text part into a `UITextView`, and each diagram is a `MermaidUIView`, in a vertical `UIStackView`.
 
 ```swift
 .package(url: "https://github.com/johnxnguyen/Down", from: "0.11.0"),
@@ -21,6 +21,8 @@ final class DownMessageView: UIStackView {
     private var messageID: AnyHashable?
     /// Called when a diagram element is tapped; see "Opening a tapped link safely" in the README.
     var onDiagramTap: ((MermaidTapEvent) -> Void)?
+    /// The diagrams' colours and fonts, such as your theme's (README, "Theming").
+    var diagramStyle = MermaidStyle()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -37,7 +39,7 @@ final class DownMessageView: UIStackView {
             arrangedSubviews.forEach { $0.removeFromSuperview() }
             messageID = id
         }
-        let parts = splitMermaid(markdown, messageIsComplete: isComplete)
+        let parts = MermaidMarkdown.split(markdown, isComplete: isComplete)
         for (index, part) in parts.enumerated() {
             switch part {
             case .text(let text):
@@ -49,14 +51,16 @@ final class DownMessageView: UIStackView {
                     return textView
                 }
                 // Down renders through WebKit's HTML import: on the main thread, as here.
-                view.attributedText = (try? Down(markdownString: text).toAttributedString()) ?? NSAttributedString(string: text)
-            case .diagram(let source, let complete):
+                view.attributedText = (try? Down(markdownString: text.markdown).toAttributedString()) ?? NSAttributedString(string: text.markdown)
+            case .diagram(let diagram):
                 let view = arranged(at: index) { () -> MermaidUIView in
-                    let diagram = MermaidUIView()
-                    diagram.onTap = { [weak self] event in self?.onDiagramTap?(event) }
-                    return diagram
+                    let mermaidView = MermaidUIView()
+                    mermaidView.onTap = { [weak self] event in self?.onDiagramTap?(event) }
+                    return mermaidView
                 }
-                view.setSource(source, isComplete: complete)
+                view.style = diagramStyle
+                // The content id: this message's, and the diagram's place in it.
+                view.setSource(diagram.source, isComplete: diagram.isComplete, contentID: "\(id)-\(diagram.index)")
             }
         }
         while arrangedSubviews.count > parts.count {
@@ -90,4 +94,4 @@ message.setMessage(id: reply.id, markdown: reply.textSoFar, isComplete: reply.is
 
 Down and MarkdownUI each bring their own copy of the cmark parser and cannot be built into the same target.
 
-Checked to compile on 2026-11-27 with Down 0.11.0.
+Checked to compile on 2026-11-27 with Down 0.11.0, before the move to `MermaidMarkdown.split` (see [the recipes' README](README.md)).

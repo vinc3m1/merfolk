@@ -4,21 +4,68 @@ How to draw the ```` ```mermaid ```` fences of a Markdown message with merfolk, 
 
 | Platform | Markdown library | Recipe | How |
 |---|---|---|---|
-| Android Views | [Markwon](https://github.com/noties/Markwon) | [android-markwon.md](android-markwon.md) | split the message at its mermaid fences; Markwon draws the text, `MermaidView` the diagrams |
-| Jetpack Compose | [multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) (mikepenz) | [android-compose-markdown.md](android-compose-markdown.md) | replace its code fence component for `mermaid` fences |
-| SwiftUI | [MarkdownUI](https://github.com/gonzalezreal/swift-markdown-ui) | [ios-markdownui.md](ios-markdownui.md) | a code block style that draws `mermaid` blocks |
-| SwiftUI | [Textual](https://github.com/gonzalezreal/textual) | [ios-textual.md](ios-textual.md) | split the message; Textual draws the text, `MermaidView` the diagrams |
-| UIKit | [Down](https://github.com/johnxnguyen/Down) | [ios-down.md](ios-down.md) | split the message; Down draws the text, `MermaidUIView` the diagrams |
+| Android Views | [Markwon](https://github.com/noties/Markwon) | [android-markwon.md](android-markwon.md) | Markwon draws the text parts, `MermaidView` the diagrams, in a `LinearLayout` |
+| Jetpack Compose | [multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) (mikepenz) | [android-compose-markdown.md](android-compose-markdown.md) | `Markdown()` draws the text parts, `Mermaid()` the diagrams, in a `Column` |
+| SwiftUI | [MarkdownUI](https://github.com/gonzalezreal/swift-markdown-ui) | [ios-markdownui.md](ios-markdownui.md) | `Markdown` draws the text parts, `MermaidView` the diagrams, in a `VStack` |
+| SwiftUI | [Textual](https://github.com/gonzalezreal/textual) | [ios-textual.md](ios-textual.md) | `StructuredText` draws the text parts, `MermaidView` the diagrams, in a `VStack` |
+| UIKit | [Down](https://github.com/johnxnguyen/Down) | [ios-down.md](ios-down.md) | Down draws the text parts into `UITextView`s, `MermaidUIView` the diagrams, in a `UIStackView` |
 
-Checked to compile on 2026-11-27, against merfolk at that day's main, in throwaway apps outside this repository: Markwon 4.6.2 and multiplatform-markdown-renderer 0.46.0 (Android Gradle plugin 9.5.1), MarkdownUI 2.4.1, Textual 0.5.0 and Down 0.11.0 (Xcode 27.2, iOS Simulator). The splitters below were also run on a handful of cases (a complete message, an open fence while streaming, a half-typed fence, a longer tilde fence, another language's fence).
+Every recipe splits the message with merfolk's `MermaidMarkdown.split` (below). The recipes were checked to compile on 2026-11-27, in throwaway apps outside this repository, against Markwon 4.6.2 and multiplatform-markdown-renderer 0.46.0 (Android Gradle plugin 9.5.1), MarkdownUI 2.4.1, Textual 0.5.0 and Down 0.11.0 (Xcode 27.2, iOS Simulator), with the copy-paste splitter they had then. On 2026-11-30 they moved to `MermaidMarkdown.split` and gained content ids and a style. That day the Markwon, Compose, MarkdownUI and Down recipes were compiled once more with the Markdown library's view swapped for a plain one (`TextView`, `BasicText`, `Text`, `NSAttributedString`), in a debug build of merfolk's Android modules and an iOS Simulator build of its Swift package, but not against the libraries themselves. CI builds none of the recipes; the loop over the parts and the diagnostic mapping below are compiled and run by the core tests (`RecipeSnippetTest` in Kotlin, `RecipeSnippetTests` in Swift).
+
+## Splitting a message at its mermaid fences
+
+`MermaidMarkdown.split`, in merfolk's core, cuts a message into Markdown text and mermaid fences as CommonMark reads them ([design](../design/2026-11-30-markdown-fences.md)):
+
+- backtick and tilde fences; `mermaid` in any case, perhaps with more words after it;
+- a longer outer fence holds shorter ones, so a ```` ```mermaid ```` example inside a ```` ````markdown ```` fence stays text;
+- fences in list items and block quotes, with the item's indentation and the `>` taken off the diagram's source;
+- `\n`, `\r\n` or `\r` line endings.
+
+```kotlin
+import com.makeramen.merfolk.core.MarkdownPart
+import com.makeramen.merfolk.core.MermaidMarkdown
+
+for (part in MermaidMarkdown.split(message.text, isComplete = message.isDone)) {
+    when (part) {
+        is MarkdownPart.Text -> showMarkdown(part.markdown)
+        is MarkdownPart.Diagram -> showDiagram(part.source, part.isComplete, contentId = "${message.id}-${part.index}")
+    }
+}
+```
+
+```swift
+import MerfolkCore
+
+for part in MermaidMarkdown.split(message.text, isComplete: message.isDone) {
+    switch part {
+    case .text(let text): showMarkdown(text.markdown)
+    case .diagram(let diagram): showDiagram(diagram.source, diagram.isComplete, contentID: "\(message.id)-\(diagram.index)")
+    }
+}
+```
+
+- A diagram's `isComplete` is its own: true once its fence has closed, so it finishes, and shows its errors, before the message does.
+- `index` is the diagram's place among the message's diagrams, 0 for the first, and does not change as the message grows. With the message's id it is the view's content id: a recycled row never shows another message's diagram, and a diagram's zoom stays with it.
+- Text that is only white space is left out. After a diagram in a list item, the item's next lines lose its indentation, so a paragraph indented four columns is not drawn as code.
+
+### Errors in the message
+
+A part's `range` is where it is in the message. A diagram's `messageRange` maps a diagnostic's range in its source (from `Merfolk().validate(diagram.source)`, or a view's failure) to the same place in the message, line and column included, through the list indentation and `>` the source lost:
+
+```kotlin
+for (d in Merfolk().validate(diagram.source).diagnostics) {
+    val at = diagram.messageRange(d.range)
+    println("${d.code} at line ${at.startLine}, column ${at.startColumn}: ${d.message}")
+}
+```
 
 ## Streaming
 
 Every recipe takes the whole message so far and whether it is complete, as merfolk's views do. A diagram is drawn statement by statement while its text arrives and errors are held until the end, so pass `isComplete` faithfully: false until the last token, then true once.
 
-Where a recipe splits the message itself (Markwon, Textual, Down), it also knows when one fence has closed, and finishes that diagram before the message ends. Where the Markdown library owns the parsing (compose-markdown, MarkdownUI), every diagram in the message stays incomplete until the message is: the drawing is the same, only errors wait longer.
+While the message streams, `split` gives an unclosed fence as a diagram that is not complete, and holds back a last line that is still being typed and could open or close a fence (```` ``` ````, ```` ```mer ````), so a half-typed fence never flashes as text or code. A diagram appears when its opening line ends, keeps its index, and only grows.
 
-Keep the diagram's view alive between updates (the recipes reuse views by position, or let Compose and SwiftUI keep them by structure), so each update continues the same stream instead of starting a new one. In a recycled list row, start from fresh views when the row is bound to a different message (the recipes take a message id for that).
+Keep each diagram's view alive between updates. The recipes reuse views by position (Markwon, Down) or key them by the part (Compose, SwiftUI), so each update continues the same stream instead of starting a new one. In a recycled list row, start from fresh views when the row is bound to a different message (the recipes take a message id for that).
 
 ## Taps and links
 
@@ -27,148 +74,3 @@ A tapped element's `click` link is data; see the README, "Opening a tapped link 
 ## Full screen
 
 A tap on a diagram's empty space can open it full screen with the viewers in merfolk's UI modules (`MermaidViewer` in Compose and SwiftUI, `MermaidViewerController`, `MermaidViewerDialog`); the README's "Full screen" shows the few lines, and every recipe's diagram view takes the same `onBackgroundTap`.
-
-## Splitting a message at its mermaid fences
-
-The splitter the Markwon, Textual and Down recipes share. It finds top-level fences only (a fence inside a list or a block quote stays in the text), and holds back a last line that may still become a fence, so a half-typed ```` ```merm ```` never flashes as text.
-
-**Kotlin**
-
-```kotlin
-package com.example.chat
-
-/** A piece of a Markdown message: Markdown text, or the source inside a ```mermaid fence. */
-sealed interface MarkdownPart {
-    class Text(val markdown: String) : MarkdownPart
-
-    /** [isComplete] is false while the fence is still open in a message that is still arriving. */
-    class Diagram(val source: String, val isComplete: Boolean) : MarkdownPart
-}
-
-private val fenceOpen = Regex("""^ {0,3}(`{3,}|~{3,})[ \t]*mermaid([ \t].*)?$""")
-
-/**
- * Splits [markdown] at its top-level ```mermaid (or ~~~mermaid) fences. Pass the whole message so
- * far each time, with [messageIsComplete] false while it is still arriving: a fence that is still
- * open is then an incomplete diagram, and a last line that may still become a fence is held back.
- * Fences inside lists or block quotes stay in the text.
- */
-fun splitMermaid(markdown: String, messageIsComplete: Boolean): List<MarkdownPart> {
-    val parts = ArrayList<MarkdownPart>()
-    val lines = markdown.split('\n')
-    val text = StringBuilder()
-    var i = 0
-    while (i < lines.size) {
-        val line = lines[i]
-        val open = fenceOpen.matchEntire(line)
-        if (open == null) {
-            val isLast = i == lines.size - 1
-            // A last line such as "``" or "```merm" may still become a fence: hold it back.
-            val mayOpen = isLast && !messageIsComplete && line.trimStart().let { it.startsWith("``") || it.startsWith("~~") }
-            if (!mayOpen) text.append(line).append(if (isLast) "" else "\n")
-            i++
-            continue
-        }
-        val fence = open.groupValues[1]
-        val close = Regex("^ {0,3}" + Regex.escape(fence.substring(0, 1)) + "{" + fence.length + ",}[ \t]*$")
-        val body = StringBuilder()
-        var closed = false
-        i++
-        while (i < lines.size) {
-            val l = lines[i++]
-            if (close.matches(l)) {
-                closed = true
-                break
-            }
-            // No line break after a last line that is still arriving: merfolk draws a statement
-            // only once its line has ended.
-            body.append(l)
-            if (i < lines.size) body.append('\n')
-        }
-        if (text.isNotBlank()) parts += MarkdownPart.Text(text.toString())
-        text.setLength(0)
-        parts += MarkdownPart.Diagram(body.toString(), isComplete = closed || messageIsComplete)
-    }
-    if (text.isNotBlank()) parts += MarkdownPart.Text(text.toString())
-    return parts
-}
-```
-
-**Swift**
-
-```swift
-import Foundation
-
-/// A piece of a Markdown message: Markdown text, or the source inside a ```mermaid fence.
-enum MarkdownPart: Equatable {
-    case text(String)
-    /// `isComplete` is false while the fence is still open in a message that is still arriving.
-    case diagram(source: String, isComplete: Bool)
-}
-
-/// Splits `markdown` at its top-level ```mermaid (or ~~~mermaid) fences. Pass the whole message so
-/// far each time, with `messageIsComplete` false while it is still arriving: a fence that is still
-/// open is then an incomplete diagram, and a last line that may still become a fence is held back.
-/// Fences inside lists or block quotes stay in the text.
-func splitMermaid(_ markdown: String, messageIsComplete: Bool) -> [MarkdownPart] {
-    var parts: [MarkdownPart] = []
-    let lines = markdown.components(separatedBy: "\n")
-    var text = ""
-    var i = 0
-    while i < lines.count {
-        let line = lines[i]
-        guard let fence = openingFence(line) else {
-            let isLast = i == lines.count - 1
-            // A last line such as "``" or "```merm" may still become a fence: hold it back.
-            let trimmed = line.drop(while: { $0 == " " })
-            let mayOpen = isLast && !messageIsComplete && (trimmed.hasPrefix("``") || trimmed.hasPrefix("~~"))
-            if !mayOpen { text += line + (isLast ? "" : "\n") }
-            i += 1
-            continue
-        }
-        var body = ""
-        var closed = false
-        i += 1
-        while i < lines.count {
-            let l = lines[i]
-            i += 1
-            if isClosingFence(l, fence) {
-                closed = true
-                break
-            }
-            // No line break after a last line that is still arriving: merfolk draws a statement
-            // only once its line has ended.
-            body += l
-            if i < lines.count { body += "\n" }
-        }
-        if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append(.text(text)) }
-        text = ""
-        parts.append(.diagram(source: body, isComplete: closed || messageIsComplete))
-    }
-    if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append(.text(text)) }
-    return parts
-}
-
-/// The fence (```` ``` ```` or `~~~`, three or more) that opens a mermaid block on `line`, or nil.
-private func openingFence(_ line: String) -> Substring? {
-    var rest = Substring(line)
-    let indent = rest.prefix(while: { $0 == " " }).count
-    guard indent <= 3 else { return nil }
-    rest = rest.dropFirst(indent)
-    guard let mark = rest.first, mark == "`" || mark == "~" else { return nil }
-    let fence = rest.prefix(while: { $0 == mark })
-    guard fence.count >= 3 else { return nil }
-    let info = rest.dropFirst(fence.count).trimmingCharacters(in: .whitespaces)
-    let word = info.split(separator: " ", maxSplits: 1).first.map(String.init) ?? ""
-    return word == "mermaid" ? fence : nil
-}
-
-private func isClosingFence(_ line: String, _ fence: Substring) -> Bool {
-    var rest = Substring(line)
-    let indent = rest.prefix(while: { $0 == " " }).count
-    guard indent <= 3, let mark = fence.first else { return false }
-    rest = rest.dropFirst(indent)
-    let run = rest.prefix(while: { $0 == mark })
-    return run.count >= fence.count && rest.dropFirst(run.count).allSatisfy { $0 == " " || $0 == "\t" }
-}
-```

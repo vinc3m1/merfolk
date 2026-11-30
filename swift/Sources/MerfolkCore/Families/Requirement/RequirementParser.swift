@@ -76,7 +76,7 @@ final class RequirementParser {
         enc = ClassEntityText(ctx.text)
         t = enc.text
         sourceEnd = t.count - 1
-        let held = MermaidLexing.heldWordEnd(ctx, ctx.virtualNewline)
+        let held = ctx.heldWordEnd()
         heldEnd = held
         var h = held - 1
         while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }

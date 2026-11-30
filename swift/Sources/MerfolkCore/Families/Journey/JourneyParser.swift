@@ -257,7 +257,7 @@ final class JourneyParser {
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastNewline = k
-        heldFrom = JourneyParser.heldStart(ctx.text, ctx.virtualNewline)
+        heldFrom = ctx.holdFrom(JourneyParser.heldStart(ctx.text, ctx.virtualNewline))
     }
 
     func parse() -> ParseResult {

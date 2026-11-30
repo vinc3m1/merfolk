@@ -107,7 +107,7 @@ final class ErParser {
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastNewline = k
-        let held = MermaidLexing.heldWordEnd(ctx, ctx.virtualNewline)
+        let held = ctx.heldWordEnd()
         heldEnd = held
         var h = held - 1
         while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }

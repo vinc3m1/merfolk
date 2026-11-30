@@ -46,7 +46,7 @@ final class QuadrantParser {
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastNewline = k
-        heldFrom = QuadrantParser.heldStart(ctx.text, ctx.virtualNewline)
+        heldFrom = ctx.holdFrom(QuadrantParser.heldStart(ctx.text, ctx.virtualNewline))
     }
 
     func parse() -> ParseResult {

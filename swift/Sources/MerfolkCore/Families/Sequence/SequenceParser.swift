@@ -217,6 +217,8 @@ final class SequenceParser {
                     take()
                     ctx.warning(SequenceParser.skippedText, "Mermaid skips '\(ctx.quote(raw(t)))' here", t.start, t.end)
                     ctx.addStatement(t.start, t.end, .skipped, t.end <= ctx.virtualNewline)
+                    // Complete with no separator: the next character may be one more.
+                    ctx.holdIfLast(t.end)
                 }
             case .end:
                 end(t)

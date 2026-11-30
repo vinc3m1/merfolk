@@ -17,6 +17,13 @@ enum CharClasses {
 
     static func isDigit(_ c: UInt16) -> Bool { c >= ch("0") && c <= ch("9") }
 
+    /// What ends a statement in some family: a line break (`\n`, `\r`, or JavaScript's `\u{2028}` and
+    /// `\u{2029}`), `;` or `}`. Text without one only completes a statement a parse holds
+    /// (`ParseResult.held`).
+    static func isStatementSeparator(_ c: UInt16) -> Bool {
+        c == ch("\n") || c == ch("\r") || c == ch(";") || c == ch("}") || c == 0x2028 || c == 0x2029
+    }
+
     /// A line terminator for JavaScript's `.`, which matches anything else.
     static func isDotLineEnd(_ c: UInt16) -> Bool { c == ch("\n") || c == ch("\r") || c == 0x2028 || c == 0x2029 }
 

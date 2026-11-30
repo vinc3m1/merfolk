@@ -66,7 +66,7 @@ enum Families {
         guard let model = result.model else { return result }
         let long = longLabels(model)
         if long.isEmpty { return result }
-        return ParseResult(model: model, diagnostics: result.diagnostics + long, statements: result.statements)
+        return ParseResult(model: model, diagnostics: result.diagnostics + long, statements: result.statements, held: result.held)
     }
 
     private static func parseFamily(_ text: String, _ mode: ParseMode, _ limits: Limits, _ control: Control) -> ParseResult? {

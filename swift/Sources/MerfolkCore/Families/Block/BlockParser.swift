@@ -119,6 +119,9 @@ final class BlockParser {
     private var blockCount = 0
 
     init(_ ctx: ParseContext) {
+        // Blocks on one line are separated by spaces (`a b`), so any later character may complete
+        // one: every parse is held.
+        ctx.held = true
         self.ctx = ctx
         enc = ClassEntityText(ctx.text)
         t = enc.text

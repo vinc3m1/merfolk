@@ -197,10 +197,18 @@ public struct ParseResult: Sendable, CustomStringConvertible {
     @_spi(Preview)
     public let statements: [StatementSpan]
 
-    init(model: DiagramModel?, diagnostics: [Diagnostic], statements: [StatementSpan]) {
+    /// True when more text on the source's last line, with no separator (no line break, `;` or `}`),
+    /// may complete a statement: a held word, an unclosed block, a statement the next token on its
+    /// line completes (block-beta's blocks, a state, a timeline's period), or a source that ends on a
+    /// blank line or a `{` (`ParseContext.endsHeld`). The streaming session then parses the next update
+    /// (`StreamingSession.isHeld`).
+    let held: Bool
+
+    init(model: DiagramModel?, diagnostics: [Diagnostic], statements: [StatementSpan], held: Bool = false) {
         self.model = model
         self.diagnostics = diagnostics
         self.statements = statements
+        self.held = held
     }
 
     /// True when some diagnostic is an error.

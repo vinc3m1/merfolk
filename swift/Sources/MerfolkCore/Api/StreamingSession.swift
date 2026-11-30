@@ -86,8 +86,9 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 ///   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
 ///   not guessed at, and so are its diagnostics.
 /// - **Nothing changed.** If the cut text equals the last request's, the step is ``StreamStep/unchanged``.
-///   Text appended with no `\n`, `\r`, `;` or `}`, and no character that could end an `end`, cannot
-///   complete a statement in any family, so it is answered without parsing.
+///   Text appended with no separator (`mayComplete`) is answered without parsing when the last parse
+///   was not held (`isHeld`): then no statement can complete before the next separator, so the parse
+///   would give the same answer.
 /// - **Subgraphs.** A `subgraph` line and the statements inside are drawn as they complete; the cluster
 ///   is drawn once its `end` is complete (until then the cut text has an unclosed subgraph, whose
 ///   warning is held back). Made-up `subGraph<n>` ids are numbered in closing order, which a stream
@@ -118,6 +119,11 @@ public final class StreamingSession {
     private var lastFinal = true
     private var heldDirection: FlowDirection?
 
+    /// True when `lastSource` was parsed, or answered without parsing from a text that was, and that
+    /// parse was not held (`isHeld`) and drew nothing past `current`'s text: then text appended without
+    /// a separator gets ``StreamStep/unchanged`` without parsing.
+    private var settled = false
+
     /// The last request returned, or nil before the first.
     public private(set) var current: StreamRequest?
 
@@ -146,6 +152,7 @@ public final class StreamingSession {
         lastFinal = true
         heldDirection = nil
         current = nil
+        settled = false
     }
 
     private func step(_ input: String, _ isComplete: Bool) -> StreamStep {
@@ -160,10 +167,11 @@ public final class StreamingSession {
         lastFinal = isComplete
         if newStream { heldDirection = nil }
 
-        if !isComplete, !newStream, fastPath, let previous, input.utf8.count > previous.utf8.count,
+        if !isComplete, !newStream, fastPath, settled, let previous, input.utf8.count > previous.utf8.count,
            previous.utf8.last != Self.cr8, Self.bytesStart(input, previous), !Self.mayComplete(input, previous.utf8.count) {
             return .unchanged
         }
+        settled = false
 
         if isComplete {
             let full = parse(input)
@@ -178,16 +186,26 @@ public final class StreamingSession {
         let visible = source.last == Self.cr ? source.checkedSlice(0, source.count - 1, fault: &fault) : source
         let full = parse(utf16String(visible))
         let cut = Self.cutEnd(full.statements)
+        // Whether text appended without a separator may be answered without parsing, once the
+        // request for this text is what `current` shows (or more, for a swallowed boundary).
+        let settles = source.last != Self.cr && !Self.isHeld(full, visible, cut)
         let text = cut == source.count ? source : source.checkedSlice(0, cut, fault: &fault)
         if let cur = current, !newStream, !cur.isComplete {
-            if text == cur.units { return .unchanged }
+            if text == cur.units {
+                settled = settles
+                return .unchanged
+            }
             // A boundary was swallowed (or the source outgrew a limit): hold rather than draw less.
-            if text.count < cur.units.count && source.starts(with: cur.units) { return .unchanged }
+            if text.count < cur.units.count && source.starts(with: cur.units) {
+                settled = settles
+                return .unchanged
+            }
         }
         if cut == 0 { return emit(Self.empty) }
 
         let parsed = cut == visible.count ? full : parse(utf16String(text))
         guard let model = parsed.model else { return .unchanged }
+        settled = settles
         var shown = model
         var held = false
         if let direction = model.direction {
@@ -214,6 +232,7 @@ public final class StreamingSession {
         let newStream = lastFinal
         lastSource = nil
         lastFinal = false
+        settled = false
         if newStream { heldDirection = nil }
         if let cur = current, !newStream, !cur.isComplete, Self.bytesStart(text, cur.source) { return .unchanged }
         return emit(Self.empty)
@@ -275,15 +294,18 @@ public final class StreamingSession {
         return end
     }
 
-    /// True if a statement may have completed at or after `from`: `source` has a `\n`, `\r`, `;` or
-    /// `}` there (a `}` closes a class body, a composite state or an entity's attributes), or a
-    /// character that is not a word character right after `end` (an `end` statement, in flowcharts
-    /// and sequence diagrams, needs no separator: it is complete once the character after it is in
-    /// the source).
+    /// True if `text` has a separator at or after `from`: a statement separator
+    /// (`CharClasses.isStatementSeparator`: a line break, `;`, or a `}`, which closes a class body,
+    /// a composite state or an entity's attributes); a `{` (the block it opens is complete once the
+    /// next token arrives); a `#` (it ends a sequence diagram's line text); or a character that is
+    /// not a word character right after `end` (an `end` statement, in flowcharts, sequence diagrams
+    /// and block diagrams, needs no separator: it is complete once the character after it is in the
+    /// source).
     ///
-    /// Read in `text`'s UTF-8 bytes from byte `from`: every character it looks for is ASCII, the first
-    /// byte of any other character is not a word character, as its first UTF-16 unit is not, and the
-    /// bytes after it follow no `end`.
+    /// Read in `text`'s UTF-8 bytes from byte `from`: every character it looks for is ASCII but
+    /// `\u{2028}` and `\u{2029}` (the bytes E2 80 A8 and E2 80 A9), the first byte of any other
+    /// character is not a word character, as its first UTF-16 unit is not, and the bytes after it
+    /// follow no `end`.
     static func mayComplete(_ text: String, _ from: Int) -> Bool {
         if let answer = text.utf8.withContiguousStorageIfAvailable({ mayComplete($0, from) }) { return answer }
         return Array(text.utf8).withUnsafeBufferPointer { mayComplete($0, from) }
@@ -293,10 +315,29 @@ public final class StreamingSession {
         var i = max(from, 0)
         while i < bytes.count {
             let c = bytes[i]
-            if c == 0x0A || c == 0x0D || c == 0x3B || c == 0x7D { return true }
+            if c == 0x0A || c == 0x0D || c == 0x3B || c == 0x7D || c == 0x7B || c == 0x23 { return true }
+            if c == 0xE2 && i + 2 < bytes.count && bytes[i + 1] == 0x80 && (bytes[i + 2] == 0xA8 || bytes[i + 2] == 0xA9) { return true }
             if i >= 3 && !CharClasses.isWord(UInt16(c)) && bytes[i - 3] == 0x65 && bytes[i - 2] == 0x6E && bytes[i - 1] == 0x64 { return true }
             i += 1
         }
         return false
+    }
+
+    /// True when text appended to `text` without a separator (`mayComplete`) may still complete a
+    /// statement, so the session parses again. `parse` is `text`'s parse, cut at `cut`. Held: the
+    /// parse says so (`ParseResult.held`: a held word, a statement that waits for the next token, a
+    /// blank last line); no statement is complete yet, or `text` has no separator after the
+    /// header's start (a header waits for its next token: `graph TD A`, `pie showData t`,
+    /// `gitGraph: commit`); or the parse has no model or an error (a limit, a family not detected
+    /// yet, a parse a ``Control`` stopped).
+    static func isHeld(_ parse: ParseResult, _ text: [UInt16], _ cut: Int) -> Bool {
+        if parse.held || cut == 0 || parse.model == nil || parse.hasErrors { return true }
+        guard let first = parse.statements.first else { return true }
+        var i = text.count - 1
+        while i >= first.range.start {
+            if CharClasses.isStatementSeparator(text[i]) { return false }
+            i -= 1
+        }
+        return true
     }
 }

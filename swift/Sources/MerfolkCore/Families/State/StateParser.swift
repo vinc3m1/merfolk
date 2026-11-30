@@ -205,7 +205,10 @@ final class StateParser {
         text = ctx.text
         n = ctx.text.count
         lexer = StateLexer(ctx.text)
-        let held = MermaidLexing.heldWordEnd(ctx, ctx.virtualNewline)
+        // A statement is complete once the next token on its line is in the source (`A --> B` then
+        // ` C`, `[*]` then ` -`), so any later character may complete one: every parse is held.
+        ctx.held = true
+        let held = ctx.heldWordEnd()
         heldEnd = held
         var h = held - 1
         while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }

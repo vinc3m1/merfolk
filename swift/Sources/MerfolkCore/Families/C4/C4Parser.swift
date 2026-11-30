@@ -47,7 +47,7 @@ final class C4Parser {
         self.ctx = ctx
         enc = ClassEntityText(ctx.text)
         t = enc.text
-        heldFrom = C4Parser.heldStart(ctx.text, ctx.virtualNewline)
+        heldFrom = ctx.holdFrom(C4Parser.heldStart(ctx.text, ctx.virtualNewline))
     }
 
     func parse() -> ParseResult {

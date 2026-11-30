@@ -105,6 +105,7 @@ final class PieParser {
     }
 
     private func finish(_ reader: ConfigReader?, _ section: PieConfigSection) -> ParseResult {
+        ctx.holdFrom(heldFrom)
         if ctx.rejected { return ctx.result(nil) }
         return ctx.result(.pie(model(reader, section)))
     }

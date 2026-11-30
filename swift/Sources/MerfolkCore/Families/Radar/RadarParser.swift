@@ -127,6 +127,7 @@ final class RadarParser {
                 skip(s)
             }
         }
+        ctx.holdFrom(heldFrom)
         if ctx.rejected { return ctx.result(nil) }
         guard let curves = curves() else { return ctx.result(nil) }
         if ctx.rejected { return ctx.result(nil) }

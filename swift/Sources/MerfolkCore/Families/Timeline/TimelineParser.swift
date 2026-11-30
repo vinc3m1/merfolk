@@ -250,6 +250,9 @@ final class TimelineParser {
     }
 
     func parse() -> ParseResult {
+        // A period or event is complete once anything follows it on its line (`2020` then ` :`), so
+        // any later character may complete one: every parse is held.
+        ctx.held = true
         let section = TimelineConfigSection()
         let reader = ctx.readConfig(section)
         if ctx.stopped { return ctx.result(nil) }

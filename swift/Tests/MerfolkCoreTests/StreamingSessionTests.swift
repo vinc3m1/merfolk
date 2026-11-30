@@ -131,6 +131,57 @@ struct StreamingSessionTests {
         }
     }
 
+    /// Statements that a later character completes with no separator: held words, a header that needs
+    /// its next token, a trailing newline or indent the next line's first token decides, blocks a space
+    /// ends, a `{` the next token completes. The last update of each renders, with or without the
+    /// no-parse answer.
+    @Test func heldStatementsAreParsedAgain() {
+        let cases: [[String]] = [
+            ["block-beta\n  a", "block-beta\n  a ", "block-beta\n  a b"],
+            ["stateDiagram-v2\nA\ndirection L\n", "stateDiagram-v2\nA\ndirection L\nx"],
+            ["stateDiagram-v2\n    [*]", "stateDiagram-v2\n    [*] ", "stateDiagram-v2\n    [*] -"],
+            ["erDiagram\nA\ndirection\n", "erDiagram\nA\ndirection\nx"],
+            ["erDiagram\nA\nF direction\n    t", "erDiagram\nA\nF direction\n    tx"],
+            ["stateDiagram-v2\nA\naccTitle\n", "stateDiagram-v2\nA\naccTitle\nx"],
+            ["graph TD", "graph TD ", "graph TD A"],
+            ["architecture-beta", "architecture-beta ", "architecture-beta s"],
+            ["gitGraph:", "gitGraph: ", "gitGraph: commit"],
+            ["pie showDat", "pie showData", "pie showData ", "pie showData t"],
+            ["packet-beta", "packet-beta0"],
+            ["classDiagram\n", "classDiagram\n "],
+            ["classDiagram\n%", "classDiagram\n%%", "classDiagram\n%% "],
+            ["classDiagram\nnamespace y", "classDiagram\nnamespace y{c"],
+            ["mindmap\n", "mindmap\nr"],
+            ["kanban\n  ", "kanban\n  T"],
+            ["timeline\n  2020", "timeline\n  2020 ", "timeline\n  2020 :"],
+            ["sequenceDiagram\nA->>B: hi\n<", "sequenceDiagram\nA->>B: hi\n</"],
+            ["sequenceDiagram\nalt a\nA->>B: hi\nelse ,<>:-", "sequenceDiagram\nalt a\nA->>B: hi\nelse ,<>:-#"],
+        ]
+        for updates in cases {
+            let fast = StreamingSession()
+            let slow = StreamingSession()
+            slow.fastPath = false
+            var last: StreamStep?
+            for text in updates {
+                let a = fast.update(text, isComplete: false)
+                let b = slow.update(text, isComplete: false)
+                #expect(StreamingShortcutSweepTests.describe(a) == StreamingShortcutSweepTests.describe(b), "\(updates) at '\(text)'")
+                last = a
+            }
+            if case .render = last {} else { Issue.record("\(updates): the last update renders") }
+        }
+    }
+
+    @Test func aSessionWithTheNoParseAnswerStreamsLikeOneWithout() {
+        for source in samples + ["flowchart TD\nA\n--> B\n", "stateDiagram-v2\n[*] --> A\nA --> B\n"] {
+            let units = Array(source.utf16)
+            for chunked in [false, true] {
+                let updates = StreamingShortcutSweepTests.updates(units, chunked, units.count)
+                #expect(StreamingShortcutSweepTests.firstDifference(units, updates) == nil, "\(source)")
+            }
+        }
+    }
+
     @Test func whileStreamingIdsOnlyGrowAndNothingIsShownOrFailedEarly() {
         for source in samples {
             var last: [String] = []

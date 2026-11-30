@@ -130,6 +130,7 @@ final class ArchitectureParser {
 
     private func finish(_ reader: ConfigReader?, _ section: ArchitectureConfigSection) -> ParseResult {
         if t.fault { ctx.fault = true }
+        ctx.holdFrom(t.heldFrom)
         if ctx.rejected || ctx.faulted { return ctx.result(nil) }
         guard let model = populate(reader, section) else { return ctx.result(nil) }
         return ctx.result(.architecture(model))

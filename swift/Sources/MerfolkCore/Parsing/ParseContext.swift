@@ -112,6 +112,11 @@ class ParseContext: ProblemSink {
 
     var isStopped: Bool { stopped }
 
+    /// More text on the last line, with no separator, may complete a statement (`ParseResult.held`):
+    /// set by `heldWordEnd`, `holdFrom`, `holdIfLast` and by the families whose statements a later
+    /// token on the same line completes. `result` adds the cases of `endsHeld`.
+    var held = false
+
     /// True when an index was out of range here or in the source.
     var faulted: Bool { fault || src.faulted }
 
@@ -180,13 +185,36 @@ class ParseContext: ProblemSink {
         statements.append(StatementSpan(range: range(start, end), kind: kind, complete: complete))
     }
 
+    /// `MermaidLexing.heldWordEnd` at the end of `text`; when there is one, the parse is `held` (the
+    /// next character decides what the word joins).
+    func heldWordEnd() -> Int {
+        let end = MermaidLexing.heldWordEnd(self, virtualNewline)
+        if end >= 0 { held = true }
+        return end
+    }
+
+    /// Marks the parse `held` when only white space follows `end` before the end of the input: for a
+    /// statement complete without a separator, which the next token on the line may follow as another.
+    func holdIfLast(_ end: Int) {
+        var i = end
+        while i < virtualNewline && CharClasses.isJsSpace(char(i)) { i += 1 }
+        if i >= virtualNewline { held = true }
+    }
+
+    /// Marks the parse `held` when `from` (a family's held word or unclosed block start) is not -1. Returns `from`.
+    @discardableResult
+    func holdFrom(_ from: Int) -> Int {
+        if from >= 0 { held = true }
+        return from
+    }
+
     /// Reads the frontmatter and directives for `section` (`SourceConfig.read`); nil when there are none.
     @discardableResult
     func readConfig(_ section: ConfigSection) -> ConfigReader? { SourceConfig.read(source, src, section, self) }
 
     /// The result: `model` unless the parse was rejected.
     func result(_ model: DiagramModel?) -> ParseResult {
-        ParseResult(model: rejected ? nil : model, diagnostics: diagnostics, statements: statements)
+        ParseResult(model: rejected ? nil : model, diagnostics: diagnostics, statements: statements, held: held || Self.endsHeld(source))
     }
 
     /// `MF1001` for a family merfolk does not draw yet, naming it, over the first line: an error in
@@ -213,6 +241,32 @@ class ParseContext: ProblemSink {
             end -= 1
         }
         return utf16String(s.checkedSlice(0, end, fault: &fault)) + "…"
+    }
+
+    /// Whether `source` ends where the next token may complete a statement before it, for every
+    /// family but flowcharts (whose statements are complete once their separator is in the
+    /// source): after its last statement separator (`CharClasses.isStatementSeparator`) there is
+    /// only white space (a statement may wait for the next line's first token: a class diagram's
+    /// header, a sequence diagram's `autonumber`, a character no rule reads, which is a statement
+    /// of its own); the last character that is not white space is `{` (the block it opens is
+    /// complete once the next token arrives: C4's boundaries, a class diagram's `namespace x{`); or
+    /// the last line starts with `%` (a comment or directive whose end some families read ahead for:
+    /// `%%` then a space in a class diagram).
+    static func endsHeld(_ source: [UInt16]) -> Bool {
+        var i = source.count - 1
+        var blank = true
+        var lineStart = ch(" ")
+        while i >= 0 {
+            let c = source[i]
+            if CharClasses.isStatementSeparator(c) { break }
+            if !CharClasses.isJsSpace(c) {
+                if blank && c == ch("{") { return true }
+                blank = false
+                lineStart = c
+            }
+            i -= 1
+        }
+        return blank || lineStart == ch("%")
     }
 
     /// `MF3001` when `text` is longer than `limits` allow, with no model: checked before anything

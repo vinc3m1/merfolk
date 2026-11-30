@@ -264,11 +264,28 @@ enum HeadlessRender {
     /// to draw): on the calling thread, with no parse and no layout, as a view's first frame. Nil
     /// when a render is needed.
     static func cached(
-        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, cache: SceneCache = RenderPipeline.cache
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, cache: SceneCache = RenderPipeline.cache,
+        parses: ParseCache = RenderPipeline.parses
     ) -> RenderResult? {
-        guard let parsed = RenderPipeline.cachedParse(source) else { return nil }
+        guard let parsed = RenderPipeline.cachedParse(source, in: parses) else { return nil }
         guard let request = request(source, { _ in parsed }) else { return .empty(.zero) }
         return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target), cache: cache)
+    }
+
+    /// `source` for `target` laid out into `caches` on this thread (a lane of the render pool), as
+    /// ``render(_:_:_:_:limits:cache:pool:)`` would, each phase timed by and stopped by `rc`; nothing
+    /// comes back. A source already cached costs a lookup. For ``MermaidPrefetch``.
+    static func prefetch(
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, _ rc: RenderControl, caches: RenderCaches
+    ) {
+        if cached(source, measurer, style, target, cache: caches.scenes, parses: caches.parses) != nil { return }
+        rc.begin()
+        let request = self.request(source) { RenderPipeline.parse($0, rc.control, in: caches.parses) }
+        rc.end()
+        guard let request, rc.control.stopReason == nil else { return }
+        rc.begin()
+        defer { rc.end() }
+        _ = RenderPipeline.render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), rc.control, cache: caches.scenes)
     }
 
     /// The parse's outcome: a request to lay out, or the render's result already.

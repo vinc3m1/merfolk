@@ -442,10 +442,11 @@ final class RenderControl: Sendable {
 
 /// Where every view and headless render runs: a pool of ``laneCount`` lanes, serial dispatch queues of
 /// merfolk's own (so long synchronous work never holds a thread of Swift's shared cooperative pool),
-/// fed first come, first served from one waiting list. Two lanes, so that one slow render (a huge or
-/// hostile diagram, which may run until its deadline) never holds up every other diagram in the app;
-/// not more, since a render is CPU work on a phone with few fast cores, and the main thread needs one.
-/// Android renders on `Dispatchers.Default`, as many at once as it has cores.
+/// fed first come, first served from one waiting list, ahead of ``MermaidPrefetch``'s, which use at most
+/// one lane (``RenderPriority``). Two lanes, so that one slow render (a huge or hostile diagram, which
+/// may run until its deadline) never holds up every other diagram in the app; not more, since a render
+/// is CPU work on a phone with few fast cores, and the main thread needs one. Android renders on
+/// `Dispatchers.Default`, as many at once as it has cores.
 enum RenderQueue {
     /// Renders that may run at once.
     static let laneCount = 2
@@ -508,18 +509,33 @@ enum RenderQueue {
     }
 }
 
-/// A fixed number of lanes, each a serial dispatch queue, fed in order from one waiting list: work
-/// starts in the order it was given, as soon as a lane is free, and at most one piece of work runs on
-/// each lane. No thread ever waits for a lane: work that has to wait is a closure in the list.
+/// Which waiting list of a ``RenderPool`` a piece of work joins (list defaults design, section 3).
+enum RenderPriority: Sendable {
+    /// The views' renders and `MermaidDiagram.render`: in the order given, on any free lane.
+    case visible
+    /// ``MermaidPrefetch``: only when no visible work waits, in the order given, on at most one lane
+    /// at a time, so the other lane is always there for the rows on screen.
+    case prefetch
+}
+
+/// A fixed number of lanes, each a serial dispatch queue, fed in order from two waiting lists: visible
+/// work starts in the order it was given, as soon as a lane is free; a prefetch starts in its order only
+/// when no visible work waits and no other prefetch runs. At most one piece of work runs on each lane.
+/// No thread ever waits for a lane: work that has to wait is a closure in a list.
 final class RenderPool: Sendable {
     private struct State {
-        /// Work given and not started yet, oldest first.
+        /// Visible work given and not started yet, oldest first.
         var waiting: [@Sendable () -> Void] = []
+        /// Prefetches given and not started yet, oldest first.
+        var prefetches: [@Sendable () -> Void] = []
         /// The lanes running nothing.
         var idle: [Int]
         /// Work running now, and the most ever at once (for tests).
         var running = 0
         var mostAtOnce = 0
+        /// Prefetches running now (at most one), and the most ever at once (for tests).
+        var prefetching = 0
+        var mostPrefetchesAtOnce = 0
     }
 
     let lanes: [DispatchQueue]
@@ -533,38 +549,64 @@ final class RenderPool: Sendable {
 
     var laneCount: Int { lanes.count }
 
-    /// Work given and not started yet. For tests.
+    /// Visible work given and not started yet. For tests.
     var waitingCount: Int { state.withLock { $0.waiting.count } }
+
+    /// Prefetches given and not started yet. For tests.
+    var waitingPrefetches: Int { state.withLock { $0.prefetches.count } }
 
     /// The most pieces of work that have run at once. For tests.
     var mostAtOnce: Int { state.withLock { $0.mostAtOnce } }
 
-    /// Runs `work` on a lane once the work given before it has started and a lane is free.
-    func async(_ work: @escaping @Sendable () -> Void) {
+    /// The most prefetches that have run at once (one). For tests.
+    var mostPrefetchesAtOnce: Int { state.withLock { $0.mostPrefetchesAtOnce } }
+
+    /// Runs `work` on a lane: visible work once the visible work given before it has started and a lane
+    /// is free; a prefetch once the work given before it has started, no visible work waits and no other
+    /// prefetch runs.
+    func async(priority: RenderPriority = .visible, _ work: @escaping @Sendable () -> Void) {
         let lane = state.withLock { s -> Int? in
-            s.waiting.append(work)
+            switch priority {
+            case .visible:
+                s.waiting.append(work)
+            case .prefetch:
+                s.prefetches.append(work)
+                // The running prefetch's lane takes it when that one ends.
+                if s.prefetching > 0 { return nil }
+            }
             return s.idle.popLast()
         }
         if let lane { lanes[lane].async { self.drain(lane) } }
     }
 
-    /// Runs the waiting work on `lane`, oldest first, until there is none; then the lane is idle.
+    /// Runs the waiting work on `lane`, visible work first, until there is none it may take; then the
+    /// lane is idle.
     private func drain(_ lane: Int) {
-        while let work = next(lane) {
+        while let (work, prefetch) = next(lane) {
             work()
-            state.withLock { $0.running -= 1 }
+            state.withLock { s in
+                s.running -= 1
+                if prefetch { s.prefetching -= 1 }
+            }
         }
     }
 
-    private func next(_ lane: Int) -> (@Sendable () -> Void)? {
+    private func next(_ lane: Int) -> (work: @Sendable () -> Void, prefetch: Bool)? {
         state.withLock { s in
-            guard !s.waiting.isEmpty else {
-                s.idle.append(lane)
-                return nil
+            if !s.waiting.isEmpty {
+                s.running += 1
+                s.mostAtOnce = max(s.mostAtOnce, s.running)
+                return (s.waiting.removeFirst(), false)
             }
-            s.running += 1
-            s.mostAtOnce = max(s.mostAtOnce, s.running)
-            return s.waiting.removeFirst()
+            if !s.prefetches.isEmpty && s.prefetching == 0 {
+                s.running += 1
+                s.prefetching += 1
+                s.mostAtOnce = max(s.mostAtOnce, s.running)
+                s.mostPrefetchesAtOnce = max(s.mostPrefetchesAtOnce, s.prefetching)
+                return (s.prefetches.removeFirst(), true)
+            }
+            s.idle.append(lane)
+            return nil
         }
     }
 }

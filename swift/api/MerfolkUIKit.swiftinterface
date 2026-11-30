@@ -43,6 +43,12 @@ extension MerfolkCore::MermaidDiagram {
   final public func image(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) async -> UIKit::UIImage
   final public func imageSync(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) -> UIKit::UIImage
 }
+@_hasMissingDesignatedInitializers final public class MermaidPrefetch : Swift::Sendable {
+  final public func cancel()
+  @discardableResult
+  public static func start(_ source: Swift::String, width: Swift::Double, contentSizeCategory: UIKit::UIContentSizeCategory, style: MerfolkCore::MermaidStyle = MermaidStyle(), zoom: MerfolkCore::MermaidZoom = .inline, options: MerfolkCore::MermaidOptions = MermaidOptions()) -> MerfolkUIKit::MermaidPrefetch
+  @objc deinit
+}
 @_spi(Internal) public enum MermaidDebug {
   @_spi(Internal) public static var sceneBuilds: Swift::Int {
     @_spi(Internal) get

@@ -72,7 +72,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: "Adding a diagram family" names a family's folders, `families/<name>/` in Kotlin and `Families/<Name>/` in Swift, and the Swift runner is in `Conformance/`; no fixture changed)
 - **Revised**: 2026-11-29T23:59-08:00 (validation: the `validate` stage, `validate.json` and `validate.txt` compared as exact text, and the shared `validate` folder; both languages)
 - **Revised**: 2026-11-30T00:40-08:00 (one flip rule for every family that turns a diagram (`FlipPolicy`, choice 6 under phone fit): prior cases, wide and streaming, added to `requirement-phone-fit/flip-and-wrap`, `architecture-phone-fit/turn-grid`, `mindmap-scene/phone-fit`, `timeline-scene/phone-fit` and `gitgraph-scene/phone-fit-flip`; every earlier case unchanged; both languages)
-- **Revised**: 2026-11-30T07:40-08:00 (Markdown fences: the `markdown` stage, `message.txt` and `markdown.json`, its promises checked on every prefix, and the shared `markdown` folder; both languages)
+- **Revised**: 2026-11-30T07:16-08:00 (Markdown fences: the `markdown` stage, `message.txt` and `markdown.json`, its promises checked on every prefix, and the shared `markdown` folder; both languages)
 
 ## Running
 

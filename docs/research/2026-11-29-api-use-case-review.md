@@ -443,8 +443,9 @@ Built and on main: plan items 1 to 5 and 10, as designed in [the view API before
   - the Android render loop wrote Compose state off the main thread under the unconfined test rule (`6e39f5b04`);
   - three tests passed only in a given order.
 - **Stale docs**: fixed along the way.
+- **The fence splitter** (item 6), added 2026-11-30T07:24-08:00: `MermaidMarkdown.split` in both cores, as [its design](../design/2026-11-30-markdown-fences.md) says, with 24 conformance fixtures (`8d5896ec1`, `9871e5df8`); every recipe calls it, with content ids and a style (`acd51c8fc`). The recipes' calls into merfolk are compiled by the core tests; the recipes themselves are still not built in CI.
 
-Not started: items 6 (the fence splitter in the library), 7 (styling), 8's `repair()`, the prompt guide and publishing to Maven Central, and 9 (list defaults). The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions, are still to do.
+Not started: items 7 (styling), 8's `repair()`, the prompt guide and publishing to Maven Central, and 9 (list defaults). The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions, are still to do.
 
 **Bugs found by this review, fixed now (not API changes)**
 
@@ -452,7 +453,7 @@ Not started: items 6 (the fence splitter in the library), 7 (styling), 8's `repa
 - iOS: the table recipe in `docs/ios.md` makes UIKit assert and the table jump. Fixed in `682c0cc98`.
 - SwiftUI: a per-row viewport state is lost on reuse. Fixed in `20b8cdb39`.
 - Android: `MermaidView` in an `AndroidView` in a `LazyColumn` keeps the placeholder's height. Confirmed on a device and fixed in `fc8f2e13e`.
-- The recipes' fence splitter splits out a mermaid fence nested inside another fence.
+- The recipes' fence splitter splits out a mermaid fence nested inside another fence. Fixed by the library's splitter, `MermaidMarkdown.split` (`9871e5df8`).
 - Stale docs (section 7).
 
 **Before 1.0 (breaking, or cheap now and expensive later)**

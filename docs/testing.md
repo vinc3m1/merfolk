@@ -40,7 +40,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-30T06:38-08:00 (the full-screen viewers: their unit tests and goldens on each platform, the demos' tap-to-open tests on a device and the simulator, and the demo's hosted tests, `MerfolkDemoTests`, for presenting and dismissing on iOS)
 - **Revised**: 2026-11-30T06:56-08:00 (the Android and iOS size baselines after the full-screen viewers and the two-finger pan: where each size's growth since 2026-11-27 came from, in the size gate's table)
 - **Revised**: 2026-11-30T07:15-08:00 (the viewers' 16 dp and 16-point margin around the diagram, checked by each platform's viewer tests; the viewer goldens' small diagram rests at the 2x cap, centred, so they are unchanged)
-- **Revised**: 2026-11-30T07:40-08:00 (Markdown fences: the corpus's `markdown` stage and its shared `markdown` folder, `MermaidMarkdownTest` with a hostile message's bound, and `RecipeSnippetTest`, which compiles the recipes' calls into merfolk)
+- **Revised**: 2026-11-30T07:16-08:00 (Markdown fences: the corpus's `markdown` stage and its shared `markdown` folder, `MermaidMarkdownTest` with a hostile message's bound, and `RecipeSnippetTest`, which compiles the recipes' calls into merfolk)
 
 ## Overview
 

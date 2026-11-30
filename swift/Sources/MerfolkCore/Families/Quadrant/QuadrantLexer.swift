@@ -72,10 +72,14 @@ enum QuadrantTok {
     static func isEol(_ t: Int) -> Bool { t == newline || t == semi || t == eof }
 }
 
+/// The tokens of one source. `endState` is the lexer's state when it stopped: at the end of the input
+/// (`QuadrantLexer.initial` unless the input ended inside a string, a Markdown string, a description or
+/// the like, whose last value then runs to the end), or at a lexical error.
 struct QuadrantTokens {
     let types: [Int]
     let starts: [Int]
     let ends: [Int]
+    let endState: Int
     var size: Int { types.count }
 }
 
@@ -403,14 +407,14 @@ final class QuadrantLexer {
 
         if p < n {
             emit(QuadrantTok.error, p, p)
-            return QuadrantTokens(types: types, starts: starts, ends: ends)
+            return QuadrantTokens(types: types, starts: starts, ends: ends, endState: state)
         }
         // Jison tries the rules of the current state once more against the empty rest of the input.
         if state < QuadrantLexer.atEnd.count {
             emit(QuadrantLexer.atEnd[state], n, n)
         }
         emit(QuadrantTok.end, n, n)
-        return QuadrantTokens(types: types, starts: starts, ends: ends)
+        return QuadrantTokens(types: types, starts: starts, ends: ends, endState: state)
     }
 
     private func single(_ c: UInt16) -> Int {
@@ -432,13 +436,13 @@ final class QuadrantLexer {
         }
     }
 
-    private static let initial = 0
+    static let initial = 0
     private static let titleState = 1
     private static let accTitleState = 2
     private static let accDescrState = 3
-    private static let accDescrMultiline = 4
-    private static let string = 5
-    private static let mdString = 6
+    static let accDescrMultiline = 4
+    static let string = 5
+    static let mdString = 6
     private static let classNameState = 7
     private static let pointStartState = 8
     private static let pointXState = 9

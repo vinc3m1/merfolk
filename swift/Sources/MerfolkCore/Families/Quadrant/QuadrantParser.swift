@@ -22,7 +22,7 @@ final class QuadrantParser {
     private let ctx: ParseContext
     private let enc: ClassEntityText
     private let t: [UInt16]
-    private var tokens = QuadrantTokens(types: [], starts: [], ends: [])
+    private var tokens = QuadrantTokens(types: [], starts: [], ends: [], endState: QuadrantLexer.initial)
 
     private var title: String?
     private var accTitle: String?
@@ -189,7 +189,7 @@ final class QuadrantParser {
         // lexer ran it to the end (and Jison gave one more empty value there).
         let k = ty == QuadrantTok.end && i > 0 ? i - 1 : i
         let tk = type(k)
-        if (tk == QuadrantTok.str || tk == QuadrantTok.mdStr || tk == QuadrantTok.accDescrMultilineValue) && k < tokens.size && tokens.ends[k] >= t.count {
+        if tk == unclosed() && k < tokens.size && tokens.ends[k] >= t.count {
             var f = k
             while f > 0 && type(f - 1) == tk { f -= 1 }
             switch tk {
@@ -204,6 +204,17 @@ final class QuadrantParser {
             return
         }
         ctx.problem(.unexpectedToken, message, trimmedStart(i), trimmedEnd(i))
+    }
+
+    /// The token of the string, Markdown string or multi-line description the input ended in
+    /// (`QuadrantTokens.endState`), or -1: its value runs to the end of the input.
+    private func unclosed() -> Int {
+        switch tokens.endState {
+        case QuadrantLexer.string: return QuadrantTok.str
+        case QuadrantLexer.mdString: return QuadrantTok.mdStr
+        case QuadrantLexer.accDescrMultiline: return QuadrantTok.accDescrMultilineValue
+        default: return -1
+        }
     }
 
     /// Where the `accDescr` keyword before a multi-line value at `valueStart` starts.
@@ -337,7 +348,7 @@ final class QuadrantParser {
             return k
         }
         if ty == QuadrantTok.accDescrMultilineValue {
-            if i < tokens.size && tokens.ends[i] >= t.count { return fail(i, "An accessibility description is not closed with '}'") }
+            if unclosed() == ty && i < tokens.size && tokens.ends[i] >= t.count { return fail(i, "An accessibility description is not closed with '}'") }
             let k = i + 1
             if !QuadrantTok.isEol(type(k)) { return k }
             accDescr = MermaidLexing.accDescription(clean(raw(i)))

@@ -171,7 +171,7 @@ internal class QuadrantParser(private val ctx: ParseContext) {
         // lexer ran it to the end (and Jison gave one more empty value there).
         val k = if (ty == QuadrantTok.END && i > 0) i - 1 else i
         val tk = type(k)
-        if ((tk == QuadrantTok.STR || tk == QuadrantTok.MD_STR || tk == QuadrantTok.ACC_DESCR_MULTILINE_VALUE) && tokens.ends[k] >= t.length) {
+        if (tk == unclosed() && tokens.ends[k] >= t.length) {
             var f = k
             while (f > 0 && type(f - 1) == tk) f--
             when (tk) {
@@ -186,6 +186,17 @@ internal class QuadrantParser(private val ctx: ParseContext) {
             return
         }
         ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, message, trimmedStart(i), trimmedEnd(i))
+    }
+
+    /**
+     * The token of the string, Markdown string or multi-line description the input ended in
+     * ([QuadrantTokens.endState]), or -1: its value runs to the end of the input.
+     */
+    private fun unclosed(): Int = when (tokens.endState) {
+        QuadrantLexer.STRING -> QuadrantTok.STR
+        QuadrantLexer.MD_STRING -> QuadrantTok.MD_STR
+        QuadrantLexer.ACC_DESCR_MULTILINE -> QuadrantTok.ACC_DESCR_MULTILINE_VALUE
+        else -> -1
     }
 
     /** Where the `accDescr` keyword before a multi-line value at [valueStart] starts. */
@@ -318,7 +329,7 @@ internal class QuadrantParser(private val ctx: ParseContext) {
                 return k
             }
             ty == QuadrantTok.ACC_DESCR_MULTILINE_VALUE -> {
-                if (tokens.ends[i] >= t.length) return fail(i, "An accessibility description is not closed with '}'")
+                if (unclosed() == ty && tokens.ends[i] >= t.length) return fail(i, "An accessibility description is not closed with '}'")
                 val k = i + 1
                 if (!QuadrantTok.isEol(type(k))) return k
                 accDescr = MermaidLexing.accDescription(ClassEntityText.decode(MermaidLexing.jsTrim(raw(i))))

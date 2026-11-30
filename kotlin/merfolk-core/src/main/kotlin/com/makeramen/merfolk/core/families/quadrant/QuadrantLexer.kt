@@ -72,7 +72,12 @@ internal object QuadrantTok {
     fun isEol(t: Int): Boolean = t == NEWLINE || t == SEMI || t == EOF
 }
 
-internal class QuadrantTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int)
+/**
+ * The tokens of one source. [endState] is the lexer's state when it stopped: at the end of the input
+ * ([QuadrantLexer.INITIAL] unless the input ended inside a string, a Markdown string, a description or
+ * the like, whose last value then runs to the end), or at a lexical error.
+ */
+internal class QuadrantTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val size: Int, val endState: Int)
 
 internal class QuadrantLexer(private val t: String) {
     private val n = t.length
@@ -406,14 +411,14 @@ internal class QuadrantLexer(private val t: String) {
 
         if (p < n) {
             emit(QuadrantTok.ERROR, p, p)
-            return QuadrantTokens(types, starts, ends, size)
+            return QuadrantTokens(types, starts, ends, size, state)
         }
         // Jison tries the rules of the current state once more against the empty rest of the input.
         if (state < AT_END.size) {
             emit(AT_END[state], n, n)
         }
         emit(QuadrantTok.END, n, n)
-        return QuadrantTokens(types, starts, ends, size)
+        return QuadrantTokens(types, starts, ends, size, state)
     }
 
     private fun single(c: Char): Int = when (c) {
@@ -433,7 +438,7 @@ internal class QuadrantLexer(private val t: String) {
         else -> 0
     }
 
-    private companion object {
+    companion object {
         const val INITIAL = 0
         const val TITLE = 1
         const val ACC_TITLE = 2
@@ -447,7 +452,7 @@ internal class QuadrantLexer(private val t: String) {
         const val POINT_Y = 10
 
         /** The token each state gives for the empty rest of the input, where it gives one. */
-        val AT_END = intArrayOf(
+        private val AT_END = intArrayOf(
             QuadrantTok.EOF, QuadrantTok.TITLE_VALUE, QuadrantTok.ACC_TITLE_VALUE, QuadrantTok.ACC_DESCR_VALUE,
             QuadrantTok.ACC_DESCR_MULTILINE_VALUE, QuadrantTok.STR,
         )

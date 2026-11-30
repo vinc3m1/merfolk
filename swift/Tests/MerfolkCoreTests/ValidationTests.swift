@@ -1,0 +1,178 @@
+import Foundation
+import Testing
+@_spi(Preview) @testable import MerfolkCore
+
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../ValidationTest.kt.
+// Merfolk.validate: the verdict, the strict verdict, Mermaid's diagram type, the merged diagnostics and
+// their phases (docs/design/2026-11-29-validation.md). The JSON and text forms are pinned by the
+// conformance corpus (conformance/fixtures/validate/).
+struct ValidationTests {
+    private func codes(_ v: Validation) -> [String] { v.diagnostics.map { $0.code.code } }
+
+    @Test func theEightMistakes() {
+        let parens = Merfolk().validate("flowchart TD\n  A[foo (bar)] --> B\n")
+        #expect(parens.verdict == .fails)
+        #expect(!parens.mermaidAccepts)
+        #expect(parens.mermaidDiagramType == "flowchart-v2")
+        #expect(codes(parens) == ["MF1003"])
+        #expect(parens.diagnostics.first?.severity == .warning)
+        #expect(parens.diagnostics.first?.phase == .parse)
+
+        let end = Merfolk().validate("flowchart TD\n  start --> end\n")
+        #expect(end.verdict == .fails)
+        #expect(codes(end) == ["MF1003"])
+
+        // The subgraph is drawn without its end, with a warning.
+        let subgraph = Merfolk().validate("flowchart TD\n  subgraph S\n    A --> B\n")
+        #expect(subgraph.verdict == .drawsWithWarnings)
+        #expect(!subgraph.mermaidAccepts)
+        #expect(codes(subgraph) == ["MF1005"])
+
+        let colon = Merfolk().validate("sequenceDiagram\n  Alice->>Bob hello\n")
+        #expect(colon.verdict == .fails)
+        #expect(colon.mermaidDiagramType == "sequence")
+
+        let fence = Merfolk().validate("```mermaid\nflowchart TD\n  A --> B\n```\n")
+        #expect(fence.verdict == .fails)
+        #expect(fence.mermaidDiagramType == nil)
+        #expect(codes(fence) == ["MF1001"])
+        #expect(fence.diagnostics.first?.severity == .error)
+
+        let misspelt = Merfolk().validate("flowchar TD\n  A --> B\n")
+        #expect(misspelt.verdict == .fails)
+        #expect(codes(misspelt) == ["MF1001"])
+
+        // Mermaid ignores the bad directive too: information only, so it draws.
+        let initDirective = Merfolk().validate("%%{init: {\"theme\": dark}}%%\nflowchart TD\n  A --> B\n")
+        #expect(initDirective.verdict == .draws)
+        #expect(initDirective.mermaidAccepts)
+        #expect(codes(initDirective) == ["MF2008"])
+        #expect(initDirective.diagnostics.first?.severity == .info)
+
+        let smart = Merfolk().validate("flowchart TD\n  A[\u{201C}foo (bar)\u{201D}] --> B\n")
+        #expect(smart.verdict == .fails)
+        #expect(codes(smart) == ["MF1003"])
+    }
+
+    @Test func validDiagramsDraw() {
+        for (source, type) in [
+            ("sequenceDiagram\n  Alice->>Bob: hi\n  Bob-->>Alice: hello\n", "sequence"),
+            ("flowchart LR\n  A[Start] --> B{Ok?}\n  B -->|yes| C[Done]\n  B -->|no| A\n", "flowchart-v2"),
+            ("pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n", "pie"),
+            ("graph TD\n  A --> B\n", "flowchart-v2"),
+            ("stateDiagram-v2\n  [*] --> A\n", "stateDiagram"),
+        ] {
+            let v = Merfolk().validate(source)
+            #expect(v.verdict == .draws, "\(source)")
+            #expect(v.mermaidAccepts, "\(source)")
+            #expect(v.mermaidDiagramType == type, "\(source)")
+            #expect(codes(v) == [], "\(source)")
+        }
+    }
+
+    @Test func blankAndHeaderOnlyFail() {
+        let blank = Merfolk().validate("  \n")
+        #expect(blank.verdict == .fails)
+        #expect(codes(blank) == ["MF1001"])
+        #expect(blank.mermaidDiagramType == nil)
+
+        // Mermaid accepts a header alone and draws an empty picture; the phone shows its placeholder.
+        let header = Merfolk().validate("flowchart TD\n")
+        #expect(header.verdict == .fails)
+        #expect(header.mermaidAccepts)
+        #expect(codes(header) == ["MF5002"])
+        #expect(header.diagnostics.first?.severity == .error)
+        #expect(header.diagnostics.first?.range.start == 0)
+    }
+
+    @Test func lintsWarn() {
+        // A closing fence alone is a node labelled ```, for Mermaid too.
+        let closing = Merfolk().validate("flowchart TD\n  A --> B\n```\n")
+        #expect(closing.verdict == .drawsWithWarnings)
+        #expect(closing.mermaidAccepts)
+        #expect(codes(closing) == ["MF5001"])
+        #expect(closing.diagnostics.first?.message == "The Markdown code fence '```' is drawn as a node labelled '```'")
+        #expect(closing.diagnostics.first?.range.startLine == 3)
+
+        let icon = Merfolk().validate("flowchart TD\n  A@{ icon: \"fa:user\", label: \"User\" } --> B\n")
+        #expect(icon.verdict == .drawsWithWarnings)
+        #expect(codes(icon) == ["MF2009"])
+        #expect(icon.diagnostics.first?.phase == .layout)
+        #expect(icon.diagnostics.first?.message == "The icon 'fa:user' is not drawn: merfolk draws a box with a cross in its place")
+
+        let mindmap = Merfolk().validate("mindmap\n  root((Root))\n    A\n    ::icon(fa fa-book)\n")
+        #expect(mindmap.verdict == .drawsWithWarnings)
+        #expect(codes(mindmap) == ["MF2009"])
+
+        // Mermaid's five built-in architecture icons are drawn; a pack's is not.
+        let architecture = Merfolk().validate("architecture-beta\n  service db(database)[DB]\n  service fn(logos:aws-lambda)[Fn]\n")
+        #expect(codes(architecture) == ["MF2009"])
+        #expect(architecture.diagnostics.first?.range.startLine == 3)
+    }
+
+    @Test func strictAndLenientTwinsAreOne() {
+        // Lenient mode keeps the label with an MF2005 warning; strict mode's MF1004 is at the same character.
+        let v = Merfolk().validate("flowchart TD\n  A -. v1.2 .-> B\n")
+        #expect(!v.mermaidAccepts)
+        #expect(v.verdict == .drawsWithWarnings)
+        #expect(codes(v) == ["MF2005"])
+    }
+
+    @Test func phases() throws {
+        let limit = Merfolk(limits: try Limits(maxNodes: 1)).validate("flowchart TD\n  A --> B\n")
+        #expect(limit.verdict == .fails)
+        #expect(codes(limit) == ["MF3002"])
+        #expect(limit.diagnostics.first?.phase == .limit)
+
+        let sankey = Merfolk().validate("sankey\nA,B,10\nB,C,5\nC,A,2\nC,C,1\n")
+        #expect(sankey.verdict == .drawsWithWarnings)
+        #expect(sankey.mermaidAccepts)
+        #expect(!sankey.diagnostics.isEmpty)
+        for d in sankey.diagnostics {
+            #expect(d.code.code == "MF2681")
+            #expect(d.phase == .layout)
+        }
+    }
+
+    @Test func diagramTypes() throws {
+        #expect(Merfolk().validate("info\n").mermaidDiagramType == "info")
+        #expect(Merfolk().validate("---\ntitle: T\n---\nclassDiagram\n  A <|-- B\n").mermaidDiagramType == "classDiagram")
+        let short = try Limits(maxSourceLength: 4)
+        #expect(Merfolk(limits: short).validate("flowchart TD\n  A --> B\n").mermaidDiagramType == nil)
+    }
+
+    @Test func neverTraps() {
+        // Kotlin's case list has lone surrogates, which a Swift string cannot hold: U+FFFD stands in.
+        for s in ["", "\u{FFFD}", "flowchart TD\n  A[\u{FFFD}] --> B", "```", "\r\r\n", "graph", "%%{init: x}%%"] {
+            let v = Merfolk().validate(s)
+            #expect(v.source == s)
+        }
+    }
+
+    /// The views' rule: a header alone while streaming is a placeholder; complete with diagnostics, a failure.
+    @Test func drawStep() throws {
+        func request(_ step: StreamStep) -> StreamRequest? {
+            if case .render(let r) = step { return r }
+            return nil
+        }
+        let session = StreamingSession()
+        #expect(request(session.update("flowchart TD\n  A --> B\n  C --", isComplete: false))?.drawStep == .layOut)
+        #expect(request(StreamingSession().update(" \n", isComplete: true))?.drawStep == .placeholder)
+        #expect(request(StreamingSession().update("flowchart TD\n  A[foo (bar)]\n", isComplete: true))?.drawStep == .fail)
+        #expect(request(StreamingSession().update("flowchart TD\n", isComplete: true))?.drawStep == .placeholder)
+    }
+
+    /// The one place the Mermaid version is pinned is tools/oracle/provenance.json.
+    @Test func mermaidVersionIsTheProvenanceManifest() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent() // MerfolkCoreTests
+            .deletingLastPathComponent() // Tests
+            .deletingLastPathComponent() // swift
+            .deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("tools/oracle/provenance.json"))
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let upstreams = json?["upstreams"] as? [String: Any]
+        let mermaid = upstreams?["mermaid"] as? [String: Any]
+        #expect(mermaid?["version"] as? String == Merfolk.mermaidVersion)
+    }
+}

@@ -73,6 +73,14 @@ internal object MindmapFamily : DiagramFamily<MindmapModel> {
         for (n in model.nodes) labels.check(n.range, LongLabels.lexed(n.label))
         labels.check(null, model.title)
     }
+
+    /** A node's `::icon(…)`: merfolk has no icon font, and draws the node without it. */
+    override fun notDrawn(model: MindmapModel, out: NotDrawn) {
+        for (n in model.nodes) {
+            val icon = n.icon ?: continue
+            out.icon(n.range, icon, "the node without it")
+        }
+    }
 }
 
 /**

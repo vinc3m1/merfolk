@@ -61,6 +61,28 @@ public struct Merfolk: Sendable {
         Families.scene(model, measurer, theme, control ?? Control(), viewport: viewport, policy: policy, prior: prior, now: now)
     }
 
+    /// What the phone will do with `source`, in one call: its ``Verdict`` (draws, draws with warnings, or
+    /// fails, as the views decide it), whether the strict parse accepts it (as Mermaid
+    /// ``mermaidVersion`` does, on the corpus), Mermaid's diagram type id, and every diagnostic with the
+    /// phase it came from and a fix hint for the common mistakes. Never traps on input.
+    ///
+    /// It runs the strict parse, the lenient parse the views run, the views' rule, and the layout with
+    /// the deterministic ``TestTextMeasurer`` and the views' default work budget of 50,000,000 units,
+    /// which stands in for their 2-second deadline (a wall-clock limit `validate` cannot see), laid out
+    /// as a phone view does by default (adaptive, at the 360-point width class). See
+    /// docs/design/2026-11-29-validation.md.
+    ///
+    /// Kotlin catches exceptions here. Swift cannot catch a trap and needs no counterpart: `parse` and
+    /// `scene` already report a fault as an internal-error diagnostic.
+    public func validate(_ source: String) -> Validation {
+        Validator.validate(self, source)
+    }
+
+    /// The Mermaid version merfolk follows: what strict mode accepts and rejects as, and what
+    /// ``Validation/mermaidAccepts`` was checked against. The pinned version is in
+    /// tools/oracle/provenance.json; the tests check that this is it.
+    public static let mermaidVersion = "12.2.0"
+
     private func internalError(_ detail: String) -> ParseResult {
         ParseResult(model: nil, diagnostics: [Merfolk.internalErrorDiagnostic(detail)], statements: [])
     }

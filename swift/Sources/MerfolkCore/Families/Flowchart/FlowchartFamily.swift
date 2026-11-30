@@ -70,4 +70,16 @@ enum FlowchartFamily: DiagramFamily {
         for e in model.edges { labels.check(e.range, e.labelMarkdown.map(LongLabels.lexed) ?? e.label) }
         for c in model.clusters { labels.check(c.range, c.titleMarkdown.map(LongLabels.lexed) ?? c.title) }
     }
+
+    /// A node's shape data `icon` or `img`: merfolk fetches neither, and draws a box with a cross in its place.
+    static func notDrawn(_ model: FlowchartModel, _ out: inout NotDrawn) {
+        for n in model.nodes {
+            guard let asset = n.asset else { continue }
+            if let icon = asset.icon {
+                out.icon(n.range, icon, "a box with a cross in its place")
+            } else if let image = asset.image {
+                out.image(n.range, image, "a box with a cross in its place")
+            }
+        }
+    }
 }

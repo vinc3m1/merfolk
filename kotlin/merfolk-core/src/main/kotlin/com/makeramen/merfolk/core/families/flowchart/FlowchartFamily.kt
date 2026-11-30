@@ -69,4 +69,18 @@ internal object FlowchartFamily : DiagramFamily<FlowchartModel> {
         for (e in model.edges) labels.check(e.range, if (e.labelMarkdown != null) LongLabels.lexed(e.labelMarkdown) else e.label)
         for (c in model.clusters) labels.check(c.range, if (c.titleMarkdown != null) LongLabels.lexed(c.titleMarkdown) else c.title)
     }
+
+    /** A node's shape data `icon` or `img`: merfolk fetches neither, and draws a box with a cross in its place. */
+    override fun notDrawn(model: FlowchartModel, out: NotDrawn) {
+        for (n in model.nodes) {
+            val asset = n.asset ?: continue
+            val icon = asset.icon
+            val image = asset.image
+            if (icon != null) {
+                out.icon(n.range, icon, "a box with a cross in its place")
+            } else if (image != null) {
+                out.image(n.range, image, "a box with a cross in its place")
+            }
+        }
+    }
 }

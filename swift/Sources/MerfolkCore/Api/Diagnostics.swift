@@ -16,8 +16,9 @@ public enum Severity: Hashable, Sendable {
 /// A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
 /// `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
 /// support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
-/// host stops (work budget, cancellation), `MF4xxx` theme and style values, and `MF9xxx` internal errors.
-/// The codes below are shared by every diagram family; each family's own codes are in a range of its
+/// host stops (work budget, cancellation), `MF4xxx` theme and style values, `MF5xxx` what only
+/// ``Merfolk/validate(_:)`` reports (lints: a source Mermaid and merfolk both read that is probably not
+/// what was meant), and `MF9xxx` internal errors. The codes below are shared by every diagram family; each family's own codes are in a range of its
 /// own (`MF11xx`, `MF21xx`, … for sequence diagrams; conformance/diagnostics.md) and in `all` too.
 public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The code as written in docs and fixtures, for example `MF1003`.
@@ -83,6 +84,11 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// curve it draws as its default one, a directive other than `init`. Information only, in both modes.
     public static let ignoredConfig = DiagnosticCode("MF2008")
 
+    /// Part of the source merfolk reads and Mermaid draws but merfolk does not: an icon or an image
+    /// (shape data `icon` and `img`, `::icon(…)`, an architecture icon other than the built-in ones).
+    /// A warning from ``Merfolk/validate(_:)`` only, over the element.
+    public static let notDrawn = DiagnosticCode("MF2009")
+
     /// The source is longer than ``Limits/maxSourceLength``.
     public static let sourceTooLong = DiagnosticCode("MF3001")
 
@@ -128,6 +134,15 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// A `style`, `classDef` or `linkStyle` value merfolk cannot draw, such as `fill:notacolor`. It is ignored.
     public static let invalidStyleValue = DiagnosticCode("MF4002")
 
+    /// A line that is a Markdown code fence (```` ``` ````, ```` ```mermaid ````) which the parse took in
+    /// without a diagnostic: in a flowchart it is a node labelled ```` ``` ````. A warning from
+    /// ``Merfolk/validate(_:)`` only.
+    public static let codeFence = DiagnosticCode("MF5001")
+
+    /// The source has a header and nothing to draw, so the phone shows an empty placeholder (Mermaid
+    /// draws an empty picture). An error from ``Merfolk/validate(_:)`` only, over the header.
+    public static let nothingToDraw = DiagnosticCode("MF5002")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
@@ -136,10 +151,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         unknownDiagramType, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unknownShape, invalidShapeData, invalidFrontmatter, linkStyleOutOfRange,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
-        subgraphCycle, ignoredConfig, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
+        subgraphCycle, ignoredConfig, notDrawn, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers, labelTooLong,
         deadlineExceeded,
-        invalidThemeColor, invalidStyleValue, internalError,
+        invalidThemeColor, invalidStyleValue, codeFence, nothingToDraw, internalError,
     ] + Families.familyCodes
 
     /// A family's own code, such as `MF1101`, for the `codes` list in its `<Family>Family.swift` (and a

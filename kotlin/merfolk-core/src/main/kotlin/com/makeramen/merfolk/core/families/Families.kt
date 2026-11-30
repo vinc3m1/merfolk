@@ -107,6 +107,19 @@ internal object Families {
         return w.diagnostics
     }
 
+    /**
+     * `MF2009` warnings for what [model] has that merfolk reads and Mermaid draws but merfolk does not
+     * (icons and images), one per element, in model order: [Merfolk.validate]'s, never the parse's. Each
+     * family's [DiagramFamily.notDrawn] names them.
+     */
+    fun notDrawn(model: DiagramModel): List<Diagnostic> {
+        val out = NotDrawn()
+        for (f in ALL) {
+            if (f.notDrawnOf(model, out)) break
+        }
+        return out.diagnostics
+    }
+
     /** The scene for [model]: [Merfolk.scene]'s work, by family. [now] is the host's clock, for Gantt charts. */
     fun scene(
         model: DiagramModel,
@@ -160,6 +173,21 @@ internal object Families {
     /** The answer of a family that does not draw yet: no scene, and an internal error naming it. */
     fun notDrawnYet(what: String): SceneResult =
         SceneResult(null, listOf(Merfolk.internalErrorDiagnostic("$what are not drawn yet")))
+}
+
+/** [Families.notDrawn]' list: one `MF2009` warning per call. */
+internal class NotDrawn {
+    val diagnostics = ArrayList<Diagnostic>()
+
+    /** The icon [name] of the element over [range] is not drawn; merfolk draws [instead]. */
+    fun icon(range: SourceRange, name: String, instead: String) {
+        diagnostics.add(Diagnostic(DiagnosticCode.NOT_DRAWN, Severity.WARNING, "The icon '$name' is not drawn: merfolk draws $instead", range))
+    }
+
+    /** The image at [url] of the element over [range] is not drawn; merfolk draws [instead]. */
+    fun image(range: SourceRange, url: String, instead: String) {
+        diagnostics.add(Diagnostic(DiagnosticCode.NOT_DRAWN, Severity.WARNING, "The image '$url' is not drawn: merfolk draws $instead", range))
+    }
 }
 
 /** [Families.longLabels]' list: one warning per call that has a text past the limit. */

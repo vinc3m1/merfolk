@@ -19,8 +19,9 @@ public enum class Severity {
  * A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
  * `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
  * support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
- * host stops (work budget, cancellation), `MF4xxx` theme and style values, and `MF9xxx` internal errors.
- * The codes below are shared by every diagram family; each family's own codes are in a range of its
+ * host stops (work budget, cancellation), `MF4xxx` theme and style values, `MF5xxx` what only
+ * [Merfolk.validate] reports (lints: a source Mermaid and merfolk both read that is probably not what
+ * was meant), and `MF9xxx` internal errors. The codes below are shared by every diagram family; each family's own codes are in a range of its
  * own (`MF11xx`, `MF21xx`, … for sequence diagrams; conformance/diagnostics.md) and in [ALL] too.
  */
 public class DiagnosticCode private constructor(
@@ -96,6 +97,13 @@ public class DiagnosticCode private constructor(
          */
         public val IGNORED_CONFIG: DiagnosticCode = DiagnosticCode("MF2008")
 
+        /**
+         * Part of the source merfolk reads and Mermaid draws but merfolk does not: an icon or an image
+         * (shape data `icon` and `img`, `::icon(…)`, an architecture icon other than the built-in ones).
+         * A warning from [Merfolk.validate] only, over the element.
+         */
+        public val NOT_DRAWN: DiagnosticCode = DiagnosticCode("MF2009")
+
         /** The source is longer than [Limits.maxSourceLength]. */
         public val SOURCE_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3001")
 
@@ -148,6 +156,19 @@ public class DiagnosticCode private constructor(
         /** A `style`, `classDef` or `linkStyle` value merfolk cannot draw, such as `fill:notacolor`. It is ignored. */
         public val INVALID_STYLE_VALUE: DiagnosticCode = DiagnosticCode("MF4002")
 
+        /**
+         * A line that is a Markdown code fence (```` ``` ````, ```` ```mermaid ````) which the parse took in
+         * without a diagnostic: in a flowchart it is a node labelled ```` ``` ````. A warning from
+         * [Merfolk.validate] only.
+         */
+        public val CODE_FENCE: DiagnosticCode = DiagnosticCode("MF5001")
+
+        /**
+         * The source has a header and nothing to draw, so the phone shows an empty placeholder (Mermaid
+         * draws an empty picture). An error from [Merfolk.validate] only, over the header.
+         */
+        public val NOTHING_TO_DRAW: DiagnosticCode = DiagnosticCode("MF5002")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
@@ -160,10 +181,10 @@ public class DiagnosticCode private constructor(
                 UNKNOWN_DIAGRAM_TYPE, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
                 UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
-                SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
+                SUBGRAPH_CYCLE, IGNORED_CONFIG, NOT_DRAWN, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
                 CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS, LABEL_TOO_LONG,
                 DEADLINE_EXCEEDED,
-                INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
+                INVALID_THEME_COLOR, INVALID_STYLE_VALUE, CODE_FENCE, NOTHING_TO_DRAW, INTERNAL_ERROR,
             ) + Families.familyCodes
         }
 
@@ -237,7 +258,7 @@ public class Diagnostic(
 }
 
 /** [s] with each surrogate that is not half of a pair replaced by U+FFFD, as Swift's UTF-16 decoding does. */
-private fun wellFormed(s: String): String {
+internal fun wellFormed(s: String): String {
     var i = 0
     while (i < s.length) {
         val c = s[i]

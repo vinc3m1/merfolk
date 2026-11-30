@@ -1,0 +1,273 @@
+// Validation, what the phone will do with a source in one call (docs/design/2026-11-29-validation.md):
+// stable tier, except DrawStep and StreamRequest.drawStep (package: the views' rule). Port changes line
+// by line to Validation.kt.
+
+/// What the phone will do with a source: ``Merfolk/validate(_:)``'s first answer.
+public enum Verdict: Hashable, Sendable {
+    /// The phone draws it, and every diagnostic is information (or there is none).
+    case draws
+
+    /// The phone draws it, and some warning says what is left out or changed, or probably not meant.
+    case drawsWithWarnings
+
+    /// The phone draws nothing: a view shows its failure, or for a blank or header-only source its empty
+    /// placeholder.
+    case fails
+}
+
+/// Where a ``ValidationDiagnostic`` came from.
+public enum DiagnosticPhase: Hashable, Sendable {
+    /// The parse, strict or lenient, or one of ``Merfolk/validate(_:)``'s own checks of the source (`MF5xxx`).
+    case parse
+
+    /// The layout, and what merfolk does not draw (`MF2009`).
+    case layout
+
+    /// A limit or a host stop: every `MF3xxx`, from the parse or the layout.
+    case limit
+}
+
+/// One problem ``Merfolk/validate(_:)`` found: a ``Diagnostic``'s `code`, `severity`, `message` and
+/// `range`, with the `phase` it came from and a `hint` on how to fix the source, for the common mistakes.
+public struct ValidationDiagnostic: Hashable, Sendable, CustomStringConvertible {
+    public let code: DiagnosticCode
+    /// The severity as the phone sees it: strict mode's error for a statement lenient mode skips is a warning.
+    public let severity: Severity
+    /// The diagnostic's English sentence (``Diagnostic/message``).
+    public let message: String
+    public let range: SourceRange
+    public let phase: DiagnosticPhase
+    /// One English sentence on how to fix the source, often with the fixed text, or nil. Hints never
+    /// change the verdict. Like messages they may be improved, and both languages say the same.
+    public let hint: String?
+
+    init(_ code: DiagnosticCode, _ severity: Severity, _ message: String, _ range: SourceRange, _ phase: DiagnosticPhase, _ hint: String?) {
+        self.code = code
+        self.severity = severity
+        self.message = message
+        self.range = range
+        self.phase = phase
+        self.hint = hint
+    }
+
+    public var description: String {
+        "ValidationDiagnostic(\(code), \(severity), \(phase), \"\(message)\", \(range), hint=\(hint ?? "nil"))"
+    }
+}
+
+/// The result of ``Merfolk/validate(_:)``: what the phone will do with `source`, and why.
+public struct Validation: Sendable, CustomStringConvertible {
+    /// The source checked.
+    public let source: String
+    /// What the phone will do with it.
+    public let verdict: Verdict
+    /// Whether the strict parse accepts it (no error). On the 4,863 sources harvested from Mermaid's own
+    /// repository, this is never true where `mermaid.parse` in Mermaid ``Merfolk/mermaidVersion``
+    /// rejects the source; it is false for the few things merfolk does not draw and past its limits.
+    public let mermaidAccepts: Bool
+    /// What Mermaid's `detectType` says the source is, the `diagramType` of `mermaid.parse`'s result:
+    /// `flowchart-v2`, `sequence`, `stateDiagram`, `classDiagram`, `er`, `pie`, … Given for a source
+    /// Mermaid detects and then rejects too; nil when no detector matches, and for a source longer than
+    /// ``Limits/maxSourceLength``.
+    public let mermaidDiagramType: String?
+    /// Every problem, sorted by where it starts.
+    public let diagnostics: [ValidationDiagnostic]
+
+    init(_ source: String, _ verdict: Verdict, _ mermaidAccepts: Bool, _ mermaidDiagramType: String?, _ diagnostics: [ValidationDiagnostic]) {
+        self.source = source
+        self.verdict = verdict
+        self.mermaidAccepts = mermaidAccepts
+        self.mermaidDiagramType = mermaidDiagramType
+        self.diagnostics = diagnostics
+    }
+
+    public var description: String {
+        "Validation(\(verdict), mermaidAccepts=\(mermaidAccepts), mermaidDiagramType=\(mermaidDiagramType ?? "nil"), \(diagnostics.count) diagnostics)"
+    }
+}
+
+/// What a view does with a render request before laying it out: the views' rule, which
+/// ``Merfolk/validate(_:)`` shares.
+package enum DrawStep: Sendable {
+    /// Nothing to draw yet: a blank source, or a model with nothing in it and nothing to say. The view shows its placeholder.
+    case placeholder
+
+    /// The view shows its failure, with the request's diagnostics.
+    case fail
+
+    /// The view lays the model out.
+    case layOut
+}
+
+extension StreamRequest {
+    /// What a view does with this request before any layout. A blank source is a placeholder, never an
+    /// error. A complete source with an error left over (not a diagram, a limit) fails: its model is
+    /// missing or cut short (while streaming, the session has held errors back already). A model with
+    /// nothing in it is a placeholder (a header only), or a failure once the source is complete and has
+    /// diagnostics (every statement skipped). Anything else is laid out.
+    package var drawStep: DrawStep {
+        if Validator.isBlank(source) { return .placeholder }
+        if isComplete && parse.hasErrors { return .fail }
+        guard let m = model, !m.isEmpty else {
+            return isComplete && !diagnostics.isEmpty ? .fail : .placeholder
+        }
+        return .layOut
+    }
+}
+
+/// ``Merfolk/validate(_:)``'s work.
+enum Validator {
+    /// The views' default work budget for one render (`RenderLimits.defaultWorkBudget` in MerfolkUIKit,
+    /// `RenderLimits.WORK_BUDGET` on Android).
+    static let workBudget = 50_000_000
+
+    /// The views' default layout on a phone: adaptive, at the 360-point width class, readable at 11 points.
+    static let viewport = Viewport(WidthClass.of(360.0))
+
+    /// True when `source` is white space only, as JavaScript's `\s` reads it.
+    static func isBlank(_ source: String) -> Bool {
+        for c in source.utf16 where !CharClasses.isJsSpace(c) { return false }
+        return true
+    }
+
+    /// One diagnostic found, with where it came from.
+    private struct Found {
+        let diagnostic: Diagnostic
+        let phase: DiagnosticPhase
+        let index: Int
+    }
+
+    static func validate(_ merfolk: Merfolk, _ source: String) -> Validation {
+        let strict = merfolk.parse(source, mode: .strict)
+        let control = Control(workBudget: workBudget)
+        let lenient = merfolk.parse(source, mode: .lenient, control: control)
+        var found: [Found] = []
+        // Lenient's complete list, as the views would report it.
+        for d in lenient.diagnostics { found.append(Found(diagnostic: d, phase: phaseOf(d.code, false), index: found.count)) }
+        // Strict mode's error where lenient mode says nothing: the phone skips the statement, so a warning.
+        for d in strict.diagnostics {
+            if d.severity != .error || startsAtAny(lenient.diagnostics, d.range.start) { continue }
+            found.append(
+                Found(
+                    diagnostic: Diagnostic(code: d.code, severity: .warning, message: d.message, range: d.range), phase: phaseOf(d.code, false),
+                    index: found.count
+                )
+            )
+        }
+        let request = StreamRequest(source, [], true, lenient, lenient.model, lenient.diagnostics, [], false)
+        var drawn = false
+        let model = lenient.model
+        switch request.drawStep {
+        case .placeholder:
+            if lenient.diagnostics.isEmpty { found.append(Found(diagnostic: nothingToDraw(lenient), phase: .parse, index: found.count)) }
+        case .fail:
+            break
+        case .layOut:
+            if let model {
+                let result = merfolk.scene(model, TestTextMeasurer(), .neoLite, control: control, viewport: viewport, policy: .adaptive)
+                for d in result.diagnostics { found.append(Found(diagnostic: d, phase: phaseOf(d.code, true), index: found.count)) }
+                drawn = result.scene != nil
+            }
+        }
+        if let model {
+            for d in Families.notDrawn(model) { found.append(Found(diagnostic: d, phase: .layout, index: found.count)) }
+            for d in codeFences(source, model, lenient.diagnostics) { found.append(Found(diagnostic: d, phase: .parse, index: found.count)) }
+        }
+        // By where each starts; equal starts keep the order above.
+        // parity: a total order, with the index as the tie-break.
+        let sorted = found.sorted { a, b in
+            a.diagnostic.range.start != b.diagnostic.range.start ? a.diagnostic.range.start < b.diagnostic.range.start : a.index < b.index
+        }
+        var out: [ValidationDiagnostic] = []
+        out.reserveCapacity(sorted.count)
+        var warned = false
+        for f in sorted {
+            let d = f.diagnostic
+            if d.severity != .info { warned = true }
+            out.append(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, nil))
+        }
+        let verdict: Verdict = !drawn ? .fails : warned ? .drawsWithWarnings : .draws
+        return Validation(source, verdict, !strict.hasErrors, mermaidDiagramType(source, merfolk.limits), out)
+    }
+
+    /// `limit` for every `MF3xxx`; `layout` for the layout's others; `parse` for the rest.
+    private static func phaseOf(_ code: DiagnosticCode, _ fromLayout: Bool) -> DiagnosticPhase {
+        if code.code.utf16HasPrefix("MF3") { return .limit }
+        if fromLayout { return .layout }
+        return .parse
+    }
+
+    private static func startsAtAny(_ diagnostics: [Diagnostic], _ start: Int) -> Bool {
+        for d in diagnostics where d.range.start == start { return true }
+        return false
+    }
+
+    /// Mermaid's `detectType` id for `source`, or nil (no detector matches, or the source is past the length limit and not read).
+    static func mermaidDiagramType(_ source: String, _ limits: Limits) -> String? {
+        if source.utf16.count > limits.maxSourceLength { return nil }
+        let src = MermaidSource(Array(source.utf16))
+        return DiagramDetector.detect(src.detectionText, src.text)?.mermaidId
+    }
+
+    /// `MF5002` over the header (the first statement), or `0..0` when there is none.
+    private static func nothingToDraw(_ parse: ParseResult) -> Diagnostic {
+        let header = parse.statements.first?.range ?? SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+        return Diagnostic(
+            code: .nothingToDraw, severity: .error,
+            message: "The diagram has nothing to draw, so the phone shows an empty placeholder", range: header
+        )
+    }
+
+    /// `MF5001` for each line of `source` that is a Markdown code fence (three or more backticks or tildes
+    /// after any white space) and that no diagnostic of `lenient` starts in: the parse took it in as
+    /// part of the diagram. Over the line's text, without the white space around it.
+    private static func codeFences(_ text: String, _ model: DiagramModel, _ lenient: [Diagnostic]) -> [Diagnostic] {
+        let source = Array(text.utf16)
+        var out: [Diagnostic] = []
+        var lineStart = 0
+        var line = 1
+        while lineStart <= source.count {
+            var lineEnd = lineStart
+            while lineEnd < source.count && source[lineEnd] != 0x0A && source[lineEnd] != 0x0D { lineEnd += 1 }
+            var s = lineStart
+            while s < lineEnd && CharClasses.isJsSpace(source[s]) { s += 1 }
+            var e = lineEnd
+            while e > s && CharClasses.isJsSpace(source[e - 1]) { e -= 1 }
+            if isFence(source, s, e) && !startsWithin(lenient, lineStart, lineEnd) {
+                let fence = utf16String(source[s..<e])
+                let range = SourceRange(start: s, end: e, startLine: line, startColumn: s - lineStart + 1, endLine: line, endColumn: e - lineStart + 1)
+                let message: String
+                if let node = nodeOnLine(model, lineStart, lineEnd) {
+                    message = "The Markdown code fence '\(fence)' is drawn as a node labelled '\(node)'"
+                } else {
+                    message = "The Markdown code fence '\(fence)' is read as part of the diagram"
+                }
+                out.append(Diagnostic(code: .codeFence, severity: .warning, message: message, range: range))
+            }
+            if lineEnd >= source.count { break }
+            lineStart = source[lineEnd] == 0x0D && lineEnd + 1 < source.count && source[lineEnd + 1] == 0x0A ? lineEnd + 2 : lineEnd + 1
+            line += 1
+        }
+        return out
+    }
+
+    /// Three or more of the same fence character, a backtick or a tilde, at `s`.
+    private static func isFence(_ source: [UInt16], _ s: Int, _ e: Int) -> Bool {
+        if e - s < 3 { return false }
+        let c = source[s]
+        if c != 0x60 && c != 0x7E { return false }
+        return source[s + 1] == c && source[s + 2] == c
+    }
+
+    private static func startsWithin(_ diagnostics: [Diagnostic], _ start: Int, _ end: Int) -> Bool {
+        for d in diagnostics where d.range.start >= start && d.range.start <= end { return true }
+        return false
+    }
+
+    /// The label of a flowchart node whose range starts on the line `start` to `end`, or nil.
+    private static func nodeOnLine(_ model: DiagramModel, _ start: Int, _ end: Int) -> String? {
+        guard case .flowchart(let m) = model else { return nil }
+        for n in m.nodes where n.range.start >= start && n.range.start < end { return n.label }
+        return nil
+    }
+}

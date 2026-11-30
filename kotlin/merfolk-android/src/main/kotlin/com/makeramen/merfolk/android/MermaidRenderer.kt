@@ -9,6 +9,7 @@ import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DiagramType
 import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.DrawStep
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
@@ -27,6 +28,7 @@ import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TextMeasurer
 import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.diagramType
+import com.makeramen.merfolk.core.drawStep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -452,19 +454,11 @@ internal object RenderPipeline {
      * [stream] and [lineage] are the request's, which the diagram keeps.
      */
     fun quick(request: StreamRequest, key: RenderKey, stream: Long = 0L, lineage: Long = 0L): RenderResult? {
-        val model = request.model
-        // No source at all is a placeholder, never an error.
-        if (request.source.isBlank()) return RenderResult.Empty(EstimatedSize.ZERO)
-        // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
-        // is missing or cut short. While streaming, the session has held errors back already.
-        if (request.isComplete && request.parse.hasErrors) return RenderResult.Failed(request.diagnostics)
-        if (model == null || model.isEmpty) {
-            // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
-            return if (request.isComplete && request.diagnostics.isNotEmpty()) {
-                RenderResult.Failed(request.diagnostics)
-            } else {
-                RenderResult.Empty(EstimatedSize.ZERO)
-            }
+        // The core's rule, which Merfolk.validate shares, so the two never disagree.
+        when (request.drawStep) {
+            DrawStep.PLACEHOLDER -> return RenderResult.Empty(EstimatedSize.ZERO)
+            DrawStep.FAIL -> return RenderResult.Failed(request.diagnostics)
+            DrawStep.LAY_OUT -> Unit
         }
         val hit = cache[key] ?: return null
         MermaidDebug.cacheHitCounter.incrementAndGet()

@@ -113,6 +113,13 @@ internal interface DiagramFamily<M : DiagramModel> {
     fun longLabels(model: M, labels: LongLabels)
 
     /**
+     * What [model] has that merfolk reads and Mermaid draws but merfolk does not (icons and images), for
+     * [Merfolk.validate]: one [NotDrawn] call per element, over its range, in model order. None for most
+     * families.
+     */
+    fun notDrawn(model: M, out: NotDrawn) {}
+
+    /**
      * The colours the family's scenes derive from others, for [ResolvedColors.scenePalette], so host
      * colours reach them: none for most families.
      */
@@ -148,6 +155,12 @@ internal interface DiagramFamily<M : DiagramModel> {
     fun longLabelsOf(model: DiagramModel, labels: LongLabels): Boolean {
         val m = model(model) ?: return false
         longLabels(m, labels)
+        return true
+    }
+
+    fun notDrawnOf(model: DiagramModel, out: NotDrawn): Boolean {
+        val m = model(model) ?: return false
+        notDrawn(m, out)
         return true
     }
 

@@ -64,4 +64,20 @@ internal object ArchitectureFamily : DiagramFamily<ArchitectureModel> {
         for (e in model.edges) labels.check(e.range, e.title)
         labels.check(null, model.title, model.frontmatterTitle)
     }
+
+    /**
+     * A group's or a service's icon other than Mermaid's five built-in ones ([ArchitectureIcons]): an icon
+     * pack's, which merfolk never fetches; it draws a plain square in a group's title, and a square with
+     * the icon's name for a service.
+     */
+    override fun notDrawn(model: ArchitectureModel, out: NotDrawn) {
+        for (g in model.groups) {
+            val icon = g.icon ?: continue
+            if (!ArchitectureIcons.isBuiltIn(icon)) out.icon(g.range, icon, "a plain square in its place")
+        }
+        for (n in model.nodes) {
+            val icon = n.icon ?: continue
+            if (!ArchitectureIcons.isBuiltIn(icon)) out.icon(n.range, icon, "a square with its name in its place")
+        }
+    }
 }

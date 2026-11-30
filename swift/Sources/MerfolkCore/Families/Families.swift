@@ -103,6 +103,17 @@ enum Families {
         return w.diagnostics
     }
 
+    /// `MF2009` warnings for what `model` has that merfolk reads and Mermaid draws but merfolk does not
+    /// (icons and images), one per element, in model order: `Merfolk.validate`'s, never the parse's. Each
+    /// family's `DiagramFamily.notDrawn` names them.
+    static func notDrawn(_ model: DiagramModel) -> [Diagnostic] {
+        var out = NotDrawn()
+        for f in all {
+            if f.notDrawnOf(model, &out) { break }
+        }
+        return out.diagnostics
+    }
+
     /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt charts.
     static func scene(
         _ model: DiagramModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
@@ -146,6 +157,25 @@ enum Families {
     /// The answer of a family that does not draw yet: no scene, and an internal error naming it.
     static func notDrawnYet(_ what: String) -> SceneResult {
         SceneResult(nil, [Merfolk.internalErrorDiagnostic("\(what) are not drawn yet")])
+    }
+}
+
+/// `Families.notDrawn`' list: one `MF2009` warning per call.
+struct NotDrawn {
+    var diagnostics: [Diagnostic] = []
+
+    /// The icon `name` of the element over `range` is not drawn; merfolk draws `instead`.
+    mutating func icon(_ range: SourceRange, _ name: String, _ instead: String) {
+        diagnostics.append(
+            Diagnostic(code: .notDrawn, severity: .warning, message: "The icon '\(name)' is not drawn: merfolk draws \(instead)", range: range)
+        )
+    }
+
+    /// The image at `url` of the element over `range` is not drawn; merfolk draws `instead`.
+    mutating func image(_ range: SourceRange, _ url: String, _ instead: String) {
+        diagnostics.append(
+            Diagnostic(code: .notDrawn, severity: .warning, message: "The image '\(url)' is not drawn: merfolk draws \(instead)", range: range)
+        )
     }
 }
 

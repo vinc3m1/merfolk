@@ -1,0 +1,184 @@
+package com.makeramen.merfolk.core
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// Merfolk.validate: the verdict, the strict verdict, Mermaid's diagram type, the merged diagnostics and
+// their phases (docs/design/2026-11-29-validation.md). The JSON and text forms are pinned by the
+// conformance corpus (conformance/fixtures/validate/). Port changes line by line to ValidationTests.swift.
+class ValidationTest {
+    private fun codes(v: Validation): List<String> = v.diagnostics.map { it.code.code }
+
+    @Test
+    fun theEightMistakes() {
+        val parens = Merfolk().validate("flowchart TD\n  A[foo (bar)] --> B\n")
+        assertEquals(Verdict.FAILS, parens.verdict)
+        assertFalse(parens.mermaidAccepts)
+        assertEquals("flowchart-v2", parens.mermaidDiagramType)
+        assertEquals(listOf("MF1003"), codes(parens))
+        assertEquals(Severity.WARNING, parens.diagnostics[0].severity)
+        assertEquals(DiagnosticPhase.PARSE, parens.diagnostics[0].phase)
+
+        val end = Merfolk().validate("flowchart TD\n  start --> end\n")
+        assertEquals(Verdict.FAILS, end.verdict)
+        assertEquals(listOf("MF1003"), codes(end))
+
+        // The subgraph is drawn without its end, with a warning.
+        val subgraph = Merfolk().validate("flowchart TD\n  subgraph S\n    A --> B\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, subgraph.verdict)
+        assertFalse(subgraph.mermaidAccepts)
+        assertEquals(listOf("MF1005"), codes(subgraph))
+
+        val colon = Merfolk().validate("sequenceDiagram\n  Alice->>Bob hello\n")
+        assertEquals(Verdict.FAILS, colon.verdict)
+        assertEquals("sequence", colon.mermaidDiagramType)
+
+        val fence = Merfolk().validate("```mermaid\nflowchart TD\n  A --> B\n```\n")
+        assertEquals(Verdict.FAILS, fence.verdict)
+        assertNull(fence.mermaidDiagramType)
+        assertEquals(listOf("MF1001"), codes(fence))
+        assertEquals(Severity.ERROR, fence.diagnostics[0].severity)
+
+        val misspelt = Merfolk().validate("flowchar TD\n  A --> B\n")
+        assertEquals(Verdict.FAILS, misspelt.verdict)
+        assertEquals(listOf("MF1001"), codes(misspelt))
+
+        // Mermaid ignores the bad directive too: information only, so it draws.
+        val init = Merfolk().validate("%%{init: {\"theme\": dark}}%%\nflowchart TD\n  A --> B\n")
+        assertEquals(Verdict.DRAWS, init.verdict)
+        assertTrue(init.mermaidAccepts)
+        assertEquals(listOf("MF2008"), codes(init))
+        assertEquals(Severity.INFO, init.diagnostics[0].severity)
+
+        val smart = Merfolk().validate("flowchart TD\n  A[“foo (bar)”] --> B\n")
+        assertEquals(Verdict.FAILS, smart.verdict)
+        assertEquals(listOf("MF1003"), codes(smart))
+    }
+
+    @Test
+    fun validDiagramsDraw() {
+        for ((source, type) in listOf(
+            "sequenceDiagram\n  Alice->>Bob: hi\n  Bob-->>Alice: hello\n" to "sequence",
+            "flowchart LR\n  A[Start] --> B{Ok?}\n  B -->|yes| C[Done]\n  B -->|no| A\n" to "flowchart-v2",
+            "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n" to "pie",
+            "graph TD\n  A --> B\n" to "flowchart-v2",
+            "stateDiagram-v2\n  [*] --> A\n" to "stateDiagram",
+        )) {
+            val v = Merfolk().validate(source)
+            assertEquals(Verdict.DRAWS, v.verdict, source)
+            assertTrue(v.mermaidAccepts, source)
+            assertEquals(type, v.mermaidDiagramType, source)
+            assertEquals(emptyList(), codes(v), source)
+        }
+    }
+
+    @Test
+    fun blankAndHeaderOnlyFail() {
+        val blank = Merfolk().validate("  \n")
+        assertEquals(Verdict.FAILS, blank.verdict)
+        assertEquals(listOf("MF1001"), codes(blank))
+        assertNull(blank.mermaidDiagramType)
+
+        // Mermaid accepts a header alone and draws an empty picture; the phone shows its placeholder.
+        val header = Merfolk().validate("flowchart TD\n")
+        assertEquals(Verdict.FAILS, header.verdict)
+        assertTrue(header.mermaidAccepts)
+        assertEquals(listOf("MF5002"), codes(header))
+        assertEquals(Severity.ERROR, header.diagnostics[0].severity)
+        assertEquals(0, header.diagnostics[0].range.start)
+    }
+
+    @Test
+    fun lintsWarn() {
+        // A closing fence alone is a node labelled ```, for Mermaid too.
+        val closing = Merfolk().validate("flowchart TD\n  A --> B\n```\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, closing.verdict)
+        assertTrue(closing.mermaidAccepts)
+        assertEquals(listOf("MF5001"), codes(closing))
+        assertEquals("The Markdown code fence '```' is drawn as a node labelled '```'", closing.diagnostics[0].message)
+        assertEquals(3, closing.diagnostics[0].range.startLine)
+
+        val icon = Merfolk().validate("flowchart TD\n  A@{ icon: \"fa:user\", label: \"User\" } --> B\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, icon.verdict)
+        assertEquals(listOf("MF2009"), codes(icon))
+        assertEquals(DiagnosticPhase.LAYOUT, icon.diagnostics[0].phase)
+        assertEquals("The icon 'fa:user' is not drawn: merfolk draws a box with a cross in its place", icon.diagnostics[0].message)
+
+        val mindmap = Merfolk().validate("mindmap\n  root((Root))\n    A\n    ::icon(fa fa-book)\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, mindmap.verdict)
+        assertEquals(listOf("MF2009"), codes(mindmap))
+
+        // Mermaid's five built-in architecture icons are drawn; a pack's is not.
+        val architecture = Merfolk().validate("architecture-beta\n  service db(database)[DB]\n  service fn(logos:aws-lambda)[Fn]\n")
+        assertEquals(listOf("MF2009"), codes(architecture))
+        assertEquals(3, architecture.diagnostics[0].range.startLine)
+    }
+
+    @Test
+    fun strictAndLenientTwinsAreOne() {
+        // Lenient mode keeps the label with an MF2005 warning; strict mode's MF1004 is at the same character.
+        val v = Merfolk().validate("flowchart TD\n  A -. v1.2 .-> B\n")
+        assertFalse(v.mermaidAccepts)
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, v.verdict)
+        assertEquals(listOf("MF2005"), codes(v))
+    }
+
+    @Test
+    fun phases() {
+        val limit = Merfolk(Limits(maxNodes = 1)).validate("flowchart TD\n  A --> B\n")
+        assertEquals(Verdict.FAILS, limit.verdict)
+        assertEquals(listOf("MF3002"), codes(limit))
+        assertEquals(DiagnosticPhase.LIMIT, limit.diagnostics[0].phase)
+
+        val sankey = Merfolk().validate("sankey\nA,B,10\nB,C,5\nC,A,2\nC,C,1\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, sankey.verdict)
+        assertTrue(sankey.mermaidAccepts)
+        assertTrue(sankey.diagnostics.isNotEmpty())
+        for (d in sankey.diagnostics) {
+            assertEquals("MF2681", d.code.code)
+            assertEquals(DiagnosticPhase.LAYOUT, d.phase)
+        }
+    }
+
+    @Test
+    fun diagramTypes() {
+        assertEquals("info", Merfolk().validate("info\n").mermaidDiagramType)
+        assertEquals("classDiagram", Merfolk().validate("---\ntitle: T\n---\nclassDiagram\n  A <|-- B\n").mermaidDiagramType)
+        assertNull(Merfolk(Limits(maxSourceLength = 4)).validate("flowchart TD\n  A --> B\n").mermaidDiagramType)
+    }
+
+    @Test
+    fun neverThrows() {
+        for (s in listOf("", "\uD800", "flowchart TD\n  A[\uDC00] --> B", "```", "\r\r\n", "graph", "%%{init: x}%%")) {
+            val v = Merfolk().validate(s)
+            assertEquals(s, v.source)
+        }
+    }
+
+    /** The views' rule: a header alone while streaming is a placeholder; complete with diagnostics, a failure. */
+    @Test
+    fun drawStep() {
+        val session = StreamingSession()
+        val partial = (session.update("flowchart TD\n  A --> B\n  C --", false) as StreamStep.Render).request
+        assertEquals(DrawStep.LAY_OUT, partial.drawStep)
+        val blank = (StreamingSession().update(" \n", true) as StreamStep.Render).request
+        assertEquals(DrawStep.PLACEHOLDER, blank.drawStep)
+        val skipped = (StreamingSession().update("flowchart TD\n  A[foo (bar)]\n", true) as StreamStep.Render).request
+        assertEquals(DrawStep.FAIL, skipped.drawStep)
+        val header = (StreamingSession().update("flowchart TD\n", true) as StreamStep.Render).request
+        assertEquals(DrawStep.PLACEHOLDER, header.drawStep)
+    }
+
+    /** The one place the Mermaid version is pinned is tools/oracle/provenance.json. */
+    @Test
+    fun mermaidVersionIsTheProvenanceManifest() {
+        val dir = System.getProperty("merfolk.conformanceDir") ?: return
+        val text = File(dir, "../tools/oracle/provenance.json").readText(Charsets.UTF_8)
+        val m = Regex("\"mermaid\"\\s*:\\s*\\{[^}]*?\"version\"\\s*:\\s*\"([^\"]+)\"").find(text)
+        assertEquals(m?.groupValues?.get(1), Merfolk.MERMAID_VERSION)
+    }
+}

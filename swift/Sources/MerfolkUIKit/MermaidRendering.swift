@@ -668,14 +668,11 @@ enum RenderPipeline {
     /// parallel cannot evict or clear what another test checks. `stream` and `lineage` are the
     /// request's, which the diagram keeps.
     static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache, stream: Int = 0, lineage: Int = 0) -> RenderResult? {
-        // No source at all is a placeholder, never an error.
-        if isBlank(request.source) { return .empty(.zero) }
-        // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
-        // is missing or cut short. While streaming, the session has held errors back already.
-        if request.isComplete && request.parse.hasErrors { return .failed(request.diagnostics) }
-        if request.model.map(isEmpty) ?? true {
-            // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
-            return request.isComplete && !request.diagnostics.isEmpty ? .failed(request.diagnostics) : .empty(.zero)
+        // The core's rule, which Merfolk.validate shares, so the two never disagree.
+        switch request.drawStep {
+        case .placeholder: return .empty(.zero)
+        case .fail: return .failed(request.diagnostics)
+        case .layOut: break
         }
         guard let hit = cache.entry(key) else { return nil }
         MermaidDebug.counters.withLock { $0.cacheHits += 1 }
@@ -729,11 +726,6 @@ enum RenderPipeline {
         return render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), control, cache: cache)
     }
 
-    private static func isEmpty(_ model: DiagramModel) -> Bool { model.isEmpty }
-
-    static func isBlank(_ source: String) -> Bool {
-        source.unicodeScalars.allSatisfy { $0.properties.isWhitespace }
-    }
 }
 
 /// A small thread-safe LRU, by count and by weight: at most `capacity` scenes and `maxWeight` units of

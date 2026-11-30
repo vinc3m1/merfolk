@@ -92,6 +92,11 @@ protocol DiagramFamily: SendableMetatype {
     /// sections).
     static func longLabels(_ model: Model, _ labels: inout LongLabels)
 
+    /// What `model` has that merfolk reads and Mermaid draws but merfolk does not (icons and images), for
+    /// `Merfolk.validate`: one `NotDrawn` call per element, over its range, in model order. None for most
+    /// families.
+    static func notDrawn(_ model: Model, _ out: inout NotDrawn)
+
     /// The colours the family's scenes derive from others, for `ResolvedColors.scenePalette`, so host
     /// colours reach them: none for most families.
     static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry]
@@ -107,6 +112,8 @@ extension DiagramFamily {
     static func withDirection(_ model: Model, _ direction: FlowDirection) -> Model { model }
 
     static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] { [] }
+
+    static func notDrawn(_ model: Model, _ out: inout NotDrawn) {}
 
     // What Families calls: the typed entry points above for a model of any family, nil when `model`
     // is not this family's.
@@ -134,6 +141,12 @@ extension DiagramFamily {
     static func longLabelsOf(_ model: DiagramModel, _ labels: inout LongLabels) -> Bool {
         guard let m = self.model(model) else { return false }
         longLabels(m, &labels)
+        return true
+    }
+
+    static func notDrawnOf(_ model: DiagramModel, _ out: inout NotDrawn) -> Bool {
+        guard let m = self.model(model) else { return false }
+        notDrawn(m, &out)
         return true
     }
 

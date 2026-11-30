@@ -68,16 +68,51 @@ public class Merfolk(public val limits: Limits = Limits()) {
         }
     }
 
+    /**
+     * What the phone will do with [source], in one call: its [Verdict] (draws, draws with warnings, or
+     * fails, as the views decide it), whether the strict parse accepts it (as Mermaid
+     * [MERMAID_VERSION] does, on the corpus), Mermaid's diagram type id, and every diagnostic with the
+     * phase it came from and a fix hint for the common mistakes. Never throws.
+     *
+     * It runs the strict parse, the lenient parse the views run, the views' rule, and the layout with
+     * the deterministic [TestTextMeasurer] and the views' default work budget of 50,000,000 units,
+     * which stands in for their 2-second deadline (a wall-clock limit `validate` cannot see), laid out
+     * as a phone view does by default (adaptive, at the 360-point width class). See
+     * docs/design/2026-11-29-validation.md.
+     */
+    public fun validate(source: String): Validation {
+        try {
+            return Validator.validate(this, source)
+        } catch (e: Exception) {
+            return failedValidation(source, e.toString())
+        } catch (e: StackOverflowError) {
+            return failedValidation(source, "stack overflow")
+        }
+    }
+
+    private fun failedValidation(source: String, detail: String): Validation {
+        val d = internalErrorDiagnostic(detail)
+        val v = ValidationDiagnostic(d.code, d.severity, d.message, d.range, DiagnosticPhase.PARSE, null)
+        return Validation(source, Verdict.FAILS, false, null, listOf(v))
+    }
+
     private fun internalError(detail: String): ParseResult = ParseResult(null, listOf(internalErrorDiagnostic(detail)), emptyList())
 
-    internal companion object {
+    public companion object {
+        /**
+         * The Mermaid version merfolk follows: what strict mode accepts and rejects as, and what
+         * [Validation.mermaidAccepts] was checked against. The pinned version is in
+         * tools/oracle/provenance.json; the tests check that this is it.
+         */
+        public const val MERMAID_VERSION: String = "12.2.0"
+
         private val NO_RANGE = SourceRange(0, 0, 1, 1, 1, 1)
 
-        fun internalErrorDiagnostic(detail: String): Diagnostic =
+        internal fun internalErrorDiagnostic(detail: String): Diagnostic =
             Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: $detail", NO_RANGE)
 
         /** `MF3006`: [model] has more nodes, clusters and edges than the layout takes. Covers the whole diagram. */
-        fun tooLargeDiagnostic(model: FlowchartModel, tooLarge: TooLarge): Diagnostic = Diagnostic(
+        internal fun tooLargeDiagnostic(model: FlowchartModel, tooLarge: TooLarge): Diagnostic = Diagnostic(
             DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
             "The diagram has ${tooLarge.items} nodes, subgraphs and edges to lay out; the limit is ${tooLarge.limit}",
             diagramRange(model),
@@ -87,7 +122,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
          * `MF3006` for a diagram whose text measures, or whose layout would be, larger than the layout
          * takes (a size or a position past [LayoutValidation.MAX_SIZE] points), over [range].
          */
-        fun tooLargeToLayOutDiagnostic(range: SourceRange = NO_RANGE): Diagnostic = Diagnostic(
+        internal fun tooLargeToLayOutDiagnostic(range: SourceRange = NO_RANGE): Diagnostic = Diagnostic(
             DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
             "The diagram is too large to lay out: a label or a size in it is more than 1,000,000 points", range,
         )
@@ -96,11 +131,11 @@ public class Merfolk(public val limits: Limits = Limits()) {
          * The error for a layout that failed with [error]: `MF3006` over [range] when its input was only
          * too large ([LayoutValidation.isTooLarge]), else an internal error.
          */
-        fun layoutFailedDiagnostic(error: String?, range: SourceRange = NO_RANGE): Diagnostic =
+        internal fun layoutFailedDiagnostic(error: String?, range: SourceRange = NO_RANGE): Diagnostic =
             if (LayoutValidation.isTooLarge(error)) tooLargeToLayOutDiagnostic(range) else internalErrorDiagnostic(error ?: "layout failed")
 
         /** From the start of the earliest node, edge or cluster range to the end of the latest one. */
-        fun diagramRange(model: FlowchartModel): SourceRange {
+        internal fun diagramRange(model: FlowchartModel): SourceRange {
             var first: SourceRange? = null
             var last: SourceRange? = null
             fun add(r: SourceRange) {
@@ -118,7 +153,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
         }
 
         /** The error for a [control] that stopped work. */
-        fun stopDiagnostic(control: Control): Diagnostic = when (control.stopReason) {
+        internal fun stopDiagnostic(control: Control): Diagnostic = when (control.stopReason) {
             StopReason.WORK_BUDGET -> Diagnostic(
                 DiagnosticCode.WORK_BUDGET_EXCEEDED, Severity.ERROR,
                 "Stopped after using the work budget of ${control.workBudget} units", NO_RANGE,

@@ -442,6 +442,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode {
 public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getALL ()Ljava/util/List;
 	public final fun getCANCELLED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getCODE_FENCE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getDEADLINE_EXCEEDED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getIGNORED_CONFIG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINTERNAL_ERROR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -452,6 +453,8 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getINVALID_THEME_COLOR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getLABEL_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getLINK_STYLE_OUT_OF_RANGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getNOTHING_TO_DRAW ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getNOT_DRAWN ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getREJECTED_BY_MERMAID ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSOURCE_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSUBGRAPHS_TOO_DEEP ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -472,6 +475,15 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getUNSUPPORTED_SYNTAX ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getUNTERMINATED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getWORK_BUDGET_EXCEEDED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+}
+
+public final class com/makeramen/merfolk/core/DiagnosticPhase : java/lang/Enum {
+	public static final field LAYOUT Lcom/makeramen/merfolk/core/DiagnosticPhase;
+	public static final field LIMIT Lcom/makeramen/merfolk/core/DiagnosticPhase;
+	public static final field PARSE Lcom/makeramen/merfolk/core/DiagnosticPhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/DiagnosticPhase;
+	public static fun values ()[Lcom/makeramen/merfolk/core/DiagnosticPhase;
 }
 
 public abstract interface class com/makeramen/merfolk/core/DiagramModel {
@@ -593,6 +605,15 @@ public final class com/makeramen/merfolk/core/DrawOp$Text : com/makeramen/merfol
 	public final fun getSpans ()Ljava/util/List;
 	public final fun getText ()Ljava/lang/String;
 	public final fun getWeight ()I
+}
+
+public final class com/makeramen/merfolk/core/DrawStep : java/lang/Enum {
+	public static final field FAIL Lcom/makeramen/merfolk/core/DrawStep;
+	public static final field LAY_OUT Lcom/makeramen/merfolk/core/DrawStep;
+	public static final field PLACEHOLDER Lcom/makeramen/merfolk/core/DrawStep;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/DrawStep;
+	public static fun values ()[Lcom/makeramen/merfolk/core/DrawStep;
 }
 
 public final class com/makeramen/merfolk/core/EdgeHead : java/lang/Enum {
@@ -1272,6 +1293,8 @@ public final class com/makeramen/merfolk/core/MarkerKind : java/lang/Enum {
 }
 
 public final class com/makeramen/merfolk/core/Merfolk {
+	public static final field Companion Lcom/makeramen/merfolk/core/Merfolk$Companion;
+	public static final field MERMAID_VERSION Ljava/lang/String;
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/core/Limits;)V
 	public synthetic fun <init> (Lcom/makeramen/merfolk/core/Limits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -1282,6 +1305,10 @@ public final class com/makeramen/merfolk/core/Merfolk {
 	public static synthetic fun parse$default (Lcom/makeramen/merfolk/core/Merfolk;Ljava/lang/String;Lcom/makeramen/merfolk/core/ParseMode;Lcom/makeramen/merfolk/core/Control;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/ParseResult;
 	public final fun scene (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/AdaptationDecision;Ljava/lang/Double;)Lcom/makeramen/merfolk/core/SceneResult;
 	public static synthetic fun scene$default (Lcom/makeramen/merfolk/core/Merfolk;Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/TextMeasurer;Lcom/makeramen/merfolk/core/Theme;Lcom/makeramen/merfolk/core/Control;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;Lcom/makeramen/merfolk/core/AdaptationDecision;Ljava/lang/Double;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/SceneResult;
+	public final fun validate (Ljava/lang/String;)Lcom/makeramen/merfolk/core/Validation;
+}
+
+public final class com/makeramen/merfolk/core/Merfolk$Companion {
 }
 
 public abstract interface annotation class com/makeramen/merfolk/core/MerfolkInternal : java/lang/annotation/Annotation {
@@ -2971,6 +2998,40 @@ public final class com/makeramen/merfolk/core/TooLarge {
 	public fun <init> (JI)V
 	public final fun getItems ()J
 	public final fun getLimit ()I
+}
+
+public final class com/makeramen/merfolk/core/Validation {
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getMermaidAccepts ()Z
+	public final fun getMermaidDiagramType ()Ljava/lang/String;
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getVerdict ()Lcom/makeramen/merfolk/core/Verdict;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ValidationDiagnostic {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getHint ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPhase ()Lcom/makeramen/merfolk/core/DiagnosticPhase;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSeverity ()Lcom/makeramen/merfolk/core/Severity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ValidationKt {
+	public static final fun getDrawStep (Lcom/makeramen/merfolk/core/StreamRequest;)Lcom/makeramen/merfolk/core/DrawStep;
+}
+
+public final class com/makeramen/merfolk/core/Verdict : java/lang/Enum {
+	public static final field DRAWS Lcom/makeramen/merfolk/core/Verdict;
+	public static final field DRAWS_WITH_WARNINGS Lcom/makeramen/merfolk/core/Verdict;
+	public static final field FAILS Lcom/makeramen/merfolk/core/Verdict;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/Verdict;
+	public static fun values ()[Lcom/makeramen/merfolk/core/Verdict;
 }
 
 public final class com/makeramen/merfolk/core/Viewport {

@@ -70,6 +70,17 @@ enum KanbanFamily: DiagramFamily {
         labels.check(nil, model.title)
     }
 
+    /// A column's or a card's `::icon(…)` or shape data `icon`: merfolk has no icon font, and draws it without the icon.
+    static func notDrawn(_ model: KanbanModel, _ out: inout NotDrawn) {
+        for c in model.columns {
+            if let icon = c.item.icon { out.icon(c.item.range, icon, "the column without it") }
+            for card in c.cards {
+                guard let icon = card.icon else { continue }
+                out.icon(card.range, icon, "the card without it")
+            }
+        }
+    }
+
     static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
         KanbanScene.derived(resolved)
     }

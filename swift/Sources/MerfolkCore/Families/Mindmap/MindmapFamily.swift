@@ -63,6 +63,14 @@ enum MindmapFamily: DiagramFamily {
         for n in model.nodes { labels.check(n.range, LongLabels.lexed(n.label)) }
         labels.check(nil, model.title)
     }
+
+    /// A node's `::icon(…)`: merfolk has no icon font, and draws the node without it.
+    static func notDrawn(_ model: MindmapModel, _ out: inout NotDrawn) {
+        for n in model.nodes {
+            guard let icon = n.icon else { continue }
+            out.icon(n.range, icon, "the node without it")
+        }
+    }
 }
 
 /// The `mindmap:` settings merfolk draws with: `maxNodeWidth` (where labels wrap) and `colorBy`

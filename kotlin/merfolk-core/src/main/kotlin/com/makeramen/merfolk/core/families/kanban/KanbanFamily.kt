@@ -85,6 +85,17 @@ internal object KanbanFamily : DiagramFamily<KanbanModel> {
         labels.check(null, model.title)
     }
 
+    /** A column's or a card's `::icon(…)` or shape data `icon`: merfolk has no icon font, and draws it without the icon. */
+    override fun notDrawn(model: KanbanModel, out: NotDrawn) {
+        for (c in model.columns) {
+            c.item.icon?.let { out.icon(c.item.range, it, "the column without it") }
+            for (card in c.cards) {
+                val icon = card.icon ?: continue
+                out.icon(card.range, icon, "the card without it")
+            }
+        }
+    }
+
     override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
         KanbanScene.derived(resolved)
 }

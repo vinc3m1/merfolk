@@ -59,6 +59,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let rejectedByMermaid: MerfolkCore::DiagnosticCode
   public static let subgraphCycle: MerfolkCore::DiagnosticCode
   public static let ignoredConfig: MerfolkCore::DiagnosticCode
+  public static let notDrawn: MerfolkCore::DiagnosticCode
   public static let sourceTooLong: MerfolkCore::DiagnosticCode
   public static let tooManyNodes: MerfolkCore::DiagnosticCode
   public static let tooManyEdges: MerfolkCore::DiagnosticCode
@@ -73,6 +74,8 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let deadlineExceeded: MerfolkCore::DiagnosticCode
   public static let invalidThemeColor: MerfolkCore::DiagnosticCode
   public static let invalidStyleValue: MerfolkCore::DiagnosticCode
+  public static let codeFence: MerfolkCore::DiagnosticCode
+  public static let nothingToDraw: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
   public static let all: [MerfolkCore::DiagnosticCode]
   public static func == (a: MerfolkCore::DiagnosticCode, b: MerfolkCore::DiagnosticCode) -> Swift::Bool
@@ -553,6 +556,8 @@ public struct Merfolk : Swift::Sendable {
   public init(limits: MerfolkCore::Limits = Limits())
   public func parse(_ source: Swift::String, mode: MerfolkCore::ParseMode = .lenient, control: MerfolkCore::Control? = nil) -> MerfolkCore::ParseResult
   public func estimatedSize(_ source: Swift::String, width: Swift::Double = .infinity) -> MerfolkCore::EstimatedSize
+  public func validate(_ source: Swift::String) -> MerfolkCore::Validation
+  public static let mermaidVersion: Swift::String
 }
 public struct MermaidAdaptation : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   public let id: Swift::String
@@ -830,6 +835,52 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) final public func update(_ source: Swift::String, isComplete: Swift::Bool) -> MerfolkCore::StreamStep
   @_spi(Preview) final public func reset()
   @_spi(Preview) @objc deinit
+}
+public enum Verdict : Swift::Hashable, Swift::Sendable {
+  case draws
+  case drawsWithWarnings
+  case fails
+  public static func == (a: MerfolkCore::Verdict, b: MerfolkCore::Verdict) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum DiagnosticPhase : Swift::Hashable, Swift::Sendable {
+  case parse
+  case layout
+  case limit
+  public static func == (a: MerfolkCore::DiagnosticPhase, b: MerfolkCore::DiagnosticPhase) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct ValidationDiagnostic : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let code: MerfolkCore::DiagnosticCode
+  public let severity: MerfolkCore::Severity
+  public let message: Swift::String
+  public let range: MerfolkCore::SourceRange
+  public let phase: MerfolkCore::DiagnosticPhase
+  public let hint: Swift::String?
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::ValidationDiagnostic, b: MerfolkCore::ValidationDiagnostic) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
+  public let source: Swift::String
+  public let verdict: MerfolkCore::Verdict
+  public let mermaidAccepts: Swift::Bool
+  public let mermaidDiagramType: Swift::String?
+  public let diagnostics: [MerfolkCore::ValidationDiagnostic]
+  public var description: Swift::String {
+    get
+  }
 }
 @_spi(Preview) public enum ArchitectureSide : Swift::String, Swift::Hashable, Swift::Sendable {
   @_spi(Preview) case left

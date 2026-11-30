@@ -477,7 +477,22 @@ struct MermaidUIViewTests {
         view.setSource(source, isComplete: true)
         #expect(await waitUntil { view.diagram?.isPartial == false })
         #expect(view.diagram?.elements.count == 7)
-        #expect(view.renderCount <= 6, "at most one render per statement, plus the final one")
+        // At most one layout per statement, plus the final one: the five lines, then complete. Counted
+        // as the diagrams the view showed, not as `renderCount`: a render parses the newest text, and
+        // one starts whenever text waits and none is running, so their number follows the machine's
+        // speed. With this test alone each parse is done within a 2 ms sleep, and the stream took 16 or
+        // 17 renders (for 4 diagrams); in the full suite the other suites keep the render pool busy, one
+        // render spans many batches, and it took 2 (for 1 diagram).
+        var diagrams: [MermaidDiagram] = []
+        for case .ready(let d) in states where !diagrams.contains(where: { $0 === d }) { diagrams.append(d) }
+        #expect(diagrams.count <= 6, "at most one layout per statement, plus the final one: \(diagrams.count)")
+        // Renders take the newest text, so there are far fewer than keystrokes (at most two for each
+        // batch typed between sleeps: one started then, and one after it for the rest of the batch)...
+        let renders = view.renderCount
+        #expect(renders <= 2 * (units.count / 7 + 1) + 1, "renders: \(renders) for \(units.count / 7 + 1) batches")
+        // ...and none once the stream is done.
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        #expect(view.renderCount == renders)
         window.isHidden = true
     }
 

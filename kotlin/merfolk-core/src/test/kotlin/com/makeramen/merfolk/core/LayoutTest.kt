@@ -8,6 +8,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -262,7 +263,7 @@ class LayoutTest {
                 val edge = model.edges[e]
                 val routed = planned.layout.edges[e]
                 if (edge.from == edge.to) {
-                    assertTrue(routed.loop >= 0, source)
+                    assertTrue(routed is PositionedEdge.Loop, source)
                     continue
                 }
                 val points = routed.points
@@ -374,10 +375,10 @@ class LayoutTest {
     fun selfLoopsSitBesideTheirNodeAcrossTheFlow() {
         val down = plan("flowchart TD\n  A --> A\n  A -->|again| A\n  A --> B")
         val a = down.layout.nodes[0]
-        val first = down.layout.edges[0]
-        val second = down.layout.edges[1]
-        assertEquals(listOf(0, 1), listOf(first.loop, second.loop))
-        assertFalse(first.loopSideways)
+        val first = assertIs<PositionedEdge.Loop>(down.layout.edges[0])
+        val second = assertIs<PositionedEdge.Loop>(down.layout.edges[1])
+        assertEquals(listOf(0, 1), listOf(first.index, second.index))
+        assertFalse(first.sideways)
         // The loop leaves and comes back on A's right side, and reaches out to its right.
         assertEquals(a.centerX + a.width / 2.0, first.points[0].x)
         assertEquals(a.centerX + a.width / 2.0, first.points[3].x)
@@ -386,9 +387,9 @@ class LayoutTest {
         val label = second.label ?: fail("no label")
         assertTrue(label.x > second.points[1].x, "the label is beyond the loop")
         // The node's box grew for the loops, so B is not under A's right side only.
-        assertEquals(-1, down.layout.edges[2].loop)
+        assertIs<PositionedEdge.Route>(down.layout.edges[2])
         val across = plan("flowchart LR\n  A --> A").layout
-        assertTrue(across.edges[0].loopSideways)
+        assertTrue(assertIs<PositionedEdge.Loop>(across.edges[0]).sideways)
         assertEquals(across.nodes[0].centerY + across.nodes[0].height / 2.0, across.edges[0].points[0].y)
     }
 

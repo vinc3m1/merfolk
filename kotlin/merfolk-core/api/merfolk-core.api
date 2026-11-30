@@ -2297,14 +2297,22 @@ public final class com/makeramen/merfolk/core/PositionedCluster {
 	public final fun getTitleY ()D
 }
 
-public final class com/makeramen/merfolk/core/PositionedEdge {
-	public fun <init> (Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/Box;IIIZ)V
+public abstract class com/makeramen/merfolk/core/PositionedEdge {
+	public synthetic fun <init> (Ljava/util/List;Lcom/makeramen/merfolk/core/Box;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLabel ()Lcom/makeramen/merfolk/core/Box;
+	public final fun getPoints ()Ljava/util/List;
+}
+
+public final class com/makeramen/merfolk/core/PositionedEdge$Loop : com/makeramen/merfolk/core/PositionedEdge {
+	public fun <init> (Ljava/util/List;Lcom/makeramen/merfolk/core/Box;IZ)V
+	public final fun getIndex ()I
+	public final fun getSideways ()Z
+}
+
+public final class com/makeramen/merfolk/core/PositionedEdge$Route : com/makeramen/merfolk/core/PositionedEdge {
+	public fun <init> (Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/Box;II)V
 	public final fun getAxes ()Ljava/util/List;
 	public final fun getEndSide ()I
-	public final fun getLabel ()Lcom/makeramen/merfolk/core/Box;
-	public final fun getLoop ()I
-	public final fun getLoopSideways ()Z
-	public final fun getPoints ()Ljava/util/List;
 	public final fun getStartSide ()I
 }
 

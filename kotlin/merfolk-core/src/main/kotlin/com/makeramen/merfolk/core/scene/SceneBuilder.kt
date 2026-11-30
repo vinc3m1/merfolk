@@ -120,8 +120,8 @@ public object SceneBuilder {
         val reach = HashMap<Int, Double>() // lookup only, never iterated
         for (e in model.edges.indices) {
             val edge = model.edges[e]
-            val routed = layout.edges[e]
-            if (routed.loop >= 0 || routed.points.size < 2 || edge.stroke == EdgeStroke.INVISIBLE) continue
+            val routed = layout.edges[e] as? PositionedEdge.Route ?: continue
+            if (routed.points.size < 2 || edge.stroke == EdgeStroke.INVISIBLE) continue
             val to = endIndex[edge.to]
             if (edge.head != EdgeHead.NONE && routed.endSide >= 0 && to != null) {
                 val key = to * 4 + routed.endSide
@@ -155,10 +155,10 @@ public object SceneBuilder {
             val path: EdgePath? = if (edge.stroke == EdgeStroke.INVISIBLE) {
                 // Laid out like any other edge, but not drawn (Mermaid's `edge-thickness-invisible`).
                 null
-            } else if (routed.loop >= 0) {
+            } else if (routed is PositionedEdge.Loop) {
                 val looped = loop(from, routed, layout, nn, theme, endTrim)
                 if (looped == null || startTrim <= 0.0) looped else trimLoopStart(looped, startTrim)
-            } else if (routed.points.size >= 2) {
+            } else if (routed is PositionedEdge.Route && routed.points.size >= 2) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (k in routed.points.indices) {
                     route[3 * k] = routed.points[k].x
@@ -386,7 +386,7 @@ public object SceneBuilder {
     }
 
     /** A self-loop's path ([loopPath]) on the node or cluster at [end], with [trim] left for its arrowhead. */
-    private fun loop(end: Int, routed: PositionedEdge, layout: PositionedLayout, nn: Int, theme: Theme, trim: Double): EdgePath? {
+    private fun loop(end: Int, routed: PositionedEdge.Loop, layout: PositionedLayout, nn: Int, theme: Theme, trim: Double): EdgePath? {
         if (end < 0) return null
         val c: CNode
         val w: Double
@@ -407,7 +407,7 @@ public object SceneBuilder {
             h = box.height
         }
         // The label was placed by the layout; this edge only carries the path.
-        return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+        return loopPath(c, w, h, routed.index, routed.sideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
     }
 
     // ---- Edge ends ----

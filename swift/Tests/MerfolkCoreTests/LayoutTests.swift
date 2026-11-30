@@ -257,7 +257,7 @@ struct LayoutTests {
                 let edge = model.edges[e]
                 let routed = planned.layout.edges[e]
                 if edge.from.utf16.elementsEqual(edge.to.utf16) {
-                    #expect(routed.loop >= 0, "\(source)")
+                    #expect(Self.selfLoop(routed) != nil, "\(source)")
                     continue
                 }
                 let points = routed.points
@@ -364,10 +364,10 @@ struct LayoutTests {
     @Test func selfLoopsSitBesideTheirNodeAcrossTheFlow() throws {
         let down = try plan("flowchart TD\n  A --> A\n  A -->|again| A\n  A --> B")
         let a = down.layout.nodes[0]
-        let first = down.layout.edges[0]
-        let second = down.layout.edges[1]
-        #expect([first.loop, second.loop] == [0, 1])
-        #expect(!first.loopSideways)
+        let first = try #require(Self.selfLoop(down.layout.edges[0]))
+        let second = try #require(Self.selfLoop(down.layout.edges[1]))
+        #expect([first.index, second.index] == [0, 1])
+        #expect(!first.sideways)
         // The loop leaves and comes back on A's right side, and reaches out to its right.
         #expect(first.points[0].x == a.centerX + a.width / 2.0)
         #expect(first.points[3].x == a.centerX + a.width / 2.0)
@@ -376,9 +376,9 @@ struct LayoutTests {
         let label = try #require(second.label, "no label")
         #expect(label.x > second.points[1].x, "the label is beyond the loop")
         // The node's box grew for the loops, so B is not under A's right side only.
-        #expect(down.layout.edges[2].loop == -1)
+        #expect(Self.selfLoop(down.layout.edges[2]) == nil)
         let across = try plan("flowchart LR\n  A --> A").layout
-        #expect(across.edges[0].loopSideways)
+        #expect(try #require(Self.selfLoop(across.edges[0])).sideways)
         #expect(across.edges[0].points[0].y == across.nodes[0].centerY + across.nodes[0].height / 2.0)
     }
 
@@ -579,6 +579,12 @@ struct LayoutTests {
             residual = best
         }
         #expect(abs(residual) < 1e-6, "point \(p) is \(residual) off node \(node)'s outline in \(source)")
+    }
+
+    /// `edge` as a self-loop; nil for a route.
+    private static func selfLoop(_ edge: PositionedEdge) -> PositionedEdge.Loop? {
+        if case .loop(let l) = edge { return l }
+        return nil
     }
 
     /// The total UTF-16 length of the 200 random flowcharts, the same in Kotlin's LayoutTest.

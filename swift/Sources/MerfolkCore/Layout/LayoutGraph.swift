@@ -102,38 +102,64 @@ package struct PositionedCluster: Hashable, Sendable {
     }
 }
 
-/// A routed edge.
-///
-/// For an edge between two different nodes or clusters, `points` is the route from the `from` end to
-/// the `to` end, both ends on their outlines (a node's shape, a cluster's box), and `axes` says for
-/// each point whether the route runs into it vertically (0) or horizontally (1). The scene turns it
-/// into curves (Pele's `routePath`). `startSide` and `endSide` are the sides of the ends' layout boxes
-/// that the route leaves and arrives at (0 top, 1 right, 2 bottom, 3 left, -1 none), which decide how
-/// far from a node its edges start to turn.
-///
-/// For a self-loop, `loop` is its index among the loops on its node (0 first; -1 for any other
-/// edge), `loopSideways` says whether the loop sits below the node (a flow across) rather than to its
-/// right, `points` is the loop's cubic (start, two control points, end) without room for an
-/// arrowhead, and `axes` is empty.
-///
-/// `label` is the box behind the label, centred on its place; nil when the edge has no label.
-package struct PositionedEdge: Hashable, Sendable {
-    package let points: [Point]
-    package let axes: [Int]
-    package let label: Box?
-    package let startSide: Int
-    package let endSide: Int
-    package let loop: Int
-    package let loopSideways: Bool
+/// A routed edge: a route between two different nodes or clusters, or a self-loop.
+package enum PositionedEdge: Hashable, Sendable {
+    case route(Route)
+    case loop(Loop)
 
-    package init(_ points: [Point], _ axes: [Int], _ label: Box?, _ startSide: Int, _ endSide: Int, _ loop: Int, _ loopSideways: Bool) {
-        self.points = points
-        self.axes = axes
-        self.label = label
-        self.startSide = startSide
-        self.endSide = endSide
-        self.loop = loop
-        self.loopSideways = loopSideways
+    /// The route, or the loop's cubic.
+    package var points: [Point] {
+        switch self {
+        case .route(let r): r.points
+        case .loop(let l): l.points
+        }
+    }
+
+    /// The box behind the label, centred on its place; nil when the edge has no label.
+    package var label: Box? {
+        switch self {
+        case .route(let r): r.label
+        case .loop(let l): l.label
+        }
+    }
+
+    /// An edge between two different nodes or clusters: `points` is the route from the `from` end to
+    /// the `to` end, both ends on their outlines (a node's shape, a cluster's box), and `axes` says for
+    /// each point whether the route runs into it vertically (0) or horizontally (1). The scene turns it
+    /// into curves (Pele's `routePath`). `startSide` and `endSide` are the sides of the ends' layout
+    /// boxes that the route leaves and arrives at (0 top, 1 right, 2 bottom, 3 left, -1 none), which
+    /// decide how far from a node its edges start to turn.
+    package struct Route: Hashable, Sendable {
+        package let points: [Point]
+        package let axes: [Int]
+        package let label: Box?
+        package let startSide: Int
+        package let endSide: Int
+
+        package init(_ points: [Point], _ axes: [Int], _ label: Box?, _ startSide: Int, _ endSide: Int) {
+            self.points = points
+            self.axes = axes
+            self.label = label
+            self.startSide = startSide
+            self.endSide = endSide
+        }
+    }
+
+    /// A self-loop: `index` is its index among the loops on its node (0 first), `sideways` says whether
+    /// it sits below the node (a flow across) rather than to its right, and `points` is its cubic
+    /// (start, two control points, end) without room for an arrowhead.
+    package struct Loop: Hashable, Sendable {
+        package let points: [Point]
+        package let label: Box?
+        package let index: Int
+        package let sideways: Bool
+
+        package init(_ points: [Point], _ label: Box?, _ index: Int, _ sideways: Bool) {
+            self.points = points
+            self.label = label
+            self.index = index
+            self.sideways = sideways
+        }
     }
 }
 

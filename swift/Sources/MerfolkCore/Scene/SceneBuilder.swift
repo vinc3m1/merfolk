@@ -111,8 +111,8 @@ package enum SceneBuilder {
         var reach: [Int: Double] = [:] // lookup only, never iterated
         for e in model.edges.indices {
             let edge = model.edges[e]
-            let routed = layout.edges[e]
-            if routed.loop >= 0 || routed.points.count < 2 || edge.stroke == .invisible { continue }
+            guard case .route(let routed) = layout.edges[e] else { continue }
+            if routed.points.count < 2 || edge.stroke == .invisible { continue }
             if edge.head != .none && routed.endSide >= 0, let to = endIndex[Array(edge.to.utf16)] {
                 let key = to * 4 + routed.endSide
                 let r = markReach(edge.head, false, g) + LEAD
@@ -145,14 +145,14 @@ package enum SceneBuilder {
             if edge.stroke == .invisible {
                 // Laid out like any other edge, but not drawn (Mermaid's `edge-thickness-invisible`).
                 path = nil
-            } else if routed.loop >= 0 {
+            } else if case .loop(let routed) = routed {
                 let looped = loop(from, routed, layout, nn, theme, endTrim)
                 if let looped, startTrim > 0.0 {
                     path = trimLoopStart(looped, startTrim)
                 } else {
                     path = looped
                 }
-            } else if routed.points.count >= 2 && routed.axes.count == routed.points.count {
+            } else if case .route(let routed) = routed, routed.points.count >= 2 && routed.axes.count == routed.points.count {
                 var route = [Double](repeating: 0.0, count: routed.points.count * 3)
                 for k in routed.points.indices {
                     route[3 * k] = routed.points[k].x
@@ -398,7 +398,7 @@ package enum SceneBuilder {
 
     /// A self-loop's path (`loopPath`) on the node or cluster at `end`, with `trim` left for its arrowhead.
     private static func loop(
-        _ end: Int, _ routed: PositionedEdge, _ layout: PositionedLayout, _ nn: Int, _ theme: Theme, _ trim: Double
+        _ end: Int, _ routed: PositionedEdge.Loop, _ layout: PositionedLayout, _ nn: Int, _ theme: Theme, _ trim: Double
     ) -> EdgePath? {
         if end < 0 { return nil }
         let c = CNode(0.0, 0.0, -1)
@@ -418,7 +418,7 @@ package enum SceneBuilder {
             h = box.height
         }
         // The label was placed by the layout; this edge only carries the path.
-        return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+        return loopPath(c, w, h, routed.index, routed.sideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
     }
 
     // ---- Edge ends ----

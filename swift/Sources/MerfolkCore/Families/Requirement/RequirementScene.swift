@@ -377,7 +377,7 @@ enum RequirementScene {
             var edx = 0.0
             var edy = 0.0
             var drawnLine = false
-            if routed.loop >= 0 && routed.points.count == 4 {
+            if case .loop(let routed) = routed, routed.points.count == 4 {
                 let p = routed.points
                 let commands: [PathCommand] = [
                     .moveTo(x: p[0].x, y: p[0].y), .cubicTo(x1: p[1].x, y1: p[1].y, x2: p[2].x, y2: p[2].y, x: p[3].x, y: p[3].y),
@@ -397,7 +397,7 @@ enum RequirementScene {
                 edx = eu.x
                 edy = eu.y
                 drawnLine = true
-            } else if routed.loop < 0 && routed.points.count >= 2 && routed.axes.count == routed.points.count {
+            } else if case .route(let routed) = routed, routed.points.count >= 2 && routed.axes.count == routed.points.count {
                 var route = [Double](repeating: 0.0, count: routed.points.count * 3)
                 for q in routed.points.indices {
                     route[3 * q] = routed.points[q].x

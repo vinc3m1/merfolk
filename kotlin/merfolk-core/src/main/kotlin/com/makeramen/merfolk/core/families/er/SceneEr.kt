@@ -593,8 +593,8 @@ internal object SceneEr {
         for (k in model.relationships.indices) {
             val e = drawn.edgeOf[k]
             if (e < 0) continue
-            val routed = layout.edges[e]
-            if (routed.loop >= 0 || routed.points.size < 2) continue
+            val routed = layout.edges[e] as? PositionedEdge.Route ?: continue
+            if (routed.points.size < 2) continue
             val r = model.relationships[k]
             val to = endIndex[r.entityB] ?: -1
             val from = endIndex[r.entityA] ?: -1
@@ -615,7 +615,7 @@ internal object SceneEr {
         val loops = HashMap<Int, ArrayList<Int>>() // lookup only, never iterated
         for (k in model.relationships.indices) {
             val e = drawn.edgeOf[k]
-            if (e < 0 || layout.edges[e].loop < 0) continue
+            if (e < 0 || layout.edges[e] !is PositionedEdge.Loop) continue
             val end = endIndex[model.relationships[k].entityA] ?: continue
             loops.getOrPut(end) { ArrayList() }.add(k)
         }
@@ -623,7 +623,8 @@ internal object SceneEr {
         val loopBand = DoubleArray(model.relationships.size)
         for (end in 0 until nn + nc) {
             val own = loops[end] ?: continue
-            val below = layout.edges[drawn.edgeOf[own[0]]].loopSideways
+            val firstLoop = layout.edges[drawn.edgeOf[own[0]]] as? PositionedEdge.Loop ?: continue
+            val below = firstLoop.sideways
             var total = 0.0
             for (k in own) {
                 val at = req.edgeAt[drawn.edgeOf[k]]
@@ -678,7 +679,7 @@ internal object SceneEr {
             var edx = 0.0
             var edy = 0.0
             var drawnLine = false
-            if (routed.loop >= 0 && from >= 0) {
+            if (routed is PositionedEdge.Loop && from >= 0) {
                 // Pele's ER loop: out straight, a turn, and back, in the band this loop has on the side.
                 val cx: Double
                 val cy: Double
@@ -705,7 +706,7 @@ internal object SceneEr {
                 val lh = if (at < 0) 0.0 else measured[at].height
                 var lx: Double
                 var ly: Double
-                if (routed.loopSideways) {
+                if (routed.sideways) {
                     val x = cx + loopAt[k]
                     val y = cy + h / 2.0
                     val turn = y + LOOP_STRAIGHT
@@ -749,7 +750,7 @@ internal object SceneEr {
                 bounds.addAll(hit)
                 if (at >= 0) labelBox = Box(lx - (lw + LayoutFlowchart.LABEL_PATCH_X) / 2.0, ly - lh / 2.0, lw + LayoutFlowchart.LABEL_PATCH_X, lh)
                 drawnLine = true
-            } else if (routed.points.size >= 2) {
+            } else if (routed is PositionedEdge.Route && routed.points.size >= 2) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (q in routed.points.indices) {
                     route[3 * q] = routed.points[q].x

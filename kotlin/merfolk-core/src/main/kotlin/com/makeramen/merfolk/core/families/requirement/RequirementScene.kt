@@ -354,7 +354,7 @@ internal object RequirementScene {
             var edx = 0.0
             var edy = 0.0
             var drawnLine = false
-            if (routed.loop >= 0 && routed.points.size == 4) {
+            if (routed is PositionedEdge.Loop && routed.points.size == 4) {
                 val p = routed.points
                 val commands = listOf(PathCommand.MoveTo(p[0].x, p[0].y), PathCommand.CubicTo(p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y))
                 ops.add(DrawOp.Path(commands, null, stroke))
@@ -372,7 +372,7 @@ internal object RequirementScene {
                 edx = eu.x
                 edy = eu.y
                 drawnLine = true
-            } else if (routed.loop < 0 && routed.points.size >= 2) {
+            } else if (routed is PositionedEdge.Route && routed.points.size >= 2) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (q in routed.points.indices) {
                     route[3 * q] = routed.points[q].x

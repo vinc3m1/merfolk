@@ -611,8 +611,8 @@ enum SceneEr {
         for k in model.relationships.indices {
             let e = drawn.edgeOf[k]
             if e < 0 { continue }
-            let routed = layout.edges[e]
-            if routed.loop >= 0 || routed.points.count < 2 { continue }
+            guard case .route(let routed) = layout.edges[e] else { continue }
+            if routed.points.count < 2 { continue }
             let r = model.relationships[k]
             let to = endIndex[key(r.entityB)] ?? -1
             let from = endIndex[key(r.entityA)] ?? -1
@@ -633,7 +633,7 @@ enum SceneEr {
         var loops: [Int: [Int]] = [:] // lookup only, never iterated
         for k in model.relationships.indices {
             let e = drawn.edgeOf[k]
-            if e < 0 || layout.edges[e].loop < 0 { continue }
+            guard e >= 0, case .loop = layout.edges[e] else { continue }
             guard let end = endIndex[key(model.relationships[k].entityA)] else { continue }
             loops[end, default: []].append(k)
         }
@@ -641,7 +641,8 @@ enum SceneEr {
         var loopBands = [Double](repeating: 0.0, count: model.relationships.count)
         for end in 0..<(nn + nc) {
             guard let own = loops[end], let first = own.first else { continue }
-            let below = layout.edges[drawn.edgeOf[first]].loopSideways
+            guard case .loop(let firstLoop) = layout.edges[drawn.edgeOf[first]] else { continue }
+            let below = firstLoop.sideways
             var total = 0.0
             for k in own {
                 let at = req.edgeAt[drawn.edgeOf[k]]
@@ -699,7 +700,7 @@ enum SceneEr {
             var edx = 0.0
             var edy = 0.0
             var drawnLine = false
-            if routed.loop >= 0 && from >= 0 {
+            if case .loop(let routed) = routed, from >= 0 {
                 // Pele's ER loop: out straight, a turn, and back, in the band this loop has on the side.
                 let cx: Double
                 let cy: Double
@@ -726,7 +727,7 @@ enum SceneEr {
                 let lh = at < 0 ? 0.0 : measured[at].height
                 let lx: Double
                 let ly: Double
-                if routed.loopSideways {
+                if routed.sideways {
                     let x = cx + loopAt[k]
                     let y = cy + h / 2.0
                     let turn = y + loopStraight
@@ -772,7 +773,7 @@ enum SceneEr {
                     labelBox = Box(lx - (lw + LayoutFlowchart.labelPatchX) / 2.0, ly - lh / 2.0, lw + LayoutFlowchart.labelPatchX, lh)
                 }
                 drawnLine = true
-            } else if routed.points.count >= 2 && routed.axes.count == routed.points.count {
+            } else if case .route(let routed) = routed, routed.points.count >= 2 && routed.axes.count == routed.points.count {
                 var route = [Double](repeating: 0.0, count: routed.points.count * 3)
                 for q in routed.points.indices {
                     route[3 * q] = routed.points[q].x

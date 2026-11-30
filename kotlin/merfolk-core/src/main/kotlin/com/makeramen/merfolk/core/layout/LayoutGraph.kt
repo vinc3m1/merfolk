@@ -89,32 +89,44 @@ public class PositionedCluster(
 )
 
 /**
- * A routed edge.
+ * A routed edge: a [Route] between two different nodes or clusters, or a self-[Loop].
  *
- * For an edge between two different nodes or clusters, [points] is the route from the `from` end to
- * the `to` end, both ends on their outlines (a node's shape, a cluster's box), and [axes] says for
- * each point whether the route runs into it vertically (0) or horizontally (1). The scene turns it
- * into curves (Pele's `routePath`). [startSide] and [endSide] are the sides of the ends' layout boxes
- * that the route leaves and arrives at (0 top, 1 right, 2 bottom, 3 left, -1 none), which decide how
- * far from a node its edges start to turn.
- *
- * For a self-loop, [loop] is its index among the loops on its node (0 first; -1 for any other
- * edge), [loopSideways] says whether the loop sits below the node (a flow across) rather than to its
- * right, [points] is the loop's cubic (start, two control points, end) without room for an
- * arrowhead, and [axes] is empty.
- *
+ * @property points the route, or the loop's cubic.
  * @property label the box behind the label, centred on its place; null when the edge has no label.
  */
 @MerfolkInternal
-public class PositionedEdge(
+public sealed class PositionedEdge(
     public val points: List<Point>,
-    public val axes: List<Int>,
     public val label: Box?,
-    public val startSide: Int,
-    public val endSide: Int,
-    public val loop: Int,
-    public val loopSideways: Boolean,
-)
+) {
+    /**
+     * An edge between two different nodes or clusters: [points] is the route from the `from` end to
+     * the `to` end, both ends on their outlines (a node's shape, a cluster's box), and [axes] says for
+     * each point whether the route runs into it vertically (0) or horizontally (1). The scene turns it
+     * into curves (Pele's `routePath`). [startSide] and [endSide] are the sides of the ends' layout
+     * boxes that the route leaves and arrives at (0 top, 1 right, 2 bottom, 3 left, -1 none), which
+     * decide how far from a node its edges start to turn.
+     */
+    public class Route(
+        points: List<Point>,
+        public val axes: List<Int>,
+        label: Box?,
+        public val startSide: Int,
+        public val endSide: Int,
+    ) : PositionedEdge(points, label)
+
+    /**
+     * A self-loop: [index] is its index among the loops on its node (0 first), [sideways] says whether
+     * it sits below the node (a flow across) rather than to its right, and [points] is its cubic
+     * (start, two control points, end) without room for an arrowhead.
+     */
+    public class Loop(
+        points: List<Point>,
+        label: Box?,
+        public val index: Int,
+        public val sideways: Boolean,
+    ) : PositionedEdge(points, label)
+}
 
 /** The layout: everything in diagram points, inside `0..width` × `0..height`. */
 @MerfolkInternal

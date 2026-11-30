@@ -271,7 +271,7 @@ package enum LayoutFlowchart {
                     points.append(Point(path.args[a], path.args[a + 1]))
                     a += 2
                 }
-                edges.append(PositionedEdge(points, [], labelBox(ce, label), -1, -1, k, sideways))
+                edges.append(.loop(PositionedEdge.Loop(points, labelBox(ce, label), k, sideways)))
                 continue
             }
             var route = ce.route
@@ -306,7 +306,7 @@ package enum LayoutFlowchart {
                 axes.append(route[r + 2] == 0.0 ? 0 : 1)
                 r += 3
             }
-            edges.append(PositionedEdge(points, axes, labelBox(ce, label), startSide, endSide, -1, false))
+            edges.append(.route(PositionedEdge.Route(points, axes, labelBox(ce, label), startSide, endSide)))
         }
         // A self-loop on a cluster reaches out of its box, which the layout did not grow for it
         // (Pele grows only nodes), and the label of a self-loop, or of an edge between a cluster and
@@ -319,14 +319,15 @@ package enum LayoutFlowchart {
         var minY = 0.0
         for e in edges.indices {
             let edge = edges[e]
-            if edge.loop < 0 && !inner[e] { continue }
-            if edge.loop >= 0 {
+            if case .loop = edge {
                 for p in edge.points {
                     if p.x + margin > right { right = (p.x + margin).rounded(.up) }
                     if p.y + margin > bottom { bottom = (p.y + margin).rounded(.up) }
                     if p.x < minX { minX = p.x }
                     if p.y < minY { minY = p.y }
                 }
+            } else if !inner[e] {
+                continue
             }
             guard let label = edge.label else { continue }
             if label.x + label.width + margin > right { right = (label.x + label.width + margin).rounded(.up) }
@@ -357,7 +358,11 @@ package enum LayoutFlowchart {
             var points: [Point] = []
             points.reserveCapacity(e.points.count)
             for p in e.points { points.append(Point(p.x + dx, p.y + dy)) }
-            edges.append(PositionedEdge(points, e.axes, e.label.map { box($0) }, e.startSide, e.endSide, e.loop, e.loopSideways))
+            let label = e.label.map { box($0) }
+            switch e {
+            case .route(let r): edges.append(.route(PositionedEdge.Route(points, r.axes, label, r.startSide, r.endSide)))
+            case .loop(let l): edges.append(.loop(PositionedEdge.Loop(points, label, l.index, l.sideways)))
+            }
         }
         return PositionedLayout(layout.width, layout.height, nodes, clusters, edges)
     }

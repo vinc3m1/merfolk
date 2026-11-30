@@ -265,7 +265,7 @@ internal object LayoutFlowchart {
                     points.add(Point(path.args[a], path.args[a + 1]))
                     a += 2
                 }
-                edges.add(PositionedEdge(points, emptyList(), labelBox(ce, label), -1, -1, k, sideways))
+                edges.add(PositionedEdge.Loop(points, labelBox(ce, label), k, sideways))
                 continue
             }
             var route = ce.route.copyOf()
@@ -297,7 +297,7 @@ internal object LayoutFlowchart {
                 axes.add(if (route[r + 2] == 0.0) 0 else 1)
                 r += 3
             }
-            edges.add(PositionedEdge(points, axes, labelBox(ce, label), startSide, endSide, -1, false))
+            edges.add(PositionedEdge.Route(points, axes, labelBox(ce, label), startSide, endSide))
         }
         // A self-loop on a cluster reaches out of its box, which the layout did not grow for it
         // (Pele grows only nodes), and the label of a self-loop, or of an edge between a cluster and
@@ -310,14 +310,15 @@ internal object LayoutFlowchart {
         var minY = 0.0
         for (e in edges.indices) {
             val edge = edges[e]
-            if (edge.loop < 0 && !inner[e]) continue
-            if (edge.loop >= 0) {
+            if (edge is PositionedEdge.Loop) {
                 for (p in edge.points) {
                     if (p.x + margin > right) right = ceil(p.x + margin)
                     if (p.y + margin > bottom) bottom = ceil(p.y + margin)
                     if (p.x < minX) minX = p.x
                     if (p.y < minY) minY = p.y
                 }
+            } else if (!inner[e]) {
+                continue
             }
             val label = edge.label ?: continue
             if (label.x + label.width + margin > right) right = ceil(label.x + label.width + margin)
@@ -344,7 +345,11 @@ internal object LayoutFlowchart {
         for (e in layout.edges) {
             val points = ArrayList<Point>(e.points.size)
             for (p in e.points) points.add(Point(p.x + dx, p.y + dy))
-            edges.add(PositionedEdge(points, e.axes, e.label?.let { box(it) }, e.startSide, e.endSide, e.loop, e.loopSideways))
+            val label = e.label?.let { box(it) }
+            when (e) {
+                is PositionedEdge.Route -> edges.add(PositionedEdge.Route(points, e.axes, label, e.startSide, e.endSide))
+                is PositionedEdge.Loop -> edges.add(PositionedEdge.Loop(points, label, e.index, e.sideways))
+            }
         }
         return PositionedLayout(layout.width, layout.height, nodes, clusters, edges)
     }

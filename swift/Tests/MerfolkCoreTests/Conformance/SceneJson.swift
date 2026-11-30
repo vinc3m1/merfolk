@@ -37,14 +37,20 @@ enum SceneJson {
         var edges: [JsonValue] = []
         for e in model.edges.indices {
             let edge = layout.edges[e]
+            var route: PositionedEdge.Route?
+            var loop: PositionedEdge.Loop?
+            switch edge {
+            case .route(let r): route = r
+            case .loop(let l): loop = l
+            }
             edges.append(
                 .object([
                     "id": .string(model.edges[e].elementId),
                     "points": try points(edge.points),
-                    "axes": .array(edge.axes.map { Json.integer($0) }),
-                    "sides": .array([Json.integer(edge.startSide), Json.integer(edge.endSide)]),
-                    "loop": edge.loop < 0 ? .null : Json.integer(edge.loop),
-                    "loopSideways": .bool(edge.loopSideways),
+                    "axes": .array((route?.axes ?? []).map { Json.integer($0) }),
+                    "sides": .array([Json.integer(route?.startSide ?? -1), Json.integer(route?.endSide ?? -1)]),
+                    "loop": loop.map { Json.integer($0.index) } ?? .null,
+                    "loopSideways": .bool(loop?.sideways ?? false),
                     "label": try edge.label.map { try box($0) } ?? .null,
                 ])
             )

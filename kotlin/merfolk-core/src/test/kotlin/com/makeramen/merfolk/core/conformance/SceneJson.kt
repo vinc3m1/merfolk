@@ -10,6 +10,7 @@ import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.PlannedLayout
 import com.makeramen.merfolk.core.Point
+import com.makeramen.merfolk.core.PositionedEdge
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Stroke
 import com.makeramen.merfolk.core.TextDirection
@@ -56,16 +57,18 @@ internal object SceneJson {
         val edges = ArrayList<JsonValue>()
         for (e in model.edges.indices) {
             val edge = layout.edges[e]
+            val route = edge as? PositionedEdge.Route
+            val loop = edge as? PositionedEdge.Loop
             val label = edge.label
             edges.add(
                 JsonObject(
                     mapOf(
                         "id" to JsonString(model.edges[e].elementId),
                         "points" to points(edge.points),
-                        "axes" to JsonArray(edge.axes.map { Json.integer(it) }),
-                        "sides" to JsonArray(listOf(Json.integer(edge.startSide), Json.integer(edge.endSide))),
-                        "loop" to (if (edge.loop < 0) JsonNull else Json.integer(edge.loop)),
-                        "loopSideways" to JsonBool(edge.loopSideways),
+                        "axes" to JsonArray((route?.axes ?: emptyList()).map { Json.integer(it) }),
+                        "sides" to JsonArray(listOf(Json.integer(route?.startSide ?: -1), Json.integer(route?.endSide ?: -1))),
+                        "loop" to (if (loop == null) JsonNull else Json.integer(loop.index)),
+                        "loopSideways" to JsonBool(loop?.sideways ?: false),
                         "label" to (if (label == null) JsonNull else box(label)),
                     ),
                 ),

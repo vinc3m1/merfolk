@@ -1,8 +1,8 @@
 package com.makeramen.merfolk.core
 
 // The contrast floor (docs/design/2026-11-30-host-styling.md, section 3): with high contrast, text
-// is painted at least 4.5:1 against what is behind it and strokes at least 3:1 against the diagram's
-// background, by moving a colour that falls short toward opaque black or white. Applied when painting,
+// is painted at least 4.5:1 and strokes at least 3:1 against what is behind them, by moving a colour
+// that falls short toward opaque black or white. Applied when painting,
 // so it is a repaint. Integers and + - * / only, so both cores paint the same colours. Internal tier.
 // Port changes line by line to ContrastFloor.swift.
 
@@ -12,7 +12,7 @@ public object ContrastFloor {
     /** Text against what is behind it (WCAG 2.2, 1.4.3). */
     public const val TEXT_RATIO: Double = 4.5
 
-    /** Outlines, edges and dividers against the background (WCAG 2.2, 1.4.11). */
+    /** Outlines, edges and dividers against what is behind them (WCAG 2.2, 1.4.11). */
     public const val LINE_RATIO: Double = 3.0
 
     /** A colour that falls short moves toward black or white in this many equal steps (5% each). */
@@ -83,11 +83,11 @@ public object ContrastFloor {
      * the stroke colour of a shape; each is null where the op keeps its own colour (it reaches the
      * floor, or the floor does not apply). A shape's fill is never changed, so its first entry is null.
      *
-     * The diagram's background is [palette]'s `background` over white (light) or black (dark). A
-     * stroke is measured against it. A text is measured against its backdrop: the last fill drawn
-     * before it (in its own element's group or another's, such as a sequence `rect` behind a message)
-     * whose box holds the centre of the text's box, painted over the background; the background when
-     * there is none. Not
+     * The diagram's background is [palette]'s `background` over white (light) or black (dark). A text
+     * or a stroke is measured against its backdrop: the last fill drawn before it (in its own element's
+     * group or another's, such as a sequence `rect` behind a message; for a shape, before its own fill)
+     * whose box holds the centre of the op's box; the background when there is none. A translucent fill
+     * (a node's shadow, a Gantt chart's section band) counts as painted over its own backdrop. Not
      * floored: a stroke with no paint (alpha 0) or 0 wide, a gradient stroke, and a colour the
      * palette lacks (not drawn).
      */
@@ -129,7 +129,7 @@ public object ContrastFloor {
         return out
     }
 
-    /** A filled op's box and its fill painted over the background. */
+    /** A filled op's box and its fill painted over what was behind it. */
     private class Backdrop(val box: Box, val color: Rgba)
 
     private fun shape(fill: ColorRef?, stroke: Stroke?, box: Box, colors: Colors, page: Rgba, fills: ArrayList<Backdrop>, out: ArrayList<Rgba?>) {
@@ -138,14 +138,14 @@ public object ContrastFloor {
         if (stroke != null && stroke.gradient == null && stroke.width > 0.0) {
             val color = colors.of(stroke.color)
             if (color != null && color.alpha > 0) {
-                val r = raise(color, page, LINE_RATIO)
+                val r = raise(color, backdrop(box, fills, page), LINE_RATIO)
                 if (r != color) raised = r
             }
         }
         out.add(raised)
         if (fill != null) {
             val color = colors.of(fill)
-            if (color != null && color.alpha > 0) fills.add(Backdrop(box, over(color, page)))
+            if (color != null && color.alpha > 0) fills.add(Backdrop(box, if (color.alpha == 255) color else over(color, backdrop(box, fills, page))))
         }
     }
 

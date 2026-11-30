@@ -80,7 +80,7 @@ An open value, as `MermaidFit` and `MermaidGestures` are (a class or struct with
 The floor, applied when painting:
 
 - **Text** is at least 4.5:1 against what is behind it (WCAG 2.2, 1.4.3).
-- **Strokes** (outlines, edges, dividers) are at least 3:1 against the diagram's background (1.4.11).
+- **Strokes** (outlines, edges, dividers) are at least 3:1 against what is behind them (1.4.11): the background, or a fill under them such as a subgraph's or a sequence `rect`'s, by the same rule as text (below; a shape's own fill does not count for its outline).
 - **Fills are not changed.** A fill that matches the background is fine while its outline shows.
 - **Not floored**: a stroke or text with no paint (`none`, alpha 0), a gradient stroke (a Sankey link, a translucent band more like a fill), and a stroke 0 wide.
 
@@ -89,7 +89,7 @@ The floor, applied when painting:
 1. *Luminance* is WCAG's relative luminance, khroma's `luminance` as ported in `ThemeColor` (its `x^2.4` by Newton's method, since the float-ops rule bans `pow`), read from a 256-entry table of channel values built once.
 2. *Ratio*: `(L1 + 0.05) / (L2 + 0.05)`, the lighter over the darker.
 3. *Compositing*: a translucent colour is measured over what is behind it, channel by channel in integers, `(c * a + b * (255 - a) + 127) / 255`. The diagram's background is the palette's `background` over white (light) or black (dark).
-4. *The backdrop of a text*: the last fill drawn before it, in its own element's group or another's, whose box holds the centre of the text's box, composited over the background; else the background. A node's label sits on its shape, an edge label on its label box, a cluster title on its cluster, a sequence message on a `rect` behind it, and a pie legend on the background. Shapes count by their boxes (a path by the box of its points), a close enough reading for labels, which sit well inside their shapes.
+4. *The backdrop of a text or a stroke*: the last fill drawn before it, in its own element's group or another's, whose box holds the centre of its box; else the background. A translucent fill (a node's shadow, a Gantt chart's section band) counts as painted over its own backdrop, found the same way. A node's label sits on its shape, an edge label on its label box, a cluster title on its cluster, a sequence message on a `rect` behind it, and a pie legend on the background. Shapes count by their boxes (a path by the box of its points), a close enough reading for labels, which sit well inside their shapes.
 5. *Moving a colour*: if the colour fails, it is mixed toward opaque black or white in steps of 5% (20 steps), channel and alpha alike, `c + (t - c) * k / 20` in integers, and the first step that passes is used. Black first when the colour is darker than its backdrop (by luminance), else white first; when that end cannot pass at all, the other one, which always can (the better of black and white is at least 4.58:1 against any colour).
 
 The result is a list, one entry per drawn op in draw order (groups flattened depth first, as both renderers already flatten them): the fill or text colour and the stroke colour to paint instead, or none where the op's own colour passes. A renderer computes it once per scene and palette and keeps it beside its colour cache, so it is a repaint: a scheme switch or turning `HIGH` on recomputes the list, never the layout. The pinned header, column and corner of a sequence diagram or Gantt chart get their own lists, from their own ops.

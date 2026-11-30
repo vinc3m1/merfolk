@@ -12,10 +12,6 @@
         {
           "op": 1,
           "stroke": "#8c8c8cdc"
-        },
-        {
-          "op": 2,
-          "stroke": "#8c8c8cdc"
         }
       ],
       "light": [
@@ -879,10 +875,6 @@
         },
         {
           "op": 1,
-          "stroke": "#8c8c8cdc"
-        },
-        {
-          "op": 2,
           "stroke": "#8c8c8cdc"
         }
       ],
@@ -1748,10 +1740,6 @@
         {
           "op": 1,
           "stroke": "#8c8c8cdc"
-        },
-        {
-          "op": 2,
-          "stroke": "#8c8c8cdc"
         }
       ],
       "light": [
@@ -2614,10 +2602,6 @@
         },
         {
           "op": 1,
-          "stroke": "#8c8c8cdc"
-        },
-        {
-          "op": 2,
           "stroke": "#8c8c8cdc"
         }
       ],

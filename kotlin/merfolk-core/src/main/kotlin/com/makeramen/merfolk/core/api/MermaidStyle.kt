@@ -62,8 +62,8 @@ public enum class MermaidColorScheme {
 /**
  * Whether a view draws with increased contrast (docs/design/2026-11-30-host-styling.md, section 3): the
  * high-contrast variants of the host's colours ([MermaidColor.lightHighContrast]), then the contrast
- * floor, which paints text at least 4.5:1 against what is behind it and outlines, edges and dividers at
- * least 3:1 against the background, moving a colour that falls short toward black or white. A repaint.
+ * floor, which paints text at least 4.5:1 and outlines, edges and dividers at least 3:1 against what is
+ * behind them, moving a colour that falls short toward black or white. A repaint.
  */
 public enum class MermaidContrast {
     /** [HIGH] while the system asks for more contrast (Increase Contrast, high-contrast text), else [STANDARD]. */

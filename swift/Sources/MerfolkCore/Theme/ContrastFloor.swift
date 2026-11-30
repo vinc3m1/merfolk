@@ -1,6 +1,6 @@
 // The contrast floor (docs/design/2026-11-30-host-styling.md, section 3): with high contrast, text
-// is painted at least 4.5:1 against what is behind it and strokes at least 3:1 against the diagram's
-// background, by moving a colour that falls short toward opaque black or white. Applied when painting,
+// is painted at least 4.5:1 and strokes at least 3:1 against what is behind them, by moving a colour
+// that falls short toward opaque black or white. Applied when painting,
 // so it is a repaint. Integers and + - * / only, so both cores paint the same colours. Internal tier.
 // Port changes line by line to ContrastFloor.kt.
 
@@ -9,7 +9,7 @@ package enum ContrastFloor {
     /// Text against what is behind it (WCAG 2.2, 1.4.3).
     package static let textRatio = 4.5
 
-    /// Outlines, edges and dividers against the background (WCAG 2.2, 1.4.11).
+    /// Outlines, edges and dividers against what is behind them (WCAG 2.2, 1.4.11).
     package static let lineRatio = 3.0
 
     /// A colour that falls short moves toward black or white in this many equal steps (5% each).
@@ -77,11 +77,11 @@ package enum ContrastFloor {
     /// the stroke colour of a shape; each is nil where the op keeps its own colour (it reaches the
     /// floor, or the floor does not apply). A shape's fill is never changed, so its first entry is nil.
     ///
-    /// The diagram's background is `palette`'s `background` over white (light) or black (dark). A
-    /// stroke is measured against it. A text is measured against its backdrop: the last fill drawn
-    /// before it (in its own element's group or another's, such as a sequence `rect` behind a message)
-    /// whose box holds the centre of the text's box, painted over the background; the background when
-    /// there is none. Not floored: a stroke with no paint (alpha 0) or 0 wide, a gradient stroke, and a
+    /// The diagram's background is `palette`'s `background` over white (light) or black (dark). A text
+    /// or a stroke is measured against its backdrop: the last fill drawn before it (in its own element's
+    /// group or another's, such as a sequence `rect` behind a message; for a shape, before its own fill)
+    /// whose box holds the centre of the op's box; the background when there is none. A translucent fill
+    /// (a node's shadow, a Gantt chart's section band) counts as painted over its own backdrop. Not floored: a stroke with no paint (alpha 0) or 0 wide, a gradient stroke, and a
     /// colour the palette lacks (not drawn).
     package static func paint(_ ops: [DrawOp], _ palette: Palette, dark: Bool) -> [Rgba?] {
         let page = over(palette.color(Tokens.background) ?? Rgba(0, 0, 0, 0), dark ? black : white)
@@ -120,7 +120,7 @@ package enum ContrastFloor {
         return out
     }
 
-    /// A filled op's box and its fill painted over the background.
+    /// A filled op's box and its fill painted over what was behind it.
     private struct Backdrop {
         let box: Box
         let color: Rgba
@@ -133,12 +133,14 @@ package enum ContrastFloor {
         var raised: Rgba?
         if let stroke, stroke.gradient == nil, stroke.width > 0.0 {
             if let color = colors.of(stroke.color), color.alpha > 0 {
-                let r = raise(color, page, lineRatio)
+                let r = raise(color, backdrop(box, fills, page), lineRatio)
                 if r != color { raised = r }
             }
         }
         out.append(raised)
-        if let fill, let color = colors.of(fill), color.alpha > 0 { fills.append(Backdrop(box: box, color: over(color, page))) }
+        if let fill, let color = colors.of(fill), color.alpha > 0 {
+            fills.append(Backdrop(box: box, color: color.alpha == 255 ? color : over(color, backdrop(box, fills, page))))
+        }
     }
 
     /// The last of `fills` whose box holds the centre of `box`, else `page`.

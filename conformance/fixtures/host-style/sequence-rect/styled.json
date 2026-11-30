@@ -16,20 +16,20 @@
           "op": 1
         },
         {
-          "op": 5,
-          "stroke": "#d16de1ff"
+          "op": 3,
+          "stroke": "#5d5b6dff"
         },
         {
-          "op": 8,
-          "stroke": "#d16de1ff"
+          "op": 10,
+          "stroke": "#5d5b6dff"
         },
         {
-          "op": 12,
-          "stroke": "#229f90ff"
+          "op": 17,
+          "stroke": "#5d5b6dff"
         },
         {
-          "op": 15,
-          "stroke": "#229f90ff"
+          "op": 18,
+          "stroke": "#5d5b6dff"
         },
         {
           "color": "#7e7c8aff",
@@ -926,20 +926,20 @@
           "op": 1
         },
         {
-          "op": 5,
-          "stroke": "#d16de1ff"
+          "op": 3,
+          "stroke": "#5d5b6dff"
         },
         {
-          "op": 8,
-          "stroke": "#d16de1ff"
+          "op": 10,
+          "stroke": "#5d5b6dff"
         },
         {
-          "op": 12,
-          "stroke": "#229f90ff"
+          "op": 17,
+          "stroke": "#5d5b6dff"
         },
         {
-          "op": 15,
-          "stroke": "#229f90ff"
+          "op": 18,
+          "stroke": "#5d5b6dff"
         },
         {
           "color": "#7e7c8aff",
@@ -1833,19 +1833,19 @@
       "light": [
         {
           "op": 5,
-          "stroke": "#d16de1ff"
+          "stroke": "#ba61c8ff"
         },
         {
           "op": 8,
-          "stroke": "#d16de1ff"
+          "stroke": "#ba61c8ff"
         },
         {
           "op": 12,
-          "stroke": "#229f90ff"
+          "stroke": "#209586ff"
         },
         {
           "op": 15,
-          "stroke": "#229f90ff"
+          "stroke": "#209586ff"
         }
       ]
     },
@@ -2733,19 +2733,19 @@
       "light": [
         {
           "op": 5,
-          "stroke": "#d16de1ff"
+          "stroke": "#ba61c8ff"
         },
         {
           "op": 8,
-          "stroke": "#d16de1ff"
+          "stroke": "#ba61c8ff"
         },
         {
           "op": 12,
-          "stroke": "#229f90ff"
+          "stroke": "#209586ff"
         },
         {
           "op": 15,
-          "stroke": "#229f90ff"
+          "stroke": "#209586ff"
         }
       ]
     },

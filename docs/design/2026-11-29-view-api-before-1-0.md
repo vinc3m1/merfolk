@@ -628,6 +628,35 @@ No rule that looks only at the proposal tells a frame's 200 points from a stack'
 
 The attempt (the rule, its tests and the history-based variant) is not on main.
 
+**Decided (2026-11-30T01:20-08:00): opt in, with a height the host states.** Today's sizing stays the default, because the default must not break `List` rows, the main use. Two opt-ins cap the view, and neither reads the proposal to guess who sent it:
+
+```swift
+// MerfolkSwiftUI
+extension View {
+    /// Caps a MermaidView at `height` points: a taller diagram fits or pans inside, as MermaidUIView does
+    /// under a fixed height. nil removes the cap.
+    public func mermaidMaxHeight(_ height: CGFloat?) -> some View
+}
+```
+
+| Proposed height | default (`WIDTH`, `READABLE`) | with `.mermaidMaxHeight(m)` | `CONTAIN` |
+|---|---|---|---|
+| nil or infinite | `desired`, as today | min(`desired`, m) | `desired` (contain on the width) |
+| 0 | `desired` | min(`desired`, m) | `desired` |
+| finite | `desired`, as today | min(`desired`, m) | the proposal: the view fills the box (the viewer) |
+
+- **What a host writes.** `.mermaidMaxHeight(200)` caps the view. A plain `.frame(height: 200)` still lets a tall diagram draw past the frame, because SwiftUI gives a frame's height and a stack's or list row's share in the same form.
+  - `docs/ios.md` says this next to the other sizing notes.
+  - The modifier's documentation says it in one line.
+- **Why a stated height.** It is the one rule that passed every measurement above: `.frame` and stacks, `List` rows with stale heights, and the hosting cells. It cannot flip on a relayout, because nothing depends on the order of proposals.
+- **The contain fit** fills a finite proposal, because it is meant for a screen of its own (the viewer), not a list row. It lands with the contain fit (step 3c).
+- **The other views** need nothing new. Compose already caps from its constraints (`Modifier.heightIn(max = …)`), and the Android View and UIKit from a height constraint.
+- **Step 6 becomes `.mermaidMaxHeight`**, with these tests:
+  - `.mermaidMaxHeight(200)` is 200 tall and a tall diagram pans inside, in a `VStack` and in a `ScrollView`;
+  - a shorter diagram keeps its own height;
+  - nil removes the cap;
+  - `RowHeightTests` and the demo's list and host UI tests are unchanged.
+
 ### 3.5 The viewer
 
 **Behaviour shared by all four:**
@@ -776,3 +805,4 @@ Each step lands in this order: Kotlin commit, then Swift commit. Each commit inc
 - 2026-11-29T23:39-08:00: accepted; the five open questions settled on their recommendations (the owner may reopen any).
 - 2026-11-30T00:11-08:00: step 1 landed. Two changes to the plan: `MermaidStrings` moves in step 2, not step 1, because Kotlin's `roleDescription(element)` takes a `MermaidElement`, which moves then; and Swift's `MermaidOptions(adaptation:now:timeZone:)` takes `timeZone: TimeZone? = nil`, so the `Date` form, like the core's, reads the device's zone when the view renders unless given one.
 - 2026-11-30T00:55-08:00: section 3.4: building step 6 showed that the rule as written breaks `List` rows whose diagrams arrive while hidden, and that a stack offers the view only its share; step 6 is on hold for a decision.
+- 2026-11-30T01:20-08:00: section 3.4 decided: today's SwiftUI sizing stays the default; `.mermaidMaxHeight(_:)` caps the view, and the contain fit fills a finite proposal. Step 6 becomes that modifier.

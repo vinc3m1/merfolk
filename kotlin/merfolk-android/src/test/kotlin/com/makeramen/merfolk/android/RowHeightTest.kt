@@ -59,6 +59,16 @@ class RowHeightTest {
         looper.idle()
     }
 
+    /**
+     * A MermaidView with a render deadline no busy machine reaches. These tests are about row heights:
+     * a render past the 2-second deadline shows `MF3012` until its row is attached again, so a CI
+     * runner busy enough that a few small flowcharts' renders took over 2 seconds (the first renders
+     * in the JVM, beside lint and the other module's tests) left rows failed and timed out waiting
+     * for them. The deadline has its own tests (MermaidRenderLoopTest, RenderPipelineTest).
+     */
+    private fun mermaidView(context: android.content.Context): MermaidView =
+        MermaidView(context).also { it.limits = RenderLimits(60_000_000_000L, RenderLimits.WORK_BUDGET) }
+
     /** A flowchart of [nodes] boxes one under the other: taller with more. New to the caches. */
     private fun chain(nodes: Int): String {
         val sb = StringBuilder("flowchart TD\n")
@@ -75,7 +85,7 @@ class RowHeightTest {
         override fun getItemCount(): Int = sources.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val view = MermaidView(parent.context)
+            val view = mermaidView(parent.context)
             view.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             return object : RecyclerView.ViewHolder(view) {}
         }
@@ -115,22 +125,30 @@ class RowHeightTest {
         return list(List(count) { row })
     }
 
-    /** Runs the main looper (and lets the background renders run) until [condition], up to 20 s. */
-    private fun idleUntil(what: String, condition: () -> Boolean) {
+    /**
+     * Runs the main looper (and lets the background renders run) until [condition], up to 20 s; a
+     * timeout says what [state] is then.
+     */
+    private fun idleUntil(what: String, state: () -> String = { "" }, condition: () -> Boolean) {
         val deadline = System.nanoTime() + 20_000_000_000L
         while (!condition() && System.nanoTime() < deadline) {
             looper.idleFor(Duration.ofMillis(5))
             Thread.sleep(5)
         }
         looper.idle()
-        assertTrue("timed out waiting for $what", condition())
+        assertTrue("timed out waiting for $what ${state()}", condition())
     }
 
     private fun shown(rv: RecyclerView): List<MermaidView> = (0 until rv.childCount).map { rv.getChildAt(it) as MermaidView }.sortedBy { it.top }
 
     /** Every row on screen has its diagram and the list has laid them out. */
     private fun settle(rv: RecyclerView) {
-        idleUntil("the rows on screen are drawn and laid out") {
+        val state = {
+            "(list layout requested: ${rv.isLayoutRequested}; rows: " + shown(rv).joinToString { row ->
+                "${rv.getChildAdapterPosition(row)} ${row.state}, layout requested ${row.isLayoutRequested}"
+            } + ")"
+        }
+        idleUntil("the rows on screen are drawn and laid out", state) {
             val rows = shown(rv)
             rows.isNotEmpty() && rows.all { it.state is MermaidState.Ready } && !rv.isLayoutRequested && rows.none { it.isLayoutRequested }
         }
@@ -169,7 +187,7 @@ class RowHeightTest {
 
     /** Lays [source] out in a view as wide as the list's rows, so the caches hold its diagram for that width. */
     private fun warm(source: String): MermaidDiagram {
-        val probe = MermaidView(activity)
+        val probe = mermaidView(activity)
         root.addView(probe, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         probe.setSource(source)
         idleUntil("the probe's diagram") { probe.state is MermaidState.Ready && probe.height > 0 }
@@ -350,7 +368,7 @@ class RowHeightTest {
         root.addView(container, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val holder = FrameLayout(activity)
         container.addView(holder, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val view = MermaidView(activity)
+        val view = mermaidView(activity)
         holder.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         looper.idle()
         assertTrue(holder.isLaidOut)

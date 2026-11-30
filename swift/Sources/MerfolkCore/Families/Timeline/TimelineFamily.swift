@@ -36,7 +36,8 @@ enum TimelineFamily: DiagramFamily {
 
     /// `Merfolk.scene` for `model`. Under `LayoutPolicy.adaptive`, a timeline that runs across and does
     /// not fit `viewport` at readable size is drawn running down instead (as `timeline TD` draws it)
-    /// when that is narrower (Pele's `turnToFit`); after that (`prior`) the narrower of the two is kept.
+    /// when that is narrower (Pele's `turnToFit`); after that (`prior`) it stays turned or turns back by
+    /// `FlipPolicy`'s rule.
     static func scene(
         _ model: TimelineModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
@@ -60,6 +61,9 @@ enum TimelineFamily: DiagramFamily {
         for s in model.sections { ids.append(s.elementId) }
         return ids
     }
+
+    /// A timeline that runs across and has a period.
+    static func canFlip(_ model: TimelineModel) -> Bool { model.direction != .tb && !model.periods.isEmpty }
 
     /// `model` drawn in `direction`, for the streaming session's direction hold.
     static func withDirection(_ model: TimelineModel, _ direction: FlowDirection) -> TimelineModel {

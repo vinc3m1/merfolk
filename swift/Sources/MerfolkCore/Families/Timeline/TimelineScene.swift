@@ -166,13 +166,14 @@ enum TimelineScene {
         var adaptations: [String] = []
         var decision = AdaptationDecision.none
         let adaptive = policy == .adaptive && budget != Double.infinity
-        if adaptive && !authoredDown && !model.periods.isEmpty && (laid.width > budget || prior?.flipped == true) {
+        let flip = FlipPolicy.of(canFlip: adaptive && TimelineFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
+        if flip.tries(laid.width) {
             guard let turned = layout(model, theme, measure, true, budget) else {
                 return SceneResult(nil, [Merfolk.stopDiagnostic(control)])
             }
             layouts += 1
             rounds += turned.rounds
-            if turned.width < laid.width {
+            if flip.narrower(turned.width, laid.width) {
                 laid = turned
                 down = true
                 adaptations.append(Adaptations.flipDirection)

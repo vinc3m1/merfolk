@@ -169,11 +169,12 @@ internal object TimelineScene {
         val adaptations = ArrayList<String>()
         var decision = AdaptationDecision.NONE
         val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY
-        if (adaptive && !authoredDown && model.periods.isNotEmpty() && (laid.width > budget || prior?.flipped == true)) {
+        val flip = FlipPolicy.of(adaptive && TimelineFamily.canFlip(model), budget, viewport.streaming, prior)
+        if (flip.tries(laid.width)) {
             val turned = layout(model, theme, measure, true, budget) ?: return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
             layouts++
             rounds += turned.rounds
-            if (turned.width < laid.width) {
+            if (flip.narrower(turned.width, laid.width)) {
                 laid = turned
                 down = true
                 adaptations.add(Adaptations.FLIP_DIRECTION)

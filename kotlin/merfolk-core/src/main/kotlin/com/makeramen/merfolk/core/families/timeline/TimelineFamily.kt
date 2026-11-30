@@ -39,7 +39,8 @@ internal object TimelineFamily : DiagramFamily<TimelineModel> {
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a timeline that runs across and does
      * not fit [viewport] at readable size is drawn running down instead (as `timeline TD` draws it)
-     * when that is narrower (Pele's `turnToFit`); after that ([prior]) the narrower of the two is kept.
+     * when that is narrower (Pele's `turnToFit`); after that ([prior]) it stays turned or turns back by
+     * [FlipPolicy]'s rule.
      */
     override fun scene(
         model: TimelineModel,
@@ -69,6 +70,9 @@ internal object TimelineFamily : DiagramFamily<TimelineModel> {
         for (s in model.sections) ids.add(s.elementId)
         return ids
     }
+
+    /** A timeline that runs across and has a period. */
+    override fun canFlip(model: TimelineModel): Boolean = model.direction != FlowDirection.TB && model.periods.isNotEmpty()
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     override fun withDirection(model: TimelineModel, direction: FlowDirection): TimelineModel = TimelineModel(

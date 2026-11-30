@@ -276,6 +276,41 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public static synthetic fun zoomTo$default (Lcom/makeramen/merfolk/android/MermaidView;DZILjava/lang/Object;)V
 }
 
+public final class com/makeramen/merfolk/android/MermaidViewerDialog : android/app/Dialog {
+	public fun <init> (Landroid/content/Context;Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public fun <init> (Landroid/content/Context;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/String;)V
+	public fun <init> (Landroid/content/Context;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Landroid/content/Context;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getViewer ()Lcom/makeramen/merfolk/android/MermaidViewerView;
+	public final fun getViewportSnapshot ()Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;
+	public final fun restoreViewport (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)V
+}
+
+public final class com/makeramen/merfolk/android/MermaidViewerView : android/widget/FrameLayout {
+	public fun <init> (Landroid/content/Context;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
+	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMermaidView ()Lcom/makeramen/merfolk/android/MermaidView;
+	public final fun getOnClose ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnShare ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnTap ()Lkotlin/jvm/functions/Function1;
+	public final fun getShowsCopySource ()Z
+	public final fun getStyle ()Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun getViewportSnapshot ()Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;
+	public final fun getZoom ()Lcom/makeramen/merfolk/core/MermaidZoom;
+	public final fun restoreViewport (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)V
+	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/String;)V
+	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/String;Z)V
+	public static synthetic fun setDiagram$default (Lcom/makeramen/merfolk/android/MermaidViewerView;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun setOnClose (Lkotlin/jvm/functions/Function0;)V
+	public final fun setOnShare (Lkotlin/jvm/functions/Function1;)V
+	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
+	public final fun setShowsCopySource (Z)V
+	public final fun setStyle (Lcom/makeramen/merfolk/core/MermaidStyle;)V
+	public final fun setZoom (Lcom/makeramen/merfolk/core/MermaidZoom;)V
+}
+
 public final class com/makeramen/merfolk/android/SceneRenderer {
 	public fun <init> (Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;)V
 	public final fun backgroundColor (Lcom/makeramen/merfolk/core/MermaidDiagram;Z)I
@@ -312,5 +347,25 @@ public final class com/makeramen/merfolk/android/StaticLayoutTextMeasurer$Compan
 	public final fun create (Landroid/content/Context;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
 	public final fun create (Landroid/content/Context;Lcom/makeramen/merfolk/core/MermaidFont;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
 	public static synthetic fun create$default (Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer$Companion;Landroid/content/Context;Lcom/makeramen/merfolk/core/MermaidFont;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+}
+
+public final class com/makeramen/merfolk/android/ViewerChrome {
+	public static final field BAR_HEIGHT_DP F
+	public static final field BAR_PADDING_DP F
+	public static final field BUTTON_DP F
+	public static final field GLYPH_DP F
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/ViewerChrome;
+	public final fun barColor (Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidDiagram;Z)I
+	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/ViewerGlyph;FI)V
+	public final fun iconColor (Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidDiagram;Z)I
+}
+
+public final class com/makeramen/merfolk/android/ViewerGlyph : java/lang/Enum {
+	public static final field CLOSE Lcom/makeramen/merfolk/android/ViewerGlyph;
+	public static final field COPY Lcom/makeramen/merfolk/android/ViewerGlyph;
+	public static final field SHARE Lcom/makeramen/merfolk/android/ViewerGlyph;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/ViewerGlyph;
+	public static fun values ()[Lcom/makeramen/merfolk/android/ViewerGlyph;
 }
 

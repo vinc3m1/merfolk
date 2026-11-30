@@ -1598,6 +1598,9 @@ public class com/makeramen/merfolk/core/MermaidStrings {
 	public fun <init> ()V
 	public fun failure (Lcom/makeramen/merfolk/core/MermaidFailure;)Ljava/lang/String;
 	public fun getBackgroundTapAction ()Ljava/lang/String;
+	public fun getClose ()Ljava/lang/String;
+	public fun getCopySource ()Ljava/lang/String;
+	public fun getShare ()Ljava/lang/String;
 	public fun getZoomIn ()Ljava/lang/String;
 	public fun getZoomOut ()Ljava/lang/String;
 	public fun roleDescription (Lcom/makeramen/merfolk/core/MermaidElement;)Ljava/lang/String;

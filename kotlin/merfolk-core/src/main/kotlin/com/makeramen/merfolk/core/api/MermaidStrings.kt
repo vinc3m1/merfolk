@@ -5,7 +5,8 @@ package com.makeramen.merfolk.core
 // `MermaidConfiguration.strings`. Port changes line by line to MermaidStrings.swift.
 
 /**
- * The words merfolk's views give TalkBack, in English by default. Subclass it, override what you
+ * The words merfolk's views give TalkBack (and the full-screen viewer's buttons), in English by
+ * default. Subclass it, override what you
  * translate or reword, and set `MermaidConfiguration.strings` (merfolk-android). Mirrored by
  * MerfolkCore's `MermaidStrings` in Swift.
  */
@@ -39,4 +40,13 @@ public open class MermaidStrings {
      * such as opening it full screen: TalkBack's click on the view itself. Name what your handler does.
      */
     public open val backgroundTapAction: String get() = "Open"
+
+    /** The full-screen viewer's button that closes it. */
+    public open val close: String get() = "Close"
+
+    /** The full-screen viewer's button that copies the diagram's Mermaid source to the clipboard. */
+    public open val copySource: String get() = "Copy source"
+
+    /** The full-screen viewer's share button (shown when the host gives it a share action). */
+    public open val share: String get() = "Share"
 }

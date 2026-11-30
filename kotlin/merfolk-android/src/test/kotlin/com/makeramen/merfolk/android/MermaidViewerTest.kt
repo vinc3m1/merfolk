@@ -1,0 +1,345 @@
+package com.makeramen.merfolk.android
+
+import android.app.Activity
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidStrings
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
+import com.makeramen.merfolk.core.MermaidZoom
+import com.makeramen.merfolk.core.Tokens
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+import java.util.UUID
+
+/**
+ * The full-screen viewer on Robolectric (view API design, section 3.5): [MermaidViewerView] shows the
+ * given diagram with no render, starts from a row's snapshot and hands its zoom back however
+ * [MermaidViewerDialog] closes (its close button, back); copy puts the source on the clipboard; share
+ * shows only with a handler; as authored renders the source again, keeps the given diagram when that
+ * fails, and starts at the fit with no snapshot in or out; the bar's labels, roles and colours. The
+ * same rules run for Compose in merfolk-compose's MermaidViewerTest and on iOS in
+ * swift/Tests/MerfolkUIKitTests/ViewerTests.swift.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-notnight-xhdpi")
+class MermaidViewerTest {
+    private lateinit var activity: Activity
+    private val looper get() = shadowOf(Looper.getMainLooper())
+
+    @Before
+    fun setUp() {
+        activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+    }
+
+    @After
+    fun tearDown() {
+        MermaidConfiguration.strings = MermaidStrings()
+    }
+
+    private fun idleUntil(what: String, condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 20_000_000_000L
+        while (!condition() && System.nanoTime() < deadline) {
+            looper.idleFor(Duration.ofMillis(5))
+            Thread.sleep(5)
+        }
+        looper.idle()
+        assertTrue("timed out waiting for $what", condition())
+    }
+
+    private fun unique(source: String): String = source + "\n%% ${UUID.randomUUID()}\n"
+
+    /** Wider than a phone as authored: adapted to the row's width it runs down. */
+    private val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+
+    /** A row as a list has it: as wide as the activity, adapted to its width, its diagram ready. */
+    private fun row(source: String): MermaidView {
+        val view = MermaidView(activity)
+        activity.setContentView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        view.setSource(source)
+        idleUntil("the row: ${view.state}") { view.state is MermaidState.Ready && view.height > 0 && view.diagramFit() != null }
+        return view
+    }
+
+    private fun viewerReady(viewer: MermaidViewerView) {
+        idleUntil("the viewer laid out") { viewer.mermaidView.diagramFit() != null && viewer.mermaidView.height > 0 }
+    }
+
+    /** The diagram point at the centre of [view] now. */
+    private fun centre(view: MermaidView): DoubleArray {
+        val fit = view.diagramFit()!!
+        val w = view.width - view.paddingLeft - view.paddingRight
+        val h = view.height - view.paddingTop - view.paddingBottom
+        return doubleArrayOf(fit.toDiagramX(w / 2f), fit.toDiagramY(h / 2f))
+    }
+
+    @Test
+    fun theViewerShowsTheGivenDiagramWithNoRender() {
+        val source = unique(wide)
+        val d = row(source).diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer.setDiagram(d, source)
+        // Ready on the frame it is set.
+        assertSame(d, (viewer.mermaidView.state as MermaidState.Ready).diagram)
+        viewerReady(viewer)
+        assertEquals(0, viewer.mermaidView.renderCount)
+        assertEquals(MermaidZoom.VIEWER, viewer.zoom)
+        assertNull("at the initial fit", viewer.viewportSnapshot)
+        // The diagram fills what the bar leaves.
+        val bar = (ViewerChrome.BAR_HEIGHT_DP * activity.resources.displayMetrics.density).toInt()
+        assertEquals(viewer.height - bar, viewer.mermaidView.height)
+        assertEquals(viewer.width, viewer.mermaidView.width)
+    }
+
+    /** A row zoomed in and panned along, and its snapshot. */
+    private fun zoomedRow(): Pair<MermaidView, MermaidViewportSnapshot> {
+        val row = row(unique(wide))
+        row.zoomTo(2.0)
+        assertTrue(row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
+        looper.idle()
+        return row to row.viewportSnapshot!!
+    }
+
+    /** A dialog for the row's diagram, started from its snapshot and shown, with its dismissal recorded. */
+    private class Shown(val dialog: MermaidViewerDialog) {
+        var dismissed: MermaidViewportSnapshot? = null
+        var dismissals = 0
+        var cancels = 0
+    }
+
+    private fun show(row: MermaidView, snapshot: MermaidViewportSnapshot): Shown {
+        val dialog = MermaidViewerDialog(activity, row.diagram!!, row.source)
+        dialog.viewer.style = row.style
+        dialog.restoreViewport(snapshot)
+        val shown = Shown(dialog)
+        dialog.setOnDismissListener {
+            shown.dismissals++
+            shown.dismissed = dialog.viewportSnapshot
+        }
+        dialog.setOnCancelListener { shown.cancels++ }
+        dialog.show()
+        viewerReady(dialog.viewer)
+        return shown
+    }
+
+    @Test
+    fun theDialogStartsFromTheRowsZoomAndHandsItsOwnBackOnClose() {
+        val (row, snapshot) = zoomedRow()
+        val rowCentre = centre(row)
+        val shown = show(row, snapshot)
+        val viewer = shown.dialog.viewer.mermaidView
+        assertTrue(shown.dialog.isShowing)
+        assertEquals(snapshot.scale, viewer.scale, 1e-9)
+        val c = centre(viewer)
+        assertEquals(rowCentre[0], c[0], 0.5)
+        // The viewer is taller than the row: its centre is the row's, kept off the diagram's edges.
+        val shows = viewer.height / (snapshot.scale * activity.resources.displayMetrics.density)
+        val h = viewer.diagram!!.height
+        val y = if (h <= shows) h / 2 else rowCentre[1].coerceIn(shows / 2, h - shows / 2)
+        assertEquals(y, c[1], 0.5)
+        assertEquals(0, viewer.renderCount)
+        // Zoomed further in the viewer, then closed with its button.
+        viewer.zoomTo(3.0)
+        val moved = viewer.viewportSnapshot!!
+        assertEquals(3.0, moved.scale, 1e-9)
+        assertTrue(shown.dialog.viewer.buttons[0].performClick())
+        looper.idle()
+        assertFalse(shown.dialog.isShowing)
+        assertEquals(1, shown.dismissals)
+        assertEquals("the close button dismisses, it does not cancel", 0, shown.cancels)
+        assertEquals(moved, shown.dismissed)
+        // The host hands it back: the row has the viewer's zoom.
+        row.restoreViewport(shown.dismissed!!)
+        assertEquals(3.0, row.scale, 1e-9)
+    }
+
+    @Test
+    fun backCancelsTheDialogAndItsZoomIsHandedBack() {
+        val (row, snapshot) = zoomedRow()
+        val shown = show(row, snapshot)
+        val viewer = shown.dialog.viewer.mermaidView
+        viewer.zoomTo(1.5)
+        val moved = viewer.viewportSnapshot!!
+        shown.dialog.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
+        shown.dialog.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+        looper.idle()
+        assertFalse(shown.dialog.isShowing)
+        assertEquals(1, shown.cancels)
+        assertEquals(1, shown.dismissals)
+        assertEquals(moved, shown.dismissed)
+        // Reset to the fit in the viewer: nothing to hand back, so the host resets the row.
+        val again = show(row, snapshot)
+        again.dialog.viewer.mermaidView.resetZoom()
+        again.dialog.cancel()
+        looper.idle()
+        assertEquals(1, again.dismissals)
+        assertNull(again.dismissed)
+    }
+
+    @Test
+    fun copyPutsTheSourceOnTheClipboard() {
+        val source = unique(wide)
+        val d = row(source).diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer)
+        viewer.setDiagram(d, source)
+        val copy = viewer.buttons[1]
+        assertEquals(View.VISIBLE, copy.visibility)
+        assertTrue(copy.performClick())
+        val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        assertEquals(source, clipboard.primaryClip!!.getItemAt(0).text.toString())
+        // Hidden with no source, or when the host turns it off.
+        viewer.showsCopySource = false
+        assertEquals(View.GONE, copy.visibility)
+        viewer.showsCopySource = true
+        viewer.setDiagram(d)
+        assertEquals(View.GONE, copy.visibility)
+    }
+
+    @Test
+    fun shareShowsOnlyWithAHandler() {
+        val d = row(unique(wide)).diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer)
+        viewer.setDiagram(d)
+        val share = viewer.buttons[2]
+        assertEquals(View.GONE, share.visibility)
+        var shared: MermaidDiagram? = null
+        viewer.onShare = { shared = it }
+        assertEquals(View.VISIBLE, share.visibility)
+        assertTrue(share.performClick())
+        assertSame(d, shared)
+        viewer.onShare = null
+        assertEquals(View.GONE, share.visibility)
+        // The close button is always there; with no handler it does nothing.
+        assertEquals(View.VISIBLE, viewer.buttons[0].visibility)
+        var closed = 0
+        viewer.onClose = { closed++ }
+        viewer.buttons[0].performClick()
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun asAuthoredRendersAgainAndStartsAtTheFit() {
+        val (row, snapshot) = zoomedRow()
+        val given = row.diagram!!
+        assertTrue("the row's diagram is adapted: ${given.adaptations}", given.adaptations.isNotEmpty())
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer.setDiagram(given, row.source, asAuthored = true)
+        viewer.restoreViewport(snapshot)
+        // The given diagram first, then the one laid out as authored.
+        assertSame(given, viewer.mermaidView.diagram)
+        idleUntil("laid out as authored") { viewer.showsAuthored }
+        viewerReady(viewer)
+        val authored = viewer.mermaidView.diagram!!
+        assertNotSame(given, authored)
+        assertTrue("as authored: ${authored.adaptations}", authored.adaptations.isEmpty())
+        assertTrue("left to right: ${authored.width} x ${authored.height}", authored.width > authored.height)
+        assertFalse("at the fit", viewer.mermaidView.isTransformed)
+        assertEquals("rendered headless, not by the view", 0, viewer.mermaidView.renderCount)
+        // Zoomed, it still hands nothing back: its points mean nothing in the row.
+        viewer.mermaidView.zoomTo(3.0)
+        assertTrue(viewer.mermaidView.isTransformed)
+        assertNull(viewer.viewportSnapshot)
+        // Share hands over the diagram on screen.
+        var shared: MermaidDiagram? = null
+        viewer.onShare = { shared = it }
+        viewer.buttons[2].performClick()
+        assertSame(authored, shared)
+    }
+
+    @Test
+    fun asAuthoredKeepsTheGivenDiagramWhenTheRenderFails() {
+        val given = row(unique(wide)).diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer.setDiagram(given, "this is not a diagram ${UUID.randomUUID()}", asAuthored = true)
+        val render = viewer.authoredRender
+        assertNotNull("rendering as authored", render)
+        idleUntil("the render ends") { render!!.isCompleted }
+        assertFalse(viewer.showsAuthored)
+        assertSame(given, viewer.mermaidView.diagram)
+        assertTrue(viewer.mermaidView.state is MermaidState.Ready)
+        // Without a source, as authored is ignored: no render, and the zoom is handed in and out.
+        val (row, snapshot) = zoomedRow()
+        viewer.setDiagram(row.diagram!!, null, asAuthored = true)
+        assertNull(viewer.authoredRender)
+        viewer.restoreViewport(snapshot)
+        viewerReady(viewer)
+        assertEquals(snapshot.scale, viewer.mermaidView.scale, 1e-9)
+        assertNotNull(viewer.viewportSnapshot)
+    }
+
+    @Test
+    fun theBarsButtonsAreLabelledButtons() {
+        val d = row(unique(wide)).diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer)
+        viewer.setDiagram(d, "flowchart TD\n  A --> B")
+        viewer.onShare = {}
+        looper.idle()
+        val labels = viewer.buttons.map { it.contentDescription.toString() }
+        assertEquals(listOf("Close", "Copy source", "Share"), labels)
+        for (b in viewer.buttons) {
+            assertEquals(Button::class.java.name, b.accessibilityClassName)
+            assertTrue(b.isClickable && b.isFocusable)
+            val px = (48 * activity.resources.displayMetrics.density).toInt()
+            assertEquals(px, b.width)
+            assertEquals(px, b.height)
+        }
+        // Close leads: before the diagram in reading order, the others trail.
+        assertTrue(viewer.buttons[0].left < viewer.buttons[1].left)
+        // The host's words.
+        MermaidConfiguration.strings = object : MermaidStrings() {
+            override val close: String get() = "Fermer"
+            override val copySource: String get() = "Copier la source"
+            override val share: String get() = "Partager"
+        }
+        val french = MermaidViewerView(activity)
+        assertEquals(listOf("Fermer", "Copier la source", "Partager"), french.buttons.map { it.contentDescription.toString() })
+    }
+
+    @Test
+    fun theBarTakesTheDiagramsColours() {
+        val d = row(unique(wide)).diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer)
+        viewer.setDiagram(d)
+        val light = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT)
+        viewer.style = light
+        assertEquals(SceneRenderer.argb(light.palette(false, d).color(Tokens.BACKGROUND)!!) or -0x1000000, viewer.barColor)
+        assertEquals(SceneRenderer.argb(light.palette(false, d).color(Tokens.LINE_COLOR)!!) or -0x1000000, viewer.iconColor)
+        val dark = MermaidStyle(colorScheme = MermaidColorScheme.DARK)
+        viewer.style = dark
+        assertEquals(SceneRenderer.argb(dark.palette(true, d).color(Tokens.BACKGROUND)!!) or -0x1000000, viewer.barColor)
+        assertEquals(SceneRenderer.argb(dark.palette(true, d).color(Tokens.LINE_COLOR)!!) or -0x1000000, viewer.iconColor)
+        assertTrue(viewer.barIsDark)
+    }
+}

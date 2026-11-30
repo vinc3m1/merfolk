@@ -46,11 +46,13 @@ public fun MermaidOptions.target(widthDp: Double, minTextSize: Double): MermaidL
 
 /**
  * The colours to draw [diagram] with: neo-lite's, then the style's colours, then the diagram's source
- * `themeVariables` unless the style drops them. Cached on the diagram for this style. For the views.
+ * `themeVariables` (those the style's `sourceStyles` kept), with [high] contrast or not. Cached on the
+ * diagram for this style. For the views.
  */
 @MerfolkInternal
-public fun MermaidStyle.palette(dark: Boolean, diagram: MermaidDiagram?): Palette =
-    if (diagram == null) palette(dark) else palette(dark, diagram.scene, diagram::palettes)
+@JvmOverloads
+public fun MermaidStyle.palette(dark: Boolean, diagram: MermaidDiagram?, high: Boolean = false): Palette =
+    if (diagram == null) palette(dark, high) else palette(dark, high, diagram.scene, diagram::palettes)
 
 /** The typeface this font draws with ([MermaidConfiguration.registerFont]). */
 internal val MermaidFont.typeface: Typeface get() = FontRegistry.typeface(this)

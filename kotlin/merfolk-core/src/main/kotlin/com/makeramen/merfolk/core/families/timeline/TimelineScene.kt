@@ -638,7 +638,7 @@ internal object TimelineScene {
             )
         }
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val label = model.accTitle ?: model.title?.let { speakable(it) } ?: model.frontmatterTitle
         return Scene(
             laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,

@@ -148,6 +148,6 @@ struct ConformanceRulesTests {
                     && isDirectory.boolValue
             }
             .filter { Fixtures.familyOf($0 + "/x") == nil }.sorted()
-        #expect(shared == ["diagram-family", "fuzz-regressions", "markdown", "test-measurer", "theme", "validate"])
+        #expect(shared == ["diagram-family", "fuzz-regressions", "host-style", "markdown", "test-measurer", "theme", "validate"])
     }
 }

@@ -93,7 +93,7 @@ internal object RadarScene {
     private const val V_BASELINE = 2
 
     /** The settings and theme values a source sets, over Mermaid's defaults. */
-    private class Style(model: RadarModel) {
+    private class Style(model: RadarModel, variables: List<ThemeVariable>) {
         val width = model.settings.width ?: WIDTH
         val height = model.settings.height ?: HEIGHT
         val marginTop = model.settings.marginTop ?: MARGIN
@@ -113,7 +113,7 @@ internal object RadarScene {
         var legendSize = LEGEND_SIZE
 
         init {
-            for (v in model.themeVariables) {
+            for (v in variables) {
                 val d = number(v.value) ?: continue
                 when (v.name) {
                     "fontSize" -> if (d > 0.0) titleSize = d
@@ -288,7 +288,7 @@ internal object RadarScene {
         for (c in model.curves) work += c.entries.size.toLong()
         val ringCount = ringCount(model.ticks)
         if (!control.charge(work + model.axes.size.toLong() * (ringCount.toLong() + 2L) + 16)) return null
-        val style = Style(model)
+        val style = Style(model, theme.sources.variables(model.themeVariables))
         val fontSize = theme.metrics.fontSize
         val n = model.axes.size
 
@@ -514,7 +514,7 @@ internal object RadarScene {
         }
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source, style)
         val dark = palette(theme, true, source, style)
         val budget = viewport.budget(fontSize)
@@ -619,7 +619,7 @@ internal object RadarScene {
      */
     fun estimate(model: RadarModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
-        val style = Style(model)
+        val style = Style(model, model.themeVariables)
         val n = model.axes.size
         val cosA = DoubleArray(n)
         val sinA = DoubleArray(n)

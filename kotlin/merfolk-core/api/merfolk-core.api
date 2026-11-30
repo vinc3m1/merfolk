@@ -403,6 +403,17 @@ public final class com/makeramen/merfolk/core/ColorRef$Token : com/makeramen/mer
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/makeramen/merfolk/core/ContrastFloor {
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/ContrastFloor;
+	public static final field LINE_RATIO D
+	public static final field TEXT_RATIO D
+	public final fun luminance (Lcom/makeramen/merfolk/core/Rgba;)D
+	public final fun over (Lcom/makeramen/merfolk/core/Rgba;Lcom/makeramen/merfolk/core/Rgba;)Lcom/makeramen/merfolk/core/Rgba;
+	public final fun paint (Ljava/util/List;Lcom/makeramen/merfolk/core/Palette;Z)Ljava/util/List;
+	public final fun raise (Lcom/makeramen/merfolk/core/Rgba;Lcom/makeramen/merfolk/core/Rgba;D)Lcom/makeramen/merfolk/core/Rgba;
+	public final fun ratio (Lcom/makeramen/merfolk/core/Rgba;Lcom/makeramen/merfolk/core/Rgba;)D
+}
+
 public final class com/makeramen/merfolk/core/Control {
 	public static final field Companion Lcom/makeramen/merfolk/core/Control$Companion;
 	public static final field UNLIMITED J
@@ -1425,10 +1436,16 @@ public final class com/makeramen/merfolk/core/MermaidBounds {
 public final class com/makeramen/merfolk/core/MermaidColor {
 	public fun <init> (I)V
 	public fun <init> (II)V
+	public fun <init> (III)V
+	public fun <init> (IIII)V
+	public synthetic fun <init> (IIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDark ()I
+	public final fun getDarkHighContrast ()I
 	public final fun getLight ()I
+	public final fun getLightHighContrast ()I
 	public fun hashCode ()I
+	public final fun of (ZZ)I
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1439,6 +1456,15 @@ public final class com/makeramen/merfolk/core/MermaidColorScheme : java/lang/Enu
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidColorScheme;
 	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidColorScheme;
+}
+
+public final class com/makeramen/merfolk/core/MermaidContrast : java/lang/Enum {
+	public static final field AUTOMATIC Lcom/makeramen/merfolk/core/MermaidContrast;
+	public static final field HIGH Lcom/makeramen/merfolk/core/MermaidContrast;
+	public static final field STANDARD Lcom/makeramen/merfolk/core/MermaidContrast;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidContrast;
+	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidContrast;
 }
 
 public final class com/makeramen/merfolk/core/MermaidDiagram {
@@ -1527,7 +1553,11 @@ public final class com/makeramen/merfolk/core/MermaidFit$Companion {
 }
 
 public abstract class com/makeramen/merfolk/core/MermaidFont {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidFont$Companion;
 	public abstract fun getKey ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidFont$Companion {
 }
 
 public final class com/makeramen/merfolk/core/MermaidFont$Named : com/makeramen/merfolk/core/MermaidFont {
@@ -1614,12 +1644,19 @@ public final class com/makeramen/merfolk/core/MermaidRenderException : java/lang
 	public final fun getFailure ()Lcom/makeramen/merfolk/core/MermaidFailure;
 }
 
-public final class com/makeramen/merfolk/core/MermaidSourceTheme : java/lang/Enum {
-	public static final field HONOR Lcom/makeramen/merfolk/core/MermaidSourceTheme;
-	public static final field IGNORE Lcom/makeramen/merfolk/core/MermaidSourceTheme;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidSourceTheme;
-	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+public final class com/makeramen/merfolk/core/MermaidSourceStyles {
+	public static final field ALL Lcom/makeramen/merfolk/core/MermaidSourceStyles;
+	public static final field COLORS_FROM_HOST Lcom/makeramen/merfolk/core/MermaidSourceStyles;
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidSourceStyles$Companion;
+	public static final field NONE Lcom/makeramen/merfolk/core/MermaidSourceStyles;
+	public static final field THEME_FROM_HOST Lcom/makeramen/merfolk/core/MermaidSourceStyles;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidSourceStyles$Companion {
 }
 
 public abstract class com/makeramen/merfolk/core/MermaidState {
@@ -1677,26 +1714,37 @@ public final class com/makeramen/merfolk/core/MermaidStyle {
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;D)V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZ)V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;)V
-	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceTheme;)V
-	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceTheme;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceStyles;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceStyles;Lcom/makeramen/merfolk/core/MermaidContrast;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceStyles;Lcom/makeramen/merfolk/core/MermaidContrast;D)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceStyles;Lcom/makeramen/merfolk/core/MermaidContrast;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun changesLayout (Lcom/makeramen/merfolk/core/MermaidStyle;)Z
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColorScheme ()Lcom/makeramen/merfolk/core/MermaidColorScheme;
 	public final fun getColors ()Ljava/util/Map;
+	public final fun getContrast ()Lcom/makeramen/merfolk/core/MermaidContrast;
 	public final fun getDrawBackground ()Z
 	public final fun getFont ()Lcom/makeramen/merfolk/core/MermaidFont;
 	public final fun getFontSize ()D
-	public final fun getSourceTheme ()Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+	public final fun getMinFontSize ()D
+	public final fun getSourceStyles ()Lcom/makeramen/merfolk/core/MermaidSourceStyles;
 	public fun hashCode ()I
+	public final fun isHighContrast (Z)Z
 	public final fun palette (Z)Lcom/makeramen/merfolk/core/Palette;
-	public final fun palette (ZLcom/makeramen/merfolk/core/Scene;Lkotlin/jvm/functions/Function2;)Lcom/makeramen/merfolk/core/Palette;
+	public final fun palette (ZZ)Lcom/makeramen/merfolk/core/Palette;
+	public final fun palette (ZZLcom/makeramen/merfolk/core/Scene;Lkotlin/jvm/functions/Function2;)Lcom/makeramen/merfolk/core/Palette;
+	public static synthetic fun palette$default (Lcom/makeramen/merfolk/core/MermaidStyle;ZZILjava/lang/Object;)Lcom/makeramen/merfolk/core/Palette;
 	public final fun theme ()Lcom/makeramen/merfolk/core/Theme;
 	public fun toString ()Ljava/lang/String;
+	public final fun unreadTokens ()Ljava/util/List;
 	public final fun withColorScheme (Lcom/makeramen/merfolk/core/MermaidColorScheme;)Lcom/makeramen/merfolk/core/MermaidStyle;
 	public final fun withColors (Ljava/util/Map;)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withContrast (Lcom/makeramen/merfolk/core/MermaidContrast;)Lcom/makeramen/merfolk/core/MermaidStyle;
 	public final fun withDrawBackground (Z)Lcom/makeramen/merfolk/core/MermaidStyle;
 	public final fun withFont (Lcom/makeramen/merfolk/core/MermaidFont;)Lcom/makeramen/merfolk/core/MermaidStyle;
 	public final fun withFontSize (D)Lcom/makeramen/merfolk/core/MermaidStyle;
-	public final fun withSourceTheme (Lcom/makeramen/merfolk/core/MermaidSourceTheme;)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withMinFontSize (D)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withSourceStyles (Lcom/makeramen/merfolk/core/MermaidSourceStyles;)Lcom/makeramen/merfolk/core/MermaidStyle;
 }
 
 public final class com/makeramen/merfolk/core/MermaidStyle$Companion {
@@ -1731,34 +1779,65 @@ public final class com/makeramen/merfolk/core/MermaidTapEvent$Companion {
 }
 
 public final class com/makeramen/merfolk/core/MermaidToken {
+	public static final field ACTIVE_TASK_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field ACTOR_BKG Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field ACTOR_BORDER Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field ACTOR_LINE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field ACTOR_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field BACKGROUND Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field CLUSTER_BKG Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field CLUSTER_BORDER Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field CRIT_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field CRIT_BORDER_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field Companion Lcom/makeramen/merfolk/core/MermaidToken$Companion;
+	public static final field DONE_TASK_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field EDGE_LABEL_BACKGROUND Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field LABEL_BOX_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field LINE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field LOOP_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field MAIN_BKG Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field NODE_BORDER Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field NODE_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field NOTE_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field NOTE_BORDER_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field NOTE_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PIE_LEGEND_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PIE_OUTER_STROKE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PIE_SECTION_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PIE_STROKE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PIE_TITLE_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field PRIMARY_BORDER_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field PRIMARY_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field PRIMARY_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field SECONDARY_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field SECTION_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field SEQUENCE_NUMBER_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field SHADOW_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field SIGNAL_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field SIGNAL_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TASK_BKG_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TASK_BORDER_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TASK_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field TERTIARY_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field TITLE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TODAY_LINE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
 	public fun <init> (Ljava/lang/String;)V
 	public static final fun borderColor (I)Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final fun clusterFill (I)Lcom/makeramen/merfolk/core/MermaidToken;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getName ()Ljava/lang/String;
+	public static final fun gitBranch (I)Lcom/makeramen/merfolk/core/MermaidToken;
 	public fun hashCode ()I
+	public static final fun pie (I)Lcom/makeramen/merfolk/core/MermaidToken;
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/MermaidToken$Companion {
 	public final fun borderColor (I)Lcom/makeramen/merfolk/core/MermaidToken;
 	public final fun clusterFill (I)Lcom/makeramen/merfolk/core/MermaidToken;
+	public final fun gitBranch (I)Lcom/makeramen/merfolk/core/MermaidToken;
+	public final fun pie (I)Lcom/makeramen/merfolk/core/MermaidToken;
 }
 
 public final class com/makeramen/merfolk/core/MermaidViewport {
@@ -2809,6 +2888,27 @@ public final class com/makeramen/merfolk/core/ShapePart$Rect : com/makeramen/mer
 	public final fun getY ()D
 }
 
+public final class com/makeramen/merfolk/core/SourceFilter {
+	public static final field ALL Lcom/makeramen/merfolk/core/SourceFilter;
+	public static final field Companion Lcom/makeramen/merfolk/core/SourceFilter$Companion;
+	public final fun color (Lcom/makeramen/merfolk/core/Rgba;)Lcom/makeramen/merfolk/core/Rgba;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeepsElementColors ()Z
+	public final fun getKeepsStyles ()Z
+	public final fun getMinFontSize ()D
+	public fun hashCode ()I
+	public final fun isAll ()Z
+	public static final fun of (Lcom/makeramen/merfolk/core/MermaidSourceStyles;D)Lcom/makeramen/merfolk/core/SourceFilter;
+	public final fun overrides (Ljava/util/List;)Ljava/util/List;
+	public final fun style (Lcom/makeramen/merfolk/core/ResolvedStyle;)Lcom/makeramen/merfolk/core/ResolvedStyle;
+	public fun toString ()Ljava/lang/String;
+	public final fun variables (Ljava/util/List;)Ljava/util/List;
+}
+
+public final class com/makeramen/merfolk/core/SourceFilter$Companion {
+	public final fun of (Lcom/makeramen/merfolk/core/MermaidSourceStyles;D)Lcom/makeramen/merfolk/core/SourceFilter;
+}
+
 public final class com/makeramen/merfolk/core/SourceRange {
 	public fun <init> (IIIIII)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -3131,11 +3231,13 @@ public final class com/makeramen/merfolk/core/TextStyle {
 
 public final class com/makeramen/merfolk/core/Theme {
 	public static final field Companion Lcom/makeramen/merfolk/core/Theme$Companion;
-	public fun <init> (Lcom/makeramen/merfolk/core/ThemeMetrics;Lcom/makeramen/merfolk/core/ThemeGeometry;Lcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/Palette;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/ThemeMetrics;Lcom/makeramen/merfolk/core/ThemeGeometry;Lcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/SourceFilter;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/ThemeMetrics;Lcom/makeramen/merfolk/core/ThemeGeometry;Lcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/Palette;Lcom/makeramen/merfolk/core/SourceFilter;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getDark ()Lcom/makeramen/merfolk/core/Palette;
 	public final fun getGeometry ()Lcom/makeramen/merfolk/core/ThemeGeometry;
 	public final fun getLight ()Lcom/makeramen/merfolk/core/Palette;
 	public final fun getMetrics ()Lcom/makeramen/merfolk/core/ThemeMetrics;
+	public final fun getSources ()Lcom/makeramen/merfolk/core/SourceFilter;
 }
 
 public final class com/makeramen/merfolk/core/Theme$Companion {
@@ -3208,6 +3310,12 @@ public final class com/makeramen/merfolk/core/ThemeResolver {
 	public final fun rejectedByMermaid (Ljava/util/List;)Ljava/util/List;
 	public final fun resolve (ZLjava/util/List;Ljava/util/List;)Lcom/makeramen/merfolk/core/ResolvedColors;
 	public static synthetic fun resolve$default (Lcom/makeramen/merfolk/core/ThemeResolver;ZLjava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/ResolvedColors;
+}
+
+public final class com/makeramen/merfolk/core/ThemeTokens {
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/ThemeTokens;
+	public final fun getDRAWN ()Ljava/util/List;
+	public final fun isRead (Ljava/lang/String;)Z
 }
 
 public final class com/makeramen/merfolk/core/ThemeVariable {

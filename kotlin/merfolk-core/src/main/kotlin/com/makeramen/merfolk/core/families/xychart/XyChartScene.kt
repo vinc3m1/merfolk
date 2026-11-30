@@ -483,10 +483,10 @@ internal object XyChartScene {
         }
         val adapted = cfg.width != authored
         val elements = ArrayList<SceneElement>()
-        val ops = draw(model, layout, title, texts, elements)
+        val ops = draw(model, theme.sources.variables(model.themeVariables), layout, title, texts, elements)
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val budget = viewport.budget(fontSize)
@@ -632,10 +632,10 @@ internal object XyChartScene {
     }
 
     /** The draw ops, in Mermaid's order (title, plots, legend, x-axis, y-axis), and the element table into [elements]. */
-    private fun draw(model: XyChartModel, l: Layout, title: String, texts: Texts, elements: MutableList<SceneElement>): List<DrawOp> {
+    private fun draw(model: XyChartModel, variables: List<ThemeVariable>, l: Layout, title: String, texts: Texts, elements: MutableList<SceneElement>): List<DrawOp> {
         val cfg = l.cfg
         val ops = ArrayList<DrawOp>()
-        if (model.themeVariables.any { it.name == BACKGROUND }) {
+        if (variables.any { it.name == BACKGROUND }) {
             ops.add(DrawOp.Path(rectangle(0.0, 0.0, cfg.width, cfg.height), ColorRef.Token(BACKGROUND), null))
         }
         val items = ArrayList<TextItem>()
@@ -644,7 +644,7 @@ internal object XyChartScene {
         }
         flush(items, texts, ops)
 
-        val palette = plotPalette(model)
+        val palette = plotPalette(variables)
         val plotElements = ArrayList<SceneElement>()
         val headerRange = SourceRange(0, 0, 1, 1, 1, 1)
         var order = 2
@@ -986,9 +986,9 @@ internal object XyChartScene {
     }
 
     /** The plot colours: the source's `xyChart.plotColorPalette`, split at commas and trimmed, or the default. */
-    private fun plotPalette(model: XyChartModel): List<Rgba> {
+    private fun plotPalette(variables: List<ThemeVariable>): List<Rgba> {
         var text = DEFAULT_PALETTE
-        for (v in model.themeVariables) if (v.name == "xyChart.plotColorPalette") text = v.value
+        for (v in variables) if (v.name == "xyChart.plotColorPalette") text = v.value
         val out = ArrayList<Rgba>()
         var from = 0
         for (k in 0..text.length) {

@@ -220,18 +220,19 @@ internal object GanttScene {
     }
 
     /** The today line's stroke: Mermaid's `todayLineColor`, 2 wide, with the `todayMarker` style over it. */
-    private fun todayStroke(marker: String): Stroke {
+    private fun todayStroke(marker: String, sources: SourceFilter): Stroke {
         var color: ColorRef = tok(TODAY)
         var width = 2.0
         var dash: List<Double> = emptyList()
         if (marker.isNotEmpty()) {
             val declarations = marker.split(',')
-            val style = ElementStyles.resolve(declarations)
+            val style = sources.style(ElementStyles.resolve(declarations))
             style.stroke?.let { color = ColorRef.Literal(it) }
             style.strokeWidth?.let { width = it }
             style.strokeDash?.let { dash = it }
             var opacity = 1.0
-            for (d in declarations) {
+            // An opacity is paint: kept only with the source's colours.
+            for (d in if (sources.keepsElementColors) declarations else emptyList()) {
                 val at = d.indexOf(':')
                 if (at <= 0) continue
                 val property = MermaidLexing.jsTrim(d.substring(0, at)).asciiLower()
@@ -415,7 +416,7 @@ internal object GanttScene {
         val todayOps = ArrayList<DrawOp>()
         val today = g.today
         if (today != null) {
-            todayOps.add(DrawOp.Path(listOf(PathCommand.MoveTo(today[0], today[1]), PathCommand.LineTo(today[2], today[3])), null, todayStroke(model.todayMarker)))
+            todayOps.add(DrawOp.Path(listOf(PathCommand.MoveTo(today[0], today[1]), PathCommand.LineTo(today[2], today[3])), null, todayStroke(model.todayMarker, theme.sources)))
         }
         val titleOps = ArrayList<DrawOp>()
         g.title?.let { titleOps.add(text(it, tok(Tokens.TITLE_COLOR))) }
@@ -515,7 +516,7 @@ internal object GanttScene {
         val ordered = ordered(elements, readingKeys)
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val sticky = if (g.pinned && g.headerBottom > g.headerTop) StickyHeader(g.headerTop, g.headerBottom, headerOps) else null

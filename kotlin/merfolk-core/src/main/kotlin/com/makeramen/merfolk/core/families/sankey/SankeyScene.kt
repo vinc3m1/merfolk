@@ -314,7 +314,7 @@ internal object SankeyScene {
         val linkOps = ArrayList<DrawOp>(l.linkWidth.size)
         val nodeElements = arrayOfNulls<SceneElement>(n)
         val linkElements = arrayOfNulls<SceneElement>(model.links.size)
-        val colors = nodeColors(model)
+        val colors = nodeColors(model, theme.sources)
         for (i in 0 until n) {
             val x = l.nx0[i] + ox
             val y = l.ny0[i] + oy
@@ -404,7 +404,7 @@ internal object SankeyScene {
         ops.addAll(linkOps)
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val widthClass = if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED
@@ -431,11 +431,12 @@ internal object SankeyScene {
      * slot either (Mermaid's lookup finds it) and SVG ignores it as a fill: the rectangle inherits the
      * diagram's fill, the text colour.
      */
-    private fun nodeColors(model: SankeyModel): Array<NodeColor> {
+    private fun nodeColors(model: SankeyModel, sources: SourceFilter): Array<NodeColor> {
         var slot = 0
         val out = ArrayList<NodeColor>(model.nodes.size)
         for (node in model.nodes) {
-            val written = model.settings.colorOf(node.id)
+            // A colour the host's [sources] drop: as a node without one.
+            val written = if (sources.keepsElementColors) model.settings.colorOf(node.id) else null
             val custom = if (written == null) null else ThemeColor.parseOverride(written)
             if (custom != null) {
                 out.add(NodeColor(ColorRef.Literal(custom.toRgba()), LITERAL))

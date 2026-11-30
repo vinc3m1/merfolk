@@ -71,12 +71,12 @@ internal object PacketScene {
     /** The text sizes and block outline width: Mermaid's, or `themeVariables.packet`'s. */
     private class Style(val label: Double, val byte: Double, val title: Double, val stroke: Double)
 
-    private fun style(model: PacketModel): Style {
+    private fun style(variables: List<ThemeVariable>): Style {
         var label = LABEL_SIZE
         var byte = BYTE_SIZE
         var title = TITLE_SIZE
         var stroke = 1.0
-        for (v in model.themeVariables) {
+        for (v in variables) {
             when (v.name) {
                 "packet.labelFontSize" -> cssLength(v.value)?.let { if (it > 0.0) label = it }
                 "packet.byteFontSize" -> cssLength(v.value)?.let { if (it > 0.0) byte = it }
@@ -172,7 +172,7 @@ internal object PacketScene {
         viewport: Viewport,
         policy: LayoutPolicy,
     ): Scene? {
-        val st = style(model)
+        val st = style(theme.sources.variables(model.themeVariables))
         val bitsPerRow = rowBits(model, viewport, policy, st.label)
         val adapted = bitsPerRow != model.bitsPerRow
         val rows = pack(model, bitsPerRow, control) ?: return null
@@ -276,7 +276,7 @@ internal object PacketScene {
         }
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val budget = viewport.budget(st.label)
@@ -342,7 +342,7 @@ internal object PacketScene {
      */
     fun estimate(model: PacketModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
-        val st = style(model)
+        val st = style(model.themeVariables)
         val bits = rowBits(model, viewport, policy, st.label)
         val rows = pack(model, bits, Control()) ?: model.rows
         val paddingY = model.paddingY + if (model.showBits) SHOW_BITS_PADDING else 0.0

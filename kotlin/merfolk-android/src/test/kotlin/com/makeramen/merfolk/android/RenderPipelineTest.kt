@@ -13,7 +13,7 @@ import com.makeramen.merfolk.core.MermaidBounds
 import com.makeramen.merfolk.core.MermaidColor
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidElementKind
-import com.makeramen.merfolk.core.MermaidSourceTheme
+import com.makeramen.merfolk.core.MermaidSourceStyles
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
@@ -40,7 +40,7 @@ class RenderPipelineTest {
     private val measurer = TestTextMeasurer()
     private val style = MermaidStyle()
 
-    private fun render(source: String): RenderResult = RenderPipeline.renderComplete(source, measurer, style)
+    private fun render(source: String, with: MermaidStyle = style): RenderResult = RenderPipeline.renderComplete(source, measurer, with)
 
     @Test
     fun aFlowchartIsReadyWithItsElementsInReadingOrder() {
@@ -320,8 +320,9 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() {
-        val d = (render("%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
+    fun sourceThemeVariablesColourTheDiagramUnlessTheHostTakesTheTheme() {
+        val source = "%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n"
+        val d = (render(source) as RenderResult.Ready).diagram
         val red = com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff)
         val line = com.makeramen.merfolk.core.Tokens.LINE_COLOR
         assertEquals(red, MermaidStyle().palette(false, d).color(line))
@@ -329,17 +330,17 @@ class RenderPipelineTest {
         // The source is above the host, as in Mermaid.
         val green = MermaidStyle(colors = mapOf(MermaidToken.LINE_COLOR to MermaidColor(0xff00ff00.toInt())))
         assertEquals(red, green.palette(false, d).color(line))
-        // A host that ignores the source theme keeps its own colours.
-        val ignoring = green.withSourceTheme(MermaidSourceTheme.IGNORE)
-        assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, d).color(line))
-        assertEquals(
-            com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line),
-            MermaidStyle(sourceTheme = MermaidSourceTheme.IGNORE).palette(false, d).color(line),
-        )
+        // A host that takes the theme keeps its own colours: the scene is built without the source's.
+        val ignoring = green.withSourceStyles(MermaidSourceStyles.THEME_FROM_HOST)
+        val ignored = (render(source, ignoring) as RenderResult.Ready).diagram
+        assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, ignored).color(line))
+        val plainStyle = MermaidStyle(sourceStyles = MermaidSourceStyles.THEME_FROM_HOST)
+        val plain = (render(source, plainStyle) as RenderResult.Ready).diagram
+        assertEquals(com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line), plainStyle.palette(false, plain).color(line))
     }
 
     @Test
-    fun aSequenceDiagramsDerivedFillsFollowTheHostAndAnIgnoredSourceTheme() {
+    fun aSequenceDiagramsDerivedFillsFollowTheHostAndATakenTheme() {
         val init = "%%{init: {\"themeVariables\": {\"actorBkg\": \"#ff0000\", \"signalColor\": \"#00ff00\", \"mainBkg\": \"#0000ff\"}}}%%\n"
         val body = "sequenceDiagram\n  A->>B: hi\n  activate B\n  B->>A: ok\n  deactivate B\n"
         val themed = (render(init + body) as RenderResult.Ready).diagram
@@ -349,11 +350,12 @@ class RenderPipelineTest {
         // Honoured, the source colours the derived fills (dark has no palette slots, so actorBkg and mainBkg show).
         assertEquals(com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff), MermaidStyle().palette(true, themed).color(actor))
         assertEquals(com.makeramen.merfolk.core.Rgba(0, 0, 0xff, 0xff), MermaidStyle().palette(true, themed).color(activation))
-        // Ignored, the derived fills drop it too, as signalColor does.
-        val ignoring = MermaidStyle(sourceTheme = MermaidSourceTheme.IGNORE)
+        // Taken by the host, the derived fills drop it too, as signalColor does.
+        val ignoring = MermaidStyle(sourceStyles = MermaidSourceStyles.THEME_FROM_HOST)
+        val ignored = (render(init + body, ignoring) as RenderResult.Ready).diagram
         for (dark in listOf(false, true)) {
             val want = if (dark) plain.scene.dark else plain.scene.light
-            val got = ignoring.palette(dark, themed)
+            val got = ignoring.palette(dark, ignored)
             for (name in listOf(actor, activation, "rectBkgColor", "signalColor")) {
                 assertEquals("$name, dark $dark", want.color(name), got.color(name))
             }

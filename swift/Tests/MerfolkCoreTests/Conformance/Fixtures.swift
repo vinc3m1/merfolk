@@ -59,7 +59,7 @@ enum Fixtures {
     static let diagramFamilies: [String] = MermaidOracle.families.map { String($0.dropFirst("mermaid-".count)) }
 
     /// The diagram family fixture `name` belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
-    /// or `<family>-<anything>`. Nil for the shared folders (`test-measurer`, `theme`, `diagram-family`,
+    /// or `<family>-<anything>`. Nil for the shared folders (`test-measurer`, `theme`, `diagram-family`, `host-style`,
     /// `fuzz-regressions`, `validate`, `markdown`) and any other folder not named for a family: those run in every scoped run. The
     /// same rule is in tools/ci/affected.rb.
     static func familyOf(_ name: String) -> String? {

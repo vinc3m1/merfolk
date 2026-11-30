@@ -314,7 +314,7 @@ internal object SceneEr {
         val cells = ArrayList<Int>()
         for (i in drawn.entities.indices) {
             val e = drawn.entities[i]
-            val style = style(e, drawn.classes)
+            val style = theme.sources.style(style(e, drawn.classes))
             val size = style.fontSize ?: m.fontSize
             val weight = style.fontWeight ?: SceneBuilder.LABEL_WEIGHT
             nodeAt[i] = requests.size
@@ -445,7 +445,7 @@ internal object SceneEr {
             m.roundPadding, m.stadiumPaddingX, m.stadiumPaddingY, m.diamondPadding, m.circlePadding, NODE_SPACING, RANK_SPACING,
             EDGE_SPACING, PORT_SPACING, CLUSTER_PADDING, m.diagramPadding, LOOP_ROOM, m.nodePadding,
         )
-        return Theme(metrics, ThemeGeometry(arrowLength = 0.0), theme.light, theme.dark)
+        return Theme(metrics, ThemeGeometry(arrowLength = 0.0), theme.light, theme.dark, theme.sources)
     }
 
     /** [Merfolk.scene] for an ER diagram. */
@@ -565,7 +565,7 @@ internal object SceneEr {
             val s = drawn.subgraphs[j]
             val placed = layout.clusters[j]
             val box = placed.box
-            val style = style(s, drawn.classes)
+            val style = theme.sources.style(style(s, drawn.classes))
             val fill = paint(style.fill, ColorRef.Token(Tokens.CLUSTER_BKG))
             val border = stroke(style, ColorRef.Token(Tokens.NODE_BORDER), g.clusterStrokeWidth)
             val ops = ArrayList<DrawOp>(3)
@@ -831,7 +831,7 @@ internal object SceneEr {
             val entity = drawn.entities[i]
             val b = boxes[i]
             val placed = layout.nodes[i]
-            val style = style(entity, drawn.classes)
+            val style = theme.sources.style(style(entity, drawn.classes))
             val s = i % Tokens.CLUSTER_SLOTS
             val fill = paint(style.fill, ColorRef.Token(Tokens.clusterFill(s)))
             val borderColor = paint(style.stroke, ColorRef.Token(Tokens.clusterBorder(s)))
@@ -912,7 +912,7 @@ internal object SceneEr {
         elements.addAll(edgeElements)
         elements.addAll(clusterElements)
         val sourceTheme = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) sourceTheme.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) sourceTheme.add(ThemeOverride(v.name, v.value, v.range))
         var light = theme.light
         var dark = theme.dark
         if (sourceTheme.isNotEmpty()) {

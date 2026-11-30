@@ -714,7 +714,7 @@ internal object GitGraphScene {
         for (i in branchElements.indices) elements.add(withOrder(branchElements[i], branchOrder[i]))
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         return Scene(p.width, p.height, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)

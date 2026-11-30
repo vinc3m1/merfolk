@@ -105,7 +105,7 @@ internal object SequenceScene {
         for (b in g.boxes) {
             if (b.width == 0.0 && b.height == 0.0) continue
             val box = model.boxes[b.index]
-            val fill = if (box.fill == "transparent") null else literalColor(box.fill)
+            val fill = if (box.fill == "transparent") null else literalColor(box.fill, theme.sources)
             val r = Box(sx(b.startx), sy(b.starty), b.stopx - b.startx, b.stopy - b.starty)
             val ops = ArrayList<DrawOp>()
             ops.add(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, fill, Stroke(ColorRef.Literal(Rgba(0, 0, 0, 128)), 1.0, emptyList())))
@@ -128,7 +128,7 @@ internal object SequenceScene {
             val x1 = loop.stopx ?: continue
             val y1 = loop.stopy ?: continue
             val e = model.events[loop.event]
-            val fill = if (loop.fill.isNullOrEmpty()) tok(RECT_BKG) else literalColor(loop.fill ?: "") ?: tok(RECT_BKG)
+            val fill = if (loop.fill.isNullOrEmpty()) tok(RECT_BKG) else literalColor(loop.fill ?: "", theme.sources) ?: tok(RECT_BKG)
             val r = Box(sx(x0), sy(y0), x1 - x0, y1 - y0)
             layers.back.add(DrawOp.Group(e.elementId ?: "", listOf(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, fill, null))))
         }
@@ -296,7 +296,7 @@ internal object SequenceScene {
         ops.addAll(layers.back)
         ops.addAll(layers.middle)
         ops.addAll(layers.front)
-        val source = model.sourceTheme
+        val source = theme.sources.overrides(model.sourceTheme)
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         var stickyBottom = 0.0
@@ -767,9 +767,10 @@ internal object SequenceScene {
         else -> TextAlign.CENTER
     }
 
-    private fun literalColor(css: String): ColorRef? {
+    /** A `box` or `rect` colour as written, or null when it is none or [sources] drop the source's colours. */
+    private fun literalColor(css: String, sources: SourceFilter): ColorRef? {
         val c = ThemeColor.parse(css) ?: return null
-        return ColorRef.Literal(c.toRgba())
+        return ColorRef.Literal(sources.color(c.toRgba()) ?: return null)
     }
 
     private fun boundsOf(points: List<Point>, label: Box?): Box {

@@ -103,7 +103,7 @@ public fun MermaidViewer(
     // The diagram laid out as authored, once its render is done; null before and on failure.
     var authored by remember(diagram, source, asAuthored) { mutableStateOf<MermaidDiagram?>(null) }
     if (authoredMode) {
-        LaunchedEffect(diagram, source, style.font, style.fontSize) {
+        LaunchedEffect(diagram, source, style.font, style.fontSize, style.sourceStyles, style.minFontSize) {
             authored = try {
                 MermaidDiagram.render(context, source!!, style = style, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
             } catch (_: MermaidRenderException) {

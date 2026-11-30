@@ -82,7 +82,7 @@ internal object PieScene {
         val opacity: Double,
     )
 
-    private fun style(model: PieModel): Style {
+    private fun style(variables: List<ThemeVariable>): Style {
         var title = TITLE_SIZE
         var section = SECTION_SIZE
         var legend = LEGEND_SIZE
@@ -90,7 +90,7 @@ internal object PieScene {
         var outer = OUTER_STROKE_WIDTH
         var outerAdd = OUTER_STROKE_WIDTH
         var opacity = OPACITY_DEFAULT
-        for (v in model.themeVariables) {
+        for (v in variables) {
             when (v.name) {
                 "pieTitleTextSize" -> cssLength(v.value)?.let { if (it > 0.0) title = it }
                 "pieSectionTextSize" -> cssLength(v.value)?.let { if (it > 0.0) section = it }
@@ -320,7 +320,7 @@ internal object PieScene {
 
     /** [Merfolk.scene] for a pie chart. */
     fun scene(model: PieModel, measurer: TextMeasurer, theme: Theme, control: Control, viewport: Viewport, policy: LayoutPolicy): SceneResult {
-        val st = style(model)
+        val st = style(theme.sources.variables(model.themeVariables))
         val arcs = arcs(model)
         var sum = 0.0
         for (s in model.sections) sum += s.value
@@ -512,7 +512,7 @@ internal object PieScene {
             null, 0, !viewport.widthClass.isBounded || width <= budget, fitSize, 1, p.layouts, AdaptationDecision.NONE,
         )
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source, st.opacity)
         val dark = palette(theme, true, source, st.opacity)
         return Scene(width, height, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
@@ -641,7 +641,7 @@ internal object PieScene {
      */
     fun estimate(model: PieModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
-        val st = style(model)
+        val st = style(model.themeVariables)
         val widths = DoubleArray(model.sections.size)
         for (k in model.sections.indices) {
             val s = model.sections[k]

@@ -245,7 +245,7 @@ internal object StateLayout {
         for (i in 0 until states) {
             val view = views[i]
             val node = model.nodes[view.node]
-            val style = styleOf(node, classes)
+            val style = theme.sources.style(styleOf(node, classes))
             view.style = style
             val fontSize = style.fontSize ?: size
             var lines = IntArray(0)

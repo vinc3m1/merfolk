@@ -33,7 +33,15 @@ class MermaidTokenJavaTest {
             .withFont(new MermaidFont.Named("Inter"))
             .withFontSize(16.0)
             .withColors(colors)
-            .withSourceTheme(MermaidSourceTheme.IGNORE);
+            .withSourceStyles(MermaidSourceStyles.THEME_FROM_HOST)
+            .withContrast(MermaidContrast.HIGH)
+            .withMinFontSize(11.0);
+        assertEquals(MermaidSourceStyles.THEME_FROM_HOST, style.getSourceStyles());
+        assertEquals(MermaidContrast.HIGH, style.getContrast());
+        assertEquals(new MermaidColor(1, 2, 3, 4), new MermaidColor(1, 2, 3, 4));
+        assertEquals(new MermaidToken("pie3"), MermaidToken.pie(3));
+        assertEquals(MermaidToken.borderColor(2), MermaidToken.gitBranch(2));
+        assertEquals(MermaidToken.ACTOR_BKG, new MermaidToken("actorBkg"));
         assertEquals(MermaidColorScheme.DARK, style.getColorScheme());
         assertEquals("named:5:Inter", style.getFont().getKey());
         assertEquals(16.0, style.getFontSize());

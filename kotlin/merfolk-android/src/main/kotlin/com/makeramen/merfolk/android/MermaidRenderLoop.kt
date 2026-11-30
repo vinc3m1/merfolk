@@ -342,7 +342,7 @@ public class MermaidRenderLoop(private val host: Host) {
                     val next = backOnMain { MermaidRendering.renderState(req, m, st, state, target, rc) }
                     if (!isCurrent(self, str)) return
                     // A render for a width class the view has left is dropped; the newest one follows.
-                    if (next != null && m === host.measurer && st.fontSize == host.style.fontSize && target == host.target()) {
+                    if (next != null && m === host.measurer && !host.style.changesLayout(st) && target == host.target()) {
                         // Out of time (a busy device, not the diagram): laid out again on the next restart or attach.
                         apply(req, target, next, timedOut = rc.expired)
                     }

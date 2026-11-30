@@ -20,6 +20,7 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.SourceFilter
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Severity
@@ -378,6 +379,8 @@ internal data class RenderKey(
     val target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     val priorFlipped: Boolean = false,
     val hold: Boolean = false,
+    /** What the scene takes from the source's styling (the style's `sourceStyles` and `minFontSize`). */
+    val sources: SourceFilter = SourceFilter.ALL,
 )
 
 /** The outcome of one render, before a view folds in its last good diagram. */
@@ -875,7 +878,10 @@ public object MermaidRendering {
         val canFlip = model != null && FlipPolicy.canFlip(model)
         val priorFlipped = target.adaptive && canFlip && prior != null && prior.flipped
         val keyTarget = if (request.model is GanttModel) target else target.withoutClock()
-        return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isComplete)
+        return RenderKey(
+            request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isComplete,
+            SourceFilter.of(style.sourceStyles, style.minFontSize),
+        )
     }
 
     /**

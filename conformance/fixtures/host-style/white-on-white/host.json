@@ -1,0 +1,22 @@
+[
+  {
+    "sourceStyles": "all"
+  },
+  {
+    "sourceStyles": "themeFromHost"
+  },
+  {
+    "sourceStyles": "colorsFromHost"
+  },
+  {
+    "sourceStyles": "none"
+  },
+  {
+    "sourceStyles": "all",
+    "colors": {
+      "background": "#ffffff",
+      "mainBkg": "#ffffff",
+      "nodeTextColor": "#eeeeee"
+    }
+  }
+]

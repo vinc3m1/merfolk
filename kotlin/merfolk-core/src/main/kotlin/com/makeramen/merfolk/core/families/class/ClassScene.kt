@@ -261,7 +261,7 @@ internal object ClassScene {
                 NAMESPACE -> if (node.label.isNotEmpty()) t.label = add(TextRequest(node.label, size))
                 CLASS -> {
                     val c = model.classes[node.index]
-                    val style = classStyle(c, classes)
+                    val style = theme.sources.style(classStyle(c, classes))
                     t.style = style
                     val fontSize = style.fontSize ?: size
                     t.fontSize = fontSize
@@ -1234,7 +1234,7 @@ internal object ClassScene {
         ops.addAll(labelOps)
         ops.addAll(cardOps)
         ops.addAll(nodeOps)
-        val sourceTheme = sourceTheme(model)
+        val sourceTheme = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if (sourceTheme.isNotEmpty()) {

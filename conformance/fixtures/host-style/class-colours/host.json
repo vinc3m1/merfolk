@@ -1,0 +1,18 @@
+[
+  {
+    "sourceStyles": "all"
+  },
+  {
+    "sourceStyles": "themeFromHost"
+  },
+  {
+    "sourceStyles": "colorsFromHost"
+  },
+  {
+    "sourceStyles": "none"
+  },
+  {
+    "sourceStyles": "colorsFromHost",
+    "minFontSize": 11
+  }
+]

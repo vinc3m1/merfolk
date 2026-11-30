@@ -320,7 +320,7 @@ internal object KanbanScene {
         val width = right + PADDING
         val height = boardBottom + PADDING
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val budget = viewport.budget(fontSize)

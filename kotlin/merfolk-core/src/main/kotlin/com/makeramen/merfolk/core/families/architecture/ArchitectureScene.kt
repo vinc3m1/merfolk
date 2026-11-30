@@ -696,8 +696,9 @@ internal object ArchitectureScene {
         val oy = s.canvasPad - geo.minY
         val sceneWidth = geo.maxX - geo.minX + 2.0 * s.canvasPad
         val sceneHeight = geo.maxY - geo.minY + 2.0 * s.canvasPad
-        val edgeWidth = width(model, "archEdgeWidth", 3.0)
-        val groupWidth = width(model, "archGroupBorderWidth", 2.0)
+        val variables = theme.sources.variables(model.themeVariables)
+        val edgeWidth = width(variables, "archEdgeWidth", 3.0)
+        val groupWidth = width(variables, "archGroupBorderWidth", 2.0)
         val nCount = model.nodes.size
         val eCount = model.edges.size
         val gCount = model.groups.size
@@ -840,7 +841,7 @@ internal object ArchitectureScene {
         elements.addAll(groupElements)
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val widthClass = if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED
@@ -913,9 +914,9 @@ internal object ArchitectureScene {
     }
 
     /** `archEdgeWidth` or `archGroupBorderWidth` from the source's themeVariables (a number, `px` allowed), else [fallback]. */
-    private fun width(model: ArchitectureModel, name: String, fallback: Double): Double {
+    private fun width(variables: List<ThemeVariable>, name: String, fallback: Double): Double {
         var w = fallback
-        for (v in model.themeVariables) {
+        for (v in variables) {
             if (v.name != name) continue
             val t = MermaidLexing.jsTrim(v.value)
             val body = if (t.endsWith("px")) t.substring(0, t.length - 2) else t

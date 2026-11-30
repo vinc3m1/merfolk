@@ -101,7 +101,7 @@ internal object RequirementScene {
      */
     private class NodeText(val lines: List<MarkdownText>, val style: ResolvedStyle, val divided: Boolean)
 
-    private fun boxes(model: RequirementModel): List<NodeText> {
+    private fun boxes(model: RequirementModel, sources: SourceFilter): List<NodeText> {
         val out = ArrayList<NodeText>(model.requirements.size + model.elements.size)
         // The parser copies a class's declarations onto each of its elements, as Mermaid's database
         // does: each distinct list is resolved once.
@@ -115,7 +115,7 @@ internal object RequirementScene {
             if (r.risk.isNotEmpty()) lines.add(display("Risk: " + r.risk))
             if (r.verifyMethod.isNotEmpty()) lines.add(display("Verification: " + r.verifyMethod))
             val divided = r.requirementId.isNotEmpty() || r.text.isNotEmpty() || r.risk.isNotEmpty()
-            out.add(NodeText(lines, lists.resolve(r.styles), divided))
+            out.add(NodeText(lines, sources.style(lists.resolve(r.styles)), divided))
         }
         for (e in model.elements) {
             val lines = ArrayList<MarkdownText>(4)
@@ -123,7 +123,7 @@ internal object RequirementScene {
             lines.add(display(e.name))
             if (e.type.isNotEmpty()) lines.add(display("Type: " + e.type))
             if (e.docRef.isNotEmpty()) lines.add(display("Doc Ref: " + e.docRef))
-            out.add(NodeText(lines, lists.resolve(e.styles), e.type.isNotEmpty()))
+            out.add(NodeText(lines, sources.style(lists.resolve(e.styles)), e.type.isNotEmpty()))
         }
         return out
     }
@@ -170,7 +170,7 @@ internal object RequirementScene {
             m.roundPadding, m.stadiumPaddingX, m.stadiumPaddingY, m.diamondPadding, m.circlePadding, NODE_SPACING, RANK_SPACING,
             EDGE_SPACING, PORT_SPACING, m.clusterPadding, m.diagramPadding, m.selfLoopSize, m.nodePadding,
         )
-        return Theme(metrics, ThemeGeometry(arrowLength = 0.0), theme.light, theme.dark)
+        return Theme(metrics, ThemeGeometry(arrowLength = 0.0), theme.light, theme.dark, theme.sources)
     }
 
     /** [theme]'s palette for [dark] with the requirement tokens added, resolved with [source] overrides. */
@@ -226,7 +226,7 @@ internal object RequirementScene {
         if (items > PeleLayout.MAX_ITEMS) {
             return SceneResult(null, listOf(Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.MAX_ITEMS))))
         }
-        val boxes = boxes(model)
+        val boxes = boxes(model, theme.sources)
         var fallback = false
         var rounds = 0
         var layouts = 0
@@ -482,7 +482,7 @@ internal object RequirementScene {
         elements.addAll(nodeElements)
         elements.addAll(edgeElements)
         val sourceTheme = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) sourceTheme.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) sourceTheme.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, sourceTheme)
         val dark = palette(theme, true, sourceTheme)
         // Self-relationships hang outside their box, and may reach past the layout.

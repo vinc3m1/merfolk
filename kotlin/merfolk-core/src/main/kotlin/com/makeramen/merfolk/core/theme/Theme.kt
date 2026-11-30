@@ -218,13 +218,17 @@ public class ThemeGeometry(
     public val markLineInset: Double = 12.5,
 )
 
-/** A complete theme: sizes shared by both schemes, and one palette per scheme. */
+/**
+ * A complete theme: sizes shared by both schemes, one palette per scheme, and what the scene takes from
+ * the source's own styling ([sources]; by default every style as written).
+ */
 @MerfolkInternal
 public class Theme(
     public val metrics: ThemeMetrics,
     public val geometry: ThemeGeometry,
     public val light: Palette,
     public val dark: Palette,
+    public val sources: SourceFilter = SourceFilter.ALL,
 ) {
     public companion object {
         /**

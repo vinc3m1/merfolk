@@ -1,0 +1,14 @@
+[
+  {
+    "sourceStyles": "all"
+  },
+  {
+    "sourceStyles": "themeFromHost"
+  },
+  {
+    "sourceStyles": "colorsFromHost"
+  },
+  {
+    "sourceStyles": "none"
+  }
+]

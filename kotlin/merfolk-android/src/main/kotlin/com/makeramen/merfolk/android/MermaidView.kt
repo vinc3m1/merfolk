@@ -102,15 +102,16 @@ public class MermaidView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     /**
-     * The look. Changing [MermaidStyle.font] or [MermaidStyle.fontSize] re-renders; anything else,
-     * [MermaidStyle.colors] included, repaints with the diagram already laid out.
+     * The look. Changing [MermaidStyle.font], [MermaidStyle.fontSize], [MermaidStyle.sourceStyles] or
+     * [MermaidStyle.minFontSize] re-renders; anything else, [MermaidStyle.colors] and
+     * [MermaidStyle.contrast] included, repaints with the diagram already laid out.
      */
     public var style: MermaidStyle = MermaidStyle()
         set(value) {
             val old = field
             if (old == value) return
             field = value
-            if (old.font != value.font || old.fontSize != value.fontSize) {
+            if (value.changesLayout(old)) {
                 replaceMeasurer(StaticLayoutTextMeasurer.create(context, value.font))
                 restartRender()
             } else {

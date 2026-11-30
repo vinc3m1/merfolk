@@ -87,7 +87,7 @@ Each runner prints one summary line, for example `conformance (kotlin): 23 fixtu
 
 The Gradle test task gets the corpus path as the system property `merfolk.conformanceDir`. The Swift runner finds it from its own source path; `MERFOLK_CONFORMANCE_DIR` overrides that.
 
-`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`, `validate`, `markdown`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
+`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`, `validate`, `markdown`, `host-style`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
 
 ## Layout
 

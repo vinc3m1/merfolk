@@ -1,0 +1,11 @@
+{
+  "description": "A sequence rect and box colour: rect takes rectBkgColor and box no fill once the source's colours are dropped.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "styled"
+  ]
+}

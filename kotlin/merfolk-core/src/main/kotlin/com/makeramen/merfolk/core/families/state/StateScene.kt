@@ -234,7 +234,7 @@ internal object StateScene {
                 SceneElement(e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, k, e.parent, e.sourceRange, e.click, e.tooltip),
             )
         }
-        val sourceTheme = sourceTheme(model)
+        val sourceTheme = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if (sourceTheme.isNotEmpty()) {

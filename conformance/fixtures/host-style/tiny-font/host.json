@@ -1,0 +1,17 @@
+[
+  {
+    "sourceStyles": "all"
+  },
+  {
+    "sourceStyles": "all",
+    "minFontSize": 11
+  },
+  {
+    "sourceStyles": "colorsFromHost",
+    "minFontSize": 11
+  },
+  {
+    "sourceStyles": "none",
+    "minFontSize": 11
+  }
+]

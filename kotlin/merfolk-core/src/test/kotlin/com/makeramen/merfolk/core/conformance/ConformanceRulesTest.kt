@@ -154,6 +154,6 @@ class ConformanceRulesTest {
         val dir = File(System.getProperty("merfolk.conformanceDir") ?: return, "fixtures")
         val shared = dir.listFiles().orEmpty().filter { it.isDirectory }.map { it.name }
             .filter { Fixtures.familyOf("$it/x") == null }.sorted()
-        assertEquals(listOf("diagram-family", "fuzz-regressions", "markdown", "test-measurer", "theme", "validate"), shared)
+        assertEquals(listOf("diagram-family", "fuzz-regressions", "host-style", "markdown", "test-measurer", "theme", "validate"), shared)
     }
 }

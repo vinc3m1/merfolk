@@ -273,13 +273,14 @@ internal object QuadrantScene {
             val p = model.points[i]
             if (!drawn(p)) continue
             val style = p.style.over(model.classDef(p.className)?.style)
+            val sources = theme.sources
             val x = left * (1.0 - p.x) + (width + left) * p.x
             val y = (height + top) * (1.0 - p.y) + top * p.y
-            var r = style.radius ?: POINT_RADIUS
+            var r = (if (sources.keepsStyles) style.radius else null) ?: POINT_RADIUS
             if (r > MAX_RADIUS) r = MAX_RADIUS
-            val fillColor = hex(style.color)?.let { ColorRef.Literal(it) } ?: ColorRef.Token(POINT_FILL)
-            val strokeWidth = pixels(style.strokeWidth)
-            val stroke = if (strokeWidth > 0.0) Stroke(hex(style.strokeColor)?.let { ColorRef.Literal(it) } ?: ColorRef.Token(POINT_STROKE), strokeWidth, emptyList()) else null
+            val fillColor = sources.color(hex(style.color))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(POINT_FILL)
+            val strokeWidth = pixels(if (sources.keepsStyles) style.strokeWidth else null)
+            val stroke = if (strokeWidth > 0.0) Stroke(sources.color(hex(style.strokeColor))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(POINT_STROKE), strokeWidth, emptyList()) else null
             val req = requests[9 + i]
             val m = measured[9 + i]
             val label = SceneText.placed(req, m, x - m.width / 2.0, y + POINT_TEXT_PADDING, m.width, TextAlign.CENTER, ColorRef.Token(POINT_TEXT))
@@ -358,7 +359,7 @@ internal object QuadrantScene {
         elements.addAll(quadrantElements)
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val budget = viewport.budget(fontSize)

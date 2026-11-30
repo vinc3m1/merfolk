@@ -207,6 +207,8 @@ public final class com/makeramen/merfolk/android/MermaidValues {
 	public static final fun fromBundle (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot$Companion;Landroid/os/Bundle;)Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;
 	public static final fun isDark (Lcom/makeramen/merfolk/core/MermaidStyle;Landroid/content/res/Configuration;)Z
 	public static final fun palette (Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/Palette;
+	public static final fun palette (Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/core/MermaidDiagram;Z)Lcom/makeramen/merfolk/core/Palette;
+	public static synthetic fun palette$default (Lcom/makeramen/merfolk/core/MermaidStyle;ZLcom/makeramen/merfolk/core/MermaidDiagram;ZILjava/lang/Object;)Lcom/makeramen/merfolk/core/Palette;
 	public static final fun target (Lcom/makeramen/merfolk/core/MermaidOptions;DD)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 	public static final fun toBundle (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)Landroid/os/Bundle;
 	public static final fun toRectF (Lcom/makeramen/merfolk/core/MermaidBounds;)Landroid/graphics/RectF;

@@ -998,15 +998,15 @@ internal object C4Scene {
         val r = reach(model)
         if (!control.charge(model.elements.size.toLong() + model.boundaries.size.toLong() + model.rels.size.toLong() + 4)) return null
         var plan = authoredPlan(model)
-        var drawn = draw(model, r, plan, measure, control) ?: return null
+        var drawn = draw(model, r, plan, measure, control, theme.sources) ?: return null
         var adapted = false
         if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && drawn.width > budget) {
             plan = adaptivePlan(model, viewport.widthClass.floor)
-            drawn = draw(model, r, plan, measure, control) ?: return null
+            drawn = draw(model, r, plan, measure, control, theme.sources) ?: return null
             adapted = true
         }
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
-        for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
+        for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val widthClass = if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED
@@ -1024,7 +1024,7 @@ internal object C4Scene {
      * What [draw] builds up: the ops in drawing order, the element tables, each drawn element's shape
      * box, and the canvas so far, from ([minX], [minY]) (0 or less) to ([width], [height]).
      */
-    private class Sheet(var width: Double, var height: Double) {
+    private class Sheet(var width: Double, var height: Double, val sources: SourceFilter) {
         val ops = ArrayList<DrawOp>()
         val shapeElements = ArrayList<SceneElement>()
         val shapeBoxes = ArrayList<Box>()
@@ -1043,7 +1043,7 @@ internal object C4Scene {
     }
 
     /** Lays out and draws [model] with [plan]. */
-    private fun draw(model: C4Model, r: Reach, plan: Plan, measure: Measure, control: Control): Drawn? {
+    private fun draw(model: C4Model, r: Reach, plan: Plan, measure: Measure, control: Control, sources: SourceFilter): Drawn? {
         val l = layout(model, r, plan, measure, control) ?: return null
         val adaptive = plan.fit > 0.0
         val title = model.title ?: ""
@@ -1075,7 +1075,7 @@ internal object C4Scene {
         // Mermaid's canvas: its viewBox starts at (0, -(marginY + 60 with a title)); the scene's origin is there.
         val titleBand = if (title.isEmpty()) 0.0 else if (adaptive) titleM.height + plan.marginY else TITLE_ROOM
         val dy = plan.marginY + titleBand
-        val sheet = Sheet(l.maxX + plan.marginX, l.maxY + plan.marginY + titleBand)
+        val sheet = Sheet(l.maxX + plan.marginX, l.maxY + plan.marginY + titleBand, sources)
 
         // Reading order: each boundary, then what is in it, depth first; the relationships after.
         var order = 0
@@ -1175,9 +1175,9 @@ internal object C4Scene {
             val box = l.boxes[b] ?: continue
             val rec = model.boundaries[b]
             val moved = Box(box.x, box.y + dy, box.width, box.height)
-            val fillColor = color(rec.string("bgColor"))
+            val fillColor = color(rec.string("bgColor"), sheet)
             val fill = fillColor?.let { ColorRef.Literal(it) }
-            val strokeColor = color(rec.string("borderColor"))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(BOUNDARY_STROKE)
+            val strokeColor = color(rec.string("borderColor"), sheet)?.let { ColorRef.Literal(it) } ?: ColorRef.Token(BOUNDARY_STROKE)
             // On a fill of its own, the same in both schemes, the texts are Mermaid's #444444 or white,
             // whichever stands out more from it; else the scheme's token.
             val textColor = if (fillColor != null && fillColor.alpha > 0) ColorRef.Literal(textOn(fillColor)) else ColorRef.Token(BOUNDARY_TEXT)
@@ -1219,12 +1219,12 @@ internal object C4Scene {
             val y = shape.y + dy
             // `$bgColor` and `$borderColor`, then the config's `<type>_bg_color` and `<type>_border_color`.
             val colors = defaultColors(e.kind)
-            val fillColor = color(e.string("bgColor")) ?: model.settings.color(e.kind, false) ?: colors?.get(0)
-            val borderColor = color(e.string("borderColor")) ?: model.settings.color(e.kind, true) ?: colors?.get(1)
+            val fillColor = color(e.string("bgColor"), sheet) ?: sheet.sources.color(model.settings.color(e.kind, false)) ?: colors?.get(0)
+            val borderColor = color(e.string("borderColor"), sheet) ?: sheet.sources.color(model.settings.color(e.kind, true)) ?: colors?.get(1)
             val fill: ColorRef? = fillColor?.let { ColorRef.Literal(it) }
             val strokeColor: ColorRef? = borderColor?.let { ColorRef.Literal(it) }
             val stroke = strokeColor?.let { Stroke(it, ELEMENT_STROKE, emptyList()) }
-            val text = ColorRef.Literal(color(e.string("fontColor")) ?: WHITE)
+            val text = ColorRef.Literal(color(e.string("fontColor"), sheet) ?: WHITE)
             val group = ArrayList<DrawOp>()
             shapeOps(shape, x, y, fill, stroke, group)
             // The label block: the parts stacked 3 apart, each centred, the block centred where the shape puts it.
@@ -1320,8 +1320,8 @@ internal object C4Scene {
             if (ends.size != 2) continue
             val start = ends[0]
             val stop = ends[1]
-            val lineColor = color(rel.string("lineColor"))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(REL_LINE)
-            val textColor = color(rel.string("textColor"))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(REL_TEXT)
+            val lineColor = color(rel.string("lineColor"), sheet)?.let { ColorRef.Literal(it) } ?: ColorRef.Token(REL_LINE)
+            val textColor = color(rel.string("textColor"), sheet)?.let { ColorRef.Literal(it) } ?: ColorRef.Token(REL_TEXT)
             val group = ArrayList<DrawOp>()
             val commands = ArrayList<PathCommand>()
             commands.add(PathCommand.MoveTo(start.x, start.y))
@@ -1712,10 +1712,13 @@ internal object C4Scene {
         return if (grey >= white) GREY else WHITE
     }
 
-    /** A CSS colour Mermaid's style would draw, or null when it is none merfolk reads (the default stays). */
-    private fun color(s: String?): Rgba? {
+    /**
+     * A CSS colour Mermaid's style would draw, or null when it is none merfolk reads or the host's
+     * [Sheet.sources] drop the source's colours (the default stays).
+     */
+    private fun color(s: String?, sheet: Sheet): Rgba? {
         if (s == null || s.isEmpty()) return null
-        return ThemeColor.parseOverride(s)?.toRgba()
+        return sheet.sources.color(ThemeColor.parseOverride(s)?.toRgba())
     }
 
     private fun elementSpoken(e: C4Element): String {

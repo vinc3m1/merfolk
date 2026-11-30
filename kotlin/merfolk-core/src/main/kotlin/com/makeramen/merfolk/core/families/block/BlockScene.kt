@@ -177,7 +177,7 @@ internal object BlockScene {
         val edgeLabels: Array<TextMeasurement?>,
     )
 
-    private fun prepare(model: BlockModel, measure: Measure, fontSize: Double, padding: Double): Prepared {
+    private fun prepare(model: BlockModel, measure: Measure, fontSize: Double, padding: Double, sources: SourceFilter): Prepared {
         val n = model.nodes.size
         val order = BlockLayout.preorder(model)
         val mapped = BlockLayout.mapped(model)
@@ -188,7 +188,7 @@ internal object BlockScene {
         val classes = classStyles(model)
         for (i in order) {
             val node = model.nodes[i]
-            styles[i] = styleOf(node, classes)
+            styles[i] = sources.style(styleOf(node, classes))
             if (!shown(model, mapped, i)) continue
             val text = labelText(node)
             if (text.isEmpty() || blank(node.label ?: "")) continue
@@ -242,7 +242,7 @@ internal object BlockScene {
         val padding = model.padding ?: PADDING
         val budget = viewport.budget(fontSize)
         val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY
-        val source = sourceTheme(model)
+        val source = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if (source.isNotEmpty()) {
@@ -250,7 +250,7 @@ internal object BlockScene {
             dark = ThemeResolver.resolve(true, emptyList(), source).palette(theme.dark)
         }
         if (!control.charge(model.nodes.size.toLong() + model.edges.size.toLong() + 1)) return null
-        val prepared = prepare(model, measure, fontSize, padding)
+        val prepared = prepare(model, measure, fontSize, padding, theme.sources)
         if (control.stopReason != null) return null
         var drawing = draw(model, prepared, measure, theme, padding, 0, control) ?: return null
         val adaptations = ArrayList<String>()

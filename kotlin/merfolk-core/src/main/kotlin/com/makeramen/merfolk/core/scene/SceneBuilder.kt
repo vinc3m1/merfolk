@@ -304,7 +304,7 @@ public object SceneBuilder {
         elements.addAll(nodeElements)
         elements.addAll(edgeElements)
         elements.addAll(clusterElements)
-        val sourceTheme = sourceTheme(model)
+        val sourceTheme = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if (sourceTheme.isNotEmpty()) {

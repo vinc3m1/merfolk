@@ -269,6 +269,9 @@ internal class ThemeColor private constructor(
             return if (c > 0.03928) pow24((n + 0.055) / 1.055) else n / 12.92
         }
 
+        /** khroma's `Channel.toLinear` of an 8-bit [channel] (0 to 255): the contrast floor's table ([ContrastFloor]). */
+        fun linear(channel: Int): Double = toLinear(channel.toDouble())
+
         /** khroma's `luminance` of [c]'s channels (its alpha left out). */
         fun luminance(c: Rgba): Double =
             0.2126 * toLinear(c.red.toDouble()) + 0.7152 * toLinear(c.green.toDouble()) + 0.0722 * toLinear(c.blue.toDouble())

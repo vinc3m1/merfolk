@@ -633,7 +633,7 @@ internal object MindmapScene {
         val elements = ArrayList<SceneElement>(nodeElements.size + edgeElements.size)
         elements.addAll(nodeElements)
         elements.addAll(edgeElements)
-        val source = sourceTheme(model)
+        val source = theme.sources.overrides(sourceTheme(model))
         return Scene(
             laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,
             model.title, null, source,

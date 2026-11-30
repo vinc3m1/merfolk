@@ -73,7 +73,7 @@ public class MermaidViewerView @JvmOverloads constructor(
             if (old == value) return
             mermaidView.style = value
             // A layout as authored was measured with the old font: lay it out again.
-            if (authoredMode && (old.font != value.font || old.fontSize != value.fontSize)) {
+            if (authoredMode && value.changesLayout(old)) {
                 authored = null
                 startAuthoredRender()
             }

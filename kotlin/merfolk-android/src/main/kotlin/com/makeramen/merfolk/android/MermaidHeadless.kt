@@ -2,6 +2,7 @@ package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.SourceFilter
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.StopReason
 import com.makeramen.merfolk.core.StreamRequest
@@ -28,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 internal object HeadlessRender {
     /** What a request is before its parse: two equal keys render the same diagram. */
-    private data class Key(val source: String, val fingerprint: String, val fontSize: Double, val target: MermaidLayoutTarget)
+    private data class Key(val source: String, val fingerprint: String, val fontSize: Double, val target: MermaidLayoutTarget, val sources: SourceFilter)
 
     /** The renders in progress, each completed (and removed) when it ends, however it ends. */
     private val inFlight = HashMap<Key, CompletableDeferred<Unit>>()
@@ -48,7 +49,7 @@ internal object HeadlessRender {
         limits: () -> RenderLimits = { RenderLimits.DEFAULT },
     ): RenderResult {
         cached(source, measurer, style, target)?.let { return it }
-        val key = Key(source, measurer.fingerprint, style.fontSize, target)
+        val key = Key(source, measurer.fingerprint, style.fontSize, target, SourceFilter.of(style.sourceStyles, style.minFontSize))
         while (true) {
             val running = claim(key) ?: break
             joined.incrementAndGet()
@@ -80,7 +81,7 @@ internal object HeadlessRender {
         limits: RenderLimits = RenderLimits.DEFAULT,
     ): RenderResult? {
         cached(source, measurer, style, target)?.let { return it }
-        val key = Key(source, measurer.fingerprint, style.fontSize, target)
+        val key = Key(source, measurer.fingerprint, style.fontSize, target, SourceFilter.of(style.sourceStyles, style.minFontSize))
         while (true) {
             val running = claim(key) ?: break
             joined.incrementAndGet()

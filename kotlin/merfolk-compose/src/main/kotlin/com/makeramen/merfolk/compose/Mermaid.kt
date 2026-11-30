@@ -271,7 +271,7 @@ private class MermaidHolder(
 
     /** The measurer and font size the loop last rendered with, to restart it when they change. */
     var renderedMeasurer: StaticLayoutTextMeasurer = measurer
-    var renderedFontSize: Double = style.fontSize
+    var renderedStyle: MermaidStyle = style
 
     override fun target(): MermaidLayoutTarget = target
 
@@ -358,10 +358,10 @@ public fun rememberMermaidState(
         holder.loop.submit()
     }
     // A new measurer or font size renders again; a new width class renders what it has not yet.
-    LaunchedEffect(holder, measurer, style.fontSize, target) {
-        if (measurer !== holder.renderedMeasurer || style.fontSize != holder.renderedFontSize) {
+    LaunchedEffect(holder, measurer, style.fontSize, style.sourceStyles, style.minFontSize, target) {
+        if (measurer !== holder.renderedMeasurer || style.changesLayout(holder.renderedStyle)) {
             holder.renderedMeasurer = measurer
-            holder.renderedFontSize = style.fontSize
+            holder.renderedStyle = style
             holder.loop.restart()
         } else {
             holder.loop.submit()

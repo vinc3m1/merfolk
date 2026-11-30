@@ -85,6 +85,12 @@ class ComposeViewInRecyclerViewTest {
     /** The rows' zoom; a test sets it before [show]. */
     private var zoom = MermaidZoom.INLINE
 
+    /**
+     * A band at the bottom of the list (dp, below the system bars' inset) where rows are laid out but
+     * not seen, as under an app's translucent input bar; a test sets it before [show].
+     */
+    private var hiddenBandDp = 0f
+
     private fun <T> onMain(block: () -> T): T {
         var result: T? = null
         instrumentation.runOnMainSync { result = block() }
@@ -181,7 +187,7 @@ class ComposeViewInRecyclerViewTest {
             rv.clipToPadding = false
             ViewCompat.setOnApplyWindowInsetsListener(rv) { v, insets ->
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom + px(v, hiddenBandDp))
                 insets
             }
             rv.addOnScrollListener(
@@ -351,6 +357,13 @@ class ComposeViewInRecyclerViewTest {
     @Test
     fun rowsAreAsTallAsTheirDiagramsIncludingThoseThatArriveOffScreen() {
         val checks = HostChecks("ComposeViewInRecyclerView.heights")
+        // Rows get their diagrams while hidden only where they are laid out: a row's Mermaid() is
+        // recomposed with its diagram when the row is measured, so one in the view cache, detached,
+        // reports it once it is back on screen. Rows under the bottom bar are laid out and not seen,
+        // and the fast scroll's renders landed there only by timing and the device's inset: on CI's
+        // emulator none did in three runs (46452840427, 46456286789, 46463361057). A band of rows
+        // laid out and hidden makes it certain.
+        hiddenBandDp = 240f
         show()
         val h = Heights()
         checkHeights("top", h)

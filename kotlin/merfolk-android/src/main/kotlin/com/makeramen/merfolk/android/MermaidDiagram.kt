@@ -17,6 +17,12 @@ import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidAdaptationKind
+import com.makeramen.merfolk.core.MermaidFailure
+import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidRenderException
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange

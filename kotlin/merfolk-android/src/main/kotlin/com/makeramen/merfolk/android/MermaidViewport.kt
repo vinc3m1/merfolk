@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MermaidZoom
+
 /**
  * Where a diagram is on screen now, reported by `MermaidView.onViewportChange` after it settles and
  * read from `MermaidView.viewport`. Mirrored by MerfolkUIKit's `MermaidViewport`.

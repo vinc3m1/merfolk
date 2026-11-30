@@ -1,5 +1,9 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidAdaptationKind
+import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.TestTextMeasurer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -116,11 +120,11 @@ class LayoutTargetTest {
     @Test
     fun optionsCarryTheAdaptationAndTheClock() {
         val utc = java.util.TimeZone.getTimeZone("UTC")
-        val options = MermaidOptions(now = 1715862896789L, timeZone = utc)
+        val options = MermaidOptions(now = 1715862896789L, timeZoneId = "UTC")
         assertEquals(MermaidLayoutTarget.of(358.0, MermaidAdaptation.ADAPTIVE, 11.0).withClock(1715862896789L, utc), options.target(358.0, 11.0))
         assertEquals(MermaidLayoutTarget.AS_AUTHORED, MermaidOptions(MermaidAdaptation.AS_AUTHORED).target(358.0, 11.0))
-        assertEquals(MermaidOptions(MermaidAdaptation.TRANSCRIPT, null, utc), options.withAdaptation(MermaidAdaptation.TRANSCRIPT).withNow(null))
-        assertEquals(options.hashCode(), MermaidOptions(now = 1715862896789L, timeZone = utc).hashCode())
+        assertEquals(MermaidOptions(MermaidAdaptation.TRANSCRIPT, null, "UTC"), options.withAdaptation(MermaidAdaptation.TRANSCRIPT).withNow(null))
+        assertEquals(options.hashCode(), MermaidOptions(now = 1715862896789L, timeZoneId = "UTC").hashCode())
     }
 
     @Test

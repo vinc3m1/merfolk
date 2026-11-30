@@ -1,5 +1,8 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MermaidFit
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidZoom
 import com.makeramen.merfolk.core.TestTextMeasurer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

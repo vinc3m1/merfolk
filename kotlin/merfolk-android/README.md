@@ -16,6 +16,30 @@ tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the 
 and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the
 views' test counters. iOS keeps the same split with `package` access and `@_spi`.
 
+The values a view takes and gives back that hold no Android type are in merfolk-core, package
+`com.makeramen.merfolk.core`, so a later view on another platform takes the same ones:
+`MermaidStyle` (with `MermaidColorScheme`, `MermaidSourceTheme`, `MermaidToken`, `MermaidColor`,
+`MermaidFont` and the presets `MermaidStyle.AUTOMATIC`, `LIGHT` and `DARK`), `MermaidOptions` (with
+`MermaidAdaptation` and `MermaidAdaptationKind`), `MermaidZoom` (with `MermaidFit`), `MermaidFailure`
+and `MermaidRenderException`. Their Android parts are extensions here, in `MermaidValues.kt`:
+`style.isDark(configuration)` and `options.withNow(now, timeZone)`. From Java they are static methods
+of `MermaidValues` (`MermaidValues.isDark(style, configuration)`); the values themselves are plain
+classes Java builds directly (`new MermaidToken("pie1")`, `MermaidToken.borderColor(3)`,
+`new MermaidStyle().withFontSize(16.0)`). `MermaidFit` and `MermaidAdaptation` are open values, not
+enums: a `when` over one keeps an `else` branch, so a later fit or adaptation breaks no host.
+
+A custom font is a name: register its typeface once at app start, then name it in the style.
+
+```kotlin
+MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.font.inter)!!)
+view.style = MermaidStyle(font = MermaidFont.Named("Inter"))
+```
+
+One name stands for one typeface, which is what lets the name key the scene cache. A name never
+registered draws with the system family of that name (`serif`, `sans-serif-condensed`), or the
+default font when there is none. Registering another typeface for a name empties the scene cache;
+register before the first view renders with it.
+
 ## Laid out for the width
 
 By default both views lay the diagram out for their width (`MermaidView.options` and
@@ -34,7 +58,9 @@ views draw the pinned column and axis again over the chart as it pans, in the vi
 parent. merfolk never
 reads the clock: a Gantt chart's today line shows only when the host passes the time
 (`MermaidOptions(now = System.currentTimeMillis())` for `MermaidView.options` or `Mermaid(options = …)`),
-read in the options' time zone (the device's by default), and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
+read in the options' time zone (`timeZoneId`, an IANA id such as `Europe/Berlin`; by default the
+device's zone when the view renders; `options.withNow(now, timeZone)` takes a `java.util.TimeZone`),
+and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
 
 ## Pan and zoom
 

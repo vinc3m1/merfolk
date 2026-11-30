@@ -17,7 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidRenderLoop
-import com.makeramen.merfolk.android.MermaidZoom
+import com.makeramen.merfolk.core.MermaidZoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

@@ -21,6 +21,7 @@ import com.makeramen.merfolk.core.Break
 import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.Line
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidFont
 import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextMeasurer

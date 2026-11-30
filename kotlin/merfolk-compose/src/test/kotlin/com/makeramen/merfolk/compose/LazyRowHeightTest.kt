@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidStyle
-import com.makeramen.merfolk.android.MermaidZoom
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

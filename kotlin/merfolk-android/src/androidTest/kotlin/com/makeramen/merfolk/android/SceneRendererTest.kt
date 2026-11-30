@@ -12,6 +12,9 @@ import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.MermaidColor
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SceneBuilder

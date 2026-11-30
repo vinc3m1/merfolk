@@ -1,14 +1,8 @@
-package com.makeramen.merfolk.android
+package com.makeramen.merfolk.core
 
-import android.content.res.Configuration
-import android.graphics.Typeface
-import com.makeramen.merfolk.core.MerfolkInternal
-import com.makeramen.merfolk.core.Palette
-import com.makeramen.merfolk.core.Rgba
-import com.makeramen.merfolk.core.Theme
-import com.makeramen.merfolk.core.ThemeMetrics
-import com.makeramen.merfolk.core.ThemeOverride
-import com.makeramen.merfolk.core.ThemeResolver
+// How a Mermaid view looks: stable tier. Platform-neutral, so every view (and a later one on another
+// platform) takes the same value; the platform parts (night mode, the font's typeface) are in the UI
+// modules. Port changes line by line to MermaidStyle.swift.
 
 /** Whether a view uses the source's `themeVariables` (frontmatter or `%%{init}%%`) above the host's colours. */
 public enum class MermaidSourceTheme {
@@ -21,35 +15,41 @@ public enum class MermaidSourceTheme {
 
 /** Which palette a view draws with. */
 public enum class MermaidColorScheme {
-    /** Follows the system night mode (`uiMode`). */
+    /** Follows the system's dark theme (night mode on Android). */
     AUTOMATIC,
     LIGHT,
     DARK,
 }
 
-/** The label font. */
+/**
+ * The label font: a name on every platform. On Android a [Named] font draws with the typeface
+ * registered for its name (`MermaidConfiguration.registerFont`), else the system family of that
+ * name; on iOS, with the app's or the system's font of that PostScript or family name.
+ */
 public sealed class MermaidFont {
     /** Identifies the font in the measurer fingerprint and the scene cache key. */
     public abstract val key: String
-    public abstract val typeface: Typeface
 
-    /** The system font (Roboto, or the device's default). */
+    /** The system font (Roboto, or the device's default; SF Pro on iOS). */
     public object System : MermaidFont() {
         override val key: String get() = "system"
-        override val typeface: Typeface get() = Typeface.DEFAULT
+
+        override fun toString(): String = "System"
     }
 
     /**
-     * A host font. [name] must identify [typeface]: equal names are assumed to measure the same. Its
-     * [key] carries the name's length, so no name can read as another font's key or as more of the
-     * fingerprint (a name with `;` in it).
+     * A host font by name. Equal names are assumed to measure the same, so one name stands for one
+     * typeface. Its [key] carries the name's length, so no name can read as another font's key or as
+     * more of the fingerprint (a name with `;` in it).
      */
-    public class Named(public val name: String, override val typeface: Typeface) : MermaidFont() {
+    public class Named(public val name: String) : MermaidFont() {
         override val key: String get() = "named:${name.length}:$name"
 
         override fun equals(other: Any?): Boolean = other is Named && name == other.name
 
         override fun hashCode(): Int = name.hashCode()
+
+        override fun toString(): String = "Named($name)"
     }
 }
 
@@ -57,62 +57,90 @@ public sealed class MermaidFont {
  * A theme colour token: any Mermaid `themeVariables` colour name, or merfolk's `shadowColor`.
  * Palette slots are `borderColorArray[i]` ([borderColor]) and `bkgColorArray[i]` ([clusterFill]).
  * The constants are the ones people set most.
+ *
+ * A plain class, so Java can make one (`new MermaidToken("pie1")`). Equal by [name].
  */
-@JvmInline
-public value class MermaidToken(public val name: String) {
+public class MermaidToken(public val name: String) {
+    override fun equals(other: Any?): Boolean = other is MermaidToken && name == other.name
+
+    override fun hashCode(): Int = name.hashCode()
+
+    override fun toString(): String = name
+
     public companion object {
         /** Behind the diagram (drawn when [MermaidStyle.drawBackground]); seeds `lineColor`. */
+        @JvmField
         public val BACKGROUND: MermaidToken = MermaidToken("background")
 
         /** Mermaid's main seed: secondary and tertiary colours and borders derive from it. */
+        @JvmField
         public val PRIMARY_COLOR: MermaidToken = MermaidToken("primaryColor")
+
+        @JvmField
         public val PRIMARY_TEXT_COLOR: MermaidToken = MermaidToken("primaryTextColor")
+
+        @JvmField
         public val PRIMARY_BORDER_COLOR: MermaidToken = MermaidToken("primaryBorderColor")
+
+        @JvmField
         public val SECONDARY_COLOR: MermaidToken = MermaidToken("secondaryColor")
+
+        @JvmField
         public val TERTIARY_COLOR: MermaidToken = MermaidToken("tertiaryColor")
 
         /** Edges and arrowheads. */
+        @JvmField
         public val LINE_COLOR: MermaidToken = MermaidToken("lineColor")
 
         /** Node fill. */
+        @JvmField
         public val MAIN_BKG: MermaidToken = MermaidToken("mainBkg")
 
         /** Node outline. */
+        @JvmField
         public val NODE_BORDER: MermaidToken = MermaidToken("nodeBorder")
 
         /** Node and edge label text. */
+        @JvmField
         public val NODE_TEXT_COLOR: MermaidToken = MermaidToken("nodeTextColor")
 
         /**
          * Subgraph fill in the dark scheme, which has no fill palette. In light, subgraphs are filled
          * from the palette slots ([clusterFill]), which outrank it in Mermaid too.
          */
+        @JvmField
         public val CLUSTER_BKG: MermaidToken = MermaidToken("clusterBkg")
 
         /** Mermaid's plain subgraph outline. Not drawn: the palette slots ([borderColor]) outrank it, as in Mermaid. */
+        @JvmField
         public val CLUSTER_BORDER: MermaidToken = MermaidToken("clusterBorder")
 
         /** Subgraph titles. */
+        @JvmField
         public val TITLE_COLOR: MermaidToken = MermaidToken("titleColor")
 
         /** The box behind an edge label. */
+        @JvmField
         public val EDGE_LABEL_BACKGROUND: MermaidToken = MermaidToken("edgeLabelBackground")
 
         /** merfolk's hard shadow under nodes; transparent turns it off. */
+        @JvmField
         public val SHADOW_COLOR: MermaidToken = MermaidToken("shadowColor")
 
         /** Palette slot [slot] (0–11): the border colours of clusters and other containers. */
+        @JvmStatic
         public fun borderColor(slot: Int): MermaidToken = MermaidToken("borderColorArray[$slot]")
 
         /**
          * Palette slot [slot] (0–11): the fill of the subgraphs in that slot, in light. Subgraph k
          * (in declaration order, outer before inner) takes slot k mod 12.
          */
+        @JvmStatic
         public fun clusterFill(slot: Int): MermaidToken = MermaidToken("bkgColorArray[$slot]")
     }
 }
 
-/** A colour for each scheme, as ARGB ints (`android.graphics.Color`). */
+/** A colour for each scheme, as 8-bit sRGB ARGB ints (`0xAARRGGBB`, as `android.graphics.Color` holds them). */
 public class MermaidColor(public val light: Int, public val dark: Int) {
     /** The same colour in light and dark. */
     public constructor(argb: Int) : this(argb, argb)
@@ -213,13 +241,12 @@ public class MermaidStyle @JvmOverloads constructor(
     public fun palette(dark: Boolean): Palette = palettes[if (dark) 1 else 0]
 
     /**
-     * The colours to draw [diagram] with: neo-lite's, then [colors], then the diagram's source
-     * `themeVariables` unless [sourceTheme] drops them. Cached on the diagram for this style.
+     * The colours to draw [scene] with: neo-lite's, then [colors], then the scene's source
+     * `themeVariables` unless [sourceTheme] drops them. [cached] keeps the light and dark pair by its
+     * key (the diagram's cache, for the last style drawn with) and resolves it when it has none.
      */
     @MerfolkInternal
-    public fun palette(dark: Boolean, diagram: MermaidDiagram?): Palette {
-        if (diagram == null) return palette(dark)
-        val scene = diagram.scene
+    public fun palette(dark: Boolean, scene: Scene, cached: (key: Any, resolve: () -> Array<Palette>) -> Array<Palette>): Palette {
         val source = scene.sourceTheme
         val ignore = sourceTheme == MermaidSourceTheme.IGNORE && source.isNotEmpty()
         // With no host colours the scene's own palettes already hold the source's.
@@ -228,18 +255,10 @@ public class MermaidStyle @JvmOverloads constructor(
         // than neo-lite's); the host's colours, and the source's unless ignored, resolve onto them,
         // and the colours the family derives from those are derived again.
         val used = if (ignore) emptyList() else source
-        val p = diagram.palettes(colors to ignore) {
+        val p = cached(colors to ignore) {
             arrayOf(resolve(false, used).scenePalette(scene.light, false), resolve(true, used).scenePalette(scene.dark, true))
         }
         return p[if (dark) 1 else 0]
-    }
-
-    /** True when this style draws with the dark palette under [configuration]. */
-    public fun isDark(configuration: Configuration): Boolean = when (colorScheme) {
-        MermaidColorScheme.LIGHT -> false
-        MermaidColorScheme.DARK -> true
-        MermaidColorScheme.AUTOMATIC ->
-            (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     }
 
     /** The core theme for this style: neo-lite with this style's metric tokens. */
@@ -248,5 +267,19 @@ public class MermaidStyle @JvmOverloads constructor(
         val base = Theme.NEO_LITE
         if (fontSize == base.metrics.fontSize) return base
         return Theme(ThemeMetrics(fontSize = fontSize), base.geometry, base.light, base.dark)
+    }
+
+    public companion object {
+        /** The default: follows the system's dark theme. */
+        @JvmField
+        public val AUTOMATIC: MermaidStyle = MermaidStyle()
+
+        /** Always the light palette. */
+        @JvmField
+        public val LIGHT: MermaidStyle = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT)
+
+        /** Always the dark palette. */
+        @JvmField
+        public val DARK: MermaidStyle = MermaidStyle(colorScheme = MermaidColorScheme.DARK)
     }
 }

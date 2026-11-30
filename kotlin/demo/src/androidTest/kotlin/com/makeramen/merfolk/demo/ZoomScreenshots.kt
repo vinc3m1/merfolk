@@ -1,6 +1,5 @@
 package com.makeramen.merfolk.demo
 
-import com.makeramen.merfolk.android.MermaidAdaptation
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.SystemClock
@@ -11,9 +10,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.makeramen.merfolk.android.MermaidFit
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidFit
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,9 +74,9 @@ class ZoomScreenshots {
         val intent = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_VARIANT, variant.name)
             .putExtra(MainActivity.EXTRA_DARK, false)
-            .putExtra(MainActivity.EXTRA_FIT, fit.name)
+            .putExtra(MainActivity.EXTRA_FIT, fit.id)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
-            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AS_AUTHORED.name)
+            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AS_AUTHORED.id)
         ActivityScenario.launch<MainActivity>(intent).use { s ->
             Thread.sleep(2_000)
             shot("$prefix-1-initial")

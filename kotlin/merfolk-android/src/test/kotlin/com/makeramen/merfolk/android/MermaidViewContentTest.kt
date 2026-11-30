@@ -13,6 +13,10 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidFont
+import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -351,16 +355,15 @@ class MermaidViewContentTest {
 
     @Test
     fun aNamedFontsKeyCannotReadAsAnotherFontsOrAsMoreOfTheFingerprint() {
-        val plain = MermaidFont.Named("Inter", android.graphics.Typeface.DEFAULT)
+        val plain = MermaidFont.Named("Inter")
         // A name that, spliced in as it was, would have forged the font scale of the fingerprint.
-        val forging = MermaidFont.Named("Inter;fontScale=2.0", android.graphics.Typeface.DEFAULT)
+        val forging = MermaidFont.Named("Inter;fontScale=2.0")
         assertEquals("named:5:Inter", plain.key)
         assertEquals("named:19:Inter;fontScale=2.0", forging.key)
         val a = StaticLayoutTextMeasurer.create(activity, plain).fingerprint
         val b = StaticLayoutTextMeasurer.create(activity, forging).fingerprint
         assertTrue(a != b)
         assertTrue(b.contains("font=named:19:Inter;fontScale=2.0;"))
-        assertEquals(plain, MermaidFont.Named("Inter", android.graphics.Typeface.MONOSPACE))
     }
 
     @Test

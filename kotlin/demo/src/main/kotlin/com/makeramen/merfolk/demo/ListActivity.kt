@@ -38,10 +38,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.makeramen.merfolk.android.MermaidAdaptation
-import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidOptions
 
 /**
  * Thirty diagrams in one scrolling list, as MermaidView rows in a RecyclerView or Mermaid() items in a
@@ -67,7 +67,7 @@ class ListActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
-        adaptation = MermaidAdaptation.valueOf(intent?.getStringExtra(EXTRA_ADAPTATION) ?: MermaidAdaptation.ADAPTIVE.name)
+        adaptation = intent?.getStringExtra(EXTRA_ADAPTATION)?.let { id -> MainActivity.ADAPTATIONS.firstOrNull { it.id == id } } ?: MermaidAdaptation.ADAPTIVE
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -163,7 +163,7 @@ class ListActivity : ComponentActivity() {
         fun rowTag(id: String): String = "row:$id"
 
         fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE): Intent =
-            Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.name)
+            Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.id)
 
         private fun dp(context: Context, value: Float): Int =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()

@@ -5,9 +5,9 @@ import android.graphics.Canvas
 import android.graphics.Typeface
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.MermaidDiagram
-import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.scenejson.RenderCase
 import com.makeramen.merfolk.core.scenejson.RenderCases
 import com.makeramen.merfolk.core.scenejson.SceneJsonReader

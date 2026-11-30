@@ -10,12 +10,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidRendering
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStream
-import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MerfolkPreview
+import com.makeramen.merfolk.core.MermaidStyle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test

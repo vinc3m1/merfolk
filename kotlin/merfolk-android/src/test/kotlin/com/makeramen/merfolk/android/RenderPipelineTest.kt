@@ -7,6 +7,13 @@ import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.Line
 import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidAdaptationKind
+import com.makeramen.merfolk.core.MermaidColor
+import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidSourceTheme
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextMeasurer

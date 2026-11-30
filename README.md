@@ -273,6 +273,13 @@ view.style = MermaidStyle(font: .named("Avenir Next"))
 
 `colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (the system font or a named one) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour.
 
+The style, options and zoom values hold no platform type, so they live in the cores: on Android, `import com.makeramen.merfolk.core.MermaidStyle` (and `MermaidColorScheme`, `MermaidToken`, `MermaidColor`, `MermaidFont`, `MermaidOptions`, `MermaidZoom` and the rest of that family; merfolk-android brings merfolk-core in). A font is a name on both platforms. iOS finds `.named(_:)` among the app's and the system's fonts; on Android, register the typeface once at app start and name it in the style:
+
+```kotlin
+MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.font.inter)!!)
+Mermaid(source, style = MermaidStyle(font = MermaidFont.Named("Inter")))
+```
+
 Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed a port of Mermaid's own theme derivation, so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning.
 
 ```kotlin

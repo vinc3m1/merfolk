@@ -3,12 +3,12 @@ package com.makeramen.merfolk.android.golden
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
-import com.makeramen.merfolk.android.MermaidRenderException
-import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DiagramType
+import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidRenderException
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.scenejson.ViewCases
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

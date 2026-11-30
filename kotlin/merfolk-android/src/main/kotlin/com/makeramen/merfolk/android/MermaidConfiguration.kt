@@ -1,30 +1,11 @@
 package com.makeramen.merfolk.android
 
+import android.graphics.Typeface
 import com.makeramen.merfolk.core.Control
-import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagramSummary
 import com.makeramen.merfolk.core.Limits
-
-/**
- * Why a source could not be drawn: its diagnostics (the first error first). The payload of
- * [MermaidState.Failed], of `Mermaid()`'s `error` slot and of a failed [MermaidDiagram.render].
- * Mirrored by MerfolkUIKit's `MermaidFailure`.
- */
-public class MermaidFailure(public val diagnostics: List<Diagnostic>) {
-    /** The first error as one line, `MF1001: … (line 1)`, for a developer; hosts that show their own words key them by code. */
-    public val message: String
-        get() = diagnostics.firstOrNull()?.let { "${it.code}: ${it.message} (line ${it.range.startLine})" }
-            ?: "Could not draw the diagram"
-
-    override fun equals(other: Any?): Boolean = other is MermaidFailure && diagnostics == other.diagnostics
-
-    override fun hashCode(): Int = diagnostics.hashCode()
-
-    override fun toString(): String = "MermaidFailure($message)"
-}
-
-/** A failed [MermaidDiagram.render]: [failure] says why. */
-public class MermaidRenderException(public val failure: MermaidFailure) : Exception(failure.message)
+import com.makeramen.merfolk.core.MermaidFailure
+import com.makeramen.merfolk.core.MermaidFont
 
 /**
  * The words merfolk's views give TalkBack, in English by default. Subclass it, override what you
@@ -59,9 +40,10 @@ public open class MermaidStrings {
 
 /**
  * Settings for every merfolk view in the process, in one place: the core's [limits], the shared
- * scene cache ([cacheSize], [clearCache]), the default [workBudget] of a render, and the [strings]
- * TalkBack hears. Set them once at app start, before the first view renders; a change applies to
- * the renders that start after it. Thread-safe. Mirrored by MerfolkUIKit's `MermaidConfiguration`.
+ * scene cache ([cacheSize], [clearCache]), the default [workBudget] of a render, the [strings]
+ * TalkBack hears and the typefaces of named fonts ([registerFont]). Set them once at app start,
+ * before the first view renders; a change applies to the renders that start after it. Thread-safe.
+ * Mirrored by MerfolkUIKit's `MermaidConfiguration` (iOS resolves a font's name itself).
  */
 public object MermaidConfiguration {
     /**
@@ -109,4 +91,41 @@ public object MermaidConfiguration {
     /** The words TalkBack hears; English by default. */
     @Volatile
     public var strings: MermaidStrings = MermaidStrings()
+
+    /**
+     * The typeface [MermaidFont.Named] ([name]) draws with. Register it once at app start, before the
+     * first view renders with that name. A name never registered draws with the system family of that
+     * name (`Typeface.create(name, Typeface.NORMAL)`, such as `serif` or `sans-serif-condensed`), or
+     * the default typeface. Registering a different typeface for a name empties the scene cache,
+     * whose scenes were measured with the old one; views that already measured with it keep their
+     * measurements until they lay out again. Thread-safe.
+     */
+    @JvmStatic
+    public fun registerFont(name: String, typeface: Typeface) {
+        FontRegistry.register(name, typeface)
+    }
+}
+
+/**
+ * The typefaces [MermaidFont.Named] fonts draw with: [MermaidConfiguration.registerFont]'s, else the
+ * system family of the name. One name, one typeface, so the font's name can key the scene cache.
+ */
+internal object FontRegistry {
+    private val fonts = java.util.concurrent.ConcurrentHashMap<String, Typeface>()
+
+    fun register(name: String, typeface: Typeface) {
+        val old = fonts.put(name, typeface)
+        if (old != typeface) RenderPipeline.clearCache()
+    }
+
+    /** The typeface [font] draws with. Never fails: an unknown name is the system's default. */
+    fun typeface(font: MermaidFont): Typeface = when (font) {
+        is MermaidFont.Named -> fonts[font.name] ?: Typeface.create(font.name, Typeface.NORMAL)
+        else -> Typeface.DEFAULT
+    }
+
+    /** Forgets every registered typeface, for tests. */
+    fun clear() {
+        fonts.clear()
+    }
 }

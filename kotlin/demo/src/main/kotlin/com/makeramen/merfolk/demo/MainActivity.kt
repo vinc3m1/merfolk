@@ -40,19 +40,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.makeramen.merfolk.android.MermaidAdaptation
-import com.makeramen.merfolk.android.MermaidAdaptationKind
-import com.makeramen.merfolk.android.MermaidColorScheme
-import com.makeramen.merfolk.android.MermaidFit
-import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
-import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.compose.MermaidViewportState
 import com.makeramen.merfolk.compose.rememberMermaidViewportState
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidAdaptationKind
+import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidFit
+import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidZoom
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -100,8 +100,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         intent?.getStringExtra(EXTRA_VARIANT)?.let { name -> variant = Variant.valueOf(name) }
         if (intent?.hasExtra(EXTRA_DARK) == true) darkOverride = intent.getBooleanExtra(EXTRA_DARK, false)
-        intent?.getStringExtra(EXTRA_FIT)?.let { name -> fit = MermaidFit.valueOf(name) }
-        intent?.getStringExtra(EXTRA_ADAPTATION)?.let { name -> adaptation = MermaidAdaptation.valueOf(name) }
+        intent?.getStringExtra(EXTRA_FIT)?.let { id -> FITS.firstOrNull { it.id == id }?.let { fit = it } }
+        intent?.getStringExtra(EXTRA_ADAPTATION)?.let { id -> ADAPTATIONS.firstOrNull { it.id == id }?.let { adaptation = it } }
         only = intent?.getStringExtra(EXTRA_ONLY)
         setContent { DemoScreen() }
     }
@@ -132,16 +132,16 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (f in MermaidFit.entries) {
+                        for (f in FITS) {
                             FilterChip(selected = fit == f, onClick = { fit = f }, label = { Text(if (f == MermaidFit.READABLE) "Readable" else "Fit width") })
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (a in MermaidAdaptation.entries) {
+                        for (a in ADAPTATIONS) {
                             FilterChip(
                                 selected = adaptation == a, onClick = { adaptation = a },
-                                label = { Text(when (a) { MermaidAdaptation.ADAPTIVE -> "Adapt to width"; MermaidAdaptation.AS_AUTHORED -> "As authored"; MermaidAdaptation.TRANSCRIPT -> "Transcript" }) },
-                                modifier = Modifier.testTag("adaptation:${a.name}"),
+                                label = { Text(when (a) { MermaidAdaptation.ADAPTIVE -> "Adapt to width"; MermaidAdaptation.AS_AUTHORED -> "As authored"; MermaidAdaptation.TRANSCRIPT -> "Transcript"; else -> a.id }) },
+                                modifier = Modifier.testTag("adaptation:${a.id}"),
                             )
                         }
                     }
@@ -291,6 +291,10 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_FIT = "fit"
         const val EXTRA_ONLY = "only"
         const val EXTRA_ADAPTATION = "adaptation"
+
+        /** The fits and adaptations the screen offers; an intent names one by its `id`. */
+        val FITS: List<MermaidFit> = listOf(MermaidFit.WIDTH, MermaidFit.READABLE)
+        val ADAPTATIONS: List<MermaidAdaptation> = listOf(MermaidAdaptation.ADAPTIVE, MermaidAdaptation.AS_AUTHORED, MermaidAdaptation.TRANSCRIPT)
 
         private fun note(kind: MermaidAdaptationKind): String = when (kind) {
             MermaidAdaptationKind.COMPACT_SPACING -> "tighter spacing"

@@ -1,18 +1,36 @@
-package com.makeramen.merfolk.android
+package com.makeramen.merfolk.core
 
-import com.makeramen.merfolk.core.MerfolkInternal
+// How a view fits, pans and zooms a diagram: stable tier. Pure values; the views do the maths. Port
+// changes line by line to MermaidZoom.swift.
 
-/** How a view first fits a diagram (see `kotlin/merfolk-android/README.md`, "Pan and zoom"). */
-public enum class MermaidFit {
-    /** Scaled down to fit the view's width (and its height when that is bounded), never up past 1x. */
-    WIDTH,
+/**
+ * How a view first fits a diagram (see `kotlin/merfolk-android/README.md`, "Pan and zoom").
+ *
+ * An open value, not an enum: a later version adds fits, so a `when` over it keeps an `else`
+ * branch. Hosts use the constants; equal by [id].
+ *
+ * @property id the fit's name: `width` or `readable`.
+ */
+public class MermaidFit private constructor(public val id: String) {
+    override fun equals(other: Any?): Boolean = other is MermaidFit && id == other.id
 
-    /**
-     * Like [WIDTH], but never so small that body text drops below [MermaidZoom.minTextSize]. A
-     * diagram that is then wider than the view pans sideways inside it; with `wrap_content` the view
-     * grows taller instead of shrinking the diagram further.
-     */
-    READABLE,
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = id
+
+    public companion object {
+        /** Scaled down to fit the view's width (and its height when that is bounded), never up past 1x. */
+        @JvmField
+        public val WIDTH: MermaidFit = MermaidFit("width")
+
+        /**
+         * Like [WIDTH], but never so small that body text drops below [MermaidZoom.minTextSize]. A
+         * diagram that is then wider than the view pans sideways inside it; with `wrap_content` the view
+         * grows taller instead of shrinking the diagram further. The default.
+         */
+        @JvmField
+        public val READABLE: MermaidFit = MermaidFit("readable")
+    }
 }
 
 /**

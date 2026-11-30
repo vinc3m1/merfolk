@@ -1,6 +1,8 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextMeasurer

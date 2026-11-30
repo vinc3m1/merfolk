@@ -1290,6 +1290,234 @@ public abstract interface annotation class com/makeramen/merfolk/core/MerfolkInt
 public abstract interface annotation class com/makeramen/merfolk/core/MerfolkPreview : java/lang/annotation/Annotation {
 }
 
+public final class com/makeramen/merfolk/core/MermaidAdaptation {
+	public static final field ADAPTIVE Lcom/makeramen/merfolk/core/MermaidAdaptation;
+	public static final field AS_AUTHORED Lcom/makeramen/merfolk/core/MermaidAdaptation;
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidAdaptation$Companion;
+	public static final field TRANSCRIPT Lcom/makeramen/merfolk/core/MermaidAdaptation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidAdaptation$Companion {
+}
+
+public final class com/makeramen/merfolk/core/MermaidAdaptationKind {
+	public static final field COMPACT_SPACING Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidAdaptationKind$Companion;
+	public static final field FIT_CHART Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field FLIP_DIRECTION Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field HIDE_FOOTER Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field KNOWN Ljava/util/List;
+	public static final field LEGEND_BELOW Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field NARROW_NODES Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field PINNED_COLUMN Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field REFLOW_COLUMNS Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field SPLIT_ROWS Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field STACK_COLUMNS Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field STACK_TASKS Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field TURN_GRID Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field WRAP_LABELS Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public static final field WRAP_ROWS Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidAdaptationKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
+}
+
+public final class com/makeramen/merfolk/core/MermaidColor {
+	public fun <init> (I)V
+	public fun <init> (II)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDark ()I
+	public final fun getLight ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidColorScheme : java/lang/Enum {
+	public static final field AUTOMATIC Lcom/makeramen/merfolk/core/MermaidColorScheme;
+	public static final field DARK Lcom/makeramen/merfolk/core/MermaidColorScheme;
+	public static final field LIGHT Lcom/makeramen/merfolk/core/MermaidColorScheme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidColorScheme;
+	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidColorScheme;
+}
+
+public final class com/makeramen/merfolk/core/MermaidFailure {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidFit {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidFit$Companion;
+	public static final field READABLE Lcom/makeramen/merfolk/core/MermaidFit;
+	public static final field WIDTH Lcom/makeramen/merfolk/core/MermaidFit;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidFit$Companion {
+}
+
+public abstract class com/makeramen/merfolk/core/MermaidFont {
+	public abstract fun getKey ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidFont$Named : com/makeramen/merfolk/core/MermaidFont {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKey ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidFont$System : com/makeramen/merfolk/core/MermaidFont {
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/MermaidFont$System;
+	public fun getKey ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidOptions {
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidAdaptation;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidAdaptation;Ljava/lang/Long;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidAdaptation;Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidAdaptation;Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdaptation ()Lcom/makeramen/merfolk/core/MermaidAdaptation;
+	public final fun getNow ()Ljava/lang/Long;
+	public final fun getTimeZoneId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun withAdaptation (Lcom/makeramen/merfolk/core/MermaidAdaptation;)Lcom/makeramen/merfolk/core/MermaidOptions;
+	public final fun withNow (Ljava/lang/Long;)Lcom/makeramen/merfolk/core/MermaidOptions;
+	public final fun withNow (Ljava/lang/Long;Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidOptions;
+	public static synthetic fun withNow$default (Lcom/makeramen/merfolk/core/MermaidOptions;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/MermaidOptions;
+}
+
+public final class com/makeramen/merfolk/core/MermaidRenderException : java/lang/Exception {
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFailure;)V
+	public final fun getFailure ()Lcom/makeramen/merfolk/core/MermaidFailure;
+}
+
+public final class com/makeramen/merfolk/core/MermaidSourceTheme : java/lang/Enum {
+	public static final field HONOR Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+	public static final field IGNORE Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+}
+
+public final class com/makeramen/merfolk/core/MermaidStyle {
+	public static final field AUTOMATIC Lcom/makeramen/merfolk/core/MermaidStyle;
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidStyle$Companion;
+	public static final field DARK Lcom/makeramen/merfolk/core/MermaidStyle;
+	public static final field LIGHT Lcom/makeramen/merfolk/core/MermaidStyle;
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;D)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZ)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceTheme;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidColorScheme;Lcom/makeramen/merfolk/core/MermaidFont;DZLjava/util/Map;Lcom/makeramen/merfolk/core/MermaidSourceTheme;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColorScheme ()Lcom/makeramen/merfolk/core/MermaidColorScheme;
+	public final fun getColors ()Ljava/util/Map;
+	public final fun getDrawBackground ()Z
+	public final fun getFont ()Lcom/makeramen/merfolk/core/MermaidFont;
+	public final fun getFontSize ()D
+	public final fun getSourceTheme ()Lcom/makeramen/merfolk/core/MermaidSourceTheme;
+	public fun hashCode ()I
+	public final fun palette (Z)Lcom/makeramen/merfolk/core/Palette;
+	public final fun palette (ZLcom/makeramen/merfolk/core/Scene;Lkotlin/jvm/functions/Function2;)Lcom/makeramen/merfolk/core/Palette;
+	public final fun theme ()Lcom/makeramen/merfolk/core/Theme;
+	public fun toString ()Ljava/lang/String;
+	public final fun withColorScheme (Lcom/makeramen/merfolk/core/MermaidColorScheme;)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withColors (Ljava/util/Map;)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withDrawBackground (Z)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withFont (Lcom/makeramen/merfolk/core/MermaidFont;)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withFontSize (D)Lcom/makeramen/merfolk/core/MermaidStyle;
+	public final fun withSourceTheme (Lcom/makeramen/merfolk/core/MermaidSourceTheme;)Lcom/makeramen/merfolk/core/MermaidStyle;
+}
+
+public final class com/makeramen/merfolk/core/MermaidStyle$Companion {
+}
+
+public final class com/makeramen/merfolk/core/MermaidToken {
+	public static final field BACKGROUND Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field CLUSTER_BKG Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field CLUSTER_BORDER Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidToken$Companion;
+	public static final field EDGE_LABEL_BACKGROUND Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field LINE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field MAIN_BKG Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field NODE_BORDER Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field NODE_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PRIMARY_BORDER_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PRIMARY_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field PRIMARY_TEXT_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field SECONDARY_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field SHADOW_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TERTIARY_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final field TITLE_COLOR Lcom/makeramen/merfolk/core/MermaidToken;
+	public fun <init> (Ljava/lang/String;)V
+	public static final fun borderColor (I)Lcom/makeramen/merfolk/core/MermaidToken;
+	public static final fun clusterFill (I)Lcom/makeramen/merfolk/core/MermaidToken;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidToken$Companion {
+	public final fun borderColor (I)Lcom/makeramen/merfolk/core/MermaidToken;
+	public final fun clusterFill (I)Lcom/makeramen/merfolk/core/MermaidToken;
+}
+
+public final class com/makeramen/merfolk/core/MermaidZoom {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidZoom$Companion;
+	public static final field FIXED Lcom/makeramen/merfolk/core/MermaidZoom;
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;D)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DD)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DDZ)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFit ()Lcom/makeramen/merfolk/core/MermaidFit;
+	public final fun getMaxScale ()D
+	public final fun getMinTextSize ()D
+	public fun hashCode ()I
+	public final fun initialFloor (D)D
+	public final fun isEnabled ()Z
+	public final fun readableZoom (D)D
+	public fun toString ()Ljava/lang/String;
+	public final fun withEnabled (Z)Lcom/makeramen/merfolk/core/MermaidZoom;
+	public final fun withFit (Lcom/makeramen/merfolk/core/MermaidFit;)Lcom/makeramen/merfolk/core/MermaidZoom;
+	public final fun withMaxScale (D)Lcom/makeramen/merfolk/core/MermaidZoom;
+	public final fun withMinTextSize (D)Lcom/makeramen/merfolk/core/MermaidZoom;
+}
+
+public final class com/makeramen/merfolk/core/MermaidZoom$Companion {
+}
+
 public final class com/makeramen/merfolk/core/MindmapEdge {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getElementId ()Ljava/lang/String;

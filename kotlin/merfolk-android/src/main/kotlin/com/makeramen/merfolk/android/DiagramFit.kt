@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidZoom
 import kotlin.math.ceil
 
 /**

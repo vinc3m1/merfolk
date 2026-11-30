@@ -2,6 +2,7 @@ package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 

@@ -69,24 +69,25 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
-import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidBounds
-import com.makeramen.merfolk.android.MermaidColor
-import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
-import com.makeramen.merfolk.android.MermaidFailure
 import com.makeramen.merfolk.android.MermaidLayoutTarget
-import com.makeramen.merfolk.android.MermaidOptions
 import com.makeramen.merfolk.android.MermaidRenderLoop
 import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
-import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
+import com.makeramen.merfolk.android.target
 import com.makeramen.merfolk.core.MerfolkPreview
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidColor
+import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidFailure
+import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidZoom
 
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8). The same measurer and renderer as
@@ -150,7 +151,7 @@ public fun Mermaid(
     // passes its constraints on unchanged: the diagram inside sizes itself exactly as it would alone.
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
-        val target = MermaidLayoutTarget.of(width, options.adaptation, zoom.minTextSize).withClock(options.now, options.timeZone)
+        val target = options.target(width, zoom.minTextSize)
         val state = rememberMermaidState(source, isComplete, style, target, contentId)
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }

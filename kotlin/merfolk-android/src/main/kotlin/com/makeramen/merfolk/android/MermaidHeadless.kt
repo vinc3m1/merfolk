@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.EstimatedSize
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.StopReason
 import com.makeramen.merfolk.core.StreamRequest

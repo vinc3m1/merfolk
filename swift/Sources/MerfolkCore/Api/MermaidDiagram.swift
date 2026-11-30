@@ -1,4 +1,4 @@
-// The public diagram, element, tap and state values: stable tier. Platform-neutral, so every view (and
+// The public diagram, element, tap, press and state values: stable tier. Platform-neutral, so every view (and
 // a later one on another platform) gives back the same values; drawing and rendering are in the UI
 // modules, as extensions. Port changes line by line to MermaidDiagram.kt.
 
@@ -137,6 +137,39 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
         "MermaidTapEvent(\(id), \(kind), \"\(label)\" at (\(x), \(y))" + (link.map { ", link=\($0)" } ?? "")
             + (callback.map { ", callback=\($0)" } ?? "") + ")"
     }
+}
+
+/// A tap on the diagram's empty space or a long press (or a VoiceOver action standing for one): what
+/// the views give `onBackgroundTap` and `onLongPress`. merfolk never acts on one; the host decides,
+/// such as opening ``diagram`` full screen or offering to copy or share it.
+///
+/// ``x``, ``y`` and ``viewBounds`` are in the view's own points (pixels on Android), under the zoom and
+/// scroll at the time, as for ``MermaidTapEvent``. MerfolkUIKit gives the same as CoreGraphics values:
+/// `location` and `viewFrame`.
+public struct MermaidPressEvent: Hashable, Sendable, CustomStringConvertible {
+    /// The diagram on screen: hand it to a viewer, or share it.
+    public let diagram: MermaidDiagram
+    /// The element long-pressed, or nil on empty space (always nil for a tap on empty space).
+    public let element: MermaidElement?
+    /// Where the press was, in view points; for a VoiceOver action, the centre of ``viewBounds``, or of
+    /// the view with no element.
+    public let x: Double
+    /// The same, down.
+    public let y: Double
+    /// The element's drawn extent in view points, or nil with no element.
+    public let viewBounds: MermaidBounds?
+
+    /// A press at view point (`x`, `y`) on `element`, or on empty space (nil), whose box under the
+    /// current transform is `viewBounds`. For the views.
+    package init(diagram: MermaidDiagram, element: MermaidElement?, x: Double, y: Double, viewBounds: MermaidBounds?) {
+        self.diagram = diagram
+        self.element = element
+        self.x = x
+        self.y = y
+        self.viewBounds = viewBounds
+    }
+
+    public var description: String { "MermaidPressEvent(\(element?.id ?? "empty space") at (\(x), \(y)))" }
 }
 
 /// A rendered diagram: the core's scene plus what a view needs to show it. Immutable; one diagram

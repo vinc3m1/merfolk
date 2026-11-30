@@ -40,6 +40,70 @@ final class MerfolkDemoHostUITests: XCTestCase {
         try checkHost("controller")
     }
 
+    // A tap on empty space and a long press (the view API design, section 3.1).
+
+    /// With no `onLongPress` the diagram has no long press of its own, so the host's context menu opens on
+    /// a hold: a `UIContextMenuInteraction` on a table cell (`table`) and SwiftUI's `.contextMenu` on the
+    /// diagram (`configuration`).
+    @MainActor
+    func testTheHostsContextMenuOpensOnADiagramWithNoOnLongPress() throws {
+        for host in ["table", "configuration"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-dark", "NO", "-screen", "hosts", "-host", host, "-presses", "menu"]
+            app.launch()
+            let rows = try settled(app, host)
+            let row = try XCTUnwrap(rows.frames[1], "\(host): row 1 on screen")
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            origin.withOffset(CGVector(dx: row.midX, dy: row.midY)).press(forDuration: 1.5)
+            let copy = app.buttons["Copy source"]
+            XCTAssertTrue(copy.waitForExistence(timeout: 5), "\(host): the context menu did not open")
+            shoot(app, "\(host)-context-menu")
+            copy.tap()
+            let log = app.staticTexts["press-log"]
+            XCTAssertTrue(wait(log, label: "label BEGINSWITH %@", ["1 menu copy \(host):row1 "]), "\(host): \(log.label)")
+            app.terminate()
+        }
+    }
+
+    /// With `onLongPress`, a hold on the wide row 1 is a long press, and a drag after it, sideways or up,
+    /// neither pans the diagram nor scrolls the list; the same drags without the hold do.
+    @MainActor
+    func testALongPressThenADragNeitherPansTheDiagramNorScrollsTheList() throws {
+        for host in ["table", "configuration"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-dark", "NO", "-screen", "hosts", "-host", host, "-presses", "handlers"]
+            app.launch()
+            var rows = try settled(app, host)
+            let row = try XCTUnwrap(rows.frames[1], "\(host): row 1 on screen")
+            let log = app.staticTexts["press-log"]
+            // Where row 1 rests, once it has said.
+            XCTAssertTrue(wait(log, label: "label CONTAINS 'row 1 scale'", []), "\(host): \(log.label)")
+            let rest = try XCTUnwrap(log.label.components(separatedBy: "row 1 ").last)
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            let start = CGPoint(x: row.maxX - 40, y: row.midY)
+            let sideways = CGPoint(x: row.minX + 40, y: row.midY)
+            let up = CGPoint(x: start.x, y: max(row.midY - 250, rows.list.minY + 20))
+            for (count, (end, name)) in [(sideways, "sideways"), (up, "up")].enumerated().map({ ($0.offset + 1, $0.element) }) {
+                origin.withOffset(CGVector(dx: start.x, dy: start.y)).press(
+                    forDuration: 1.5, thenDragTo: origin.withOffset(CGVector(dx: end.x, dy: end.y)), withVelocity: XCUIGestureVelocity(300),
+                    thenHoldForDuration: 0
+                )
+                XCTAssertTrue(wait(log, label: "label BEGINSWITH %@", ["\(count) long \(host):row1: "]), "\(host), \(name): no long press: \(log.label)")
+                rows = try settled(app, host, "long press then a drag \(name)")
+                let after = try XCTUnwrap(rows.frames[1], "\(host): row 1 left the list")
+                XCTAssertEqual(after.minY, row.minY, accuracy: 2, "\(host): the drag \(name) after a long press scrolled the list")
+                XCTAssertEqual(log.label.components(separatedBy: "row 1 ").last, rest, "\(host): the drag \(name) after a long press panned the diagram")
+            }
+            // The same drags without the hold: sideways pans the diagram, up scrolls the list.
+            drag(app, from: start, to: sideways)
+            XCTAssertTrue(wait(log, label: "NOT (label ENDSWITH %@)", [rest]), "\(host): a drag did not pan row 1: \(log.label)")
+            drag(app, from: start, to: up)
+            rows = try settled(app, host, "a drag up")
+            XCTAssertLessThan(rows.frames[1]?.minY ?? -.infinity, row.minY - 50, "\(host): a drag up did not scroll the list")
+            app.terminate()
+        }
+    }
+
     /// The row the gesture checks use: wide, so it pans sideways at its readable fit.
     private let wide = 7
 

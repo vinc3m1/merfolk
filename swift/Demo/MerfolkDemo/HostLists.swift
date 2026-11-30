@@ -13,9 +13,20 @@ import UIKit
 /// turn, every seventh one failing, all laid out as authored. "Stream row 0" grows row 0 a box at a
 /// time, then completes it. `host-rows` says what the list shows, as the app checks it five times a
 /// second (`HostRowCheck`); `wide-viewport` where row 7 (wide) settled after its last pan or zoom.
+///
+/// `-presses menu|handlers` (the press tests): `menu` gives every row a context menu of the host's own
+/// (a `UIContextMenuInteraction` on the table's cells, `.contextMenu` in the SwiftUI hosts), with no
+/// `onLongPress` on the diagram; `handlers` sets the diagrams' `onBackgroundTap` and `onLongPress`.
+/// `press-log` says what was pressed last, and where row 1 (wide) settled.
 enum HostSettings {
     static var isOn: Bool { UserDefaults.standard.string(forKey: "screen") == "hosts" }
     static var host: ListHost { UserDefaults.standard.string(forKey: "host").flatMap(ListHost.init(rawValue:)) ?? .configuration }
+    static var presses: HostPresses { UserDefaults.standard.string(forKey: "presses").flatMap(HostPresses.init(rawValue:)) ?? .none }
+}
+
+/// What listens for presses on the rows' diagrams: nothing, the host's own context menu, or merfolk's handlers.
+enum HostPresses: String {
+    case none, menu, handlers
 }
 
 enum ListHost: String {
@@ -67,6 +78,15 @@ struct HostRow {
 @MainActor
 final class HostListModel: ObservableObject {
     @Published var report = "list none"
+    /// The last press, numbered from 1: `<n> long <row key>: <element id or empty>`, `<n> background <row key>`
+    /// or `<n> menu copy <row key>`.
+    @Published private(set) var pressLog = "no press"
+    private var presses = 0
+
+    func pressed(_ what: String) {
+        presses += 1
+        pressLog = "\(presses) \(what)"
+    }
     /// Presses of the Stream button: row 0 grows a box at each of the first four, and is complete at the fifth.
     private(set) var streamStep = 0
     /// Shows row `i` again, the way the host shows a streamed update.
@@ -111,6 +131,13 @@ struct HostScreen: View {
                     .font(.caption2.monospacedDigit())
                     .accessibilityLabel(list.report)
                     .accessibilityIdentifier("host-rows")
+                if HostSettings.presses != .none {
+                    let log = "\(list.pressLog) · row 1 \(model.viewports["\(host.rawValue):row1"] ?? "none")"
+                    Text(log)
+                        .font(.caption2.monospacedDigit())
+                        .accessibilityLabel(log)
+                        .accessibilityIdentifier("press-log")
+                }
             }
             .lineLimit(1)
             .padding(.horizontal, 16)
@@ -140,6 +167,7 @@ struct HostRowView: View {
     let row: HostRow
     let key: String
     let model: DemoModel
+    let list: HostListModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -147,9 +175,33 @@ struct HostRowView: View {
             MermaidView(row.source, isComplete: row.isComplete, contentID: row.id)
                 .mermaidOptions(MermaidOptions(adaptation: .asAuthored))
                 .onMermaidViewportChange { [model] in model.viewportChanged(key, $0) }
+                .modifier(HostRowPresses(mode: HostSettings.presses, key: key, list: list))
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("diagram:\(key)")
+        }
+    }
+}
+
+/// `-presses`: the host's own context menu, or merfolk's handlers, on a SwiftUI row's diagram.
+struct HostRowPresses: ViewModifier {
+    let mode: HostPresses
+    let key: String
+    let list: HostListModel
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch mode {
+        case .none:
+            content
+        case .menu:
+            content.contextMenu {
+                Button("Copy source") { list.pressed("menu copy \(key)") }
+            }
+        case .handlers:
+            content
+                .onMermaidBackgroundTap { _ in list.pressed("background \(key)") }
+                .onMermaidLongPress { list.pressed("long \(key): \($0.element?.id ?? "empty")") }
         }
     }
 }
@@ -184,7 +236,8 @@ final class HostingConfigurationList: UIViewController, UICollectionViewDataSour
             let row = list.row(item)
             let key = "configuration:row\(item)"
             let model = model
-            cell.contentConfiguration = UIHostingConfiguration { HostRowView(row: row, key: key, model: model) }
+            let list = list
+            cell.contentConfiguration = UIHostingConfiguration { HostRowView(row: row, key: key, model: model, list: list) }
                 .margins(.horizontal, 16)
                 .margins(.vertical, Self.margin)
         }
@@ -207,8 +260,8 @@ final class HostingConfigurationList: UIViewController, UICollectionViewDataSour
 
 /// The `table` host (docs/ios.md's `DiagramCell`) and the `controller` host (a `UIHostingController` in
 /// a cell). Both size their rows with the table's `selfSizingInvalidation`, and show a streamed update
-/// with `reconfigureRows`.
-final class HostTable: UIViewController, UITableViewDataSource {
+/// with `reconfigureRows`. With `-presses menu` the table's cells have a context menu of their own.
+final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInteractionDelegate {
     private let model: DemoModel
     private let list: HostListModel
     private let hosting: Bool
@@ -251,7 +304,7 @@ final class HostTable: UIViewController, UITableViewDataSource {
         let row = list.row(indexPath.row)
         if hosting {
             let cell = tableView.dequeueReusableCell(withIdentifier: "hosting", for: indexPath)
-            (cell as? HostingCell)?.show(HostRowView(row: row, key: "controller:row\(row.index)", model: model))
+            (cell as? HostingCell)?.show(HostRowView(row: row, key: "controller:row\(row.index)", model: model, list: list))
             return cell
         }
         let cell = tableView.dequeueReusableCell(withIdentifier: "diagram", for: indexPath)
@@ -260,8 +313,25 @@ final class HostTable: UIViewController, UITableViewDataSource {
         diagramCell.diagram.options.adaptation = .asAuthored
         diagramCell.diagram.accessibilityIdentifier = "diagram:\(key)"
         diagramCell.diagram.onViewportChange = { [model] in model.viewportChanged(key, $0) }
+        switch HostSettings.presses {
+        case .none: break
+        case .menu:
+            // The cell's own context menu; the diagram has no onLongPress, so the hold is the menu's.
+            if diagramCell.interactions.isEmpty { diagramCell.addInteraction(UIContextMenuInteraction(delegate: self)) }
+        case .handlers:
+            diagramCell.diagram.onBackgroundTap = { [list] _ in list.pressed("background \(key)") }
+            diagramCell.diagram.onLongPress = { [list] in list.pressed("long \(key): \($0.element?.id ?? "empty")") }
+        }
         diagramCell.show(id: row.id, source: row.source, isComplete: row.isComplete)
         return diagramCell
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        guard let cell = interaction.view as? UITableViewCell, let path = table.indexPath(for: cell) else { return nil }
+        let key = "table:row\(path.row)"
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [list] _ in
+            UIMenu(children: [UIAction(title: "Copy source") { _ in list.pressed("menu copy \(key)") }])
+        }
     }
 
     /// docs/ios.md's `DiagramCell` as written there, with the view readable for the demo.

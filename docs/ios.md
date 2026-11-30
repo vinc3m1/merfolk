@@ -70,6 +70,8 @@ struct ReplyDiagram: View {
 | `mermaidMaxHeight(_:)` | nil, no cap | the most the view's height may be; a taller diagram pans inside (with `.contain`, it fits whole) |
 | `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
 | `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `x` and `y` and the element's `viewBounds` in the view (`location` and `viewFrame` as `CGPoint` and `CGRect`) |
+| `onMermaidBackgroundTap(_:)` | | a tap on empty space: a `MermaidPressEvent` with the `diagram` and no element (Taps and long presses, below) |
+| `onMermaidLongPress(_:)` | | a long press, on an element (the event's `element`) or on empty space; without it the view has no long press of its own, so a `.contextMenu` works |
 | `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |
 | `onMermaidViewportChange(_:)` | | where the diagram settled after a pan or zoom |
 
@@ -133,6 +135,8 @@ import MerfolkUIKit
 let view = MermaidUIView()
 view.setSource("sequenceDiagram\n  Alice->>Bob: Hello")
 view.onTap = { event in print("tapped", event.id) }
+view.onBackgroundTap = { event in print("tapped the diagram") }
+view.onLongPress = { event in print("held", event.element?.id ?? "empty space") }
 view.onStateChange = { state in print(state) }
 ```
 
@@ -174,7 +178,7 @@ final class DiagramCell: UITableViewCell {
 
 SwiftUI's `MermaidView` in UIKit cells: `UIHostingConfiguration` (iOS 16) sizes the cell by itself. With a `UIHostingController` in the cell instead (`sizingOptions = .intrinsicContentSize`, its view pinned to the content view), call `host.view.invalidateIntrinsicContentSize()` each time you set `rootView`. The hosting view tells Auto Layout of the new size only at its next layout, after the table has measured the cell, so a reused cell is otherwise measured at the height of the row it showed last and sized again once on screen, moving the rows below it.
 
-The properties match the SwiftUI modifiers: `style`, `zoom` (a `MermaidZoom`: `view.zoom = .fixed`, `view.zoom.gestures = .pan`, `view.zoom.maxScale = 3`), `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
+The properties match the SwiftUI modifiers: `style`, `zoom` (a `MermaidZoom`: `view.zoom = .fixed`, `view.zoom.gestures = .pan`, `view.zoom.maxScale = 3`), `options`, `tapTolerance`, `showsErrorMessage`, `onTap`, `onBackgroundTap`, `onLongPress`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
 
 ## Streaming
 
@@ -202,13 +206,44 @@ view.onTap = { [weak self, weak view] event in
 }
 ```
 
+### Taps on empty space and long presses
+
+A tap that hits no element (empty space, or farther than the tap tolerance from every element) goes to `onBackgroundTap` (`.onMermaidBackgroundTap`), and a long press, on an element or on empty space, to `onLongPress` (`.onMermaidLongPress`). Each gives a `MermaidPressEvent`: the `diagram` on screen, the `element` pressed (nil on empty space, always for a tap), and `x`, `y` and `viewBounds` as for a tap (`location` and `viewFrame` as `CGPoint` and `CGRect?`). merfolk does nothing with them itself:
+
+- A tap on empty space waits for the double tap to fail exactly when a tap on an element does: with `.panAndZoom` and `doubleTap`; otherwise it fires at once.
+- A long press is UIKit's (`UILongPressGestureRecognizer`, half a second, a finger that has not moved), not on the second press of a double tap. Once it fires, the rest of that touch is neither a tap nor a pan, and the list does not scroll.
+- The view has its long-press recognizer only while `onLongPress` is set. With none, a long hold stays a tap, and a long press of the host's own, a cell's `UIContextMenuInteraction` or SwiftUI's `.contextMenu`, gets the touch.
+- Neither fires on a placeholder, or an error with no diagram.
+- VoiceOver: double-tap-and-hold on an element is a real long press there. There is no empty space to activate, so while `onBackgroundTap` is set every element has a custom action that calls it, `MermaidStrings.backgroundTapAction` ("Open"), at the view's centre.
+
+A tap to open the diagram full screen, and a menu to copy or share it:
+
+```swift
+struct Shown: Identifiable { let id = UUID(); let diagram: MermaidDiagram }
+@State private var fullScreen: Shown?
+
+MermaidView(message.text, contentID: message.id)
+    .onMermaidBackgroundTap { fullScreen = Shown(diagram: $0.diagram) }
+    // The host's own menu: with no .onMermaidLongPress the hold is the menu's.
+    .contextMenu {
+        Button("Copy source") { UIPasteboard.general.string = message.text }
+        ShareLink(item: message.text)
+    }
+    .fullScreenCover(item: $fullScreen) { shown in
+        // The diagram the row drew, with no render; add a close button of your own.
+        MermaidView(diagram: shown.diagram).mermaidZoom(.viewer)
+    }
+```
+
+In UIKit, `view.onBackgroundTap = { [weak self] in self?.present(viewer(for: $0.diagram), animated: true) }` with a `MermaidUIView` given the diagram (`setDiagram(_:)`, `zoom = .viewer`), and a cell's `UIContextMenuInteraction` for the menu. Use `onLongPress` when the press needs the element (a menu for that node, anchored at `event.viewFrame`).
+
 ## Light, dark and Dynamic Type
 
 With `colorScheme: .automatic` (the default) a view follows its trait collection, and a change of appearance only repaints. `fontSize` scales with the user's preferred content size category, which changes the layout. Host colours take a light and a dark value each (`MermaidColor(light:dark:)`).
 
 ## Accessibility
 
-Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
+Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. While there is an `onBackgroundTap`, every element has an "Open" action that calls it, and double-tap-and-hold on an element is a long press there. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
 
 ## Images and drawing without a view
 

@@ -1,5 +1,5 @@
 // The UIKit parts of MerfolkCore's values (MermaidStyle, MermaidColor, MermaidOptions, and the geometry
-// of MermaidBounds, MermaidElement, MermaidTapEvent, MermaidViewport and MermaidViewportSnapshot): what
+// of MermaidBounds, MermaidElement, MermaidTapEvent, MermaidPressEvent, MermaidViewport and MermaidViewportSnapshot): what
 // needs a trait collection, a UIColor, a Date, a TimeZone, a CGRect or a CGPoint. Every point and
 // rectangle the moved values give has a CoreGraphics form here, under the name it had before it moved
 // (`location`, `viewFrame`, `frame`, `labelFrame`, `visibleRect`, `center`), for popovers and
@@ -111,6 +111,14 @@ extension MermaidTapEvent {
 
     /// ``labelBounds`` as a `CGRect`, in diagram points, or nil.
     public var labelFrame: CGRect? { labelBounds?.cgRect }
+}
+
+extension MermaidPressEvent {
+    /// (``x``, ``y``) as a `CGPoint`: where the press was, in view points, to anchor a menu or a popover.
+    public var location: CGPoint { CGPoint(x: x, y: y) }
+
+    /// ``viewBounds`` as a `CGRect`: the pressed element's drawn extent in view points, or nil on empty space.
+    public var viewFrame: CGRect? { viewBounds?.cgRect }
 }
 
 extension MermaidViewport {

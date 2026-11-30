@@ -714,6 +714,21 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
     get
   }
 }
+public struct MermaidPressEvent : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let diagram: MerfolkCore::MermaidDiagram
+  public let element: MerfolkCore::MermaidElement?
+  public let x: Swift::Double
+  public let y: Swift::Double
+  public let viewBounds: MerfolkCore::MermaidBounds?
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidPressEvent, b: MerfolkCore::MermaidPressEvent) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 @_hasMissingDesignatedInitializers final public class MermaidDiagram : Swift::Hashable, Swift::Sendable {
   final public let diagnostics: [MerfolkCore::Diagnostic]
   final public let isPartial: Swift::Bool
@@ -808,6 +823,7 @@ public struct MermaidStrings : Swift::Sendable {
   public var zoomIn: Swift::String
   public var zoomOut: Swift::String
   public var scrolledAcross: @Sendable (Swift::Int) -> Swift::String
+  public var backgroundTapAction: Swift::String
   public init()
 }
 public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {

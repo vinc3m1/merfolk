@@ -23,6 +23,10 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func onMermaidTap(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidTapEvent) -> Swift::Void) -> some SwiftUICore::View
   
+  @_Concurrency::MainActor @preconcurrency public func onMermaidBackgroundTap(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidPressEvent) -> Swift::Void) -> some SwiftUICore::View
+  
+  @_Concurrency::MainActor @preconcurrency public func onMermaidLongPress(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidPressEvent) -> Swift::Void) -> some SwiftUICore::View
+  
   @_Concurrency::MainActor @preconcurrency public func onMermaidStateChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidState) -> Swift::Void) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func mermaidTapTolerance(_ tolerance: CoreFoundation::CGFloat) -> some SwiftUICore::View

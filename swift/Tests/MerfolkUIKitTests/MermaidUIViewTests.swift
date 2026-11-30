@@ -602,6 +602,170 @@ struct MermaidUIViewTests {
         #expect(other.zoom == outer)
     }
 
+    // A tap on empty space and a long press (view API design, section 3.1). The touches themselves are
+    // the demo's UI tests (MerfolkDemoHostUITests); here, the recognizers and what they call.
+
+    /// A point of `view` on no element, more than `margin` points from every one.
+    func emptySpot(_ view: MermaidUIView, margin: CGFloat = 20) -> CGPoint? {
+        for y in stride(from: CGFloat(2), to: view.bounds.height, by: 6) {
+            for x in stride(from: CGFloat(2), to: view.bounds.width, by: 6) where view.element(at: CGPoint(x: x, y: y), tolerance: margin) == nil {
+                return CGPoint(x: x, y: y)
+            }
+        }
+        return nil
+    }
+
+    /// The centre of element `id` in view points.
+    func centre(_ view: MermaidUIView, _ id: String) throws -> CGPoint {
+        let fit = try #require(view.diagramFit())
+        let element = try #require(view.diagram?.elements.first { $0.id == id })
+        let frame = fit.toView(element.frame)
+        return CGPoint(x: frame.midX, y: frame.midY)
+    }
+
+    @Test func aTapOnEmptySpaceCallsOnBackgroundTapNotOnTap() async throws {
+        let view = MermaidUIView()
+        var heard: [String] = []
+        var presses: [MermaidPressEvent] = []
+        view.onTap = { heard.append("tap \($0.id)") }
+        view.onBackgroundTap = {
+            presses.append($0)
+            heard.append("background")
+        }
+        // Nothing before a diagram.
+        view.handleTap(at: CGPoint(x: 5, y: 5))
+        #expect(heard.isEmpty)
+        view.setSource(TestSupport.samples[0].source + "\n%% background \(UUID().uuidString)")
+        let window = host(view)
+        defer { window.isHidden = true }
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let empty = try #require(emptySpot(view))
+        view.handleTap(at: empty)
+        #expect(heard == ["background"])
+        let event = try #require(presses.first)
+        #expect(event.diagram === view.diagram)
+        #expect(event.element == nil && event.viewBounds == nil && event.viewFrame == nil)
+        #expect(event.location == empty)
+        // On an element, onTap; within the tolerance of one too.
+        heard.removeAll()
+        let c = try centre(view, "node:C")
+        view.handleTap(at: c)
+        #expect(heard == ["tap node:C"])
+        // It waits for the double tap exactly when onTap does: not with the double tap off.
+        let (tap, doubleTap) = view.tapRecognizers
+        let delegate = try #require(tap.delegate)
+        #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: doubleTap) == true)
+        view.zoom.doubleTap = false
+        #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: doubleTap) == false, "at once")
+        // Nothing on an error with no diagram.
+        heard.removeAll()
+        view.setSource("info\n%% background error \(UUID().uuidString)")
+        #expect(await waitUntil { if case .failed = view.state { true } else { false } })
+        view.handleTap(at: empty)
+        #expect(heard.isEmpty)
+    }
+
+    @Test func theLongPressRecognizerIsThereOnlyWithAnOnLongPress() async throws {
+        let (view, window) = try await wideView(.inline, "long press")
+        defer { window.isHidden = true }
+        let longPress = view.longPressRecognizer
+        // With nothing listening, no long press of the view's own: a host's context menu gets the hold.
+        #expect(longPress.view == nil)
+        var presses: [MermaidPressEvent] = []
+        view.onLongPress = { presses.append($0) }
+        #expect(longPress.view === view.scrollView)
+        let (tap, _) = view.tapRecognizers
+        let delegate = try #require(tap.delegate)
+        #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: longPress) == true, "a long press is no tap")
+        #expect(delegate.gestureRecognizerShouldBegin?(longPress) == true)
+        // A new closure, as the SwiftUI view sets on every update, keeps the one recognizer.
+        view.onLongPress = { presses.append($0) }
+        #expect(view.scrollView.gestureRecognizers?.filter { $0 === longPress }.count == 1)
+        // On an element: that element and its frame in the view.
+        let b = try centre(view, "node:B")
+        view.handleLongPress(at: b)
+        let onB = try #require(presses.last)
+        #expect(onB.element?.id == "node:B")
+        #expect(onB.location == b)
+        let fit = try #require(view.diagramFit())
+        let element = try #require(view.diagram?.elements.first { $0.id == "node:B" })
+        #expect(onB.viewFrame == fit.toView(element.frame))
+        #expect(onB.diagram === view.diagram)
+        // On empty space: none.
+        if let empty = emptySpot(view, margin: 1) {
+            view.tapTolerance = 0
+            view.handleLongPress(at: empty)
+            #expect(presses.last?.element == nil && presses.last?.viewBounds == nil)
+        }
+        // Not on a placeholder.
+        view.clear()
+        #expect(delegate.gestureRecognizerShouldBegin?(longPress) == false)
+        // Gone with the handler.
+        view.onLongPress = nil
+        #expect(longPress.view == nil)
+    }
+
+    @Test func theVoiceOverActionIsThereOnlyWithAnOnBackgroundTap() async throws {
+        let view = MermaidUIView()
+        view.setSource(TestSupport.samples[0].source + "\n%% voiceover background \(UUID().uuidString)")
+        let window = host(view)
+        defer { window.isHidden = true }
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(!children.isEmpty)
+        func names(_ child: UIAccessibilityElement) -> [String] { child.accessibilityCustomActions?.map(\.name) ?? [] }
+        #expect(children.allSatisfy { names($0) == ["Zoom in", "Zoom out"] })
+        var presses: [MermaidPressEvent] = []
+        view.onBackgroundTap = { presses.append($0) }
+        // Every element carries it, first: there is no empty space for VoiceOver to activate.
+        #expect(children.allSatisfy { names($0) == ["Open", "Zoom in", "Zoom out"] })
+        let action = try #require(children[0].accessibilityCustomActions?.first)
+        #expect(action.actionHandler?(action) == true)
+        let event = try #require(presses.first)
+        #expect(event.element == nil && event.viewBounds == nil)
+        #expect(event.location == CGPoint(x: view.bounds.midX, y: view.bounds.midY))
+        // With no gestures that zoom, it is the only one.
+        view.zoom.gestures = .pan
+        #expect(children.allSatisfy { names($0) == ["Open"] })
+        view.onBackgroundTap = nil
+        #expect(children.allSatisfy { names($0).isEmpty })
+    }
+
+    @Test func theSwiftUIModifiersReachTheView() async throws {
+        var heard: [String] = []
+        let root = VStack {
+            MermaidView(TestSupport.samples[0].source + "\n%% presses on")
+                .onMermaidBackgroundTap { _ in heard.append("background") }
+                .onMermaidLongPress { heard.append("long press \($0.element?.id ?? "empty")") }
+            MermaidView(TestSupport.samples[0].source + "\n%% presses off")
+        }
+        .frame(width: 390)
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var views: [MermaidUIView] = []
+        #expect(await waitUntil {
+            controller.view.layoutIfNeeded()
+            views = findMermaidViews(in: controller.view)
+            return views.count == 2 && views.allSatisfy { isReady($0) }
+        })
+        let on = try #require(views.first { $0.source.hasSuffix("presses on") })
+        let off = try #require(views.first { $0.source.hasSuffix("presses off") })
+        #expect(on.onBackgroundTap != nil && on.onLongPress != nil)
+        #expect(on.longPressRecognizer.view === on.scrollView)
+        #expect(off.onBackgroundTap == nil && off.onLongPress == nil)
+        #expect(off.longPressRecognizer.view == nil, "no long press of the view's own, so a .contextMenu keeps working")
+        controller.view.layoutIfNeeded()
+        let empty = try #require(emptySpot(on))
+        on.handleTap(at: empty)
+        on.handleLongPress(at: try centre(on, "node:A"))
+        #expect(heard == ["background", "long press node:A"])
+    }
+
     func findMermaidViews(in view: UIView) -> [MermaidUIView] {
         if let m = view as? MermaidUIView { return [m] }
         return view.subviews.flatMap { findMermaidViews(in: $0) }

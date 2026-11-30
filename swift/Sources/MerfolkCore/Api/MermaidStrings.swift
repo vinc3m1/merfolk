@@ -17,6 +17,9 @@ public struct MermaidStrings: Sendable {
     public var zoomOut: String
     /// Announced after a three-finger swipe pans the diagram, given how far across it now shows, in percent.
     public var scrolledAcross: @Sendable (Int) -> String
+    /// The custom action that taps the diagram's empty space (the views' `onBackgroundTap`), such as
+    /// opening it full screen: VoiceOver offers it on every element. Name what your handler does.
+    public var backgroundTapAction: String
 
     public init() {
         summary = { $0.text }
@@ -24,5 +27,6 @@ public struct MermaidStrings: Sendable {
         zoomIn = "Zoom in"
         zoomOut = "Zoom out"
         scrolledAcross = { "Showing the diagram up to \($0)% across" }
+        backgroundTapAction = "Open"
     }
 }

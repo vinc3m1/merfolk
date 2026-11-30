@@ -62,6 +62,8 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
 
     @Environment(\.mermaidStyle) private var style
     @Environment(\.mermaidTapAction) private var tapAction
+    @Environment(\.mermaidBackgroundTapAction) private var backgroundTapAction
+    @Environment(\.mermaidLongPressAction) private var longPressAction
     @Environment(\.mermaidStateAction) private var stateAction
     @Environment(\.mermaidTapTolerance) private var tapTolerance
     @Environment(\.mermaidZoom) private var zoom
@@ -121,6 +123,8 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             estimate: placeholderEstimate,
             maxHeight: maxHeight,
             onTap: tapAction,
+            onBackgroundTap: backgroundTapAction,
+            onLongPress: longPressAction,
             onStateChange: { view in
                 // Reported from inside a view update; apply it on the next turn of the run loop, as the
                 // view's state then rather than the one reported: two changes in one turn (the
@@ -212,6 +216,24 @@ extension View {
         environment(\.mermaidTapAction, MermaidTapAction(action))
     }
 
+    /// Called on the main thread when a tap on a Mermaid view inside this view hits no element (empty
+    /// space, or farther than the tap tolerance from every element) while a diagram is shown: tap to open
+    /// it full screen, say. The event has the diagram and no element. It waits for the double tap exactly
+    /// when ``onMermaidTap(_:)`` does. VoiceOver offers it as an action on every element
+    /// (``MermaidStrings/backgroundTapAction``, "Open"). merfolk never acts on it itself.
+    public func onMermaidBackgroundTap(_ action: @escaping @MainActor (MermaidPressEvent) -> Void) -> some View {
+        environment(\.mermaidBackgroundTapAction, MermaidPressAction(action))
+    }
+
+    /// Called on the main thread when a finger stays down on a Mermaid view inside this view for the
+    /// long-press duration without moving, on an element (the event's) or on empty space; VoiceOver's
+    /// double-tap-and-hold makes one. The rest of that touch is neither a tap nor a pan, and the list does
+    /// not scroll. Without it the view has no long press of its own, so a `.contextMenu` on it, or on its
+    /// row, keeps working.
+    public func onMermaidLongPress(_ action: @escaping @MainActor (MermaidPressEvent) -> Void) -> some View {
+        environment(\.mermaidLongPressAction, MermaidPressAction(action))
+    }
+
     /// Called on the main thread whenever a Mermaid view inside this view changes state.
     public func onMermaidStateChange(_ action: @escaping @MainActor (MermaidState) -> Void) -> some View {
         environment(\.mermaidStateAction, MermaidStateAction(action))
@@ -289,6 +311,22 @@ struct MermaidTapAction {
     }
 }
 
+struct MermaidPressAction {
+    let action: @MainActor (MermaidPressEvent) -> Void
+
+    init(_ action: @escaping @MainActor (MermaidPressEvent) -> Void) {
+        self.action = action
+    }
+}
+
+private struct MermaidBackgroundTapActionKey: EnvironmentKey {
+    static let defaultValue: MermaidPressAction? = nil
+}
+
+private struct MermaidLongPressActionKey: EnvironmentKey {
+    static let defaultValue: MermaidPressAction? = nil
+}
+
 struct MermaidStateAction {
     let action: @MainActor (MermaidState) -> Void
 
@@ -325,6 +363,16 @@ extension EnvironmentValues {
     var mermaidTapAction: MermaidTapAction? {
         get { self[MermaidTapActionKey.self] }
         set { self[MermaidTapActionKey.self] = newValue }
+    }
+
+    var mermaidBackgroundTapAction: MermaidPressAction? {
+        get { self[MermaidBackgroundTapActionKey.self] }
+        set { self[MermaidBackgroundTapActionKey.self] = newValue }
+    }
+
+    var mermaidLongPressAction: MermaidPressAction? {
+        get { self[MermaidLongPressActionKey.self] }
+        set { self[MermaidLongPressActionKey.self] = newValue }
     }
 
     var mermaidStateAction: MermaidStateAction? {
@@ -380,6 +428,8 @@ private struct MermaidRepresentable: UIViewRepresentable {
     /// `.mermaidMaxHeight`: the most the view's height may be, or nil for no cap.
     let maxHeight: CGFloat?
     let onTap: MermaidTapAction?
+    let onBackgroundTap: MermaidPressAction?
+    let onLongPress: MermaidPressAction?
     /// A state change of the hosted view, which the closure reads when it applies it.
     let onStateChange: @MainActor (MermaidUIView) -> Void
 
@@ -435,6 +485,18 @@ private struct MermaidRepresentable: UIViewRepresentable {
         } else {
             view.onTap = nil
         }
+        if let onBackgroundTap {
+            let action = onBackgroundTap.action
+            view.onBackgroundTap = { event in action(event) }
+        } else {
+            view.onBackgroundTap = nil
+        }
+        if let onLongPress {
+            let action = onLongPress.action
+            view.onLongPress = { event in action(event) }
+        } else {
+            view.onLongPress = nil
+        }
         let report = onStateChange
         view.onStateChange = { [weak view] _ in
             if let view { report(view) }
@@ -462,6 +524,8 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.onStateChange = nil
         view.onViewportChange = nil
         view.onTap = nil
+        view.onBackgroundTap = nil
+        view.onLongPress = nil
         view.cancelRender()
     }
 

@@ -75,6 +75,14 @@ extension MerfolkCore::MermaidDiagram {
     get
     set
   }
+  @_Concurrency::MainActor final public var onBackgroundTap: ((MerfolkCore::MermaidPressEvent) -> Swift::Void)? {
+    get
+    set
+  }
+  @_Concurrency::MainActor final public var onLongPress: ((MerfolkCore::MermaidPressEvent) -> Swift::Void)? {
+    get
+    set
+  }
   @_Concurrency::MainActor final public var onStateChange: ((MerfolkCore::MermaidState) -> Swift::Void)?
   @_Concurrency::MainActor final public var tapTolerance: CoreFoundation::CGFloat
   @_Concurrency::MainActor final public var zoom: MerfolkCore::MermaidZoom {
@@ -180,6 +188,14 @@ extension MerfolkCore::MermaidTapEvent {
     get
   }
   public var labelFrame: CoreFoundation::CGRect? {
+    get
+  }
+}
+extension MerfolkCore::MermaidPressEvent {
+  public var location: CoreFoundation::CGPoint {
+    get
+  }
+  public var viewFrame: CoreFoundation::CGRect? {
     get
   }
 }

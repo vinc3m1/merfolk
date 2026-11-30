@@ -70,6 +70,36 @@ public final class MermaidUIView: UIView {
         }
     }
 
+    /// Called on the main thread when a tap hits no element (empty space, or farther than
+    /// ``tapTolerance`` from every element) while a diagram is shown. The event has the diagram and no
+    /// element. It waits for the double tap to fail exactly when ``onTap`` does (``zoom``'s `doubleTap`
+    /// with `.panAndZoom`). VoiceOver has no empty space to activate, so while this is set every element
+    /// carries a custom action that calls it (``MermaidStrings/backgroundTapAction``, "Open"), at the
+    /// view's centre.
+    public var onBackgroundTap: ((MermaidPressEvent) -> Void)? {
+        didSet {
+            // The SwiftUI view sets a new closure on every update: only a handler coming or going changes
+            // the elements' actions, which they read when VoiceOver asks.
+            guard (onBackgroundTap == nil) != (oldValue == nil), window != nil, UIAccessibility.isVoiceOverRunning else { return }
+            UIAccessibility.post(notification: .layoutChanged, argument: nil)
+        }
+    }
+
+    /// Called on the main thread when one finger stays down for the long-press duration without moving
+    /// further than the system allows, on an element (the event's) or on empty space (none); VoiceOver's
+    /// double-tap-and-hold makes one at the element's activation point. The rest of that touch is
+    /// neither a tap nor a pan, and the list around the view does not scroll.
+    ///
+    /// The view has a long-press recognizer only while this is set: with none, a long hold is a tap, and
+    /// a host's own long press (a cell's `UIContextMenuInteraction`, SwiftUI's `.contextMenu`) gets the
+    /// touch, as on any view. Never on a placeholder, or an error with no diagram.
+    public var onLongPress: ((MermaidPressEvent) -> Void)? {
+        didSet {
+            guard (onLongPress == nil) != (oldValue == nil) else { return }
+            diagramTransform.updateLongPress()
+        }
+    }
+
     /// Called on the main thread whenever ``state`` changes.
     public var onStateChange: ((MermaidState) -> Void)?
 
@@ -822,6 +852,9 @@ public final class MermaidUIView: UIView {
         (diagramTransform.tap, diagramTransform.doubleTap)
     }
 
+    /// The long-press recognizer, on the scroll view only while there is an ``onLongPress``, for tests.
+    package var longPressRecognizer: UILongPressGestureRecognizer { diagramTransform.longPress }
+
     /// The detail view is showing (the zoomed view is past its pixel budget), for tests.
     package var showsDetail: Bool { !diagramTransform.detailView.isHidden }
 
@@ -856,10 +889,40 @@ public final class MermaidUIView: UIView {
 
     // MARK: Taps
 
-    /// A tap at view point `point`, from the inner scroll view's tap gesture.
+    /// A tap at view point `point`, from the inner scroll view's tap gesture: on an element, ``onTap``;
+    /// elsewhere, ``onBackgroundTap``. Nothing with no diagram.
     func handleTap(at point: CGPoint) {
-        guard let element = element(at: point, tolerance: tapTolerance) else { return }
-        fireTap(element, at: point)
+        guard let d = diagram else { return }
+        if let element = element(at: point, tolerance: tapTolerance) {
+            fireTap(element, at: point)
+        } else {
+            onBackgroundTap?(pressEvent(d, nil, at: point))
+        }
+    }
+
+    /// A long press at view point `point`, from the inner scroll view's long-press gesture, on the element
+    /// there or on empty space.
+    func handleLongPress(at point: CGPoint) {
+        guard let d = diagram, let onLongPress else { return }
+        onLongPress(pressEvent(d, element(at: point, tolerance: tapTolerance), at: point))
+    }
+
+    /// A press at view point `point` on `element`, or on empty space (nil); nil for VoiceOver's, at the
+    /// element's centre, or the view's with none.
+    private func pressEvent(_ d: MermaidDiagram, _ element: MermaidElement?, at point: CGPoint?) -> MermaidPressEvent {
+        let frame = element.map { MermaidBounds(diagramFit()?.toView($0.frame) ?? $0.frame) }
+        if let point { return MermaidPressEvent(diagram: d, element: element, x: Double(point.x), y: Double(point.y), viewBounds: frame) }
+        if let frame {
+            return MermaidPressEvent(diagram: d, element: element, x: (frame.left + frame.right) / 2, y: (frame.top + frame.bottom) / 2, viewBounds: frame)
+        }
+        return MermaidPressEvent(diagram: d, element: nil, x: Double(bounds.midX), y: Double(bounds.midY), viewBounds: nil)
+    }
+
+    /// VoiceOver's action standing for a tap on empty space: ``onBackgroundTap`` at the view's centre.
+    func accessibilityBackgroundTap() -> Bool {
+        guard let d = diagram, let onBackgroundTap else { return false }
+        onBackgroundTap(pressEvent(d, nil, at: nil))
+        return true
     }
 
     /// The diagram settled at a new scale or scroll position.
@@ -1000,8 +1063,22 @@ public final class MermaidUIView: UIView {
         return true
     }
 
-    /// The VoiceOver actions on every element: "Zoom in" and "Zoom out" by 1.5 about the centre of
-    /// the view, within the pinch range, as on Android. Only when the gestures are `.panAndZoom`.
+    /// The VoiceOver actions on every element: the tap on empty space ("Open") while there is an
+    /// ``onBackgroundTap``, then the zoom actions.
+    fileprivate func customActions(for child: MermaidAccessibilityElement) -> [UIAccessibilityCustomAction]? {
+        var actions: [UIAccessibilityCustomAction] = []
+        if onBackgroundTap != nil && diagram != nil {
+            actions.append(
+                UIAccessibilityCustomAction(name: MermaidConfiguration.strings.backgroundTapAction) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.accessibilityBackgroundTap() ?? false }
+                })
+        }
+        actions += zoomActions(for: child) ?? []
+        return actions.isEmpty ? nil : actions
+    }
+
+    /// "Zoom in" and "Zoom out" by 1.5 about the centre of the view, within the pinch range, as on
+    /// Android. Only when the gestures are `.panAndZoom`.
     fileprivate func zoomActions(for child: MermaidAccessibilityElement) -> [UIAccessibilityCustomAction]? {
         guard zoom.zooms, diagram != nil else { return nil }
         let step = MermaidZoomLevels.accessibilityZoomStep
@@ -1038,7 +1115,7 @@ final class MermaidAccessibilityElement: UIAccessibilityElement {
     override func accessibilityActivate() -> Bool { activate?() ?? false }
 
     override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
-        get { owner?.zoomActions(for: self) }
+        get { owner?.customActions(for: self) }
         set {}
     }
 

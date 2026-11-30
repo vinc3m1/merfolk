@@ -78,6 +78,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     let detailView = DiagramLayerView()
     let tap = UITapGestureRecognizer()
     let doubleTap = UITapGestureRecognizer()
+    /// On the scroll view only while the owner has an `onLongPress` (``updateLongPress()``).
+    let longPress = UILongPressGestureRecognizer()
     private unowned let owner: MermaidUIView
     /// The owner while it is alive: UIKit calls the scroll view's delegate while the owner is being
     /// deallocated (the scroll view stops scrolling as it is removed), when `owner` must not be read.
@@ -136,6 +138,17 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         doubleTap.delegate = self
         s.addGestureRecognizer(tap)
         s.addGestureRecognizer(doubleTap)
+        longPress.addTarget(self, action: #selector(handleLongPress(_:)))
+        longPress.delegate = self
+    }
+
+    /// The long press is on the scroll view only while the owner listens for one (`onLongPress`). With
+    /// none, a long hold stays a tap, and a host's own long press (a cell's context menu) gets the touch.
+    func updateLongPress() {
+        let listens = owner.onLongPress != nil
+        let attached = longPress.view != nil
+        if listens && !attached { scrollView.addGestureRecognizer(longPress) }
+        if !listens && attached { scrollView.removeGestureRecognizer(longPress) }
     }
 
     // MARK: Set-up
@@ -511,6 +524,14 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         owner.handleTap(at: recognizer.location(in: owner))
     }
 
+    /// Fires once, when the press is recognized; while it goes on, the pans and the tap cannot begin, so
+    /// the rest of the touch neither pans the diagram nor scrolls the list.
+    @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard liveOwner != nil else { return }
+        guard recognizer.state == .began else { return }
+        owner.handleLongPress(at: recognizer.location(in: owner))
+    }
+
     /// Fit, readable, zoomed, then back to fit; the tapped point stays under the finger.
     @objc private func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
         guard liveOwner != nil else { return }
@@ -523,6 +544,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
         guard liveOwner != nil else { return false }
+        // A tap is no tap once it was a long press; a finger lifted early fails the long press at once,
+        // so this adds no wait.
+        if recognizer === tap && other === longPress { return true }
         // A single tap waits for a possible second one only when double-tap zooms, as in Photos.
         return recognizer === tap && other === doubleTap && owner.zoom.doubleTapZooms
     }
@@ -530,6 +554,15 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
         guard liveOwner != nil else { return false }
         if recognizer === doubleTap { return owner.zoom.doubleTapZooms && levels != nil }
+        // Only on a diagram: never on a placeholder or an error.
+        if recognizer === longPress { return owner.onLongPress != nil && owner.diagram != nil }
+        return true
+    }
+
+    func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard liveOwner != nil else { return false }
+        // The second press of a double tap is the double tap's, held or not, as on Android.
+        if recognizer === longPress { return touch.tapCount < 2 || !owner.zoom.doubleTapZooms }
         return true
     }
 

@@ -14,6 +14,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.MermaidAccessibility
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElement
@@ -1155,6 +1156,39 @@ class MermaidViewContentTest {
     }
 
     private fun AccessibilityNodeInfo.has(action: Int): Boolean = actionList.any { it.id == action }
+
+    @Test
+    fun withTheSummaryTheViewIsOneStopWithItsActionsAndNoElementNodes() {
+        val view = view()
+        view.accessibility = MermaidAccessibility.SUMMARY
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        val heard = Heard(view, clicks = false, longClicks = false)
+        val host = hostNode(view)
+        assertEquals("no element nodes", 0, host.childCount)
+        assertTrue("TalkBack stops on the view itself", host.isScreenReaderFocusable)
+        assertEquals(d.contentDescription, host.contentDescription.toString())
+        assertEquals("Open", host.actionList.single { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label)
+        assertTrue(host.has(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        assertTrue(host.actionList.any { it.label == "Zoom in" } && host.actionList.any { it.label == "Zoom out" })
+        // Its actions are the open and the long press.
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+        assertEquals(listOf("background", "long press empty"), heard.all)
+        // The mode holds through new content and a reused row.
+        view.setSource(unique("sequenceDiagram\n  A->>B: hi\n"))
+        ready(view)
+        assertEquals(0, hostNode(view).childCount)
+        assertTrue(hostNode(view).isScreenReaderFocusable)
+        view.clear()
+        view.setSource(unique(goodA))
+        ready(view)
+        assertEquals(0, hostNode(view).childCount)
+        // Back to the elements: one node each, and the view no stop of its own.
+        view.accessibility = MermaidAccessibility.ELEMENTS
+        assertEquals(view.diagram!!.elements.size, accessibilityChildren(view))
+        assertFalse(hostNode(view).isScreenReaderFocusable)
+    }
 
     @Test
     fun theViewsOwnNodeOffersAClickAndALongClickOnlyWhileSomethingListens() {

@@ -225,6 +225,7 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun diagramFit ()Lcom/makeramen/merfolk/android/DiagramFit;
 	public fun dispatchKeyEvent (Landroid/view/KeyEvent;)Z
 	public fun draw (Landroid/graphics/Canvas;)V
+	public final fun getAccessibility ()Lcom/makeramen/merfolk/core/MermaidAccessibility;
 	public final fun getContentId ()Ljava/lang/Object;
 	public final fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
 	public final fun getDrawCount ()I
@@ -253,6 +254,7 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun resetZoom (Z)V
 	public static synthetic fun resetZoom$default (Lcom/makeramen/merfolk/android/MermaidView;ZILjava/lang/Object;)V
 	public final fun restoreViewport (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)V
+	public final fun setAccessibility (Lcom/makeramen/merfolk/core/MermaidAccessibility;)V
 	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
 	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)V
 	public static synthetic fun setDiagram$default (Lcom/makeramen/merfolk/android/MermaidView;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;ILjava/lang/Object;)V

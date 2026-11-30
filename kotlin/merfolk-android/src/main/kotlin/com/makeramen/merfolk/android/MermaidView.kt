@@ -42,6 +42,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidAccessibility
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElement
@@ -137,7 +138,7 @@ public class MermaidView @JvmOverloads constructor(
             updateZoomActions()
             requestLayout()
             invalidate()
-            accessibility.invalidateRoot()
+            touchHelper.invalidateRoot()
         }
 
     /**
@@ -154,13 +155,31 @@ public class MermaidView @JvmOverloads constructor(
             if (adaptationChanged) restartRender() else submit()
         }
 
+    /**
+     * How TalkBack meets the diagram: [MermaidAccessibility.ELEMENTS] (the default) makes every element
+     * a stop of its own; [MermaidAccessibility.SUMMARY] makes the view one stop, read as its summary,
+     * with the click "Open" while there is an [onBackgroundTap] (or a click listener), the long click
+     * while one is listened for, the zoom actions while the gestures zoom and the scroll actions, and no
+     * element nodes: for list rows, so a long chat is not a swipe through every node. A change re-reads
+     * the node tree; it never renders.
+     */
+    public var accessibility: MermaidAccessibility = MermaidAccessibility.ELEMENTS
+        set(value) {
+            if (field == value) return
+            field = value
+            touchHelper.invalidateRoot()
+        }
+
+    /** True while the view is one screen-reader stop with no element nodes. */
+    private val isSummary: Boolean get() = accessibility == MermaidAccessibility.SUMMARY
+
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
     public var onTap: ((MermaidTapEvent) -> Unit)? = null
         set(value) {
             val clickable = (field != null) != (value != null)
             field = value
             // Elements are clickable through accessibility only while there is a handler.
-            if (clickable) accessibility.invalidateRoot()
+            if (clickable) touchHelper.invalidateRoot()
         }
 
     /**
@@ -179,7 +198,7 @@ public class MermaidView @JvmOverloads constructor(
             val changed = (field != null) != (value != null)
             field = value
             // The view itself is clickable through accessibility only while something listens.
-            if (changed) accessibility.invalidateRoot()
+            if (changed) touchHelper.invalidateRoot()
         }
 
     /**
@@ -201,7 +220,7 @@ public class MermaidView @JvmOverloads constructor(
             if (changed) {
                 updateLongPress()
                 // The view and its elements are long-clickable through accessibility only while something listens.
-                accessibility.invalidateRoot()
+                touchHelper.invalidateRoot()
             }
         }
 
@@ -279,7 +298,7 @@ public class MermaidView @JvmOverloads constructor(
     /** True inside [onMeasure], which measures with the new state itself. */
     private var measuring = false
 
-    private val accessibility = AccessibilityHelper()
+    private val touchHelper = AccessibilityHelper()
 
     /** The default error message, laid out for the failure on screen; [drawError] checks its colour, size and width. */
     private var errorLayout: StaticLayout? = null
@@ -341,7 +360,7 @@ public class MermaidView @JvmOverloads constructor(
     internal val drawnOps: Int get() = renderer.lastDrawnOps
 
     init {
-        ViewCompat.setAccessibilityDelegate(this, accessibility)
+        ViewCompat.setAccessibilityDelegate(this, touchHelper)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         contentDescription = null
         updateDetectors()
@@ -359,7 +378,7 @@ public class MermaidView @JvmOverloads constructor(
         super.setLongClickable(longClickable)
         if (!constructed) return
         updateLongPress()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
     }
 
     /** True while a long press is listened for: [onLongPress], or a long-clickable view. */
@@ -492,7 +511,7 @@ public class MermaidView @JvmOverloads constructor(
         stopMotion()
         if (v.zoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)) {
             invalidate()
-            accessibility.invalidateRoot()
+            touchHelper.invalidateRoot()
             settle()
         }
     }
@@ -514,7 +533,7 @@ public class MermaidView @JvmOverloads constructor(
         restoredTo = null
         transform.reset()
         invalidate()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
         settle()
     }
 
@@ -612,7 +631,7 @@ public class MermaidView @JvmOverloads constructor(
         stopMotion()
         if (syncViewport() == null) return
         invalidate()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
         settle()
     }
 
@@ -657,7 +676,7 @@ public class MermaidView @JvmOverloads constructor(
         // Checked against the content when it is put back (the host may set the source later).
         pendingRestore = SavedZoom(snapshot, content)
         invalidate()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
     }
 
     /**
@@ -705,7 +724,7 @@ public class MermaidView @JvmOverloads constructor(
         if (d != null && d !== oldDiagram) post { diagramPlaced() }
         if (sizeChanged && !measuring) requestRemeasure()
         invalidate()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
         if (measuring) {
             // Not from inside a measure pass: the host hears of it once the pass is over, if it is
             // still the state then (a later one reports itself).
@@ -1317,7 +1336,7 @@ public class MermaidView @JvmOverloads constructor(
             glowing = glowing || !edge.isFinished
         }
         if (glowing) postInvalidateOnAnimation()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
         settle()
     }
 
@@ -1362,7 +1381,7 @@ public class MermaidView @JvmOverloads constructor(
             if (v.scrollY >= v.maxScrollY && oldY < v.maxScrollY) edgeBottom.onAbsorb(velocity)
         }
         if (scroller.isFinished) {
-            accessibility.invalidateRoot()
+            touchHelper.invalidateRoot()
             settle()
         }
         postInvalidateOnAnimation()
@@ -1400,7 +1419,7 @@ public class MermaidView @JvmOverloads constructor(
             }
 
             override fun onAnimationEnd(animation: Animator) {
-                accessibility.invalidateRoot()
+                touchHelper.invalidateRoot()
                 if (!cancelled && then != null) then() else settle()
             }
         })
@@ -1497,7 +1516,7 @@ public class MermaidView @JvmOverloads constructor(
         val used = v.panBy(dx, dy)
         if (used[0] == 0.0 && used[1] == 0.0) return false
         invalidate()
-        accessibility.invalidateRoot()
+        touchHelper.invalidateRoot()
         sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED)
         settle()
         return true
@@ -1566,7 +1585,7 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         override fun onScaleEnd(detector: ScaleGestureDetector) {
-            accessibility.invalidateRoot()
+            touchHelper.invalidateRoot()
             settle()
         }
     }
@@ -1650,14 +1669,14 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+        touchHelper.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        accessibility.dispatchKeyEvent(event) || super.dispatchKeyEvent(event)
+        touchHelper.dispatchKeyEvent(event) || super.dispatchKeyEvent(event)
 
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
-        accessibility.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        touchHelper.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
     }
 
     /** Pans so element [id] is on screen; for accessibility and keyboard focus, whatever the gestures. */
@@ -1667,24 +1686,31 @@ public class MermaidView @JvmOverloads constructor(
         val b = element.bounds
         if (v.reveal(b.left, b.top, b.width, b.height)) {
             invalidate()
-            accessibility.invalidateVirtualView(id)
+            touchHelper.invalidateVirtualView(id)
         }
     }
 
-    /** One virtual view per element of the scene's table, in reading order. */
+    /**
+     * One virtual view per element of the scene's table, in reading order; none with
+     * [MermaidAccessibility.SUMMARY], where the view's own node is the one stop.
+     */
     private inner class AccessibilityHelper : ExploreByTouchHelper(this@MermaidView) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
+            if (isSummary) return INVALID_ID
             val d = diagram ?: return INVALID_ID
             val element = elementAt(d, x, y, 0f) ?: return INVALID_ID
             return d.elements.indexOf(element)
         }
 
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
+            if (isSummary) return
             val d = diagram ?: return
             for (i in d.elements.indices) virtualViewIds.add(i)
         }
 
         override fun onPopulateNodeForHost(node: AccessibilityNodeInfoCompat) {
+            // One stop: TalkBack stops on the view, read as its summary, even with nothing to click.
+            if (isSummary && diagram != null) node.isScreenReaderFocusable = true
             // Scrollable whatever the gestures: a screen reader reaches all of an overflowing diagram.
             val v = syncViewport() ?: return
             node.isScrollable = v.overflowsHorizontally || v.overflowsVertically

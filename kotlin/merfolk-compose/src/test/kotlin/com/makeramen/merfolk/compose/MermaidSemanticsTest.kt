@@ -10,6 +10,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -17,6 +19,8 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import com.makeramen.merfolk.android.MermaidConfiguration
+import com.makeramen.merfolk.android.contentDescription
+import com.makeramen.merfolk.core.MermaidAccessibility
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidGestures
@@ -226,6 +230,47 @@ class MermaidSemanticsTest {
         diagram.performTouchInput { longClick(ship) }
         compose.waitForIdle()
         assertEquals(listOf("long press node:B"), heard)
+    }
+
+    @Test
+    fun withTheSummaryTheDiagramIsOneMergedNodeWithItsActionsAndNoElementNodes() {
+        var accessibility by mutableStateOf(MermaidAccessibility.SUMMARY)
+        var ready: MermaidState.Ready? = null
+        val heard = ArrayList<String>()
+        compose.setContent {
+            Mermaid(
+                "flowchart TD\n  A[Build] --> B[Ship]\n",
+                Modifier.fillMaxWidth().testTag("diagram"),
+                accessibility = accessibility,
+                onTap = { heard.add("tap ${it.id}") },
+                onBackgroundTap = { heard.add("open") },
+                onLongPress = { heard.add("long press ${it.element?.id}") },
+                onStateChange = { if (it is MermaidState.Ready) ready = it },
+            )
+        }
+        compose.waitUntil(timeoutMillis = 20_000) { ready != null }
+        compose.waitForIdle()
+        val summary = assertNotNullAnd(ready).diagram.contentDescription
+        // No element nodes, even unmerged.
+        compose.onAllNodesWithContentDescription("Build, node", useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Build to Ship, connection", useUnmergedTree = true).assertCountEquals(0)
+        val diagram = compose.onNodeWithTag("diagram", useUnmergedTree = true).onChild()
+        val node = diagram.fetchSemanticsNode()
+        assertTrue("one stop: its node merges", node.config.isMergingSemanticsOfDescendants)
+        assertTrue(node.children.isEmpty())
+        assertEquals(listOf(summary), node.config[SemanticsProperties.ContentDescription])
+        assertEquals("Open", node.config[SemanticsActions.OnClick].label)
+        assertNotNull(node.config.getOrNull(SemanticsActions.OnLongClick))
+        assertEquals(listOf("Zoom in", "Zoom out"), node.config[SemanticsActions.CustomActions].map { it.label })
+        diagram.performSemanticsAction(SemanticsActions.OnClick)
+        diagram.performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.runOnIdle { assertEquals(listOf("open", "long press null"), heard) }
+        // Back to the elements: one node each, in a traversal group.
+        compose.runOnIdle { accessibility = MermaidAccessibility.ELEMENTS }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Build, node").assertExists()
+        val group = compose.onNodeWithTag("diagram", useUnmergedTree = true).onChild().fetchSemanticsNode()
+        assertTrue(!group.config.isMergingSemanticsOfDescendants && group.config.getOrNull(SemanticsProperties.IsTraversalGroup) == true)
     }
 
     @Test

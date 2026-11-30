@@ -71,6 +71,14 @@ class MermaidStyleTest {
     }
 
     @Test
+    fun theAccessibilityModes() {
+        assertEquals(listOf("elements", "summary"), listOf(MermaidAccessibility.ELEMENTS, MermaidAccessibility.SUMMARY).map { it.id })
+        assertEquals("summary", MermaidAccessibility.SUMMARY.toString())
+        assertNotEquals(MermaidAccessibility.ELEMENTS, MermaidAccessibility.SUMMARY)
+        assertEquals(MermaidAccessibility.SUMMARY.hashCode(), "summary".hashCode())
+    }
+
+    @Test
     fun theZoomPresetsAndTheGestures() {
         assertEquals(MermaidZoom(), MermaidZoom.INLINE)
         assertEquals(MermaidZoom(MermaidFit.READABLE, 11.0, MermaidGestures.PAN_AND_ZOOM, MermaidPan.ONE_FINGER, true, 4.0), MermaidZoom.INLINE)

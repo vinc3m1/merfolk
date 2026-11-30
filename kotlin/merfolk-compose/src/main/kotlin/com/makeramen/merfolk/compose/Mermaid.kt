@@ -84,6 +84,7 @@ import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
 import com.makeramen.merfolk.android.contentDescription
 import com.makeramen.merfolk.android.target
 import com.makeramen.merfolk.core.MerfolkPreview
+import com.makeramen.merfolk.core.MermaidAccessibility
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColor
 import com.makeramen.merfolk.core.MermaidColorScheme
@@ -130,6 +131,10 @@ import com.makeramen.merfolk.core.MermaidZoom
  *   source asks, and the clock a Gantt chart's today line marks ([MermaidOptions.now]; null, the
  *   default, for none: merfolk never reads the clock). The width is read inside [modifier], so
  *   padding there is left out of it.
+ * @param accessibility how TalkBack meets the diagram: [MermaidAccessibility.ELEMENTS] (the default)
+ *   makes every element a stop of its own; [MermaidAccessibility.SUMMARY] makes the diagram one stop,
+ *   read as its summary, with [onBackgroundTap]'s click "Open", [onLongPress]'s long click, the zoom
+ *   actions and the scroll actions, and no element nodes: for list rows.
  * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
  *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
  *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
@@ -155,6 +160,7 @@ public fun Mermaid(
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom.INLINE,
     options: MermaidOptions = MermaidOptions(),
+    accessibility: MermaidAccessibility = MermaidAccessibility.ELEMENTS,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onBackgroundTap: ((MermaidPressEvent) -> Unit)? = null,
@@ -175,7 +181,7 @@ public fun Mermaid(
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
         // New content starts a fresh zoom and pan, as `MermaidView.setSource` does.
         SideEffect { viewportState.onSource(source, contentId) }
-        MermaidContent(state, Modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
+        MermaidContent(state, Modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
     }
 }
 
@@ -190,7 +196,7 @@ public fun Mermaid(
  *
  * A diagram from other content (another render, or another source's stream) starts at the initial
  * fit, unless a restore is waiting ([MermaidViewportState.restore]); the diagrams one streamed source
- * gives as it grows keep the zoom, as `Mermaid(source)` does.
+ * gives as it grows keep the zoom, as `Mermaid(source)` does. [accessibility] as for `Mermaid(source)`.
  */
 @Composable
 public fun Mermaid(
@@ -198,6 +204,7 @@ public fun Mermaid(
     modifier: Modifier = Modifier,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom.INLINE,
+    accessibility: MermaidAccessibility = MermaidAccessibility.ELEMENTS,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onBackgroundTap: ((MermaidPressEvent) -> Unit)? = null,
@@ -209,7 +216,7 @@ public fun Mermaid(
     // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
     val diagram = state.diagram
     SideEffect { if (diagram != null) viewportState.onDiagram(diagram) }
-    MermaidContent(state, modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
+    MermaidContent(state, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
 }
 
 @Composable
@@ -218,6 +225,7 @@ private fun MermaidContent(
     modifier: Modifier,
     style: MermaidStyle,
     zoom: MermaidZoom,
+    accessibility: MermaidAccessibility,
     viewportState: MermaidViewportState,
     onTap: ((MermaidTapEvent) -> Unit)?,
     onBackgroundTap: ((MermaidPressEvent) -> Unit)?,
@@ -228,11 +236,11 @@ private fun MermaidContent(
 ) {
     // Taps and long presses only on a diagram: never on the placeholder, or an error with none.
     when (state) {
-        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
+        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
         is MermaidState.Failed -> {
             val lastGood = state.lastGood
             if (lastGood != null) {
-                MermaidDiagramContent(lastGood, modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
+                MermaidDiagramContent(lastGood, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
             } else {
                 Box(modifier) { error(state.failure) }
             }
@@ -389,6 +397,7 @@ private fun MermaidDiagramContent(
     modifier: Modifier,
     style: MermaidStyle,
     zoom: MermaidZoom,
+    accessibility: MermaidAccessibility,
     holder: MermaidViewportState,
     onTap: ((MermaidTapEvent) -> Unit)?,
     onBackgroundTap: ((MermaidPressEvent) -> Unit)?,
@@ -480,11 +489,13 @@ private fun MermaidDiagramContent(
         used
     }
 
+    // One stop: the diagram's own node, merged, with no element children.
+    val summary = accessibility == MermaidAccessibility.SUMMARY
     Layout(
         content = {
             // Invisible semantics children, one per element, in reading order.
             val strings = MermaidConfiguration.strings
-            for (element in diagram.elements) {
+            if (!summary) for (element in diagram.elements) {
                 Box(
                     Modifier.semantics {
                         // Compose has no role description, so the role (or `link`) follows the label:
@@ -510,12 +521,12 @@ private fun MermaidDiagramContent(
             }
         },
         modifier = modifier
-            .semantics {
-                isTraversalGroup = true
+            .semantics(mergeDescendants = summary) {
+                if (!summary) isTraversalGroup = true
                 contentDescription = diagram.contentDescription
                 // A tap on empty space and a long press, only while something listens: TalkBack's
-                // double tap and double-tap-and-hold on the diagram itself. The element children stay
-                // focusable leaves of their own, so TalkBack still reaches each one.
+                // double tap and double-tap-and-hold on the diagram itself. With the elements, the
+                // element children stay focusable leaves of their own, so TalkBack still reaches each one.
                 if (onBackgroundTap != null) {
                     onClick(label = MermaidConfiguration.strings.backgroundTapAction) {
                         fireBackgroundTap(null)
@@ -653,7 +664,7 @@ private fun MermaidDiagramContent(
         val elements = diagram.elements
         // Clipped to the view, and each side to what Constraints can hold in both (2^15 px), so neither
         // a zoomed-in element nor one of a very tall diagram asks for more.
-        val boxes = Array(elements.size) { fit.accessibilityBox(elements[it], MIN_A11Y_SIZE_DP, width, height) }
+        val boxes = Array(measurables.size) { fit.accessibilityBox(elements[it], MIN_A11Y_SIZE_DP, width, height) }
         val placeables = measurables.mapIndexed { i, measurable ->
             val b = boxes[i]
             measurable.measure(Constraints.fixed((b[2] - b[0]).coerceAtMost(MAX_SEMANTICS_PX), (b[3] - b[1]).coerceAtMost(MAX_SEMANTICS_PX)))

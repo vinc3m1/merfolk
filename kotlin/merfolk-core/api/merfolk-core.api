@@ -1353,6 +1353,19 @@ public abstract interface annotation class com/makeramen/merfolk/core/MerfolkInt
 public abstract interface annotation class com/makeramen/merfolk/core/MerfolkPreview : java/lang/annotation/Annotation {
 }
 
+public final class com/makeramen/merfolk/core/MermaidAccessibility {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidAccessibility$Companion;
+	public static final field ELEMENTS Lcom/makeramen/merfolk/core/MermaidAccessibility;
+	public static final field SUMMARY Lcom/makeramen/merfolk/core/MermaidAccessibility;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidAccessibility$Companion {
+}
+
 public final class com/makeramen/merfolk/core/MermaidAdaptation {
 	public static final field ADAPTIVE Lcom/makeramen/merfolk/core/MermaidAdaptation;
 	public static final field AS_AUTHORED Lcom/makeramen/merfolk/core/MermaidAdaptation;

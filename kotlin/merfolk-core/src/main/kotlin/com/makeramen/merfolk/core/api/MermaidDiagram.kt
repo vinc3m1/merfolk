@@ -283,18 +283,21 @@ public class MermaidDiagram @MerfolkInternal public constructor(
      */
     public fun accessibilityLabel(strings: MermaidStrings): String = scene.accessibilityTitle ?: strings.summary(summary)
 
-    // The palettes for the last style colours and source-theme choice drawn with (theming doc, section 4).
-    private var paletteKey: Any? = null
-    private var paletteCache: Array<Palette>? = null
+    // The palettes for the last style colours and source-theme choice drawn with (theming doc, section 4),
+    // with their key in one immutable holder: a draw on any thread reads and writes the pair as one
+    // reference, so two threads drawing with different colours never see one's key with the other's palettes.
+    @Volatile
+    private var paletteCache: CachedPalettes? = null
 
-    /** The palettes for host [key] colours over this diagram's source `themeVariables`, cached for the last style. */
+    private class CachedPalettes(val key: Any, val palettes: Array<Palette>)
+
+    /** The palettes for host [key] colours over this diagram's source `themeVariables`, cached for the last style. Any thread. */
     @MerfolkInternal
     public fun palettes(key: Any, resolve: () -> Array<Palette>): Array<Palette> {
         val cached = paletteCache
-        if (cached != null && paletteKey == key) return cached
+        if (cached != null && cached.key == key) return cached.palettes
         val fresh = resolve()
-        paletteKey = key
-        paletteCache = fresh
+        paletteCache = CachedPalettes(key, fresh)
         return fresh
     }
 

@@ -7,13 +7,16 @@ import android.graphics.Typeface
 import androidx.test.core.app.ApplicationProvider
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.MermaidColor
 import com.makeramen.merfolk.core.MermaidContrast
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidFont
 import com.makeramen.merfolk.core.MermaidSourceStyles
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.TextRequest
+import com.makeramen.merfolk.core.Tokens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -25,6 +28,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 /**
  * Host styling in the Android views (docs/design/2026-11-30-host-styling.md): the source policy is a
@@ -91,6 +97,36 @@ class HostStylingTest {
         assertFalse(MermaidStyle().isHighContrast(context))
         assertTrue(MermaidStyle(contrast = MermaidContrast.HIGH).isHighContrast(context))
         assertFalse(MermaidStyle(contrast = MermaidContrast.STANDARD).isHighContrast(context))
+    }
+
+    @Test
+    fun drawsOnManyThreadsWithTwoStylesEachGetTheirStylesPalette() {
+        // `draw` is for any thread, and every draw reads the diagram's cache of the last style's
+        // palettes: two threads drawing with different host colours must never get each other's.
+        // A race, so not certain to show in one run: four threads, two styles, each read checked, for
+        // up to a second (before the cache was one reference it failed in most runs).
+        val d = diagram(MermaidStyle())
+        val styles = listOf(0xff111111.toInt(), 0xff222222.toInt()).map { MermaidStyle(colors = mapOf(MermaidToken.NODE_BORDER to MermaidColor(it))) }
+        val expected = styles.map { it.palette(false).color(Tokens.NODE_BORDER) }
+        assertNotEquals(expected[0], expected[1])
+        val wrong = AtomicReference<String?>(null)
+        val start = CountDownLatch(1)
+        val until = System.nanoTime() + 1_000_000_000L
+        val threads = (0 until 4).map { t ->
+            thread {
+                val style = styles[t % 2]
+                start.await()
+                var i = 0
+                while (wrong.get() == null && System.nanoTime() < until) {
+                    val got = style.palette(i % 2 == 1, d).color(Tokens.NODE_BORDER)
+                    if (got != expected[t % 2]) wrong.compareAndSet(null, "thread $t, read $i: $got, not ${expected[t % 2]}")
+                    i++
+                }
+            }
+        }
+        start.countDown()
+        threads.forEach { it.join() }
+        assertEquals(null, wrong.get())
     }
 
     @Test

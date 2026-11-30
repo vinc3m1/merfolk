@@ -17,15 +17,16 @@ package com.makeramen.merfolk.core
 // `title`, `accTitle` and `accDescr` statements and sections (`"label" : value`), each statement
 // followed by a line break. A statement may follow `pie` on its line (`pie title Pets`).
 //
-// Every rule runs in linear time: the patterns that look ahead (a string's closing quote, an
-// accessibility block's `}`, a YAML block's closing `---`, a directive's `}%%`) remember where a search
-// failed, so a later attempt in the same stretch fails at once.
+// The common terminals (white space, the line break, ACC_DESCR, ACC_TITLE, TITLE, STRING and the
+// hidden rules) are LangiumTerminals'; only NUMBER_PIE is the pie grammar's own. An `accDescr {` with
+// no `}` yet does not hold back what follows it here, as it does in packet and architecture.
 
 internal class PieParser(private val ctx: ParseContext) {
     // Mermaid's cleanupText rewrites `="…"` inside HTML tags as `='…'` before anything else; the
     // rewrite keeps every offset, so the lexer reads this copy and ranges stay the text's.
     private val text: String = MermaidLexing.attributeQuotes(ctx.text)
     private val n = text.length
+    private val t = LangiumTerminals(text, ctx.virtualNewline, holdAtOpenDescription = false)
 
     // The current token.
     private var kind = EOF
@@ -38,22 +39,8 @@ internal class PieParser(private val ctx: ParseContext) {
     /** End of the token before the current one. */
     private var prevEnd = 0
 
-    /** Why the current error token failed: [PLAIN], or an unterminated construct. */
-    private var errorWhy = PLAIN
-
-    // Failed look-ahead searches: from these positions on, the search cannot succeed.
-    private var stringFailFrom = intArrayOf(-1, -1)
-    private var stringFailAt = intArrayOf(-1, -1)
-    private val lastBrace: Int = text.lastIndexOf('}')
-    private var yamlNoCloseFrom = -1
-    private var directiveNoCloseFrom = -1
-
-    /**
-     * Where a `%%{` that is not (yet) a directive, or an opening `---` line with no closing one,
-     * starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules would take everything up to a `}%%`
-     * or `---` written later, so no statement after it is complete.
-     */
-    private var heldFrom = -1
+    /** Why the current error token failed: [LangiumTerminals.PLAIN], or an unterminated construct. */
+    private var errorWhy = LangiumTerminals.PLAIN
 
     // The database, as PieDB keeps it.
     private val labels = ArrayList<String>()
@@ -86,7 +73,7 @@ internal class PieParser(private val ctx: ParseContext) {
                 }
             }
         }
-        ctx.holdFrom(heldFrom)
+        ctx.holdFrom(t.heldFrom)
         if (ctx.rejected) return ctx.result(null)
         return ctx.result(model(reader, section))
     }
@@ -122,9 +109,9 @@ internal class PieParser(private val ctx: ParseContext) {
         val s = tokStart
         val k = kind
         val value = when (k) {
-            TITLE -> titleValue(tokStart, tokEnd)
-            ACC_TITLE -> MermaidLexing.accTitle(accTitleValue(tokStart, tokEnd))
-            else -> MermaidLexing.accDescription(accDescrValue(tokStart, tokEnd))
+            TITLE -> t.titleValue(tokStart, tokEnd)
+            ACC_TITLE -> t.accTitleValue(tokStart, tokEnd)
+            else -> t.accDescrValue(tokStart, tokEnd)
         }
         advance()
         val what = when (k) {
@@ -145,7 +132,7 @@ internal class PieParser(private val ctx: ParseContext) {
     /** `"label" : value`, then a line break. */
     private fun section() {
         val s = tokStart
-        val label = stringValue(tokStart, tokEnd)
+        val label = t.stringValue(tokStart, tokEnd)
         advance()
         if (kind != COLON) {
             problem("Expected ':' after the label, found ${describe()}")
@@ -226,7 +213,7 @@ internal class PieParser(private val ctx: ParseContext) {
 
     /** A statement span, held incomplete after a `%%{` that is not a directive yet. */
     private fun addStatement(s: Int, e: Int, statementKind: StatementKind, complete: Boolean) {
-        ctx.addStatement(s, e, statementKind, complete && (heldFrom < 0 || e <= heldFrom))
+        ctx.addStatement(s, e, statementKind, complete && (t.heldFrom < 0 || e <= t.heldFrom))
     }
 
     // ---- Problems ----
@@ -235,9 +222,11 @@ internal class PieParser(private val ctx: ParseContext) {
     private fun problem(message: String) {
         if (kind == ERROR) {
             when (errorWhy) {
-                UNCLOSED_DOUBLE -> ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with '\"'", tokStart, tokStart + 1)
-                UNCLOSED_SINGLE -> ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with \"'\"", tokStart, tokStart + 1)
-                UNCLOSED_DESCRIPTION ->
+                LangiumTerminals.UNCLOSED_DOUBLE ->
+                    ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with '\"'", tokStart, tokStart + 1)
+                LangiumTerminals.UNCLOSED_SINGLE ->
+                    ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with \"'\"", tokStart, tokStart + 1)
+                LangiumTerminals.UNCLOSED_DESCRIPTION ->
                     ctx.problem(DiagnosticCode.UNTERMINATED, "An accessibility description is not closed with '}'", tokStart, tokEnd)
                 else -> ctx.problem(DiagnosticCode.UNRECOGNIZED_TEXT, "Unrecognized text ${describe()}", tokStart, tokEnd)
             }
@@ -255,7 +244,7 @@ internal class PieParser(private val ctx: ParseContext) {
         if (ctx.stopped) return
         var cutShort = false
         while (kind != NEWLINE && kind != EOF) {
-            if (kind == ERROR && errorWhy != PLAIN) cutShort = true
+            if (kind == ERROR && errorWhy != LangiumTerminals.PLAIN) cutShort = true
             advance()
         }
         if (kind == NEWLINE) {
@@ -272,55 +261,6 @@ internal class PieParser(private val ctx: ParseContext) {
         NEWLINE -> "a line break"
         EOF -> "the end of the input"
         else -> "'" + ctx.quote(text.substring(tokStart, tokEnd)) + "'"
-    }
-
-    // ---- Values ----
-
-    /** Langium's STRING conversion: the quotes off, `\b`, `\f`, `\n`, `\r`, `\t`, `\v`, `\0` decoded, any other `\c` as `c`. */
-    private fun stringValue(s: Int, e: Int): String {
-        val out = StringBuilder(e - s)
-        var i = s + 1
-        while (i < e - 1) {
-            val c = text[i]
-            if (c == '\\' && i + 1 < e - 1) {
-                i++
-                out.append(
-                    when (val d = text[i]) {
-                        'b' -> '\b'
-                        'f' -> '\u000C'
-                        'n' -> '\n'
-                        'r' -> '\r'
-                        't' -> '\t'
-                        'v' -> '\u000B'
-                        '0' -> '\u0000'
-                        else -> d
-                    },
-                )
-            } else {
-                out.append(c)
-            }
-            i++
-        }
-        return out.toString()
-    }
-
-    /** TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space. */
-    private fun titleValue(s: Int, e: Int): String = LangiumTerminals.single(text.substring(s + TITLE_WORD.length, e))
-
-    /** ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as [titleValue]. */
-    private fun accTitleValue(s: Int, e: Int): String {
-        var i = s + ACC_TITLE_WORD.length
-        while (text[i] != ':') i++
-        return LangiumTerminals.single(text.substring(i + 1, e))
-    }
-
-    /** ACC_DESCR's value: a line as [titleValue]; a block with Mermaid's line clean-ups. */
-    private fun accDescrValue(s: Int, e: Int): String {
-        var i = s + ACC_DESCR_WORD.length
-        while (text[i] == ' ' || text[i] == '\t') i++
-        if (text[i] == ':') return LangiumTerminals.single(text.substring(i + 1, e))
-        while (text[i] != '{') i++
-        return LangiumTerminals.block(text.substring(i + 1, e - 1))
     }
 
     private fun model(reader: ConfigReader?, section: PieConfigSection): PieModel {
@@ -347,23 +287,23 @@ internal class PieParser(private val ctx: ParseContext) {
                 tokEnd = n
                 return
             }
-            val e = match(pos)
-            if (e >= 0) {
+            val m = match(pos)
+            if (m.matched) {
                 if (matched == HIDDEN) {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             val s = pos
-            errorWhy = failure
+            errorWhy = m.failure
             var p = pos + 1
-            while (p < n && match(p) < 0) p++
+            while (p < n && !match(p).matched) p++
             kind = ERROR
             tokStart = s
             tokEnd = p
@@ -375,101 +315,83 @@ internal class PieParser(private val ctx: ParseContext) {
     /** What [match] matched: a token kind or [HIDDEN]. */
     private var matched = EOF
 
-    /** Why [match] failed at its position: [PLAIN], or the construct that is not closed. */
-    private var failure = PLAIN
-
-    /** The end of the first rule that matches at [p] (its kind in [matched]), or -1. */
-    private fun match(p: Int): Int {
-        failure = PLAIN
+    /**
+     * The end of the first rule that matches at [p] (its kind in [matched]), or why none does: the
+     * reason of the last matcher tried that gave one (LangiumTerminals' rule).
+     */
+    private fun match(p: Int): TerminalMatch {
+        var failed = TerminalMatch.NO_MATCH
         val c = text[p]
         if (c == ' ' || c == '\t') {
-            var e = p + 1
-            while (e < n && (text[e] == ' ' || text[e] == '\t')) e++
             matched = HIDDEN
-            return e
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if (c == '\n') {
             matched = NEWLINE
-            return p + 1
+            return TerminalMatch(t.newlineEnd(p))
         }
-        if (c == 's' && keywordAt(SHOW_DATA_WORD, p)) {
+        if (c == 's' && t.keywordAt(SHOW_DATA_WORD, p)) {
             matched = SHOW_DATA
-            return p + SHOW_DATA_WORD.length
+            return TerminalMatch(p + SHOW_DATA_WORD.length)
         }
-        if (c == 'p' && keywordAt(PIE_WORD, p)) {
+        if (c == 'p' && t.keywordAt(PIE_WORD, p)) {
             matched = PIE
-            return p + PIE_WORD.length
+            return TerminalMatch(p + PIE_WORD.length)
         }
         if (c == ':') {
             matched = COLON
-            return p + 1
+            return TerminalMatch(p + 1)
         }
         if (c == '-' || (c in '0'..'9')) {
             val e = numberEnd(p)
             if (e >= 0) {
                 matched = NUMBER
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == 'a') {
-            var e = accDescrEnd(p)
-            if (e >= 0) {
+            val d = t.accDescrEnd(p)
+            if (d.matched) {
                 matched = ACC_DESCR
-                return e
+                return d
             }
-            e = accTitleEnd(p)
+            failed = d
+            val e = t.accTitleEnd(p)
             if (e >= 0) {
                 matched = ACC_TITLE
-                return e
+                return TerminalMatch(e)
             }
         }
-        if (c == 't' && MermaidSource.startsWith(text, TITLE_WORD, p)) {
-            matched = TITLE
-            return titleEnd(p + TITLE_WORD.length)
+        if (c == 't') {
+            val e = t.titleEnd(p)
+            if (e >= 0) {
+                matched = TITLE
+                return TerminalMatch(e)
+            }
         }
         if (c == '"' || c == '\'') {
-            val e = stringEnd(p)
-            if (e >= 0) {
+            val e = t.stringEnd(p)
+            if (e.matched) {
                 matched = STRING
                 return e
             }
+            failed = e
         }
         if (c == '-') {
-            val e = yamlEnd(p)
+            val e = t.yamlEnd(p)
             if (e >= 0) {
                 matched = HIDDEN
-                return e
+                return TerminalMatch(e)
             }
-            // An opening `---` line with no closing one yet: a `---` written later would hide what
-            // comes after it, as a `}%%` would after a `%%{`.
-            if (heldFrom < 0 && p < ctx.virtualNewline && yamlOpenEnd(p) >= 0) heldFrom = p
         }
-        if (c == '%' && MermaidSource.startsWith(text, "%%", p)) {
-            if (p + 2 < n && text[p + 2] == '{') {
-                val e = directiveEnd(p)
-                if (e >= 0) {
-                    matched = HIDDEN
-                    return e
-                }
-                if (heldFrom < 0 && p < ctx.virtualNewline) heldFrom = p
+        if (c == '%') {
+            val e = t.commentEnd(p)
+            if (e >= 0) {
+                matched = HIDDEN
+                return TerminalMatch(e)
             }
-            matched = HIDDEN
-            return lineEndFrom(p + 2)
         }
-        if (failure == PLAIN && c == 'a' && MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) {
-            // `accDescr` with nothing but white space after it: a `{` may still come.
-            if (MermaidLexing.skipSpaces(text, p + ACC_DESCR_WORD.length) >= ctx.virtualNewline) failure = UNCLOSED_DESCRIPTION
-        }
-        return -1
-    }
-
-    /** [word] at [p], then a `%%` or no non-space character (`word(?:(?=%%)|(?!\S))`). */
-    private fun keywordAt(word: String, p: Int): Boolean {
-        if (!MermaidSource.startsWith(text, word, p)) return false
-        val e = p + word.length
-        if (e >= n) return true
-        if (MermaidSource.startsWith(text, "%%", e)) return true
-        return CharClasses.isJsSpace(text[e])
+        return failed
     }
 
     /**
@@ -497,135 +419,6 @@ internal class PieParser(private val ctx: ParseContext) {
         return i
     }
 
-    private fun lineEndFrom(p: Int): Int {
-        var i = p
-        while (i < n && text[i] != '\n' && text[i] != '\r') i++
-        return i
-    }
-
-    /** The first `%%` from [p] on its line, or the line's end: where `[^\n\r]*?(?=%%)|[^\n\r]*` stops. */
-    private fun valueEnd(p: Int): Int {
-        var i = p
-        while (i < n && text[i] != '\n' && text[i] != '\r') {
-            if (text[i] == '%' && i + 1 < n && text[i + 1] == '%') return i
-            i++
-        }
-        return i
-    }
-
-    /** TITLE after its word at [p]: `[\t ]` and the line to a `%%` or its end, or nothing. */
-    private fun titleEnd(p: Int): Int {
-        if (p < n && (text[p] == ' ' || text[p] == '\t')) return valueEnd(p + 1)
-        return p
-    }
-
-    /** ACC_TITLE, `accTitle[\t ]*:` and the line to a `%%` or its end. */
-    private fun accTitleEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, ACC_TITLE_WORD, p)) return -1
-        var i = p + ACC_TITLE_WORD.length
-        while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i >= n || text[i] != ':') return -1
-        return valueEnd(i + 1)
-    }
-
-    /** ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. */
-    private fun accDescrEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) return -1
-        var i = p + ACC_DESCR_WORD.length
-        while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i < n && text[i] == ':') return valueEnd(i + 1)
-        i = MermaidLexing.skipSpaces(text, p + ACC_DESCR_WORD.length)
-        if (i >= n || text[i] != '{') return -1
-        if (lastBrace <= i) {
-            failure = UNCLOSED_DESCRIPTION
-            return -1
-        }
-        return text.indexOf('}', i + 1) + 1
-    }
-
-    /** STRING, `"([^"\\]|\\.)*"|'([^'\\]|\\.)*'`: a quote, then other characters or escapes up to the same quote. */
-    private fun stringEnd(p: Int): Int {
-        val q = text[p]
-        val slot = if (q == '"') 0 else 1
-        if (p > stringFailFrom[slot] && p < stringFailAt[slot]) {
-            failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-            return -1
-        }
-        var i = p + 1
-        while (i < n) {
-            val c = text[i]
-            if (c == q) return i + 1
-            if (c == '\\') {
-                if (i + 1 >= n || CharClasses.isDotLineEnd(text[i + 1])) break
-                i += 2
-                continue
-            }
-            i++
-        }
-        // A later quote inside this stretch was escaped content here, so its search ends the same way.
-        stringFailFrom[slot] = p
-        stringFailAt[slot] = i
-        failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-        return -1
-    }
-
-    /** The hidden YAML rule, `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`. */
-    private fun yamlEnd(p: Int): Int {
-        val open = yamlOpenEnd(p)
-        if (open < 0) return -1
-        // The optional group first: the shortest stretch that ends with a line break before `---`.
-        if (yamlNoCloseFrom < 0 || open < yamlNoCloseFrom) {
-            var c = open
-            while (true) {
-                c = text.indexOf('\n', c)
-                if (c < 0) break
-                val lf = if (c > open && text[c - 1] == '\r') c - 1 else c
-                if (lf >= open && MermaidSource.startsWith(text, "---", c + 1)) {
-                    val e = fenceEnd(c + 4)
-                    if (e >= 0) return e
-                }
-                c++
-            }
-            yamlNoCloseFrom = open
-        }
-        if (MermaidSource.startsWith(text, "---", open)) return fenceEnd(open + 3)
-        return -1
-    }
-
-    /** The YAML rule's opening line, `---[\t ]*\r?\n`, at [p]: where the line after it starts, or -1. */
-    private fun yamlOpenEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, "---", p)) return -1
-        var i = p + 3
-        while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i < n && text[i] == '\r') i++
-        if (i >= n || text[i] != '\n') return -1
-        return i + 1
-    }
-
-    /** `(?:\r?\n|(?!\S))` at [p]: past a line break, or [p] before white space or the end; -1 otherwise. */
-    private fun fenceEnd(p: Int): Int {
-        if (p >= n) return p
-        if (text[p] == '\n') return p + 1
-        if (text[p] == '\r' && p + 1 < n && text[p + 1] == '\n') return p + 2
-        return if (CharClasses.isJsSpace(text[p])) p else -1
-    }
-
-    /** The hidden DIRECTIVE rule at a `%%{`: `%%{[\S\s]*?}%%(?:\r?\n|(?!\S))`. */
-    private fun directiveEnd(p: Int): Int {
-        val from = p + 3
-        if (directiveNoCloseFrom >= 0 && from >= directiveNoCloseFrom) return -1
-        var r = from
-        while (true) {
-            r = text.indexOf("}%%", r)
-            if (r < 0) break
-            val e = fenceEnd(r + 3)
-            if (e >= 0) return e
-            r++
-        }
-        directiveNoCloseFrom = from
-        return -1
-    }
-
     internal companion object {
         /** `"label" has invalid value: -1. …`: PieDB's addSection throws on a negative value. */
         val NEGATIVE_VALUE: DiagnosticCode = DiagnosticCode.family("MF1501")
@@ -643,16 +436,8 @@ internal class PieParser(private val ctx: ParseContext) {
         private const val ERROR = 10
         private const val HIDDEN = 11
 
-        private const val PLAIN = 0
-        private const val UNCLOSED_DOUBLE = 1
-        private const val UNCLOSED_SINGLE = 2
-        private const val UNCLOSED_DESCRIPTION = 3
-
         private const val PIE_WORD = "pie"
         private const val SHOW_DATA_WORD = "showData"
-        private const val TITLE_WORD = "title"
-        private const val ACC_TITLE_WORD = "accTitle"
-        private const val ACC_DESCR_WORD = "accDescr"
     }
 }
 

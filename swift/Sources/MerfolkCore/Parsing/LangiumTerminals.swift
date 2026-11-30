@@ -1,6 +1,6 @@
 // The terminals of Mermaid 12.2.0's common Langium grammar (packages/parser/src/language/common/
 // common.langium, MIT, Copyright (c) 2014 - 2022 Knut Sveidqvist; see THIRD_PARTY_NOTICES.md), as
-// Chevrotain matches them, for the packet and architecture lexers, and the common value converter's
+// Chevrotain matches them, for the pie, packet and architecture lexers, and the common value converter's
 // clean-ups of `title`, `accTitle` and `accDescr` values (`single` and `block`), which every Langium
 // family uses: internal. Port changes line by line to LangiumTerminals.kt.
 //
@@ -30,9 +30,12 @@ final class LangiumTerminals {
     /// Where a `%%{` that is not (yet) a directive, an opening `---` line with no closing one, or an
     /// `accDescr {` with no `}` after it, starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules and
     /// its ACC_DESCR block would take everything up to a `}%%`, `---` or `}` written later, so no
-    /// statement after it is complete. The first one the matchers meet before `virtualNewline` is kept:
-    /// it says what the lexer has read so far, not how one match went.
+    /// statement after it is complete. The first one the matchers meet before `virtualNewline` (an index
+    /// of `text`) is kept: it says what the lexer has read so far, not how one match went. With
+    /// `holdAtOpenDescription` false an open `accDescr {` does not count, as the pie and radar lexers
+    /// have always read it.
     private(set) var heldFrom = -1
+    private let holdAtOpenDescription: Bool
 
     private var quoteFrom = [-1, -1]
     private var quoteTo = [-1, -1]
@@ -44,10 +47,11 @@ final class LangiumTerminals {
     /// Set when an index fell outside the text (Kotlin would throw): the parser reports MF9001.
     var fault = false
 
-    init(_ text: [UInt16], _ virtualNewline: Int) {
+    init(_ text: [UInt16], _ virtualNewline: Int, holdAtOpenDescription: Bool = true) {
         self.text = text
         n = text.count
         self.virtualNewline = virtualNewline
+        self.holdAtOpenDescription = holdAtOpenDescription
         var last = -1
         var i = text.count - 1
         while i >= 0 {
@@ -128,7 +132,7 @@ final class LangiumTerminals {
             return i >= virtualNewline ? TerminalMatch.failed(LangiumTerminals.unclosedDescription) : TerminalMatch.noMatch
         }
         if lastBrace <= i {
-            if heldFrom < 0 && p < virtualNewline { heldFrom = p }
+            if holdAtOpenDescription && heldFrom < 0 && p < virtualNewline { heldFrom = p }
             return TerminalMatch.failed(LangiumTerminals.unclosedDescription)
         }
         var j = i + 1

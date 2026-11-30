@@ -185,6 +185,8 @@ class ComposeViewInRecyclerViewTest {
             rows = Rows()
             rv.adapter = rows
             rv.clipToPadding = false
+            // The band also where no insets reach the list (API 34, not edge to edge, as on CI's emulator).
+            rv.setPadding(0, 0, 0, px(rv, hiddenBandDp))
             ViewCompat.setOnApplyWindowInsetsListener(rv) { v, insets ->
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom + px(v, hiddenBandDp))

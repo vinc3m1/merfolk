@@ -79,6 +79,25 @@ let package = Package(
             dependencies: ["MerfolkCore"],
             path: "swift/Bench"
         ),
+        // The `merfolk check` command line (docs/design/2026-11-29-validation.md), for macOS and Linux:
+        // `swift run MerfolkCLI check [--json] [--strict] [file ...]`. Not a product either, so what apps
+        // get from the package does not change. MerfolkCheck is the part the tests run without a process.
+        .target(
+            name: "MerfolkCheck",
+            dependencies: ["MerfolkCore"],
+            path: "swift/CLI/MerfolkCheck"
+        ),
+        .executableTarget(
+            name: "MerfolkCLI",
+            dependencies: ["MerfolkCheck"],
+            path: "swift/CLI/MerfolkCLI"
+        ),
+        // The shared command-line cases in conformance/cli/, which the Kotlin command line runs too.
+        .testTarget(
+            name: "MerfolkCLITests",
+            dependencies: ["MerfolkCheck"],
+            path: "swift/Tests/MerfolkCLITests"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

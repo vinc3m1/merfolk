@@ -111,9 +111,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// initial fit: the rest scale, centred on the first node. After it, the zoom and scroll
     /// position are kept, clamped. A new source, a new fit and ``reset(animated:)`` clear it.
     private(set) var isUserTransformed = false
-    /// A zoom or a snapshot asked for before there was a diagram to apply it to: applied by the next
-    /// set-up that has one. A new source and a reset drop it.
-    var pending: Pending?
+    /// A restore and a zoom asked for before there was a diagram to apply them to: applied by the
+    /// next set-up that has one. A new source and a reset drop them.
+    private(set) var pending = DeferredViewport()
     /// The snapshot last restored, until the next gesture or call: until then every set-up puts it
     /// back (the view can still change size, as when its height follows the new diagram), as the
     /// initial fit is put back before the first gesture.
@@ -365,24 +365,20 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     // MARK: Zoom from code before a diagram is on screen, and snapshots
 
-    enum Pending {
-        case zoom(CGFloat)
-        case restore(MermaidViewportSnapshot)
-    }
-
-    /// Applies ``pending`` now that the views are set up. With gestures `.none` no touch moves the
-    /// diagram, so it is dropped; without zoom the scale is clamped to the rest scale. As on Android, a
-    /// snapshot that lands on the initial fit leaves the view untransformed.
+    /// Applies ``pending`` now that the views are set up (``DeferredViewport``): a restore at the
+    /// scale of a zoom asked after it, or else the zoom. With gestures `.none` no touch moves the
+    /// diagram, so it is dropped; without zoom the scale is clamped to the rest scale. As on Android,
+    /// a snapshot that lands on the initial fit leaves the view untransformed.
     private func applyPending() {
-        guard let p = pending, levels != nil else { return }
-        pending = nil
+        guard !pending.isEmpty, levels != nil else { return }
+        let p = pending
+        pending = DeferredViewport()
         guard owner.zoom.pans else { return }
-        switch p {
-        case .zoom(let scale):
-            setZoom(scale, animated: false)
-        case .restore(let snapshot):
+        if let snapshot = p.snapshot {
             place(snapshot)
             restored = isUserTransformed ? snapshot : nil
+        } else if let scale = p.zoom {
+            setZoom(scale, animated: false)
         }
     }
 
@@ -410,13 +406,14 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func forgetTransform(dropPending: Bool) {
         isUserTransformed = false
         restored = nil
-        if dropPending { pending = nil }
+        if dropPending { pending = DeferredViewport() }
     }
 
     /// The scale and the diagram point at the view's centre, or nil at the initial fit (nothing to
-    /// keep) and before a diagram is on screen (unless a snapshot is waiting to be applied).
+    /// keep) and before a diagram is on screen (unless a snapshot is waiting to be applied: then
+    /// that, at the scale of a zoom asked after it).
     var snapshot: MermaidViewportSnapshot? {
-        if case .restore(let waiting) = pending { return waiting }
+        if let waiting = pending.snapshot { return waiting }
         guard shown != nil, levels != nil, isUserTransformed else { return nil }
         let centre = owner.convert(CGPoint(x: owner.bounds.midX, y: owner.bounds.midY), to: contentView)
         return MermaidViewportSnapshot(scale: Double(scrollView.zoomScale), centerX: Double(centre.x), centerY: Double(centre.y))
@@ -464,7 +461,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func setZoom(_ scale: CGFloat, animated: Bool) -> Bool {
         guard !scale.isNaN else { return false }
         guard levels != nil else {
-            pending = .zoom(scale)
+            pending.zoom(to: scale)
             return false
         }
         let target = min(max(scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
@@ -653,12 +650,45 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// invalid snapshot (``MermaidViewportSnapshot/isValid``) does nothing.
     func restore(_ snapshot: MermaidViewportSnapshot) {
         guard snapshot.isValid else { return }
-        pending = .restore(snapshot)
+        pending.restore(snapshot)
         if levels != nil {
             applyPending()
             updateBacking()
             settle()
         }
+    }
+}
+
+/// A restore and a zoom asked for before a diagram is on screen, and the one rule the UIKit view and
+/// the SwiftUI state (with no view, or a view that went) keep them by, as Android's views do. The
+/// outcome is what the same calls give with the diagram on screen, where a zoom goes about the
+/// centre of the view: a restore replaces whatever waits (it sets the scale and the centre both); a
+/// zoom replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre. A
+/// restore is then put back as any restore is, again at each new size until the next move.
+package struct DeferredViewport: Equatable {
+    package private(set) var restore: MermaidViewportSnapshot?
+    package private(set) var zoom: CGFloat?
+
+    package init() {}
+
+    package var isEmpty: Bool { restore == nil && zoom == nil }
+
+    package mutating func restore(_ snapshot: MermaidViewportSnapshot) {
+        restore = snapshot
+        zoom = nil
+    }
+
+    package mutating func zoom(to scale: CGFloat) {
+        zoom = scale
+    }
+
+    /// What waits, as a snapshot, and what is applied: the restore at the scale of the zoom asked
+    /// after it (clamped to a finite scale above 0, as the view clamps it to its range), or nil with
+    /// no restore (a zoom alone has no centre).
+    package var snapshot: MermaidViewportSnapshot? {
+        guard var s = restore else { return nil }
+        if let zoom { s.scale = min(max(Double(zoom), .leastNonzeroMagnitude), .greatestFiniteMagnitude) }
+        return s
     }
 }
 #endif

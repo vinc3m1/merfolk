@@ -41,6 +41,37 @@ struct ViewportStateTests {
         window.isHidden = true
     }
 
+    /// A restore and then a zoom before the diagram: the zoom goes about the restored centre, as the
+    /// same two calls on a view with its diagram do (it used to keep only the zoom, at the initial fit).
+    @Test func aZoomAfterARestoreBeforeTheDiagramKeepsTheRestoredCentre() async throws {
+        let (onScreen, window) = try await support.ready(Self.wide)
+        let snapshot = MermaidViewportSnapshot(scale: 1.5, centerX: 400, centerY: 60)
+        onScreen.restoreViewport(snapshot)
+        onScreen.zoom(to: 2, animated: false)
+        let expected = try centre(onScreen)
+        #expect(close(onScreen.scale, 2))
+        window.isHidden = true
+
+        let early = MermaidUIView()
+        early.options.adaptation = .asAuthored
+        early.restoreViewport(snapshot)
+        early.zoom(to: 2, animated: false)
+        #expect(early.viewportSnapshot == MermaidViewportSnapshot(scale: 2, centerX: 400, centerY: 60), "the restore, at the zoom asked after it")
+        early.setSource(Self.wide)
+        let window2 = support.host(early)
+        defer { window2.isHidden = true }
+        #expect(await support.waitUntil { early.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(close(early.scale, 2))
+        let got = try centre(early)
+        #expect(close(got.x, expected.x, 0.5) && close(got.y, expected.y, 0.5), "\(got) vs \(expected)")
+        // A restore after a zoom replaces it, as it does on screen.
+        let later = MermaidUIView()
+        later.zoom(to: 3, animated: false)
+        later.restoreViewport(snapshot)
+        #expect(later.viewportSnapshot == snapshot)
+    }
+
     @Test func aNewSourceDropsAWaitingZoom() async throws {
         let view = MermaidUIView()
         view.options.adaptation = .asAuthored
@@ -480,6 +511,73 @@ struct ViewportStateTests {
         window.isHidden = true
         window2.isHidden = true
         window3.isHidden = true
+    }
+
+    /// `MermaidViewportState(restoring:)` and a zoom from `.onAppear`, after the state is attached to a
+    /// view with no diagram yet: the zoom goes about the restored centre, as with the diagram on screen
+    /// and as when the state has no view (the view kept only the zoom, at the initial fit).
+    @Test func theSwiftUIStateKeepsARestoredCentreUnderAZoomAskedBeforeTheDiagram() async throws {
+        let snapshot = MermaidViewportSnapshot(scale: 1.5, centerX: 400, centerY: 60)
+        let (onScreen, window) = try await support.ready(Self.wide)
+        onScreen.restoreViewport(snapshot)
+        onScreen.zoom(to: 2, animated: false)
+        let expected = try centre(onScreen)
+        window.isHidden = true
+
+        let state = MermaidViewportState(restoring: snapshot)
+        let view = MermaidUIView()
+        view.options.adaptation = .asAuthored
+        view.setSource(Self.wide)
+        state.attach(view)  // the representable's update
+        state.zoom(to: 2)  // .onAppear
+        #expect(state.snapshot == MermaidViewportSnapshot(scale: 2, centerX: 400, centerY: 60))
+        let window2 = support.host(view)
+        defer { window2.isHidden = true }
+        #expect(await support.waitUntil { view.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(close(view.scale, 2))
+        let got = try centre(view)
+        #expect(close(got.x, expected.x, 0.5) && close(got.y, expected.y, 0.5), "\(got) vs \(expected)")
+    }
+
+    /// A zoom asked while the view waits for its diagram, then the view goes (a list row scrolled off,
+    /// or reused for another message): the state keeps the zoom for the next view of that content.
+    @Test func aZoomWaitingInAViewThatGoesComesBackWithTheNextView() async throws {
+        let state = MermaidViewportState()
+        let view = MermaidUIView()
+        view.options.adaptation = .asAuthored
+        view.setSource(Self.wide)
+        state.attach(view)
+        state.zoom(to: 2)  // no window, so no diagram: it waits in the view
+        state.detach(view)
+        let fresh = MermaidUIView()
+        fresh.options.adaptation = .asAuthored
+        fresh.setSource(Self.wide)
+        state.attach(fresh)
+        let window = support.host(fresh)
+        #expect(await support.waitUntil { fresh.diagram != nil })
+        window.layoutIfNeeded()
+        #expect(close(fresh.scale, 2))
+        #expect(fresh.isTransformed)
+        window.isHidden = true
+        // Not for another content: the zoom belonged to the last one.
+        let waiting = MermaidUIView()
+        waiting.options.adaptation = .asAuthored
+        waiting.setSource(Self.wide)
+        state.resetZoom()
+        state.detach(fresh)
+        state.attach(waiting)
+        state.zoom(to: 2)
+        state.detach(waiting)
+        let other = MermaidUIView()
+        other.options.adaptation = .asAuthored
+        other.setSource(TestSupport.samples[1].source)
+        state.attach(other)
+        let window2 = support.host(other)
+        #expect(await support.waitUntil { other.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(!other.isTransformed)
+        window2.isHidden = true
     }
 }
 #endif

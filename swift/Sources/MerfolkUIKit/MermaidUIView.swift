@@ -445,6 +445,16 @@ public final class MermaidUIView: UIView {
     /// Pass it to ``restoreViewport(_:)`` on this view or another; it is `Codable`, to keep.
     public var viewportSnapshot: MermaidViewportSnapshot? { diagramTransform.snapshot }
 
+    /// What the next view of this content should be given, for the SwiftUI state when this view goes:
+    /// a restore and a zoom still waiting for a diagram, or else the zoom on screen as a restore.
+    package var viewportHandover: DeferredViewport {
+        let waiting = diagramTransform.pending
+        guard waiting.isEmpty, let snapshot = viewportSnapshot else { return waiting }
+        var on = DeferredViewport()
+        on.restore(snapshot)
+        return on
+    }
+
     /// Puts a ``viewportSnapshot`` back, clamped to this view's zoom range and edges: now if a diagram
     /// is on screen, else once one is (new content drops it, but a fresh view's first content does not).
     /// Until the next gesture or call, a new size puts it back again. The scale is clamped to the rest

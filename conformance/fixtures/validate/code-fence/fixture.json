@@ -1,0 +1,9 @@
+{
+  "description": "A Markdown code fence left around the diagram.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

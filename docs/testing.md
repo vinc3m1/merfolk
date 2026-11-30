@@ -95,7 +95,7 @@ The `changes` job runs `ruby tools/ci/affected.rb --base origin/<base>`, which t
 | one family's core code, unit tests or conformance hooks, in either language: anything below its folders (`…/core/families/pie/`, `…/core/conformance/families/pie/`, `swift/Sources/MerfolkCore/Families/Pie/`, `swift/Tests/MerfolkCoreTests/Families/Pie/`, `swift/Tests/MerfolkCoreTests/Conformance/Families/Pie/`) | both core jobs on that family and the families that use its code (`uses:`), both regenerators, the differential smoke on those families, the Android golden images |
 | the other core tests and test support (`kotlin/merfolk-core/src/test/**`, `swift/Tests/MerfolkCoreTests/**`) | both core jobs on every family, both regenerators, the differential smoke |
 | `conformance/fixtures/<family folder>/**` | both core jobs on that family (and its users), the fixture-diff report |
-| `conformance/fixtures/{test-measurer,theme,diagram-family,fuzz-regressions}/**` | both core jobs on the shared fixtures only, the fixture-diff report |
+| `conformance/fixtures/{test-measurer,theme,diagram-family,fuzz-regressions,validate}/**` | both core jobs on the shared fixtures only, the fixture-diff report |
 | `conformance/render/**`, `kotlin/merfolk-core/src/testFixtures/**`, `swift/TestSupport/**` (the renderer's test set and the scene.json readers) | both core jobs (the readers' round trip, shared fixtures only), the golden images on both platforms |
 | `kotlin/merfolk-android/src/test/goldens/**`, `kotlin/merfolk-compose/src/test/goldens/**` | the Android golden images |
 | `swift/Goldens/**`, `swift/Tests/MerfolkGoldenTests/**` | the iOS golden images |

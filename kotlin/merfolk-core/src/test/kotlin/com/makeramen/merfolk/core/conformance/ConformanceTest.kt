@@ -45,6 +45,10 @@ class ConformanceTest {
             val pending = Fixtures.LANGUAGE in fixture.pendingIn
             val problems = ArrayList<String>()
             for (stage in fixture.stages) {
+                if (regen && !pending && stage == ValidateStage.STAGE) {
+                    regenerated += ValidateStage.write(fixture)
+                    continue
+                }
                 val result = Fixtures.runStage(fixture, stage, maxDiff)
                 val actual = result.actual
                 if (regen && !pending && actual != null) {

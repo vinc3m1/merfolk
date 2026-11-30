@@ -1,0 +1,9 @@
+{
+  "description": "A header alone: Mermaid draws an empty picture, the phone its empty placeholder (MF5002).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

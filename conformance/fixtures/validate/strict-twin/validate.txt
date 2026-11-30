@@ -1,0 +1,5 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF2005 (parse) at line 2, column 10: Mermaid rejects '.' in an unquoted dotted edge label; put the label in quotes
+  2 |   A -. v1.2 .-> B
+    |          ^

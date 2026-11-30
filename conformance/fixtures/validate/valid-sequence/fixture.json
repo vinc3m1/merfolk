@@ -1,0 +1,9 @@
+{
+  "description": "A valid sequence diagram: draws.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

@@ -1,0 +1,5 @@
+fails: the phone draws nothing; Mermaid 12.2.0 rejects it (sequence)
+
+warning MF1003 (parse) at line 2, column 20: Expected ':' and the message; found the end of the line
+  2 |   Alice->>Bob hello
+    |                    ^

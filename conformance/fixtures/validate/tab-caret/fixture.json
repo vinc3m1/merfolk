@@ -1,0 +1,9 @@
+{
+  "description": "Tabs before the error are copied into the caret line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

@@ -1,0 +1,9 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 accepts it (sankey)
+
+warning MF2681 (layout) at line 4, column 1: The link from 'C' to 'A' closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out
+  4 | C,A,2
+    | ^^^^^
+
+warning MF2681 (layout) at line 5, column 1: The link from 'C' to itself closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out
+  5 | C,C,1
+    | ^^^^^

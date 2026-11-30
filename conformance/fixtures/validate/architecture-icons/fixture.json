@@ -1,0 +1,9 @@
+{
+  "description": "Mermaid's built-in architecture icons are drawn; an icon pack's is not (MF2009).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

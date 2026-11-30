@@ -1,0 +1,9 @@
+{
+  "description": "An init directive that is not JSON: Mermaid ignores it too, so it draws with information only.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

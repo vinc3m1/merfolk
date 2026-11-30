@@ -173,7 +173,7 @@ rules:
     match: family_fixtures
     jobs: [core_kotlin, core_swift, regen, fixture_diff]
 
-  # test-measurer, theme, diagram-family and fuzz-regressions: every scoped run has them.
+  # test-measurer, theme, diagram-family, fuzz-regressions and validate: every scoped run has them.
   - name: shared conformance fixtures
     paths: ["conformance/fixtures/**"]
     jobs: [core_kotlin, core_swift, regen, fixture_diff]

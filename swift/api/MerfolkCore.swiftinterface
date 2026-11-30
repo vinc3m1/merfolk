@@ -878,6 +878,8 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   public let mermaidAccepts: Swift::Bool
   public let mermaidDiagramType: Swift::String?
   public let diagnostics: [MerfolkCore::ValidationDiagnostic]
+  public func toJson() -> Swift::String
+  public func toPromptText() -> Swift::String
   public var description: Swift::String {
     get
   }

@@ -1,0 +1,9 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 accepts it (flowchart-v2)
+
+warning MF2009 (layout) at line 2, column 3: The icon 'fa:user' is not drawn: merfolk draws a box with a cross in its place
+  2 |   A@{ icon: "fa:user", label: "User" } --> B
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning MF2009 (layout) at line 3, column 3: The image 'https://example.com/a.png' is not drawn: merfolk draws a box with a cross in its place
+  3 |   C@{ img: "https://example.com/a.png" } --> B
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

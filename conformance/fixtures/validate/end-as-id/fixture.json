@@ -1,0 +1,9 @@
+{
+  "description": "'end' as a node id.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

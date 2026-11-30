@@ -3006,6 +3006,8 @@ public final class com/makeramen/merfolk/core/Validation {
 	public final fun getMermaidDiagramType ()Ljava/lang/String;
 	public final fun getSource ()Ljava/lang/String;
 	public final fun getVerdict ()Lcom/makeramen/merfolk/core/Verdict;
+	public final fun toJson ()Ljava/lang/String;
+	public final fun toPromptText ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 

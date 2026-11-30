@@ -52,6 +52,10 @@ struct ConformanceTests {
             let pending = fixture.pendingIn.contains(Fixtures.language)
             var problems: [String] = []
             for stage in fixture.stages {
+                if regen && !pending && stage == ValidateStage.stage {
+                    regenerated += try ValidateStage.write(fixture)
+                    continue
+                }
                 let result = Fixtures.runStage(fixture, stage, maxDiff: &maxDiff)
                 if regen && !pending, let actual = result.actual {
                     try Json.write(actual).write(to: fixture.dir.appendingPathComponent("\(stage).json"), atomically: true, encoding: .utf8)

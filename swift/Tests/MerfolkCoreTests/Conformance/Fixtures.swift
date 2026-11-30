@@ -59,7 +59,7 @@ enum Fixtures {
 
     /// The diagram family fixture `name` belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
     /// or `<family>-<anything>`. Nil for the shared folders (`test-measurer`, `theme`, `diagram-family`,
-    /// `fuzz-regressions`) and any other folder not named for a family: those run in every scoped run. The
+    /// `fuzz-regressions`, `validate`) and any other folder not named for a family: those run in every scoped run. The
     /// same rule is in tools/ci/affected.rb.
     static func familyOf(_ name: String) -> String? {
         let top = name.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? name
@@ -136,6 +136,7 @@ enum Fixtures {
         if mermaid == nil && stages.contains("diagnostics") { throw JsonError("fixtures with a diagnostics stage need \"mermaid\"") }
         let mermaidException = try optionalString(meta, "mermaidException")
         if mermaid == nil && stages.contains(MermaidOracle.stage) { throw JsonError("fixtures with a \(MermaidOracle.stage) stage need \"mermaid\"") }
+        if mermaid == nil && stages.contains(ValidateStage.stage) { throw JsonError("fixtures with a \(ValidateStage.stage) stage need \"mermaid\"") }
         let pendingReason = try readPendingReason(meta["pendingReason"], pendingIn)
         if stages.contains(MermaidOracle.stage) {
             for language in pendingIn where pendingReason[language] == nil {
@@ -260,6 +261,14 @@ enum Fixtures {
         if stage == MermaidOracle.stage {
             do {
                 return StageResult(actual: nil, problems: try MermaidOracle.evaluate(fixture).problems)
+            } catch {
+                return StageResult(actual: nil, problems: ["stage '\(stage)' threw: \(error)"])
+            }
+        }
+        // Compared as exact text, not as JSON values: ValidateStage.
+        if stage == ValidateStage.stage {
+            do {
+                return StageResult(actual: nil, problems: try ValidateStage.check(fixture))
             } catch {
                 return StageResult(actual: nil, problems: ["stage '\(stage)' threw: \(error)"])
             }

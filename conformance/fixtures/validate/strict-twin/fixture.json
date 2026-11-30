@@ -1,0 +1,9 @@
+{
+  "description": "Lenient mode keeps the label (MF2005) where strict mode says MF1004 at the same character: one diagnostic.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

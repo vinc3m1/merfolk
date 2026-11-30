@@ -1,0 +1,5 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 accepts it (mindmap)
+
+warning MF2009 (layout) at line 3, column 5: The icon 'q"b\c	d efé😀' is not drawn: merfolk draws the node without it
+  3 |     A
+    |     ^

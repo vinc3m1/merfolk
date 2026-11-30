@@ -1,0 +1,9 @@
+{
+  "description": "A control character in a flowchart, which a message quotes and the JSON form escapes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

@@ -1,0 +1,5 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1004 (parse) at line 3, column 9: Unrecognized text ''
+  3 |   C --> 
+    |         ^

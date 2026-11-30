@@ -70,6 +70,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-27T19:20-08:00 (from the mutation runs: `pie-scene/outer-stroke-past-view-box`, `slice-stroke-past-view-box` and `labels-past-view-box`, a scene that grows past Mermaid's view box on every side; `gantt-scene/config-every-setting`, every gantt setting and an init directive's nulls putting settings back to their defaults; both languages)
 - **Revised**: 2026-11-28T03:15-08:00 (one family registry in each core, `Families.ALL` and `Families.all` of `DiagramFamily` descriptors; the section "Adding a diagram family", the checklist it leaves; no fixture changed)
 - **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: "Adding a diagram family" names a family's folders, `families/<name>/` in Kotlin and `Families/<Name>/` in Swift, and the Swift runner is in `Conformance/`; no fixture changed)
+- **Revised**: 2026-11-29T23:59-08:00 (validation: the `validate` stage, `validate.json` and `validate.txt` compared as exact text, and the shared `validate` folder; both languages)
 
 ## Running
 
@@ -84,7 +85,7 @@ Each runner prints one summary line, for example `conformance (kotlin): 23 fixtu
 
 The Gradle test task gets the corpus path as the system property `merfolk.conformanceDir`. The Swift runner finds it from its own source path; `MERFOLK_CONFORMANCE_DIR` overrides that.
 
-`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
+`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`, `validate`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
 
 ## Layout
 
@@ -145,6 +146,7 @@ The viewport and the planner policy are not keys here but an input file of the `
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
 | `mermaidDb` (no `mermaidDb.json`) | `source.mmd`, `mermaid-db.json` | the strict model against Mermaid's recorded database (see [the Mermaid oracle](#the-mermaid-oracle)); never regenerated | both languages |
 | `theme.json` | `overrides.json` | `ThemeResolver.resolve(dark, host, source)`: every resolved colour token, and the diagnostics | both languages |
+| `validate.json`, `validate.txt` (stage `validate`) | `source.mmd` | `Merfolk(limits).validate(source)`: its JSON form and its plain-text form, exact text | both languages |
 | `adapt.json` | `source.mmd`, `viewports.json` (and `styles.json`) | the planner on each viewport case, by width class: the adaptation report, the layout (another family's whole scene) and the reading order | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
@@ -236,6 +238,10 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 `viewports.json` is a non-empty array of cases, each what a view passes the planner: `{"width": points or null, "minTextSize": 11, "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`, only `width` required (`null` is unbounded). The runner turns the width into its width class, as views do, and runs `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles, viewport, policy, prior)` on the lenient model (`styles.json` as for layout), then builds the scene. A model of another family goes through `Merfolk(limits).scene(model, TestTextMeasurer(), viewport, policy, prior)` instead, which fits it as that family's scene does.
 
 `adapt.json` has one entry per case, in order: `widthClass` (`w320`, or `unbounded`), `minTextSize`, `streaming`, `policy` and `prior` as planned; `report`, the whole adaptation report (`adaptations`, a list of `compactSpacing`, `wrapLabels`, `narrowNodes`, `flipDirection` in that order; `direction` drawn; `wrapWidth`, or `null` when neither `wrapLabels` nor `narrowNodes` is there; `wrappedLabels`; `fits`; `fitTextSize`; `measureRounds`; `layouts`; `decision`, `{"flipped"}`; `measurerFallback`); `layout`, in the form of `layout.json` (for another family, `scene` in the form of `scene.json` instead, and the report's adaptations are that family's, such as a class diagram's `wrapParts`); and `reading`, the scene's element ids in reading order. Exact. See [Phone fit](#phone-fit-the-adaptive-planners-tier-1) for what the planner does.
+
+#### `validate.json` and `validate.txt`
+
+The `validate` stage checks `Merfolk(limits).validate(source)` (docs/design/2026-11-29-validation.md) with the fixture's limits: `validate.json` is `toJson()` followed by a line break, and `validate.txt` is `toPromptText()`. Both are compared as exact text, not as JSON values, so the two languages must write the same bytes, key order, escapes and all; the regenerators write them as they are. A fixture with this stage needs `mermaid`, which the Mermaid verdict rule checks against strict mode, as for `diagnostics`. The hand-written cases are in `fixtures/validate/`, a shared folder that every scoped run has: the eight model mistakes of the API review (section 5.3), valid diagrams, the lints (`MF2009`, `MF5001`, `MF5002`), a limit, layout warnings, JSON escapes, CRLF, tabs and a long line.
 
 #### `overrides.json` and `theme.json`
 

@@ -1,0 +1,13 @@
+{
+  "description": "Past a limit the fixture sets (maxNodes 1): the limit phase.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 1
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no node limit",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

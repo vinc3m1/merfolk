@@ -88,6 +88,24 @@ public class Validation internal constructor(
     /** Every problem, sorted by where it starts. */
     public val diagnostics: List<ValidationDiagnostic>,
 ) {
+    /**
+     * This validation as one line of JSON, the same bytes in Kotlin and Swift: `verdict`
+     * (`"draws"`, `"drawsWithWarnings"`, `"fails"`), `mermaidAccepts`, `diagramType` (Mermaid's id, or
+     * null), `mermaidVersion` and `diagnostics`, each a Language Server Protocol `Diagnostic`: `range`
+     * (0-based `line`, UTF-16 `character`), `severity` (1 error, 2 warning, 3 information), `code`,
+     * `codeDescription.href` (the code's row in conformance/diagnostics.md on GitHub), `source`
+     * (`"merfolk"`), `message`, and `data` with `phase`, `hint` (or null) and merfolk's own 1-based
+     * `line`, `column`, `endLine`, `endColumn` and UTF-16 `offset` and `endOffset`.
+     */
+    public fun toJson(): String = ValidationForms.json(this)
+
+    /**
+     * This validation as plain text for a model to read: the verdict on the first line, then for each
+     * diagnostic its severity, code, phase, place and message, the source line with a caret under the
+     * range, and the hint. Deterministic, the same in Kotlin and Swift; ends with a line break.
+     */
+    public fun toPromptText(): String = ValidationForms.promptText(this)
+
     override fun toString(): String =
         "Validation($verdict, mermaidAccepts=$mermaidAccepts, mermaidDiagramType=$mermaidDiagramType, ${diagnostics.size} diagnostics)"
 }

@@ -1,0 +1,9 @@
+{
+  "description": "A node label with parentheses that is not in quotes (a model's common mistake).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

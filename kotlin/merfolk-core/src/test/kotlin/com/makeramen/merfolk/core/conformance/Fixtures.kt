@@ -105,7 +105,7 @@ internal object Fixtures {
     /**
      * The diagram family fixture [name] belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
      * or `<family>-<anything>`. Null for the shared folders (`test-measurer`, `theme`, `diagram-family`,
-     * `fuzz-regressions`) and any other folder not named for a family: those run in every scoped run. The
+     * `fuzz-regressions`, `validate`) and any other folder not named for a family: those run in every scoped run. The
      * same rule is in tools/ci/affected.rb.
      */
     fun familyOf(name: String): String? {
@@ -172,6 +172,7 @@ internal object Fixtures {
         if (mermaid == null && "diagnostics" in stages) throw JsonException("fixtures with a diagnostics stage need \"mermaid\"")
         val mermaidException = optionalString(meta, "mermaidException")
         if (mermaid == null && MermaidOracle.STAGE in stages) throw JsonException("fixtures with a ${MermaidOracle.STAGE} stage need \"mermaid\"")
+        if (mermaid == null && ValidateStage.STAGE in stages) throw JsonException("fixtures with a ${ValidateStage.STAGE} stage need \"mermaid\"")
         val pendingReason = readPendingReason(meta.members["pendingReason"], pendingIn)
         if (MermaidOracle.STAGE in stages) {
             for (language in pendingIn) {
@@ -275,6 +276,14 @@ internal object Fixtures {
         if (stage == MermaidOracle.STAGE) {
             return try {
                 StageResult(null, MermaidOracle.evaluate(fixture).problems)
+            } catch (e: Exception) {
+                StageResult(null, listOf("stage '$stage' threw: $e"))
+            }
+        }
+        // Compared as exact text, not as JSON values: ValidateStage.
+        if (stage == ValidateStage.STAGE) {
+            return try {
+                StageResult(null, ValidateStage.check(fixture))
             } catch (e: Exception) {
                 StageResult(null, listOf("stage '$stage' threw: $e"))
             }

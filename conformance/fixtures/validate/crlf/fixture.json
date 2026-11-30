@@ -1,0 +1,9 @@
+{
+  "description": "CRLF line ends: positions on the third line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

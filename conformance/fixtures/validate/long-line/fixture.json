@@ -1,0 +1,9 @@
+{
+  "description": "A line longer than 120 units is shown as a window around the error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

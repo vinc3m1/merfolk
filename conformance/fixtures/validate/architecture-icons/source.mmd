@@ -1,0 +1,5 @@
+architecture-beta
+  group api(cloud)[API]
+  service db(database)[DB] in api
+  service fn(logos:aws-lambda)[Fn] in api
+  db:L -- R:fn

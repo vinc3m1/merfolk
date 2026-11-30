@@ -1,0 +1,9 @@
+{
+  "description": "A flowchart-style pipe label in a sequence message.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

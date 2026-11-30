@@ -106,6 +106,9 @@ struct ConformanceRulesTests {
         for code in DiagnosticCode.all {
             #expect(seen.insert(code.code).inserted, "\(code.code) is in DiagnosticCode.all twice")
             #expect(doc.contains("| `\(code.code)` |"), "\(code.code) is not in conformance/diagnostics.md")
+            // The JSON form's codeDescription.href links to the row by this anchor.
+            let anchor = "<a id=\"\(code.code.lowercased())\"></a>"
+            #expect(doc.contains("| `\(code.code)` | \(anchor)"), "\(code.code)'s row in conformance/diagnostics.md has no \(anchor)")
         }
         for f in Families.all {
             for code in f.codes {
@@ -135,7 +138,7 @@ struct ConformanceRulesTests {
         let names = ["gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"]
         #expect(Fixtures.select(names, ["pie"]) == ["mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"])
         #expect(Fixtures.select(names, nil) == names)
-        // Every corpus folder is a family's or one of the shared four, so a misnamed folder shows here (it would
+        // Every corpus folder is a family's or one of the shared five, so a misnamed folder shows here (it would
         // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
         let dir = ConformanceTests.conformanceDir().appendingPathComponent("fixtures")
         let shared = try FileManager.default.contentsOfDirectory(atPath: dir.path)
@@ -145,6 +148,6 @@ struct ConformanceRulesTests {
                     && isDirectory.boolValue
             }
             .filter { Fixtures.familyOf($0 + "/x") == nil }.sorted()
-        #expect(shared == ["diagram-family", "fuzz-regressions", "test-measurer", "theme"])
+        #expect(shared == ["diagram-family", "fuzz-regressions", "test-measurer", "theme", "validate"])
     }
 }

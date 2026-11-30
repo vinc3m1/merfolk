@@ -1,0 +1,5 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1003 (parse) at line 3, column 13: Expected ']', found '('
+  3 | 		B --> C[x (y)]
+    | 		          ^

@@ -1,0 +1,9 @@
+{
+  "description": "Warnings from the layout (MF2681), which the views drop and validate keeps.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

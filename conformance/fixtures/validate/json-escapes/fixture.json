@@ -1,0 +1,9 @@
+{
+  "description": "A mindmap icon whose text has a quote, a backslash, a tab, U+2028, a control character, an accented letter and an emoji, as the JSON form escapes them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

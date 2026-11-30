@@ -559,8 +559,9 @@ final class RenderPool: Sendable {
 /// One render's layout inputs. Equal keys give the same scene, so this is also the scene cache key.
 /// The source compares by UTF-16 code units, as Kotlin compares strings: two canonically equivalent
 /// sources can still hold different ids. The planner's inputs are as it reads them: `priorFlipped`
-/// only for an LR or RL diagram that adapts, `hold` (a flip held while streaming) only with it, and
-/// the target's clock only for a Gantt chart, so renders that cannot differ share a key.
+/// only for a diagram that adapts and may turn (`FlipPolicy.canFlip`), `hold` (a flip held while
+/// streaming) only with it, and the target's clock only for a Gantt chart, so renders that cannot
+/// differ share a key.
 struct RenderKey: Hashable, Sendable {
     let source: String
     let direction: FlowDirection?
@@ -1052,7 +1053,8 @@ package enum MermaidRendering {
         _ prior: AdaptationDecision? = nil
     ) -> RenderKey {
         let direction = request.model?.direction
-        let canFlip = direction == .lr || direction == .rl
+        // The core says which diagrams may turn (FlipPolicy), so the prior reaches exactly those.
+        let canFlip = request.model.map(FlipPolicy.canFlip) ?? false
         let priorFlipped = target.adaptive && canFlip && (prior?.flipped ?? false)
         var keyTarget = target.withoutClock
         if case .gantt = request.model { keyTarget = target }

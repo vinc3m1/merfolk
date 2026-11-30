@@ -11,6 +11,7 @@ import com.makeramen.merfolk.core.DiagramType
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.DrawStep
 import com.makeramen.merfolk.core.EstimatedSize
+import com.makeramen.merfolk.core.FlipPolicy
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.Limits
@@ -363,9 +364,9 @@ internal class RenderControl(private val limits: RenderLimits, private val cance
 
 /**
  * One render's layout inputs. Equal keys give the same scene, so this is also the scene cache key. The
- * planner's inputs are as it reads them: [priorFlipped] only for an LR or RL diagram that adapts,
- * [hold] (a flip held while streaming) only with it, and the [target]'s clock only for a Gantt chart,
- * so renders that cannot differ share a key.
+ * planner's inputs are as it reads them: [priorFlipped] only for a diagram that adapts and may turn
+ * ([FlipPolicy.canFlip]), [hold] (a flip held while streaming) only with it, and the [target]'s clock
+ * only for a Gantt chart, so renders that cannot differ share a key.
  */
 internal data class RenderKey(
     val source: String,
@@ -866,8 +867,10 @@ public object MermaidRendering {
         target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
         prior: AdaptationDecision? = null,
     ): RenderKey {
-        val direction = request.model?.direction
-        val canFlip = direction == FlowDirection.LR || direction == FlowDirection.RL
+        val model = request.model
+        val direction = model?.direction
+        // The core says which diagrams may turn (FlipPolicy), so the prior reaches exactly those.
+        val canFlip = model != null && FlipPolicy.canFlip(model)
         val priorFlipped = target.adaptive && canFlip && prior != null && prior.flipped
         val keyTarget = if (request.model is GanttModel) target else target.withoutClock()
         return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, keyTarget, priorFlipped, priorFlipped && !request.isComplete)

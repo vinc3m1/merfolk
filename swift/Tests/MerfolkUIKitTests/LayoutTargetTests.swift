@@ -149,5 +149,31 @@ struct LayoutTargetTests {
         #expect(!settled.hold)
         #expect(!(try ready(RenderPipeline.render(complete.core, settled, measurer, style.theme(), Control(), cache: cache, stream: complete.stream)).decision.flipped))
     }
+
+    @Test func anArchitectureDiagramGetsItsPriorAndHoldsItsTurnWhileStreaming() throws {
+        // No direction of its own: the core, not the direction, says that it may turn.
+        let source = "architecture-beta\n  service web(internet)[Web]\n  service gateway(cloud)[Gateway]\n"
+            + "  service api(server)[API]\n  service queue(disk)[Queue]\n  service worker(server)[Worker]\n"
+            + "  service store(database)[Store]\n  web:R --> L:gateway\n  gateway:R --> L:api\n  api:R --> L:queue\n"
+            + "  queue:R --> L:worker\n  worker:R --> L:store\n"
+        let cache = SceneCache(capacity: 8)
+        let stream = MermaidStream()
+        let partial = try #require(stream.update(source, isComplete: false))
+        let key = MermaidRendering.key(partial.core, measurer, style, phone)
+        let shown = MermaidState.ready(try ready(RenderPipeline.render(partial.core, key, measurer, style.theme(), Control(), cache: cache, stream: partial.stream)))
+        #expect(shown.diagram?.decision.flipped == true)
+        #expect(shown.diagram?.adaptations == [.compactSpacing, .turnGrid])
+        // Wide enough for it as authored, the stream keeps the turn until it is complete.
+        let roomy = MermaidLayoutTarget.of(width: 2048.0, adaptation: .adaptive)
+        let held = MermaidRendering.key(partial.core, measurer, style, roomy, MermaidRendering.prior(partial, shown))
+        #expect(held.priorFlipped && held.hold)
+        #expect(try ready(RenderPipeline.render(partial.core, held, measurer, style.theme(), Control(), cache: cache, stream: partial.stream)).decision.flipped)
+        // Complete, it turns back.
+        let complete = try #require(stream.update(source, isComplete: true))
+        let settled = MermaidRendering.key(complete.core, measurer, style, roomy, MermaidRendering.prior(complete, shown))
+        #expect(settled.priorFlipped)
+        #expect(!settled.hold)
+        #expect(!(try ready(RenderPipeline.render(complete.core, settled, measurer, style.theme(), Control(), cache: cache, stream: complete.stream)).decision.flipped))
+    }
 }
 #endif

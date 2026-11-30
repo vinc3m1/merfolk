@@ -167,4 +167,30 @@ class LayoutTargetTest {
         assertFalse(settled.hold)
         assertFalse(ready(RenderPipeline.render(complete.core, settled, measurer, style.theme(), com.makeramen.merfolk.core.Control(), complete.stream)).decision.flipped)
     }
+
+    @Test
+    fun anArchitectureDiagramGetsItsPriorAndHoldsItsTurnWhileStreaming() {
+        // No direction of its own: the core, not the direction, says that it may turn.
+        val source = "architecture-beta\n  service web(internet)[Web]\n  service gateway(cloud)[Gateway]\n" +
+            "  service api(server)[API]\n  service queue(disk)[Queue]\n  service worker(server)[Worker]\n" +
+            "  service store(database)[Store]\n  web:R --> L:gateway\n  gateway:R --> L:api\n  api:R --> L:queue\n" +
+            "  queue:R --> L:worker\n  worker:R --> L:store\n"
+        val stream = MermaidStream()
+        val partial = need(stream.update(source, false))
+        val key = MermaidRendering.key(partial.core, measurer, style, phone)
+        val shown = MermaidState.Ready(ready(RenderPipeline.render(partial.core, key, measurer, style.theme(), com.makeramen.merfolk.core.Control(), partial.stream)))
+        assertTrue(shown.diagram.decision.flipped)
+        assertEquals(listOf(MermaidAdaptationKind.COMPACT_SPACING, MermaidAdaptationKind.TURN_GRID), shown.diagram.adaptations)
+        // Wide enough for it as authored, the stream keeps the turn until it is complete.
+        val roomy = MermaidLayoutTarget.of(2048.0, MermaidAdaptation.ADAPTIVE)
+        val held = MermaidRendering.key(partial.core, measurer, style, roomy, MermaidRendering.prior(partial, shown))
+        assertTrue(held.priorFlipped && held.hold)
+        assertTrue(ready(RenderPipeline.render(partial.core, held, measurer, style.theme(), com.makeramen.merfolk.core.Control(), partial.stream)).decision.flipped)
+        // Complete, it turns back.
+        val complete = need(stream.update(source, true))
+        val settled = MermaidRendering.key(complete.core, measurer, style, roomy, MermaidRendering.prior(complete, shown))
+        assertTrue(settled.priorFlipped)
+        assertFalse(settled.hold)
+        assertFalse(ready(RenderPipeline.render(complete.core, settled, measurer, style.theme(), com.makeramen.merfolk.core.Control(), complete.stream)).decision.flipped)
+    }
 }

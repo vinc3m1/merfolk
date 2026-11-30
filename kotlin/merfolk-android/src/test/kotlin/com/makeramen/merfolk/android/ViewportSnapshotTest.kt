@@ -292,4 +292,38 @@ class ViewportSnapshotTest {
         looper.idle()
         assertFalse(other.isTransformed)
     }
+
+    /**
+     * What waits for a diagram follows the views' one rule: a restore and then a zoom are applied in
+     * that order, as on screen, and the snapshot says so (it gave the restore's own scale); a restore
+     * replaces a zoom. The same test runs on iOS (ViewportStateTests) and for Compose (MermaidContentTest).
+     */
+    @Test
+    fun aZoomAfterARestoreBeforeTheDiagramKeepsTheRestoredCentre() {
+        val source = unique(wide)
+        val snapshot = MermaidViewportSnapshot(1.5, 200.0, 20.0)
+        val onScreen = view()
+        onScreen.setSource(source)
+        ready(onScreen)
+        onScreen.restoreViewport(snapshot)
+        onScreen.zoomTo(2.0)
+        val expected = centre(onScreen)
+        assertEquals(2.0, onScreen.scale, 1e-9)
+
+        val early = view()
+        early.restoreViewport(snapshot)
+        early.zoomTo(2.0)
+        assertEquals("the restore, at the zoom asked after it", MermaidViewportSnapshot(2.0, 200.0, 20.0), early.viewportSnapshot)
+        early.setSource(source)
+        ready(early)
+        assertEquals(2.0, early.scale, 1e-9)
+        val got = centre(early)
+        assertEquals(expected[0], got[0], 0.5)
+        assertEquals(expected[1], got[1], 0.5)
+        // A restore after a zoom replaces it.
+        val later = view()
+        later.zoomTo(3.0)
+        later.restoreViewport(snapshot)
+        assertEquals(snapshot, later.viewportSnapshot)
+    }
 }

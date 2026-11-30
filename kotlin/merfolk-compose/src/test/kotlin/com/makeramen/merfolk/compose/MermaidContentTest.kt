@@ -216,6 +216,44 @@ class MermaidContentTest {
         assertEquals(base, viewport.scale, 1e-9)
     }
 
+    /**
+     * `MermaidViewportState(restoring)` and a zoom before the first layout (a `LaunchedEffect`): the
+     * zoom goes about the restored centre, as the same calls do once it is laid out (only the zoom was
+     * kept, at the initial fit). A restore replaces a zoom. The views' one rule; the same test runs
+     * on iOS (ViewportStateTests) and for the View (ViewportSnapshotTest).
+     */
+    @Test
+    fun aZoomAfterARestoreBeforeTheFirstLayoutKeepsTheRestoredCentre() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val d = MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), unique(wide), options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
+        val snapshot = com.makeramen.merfolk.core.MermaidViewportSnapshot(1.5, 200.0, 20.0)
+        val onScreen = MermaidViewportState()
+        val early = MermaidViewportState(restoring = snapshot)
+        early.zoomTo(2.0)
+        assertEquals("the restore, at the zoom asked after it", com.makeramen.merfolk.core.MermaidViewportSnapshot(2.0, 200.0, 20.0), early.snapshot)
+        compose.setContent {
+            Column {
+                Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth(), viewportState = onScreen)
+                Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth(), viewportState = early)
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            onScreen.restore(snapshot)
+            onScreen.zoomTo(2.0)
+        }
+        compose.waitForIdle()
+        assertEquals(2.0, onScreen.scale, 1e-9)
+        assertEquals(2.0, early.scale, 1e-9)
+        assertEquals(onScreen.offset, early.offset)
+        assertTrue(early.isTransformed)
+        // A restore after a zoom replaces it.
+        val later = MermaidViewportState()
+        later.zoomTo(3.0)
+        later.restore(snapshot)
+        assertEquals(snapshot, later.snapshot)
+    }
+
     @Test
     fun aDiagramTallerThanConstraintsCanHoldLaysOut() {
         // A subgraph around a chain of 250 nodes 34 lines tall: the subgraph's box is taller than

@@ -73,17 +73,36 @@ class PrefetchTest {
         assertTrue("timed out waiting for $what", condition())
     }
 
-    /** A view as wide as the activity, given [source], after its first frame (one measure and layout). */
+    /**
+     * A view as wide as the activity, given [source], after its first frame (one measure and layout).
+     * Its render is held on its worker until the frame is laid out: a parse or layout that finishes
+     * before the main thread waits for it goes on on the spot (kotlinx's withContext does not dispatch
+     * a result that is already there), so on a busy machine the diagram landed inside the first frame,
+     * and a parse done before the view knew its width made the measure start a second render (CI run
+     * 46463361057). Prefetches held by [holdPrefetches] stay held.
+     */
     private fun firstFrame(source: String, style: MermaidStyle = MermaidStyle()): MermaidView {
+        val gate = CountDownLatch(1)
+        val prefetches = RenderFaults.inject
+        RenderFaults.inject = { stage ->
+            val aView = Thread.currentThread().name != MermaidPrefetch.THREAD_NAME
+            if (aView && (stage == RenderFaults.PARSE || stage == RenderFaults.LAYOUT)) gate.await(20, TimeUnit.SECONDS)
+            prefetches?.invoke(stage)
+        }
         val view = MermaidView(activity)
-        view.style = style
-        root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        view.setSource(source)
-        root.measure(
-            android.view.View.MeasureSpec.makeMeasureSpec(root.width, android.view.View.MeasureSpec.EXACTLY),
-            android.view.View.MeasureSpec.makeMeasureSpec(root.height, android.view.View.MeasureSpec.EXACTLY),
-        )
-        root.layout(root.left, root.top, root.right, root.bottom)
+        try {
+            view.style = style
+            root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            view.setSource(source)
+            root.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(root.width, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(root.height, android.view.View.MeasureSpec.EXACTLY),
+            )
+            root.layout(root.left, root.top, root.right, root.bottom)
+        } finally {
+            RenderFaults.inject = prefetches
+            gate.countDown()
+        }
         return view
     }
 

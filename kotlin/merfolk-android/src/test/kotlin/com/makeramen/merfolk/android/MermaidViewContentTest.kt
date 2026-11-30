@@ -91,6 +91,24 @@ class MermaidViewContentTest {
         looper.idle()
     }
 
+    /**
+     * Runs [block] with every render's parse and layout held on its worker, then lets them go. A parse
+     * and layout that finish before the main thread waits for them go on on the spot (kotlinx's
+     * withContext does not dispatch a result that is already there), so on a busy machine a new
+     * diagram can land inside setSource; a check of what is shown before the render comes back
+     * holds it.
+     */
+    private fun holdingRenders(block: () -> Unit) {
+        val held = CountDownLatch(1)
+        RenderFaults.inject = { if (it == RenderFaults.PARSE || it == RenderFaults.LAYOUT) held.await(20, TimeUnit.SECONDS) }
+        try {
+            block()
+        } finally {
+            RenderFaults.inject = null
+            held.countDown()
+        }
+    }
+
     private fun ready(view: MermaidView): MermaidDiagram {
         idleUntil("ready: ${view.state}") { view.state is MermaidState.Ready && view.height > 0 }
         return view.diagram!!
@@ -168,8 +186,10 @@ class MermaidViewContentTest {
         val good = ready(view)
         // The text goes on with a statement that is not finished yet: what is drawn stays.
         val incomplete = "$source  C --> D[\"op"
-        view.setSource(incomplete, false)
-        assertSame(good, view.diagram)
+        holdingRenders {
+            view.setSource(incomplete, false)
+            assertSame(good, view.diagram)
+        }
         idleUntil("the partial diagram") { view.diagram?.isPartial == true }
         assertTrue(view.state is MermaidState.Ready)
         val shownBefore = view.diagram!!
@@ -573,8 +593,10 @@ class MermaidViewContentTest {
         assertEquals(0, viewer.renderCount)
         // A later source replaces it: new content, from a placeholder on that frame.
         viewer.style = MermaidStyle()
-        viewer.setSource(unique("flowchart LR\n  P[Pear] --> Q[Quince]"))
-        assertTrue("${viewer.state}", viewer.state is MermaidState.Placeholder)
+        holdingRenders {
+            viewer.setSource(unique("flowchart LR\n  P[Pear] --> Q[Quince]"))
+            assertTrue("${viewer.state}", viewer.state is MermaidState.Placeholder)
+        }
         val pear = ready(viewer)
         assertTrue(pear.elements.any { it.id == "node:P" })
         assertEquals(1, viewer.renderCount)

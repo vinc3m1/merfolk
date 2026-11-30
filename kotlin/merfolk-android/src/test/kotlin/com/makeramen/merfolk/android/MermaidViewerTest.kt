@@ -35,6 +35,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The full-screen viewer on Robolectric (view API design, section 3.5): [MermaidViewerView] shows the
@@ -60,6 +62,7 @@ class MermaidViewerTest {
     @After
     fun tearDown() {
         MermaidConfiguration.strings = MermaidStrings()
+        RenderFaults.inject = null
     }
 
     private fun idleUntil(what: String, condition: () -> Boolean) {
@@ -270,10 +273,20 @@ class MermaidViewerTest {
         assertTrue("the row's diagram is adapted: ${given.adaptations}", given.adaptations.isNotEmpty())
         val viewer = MermaidViewerView(activity)
         activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        viewer.setDiagram(given, row.source, asAuthored = true)
-        viewer.restoreViewport(snapshot)
-        // The given diagram first, then the one laid out as authored.
-        assertSame(given, viewer.mermaidView.diagram)
+        // The render as authored held on its worker until the given diagram is checked: a layout that
+        // finishes before the main thread waits for it goes on on the spot (kotlinx's withContext does
+        // not dispatch a result that is already there), and on a busy machine the authored diagram
+        // replaced the given one inside setDiagram (CI run 46463361057).
+        val layout = CountDownLatch(1)
+        RenderFaults.inject = { stage -> if (stage == RenderFaults.LAYOUT) layout.await(20, TimeUnit.SECONDS) }
+        try {
+            viewer.setDiagram(given, row.source, asAuthored = true)
+            viewer.restoreViewport(snapshot)
+            // The given diagram first, then the one laid out as authored.
+            assertSame(given, viewer.mermaidView.diagram)
+        } finally {
+            layout.countDown()
+        }
         idleUntil("laid out as authored") { viewer.showsAuthored }
         viewerReady(viewer)
         val authored = viewer.mermaidView.diagram!!

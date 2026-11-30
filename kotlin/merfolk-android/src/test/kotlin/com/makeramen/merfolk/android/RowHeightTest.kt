@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.prefetchForTest
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -26,6 +27,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * MermaidView rows in a RecyclerView (wrap_content height) whose diagram, or whose placeholder's
@@ -57,6 +60,32 @@ class RowHeightTest {
         root = FrameLayout(activity)
         activity.setContentView(root)
         looper.idle()
+    }
+
+    /** The gates [holdRenders] made, opened after each test so no render stays held. */
+    private val gates = ArrayList<CountDownLatch>()
+
+    @After
+    fun tearDown() {
+        RenderFaults.inject = null
+        gates.forEach { it.countDown() }
+    }
+
+    /**
+     * Holds every render's parse and layout on its worker until the returned latch is counted down.
+     * A parse or layout that finishes before the main thread waits for it goes on on the spot
+     * (kotlinx's withContext does not dispatch a result that is already there), so on a busy machine
+     * a diagram can land inside setSource or a view's first measure (CI run 46447316768: Ready right
+     * after setSource), and a parse done before the view knows its width makes the measure start a
+     * second render. The tests that need the diagram not to land yet hold it.
+     */
+    private fun holdRenders(): CountDownLatch {
+        val gate = CountDownLatch(1)
+        gates.add(gate)
+        RenderFaults.inject = { stage ->
+            if (stage == RenderFaults.PARSE || stage == RenderFaults.LAYOUT) gate.await(20, TimeUnit.SECONDS)
+        }
+        return gate
     }
 
     /**
@@ -327,7 +356,10 @@ class RowHeightTest {
         // A chat opened on 50 messages with diagrams, none of them seen before: the first frame is
         // laid out before any parse is done, so the rows have only their placeholders' heights. With
         // 0-tall placeholders the list bound all 50 and started 50 renders (the API review by use
-        // case, section 1.3); with the height guessed from the text, only the rows that fit.
+        // case, section 1.3); with the height guessed from the text, only the rows that fit. The
+        // renders are held until that frame is laid out, so none comes back on the spot (see
+        // holdRenders) and makes a row's measure start a second one.
+        val held = holdRenders()
         val rows = Rows(history(50).toMutableList())
         val rv = RecyclerView(activity)
         rv.layoutManager = LinearLayoutManager(activity)
@@ -344,6 +376,7 @@ class RowHeightTest {
         assertTrue("only the rows that fit are bound: $bound", bound <= 10)
         assertEquals("a render for each row bound, and only those", bound, started)
         // The diagrams then arrive, and the rows on screen fit them.
+        held.countDown()
         settle(rv)
         assertRowsFit(rv, "once drawn")
     }
@@ -372,6 +405,8 @@ class RowHeightTest {
         holder.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         looper.idle()
         assertTrue(holder.isLaidOut)
+        // Its render held until the holder waits for its layout, so the diagram cannot land first.
+        val held = holdRenders()
         view.setSource(chain(5))
         assertTrue("${view.state}", view.state is MermaidState.Placeholder)
         // The item bound (a layout request) and measured, not laid out.
@@ -382,6 +417,7 @@ class RowHeightTest {
         assertFalse(container.isLayoutRequested)
         val before = container.requests
         // The render lands: the view's request stops at the holder, so it must be sent on from there.
+        held.countDown()
         idleUntil("the diagram") { view.state is MermaidState.Ready }
         assertTrue("the container heard of the new size (${container.requests - before} requests)", container.requests > before)
     }

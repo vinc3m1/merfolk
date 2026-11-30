@@ -14,6 +14,8 @@ import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -56,6 +58,23 @@ class GestureContentTest {
         }
         looper.idle()
         assertTrue("timed out waiting for $what", condition())
+    }
+
+    /**
+     * Runs [block] with every render's parse and layout held on its worker, then lets them go. A parse
+     * and layout that finish before the main thread waits for them go on on the spot (kotlinx's
+     * withContext does not dispatch a result that is already there), so on a busy machine the next
+     * diagram can land inside setSource, before the finger it is meant to arrive after.
+     */
+    private fun holdingRenders(block: () -> Unit) {
+        val held = CountDownLatch(1)
+        RenderFaults.inject = { if (it == RenderFaults.PARSE || it == RenderFaults.LAYOUT) held.await(20, TimeUnit.SECONDS) }
+        try {
+            block()
+        } finally {
+            RenderFaults.inject = null
+            held.countDown()
+        }
     }
 
     /** A left-to-right chart much wider than the view, so it pans sideways at its initial fit. */
@@ -127,10 +146,12 @@ class GestureContentTest {
         val y = view.height / 2f
         pullLeftEdge(view, x, y)
         // New content under the finger: the diagram goes at once, and the finger lifts before the next is ready.
-        view.setSource(wide())
-        assertNull(view.diagram)
-        send(view, MotionEvent.ACTION_MOVE, x + 160f to y)
-        send(view, MotionEvent.ACTION_UP, x + 160f to y)
+        holdingRenders {
+            view.setSource(wide())
+            assertNull(view.diagram)
+            send(view, MotionEvent.ACTION_MOVE, x + 160f to y)
+            send(view, MotionEvent.ACTION_UP, x + 160f to y)
+        }
         settleEdges(view)
         assertTrue("no stretch left", view.edgesAtRest)
     }

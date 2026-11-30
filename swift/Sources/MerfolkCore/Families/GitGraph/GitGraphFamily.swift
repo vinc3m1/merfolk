@@ -40,7 +40,7 @@ enum GitGraphFamily: DiagramFamily {
 
     /// `Merfolk.scene` for `model`. Under `.adaptive`, a graph that runs across (LR) and is wider than
     /// `viewport` allows at readable size is drawn down (TB) instead when that is narrower, as Pele's
-    /// `turnToFit` does; after a turn (`prior`) the narrower of the two is kept.
+    /// `turnToFit` does; after a turn (`prior`) it stays turned or turns back by `FlipPolicy`'s rule.
     static func scene(
         _ model: GitGraphModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
@@ -97,6 +97,9 @@ enum GitGraphFamily: DiagramFamily {
         }
         return out
     }
+
+    /// A graph that runs across (LR).
+    static func canFlip(_ model: GitGraphModel) -> Bool { model.direction == .lr }
 
     /// `model` drawn in `direction`, for the streaming session's direction hold.
     static func withDirection(_ model: GitGraphModel, _ direction: FlowDirection) -> GitGraphModel {

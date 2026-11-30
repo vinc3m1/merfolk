@@ -49,7 +49,7 @@ internal object GitGraphFamily : DiagramFamily<GitGraphModel> {
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a graph that runs across (LR) and is
      * wider than [viewport] allows at readable size is drawn down (TB) instead when that is narrower,
-     * as Pele's `turnToFit` does; after a turn ([prior]) the narrower of the two is kept.
+     * as Pele's `turnToFit` does; after a turn ([prior]) it stays turned or turns back by [FlipPolicy]'s rule.
      */
     override fun scene(
         model: GitGraphModel,
@@ -108,6 +108,9 @@ internal object GitGraphFamily : DiagramFamily<GitGraphModel> {
         }
         return out
     }
+
+    /** A graph that runs across (LR). */
+    override fun canFlip(model: GitGraphModel): Boolean = model.direction == FlowDirection.LR
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     override fun withDirection(model: GitGraphModel, direction: FlowDirection): GitGraphModel = GitGraphModel(

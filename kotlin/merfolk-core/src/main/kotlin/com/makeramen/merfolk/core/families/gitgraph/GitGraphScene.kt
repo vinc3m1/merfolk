@@ -443,12 +443,11 @@ internal object GitGraphScene {
         var layouts = 1
         val adaptations = ArrayList<String>()
         var decision = AdaptationDecision.NONE
-        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && direction == FlowDirection.LR &&
-            (placed.width > budget || prior?.flipped == true)
-        ) {
+        val flip = FlipPolicy.of(policy == LayoutPolicy.ADAPTIVE && GitGraphFamily.canFlip(model), budget, viewport.streaming, prior)
+        if (flip.tries(placed.width)) {
             val down = place(model, texts, FlowDirection.TB, pad)
             layouts++
-            if (down.width < placed.width) {
+            if (flip.narrower(down.width, placed.width)) {
                 placed = down
                 direction = FlowDirection.TB
                 adaptations.add(Adaptations.FLIP_DIRECTION)

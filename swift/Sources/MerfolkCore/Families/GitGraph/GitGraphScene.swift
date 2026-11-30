@@ -455,10 +455,13 @@ enum GitGraphScene {
         var layouts = 1
         var adaptations: [String] = []
         var decision = AdaptationDecision.none
-        if policy == .adaptive && budget != Double.infinity && direction == .lr && (placed.width > budget || prior?.flipped == true) {
+        let flip = FlipPolicy.of(
+            canFlip: policy == .adaptive && GitGraphFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior
+        )
+        if flip.tries(placed.width) {
             let down = place(model, texts, .tb, pad)
             layouts += 1
-            if down.width < placed.width {
+            if flip.narrower(down.width, placed.width) {
                 placed = down
                 direction = .tb
                 adaptations.append(Adaptations.flipDirection)

@@ -307,7 +307,7 @@ final class MermaidRenderLoop {
                 await heldAtHop?(.layout)
                 guard isCurrent(id, str), let now = host else { return }
                 // A render for a width class the view has left is dropped; the newest one follows.
-                if m.fingerprint == now.renderMeasurer.fingerprint && st.fontSize == now.renderStyle.fontSize && target == now.renderTarget {
+                if m.fingerprint == now.renderMeasurer.fingerprint && !now.renderStyle.changesLayout(from: st) && target == now.renderTarget {
                     // Out of time (a busy device, not the diagram): laid out again on the next restart or attach.
                     apply(req, target, next, timedOut: rc.expired)
                 }

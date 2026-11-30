@@ -1,9 +1,6 @@
 {
   "description": "C4 UpdateElementStyle and UpdateRelStyle colours: kept by all and themeFromHost, dropped by colorsFromHost and none.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "styled"

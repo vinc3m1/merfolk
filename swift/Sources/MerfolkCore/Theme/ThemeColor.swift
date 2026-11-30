@@ -254,6 +254,9 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
         return c > 0.03928 ? pow24((n + 0.055) / 1.055) : n / 12.92
     }
 
+    /// khroma's `Channel.toLinear` of an 8-bit `channel` (0 to 255): the contrast floor's table (``ContrastFloor``).
+    static func linear(_ channel: Int) -> Double { toLinear(Double(channel)) }
+
     /// khroma's `luminance` of `c`'s channels (its alpha left out).
     static func luminance(_ c: Rgba) -> Double {
         0.2126 * toLinear(Double(c.red)) + 0.7152 * toLinear(Double(c.green)) + 0.0722 * toLinear(Double(c.blue))

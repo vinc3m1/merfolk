@@ -202,18 +202,19 @@ enum GanttScene {
     }
 
     /// The today line's stroke: Mermaid's `todayLineColor`, 2 wide, with the `todayMarker` style over it.
-    private static func todayStroke(_ marker: String) -> Stroke {
+    private static func todayStroke(_ marker: String, _ sources: SourceFilter) -> Stroke {
         var color = tok(todayLine)
         var width = 2.0
         var dash: [Double] = []
         if !marker.isEmpty {
             let declarations = marker.utf16Split(ch(","))
-            let style = ElementStyles.resolve(declarations)
+            let style = sources.style(ElementStyles.resolve(declarations))
             if let s = style.stroke { color = .literal(s) }
             if let w = style.strokeWidth { width = w }
             if let d = style.strokeDash { dash = d }
             var opacity = 1.0
-            for d in declarations {
+            // An opacity is paint: kept only with the source's colours.
+            for d in sources.keepsElementColors ? declarations : [] {
                 let u = Array(d.utf16)
                 guard let at = u.firstIndex(of: ch(":")), at > 0 else { continue }
                 let property = utf16String(asciiLower(MermaidLexing.jsTrim(Array(u[0..<at]))))
@@ -396,7 +397,7 @@ enum GanttScene {
 
         var todayOps: [DrawOp] = []
         if let today = g.today, today.count == 4 {
-            todayOps.append(.path(DrawOp.Path([.moveTo(x: today[0], y: today[1]), .lineTo(x: today[2], y: today[3])], nil, todayStroke(model.todayMarker))))
+            todayOps.append(.path(DrawOp.Path([.moveTo(x: today[0], y: today[1]), .lineTo(x: today[2], y: today[3])], nil, todayStroke(model.todayMarker, theme.sources))))
         }
         var titleOps: [DrawOp] = []
         if let title = g.title { titleOps.append(.text(text(title, tok(Tokens.titleColor)))) }
@@ -489,7 +490,7 @@ enum GanttScene {
         let orderedElements = ordered(elements, readingKeys)
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let sticky = g.pinned && g.headerBottom > g.headerTop ? StickyHeader(g.headerTop, g.headerBottom, headerOps) : nil

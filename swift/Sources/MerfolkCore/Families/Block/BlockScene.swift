@@ -198,7 +198,9 @@ enum BlockScene {
         let edgeLabels: [TextMeasurement?]
     }
 
-    private static func prepare(_ model: BlockModel, _ measure: Measure, _ fontSize: Double, _ padding: Double) throws -> Prepared {
+    private static func prepare(
+        _ model: BlockModel, _ measure: Measure, _ fontSize: Double, _ padding: Double, _ sources: SourceFilter
+    ) throws -> Prepared {
         let n = model.nodes.count
         let order = BlockLayout.preorder(model)
         let mapped = BlockLayout.mapped(model)
@@ -209,7 +211,7 @@ enum BlockScene {
         let classes = classStyles(model)
         for i in order {
             let node = model.nodes[i]
-            styles[i] = styleOf(node, classes)
+            styles[i] = sources.style(styleOf(node, classes))
             if !shown(model, mapped, i) { continue }
             let text = labelText(node)
             if text.isEmpty || blank(node.label ?? "") { continue }
@@ -261,7 +263,7 @@ enum BlockScene {
         let padding = model.padding ?? BlockScene.padding
         let budget = viewport.budget(fontSize)
         let adaptive = policy == .adaptive && budget != Double.infinity
-        let source = sourceTheme(model)
+        let source = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if !source.isEmpty {
@@ -269,7 +271,7 @@ enum BlockScene {
             dark = ThemeResolver.resolve(true, [], source).palette(theme.dark)
         }
         if !control.charge(model.nodes.count + model.edges.count + 1) { return nil }
-        let prepared = try prepare(model, measure, fontSize, padding)
+        let prepared = try prepare(model, measure, fontSize, padding, theme.sources)
         if control.stopReason != nil { return nil }
         guard var drawing = try draw(model, prepared, measure, theme, padding, 0, control) else { return nil }
         var adaptations: [String] = []

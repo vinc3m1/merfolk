@@ -1,9 +1,6 @@
 {
   "description": "A pie's themeVariables text sizes of 1px and a slice colour: raised to the floor, dropped by none.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "styled"

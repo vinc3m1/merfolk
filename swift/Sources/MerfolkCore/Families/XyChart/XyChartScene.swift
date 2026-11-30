@@ -532,10 +532,10 @@ enum XyChartScene {
         }
         let adapted = cfg.width != authored
         var elements: [SceneElement] = []
-        let ops = try draw(model, layout, title, texts, &elements)
+        let ops = try draw(model, theme.sources.variables(model.themeVariables), layout, title, texts, &elements)
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let budget = viewport.budget(fontSize)
@@ -681,11 +681,11 @@ enum XyChartScene {
 
     /// The draw ops, in Mermaid's order (title, plots, legend, x-axis, y-axis), and the element table into `elements`.
     private static func draw(
-        _ model: XyChartModel, _ l: Layout, _ title: String, _ texts: Texts, _ elements: inout [SceneElement]
+        _ model: XyChartModel, _ variables: [ThemeVariable], _ l: Layout, _ title: String, _ texts: Texts, _ elements: inout [SceneElement]
     ) throws -> [DrawOp] {
         let cfg = l.cfg
         var ops: [DrawOp] = []
-        if model.themeVariables.contains(where: { $0.name == background }) {
+        if variables.contains(where: { $0.name == background }) {
             ops.append(.path(DrawOp.Path(rectangle(0.0, 0.0, cfg.width, cfg.height), .token(background), nil)))
         }
         var items: [TextItem] = []
@@ -695,7 +695,7 @@ enum XyChartScene {
         }
         try flush(&items, texts, &ops)
 
-        let palette = plotPalette(model)
+        let palette = plotPalette(variables)
         var plotElements: [SceneElement] = []
         let headerRange = SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
         var order = 2
@@ -1049,9 +1049,9 @@ enum XyChartScene {
     }
 
     /// The plot colours: the source's `xyChart.plotColorPalette`, split at commas and trimmed, or the default.
-    private static func plotPalette(_ model: XyChartModel) -> [Rgba] {
+    private static func plotPalette(_ variables: [ThemeVariable]) -> [Rgba] {
         var text = defaultPalette
-        for v in model.themeVariables where v.name == "xyChart.plotColorPalette" { text = v.value }
+        for v in variables where v.name == "xyChart.plotColorPalette" { text = v.value }
         var out: [Rgba] = []
         let u = Array(text.utf16)
         var from = 0

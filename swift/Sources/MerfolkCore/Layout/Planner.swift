@@ -137,19 +137,19 @@ struct ResolvedStyles {
     let edges: [ResolvedStyle]
     let clusters: [ResolvedStyle]
 
-    static func of(_ model: FlowchartModel) -> ResolvedStyles {
+    static func of(_ model: FlowchartModel, _ sources: SourceFilter) -> ResolvedStyles {
         let classes = ElementStyles.classStyles(model)
         var nodes: [ResolvedStyle] = []
         nodes.reserveCapacity(model.nodes.count)
-        for node in model.nodes { nodes.append(ElementStyles.nodeStyle(model, node, classes)) }
+        for node in model.nodes { nodes.append(sources.style(ElementStyles.nodeStyle(model, node, classes))) }
         var edges: [ResolvedStyle] = []
         edges.reserveCapacity(model.edges.count)
         let defaults = ElementStyles.resolve(model.defaultEdgeStyles)
         let lists = StyleListCache()
-        for edge in model.edges { edges.append(ElementStyles.edgeStyle(edge, classes, defaults, lists)) }
+        for edge in model.edges { edges.append(sources.style(ElementStyles.edgeStyle(edge, classes, defaults, lists))) }
         var clusters: [ResolvedStyle] = []
         clusters.reserveCapacity(model.clusters.count)
-        for cluster in model.clusters { clusters.append(ElementStyles.clusterStyle(cluster, classes)) }
+        for cluster in model.clusters { clusters.append(sources.style(ElementStyles.clusterStyle(cluster, classes))) }
         return ResolvedStyles(nodes: nodes, edges: edges, clusters: clusters)
     }
 }
@@ -253,7 +253,7 @@ package struct Planner: Sendable {
         _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control, _ viewport: Viewport, _ policy: LayoutPolicy,
         _ prior: AdaptationDecision?
     ) -> PlanOutcome {
-        let styles = ResolvedStyles.of(model)
+        let styles = ResolvedStyles.of(model, theme.sources)
         let budget = viewport.budget(theme.metrics.fontSize)
         // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.
         let adaptive = policy == .adaptive && budget != Double.infinity
@@ -350,7 +350,7 @@ package struct Planner: Sendable {
             diagramPadding: m.diagramPadding,
             selfLoopSize: m.selfLoopSize
         )
-        return Theme(metrics: metrics, geometry: theme.geometry, light: theme.light, dark: theme.dark)
+        return Theme(metrics: metrics, geometry: theme.geometry, light: theme.light, dark: theme.dark, sources: theme.sources)
     }
 
     /// A label's spans with its element's style: the base `weight` where a span is not bold, and italic

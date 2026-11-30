@@ -113,7 +113,7 @@ public struct MermaidViewer<Share: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(barColor.ignoresSafeArea())
-        .task(id: AuthoredRequest(diagram: ObjectIdentifier(diagram), source: authoredMode ? source : nil, font: style.font, fontSize: style.fontSize, size: dynamicTypeSize)) {
+        .task(id: AuthoredRequest(diagram: ObjectIdentifier(diagram), source: authoredMode ? source : nil, font: style.font, fontSize: style.fontSize, sourceStyles: style.sourceStyles, minFontSize: style.minFontSize, size: dynamicTypeSize)) {
             await renderAsAuthored()
         }
         .onAppear {
@@ -209,6 +209,8 @@ private struct AuthoredRequest: Equatable {
     let source: String?
     let font: MermaidFont
     let fontSize: Double
+    let sourceStyles: MermaidSourceStyles
+    let minFontSize: Double
     let size: DynamicTypeSize
 }
 

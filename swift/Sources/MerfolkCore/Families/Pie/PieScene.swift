@@ -77,7 +77,7 @@ enum PieScene {
         let opacity: Double
     }
 
-    private static func style(_ model: PieModel) -> Style {
+    private static func style(_ variables: [ThemeVariable]) -> Style {
         var title = titleSize
         var section = sectionSize
         var legend = legendSize
@@ -85,7 +85,7 @@ enum PieScene {
         var outer = outerStrokeWidth
         var outerAdd = outerStrokeWidth
         var opacity = opacityDefault
-        for v in model.themeVariables {
+        for v in variables {
             switch v.name {
             case "pieTitleTextSize": if let it = cssLength(v.value), it > 0.0 { title = it }
             case "pieSectionTextSize": if let it = cssLength(v.value), it > 0.0 { section = it }
@@ -333,7 +333,7 @@ enum PieScene {
     static func scene(
         _ model: PieModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, _ viewport: Viewport, _ policy: LayoutPolicy
     ) -> SceneResult {
-        let st = style(model)
+        let st = style(theme.sources.variables(model.themeVariables))
         let arcs = arcs(model)
         var sum = 0.0
         for s in model.sections { sum += s.value }
@@ -525,7 +525,7 @@ enum PieScene {
         )
         var source: [ThemeOverride] = []
         source.reserveCapacity(model.themeVariables.count)
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source, st.opacity)
         let dark = palette(theme, true, source, st.opacity)
         return Scene(
@@ -668,7 +668,7 @@ enum PieScene {
     /// each text an average 0.6 em per character, the legend placed as the adaptive layout would.
     static func estimate(_ model: PieModel, _ viewport: Viewport, _ policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return .zero }
-        let st = style(model)
+        let st = style(model.themeVariables)
         var widths = [Double](repeating: 0.0, count: model.sections.count)
         for k in model.sections.indices {
             let s = model.sections[k]

@@ -278,7 +278,7 @@ enum SankeyScene {
         var linkOps: [DrawOp] = []
         var nodeElements = [SceneElement?](repeating: nil, count: n)
         var linkElements = [SceneElement?](repeating: nil, count: model.links.count)
-        let colors = nodeColors(model)
+        let colors = nodeColors(model, theme.sources)
         for i in 0..<n {
             let x = l.nx0[i] + ox
             let y = l.ny0[i] + oy
@@ -371,7 +371,7 @@ enum SankeyScene {
         ops.append(contentsOf: linkOps)
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let widthClass = policy == .adaptive ? viewport.widthClass : WidthClass.unbounded
@@ -396,11 +396,12 @@ enum SankeyScene {
     /// nodes without one take a slot), with the slot. A `nodeColors` text that is not a colour takes no
     /// slot either (Mermaid's lookup finds it) and SVG ignores it as a fill: the rectangle inherits the
     /// diagram's fill, the text colour.
-    private static func nodeColors(_ model: SankeyModel) -> [(ColorRef, Int)] {
+    private static func nodeColors(_ model: SankeyModel, _ sources: SourceFilter) -> [(ColorRef, Int)] {
         var slot = 0
         var out: [(ColorRef, Int)] = []
         for node in model.nodes {
-            let written = model.settings.colorOf(node.id)
+            // A colour the host's `sources` drop: as a node without one.
+            let written = sources.keepsElementColors ? model.settings.colorOf(node.id) : nil
             let custom = written.flatMap { ThemeColor.parseOverride($0) }
             if let custom {
                 out.append((.literal(custom.toRgba()), literalSlot))

@@ -287,13 +287,14 @@ enum QuadrantScene {
             let p = model.points[i]
             if !drawn(p) { continue }
             let style = p.style.over(model.classDef(p.className)?.style)
+            let sources = theme.sources
             let x = left * (1.0 - p.x) + (width + left) * p.x
             let y = (height + top) * (1.0 - p.y) + top * p.y
-            var r = style.radius ?? pointRadius
+            var r = (sources.keepsStyles ? style.radius : nil) ?? pointRadius
             if r > maxRadius { r = maxRadius }
-            let fillColor: ColorRef = hex(style.color).map { .literal($0) } ?? .token(pointFill)
-            let strokeWidth = pixels(style.strokeWidth)
-            let stroke: Stroke? = strokeWidth > 0.0 ? Stroke(hex(style.strokeColor).map { .literal($0) } ?? .token(pointStroke), strokeWidth, []) : nil
+            let fillColor: ColorRef = sources.color(hex(style.color)).map { .literal($0) } ?? .token(pointFill)
+            let strokeWidth = pixels(sources.keepsStyles ? style.strokeWidth : nil)
+            let stroke: Stroke? = strokeWidth > 0.0 ? Stroke(sources.color(hex(style.strokeColor)).map { .literal($0) } ?? .token(pointStroke), strokeWidth, []) : nil
             let req = requests[9 + i]
             let m = measured[9 + i]
             let label = SceneText.placed(
@@ -394,7 +395,7 @@ enum QuadrantScene {
         elements.append(contentsOf: quadrantElements)
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let budget = viewport.budget(fontSize)

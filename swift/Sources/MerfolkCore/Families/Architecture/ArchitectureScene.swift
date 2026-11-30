@@ -701,8 +701,9 @@ enum ArchitectureScene {
         let oy = s.canvasPad - geo.minY
         let sceneWidth = geo.maxX - geo.minX + 2.0 * s.canvasPad
         let sceneHeight = geo.maxY - geo.minY + 2.0 * s.canvasPad
-        let edgeWidth = width(model, "archEdgeWidth", 3.0)
-        let groupWidth = width(model, "archGroupBorderWidth", 2.0)
+        let variables = theme.sources.variables(model.themeVariables)
+        let edgeWidth = width(variables, "archEdgeWidth", 3.0)
+        let groupWidth = width(variables, "archGroupBorderWidth", 2.0)
         let nCount = model.nodes.count
         let eCount = model.edges.count
         let gCount = model.groups.count
@@ -855,7 +856,7 @@ enum ArchitectureScene {
         elements.append(contentsOf: groupElements)
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let widthClass = policy == .adaptive ? viewport.widthClass : WidthClass.unbounded
@@ -929,9 +930,9 @@ enum ArchitectureScene {
     }
 
     /// `archEdgeWidth` or `archGroupBorderWidth` from the source's themeVariables (a number, `px` allowed), else `fallback`.
-    private static func width(_ model: ArchitectureModel, _ name: String, _ fallback: Double) -> Double {
+    private static func width(_ variables: [ThemeVariable], _ name: String, _ fallback: Double) -> Double {
         var w = fallback
-        for v in model.themeVariables where v.name.utf16.elementsEqual(name.utf16) {
+        for v in variables where v.name.utf16.elementsEqual(name.utf16) {
             let t = MermaidLexing.jsTrim(v.value)
             let body = t.utf16HasSuffix("px") ? t.utf16DropLast(2) : t
             var ok = !body.isEmpty

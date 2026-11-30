@@ -309,7 +309,7 @@ package enum SceneBuilder {
         elements.append(contentsOf: nodeElements)
         elements.append(contentsOf: edgeElements)
         elements.append(contentsOf: clusterElements)
-        let sourceTheme = Self.sourceTheme(model)
+        let sourceTheme = theme.sources.overrides(Self.sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if !sourceTheme.isEmpty {

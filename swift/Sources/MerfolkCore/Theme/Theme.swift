@@ -289,18 +289,21 @@ package struct ThemeGeometry: Hashable, Sendable {
     }
 }
 
-/// A complete theme: sizes shared by both schemes, and one palette per scheme.
+/// A complete theme: sizes shared by both schemes, one palette per scheme, and what the scene takes from
+/// the source's own styling (`sources`; by default every style as written).
 package struct Theme: Hashable, Sendable {
     package let metrics: ThemeMetrics
     package let geometry: ThemeGeometry
     package let light: Palette
     package let dark: Palette
+    package let sources: SourceFilter
 
-    package init(metrics: ThemeMetrics, geometry: ThemeGeometry, light: Palette, dark: Palette) {
+    package init(metrics: ThemeMetrics, geometry: ThemeGeometry, light: Palette, dark: Palette, sources: SourceFilter = .all) {
         self.metrics = metrics
         self.geometry = geometry
         self.light = light
         self.dark = dark
+        self.sources = sources
     }
 
     /// neo-lite. Colours are what Mermaid 12.2.0 resolves for `redux-color` (light) and

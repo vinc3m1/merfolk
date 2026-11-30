@@ -2,9 +2,6 @@
   "description": "A Gantt chart's todayMarker style: its stroke colour and opacity dropped by colorsFromHost, its width kept.",
   "licence": "MIT OR Apache-2.0",
   "now": 1795600000000,
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "styled"

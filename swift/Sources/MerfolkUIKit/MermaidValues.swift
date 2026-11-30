@@ -19,8 +19,8 @@ extension MermaidStyle {
     }
 
     /// The colours to draw `diagram` with: neo-lite's, then `colors`, then the diagram's source
-    /// `themeVariables` unless `sourceTheme` drops them. Resolves on every call; `SceneRenderer` keeps
-    /// the last result.
+    /// `themeVariables` (those `sourceStyles` kept). Resolves on every call; `SceneRenderer` keeps the
+    /// last result.
     package func palette(dark: Bool, diagram: MermaidDiagram?) -> Palette {
         guard let diagram else { return palette(dark: dark) }
         return palette(dark: dark, scene: diagram.scene)

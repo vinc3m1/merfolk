@@ -240,7 +240,7 @@ enum StateScene {
                 )
             )
         }
-        let sourceTheme = sourceTheme(model)
+        let sourceTheme = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if !sourceTheme.isEmpty {

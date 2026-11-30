@@ -615,7 +615,7 @@ enum MindmapScene {
         if n > 0, let op = nodeOps[0] { ops.append(op) }
 
         let elements = nodeElements + edgeElements
-        let source = sourceTheme(model)
+        let source = theme.sources.overrides(sourceTheme(model))
         return Scene(
             laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,
             accessibilityTitle: model.title, accessibilityDescription: nil, sourceTheme: source

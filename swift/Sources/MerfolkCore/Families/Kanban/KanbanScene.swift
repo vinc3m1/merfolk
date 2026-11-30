@@ -345,7 +345,7 @@ enum KanbanScene {
         let width = right + padding
         let height = boardBottom + padding
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let budget = viewport.budget(fontSize)

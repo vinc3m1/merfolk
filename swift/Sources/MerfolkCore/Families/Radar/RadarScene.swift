@@ -110,7 +110,7 @@ enum RadarScene {
         var graticuleStroke = RadarScene.graticuleStroke
         var legendSize = RadarScene.legendSize
 
-        init(_ model: RadarModel) {
+        init(_ model: RadarModel, _ variables: [ThemeVariable]) {
             width = model.settings.width ?? RadarScene.defaultWidth
             height = model.settings.height ?? RadarScene.defaultHeight
             marginTop = model.settings.marginTop ?? RadarScene.margin
@@ -120,7 +120,7 @@ enum RadarScene {
             axisScale = model.settings.axisScaleFactor ?? RadarScene.axisScale
             axisLabel = model.settings.axisLabelFactor ?? RadarScene.axisLabel
             tension = model.settings.curveTension ?? RadarScene.tension
-            for v in model.themeVariables {
+            for v in variables {
                 guard let d = RadarScene.number(v.value) else { continue }
                 switch v.name {
                 case "fontSize": if d > 0.0 { titleSize = d }
@@ -280,7 +280,7 @@ enum RadarScene {
         for c in model.curves { work += c.entries.count }
         let ringTotal = ringCount(model.ticks)
         if !control.charge(work + model.axes.count * (ringTotal + 2) + 16) { return nil }
-        let style = Style(model)
+        let style = Style(model, theme.sources.variables(model.themeVariables))
         let fontSize = theme.metrics.fontSize
         let n = model.axes.count
 
@@ -501,7 +501,7 @@ enum RadarScene {
         }
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source, style)
         let dark = palette(theme, true, source, style)
         let budget = viewport.budget(fontSize)
@@ -609,7 +609,7 @@ enum RadarScene {
     /// authored chart where that radius would be under 60.
     static func estimate(_ model: RadarModel, _ viewport: Viewport, _ policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return EstimatedSize.zero }
-        let style = Style(model)
+        let style = Style(model, model.themeVariables)
         let n = model.axes.count
         let (cosA, sinA) = directions(n)
         var widths = [Double](repeating: 0.0, count: n)

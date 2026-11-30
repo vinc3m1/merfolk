@@ -658,7 +658,7 @@ enum TimelineScene {
                 )
             )
         }
-        let source = model.themeVariables.map { ThemeOverride($0.name, $0.value, range: $0.range) }
+        let source = theme.sources.variables(model.themeVariables).map { ThemeOverride($0.name, $0.value, range: $0.range) }
         let label = model.accTitle ?? model.title.map { speakable($0) } ?? model.frontmatterTitle
         return Scene(
             laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,

@@ -242,7 +242,7 @@ enum StateLayout {
         for i in 0..<states {
             let view = views[i]
             let node = model.nodes[view.node]
-            let style = styleOf(node, classes)
+            let style = theme.sources.style(styleOf(node, classes))
             view.style = style
             let fontSize = style.fontSize ?? size
             var lines: [Int] = []

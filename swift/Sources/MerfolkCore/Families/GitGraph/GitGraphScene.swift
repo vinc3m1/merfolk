@@ -750,7 +750,7 @@ enum GitGraphScene {
         for i in 0..<branchElements.count { elements.append(withOrder(branchElements[i], branchOrder[i])) }
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         return Scene(

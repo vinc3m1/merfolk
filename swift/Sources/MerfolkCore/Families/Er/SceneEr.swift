@@ -327,7 +327,7 @@ enum SceneEr {
         var cells: [Int] = []
         for i in drawn.entities.indices {
             let e = drawn.entities[i]
-            let style = style(e, drawn.classes)
+            let style = theme.sources.style(style(e, drawn.classes))
             let size = style.fontSize ?? m.fontSize
             let weight = style.fontWeight ?? SceneBuilder.labelWeight
             nodeAt[i] = requests.count
@@ -458,7 +458,7 @@ enum SceneEr {
             nodeSpacing: nodeSpacing, rankSpacing: rankSpacing, edgeSpacing: edgeSpacing, portSpacing: portSpacing, clusterPadding: clusterPadding,
             diagramPadding: m.diagramPadding, selfLoopSize: loopRoom, nodePadding: m.nodePadding
         )
-        return Theme(metrics: metrics, geometry: ThemeGeometry(arrowLength: 0.0), light: theme.light, dark: theme.dark)
+        return Theme(metrics: metrics, geometry: ThemeGeometry(arrowLength: 0.0), light: theme.light, dark: theme.dark, sources: theme.sources)
     }
 
     /// `Merfolk.scene` for an ER diagram.
@@ -581,7 +581,7 @@ enum SceneEr {
             let s = drawn.subgraphs[j]
             let placed = layout.clusters[j]
             let box = placed.box
-            let style = style(s, drawn.classes)
+            let style = theme.sources.style(style(s, drawn.classes))
             let fill = paint(style.fill, ColorRef.token(Tokens.clusterBkg))
             let border = stroke(style, ColorRef.token(Tokens.nodeBorder), g.clusterStrokeWidth)
             var ops: [DrawOp] = []
@@ -860,7 +860,7 @@ enum SceneEr {
             let entity = drawn.entities[i]
             let b = boxes[i]
             let placed = layout.nodes[i]
-            let style = style(entity, drawn.classes)
+            let style = theme.sources.style(style(entity, drawn.classes))
             let s = i % Tokens.clusterSlots
             let fill = paint(style.fill, ColorRef.token(Tokens.clusterFill(s)))
             let borderColor = paint(style.stroke, ColorRef.token(Tokens.clusterBorder(s)))
@@ -960,7 +960,7 @@ enum SceneEr {
         elements.append(contentsOf: edgeElements)
         elements.append(contentsOf: clusterElements)
         var sourceTheme: [ThemeOverride] = []
-        for v in model.themeVariables { sourceTheme.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { sourceTheme.append(ThemeOverride(v.name, v.value, range: v.range)) }
         var light = theme.light
         var dark = theme.dark
         if !sourceTheme.isEmpty {

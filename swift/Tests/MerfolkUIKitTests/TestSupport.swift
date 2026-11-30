@@ -31,8 +31,8 @@ enum TestSupport {
         return nil
     }
 
-    static func render(_ source: String, _ m: any TextMeasurer = measurer) -> RenderResult {
-        RenderPipeline.renderComplete(source, m, MermaidStyle())
+    static func render(_ source: String, _ m: any TextMeasurer = measurer, style: MermaidStyle = MermaidStyle()) -> RenderResult {
+        RenderPipeline.renderComplete(source, m, style)
     }
 
     /// Draws at 1 px per point so pixel coordinates are diagram points.

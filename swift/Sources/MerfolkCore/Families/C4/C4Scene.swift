@@ -1018,16 +1018,16 @@ enum C4Scene {
         let r = reach(model)
         if !control.charge(model.elements.count + model.boundaries.count + model.rels.count + 4) { return nil }
         var plan = authoredPlan(model)
-        guard var drawn = try draw(model, r, plan, measure, control) else { return nil }
+        guard var drawn = try draw(model, r, plan, measure, control, theme.sources) else { return nil }
         var adapted = false
         if policy == .adaptive && budget != Double.infinity && drawn.width > budget {
             plan = adaptivePlan(model, viewport.widthClass.floor)
-            guard let again = try draw(model, r, plan, measure, control) else { return nil }
+            guard let again = try draw(model, r, plan, measure, control, theme.sources) else { return nil }
             drawn = again
             adapted = true
         }
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let widthClass = policy == .adaptive ? viewport.widthClass : WidthClass.unbounded
@@ -1057,10 +1057,12 @@ enum C4Scene {
         var height: Double
         var minX = 0.0
         var minY = 0.0
+        let sources: SourceFilter
 
-        init(_ width: Double, _ height: Double) {
+        init(_ width: Double, _ height: Double, _ sources: SourceFilter) {
             self.width = width
             self.height = height
+            self.sources = sources
         }
 
         /// Grows the canvas to hold `b`, on every side.
@@ -1073,7 +1075,9 @@ enum C4Scene {
     }
 
     /// Lays out and draws `model` with `plan`.
-    private static func draw(_ model: C4Model, _ r: Reach, _ plan: Plan, _ measure: Measure, _ control: Control) throws -> Drawn? {
+    private static func draw(
+        _ model: C4Model, _ r: Reach, _ plan: Plan, _ measure: Measure, _ control: Control, _ sources: SourceFilter
+    ) throws -> Drawn? {
         guard let l = try layout(model, r, plan, measure, control) else { return nil }
         let adaptive = plan.fit > 0.0
         let title = model.title ?? ""
@@ -1105,7 +1109,7 @@ enum C4Scene {
         // Mermaid's canvas: its viewBox starts at (0, -(marginY + 60 with a title)); the scene's origin is there.
         let titleBand = title.isEmpty ? 0.0 : adaptive ? titleM.height + plan.marginY : titleRoom
         let dy = plan.marginY + titleBand
-        let sheet = Sheet(l.maxX + plan.marginX, l.maxY + plan.marginY + titleBand)
+        let sheet = Sheet(l.maxX + plan.marginX, l.maxY + plan.marginY + titleBand, sources)
 
         // Reading order: each boundary, then what is in it, depth first; the relationships after.
         var order = 0
@@ -1211,9 +1215,9 @@ enum C4Scene {
             guard let box = l.boxes[b] else { continue }
             let rec = model.boundaries[b]
             let moved = Box(box.x, box.y + dy, box.width, box.height)
-            let fillColor = color(rec.string("bgColor"))
+            let fillColor = color(rec.string("bgColor"), sheet)
             let fill = fillColor.map { ColorRef.literal($0) }
-            let strokeColor = color(rec.string("borderColor")).map { ColorRef.literal($0) } ?? ColorRef.token(boundaryStroke)
+            let strokeColor = color(rec.string("borderColor"), sheet).map { ColorRef.literal($0) } ?? ColorRef.token(boundaryStroke)
             // On a fill of its own, the same in both schemes, the texts are Mermaid's #444444 or white,
             // whichever stands out more from it; else the scheme's token.
             let textColor: ColorRef
@@ -1255,12 +1259,12 @@ enum C4Scene {
             let y = shape.y + dy
             // `$bgColor` and `$borderColor`, then the config's `<type>_bg_color` and `<type>_border_color`.
             let colors = defaultColors(e.kind)
-            let fillColor = color(e.string("bgColor")) ?? model.settings.color(e.kind, false) ?? colors.map { $0[0] }
-            let borderColor = color(e.string("borderColor")) ?? model.settings.color(e.kind, true) ?? colors.map { $0[1] }
+            let fillColor = color(e.string("bgColor"), sheet) ?? sheet.sources.color(model.settings.color(e.kind, false)) ?? colors.map { $0[0] }
+            let borderColor = color(e.string("borderColor"), sheet) ?? sheet.sources.color(model.settings.color(e.kind, true)) ?? colors.map { $0[1] }
             let fill: ColorRef? = fillColor.map { ColorRef.literal($0) }
             let strokeColor: ColorRef? = borderColor.map { ColorRef.literal($0) }
             let stroke = strokeColor.map { Stroke($0, elementStroke, []) }
-            let text = ColorRef.literal(color(e.string("fontColor")) ?? white)
+            let text = ColorRef.literal(color(e.string("fontColor"), sheet) ?? white)
             var group: [DrawOp] = []
             shapeOps(shape, x, y, fill, stroke, &group)
             // The label block: the parts stacked 3 apart, each centred, the block centred where the shape puts it.
@@ -1350,8 +1354,8 @@ enum C4Scene {
             if ends.count != 2 { continue }
             let start = ends[0]
             let stop = ends[1]
-            let lineColor = color(rel.string("lineColor")).map { ColorRef.literal($0) } ?? ColorRef.token(relLine)
-            let textColor = color(rel.string("textColor")).map { ColorRef.literal($0) } ?? ColorRef.token(relText)
+            let lineColor = color(rel.string("lineColor"), sheet).map { ColorRef.literal($0) } ?? ColorRef.token(relLine)
+            let textColor = color(rel.string("textColor"), sheet).map { ColorRef.literal($0) } ?? ColorRef.token(relText)
             var group: [DrawOp] = []
             var commands: [PathCommand] = []
             commands.append(.moveTo(x: start.x, y: start.y))
@@ -1754,10 +1758,11 @@ enum C4Scene {
         return g >= w ? grey : white
     }
 
-    /// A CSS colour Mermaid's style would draw, or nil when it is none merfolk reads (the default stays).
-    private static func color(_ s: String?) -> Rgba? {
+    /// A CSS colour Mermaid's style would draw, or nil when it is none merfolk reads or the host's
+    /// `Sheet.sources` drop the source's colours (the default stays).
+    private static func color(_ s: String?, _ sheet: Sheet) -> Rgba? {
         guard let s, !s.isEmpty else { return nil }
-        return ThemeColor.parseOverride(s)?.toRgba()
+        return sheet.sources.color(ThemeColor.parseOverride(s)?.toRgba())
     }
 
     private static func elementSpoken(_ e: C4Element) -> String {

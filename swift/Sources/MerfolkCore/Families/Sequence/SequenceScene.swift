@@ -97,7 +97,7 @@ enum SequenceScene {
         for b in g.boxes {
             if b.width == 0.0 && b.height == 0.0 { continue }
             let box = model.boxes[b.index]
-            let fill: ColorRef? = box.fill == "transparent" ? nil : literalColor(box.fill)
+            let fill: ColorRef? = box.fill == "transparent" ? nil : literalColor(box.fill, theme.sources)
             let r = Box(sx(b.startx), sy(b.starty), b.stopx - b.startx, b.stopy - b.starty)
             var ops: [DrawOp] = []
             ops.append(.rect(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, fill, Stroke(.literal(Rgba(0, 0, 0, 128)), 1.0, []))))
@@ -116,7 +116,7 @@ enum SequenceScene {
             if loop.kind != .rectStart { continue }
             guard let x0 = loop.startx, let y0 = loop.starty, let x1 = loop.stopx, let y1 = loop.stopy else { continue }
             let e = model.events[loop.event]
-            let fill: ColorRef = (loop.fill ?? "").isEmpty ? tok(rectBkg) : literalColor(loop.fill ?? "") ?? tok(rectBkg)
+            let fill: ColorRef = (loop.fill ?? "").isEmpty ? tok(rectBkg) : literalColor(loop.fill ?? "", theme.sources) ?? tok(rectBkg)
             let r = Box(sx(x0), sy(y0), x1 - x0, y1 - y0)
             back.append(.group(DrawOp.Group(e.elementId ?? "", [.rect(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, fill, nil))])))
         }
@@ -279,7 +279,7 @@ enum SequenceScene {
         ops.append(contentsOf: back)
         ops.append(contentsOf: middle)
         ops.append(contentsOf: front)
-        let source = model.sourceTheme
+        let source = theme.sources.overrides(model.sourceTheme)
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         var stickyBottom = 0.0
@@ -750,9 +750,10 @@ enum SequenceScene {
         }
     }
 
-    private static func literalColor(_ css: String) -> ColorRef? {
-        guard let c = ThemeColor.parseOverride(css) else { return nil }
-        return .literal(c.toRgba())
+    /// A `box` or `rect` colour as written, or nil when it is none or `sources` drop the source's colours.
+    private static func literalColor(_ css: String, _ sources: SourceFilter) -> ColorRef? {
+        guard let c = ThemeColor.parseOverride(css), let kept = sources.color(c.toRgba()) else { return nil }
+        return .literal(kept)
     }
 
     private static func boundsOf(_ points: [Point], _ label: Box?) -> Box {

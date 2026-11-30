@@ -18,8 +18,8 @@ struct RenderPipelineTests {
         try #require(MermaidStream().update(source, isComplete: isComplete))
     }
 
-    func ready(_ source: String) -> MermaidDiagram? {
-        if case .ready(let d) = render(source) { return d }
+    func ready(_ source: String, style: MermaidStyle = MermaidStyle()) -> MermaidDiagram? {
+        if case .ready(let d) = TestSupport.render(source, measurer, style: style) { return d }
         return nil
     }
 
@@ -46,22 +46,23 @@ struct RenderPipelineTests {
         #expect(plain.accessibilityLabel == plain.summary.text)
     }
 
-    @Test func sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() throws {
-        let d = try #require(ready("%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n"))
+    @Test func sourceThemeVariablesColourTheDiagramUnlessTheHostTakesTheTheme() throws {
+        let source = "%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n"
+        let d = try #require(ready(source))
         let red = Rgba(0xff, 0, 0, 0xff)
         #expect(MermaidStyle().palette(dark: false, diagram: d).color(Tokens.lineColor) == red)
         #expect(MermaidStyle().palette(dark: true, diagram: d).color(Tokens.lineColor) == red)
         // The source is above the host, as in Mermaid.
         let green = MermaidStyle(colors: [.lineColor: MermaidColor(argb: 0xff00ff00)])
         #expect(green.palette(dark: false, diagram: d).color(Tokens.lineColor) == red)
-        // A host that ignores the source theme keeps its own colours.
+        // A host that takes the theme keeps its own colours: the scene is built without the source's.
         var ignoring = green
-        ignoring.sourceTheme = .ignore
-        #expect(ignoring.palette(dark: false, diagram: d).color(Tokens.lineColor) == Rgba(0, 0xff, 0, 0xff))
-        #expect(
-            MermaidStyle(sourceTheme: .ignore).palette(dark: false, diagram: d).color(Tokens.lineColor)
-                == Theme.neoLite.light.color(Tokens.lineColor)
-        )
+        ignoring.sourceStyles = .themeFromHost
+        let ignored = try #require(ready(source, style: ignoring))
+        #expect(ignoring.palette(dark: false, diagram: ignored).color(Tokens.lineColor) == Rgba(0, 0xff, 0, 0xff))
+        let plainStyle = MermaidStyle(sourceStyles: .themeFromHost)
+        let plain = try #require(ready(source, style: plainStyle))
+        #expect(plainStyle.palette(dark: false, diagram: plain).color(Tokens.lineColor) == Theme.neoLite.light.color(Tokens.lineColor))
     }
 
     @Test func aSequenceDiagramDrawsWithItsOwnPaletteTokens() throws {
@@ -78,7 +79,7 @@ struct RenderPipelineTests {
         }
     }
 
-    @Test func aSequenceDiagramsDerivedFillsFollowTheHostAndAnIgnoredSourceTheme() throws {
+    @Test func aSequenceDiagramsDerivedFillsFollowTheHostAndATakenTheme() throws {
         let initLine = "%%{init: {\"themeVariables\": {\"actorBkg\": \"#ff0000\", \"signalColor\": \"#00ff00\", \"mainBkg\": \"#0000ff\"}}}%%\n"
         let body = "sequenceDiagram\n  A->>B: hi\n  activate B\n  B->>A: ok\n  deactivate B\n"
         let themed = try #require(ready(initLine + body))
@@ -88,11 +89,12 @@ struct RenderPipelineTests {
         // Honoured, the source colours the derived fills (dark has no palette slots, so actorBkg and mainBkg show).
         #expect(MermaidStyle().palette(dark: true, diagram: themed).color(actor) == Rgba(0xff, 0, 0, 0xff))
         #expect(MermaidStyle().palette(dark: true, diagram: themed).color(activation) == Rgba(0, 0, 0xff, 0xff))
-        // Ignored, the derived fills drop it too, as signalColor does.
-        let ignoring = MermaidStyle(sourceTheme: .ignore)
+        // Taken by the host, the derived fills drop it too, as signalColor does.
+        let ignoring = MermaidStyle(sourceStyles: .themeFromHost)
+        let ignored = try #require(ready(initLine + body, style: ignoring))
         for dark in [false, true] {
             let want = dark ? plain.scene.dark : plain.scene.light
-            let got = ignoring.palette(dark: dark, diagram: themed)
+            let got = ignoring.palette(dark: dark, diagram: ignored)
             for name in [actor, activation, "rectBkgColor", "signalColor"] {
                 #expect(want.color(name) == got.color(name), "\(name), dark \(dark)")
             }

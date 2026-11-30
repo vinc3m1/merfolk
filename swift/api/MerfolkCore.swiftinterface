@@ -885,11 +885,17 @@ public struct MermaidStrings : Swift::Sendable {
   public var share: Swift::String
   public init()
 }
-public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {
-  case honor
-  case ignore
-  public static func == (a: MerfolkCore::MermaidSourceTheme, b: MerfolkCore::MermaidSourceTheme) -> Swift::Bool
+public struct MermaidSourceStyles : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let id: Swift::String
+  public static func == (a: MerfolkCore::MermaidSourceStyles, b: MerfolkCore::MermaidSourceStyles) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
+  public var description: Swift::String {
+    get
+  }
+  public static let all: MerfolkCore::MermaidSourceStyles
+  public static let themeFromHost: MerfolkCore::MermaidSourceStyles
+  public static let colorsFromHost: MerfolkCore::MermaidSourceStyles
+  public static let none: MerfolkCore::MermaidSourceStyles
   public var hashValue: Swift::Int {
     get
   }
@@ -899,6 +905,16 @@ public enum MermaidColorScheme : Swift::Hashable, Swift::Sendable {
   case light
   case dark
   public static func == (a: MerfolkCore::MermaidColorScheme, b: MerfolkCore::MermaidColorScheme) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidContrast : Swift::Hashable, Swift::Sendable {
+  case automatic
+  case standard
+  case high
+  public static func == (a: MerfolkCore::MermaidContrast, b: MerfolkCore::MermaidContrast) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
     get
@@ -926,6 +942,7 @@ public struct MermaidToken : Swift::Hashable, Swift::Sendable, Swift::RawReprese
   public static let primaryBorderColor: MerfolkCore::MermaidToken
   public static let secondaryColor: MerfolkCore::MermaidToken
   public static let tertiaryColor: MerfolkCore::MermaidToken
+  public static let textColor: MerfolkCore::MermaidToken
   public static let lineColor: MerfolkCore::MermaidToken
   public static let mainBkg: MerfolkCore::MermaidToken
   public static let nodeBorder: MerfolkCore::MermaidToken
@@ -935,14 +952,44 @@ public struct MermaidToken : Swift::Hashable, Swift::Sendable, Swift::RawReprese
   public static let titleColor: MerfolkCore::MermaidToken
   public static let edgeLabelBackground: MerfolkCore::MermaidToken
   public static let shadowColor: MerfolkCore::MermaidToken
+  public static let pieStrokeColor: MerfolkCore::MermaidToken
+  public static let pieOuterStrokeColor: MerfolkCore::MermaidToken
+  public static let pieTitleTextColor: MerfolkCore::MermaidToken
+  public static let pieSectionTextColor: MerfolkCore::MermaidToken
+  public static let pieLegendTextColor: MerfolkCore::MermaidToken
+  public static let actorBkg: MerfolkCore::MermaidToken
+  public static let actorBorder: MerfolkCore::MermaidToken
+  public static let actorTextColor: MerfolkCore::MermaidToken
+  public static let actorLineColor: MerfolkCore::MermaidToken
+  public static let signalColor: MerfolkCore::MermaidToken
+  public static let signalTextColor: MerfolkCore::MermaidToken
+  public static let noteBkgColor: MerfolkCore::MermaidToken
+  public static let noteBorderColor: MerfolkCore::MermaidToken
+  public static let noteTextColor: MerfolkCore::MermaidToken
+  public static let labelBoxBkgColor: MerfolkCore::MermaidToken
+  public static let loopTextColor: MerfolkCore::MermaidToken
+  public static let sequenceNumberColor: MerfolkCore::MermaidToken
+  public static let taskBkgColor: MerfolkCore::MermaidToken
+  public static let taskBorderColor: MerfolkCore::MermaidToken
+  public static let taskTextColor: MerfolkCore::MermaidToken
+  public static let activeTaskBkgColor: MerfolkCore::MermaidToken
+  public static let doneTaskBkgColor: MerfolkCore::MermaidToken
+  public static let critBkgColor: MerfolkCore::MermaidToken
+  public static let critBorderColor: MerfolkCore::MermaidToken
+  public static let sectionBkgColor: MerfolkCore::MermaidToken
+  public static let todayLineColor: MerfolkCore::MermaidToken
   public static func borderColor(slot: Swift::Int) -> MerfolkCore::MermaidToken
   public static func clusterFill(slot: Swift::Int) -> MerfolkCore::MermaidToken
+  public static func pie(_ n: Swift::Int) -> MerfolkCore::MermaidToken
+  public static func gitBranch(_ slot: Swift::Int) -> MerfolkCore::MermaidToken
   public typealias RawValue = Swift::String
 }
 public struct MermaidColor : Swift::Hashable, Swift::Sendable {
   public let light: Swift::UInt32
   public let dark: Swift::UInt32
-  public init(lightARGB: Swift::UInt32, darkARGB: Swift::UInt32)
+  public let lightHighContrast: Swift::UInt32
+  public let darkHighContrast: Swift::UInt32
+  public init(lightARGB: Swift::UInt32, darkARGB: Swift::UInt32, lightHighContrastARGB: Swift::UInt32? = nil, darkHighContrastARGB: Swift::UInt32? = nil)
   public init(argb: Swift::UInt32)
   public static func == (a: MerfolkCore::MermaidColor, b: MerfolkCore::MermaidColor) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
@@ -956,8 +1003,10 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   public var fontSize: Swift::Double
   public var drawBackground: Swift::Bool
   public var colors: [MerfolkCore::MermaidToken : MerfolkCore::MermaidColor]
-  public var sourceTheme: MerfolkCore::MermaidSourceTheme
-  public init(colorScheme: MerfolkCore::MermaidColorScheme = .automatic, font: MerfolkCore::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkCore::MermaidToken : MerfolkCore::MermaidColor] = [:], sourceTheme: MerfolkCore::MermaidSourceTheme = .honor)
+  public var sourceStyles: MerfolkCore::MermaidSourceStyles
+  public var contrast: MerfolkCore::MermaidContrast
+  public var minFontSize: Swift::Double
+  public init(colorScheme: MerfolkCore::MermaidColorScheme = .automatic, font: MerfolkCore::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkCore::MermaidToken : MerfolkCore::MermaidColor] = [:], sourceStyles: MerfolkCore::MermaidSourceStyles = .all, contrast: MerfolkCore::MermaidContrast = .automatic, minFontSize: Swift::Double = 0)
   public static let automatic: MerfolkCore::MermaidStyle
   public static let light: MerfolkCore::MermaidStyle
   public static let dark: MerfolkCore::MermaidStyle

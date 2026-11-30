@@ -108,7 +108,7 @@ enum RequirementScene {
         let divided: Bool
     }
 
-    private static func boxes(_ model: RequirementModel) -> [NodeText] {
+    private static func boxes(_ model: RequirementModel, _ sources: SourceFilter) -> [NodeText] {
         var out: [NodeText] = []
         // The parser copies a class's declarations onto each of its elements, as Mermaid's database
         // does: each distinct list is resolved once.
@@ -122,7 +122,7 @@ enum RequirementScene {
             if !r.risk.isEmpty { lines.append(display("Risk: " + r.risk)) }
             if !r.verifyMethod.isEmpty { lines.append(display("Verification: " + r.verifyMethod)) }
             let divided = !r.requirementId.isEmpty || !r.text.isEmpty || !r.risk.isEmpty
-            out.append(NodeText(lines: lines, style: lists.resolve(r.styles), divided: divided))
+            out.append(NodeText(lines: lines, style: sources.style(lists.resolve(r.styles)), divided: divided))
         }
         for e in model.elements {
             var lines: [MarkdownText] = []
@@ -130,7 +130,7 @@ enum RequirementScene {
             lines.append(display(e.name))
             if !e.type.isEmpty { lines.append(display("Type: " + e.type)) }
             if !e.docRef.isEmpty { lines.append(display("Doc Ref: " + e.docRef)) }
-            out.append(NodeText(lines: lines, style: lists.resolve(e.styles), divided: !e.type.isEmpty))
+            out.append(NodeText(lines: lines, style: sources.style(lists.resolve(e.styles)), divided: !e.type.isEmpty))
         }
         return out
     }
@@ -185,7 +185,7 @@ enum RequirementScene {
             nodeSpacing: nodeSpacing, rankSpacing: rankSpacing, edgeSpacing: edgeSpacing, portSpacing: portSpacing, clusterPadding: m.clusterPadding,
             diagramPadding: m.diagramPadding, selfLoopSize: m.selfLoopSize, nodePadding: m.nodePadding
         )
-        return Theme(metrics: metrics, geometry: ThemeGeometry(arrowLength: 0.0), light: theme.light, dark: theme.dark)
+        return Theme(metrics: metrics, geometry: ThemeGeometry(arrowLength: 0.0), light: theme.light, dark: theme.dark, sources: theme.sources)
     }
 
     /// `theme`'s palette for `dark` with the requirement tokens added, resolved with `source` overrides.
@@ -238,7 +238,7 @@ enum RequirementScene {
         if items > PeleLayout.maxItems {
             return SceneResult(nil, [Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.maxItems))])
         }
-        let boxes = boxes(model)
+        let boxes = boxes(model, theme.sources)
         var fallback = false
         var rounds = 0
         var layouts = 0
@@ -526,7 +526,7 @@ enum RequirementScene {
         elements.append(contentsOf: nodeElements)
         elements.append(contentsOf: edgeElements)
         var sourceTheme: [ThemeOverride] = []
-        for v in model.themeVariables { sourceTheme.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { sourceTheme.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, sourceTheme)
         let dark = palette(theme, true, sourceTheme)
         // Self-relationships hang outside their box, and may reach past the layout.

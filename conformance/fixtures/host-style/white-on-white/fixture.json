@@ -1,9 +1,6 @@
 {
   "description": "A node styled white on white, as a model can write it: every policy, with the contrast floor's colours.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "styled"

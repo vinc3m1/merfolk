@@ -583,15 +583,18 @@ struct RenderKey: Hashable, Sendable {
     var target: MermaidLayoutTarget = .asAuthored
     var priorFlipped = false
     var hold = false
+    /// What the scene takes from the source's styling (the style's `sourceStyles` and `minFontSize`).
+    var sources: SourceFilter = .all
 
     static func == (lhs: RenderKey, rhs: RenderKey) -> Bool {
         lhs.fontSize == rhs.fontSize && lhs.direction == rhs.direction && lhs.fingerprint.utf16.elementsEqual(rhs.fingerprint.utf16)
-            && lhs.target == rhs.target && lhs.priorFlipped == rhs.priorFlipped && lhs.hold == rhs.hold
+            && lhs.target == rhs.target && lhs.priorFlipped == rhs.priorFlipped && lhs.hold == rhs.hold && lhs.sources == rhs.sources
             && lhs.source.utf16.elementsEqual(rhs.source.utf16)
     }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(fontSize)
+        hasher.combine(sources)
         hasher.combine(direction)
         hasher.combine(target)
         hasher.combine(priorFlipped)
@@ -1091,7 +1094,7 @@ package enum MermaidRendering {
         if case .gantt = request.model { keyTarget = target }
         return RenderKey(
             source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize, target: keyTarget,
-            priorFlipped: priorFlipped, hold: priorFlipped && !request.isComplete
+            priorFlipped: priorFlipped, hold: priorFlipped && !request.isComplete, sources: SourceFilter.of(style.sourceStyles, style.minFontSize)
         )
     }
 

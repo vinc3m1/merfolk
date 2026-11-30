@@ -188,6 +188,7 @@ enum HeadlessRender {
             let source: SourceKey
             let fingerprint: String
             let fontSize: Double
+            let sources: SourceFilter
             let target: MermaidLayoutTarget
             let cache: ObjectIdentifier
 
@@ -195,6 +196,7 @@ enum HeadlessRender {
                 self.source = SourceKey(source: source)
                 self.fingerprint = measurer.fingerprint
                 self.fontSize = style.fontSize
+                self.sources = SourceFilter.of(style.sourceStyles, style.minFontSize)
                 self.target = target
                 self.cache = ObjectIdentifier(cache)
             }

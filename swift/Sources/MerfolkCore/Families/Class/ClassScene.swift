@@ -284,7 +284,7 @@ enum ClassScene {
                 if !node.label.isEmpty { t.label = add(TextRequest(node.label, size: size)) }
             case classKind:
                 let c = model.classes[node.index]
-                let style = classStyle(c, classes)
+                let style = theme.sources.style(classStyle(c, classes))
                 t.style = style
                 let fontSize = style.fontSize ?? size
                 t.fontSize = fontSize
@@ -1275,7 +1275,7 @@ enum ClassScene {
         ops.append(contentsOf: labelOps)
         ops.append(contentsOf: cardOps)
         ops.append(contentsOf: nodeOps)
-        let sourceTheme = sourceTheme(model)
+        let sourceTheme = theme.sources.overrides(sourceTheme(model))
         var light = theme.light
         var dark = theme.dark
         if !sourceTheme.isEmpty {

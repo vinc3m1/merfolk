@@ -72,12 +72,12 @@ enum PacketScene {
         let stroke: Double
     }
 
-    private static func style(_ model: PacketModel) -> Style {
+    private static func style(_ variables: [ThemeVariable]) -> Style {
         var label = labelSize
         var byte = byteSize
         var title = titleSize
         var stroke = 1.0
-        for v in model.themeVariables {
+        for v in variables {
             switch v.name {
             case "packet.labelFontSize": if let it = cssLength(v.value), it > 0.0 { label = it }
             case "packet.byteFontSize": if let it = cssLength(v.value), it > 0.0 { byte = it }
@@ -167,7 +167,7 @@ enum PacketScene {
         _ model: PacketModel, _ measurer: any TextMeasurer, _ fallback: Bool, _ theme: Theme, _ control: Control, _ viewport: Viewport,
         _ policy: LayoutPolicy
     ) throws -> Scene? {
-        let st = style(model)
+        let st = style(theme.sources.variables(model.themeVariables))
         let bitsPerRow = rowBits(model, viewport, policy, st.label)
         let adapted = bitsPerRow != model.bitsPerRow
         guard let rows = pack(model, bitsPerRow, control) else { return nil }
@@ -290,7 +290,7 @@ enum PacketScene {
         }
 
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let budget = viewport.budget(st.label)
@@ -359,7 +359,7 @@ enum PacketScene {
     /// narrower rows the adaptive layout draws at a bounded width.
     static func estimate(_ model: PacketModel, _ viewport: Viewport, _ policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return EstimatedSize.zero }
-        let st = style(model)
+        let st = style(model.themeVariables)
         let bits = rowBits(model, viewport, policy, st.label)
         let rows = pack(model, bits, Control()) ?? model.rows
         let paddingY = model.paddingY + (model.showBits ? showBitsPadding : 0.0)

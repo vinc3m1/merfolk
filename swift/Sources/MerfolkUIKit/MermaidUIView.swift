@@ -45,7 +45,8 @@ import UIKit
 /// shared with the Android views: `docs/design/2026-11-21-pan-and-zoom.md`.
 @MainActor
 public final class MermaidUIView: UIView {
-    /// The look. Changing `font` or `fontSize` re-renders; anything else, `colors` included,
+    /// The look. Changing `font`, `fontSize`, `sourceStyles` or `minFontSize` re-renders; anything else,
+    /// `colors` and `contrast` included,
     /// repaints with the diagram already laid out.
     public var style = MermaidStyle() {
         didSet {

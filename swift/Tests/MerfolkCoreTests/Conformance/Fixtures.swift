@@ -27,6 +27,7 @@ enum Fixtures {
         "theme": 0,
         "adapt": geometryTolerance,
         MarkdownStage.stage: 0,
+        StyledStage.stage: geometryTolerance,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
@@ -331,6 +332,8 @@ enum Fixtures {
             return try adaptJson(fixture)
         case MarkdownStage.stage:
             return try MarkdownStage.json(fixture)
+        case StyledStage.stage:
+            return try StyledStage.json(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }

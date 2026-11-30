@@ -130,7 +130,7 @@ enum JourneyScene {
         let budget = viewport.budget(fontSize)
         let adaptive = policy == .adaptive && budget != Double.infinity
         var source: [ThemeOverride] = []
-        for v in model.themeVariables { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         // The authored layout first; stacked when it is wider than the width allows at readable size.

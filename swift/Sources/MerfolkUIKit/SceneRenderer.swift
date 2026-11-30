@@ -4,6 +4,7 @@
 import CoreGraphics
 import CoreText
 import UIKit
+import os
 @_spi(Preview) import MerfolkCore
 
 /// Draws a diagram's scene with CoreGraphics (native architecture doc, section 8, "Drawing").
@@ -324,7 +325,10 @@ package final class SceneRenderer {
 
     /// `diagram`'s preparation: the one it came with, else this renderer's own, made on first use.
     private func prepare(_ diagram: MermaidDiagram) -> PreparedScene {
-        if usesDiagramPreparation, let p = diagram.prepared { return p }
+        if usesDiagramPreparation, let p = diagram.prepared {
+            p.noteDrawn()
+            return p
+        }
         if let current = prepared, preparedFor === diagram { return current }
         prepareCount += 1
         // A copy of the diagram's own preparation, when it has one: made by the measurer that made it.
@@ -357,13 +361,22 @@ package final class SceneRenderer {
 /// its own. CoreGraphics paths are immutable once made.
 package final class PreparedScene: @unchecked Sendable {
     // @unchecked: every field is a let of CoreText and CoreGraphics objects, never changed after init, and
-    // drawn on the main thread only (its lines are made on one lane, then handed over).
+    // drawn on the main thread only (its lines are made on one lane, then handed over); its count of draws,
+    // for tests, is behind a lock.
     let ops: [Op]
     let sticky: [Op]
     let column: [Op]
     let corner: [Op]
     /// The measurer that made it (and measured the scene).
     let measurer: CoreTextMeasurer
+    /// Times a renderer drew from it.
+    private let draws = OSAllocatedUnfairLock(initialState: 0)
+
+    /// Times a renderer drew from it (a draw on the main thread does; one off it never does), for tests.
+    package var drawCount: Int { draws.withLock { $0 } }
+
+    /// A renderer draws from it.
+    func noteDrawn() { draws.withLock { $0 += 1 } }
 
     init(_ scene: Scene, measurer: CoreTextMeasurer) {
         self.measurer = measurer

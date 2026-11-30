@@ -86,6 +86,35 @@ struct SceneRendererTests {
         #expect(renderer.prepareCount == 1)
     }
 
+    @Test func aDiagramDrawnOffTheMainThreadDrawsLinesOfItsOwnWithTheSamePixels() async throws {
+        // A cached diagram's CoreText lines are the views', drawn on the main thread, and CoreText's
+        // lines are for one thread at a time: image() and draw(in:) off the main thread never draw
+        // them, and draw lines of their own, made by the same measurer, so the pixels are the same.
+        let source = "flowchart LR\n  A[Off the main thread] --> B{Its own lines}\n  B -->|yes| C[Same pixels]\n%% \(UUID().uuidString)\n"
+        let d = try HeadlessRender.diagram(TestSupport.render(source), TestSupport.measurer)
+        let shared = try #require(d.prepared)
+        let style = MermaidStyle(colorScheme: .light)
+        // On merfolk's image queue.
+        let queued = await d.image(style: style, dark: false, scale: 2)
+        #expect(shared.drawCount == 0, "image() drew the diagram's own lines off the main thread")
+        // On a thread of its own (not DispatchQueue.sync, which can run its block on the main thread).
+        let threaded = await withCheckedContinuation { (done: CheckedContinuation<UIImage, Never>) in
+            let thread = Thread {
+                precondition(!Thread.isMainThread)
+                done.resume(returning: d.imageSync(style: style, dark: false, scale: 2))
+            }
+            thread.start()
+        }
+        #expect(shared.drawCount == 0, "draw(in:) drew the diagram's own lines off the main thread")
+        // On the main thread, the diagram's own lines: the same pixels.
+        let main = d.imageSync(style: style, dark: false, scale: 2)
+        #expect(shared.drawCount > 0)
+        let blank = UIGraphicsImageRenderer(size: main.size, format: main.imageRendererFormat).image { _ in }
+        #expect(main.pngData() != blank.pngData())
+        #expect(queued.pngData() == main.pngData(), "image() off the main thread differs from a draw on it")
+        #expect(threaded.pngData() == main.pngData(), "draw(in:) off the main thread differs from a draw on it")
+    }
+
     @Test func labelTextIsDrawnInsideTheNode() throws {
         let d = try #require(TestSupport.diagram("flowchart TD\n  A[WWWWWWWW]\n"))
         let a = try #require(d.elements.first)

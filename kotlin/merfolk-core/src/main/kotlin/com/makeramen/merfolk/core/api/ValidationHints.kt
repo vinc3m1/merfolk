@@ -22,13 +22,71 @@ internal object ValidationHints {
      */
     private const val CONTEXT: Int = 200
 
-    /** The hint for [d], a diagnostic of [source] (of Mermaid's type [type]), or null. */
-    fun hint(d: Diagnostic, source: String, type: String?): String? {
-        val h = find(d, source, type) ?: return null
+    /**
+     * The lenient parse's statements, each with the nearest one at or before it that was not skipped, so
+     * finding the statement before a diagnostic is one search however many there are.
+     */
+    class Statements(private val spans: List<StatementSpan>) {
+        private val kept = IntArray(spans.size)
+
+        init {
+            var last = -1
+            for (i in spans.indices) {
+                if (spans[i].kind != StatementKind.SKIPPED) last = i
+                kept[i] = last
+            }
+        }
+
+        /**
+         * The message or note whose text a `;` ended on [line], before [start]: the last statement
+         * before [start] that was not skipped, when it is a message or a note on that line, its
+         * separator is a `;`, and that `;` is after the text's colon (within [CONTEXT] units of the
+         * statement's start). Else null.
+         */
+        fun cutBySemicolon(source: String, start: Int, line: Int): StatementSpan? {
+            var lo = 0
+            var hi = spans.size
+            while (lo < hi) {
+                val mid = (lo + hi) ushr 1
+                if (spans[mid].range.end <= start) lo = mid + 1 else hi = mid
+            }
+            if (lo == 0) return null
+            val k = kept[lo - 1]
+            if (k < 0) return null
+            val p = spans[k]
+            if (p.kind != StatementKind.MESSAGE && p.kind != StatementKind.NOTE) return null
+            if (p.range.startLine != line || p.range.endLine != line) return null
+            val end = p.range.end
+            if (end < 1 || end > source.length || source[end - 1] != ';' || endsEntity(source, p.range.start, end - 1)) return null
+            if (colonIn(source, p.range.start, end - 1) < 0) return null
+            return p
+        }
+    }
+
+    /** Whether the `;` at [semicolon] ends an entity code such as `#59;` (`#\w+;`) that starts at [start] or after. */
+    private fun endsEntity(source: String, start: Int, semicolon: Int): Boolean {
+        var i = semicolon - 1
+        val floor = maxOf(start, semicolon - CONTEXT)
+        while (i >= floor && isWordUnit(source[i])) i--
+        return i >= floor && i < semicolon - 1 && source[i] == '#'
+    }
+
+    /** The first `:` from [start] to [end] (not included), at most [CONTEXT] units on, or -1. */
+    private fun colonIn(source: String, start: Int, end: Int): Int {
+        val to = minOf(end, start + CONTEXT, source.length)
+        for (i in start until to) {
+            if (source[i] == ':') return i
+        }
+        return -1
+    }
+
+    /** The hint for [d], a diagnostic of [source] (of Mermaid's type [type], with the lenient parse's [statements]), or null. */
+    fun hint(d: Diagnostic, source: String, type: String?, statements: Statements): String? {
+        val h = find(d, source, type, statements) ?: return null
         return wellFormed(h)
     }
 
-    private fun find(d: Diagnostic, source: String, type: String?): String? {
+    private fun find(d: Diagnostic, source: String, type: String?, statements: Statements): String? {
         when (d.code) {
             DiagnosticCode.NOT_DRAWN -> return when {
                 d.message.startsWith("The image") -> "Leave the image out: merfolk does not fetch images"
@@ -66,7 +124,11 @@ internal object ValidationHints {
             val quoted = quotedLabel(source, from, to, start)
             if (quoted != null) return "Put the label in double quotes: $quoted"
         }
-        if (type == "sequence" && tokenish) return pipeLabel(line, whole)
+        if (type == "sequence" && tokenish) {
+            val cut = statements.cutBySemicolon(source, start, d.range.startLine)
+            if (cut != null) return semicolon(source, cut)
+            return pipeLabel(line, whole)
+        }
         return null
     }
 
@@ -235,6 +297,47 @@ internal object ValidationHints {
         if (end != '>' && end != ')' && end != 'x') return general
         return "A sequence message's text goes after a colon: $before$after: $label (|text| is flowchart syntax)"
     }
+
+    /**
+     * For a message or note [p] whose text a `;` ended, so the rest of its line is a statement of its
+     * own: the hint, with the line from [p] on rewritten when it is at most [CONTEXT] units long, each
+     * `;` after the text's colon that more text follows written `#59;` (an entity code such as `#59;`
+     * kept as it is). Mermaid turns `#59;` into a semicolon when it draws the text.
+     */
+    private fun semicolon(source: String, p: StatementSpan): String {
+        val what = if (p.kind == StatementKind.NOTE) "note" else "message"
+        val general = "A ';' ends a statement in Mermaid, so the $what's text stops there; write #59; for a semicolon in the text"
+        val from = p.range.start
+        val colon = colonIn(source, from, p.range.end - 1)
+        var end = p.range.end
+        while (end - from <= CONTEXT && end < source.length && source[end] != '\n' && source[end] != '\r') end++
+        if (end - from > CONTEXT) return general
+        while (end > colon && CharClasses.isJsSpace(source[end - 1])) end--
+        // The last unit of text: a `;` after it ends the statement, as it should.
+        var last = end - 1
+        while (last > colon && (source[last] == ';' || CharClasses.isJsSpace(source[last]))) last--
+        val out = StringBuilder(end - from + 8)
+        out.append(source, from, colon + 1)
+        var i = colon + 1
+        while (i < end) {
+            val c = source[i]
+            if (c == '#') {
+                var j = i + 1
+                while (j < end && isWordUnit(source[j])) j++
+                if (j > i + 1 && j < end && source[j] == ';') {
+                    out.append(source, i, j + 1)
+                    i = j + 1
+                    continue
+                }
+            }
+            if (c == ';' && i < last) out.append("#59;") else out.append(c)
+            i++
+        }
+        return "$general: $out"
+    }
+
+    /** A unit of JavaScript's `\w`, as Mermaid's entity code pattern `#\w+;` reads it: an ASCII letter, digit or `_`. */
+    private fun isWordUnit(c: Char): Boolean = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '_'
 
     private fun isOpening(c: Char): Boolean = c == '[' || c == '(' || c == '{'
 

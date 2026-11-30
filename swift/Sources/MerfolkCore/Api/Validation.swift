@@ -204,13 +204,15 @@ enum Validator {
         }
         let type = mermaidDiagramType(source, merfolk.limits)
         let units = Array(source.utf16)
+        let statements = ValidationHints.Statements(lenient.statements)
         var out: [ValidationDiagnostic] = []
         out.reserveCapacity(sorted.count)
         var warned = false
         for f in sorted {
             let d = f.diagnostic
             if d.severity != .info { warned = true }
-            out.append(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, ValidationHints.hint(d, units, type)))
+            let hint = ValidationHints.hint(d, units, type, statements)
+            out.append(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, hint))
         }
         let verdict: Verdict = !drawn ? .fails : warned ? .drawsWithWarnings : .draws
         return Validation(source, verdict, !strict.hasErrors, type, out)

@@ -206,12 +206,14 @@ internal object Validator {
         // By where each starts; equal starts keep the order above.
         val sorted = found.sortedWith(compareBy<Found>({ it.diagnostic.range.start }, { it.index }))
         val type = mermaidDiagramType(source, merfolk.limits)
+        val statements = ValidationHints.Statements(lenient.statements)
         val out = ArrayList<ValidationDiagnostic>(sorted.size)
         var warned = false
         for (f in sorted) {
             val d = f.diagnostic
             if (d.severity != Severity.INFO) warned = true
-            out.add(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, ValidationHints.hint(d, source, type)))
+            val hint = ValidationHints.hint(d, source, type, statements)
+            out.add(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, hint))
         }
         val verdict = when {
             !drawn -> Verdict.FAILS

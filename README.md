@@ -324,7 +324,7 @@ if v.verdict == .fails || !v.mermaidAccepts { reply(v.toPromptText()) }
 ```
 
 - **A server gate**: pass a diagram on when `verdict` is not `FAILS`; add `mermaidAccepts` when web clients on Mermaid 12.2.0 will show it too. Strict acceptance turns away a few things Mermaid accepts (merfolk's limits, diagram types it does not draw), never the other way round on the harvested corpus.
-- **An agent loop**: give the model `toPromptText()` and let it try again. Each diagnostic shows the line, a caret under the problem and, for the mistakes models make most, a hint with the fix: quote a label with `(` or `[`, `End` for an `end` id, remove a code fence or the prose before the header, did you mean `flowchart`, straight quotes for smart ones, a colon for a flowchart-style label in a sequence message.
+- **An agent loop**: give the model `toPromptText()` and let it try again. Each diagnostic shows the line, a caret under the problem and, for the mistakes models make most, a hint with the fix: quote a label with `(` or `[`, `End` for an `end` id, remove a code fence or the prose before the header, did you mean `flowchart`, straight quotes for smart ones, a colon for a flowchart-style label in a sequence message, `#59;` for a semicolon in a message's text.
 
   ```
   fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)

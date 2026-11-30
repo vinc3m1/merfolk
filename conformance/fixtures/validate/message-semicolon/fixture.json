@@ -1,0 +1,9 @@
+{
+  "description": "A ';' in a sequence message (a model's common mistake): it ends the statement, so the rest of the line is a statement of its own; the hint says to write #59;.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

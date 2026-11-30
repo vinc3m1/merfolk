@@ -1,0 +1,9 @@
+{
+  "description": "Several ';' in a message: the hint writes #59; for each one more text follows, and keeps an entity code (#35;) and the last ';'.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

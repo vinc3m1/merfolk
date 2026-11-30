@@ -155,6 +155,7 @@ class AdversarialInputTest {
         "one long line of icons" to "flowchart TD\n" + (0 until 2_000).joinToString("") { "n$it@{ icon: 'x' };" },
         "many smart quotes" to "flowchart TD\n" + "A[\u201Cx (y)\u201D] --> B\n".repeat(2_700),
         "many sequence messages with pipe labels" to "sequenceDiagram\n" + "A->>|x| B\n".repeat(4_900),
+        "many sequence messages cut by a semicolon" to "sequenceDiagram\n" + "A->>B: x; y\n".repeat(4_000),
         "many code fences drawn as a node" to "flowchart TD\n" + "```\n".repeat(12_000),
         "many code fences the parse rejects" to "sequenceDiagram\n" + "```\n".repeat(12_000),
     )

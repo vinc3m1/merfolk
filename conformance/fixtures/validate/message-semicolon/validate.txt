@@ -1,0 +1,6 @@
+draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it (sequence)
+
+error MF1003 (parse) at line 2, column 41: Expected an arrow such as '->>'; found the end of the line
+  2 |   Alice->>Bob: Fetch the data; then wait
+    |                                         ^
+  hint: A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text: Alice->>Bob: Fetch the data#59; then wait

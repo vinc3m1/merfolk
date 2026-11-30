@@ -17,7 +17,7 @@ conformance/cli/
     └── exit                # expected exit status, and a line break
 ```
 
-The inputs are the API review's eight model mistakes (`mistake-*.mmd`, section 5.3 of [the review](../../docs/research/2026-11-29-api-use-case-review.md)), three valid diagrams, a closing code fence, a file name with quotes, a file with a byte order mark and one that is not UTF-8 (`latin1.mmd`).
+The inputs are the API review's eight model mistakes (`mistake-*.mmd`, section 5.3 of [the review](../../docs/research/2026-11-29-api-use-case-review.md)), three valid diagrams, a sequence message with a `;` in its text and the same with `#59;` (`message-semicolon*.mmd`), a closing code fence, a file name with quotes, a file with a byte order mark and one that is not UTF-8 (`latin1.mmd`).
 
 ## Running and regenerating
 

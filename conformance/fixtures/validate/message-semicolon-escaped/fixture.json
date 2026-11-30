@@ -1,0 +1,9 @@
+{
+  "description": "The fix: #59; in a message's text is a semicolon, which Mermaid draws.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

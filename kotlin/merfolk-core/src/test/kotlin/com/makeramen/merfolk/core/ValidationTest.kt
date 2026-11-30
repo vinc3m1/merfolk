@@ -160,6 +160,48 @@ class ValidationTest {
         assertTrue(two.toPromptText().startsWith("draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it"))
     }
 
+    /** A `;` ends a statement in Mermaid: in a message's or a note's text it cuts the text short. */
+    @Test
+    fun semicolonHints() {
+        val message = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: Fetch the data; then wait\n  Bob-->>Alice: Done\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, message.verdict)
+        assertEquals(listOf("MF1003"), codes(message))
+        assertEquals(
+            "A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text: " +
+                "Alice->>Bob: Fetch the data#59; then wait",
+            message.diagnostics[0].hint,
+        )
+
+        val note = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: hi\n  Note right of Bob: busy; try later\n")
+        assertEquals(
+            "A ';' ends a statement in Mermaid, so the note's text stops there; write #59; for a semicolon in the text: " +
+                "Note right of Bob: busy#59; try later",
+            note.diagnostics[0].hint,
+        )
+
+        // Each ';' more text follows; an entity code and the last ';' are kept.
+        val several = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: one; two #35; three; four;\n")
+        assertEquals(
+            "A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text: " +
+                "Alice->>Bob: one#59; two #35; three#59; four;",
+            several.diagnostics[0].hint,
+        )
+        // A line too long to give whole: the hint without it.
+        val long = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: " + "x".repeat(250) + "; y\n")
+        assertEquals("A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text", long.diagnostics[0].hint)
+
+        // The fix draws; a ';' that ends a line, or one in a flowchart label, is no mistake.
+        val escaped = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: Fetch the data#59; then wait\n")
+        assertEquals(Verdict.DRAWS, escaped.verdict)
+        assertEquals(emptyList(), codes(escaped))
+        val nextLine = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: hi;\n  Bob there\n")
+        assertEquals(listOf("MF1003"), codes(nextLine))
+        assertNull(nextLine.diagnostics[0].hint)
+        val label = Merfolk().validate("flowchart TD\n  A[Fetch; then wait] -- yes; go --> B\n")
+        assertEquals(Verdict.DRAWS, label.verdict)
+        assertEquals(emptyList(), codes(label))
+    }
+
     @Test
     fun phases() {
         val limit = Merfolk(Limits(maxNodes = 1)).validate("flowchart TD\n  A --> B\n")

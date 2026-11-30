@@ -184,6 +184,7 @@ struct AdversarialInputTests {
         ("one long line of icons", "flowchart TD\n" + (0..<2_000).map { "n\($0)@{ icon: 'x' };" }.joined()),
         ("many smart quotes", "flowchart TD\n" + rep("A[\u{201C}x (y)\u{201D}] --> B\n", 2_700)),
         ("many sequence messages with pipe labels", "sequenceDiagram\n" + rep("A->>|x| B\n", 4_900)),
+        ("many sequence messages cut by a semicolon", "sequenceDiagram\n" + rep("A->>B: x; y\n", 4_000)),
         ("many code fences drawn as a node", "flowchart TD\n" + rep("```\n", 12_000)),
         ("many code fences the parse rejects", "sequenceDiagram\n" + rep("```\n", 12_000)),
     ]

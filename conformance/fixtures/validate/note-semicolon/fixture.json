@@ -1,0 +1,9 @@
+{
+  "description": "A ';' in a note's text ends the statement too; the hint names the note.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

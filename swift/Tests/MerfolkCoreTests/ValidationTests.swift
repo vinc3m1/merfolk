@@ -150,6 +150,47 @@ struct ValidationTests {
         #expect(two.toPromptText().hasPrefix("draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it"))
     }
 
+    /// A `;` ends a statement in Mermaid: in a message's or a note's text it cuts the text short.
+    @Test func semicolonHints() {
+        let message = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: Fetch the data; then wait\n  Bob-->>Alice: Done\n")
+        #expect(message.verdict == .drawsWithWarnings)
+        #expect(codes(message) == ["MF1003"])
+        #expect(
+            message.diagnostics.first?.hint
+                == "A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text: "
+                + "Alice->>Bob: Fetch the data#59; then wait"
+        )
+
+        let note = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: hi\n  Note right of Bob: busy; try later\n")
+        #expect(
+            note.diagnostics.first?.hint
+                == "A ';' ends a statement in Mermaid, so the note's text stops there; write #59; for a semicolon in the text: "
+                + "Note right of Bob: busy#59; try later"
+        )
+
+        // Each ';' more text follows; an entity code and the last ';' are kept.
+        let several = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: one; two #35; three; four;\n")
+        #expect(
+            several.diagnostics.first?.hint
+                == "A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text: "
+                + "Alice->>Bob: one#59; two #35; three#59; four;"
+        )
+        // A line too long to give whole: the hint without it.
+        let long = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: " + String(repeating: "x", count: 250) + "; y\n")
+        #expect(long.diagnostics.first?.hint == "A ';' ends a statement in Mermaid, so the message's text stops there; write #59; for a semicolon in the text")
+
+        // The fix draws; a ';' that ends a line, or one in a flowchart label, is no mistake.
+        let escaped = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: Fetch the data#59; then wait\n")
+        #expect(escaped.verdict == .draws)
+        #expect(codes(escaped) == [])
+        let nextLine = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: hi;\n  Bob there\n")
+        #expect(codes(nextLine) == ["MF1003"])
+        #expect(nextLine.diagnostics.first?.hint == nil)
+        let label = Merfolk().validate("flowchart TD\n  A[Fetch; then wait] -- yes; go --> B\n")
+        #expect(label.verdict == .draws)
+        #expect(codes(label) == [])
+    }
+
     @Test func phases() throws {
         let limit = Merfolk(limits: try Limits(maxNodes: 1)).validate("flowchart TD\n  A --> B\n")
         #expect(limit.verdict == .fails)

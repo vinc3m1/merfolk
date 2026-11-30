@@ -18,12 +18,74 @@ enum ValidationHints {
     /// source of thousands of diagnostics on one long line costs each of them this much, not the line.
     private static let context = 200
 
-    /// The hint for `d`, a diagnostic of `source` (its UTF-16 units; of Mermaid's type `type`), or nil.
-    static func hint(_ d: Diagnostic, _ source: [UInt16], _ type: String?) -> String? {
-        find(d, source, type)
+    /// The lenient parse's statements, each with the nearest one at or before it that was not skipped, so
+    /// finding the statement before a diagnostic is one search however many there are.
+    struct Statements {
+        private let spans: [StatementSpan]
+        private let kept: [Int]
+
+        init(_ spans: [StatementSpan]) {
+            self.spans = spans
+            var kept: [Int] = []
+            kept.reserveCapacity(spans.count)
+            var last = -1
+            for i in spans.indices {
+                if spans[i].kind != .skipped { last = i }
+                kept.append(last)
+            }
+            self.kept = kept
+        }
+
+        /// The message or note whose text a `;` ended on `line`, before `start`: the last statement
+        /// before `start` that was not skipped, when it is a message or a note on that line, its
+        /// separator is a `;`, and that `;` is after the text's colon (within `context` units of the
+        /// statement's start). Else nil.
+        func cutBySemicolon(_ source: [UInt16], _ start: Int, _ line: Int) -> StatementSpan? {
+            var lo = 0
+            var hi = spans.count
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if spans[mid].range.end <= start { lo = mid + 1 } else { hi = mid }
+            }
+            if lo == 0 { return nil }
+            let k = kept[lo - 1]
+            if k < 0 { return nil }
+            let p = spans[k]
+            if p.kind != .message && p.kind != .note { return nil }
+            if p.range.startLine != line || p.range.endLine != line { return nil }
+            let end = p.range.end
+            if end < 1 || end > source.count || source[end - 1] != 0x3B || ValidationHints.endsEntity(source, p.range.start, end - 1) { return nil }
+            if ValidationHints.colonIn(source, p.range.start, end - 1) < 0 { return nil }
+            return p
+        }
     }
 
-    private static func find(_ d: Diagnostic, _ source: [UInt16], _ type: String?) -> String? {
+    /// Whether the `;` at `semicolon` ends an entity code such as `#59;` (`#\w+;`) that starts at `start` or after.
+    fileprivate static func endsEntity(_ source: [UInt16], _ start: Int, _ semicolon: Int) -> Bool {
+        var i = semicolon - 1
+        let floor = max(start, semicolon - context)
+        while i >= floor && isWordUnit(source[i]) { i -= 1 }
+        return i >= floor && i < semicolon - 1 && source[i] == 0x23
+    }
+
+    /// The first `:` from `start` to `end` (not included), at most `context` units on, or -1.
+    fileprivate static func colonIn(_ source: [UInt16], _ start: Int, _ end: Int) -> Int {
+        let to = min(end, start + context, source.count)
+        var i = start
+        while i < to {
+            if source[i] == 0x3A { return i }
+            i += 1
+        }
+        return -1
+    }
+
+    /// The hint for `d`, a diagnostic of `source` (its UTF-16 units; of Mermaid's type `type`, with the
+    /// lenient parse's `statements`), or nil.
+    static func hint(_ d: Diagnostic, _ source: [UInt16], _ type: String?, _ statements: Statements) -> String? {
+        find(d, source, type, statements)
+    }
+
+    private static func find(_ d: Diagnostic, _ source: [UInt16], _ type: String?, _ statements: Statements) -> String? {
         switch d.code {
         case .notDrawn:
             if d.message.utf16HasPrefix("The image") { return "Leave the image out: merfolk does not fetch images" }
@@ -62,7 +124,10 @@ enum ValidationHints {
         if type == "flowchart-v2" && tokenish {
             if let quoted = quotedLabel(source, from, to, start) { return "Put the label in double quotes: \(quoted)" }
         }
-        if type == "sequence" && tokenish { return pipeLabel(line, whole) }
+        if type == "sequence" && tokenish {
+            if let cut = statements.cutBySemicolon(source, start, d.range.startLine) { return semicolon(source, cut) }
+            return pipeLabel(line, whole)
+        }
         return nil
     }
 
@@ -242,6 +307,48 @@ enum ValidationHints {
         let end = before[before.count - 1]
         if end != 0x3E && end != 0x29 && end != 0x78 { return general }
         return "A sequence message's text goes after a colon: \(utf16String(before))\(utf16String(after)): \(utf16String(label)) (|text| is flowchart syntax)"
+    }
+
+    /// For a message or note `p` whose text a `;` ended, so the rest of its line is a statement of its
+    /// own: the hint, with the line from `p` on rewritten when it is at most `context` units long, each
+    /// `;` after the text's colon that more text follows written `#59;` (an entity code such as `#59;`
+    /// kept as it is). Mermaid turns `#59;` into a semicolon when it draws the text.
+    private static func semicolon(_ source: [UInt16], _ p: StatementSpan) -> String {
+        let what = p.kind == .note ? "note" : "message"
+        let general = "A ';' ends a statement in Mermaid, so the \(what)'s text stops there; write #59; for a semicolon in the text"
+        let from = p.range.start
+        let colon = colonIn(source, from, p.range.end - 1)
+        var end = p.range.end
+        while end - from <= context && end < source.count && source[end] != 0x0A && source[end] != 0x0D { end += 1 }
+        if end - from > context { return general }
+        while end > colon && CharClasses.isJsSpace(source[end - 1]) { end -= 1 }
+        // The last unit of text: a `;` after it ends the statement, as it should.
+        var last = end - 1
+        while last > colon && (source[last] == 0x3B || CharClasses.isJsSpace(source[last])) { last -= 1 }
+        var out: [UInt16] = []
+        out.reserveCapacity(end - from + 8)
+        out.append(contentsOf: source[from...colon])
+        var i = colon + 1
+        while i < end {
+            let c = source[i]
+            if c == 0x23 {
+                var j = i + 1
+                while j < end && isWordUnit(source[j]) { j += 1 }
+                if j > i + 1 && j < end && source[j] == 0x3B {
+                    out.append(contentsOf: source[i...j])
+                    i = j + 1
+                    continue
+                }
+            }
+            if c == 0x3B && i < last { out.append(contentsOf: "#59;".utf16) } else { out.append(c) }
+            i += 1
+        }
+        return general + ": " + utf16String(out)
+    }
+
+    /// A unit of JavaScript's `\w`, as Mermaid's entity code pattern `#\w+;` reads it: an ASCII letter, digit or `_`.
+    private static func isWordUnit(_ c: UInt16) -> Bool {
+        (c >= 0x61 && c <= 0x7A) || (c >= 0x41 && c <= 0x5A) || (c >= 0x30 && c <= 0x39) || c == 0x5F
     }
 
     private static func isOpening(_ c: UInt16) -> Bool { c == 0x5B || c == 0x28 || c == 0x7B }

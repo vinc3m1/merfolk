@@ -1,0 +1,9 @@
+{
+  "description": "A ';' inside a flowchart node label or edge label is text, for Mermaid too, so there is nothing to hint at.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

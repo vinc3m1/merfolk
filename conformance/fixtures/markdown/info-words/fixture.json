@@ -1,0 +1,8 @@
+{
+  "description": "Only the info string's first word counts: words after it (a space or a tab between) are fine; mermaidjs, mermaid-js, {mermaid} are other languages; a backtick in a backtick fence's info string makes it inline code.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

@@ -138,7 +138,7 @@ struct ConformanceRulesTests {
         let names = ["gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"]
         #expect(Fixtures.select(names, ["pie"]) == ["mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"])
         #expect(Fixtures.select(names, nil) == names)
-        // Every corpus folder is a family's or one of the shared five, so a misnamed folder shows here (it would
+        // Every corpus folder is a family's or one of the shared six, so a misnamed folder shows here (it would
         // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
         let dir = ConformanceTests.conformanceDir().appendingPathComponent("fixtures")
         let shared = try FileManager.default.contentsOfDirectory(atPath: dir.path)
@@ -148,6 +148,6 @@ struct ConformanceRulesTests {
                     && isDirectory.boolValue
             }
             .filter { Fixtures.familyOf($0 + "/x") == nil }.sorted()
-        #expect(shared == ["diagram-family", "fuzz-regressions", "test-measurer", "theme", "validate"])
+        #expect(shared == ["diagram-family", "fuzz-regressions", "markdown", "test-measurer", "theme", "validate"])
     }
 }

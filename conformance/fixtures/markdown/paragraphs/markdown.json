@@ -1,0 +1,202 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "# Heading\nPara text\n2. ```mermaid\nnot a diagram: an ordered item at 2 does not interrupt a paragraph\n\nPara text\n",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 8,
+          "offset": 129,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 9,
+          "offset": 141,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 10,
+          "offset": 151,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 112,
+        "startColumn": 1,
+        "startLine": 7
+      },
+      "source": "graph TD\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "- - -\n      ```mermaid\n      not a diagram: indented code after a thematic break\n      ```\n\n- item text\nlazy line\n",
+      "range": {
+        "end": 272,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 158,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 19,
+          "offset": 287,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 20,
+          "offset": 296,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 302,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 272,
+        "startColumn": 1,
+        "startLine": 18
+      },
+      "source": "graph LR\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "after, without the item's indentation\n",
+      "range": {
+        "end": 342,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 302,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "# Heading\nPara text\n2. ```mermaid\nnot a diagram: an ordered item at 2 does not interrupt a paragraph\n\nPara text\n",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 8,
+          "offset": 129,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 9,
+          "offset": 141,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 10,
+          "offset": 151,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 112,
+        "startColumn": 1,
+        "startLine": 7
+      },
+      "source": "graph TD\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "- - -\n      ```mermaid\n      not a diagram: indented code after a thematic break\n      ```\n\n- item text\nlazy line\n",
+      "range": {
+        "end": 272,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 158,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 19,
+          "offset": 287,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 20,
+          "offset": 296,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 302,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 272,
+        "startColumn": 1,
+        "startLine": 18
+      },
+      "source": "graph LR\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "after, without the item's indentation\n",
+      "range": {
+        "end": 342,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 302,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    }
+  ]
+}

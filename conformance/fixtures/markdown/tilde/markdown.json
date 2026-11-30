@@ -1,0 +1,214 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 11,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 15,
+          "source": 4
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 25,
+          "source": 14
+        }
+      ],
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "pie\n  \"a\" : 1\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "Text between.\n",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 29,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 55,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 8,
+          "offset": 71,
+          "source": 16
+        },
+        {
+          "column": 1,
+          "line": 9,
+          "offset": 75,
+          "source": 20
+        },
+        {
+          "column": 1,
+          "line": 10,
+          "offset": 79,
+          "source": 24
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 91,
+          "source": 36
+        }
+      ],
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 6
+      },
+      "source": "sequenceDiagram\n```\n~~~\n  A->>B: hi\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "After.\n",
+      "range": {
+        "end": 106,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 99,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 11,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 15,
+          "source": 4
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 25,
+          "source": 14
+        }
+      ],
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "pie\n  \"a\" : 1\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "Text between.\n",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 29,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 55,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 8,
+          "offset": 71,
+          "source": 16
+        },
+        {
+          "column": 1,
+          "line": 9,
+          "offset": 75,
+          "source": 20
+        },
+        {
+          "column": 1,
+          "line": 10,
+          "offset": 79,
+          "source": 24
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 91,
+          "source": 36
+        }
+      ],
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 6
+      },
+      "source": "sequenceDiagram\n```\n~~~\n  A->>B: hi\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "After.\n",
+      "range": {
+        "end": 106,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 99,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

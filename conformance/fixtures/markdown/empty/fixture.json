@@ -1,0 +1,8 @@
+{
+  "description": "An empty message has no parts.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

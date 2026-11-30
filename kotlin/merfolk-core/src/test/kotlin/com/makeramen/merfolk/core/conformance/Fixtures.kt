@@ -68,6 +68,7 @@ internal object Fixtures {
         "estimate" to GEOMETRY_TOLERANCE,
         "theme" to 0L,
         "adapt" to GEOMETRY_TOLERANCE,
+        MarkdownStage.STAGE to 0L,
     )
 
     /**
@@ -105,7 +106,7 @@ internal object Fixtures {
     /**
      * The diagram family fixture [name] belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
      * or `<family>-<anything>`. Null for the shared folders (`test-measurer`, `theme`, `diagram-family`,
-     * `fuzz-regressions`, `validate`) and any other folder not named for a family: those run in every scoped run. The
+     * `fuzz-regressions`, `validate`, `markdown`) and any other folder not named for a family: those run in every scoped run. The
      * same rule is in tools/ci/affected.rb.
      */
     fun familyOf(name: String): String? {
@@ -328,6 +329,7 @@ internal object Fixtures {
         "stream" -> streamJson(fixture)
         "estimate" -> estimateJson(fixture)
         "theme" -> themeJson(fixture)
+        MarkdownStage.STAGE -> MarkdownStage.json(fixture)
         "adapt" -> adaptJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
     }

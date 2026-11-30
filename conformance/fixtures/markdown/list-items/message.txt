@@ -1,0 +1,27 @@
+Steps:
+
+1. Draw the flow:
+   ```mermaid
+   flowchart LR
+     A --> B
+   ```
+   Then explain it.
+2. Nest it:
+   - A diagram in a nested item:
+
+     ```mermaid
+     graph TD
+       C --> D
+     ```
+
+     More about it, indented five columns.
+   - Next item
+3. ```mermaid
+   pie
+     "a" : 1
+   ```
+- Bullet with a fence that ends with the item:
+  ```mermaid
+  graph TD
+    E --> F
+Not indented, so the item and the fence end here.

@@ -1,0 +1,8 @@
+{
+  "description": "A last line of spaces where a quote's > should be is held back while streaming (it may still continue the quote); complete, it ends the quote and the fence.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

@@ -1274,6 +1274,30 @@ public final class com/makeramen/merfolk/core/Line {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract class com/makeramen/merfolk/core/MarkdownPart {
+	public abstract fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+}
+
+public final class com/makeramen/merfolk/core/MarkdownPart$Diagram : com/makeramen/merfolk/core/MarkdownPart {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSource ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isComplete ()Z
+	public final fun messageOffset (I)I
+	public final fun messageRange (Lcom/makeramen/merfolk/core/SourceRange;)Lcom/makeramen/merfolk/core/SourceRange;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MarkdownPart$Text : com/makeramen/merfolk/core/MarkdownPart {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMarkdown ()Ljava/lang/String;
+	public fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/MarkerKind : java/lang/Enum {
 	public static final field AGGREGATION Lcom/makeramen/merfolk/core/MarkerKind;
 	public static final field BARB Lcom/makeramen/merfolk/core/MarkerKind;
@@ -1518,6 +1542,13 @@ public final class com/makeramen/merfolk/core/MermaidGestures {
 }
 
 public final class com/makeramen/merfolk/core/MermaidGestures$Companion {
+}
+
+public final class com/makeramen/merfolk/core/MermaidMarkdown {
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/MermaidMarkdown;
+	public static final fun split (Ljava/lang/String;)Ljava/util/List;
+	public static final fun split (Ljava/lang/String;Z)Ljava/util/List;
+	public static synthetic fun split$default (Ljava/lang/String;ZILjava/lang/Object;)Ljava/util/List;
 }
 
 public final class com/makeramen/merfolk/core/MermaidOptions {

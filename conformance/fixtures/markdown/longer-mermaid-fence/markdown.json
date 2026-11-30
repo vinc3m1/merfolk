@@ -1,0 +1,98 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 12,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 21,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 36,
+          "source": 24
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 40,
+          "source": 28
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 50,
+          "source": 38
+        }
+      ],
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "graph TD\n  A[\"x\"] --> B\n```\n  C --> D\n"
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 12,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 21,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 36,
+          "source": 24
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 40,
+          "source": 28
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 50,
+          "source": 38
+        }
+      ],
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "graph TD\n  A[\"x\"] --> B\n```\n  C --> D\n"
+    }
+  ]
+}

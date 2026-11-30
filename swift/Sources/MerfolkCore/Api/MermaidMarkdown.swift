@@ -1,0 +1,660 @@
+// Markdown fences, a message split into its Markdown text and its mermaid fences
+// (docs/design/2026-11-30-markdown-fences.md): stable tier. Port changes line by line to MermaidMarkdown.kt.
+//
+// Text is handled as UTF-16 code units, as Kotlin's strings are. One pass over the lines, keeping CommonMark's
+// block quotes and list items (the containers) and the open fenced code block.
+
+/// Splits a Markdown message into its Markdown text and its ```` ```mermaid ```` fences, so a host draws the
+/// text with its Markdown library and each fence with a merfolk view. See ``split(_:isComplete:)``.
+public enum MermaidMarkdown {
+    /// The parts of `markdown`, in order: Markdown text, and each mermaid fence (a fenced code block whose
+    /// info string's first word is `mermaid`, in any case) as a ``MarkdownPart/diagram(_:)``. Fences are read
+    /// as CommonMark reads them: backticks or tildes, three or more; a longer outer fence holds shorter inner
+    /// ones, so a mermaid example inside a ```` ````markdown ```` fence stays text; fences in list items and
+    /// block quotes are found, without the containers' markers. Text that is only white space is left out.
+    ///
+    /// Pass the whole message so far on every update, with `isComplete` false while it is still arriving:
+    /// an unclosed fence is then an incomplete diagram, and a last line that has not ended and could still
+    /// open or close a fence (`` ``` ``, `` ```mer ``) is held back, in no part. With `isComplete` true every
+    /// diagram is complete. Never traps on input; linear in the message's length.
+    public static func split(_ markdown: String, isComplete: Bool = true) -> [MarkdownPart] {
+        var fences = MarkdownFences(Array(markdown.utf16), isComplete)
+        return fences.split()
+    }
+}
+
+/// A piece of a Markdown message, from ``MermaidMarkdown/split(_:isComplete:)``: Markdown text, or a mermaid
+/// fence's diagram.
+public enum MarkdownPart: Hashable, Sendable {
+    case text(Text)
+    case diagram(Diagram)
+
+    /// Where the part is in the message: UTF-16 offsets (end exclusive) and 1-based lines and columns, as a
+    /// diagnostic's range. A diagram's runs from the start of its opening fence's line to the end of its
+    /// closing fence's line, line break included. The parts are in order and do not overlap.
+    public var range: SourceRange {
+        switch self {
+        case .text(let text): return text.range
+        case .diagram(let diagram): return diagram.range
+        }
+    }
+
+    /// Markdown text, for the host's Markdown library. It is the message's text as written, except that
+    /// after a diagram that closed inside a list item, the lines that still continue the item lose its
+    /// indentation (a block quote's `>` stays), so a paragraph there is not read as an indented code block.
+    public struct Text: Hashable, Sendable, CustomStringConvertible {
+        public let markdown: String
+        public let range: SourceRange
+
+        init(_ markdown: String, _ range: SourceRange) {
+            self.markdown = markdown
+            self.range = range
+        }
+
+        public var description: String { "MarkdownPart.Text(\(range), \"\(markdown)\")" }
+    }
+
+    /// A mermaid fence: the `source` to draw, whether it `isComplete`, and its `index` for the view's content id.
+    public struct Diagram: Hashable, Sendable, CustomStringConvertible {
+        /// The fence's body, for a view's `setSource`: the lines between the opening and the closing fence,
+        /// each with its line break, without the fence's indentation or the markers of the list items and
+        /// block quotes it is in. While the message streams, its last line may not have ended.
+        public let source: String
+        /// True when the fence has closed (a closing fence, or the end of the list item or block quote it is
+        /// in) or the whole message is complete. Pass it as the view's `isComplete`: a diagram that has closed
+        /// finishes, and shows its errors, before the message ends.
+        public let isComplete: Bool
+        /// The fence's place among the message's mermaid fences, 0 for the first. It does not change as the
+        /// message grows, so `"\(messageID)-\(index)"` is the view's content id.
+        public let index: Int
+        public let range: SourceRange
+        // One entry per body line and one for the end of the body: the offset in `source`, the offset in the
+        // message, and the message's line and column there.
+        private let map: [Int]
+        // The length of `source` in UTF-16 units.
+        private let sourceLength: Int
+
+        init(_ source: String, _ sourceLength: Int, _ isComplete: Bool, _ index: Int, _ range: SourceRange, _ map: [Int]) {
+            self.source = source
+            self.sourceLength = sourceLength
+            self.isComplete = isComplete
+            self.index = index
+            self.range = range
+            self.map = map
+        }
+
+        /// The message offset of `sourceOffset`, a UTF-16 offset in `source` (such as a diagnostic's start).
+        /// An offset outside `source` is clamped to it.
+        public func messageOffset(_ sourceOffset: Int) -> Int {
+            let o = clamp(sourceOffset)
+            let k = entry(o)
+            return map[k + 1] + (o - map[k])
+        }
+
+        /// `range`, a range in `source` (a diagnostic's from `validate`, `parse` or a view), as the same place
+        /// in the message: offsets, lines and columns. Only its offsets are read.
+        public func messageRange(_ range: SourceRange) -> SourceRange {
+            let s = clamp(range.start)
+            let e = clamp(range.end)
+            let ks = entry(s)
+            let ke = entry(e)
+            return SourceRange(
+                start: map[ks + 1] + (s - map[ks]), end: map[ke + 1] + (e - map[ke]),
+                startLine: map[ks + 2], startColumn: map[ks + 3] + (s - map[ks]), endLine: map[ke + 2], endColumn: map[ke + 3] + (e - map[ke])
+            )
+        }
+
+        private func clamp(_ offset: Int) -> Int { offset < 0 ? 0 : (offset > sourceLength ? sourceLength : offset) }
+
+        /// The index in `map` of the last entry at or before `offset`.
+        private func entry(_ offset: Int) -> Int {
+            var lo = 0
+            var hi = map.count / 4 - 1
+            while lo < hi {
+                let mid = (lo + hi + 1) / 2
+                if map[mid * 4] <= offset { lo = mid } else { hi = mid - 1 }
+            }
+            return lo * 4
+        }
+
+        public var description: String {
+            "MarkdownPart.Diagram(#\(index), \(isComplete ? "complete" : "incomplete"), \(range), \"\(source)\")"
+        }
+    }
+}
+
+/// One split of a message (docs/design/2026-11-30-markdown-fences.md, "The rules").
+struct MarkdownFences {
+    private static let quote = 0
+    private static let item = 1
+
+    /// At most this many containers are open at once; a marker past that is text.
+    private static let maxDepth = 64
+
+    /// `mermaid`, as UTF-16 units.
+    private static let mermaid: [UInt16] = Array("mermaid".utf16)
+
+    private let text: [UInt16]
+    private let isComplete: Bool
+    private let n: Int
+
+    // The open containers, outermost first: a block quote or a list item; an item's content indentation in
+    // columns, from where its marker's indentation starts; whether an item holds anything yet; and where each
+    // one's markers end on the current line, as text (a tab partly taken is taken whole).
+    private var kinds = [Int](repeating: 0, count: MarkdownFences.maxDepth)
+    private var widths = [Int](repeating: 0, count: MarkdownFences.maxDepth)
+    private var hasContent = [Bool](repeating: false, count: MarkdownFences.maxDepth)
+    private var markersEnd = [Int](repeating: 0, count: MarkdownFences.maxDepth)
+    private var depth = 0
+
+    // The current line, and the cursor on it: the next unit, its column (a tab runs to the next multiple of
+    // 4), and whether the tab there is partly taken.
+    private var lineStart = 0
+    private var lineEnd = 0
+    private var pos = 0
+    private var col = 0
+    private var partial = false
+
+    private var paragraphOpen = false
+
+    // The open fenced code block: its character, length and indentation, and whether it is a mermaid fence.
+    private var inFence = false
+    private var fenceChar: UInt16 = 0x20
+    private var fenceLength = 0
+    private var fenceIndent = 0
+    private var inMermaid = false
+
+    // The mermaid fence being read: where it starts, its body, the body's map (MarkdownPart.Diagram.map),
+    // and the place after its last line read (the opening fence's or the body's).
+    private var diagramStart = 0
+    private var diagramLine = 0
+    private var body: [UInt16] = []
+    private var map: [Int] = []
+    private var bodyAfterOffset = 0
+    private var bodyAfterLine = 0
+    private var bodyAfterColumn = 0
+
+    // The text part being gathered, from where it starts; and how many of the open containers held the last
+    // diagram, whose list indentation the text after it loses.
+    private var textOut: [UInt16] = []
+    private var textStartOffset = 0
+    private var textStartLine = 1
+    private var textStartColumn = 1
+    private var stripDepth = 0
+
+    // The place after the last line read.
+    private var afterOffset = 0
+    private var afterLine = 1
+    private var afterColumn = 1
+
+    private var parts: [MarkdownPart] = []
+    private var diagrams = 0
+
+    init(_ text: [UInt16], _ isComplete: Bool) {
+        self.text = text
+        self.isComplete = isComplete
+        self.n = text.count
+    }
+
+    mutating func split() -> [MarkdownPart] {
+        var start = 0
+        var lineNo = 1
+        while start < n {
+            var end = start
+            while end < n && text[end] != 0x0A && text[end] != 0x0D { end += 1 }
+            let next = end == n ? n : (text[end] == 0x0D && end + 1 < n && text[end + 1] == 0x0A ? end + 2 : end + 1)
+            // While streaming, a line has not ended until its line break has, and a lone \r at the very end may
+            // still be the first half of \r\n.
+            let unfinished = !isComplete && (end == n || (text[end] == 0x0D && end + 1 == n))
+            if !line(start, end, next, lineNo, unfinished) { break }
+            start = next
+            lineNo += 1
+        }
+        if inFence && inMermaid { finishDiagram(bodyAfterOffset, bodyAfterLine, bodyAfterColumn, false) }
+        flushText(afterOffset, afterLine, afterColumn)
+        return parts
+    }
+
+    /// Reads one line; false when it is held back, which ends the split.
+    private mutating func line(_ start: Int, _ end: Int, _ next: Int, _ lineNo: Int, _ unfinished: Bool) -> Bool {
+        lineStart = start
+        lineEnd = end
+        pos = start
+        col = 0
+        partial = false
+        // Continue the open containers.
+        var matched = 0
+        while matched < depth {
+            if kinds[matched] == Self.quote {
+                if !quoteMarker() { break }
+            } else {
+                let ind = indent()
+                if restBlank() {
+                    if !hasContent[matched] { break }
+                    advanceColumns(ind)
+                } else if ind >= widths[matched] {
+                    advanceColumns(widths[matched])
+                } else {
+                    break
+                }
+            }
+            markersEnd[matched] = restStart()
+            matched += 1
+        }
+        let allMatched = matched == depth
+        // Only spaces so far where a container's markers should be: the line may still continue it.
+        if unfinished && !allMatched && restBlank() { return false }
+        if inFence {
+            if allMatched {
+                if unfinished && mayClose() { return false }
+                if closingFence() {
+                    setAfter(start, end, next, lineNo)
+                    inFence = false
+                    if inMermaid {
+                        finishDiagram(afterOffset, afterLine, afterColumn, true)
+                        stripDepth = depth
+                    } else {
+                        appendText(start, next, matched)
+                    }
+                    return true
+                }
+                if inMermaid {
+                    advanceColumns(min(indent(), fenceIndent))
+                    addBodyLine(restStart(), end, next, lineNo)
+                } else {
+                    appendText(start, next, matched)
+                }
+                setAfter(start, end, next, lineNo)
+                return true
+            }
+            // The container the fence is in has ended, and the fence with it.
+            inFence = false
+            if inMermaid {
+                finishDiagram(bodyAfterOffset, bodyAfterLine, bodyAfterColumn, true)
+                stripDepth = matched
+            }
+        }
+        // Open new containers. An empty item, or an ordered one that does not start at 1, does not
+        // interrupt a paragraph.
+        let mayInterrupt = allMatched && paragraphOpen
+        var opened = 0
+        while matched + opened < Self.maxDepth {
+            let ind = indent()
+            if ind > 3 { break }
+            let f = firstNonSpace()
+            if f >= lineEnd { break }
+            if text[f] == 0x3E {
+                _ = quoteMarker()
+                push(matched + opened, Self.quote, 0, false)
+                opened += 1
+                continue
+            }
+            let markerEnd = listMarkerEnd(f)
+            if markerEnd < 0 || thematicBreak(f) { break }
+            let empty = skipSpaces(markerEnd) >= lineEnd
+            if mayInterrupt && opened == 0 && (empty || (isDigit(text[f]) && !isOne(f, markerEnd - 1))) { break }
+            advanceColumns(ind)
+            let markerWidth = markerEnd - pos
+            pos = markerEnd
+            col += markerWidth
+            let spaces = indent()
+            let width: Int
+            if empty || spaces >= 5 {
+                width = ind + markerWidth + 1
+                if !empty { advanceColumns(1) }
+            } else {
+                width = ind + markerWidth + spaces
+                advanceColumns(spaces)
+            }
+            push(matched + opened, Self.item, width, !empty)
+            opened += 1
+        }
+        let blank = restBlank()
+        if unfinished && mayOpenMermaid() { return false }
+        // A paragraph's lazy continuation line keeps its containers open.
+        let lazy = !allMatched && opened == 0 && paragraphOpen && !blank && !startsBlock()
+        if !lazy {
+            if stripDepth > matched { stripDepth = matched }
+            if opened > 0 || !allMatched { paragraphOpen = false }
+            depth = matched + opened
+        }
+        if lazy {
+            markContent()
+            appendText(start, next, matched)
+        } else if blank {
+            paragraphOpen = false
+            appendText(start, next, matched)
+        } else {
+            let ind = indent()
+            let f = firstNonSpace()
+            let run = ind <= 3 ? fenceRun(f) : 0
+            markContent()
+            if run > 0 {
+                paragraphOpen = false
+                inFence = true
+                fenceChar = text[f]
+                fenceLength = run
+                fenceIndent = ind
+                inMermaid = isMermaidInfo(f + run)
+                if inMermaid {
+                    startDiagram(start, lineNo)
+                    setAfter(start, end, next, lineNo)
+                    bodyAfterOffset = afterOffset
+                    bodyAfterLine = afterLine
+                    bodyAfterColumn = afterColumn
+                    return true
+                }
+            } else if ind >= 4 {
+                // An indented code block, or a paragraph's continuation: the paragraph stays as it was.
+            } else if atxHeading(f) || thematicBreak(f) {
+                paragraphOpen = false
+            } else {
+                paragraphOpen = true
+            }
+            appendText(start, next, matched)
+        }
+        setAfter(start, end, next, lineNo)
+        return true
+    }
+
+    /// Sets the place after the line from `start` to `end` (its line break up to `next`).
+    private mutating func setAfter(_ start: Int, _ end: Int, _ next: Int, _ lineNo: Int) {
+        if next > end {
+            afterOffset = next
+            afterLine = lineNo + 1
+            afterColumn = 1
+        } else {
+            afterOffset = end
+            afterLine = lineNo
+            afterColumn = end - start + 1
+        }
+    }
+
+    private mutating func push(_ index: Int, _ kind: Int, _ width: Int, _ content: Bool) {
+        if index > 0 && kinds[index - 1] == Self.item { hasContent[index - 1] = true }
+        kinds[index] = kind
+        widths[index] = width
+        hasContent[index] = content
+        markersEnd[index] = restStart()
+    }
+
+    /// The innermost container now holds something.
+    private mutating func markContent() {
+        if depth > 0 && kinds[depth - 1] == Self.item { hasContent[depth - 1] = true }
+    }
+
+    /// The text line from `start` to `next`, without the list indentation of the containers that held the last diagram.
+    private mutating func appendText(_ start: Int, _ next: Int, _ matched: Int) {
+        let k = min(stripDepth, matched)
+        var from = start
+        var i = 0
+        while i < k {
+            let to = markersEnd[i]
+            if kinds[i] == Self.quote { textOut.append(contentsOf: text[from..<to]) }
+            from = to
+            i += 1
+        }
+        textOut.append(contentsOf: text[from..<next])
+    }
+
+    /// Ends the text part at the given place: a part unless it is only white space.
+    private mutating func flushText(_ offset: Int, _ line: Int, _ column: Int) {
+        var blank = true
+        for u in textOut where u != 0x20 && u != 0x09 && u != 0x0A && u != 0x0D {
+            blank = false
+            break
+        }
+        if !blank {
+            let range = SourceRange(start: textStartOffset, end: offset, startLine: textStartLine, startColumn: textStartColumn, endLine: line, endColumn: column)
+            parts.append(.text(MarkdownPart.Text(utf16String(textOut), range)))
+        }
+        textOut.removeAll(keepingCapacity: true)
+    }
+
+    private mutating func startDiagram(_ start: Int, _ lineNo: Int) {
+        flushText(start, lineNo, 1)
+        diagramStart = start
+        diagramLine = lineNo
+        body.removeAll(keepingCapacity: true)
+        map.removeAll(keepingCapacity: true)
+    }
+
+    /// A body line: from `contentStart`, after the markers and the fence's indentation, to `next`.
+    private mutating func addBodyLine(_ contentStart: Int, _ end: Int, _ next: Int, _ lineNo: Int) {
+        map.append(body.count)
+        map.append(contentStart)
+        map.append(lineNo)
+        map.append(contentStart - lineStart + 1)
+        body.append(contentsOf: text[contentStart..<next])
+        if next > end {
+            bodyAfterOffset = next
+            bodyAfterLine = lineNo + 1
+            bodyAfterColumn = 1
+        } else {
+            bodyAfterOffset = end
+            bodyAfterLine = lineNo
+            bodyAfterColumn = end - lineStart + 1
+        }
+    }
+
+    /// The diagram ends at the given place: `closed` by its closing fence or its container.
+    private mutating func finishDiagram(_ offset: Int, _ line: Int, _ column: Int, _ closed: Bool) {
+        map.append(body.count)
+        map.append(bodyAfterOffset)
+        map.append(bodyAfterLine)
+        map.append(bodyAfterColumn)
+        let range = SourceRange(start: diagramStart, end: offset, startLine: diagramLine, startColumn: 1, endLine: line, endColumn: column)
+        parts.append(.diagram(MarkdownPart.Diagram(utf16String(body), body.count, closed || isComplete, diagrams, range, map)))
+        diagrams += 1
+        inMermaid = false
+        textStartOffset = offset
+        textStartLine = line
+        textStartColumn = column
+    }
+
+    /// Takes a block quote's marker: `>` after at most 3 columns, and one space or tab after it.
+    private mutating func quoteMarker() -> Bool {
+        let ind = indent()
+        let f = firstNonSpace()
+        if ind > 3 || f >= lineEnd || text[f] != 0x3E { return false }
+        advanceColumns(ind)
+        pos += 1
+        col += 1
+        partial = false
+        if pos < lineEnd && isSpace(text[pos]) { advanceColumns(1) }
+        return true
+    }
+
+    /// The end of the list marker at `f` (`-`, `+`, `*`, or 1 to 9 digits and `.` or `)`, then a space, a tab or the line's end), or -1.
+    private func listMarkerEnd(_ f: Int) -> Int {
+        let c = text[f]
+        var i = f
+        if c == 0x2D || c == 0x2B || c == 0x2A {
+            i = f + 1
+        } else {
+            while i < lineEnd && isDigit(text[i]) { i += 1 }
+            if i == f || i - f > 9 || i >= lineEnd || (text[i] != 0x2E && text[i] != 0x29) { return -1 }
+            i += 1
+        }
+        return i >= lineEnd || isSpace(text[i]) ? i : -1
+    }
+
+    /// Whether the digits from `f` up to `end` (not included) are the number 1.
+    private func isOne(_ f: Int, _ end: Int) -> Bool {
+        var i = f
+        while i < end - 1 {
+            if text[i] != 0x30 { return false }
+            i += 1
+        }
+        return text[end - 1] == 0x31
+    }
+
+    /// Three or more `-`, `*` or `_` from `f`, with only spaces and tabs between and after.
+    private func thematicBreak(_ f: Int) -> Bool {
+        if f >= lineEnd { return false }
+        let c = text[f]
+        if c != 0x2D && c != 0x2A && c != 0x5F { return false }
+        var count = 0
+        var i = f
+        while i < lineEnd {
+            let u = text[i]
+            if u == c { count += 1 } else if !isSpace(u) { return false }
+            i += 1
+        }
+        return count >= 3
+    }
+
+    /// One to six `#` from `f`, then a space, a tab or the line's end.
+    private func atxHeading(_ f: Int) -> Bool {
+        var i = f
+        while i < lineEnd && text[i] == 0x23 { i += 1 }
+        let count = i - f
+        return count >= 1 && count <= 6 && (i >= lineEnd || isSpace(text[i]))
+    }
+
+    /// Whether the rest of the line starts another block (a fence, a heading, a thematic break), so is not a lazy line.
+    private func startsBlock() -> Bool {
+        if indent() > 3 { return false }
+        let f = firstNonSpace()
+        return fenceRun(f) > 0 || atxHeading(f) || thematicBreak(f)
+    }
+
+    /// The length of the opening fence at `f` (three or more backticks or tildes; no backtick after backticks), or 0.
+    private func fenceRun(_ f: Int) -> Int {
+        if f >= lineEnd { return 0 }
+        let c = text[f]
+        if c != 0x60 && c != 0x7E { return 0 }
+        var i = f
+        while i < lineEnd && text[i] == c { i += 1 }
+        let run = i - f
+        if run < 3 { return 0 }
+        if c == 0x60 {
+            while i < lineEnd {
+                if text[i] == 0x60 { return 0 }
+                i += 1
+            }
+        }
+        return run
+    }
+
+    /// Whether the info string from `from` has `mermaid`, in any case, as its first word.
+    private func isMermaidInfo(_ from: Int) -> Bool {
+        let j = skipSpaces(from)
+        var k = j
+        while k < lineEnd && !isSpace(text[k]) { k += 1 }
+        return k - j == Self.mermaid.count && matchesMermaid(j, k)
+    }
+
+    /// Whether the units from `from` to `to` are the start of `mermaid`, in any ASCII case.
+    private func matchesMermaid(_ from: Int, _ to: Int) -> Bool {
+        if to - from > Self.mermaid.count { return false }
+        var i = from
+        while i < to {
+            var u = text[i]
+            if u >= 0x41 && u <= 0x5A { u += 32 }
+            if u != Self.mermaid[i - from] { return false }
+            i += 1
+        }
+        return true
+    }
+
+    /// A closing fence: the open fence's character, at least as many, after at most 3 columns, then only spaces and tabs.
+    private func closingFence() -> Bool {
+        if indent() > 3 { return false }
+        let f = firstNonSpace()
+        var i = f
+        while i < lineEnd && text[i] == fenceChar { i += 1 }
+        if i - f < fenceLength { return false }
+        return skipSpaces(i) >= lineEnd
+    }
+
+    /// An unfinished line in a fence that may still become its closing fence: spaces, perhaps a run of the fence's character, spaces.
+    private func mayClose() -> Bool {
+        var i = firstNonSpace()
+        while i < lineEnd && text[i] == fenceChar { i += 1 }
+        return skipSpaces(i) >= lineEnd
+    }
+
+    /// An unfinished line that is, or may still become, an opening mermaid fence.
+    private func mayOpenMermaid() -> Bool {
+        if indent() > 3 { return false }
+        let f = firstNonSpace()
+        if f >= lineEnd { return true }
+        let c = text[f]
+        if c != 0x60 && c != 0x7E { return false }
+        var i = f
+        while i < lineEnd && text[i] == c { i += 1 }
+        if i >= lineEnd { return true }
+        if i - f < 3 { return false }
+        if c == 0x60 {
+            var k = i
+            while k < lineEnd {
+                if text[k] == 0x60 { return false }
+                k += 1
+            }
+        }
+        let j = skipSpaces(i)
+        var k = j
+        while k < lineEnd && !isSpace(text[k]) { k += 1 }
+        // A word that has ended must be `mermaid`; one still arriving, the start of it.
+        return k < lineEnd ? k - j == Self.mermaid.count && matchesMermaid(j, k) : matchesMermaid(j, k)
+    }
+
+    /// Columns of spaces and tabs from the cursor.
+    private func indent() -> Int {
+        var i = pos
+        var c = col
+        while i < lineEnd {
+            let u = text[i]
+            if u == 0x20 { c += 1 } else if u == 0x09 { c = (c / 4 + 1) * 4 } else { break }
+            i += 1
+        }
+        return c - col
+    }
+
+    /// Takes `count` columns of spaces and tabs; a tab wider than what is left is taken in part.
+    private mutating func advanceColumns(_ count: Int) {
+        var left = count
+        while left > 0 && pos < lineEnd {
+            let u = text[pos]
+            if u == 0x20 {
+                pos += 1
+                col += 1
+                left -= 1
+                partial = false
+            } else if u == 0x09 {
+                let tabEnd = (col / 4 + 1) * 4
+                let width = tabEnd - col
+                if width <= left {
+                    pos += 1
+                    col = tabEnd
+                    left -= width
+                    partial = false
+                } else {
+                    col += left
+                    left = 0
+                    partial = true
+                }
+            } else {
+                break
+            }
+        }
+    }
+
+    /// Where the rest of the line starts as text: a tab partly taken is taken whole.
+    private func restStart() -> Int { partial ? pos + 1 : pos }
+
+    private func firstNonSpace() -> Int { skipSpaces(pos) }
+
+    private func skipSpaces(_ from: Int) -> Int {
+        var i = from
+        while i < lineEnd && isSpace(text[i]) { i += 1 }
+        return i
+    }
+
+    private func restBlank() -> Bool { firstNonSpace() >= lineEnd }
+
+    private func isSpace(_ u: UInt16) -> Bool { u == 0x20 || u == 0x09 }
+
+    private func isDigit(_ u: UInt16) -> Bool { u >= 0x30 && u <= 0x39 }
+}

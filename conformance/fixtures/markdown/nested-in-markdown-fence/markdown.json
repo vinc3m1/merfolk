@@ -1,0 +1,98 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Write a diagram like this:\n\n````markdown\n```mermaid\ngraph TD\n  A --> B\n```\n````\n\nOr like this:\n\n~~~\n```mermaid\ngraph TD\n```\n~~~\n\nHere it is drawn:\n\n",
+      "range": {
+        "end": 148,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 21,
+          "offset": 159,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 22,
+          "offset": 168,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 23,
+          "offset": 178,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 182,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 148,
+        "startColumn": 1,
+        "startLine": 20
+      },
+      "source": "graph TD\n  A --> B\n"
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Write a diagram like this:\n\n````markdown\n```mermaid\ngraph TD\n  A --> B\n```\n````\n\nOr like this:\n\n~~~\n```mermaid\ngraph TD\n```\n~~~\n\nHere it is drawn:\n\n",
+      "range": {
+        "end": 148,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 21,
+          "offset": 159,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 22,
+          "offset": 168,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 23,
+          "offset": 178,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 182,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 148,
+        "startColumn": 1,
+        "startLine": 20
+      },
+      "source": "graph TD\n  A --> B\n"
+    }
+  ]
+}

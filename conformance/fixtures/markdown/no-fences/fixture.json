@@ -1,0 +1,8 @@
+{
+  "description": "Markdown without a mermaid fence: one text part, with a fence of another language and inline code.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "A\r",
+      "range": {
+        "end": 2,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 13,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 22,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 32,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 2,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": "graph TD\r  A --> B\r"
+    },
+    {
+      "kind": "text",
+      "markdown": "B\r",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 8,
+          "offset": 49,
+          "source": 0
+        }
+      ],
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 38,
+        "startColumn": 1,
+        "startLine": 7
+      },
+      "source": ""
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "A\r",
+      "range": {
+        "end": 2,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 13,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 22,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 32,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 2,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": "graph TD\r  A --> B\r"
+    },
+    {
+      "kind": "text",
+      "markdown": "B\r",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

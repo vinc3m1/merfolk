@@ -1,0 +1,234 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Intro\r\n\r\n",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 21,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 31,
+          "source": 10
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 42,
+          "source": 21
+        }
+      ],
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "source": "graph TD\r\n  A --> B\r\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "After\r\n- item\r\n",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 47,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 10,
+          "offset": 78,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 83,
+          "source": 5
+        }
+      ],
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 9
+      },
+      "source": "pie\r\n"
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 102,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 14,
+          "offset": 111,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 90,
+        "startColumn": 1,
+        "startLine": 12
+      },
+      "source": "graph LR\r"
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Intro\r\n\r\n",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 21,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 31,
+          "source": 10
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 42,
+          "source": 21
+        }
+      ],
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "source": "graph TD\r\n  A --> B\r\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "After\r\n- item\r\n",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 47,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 10,
+          "offset": 78,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 83,
+          "source": 5
+        }
+      ],
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 9
+      },
+      "source": "pie\r\n"
+    },
+    {
+      "index": 2,
+      "isComplete": false,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 102,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 14,
+          "offset": 111,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 90,
+        "startColumn": 1,
+        "startLine": 12
+      },
+      "source": "graph LR\r"
+    }
+  ]
+}

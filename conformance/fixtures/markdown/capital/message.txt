@@ -1,0 +1,9 @@
+```Mermaid
+graph LR
+  A --> B
+```
+
+```MERMAID
+graph LR
+  C --> D
+```

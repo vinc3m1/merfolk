@@ -1,0 +1,7 @@
+# Notes
+
+Use ```mermaid fences``` inline.
+
+```python
+print("```mermaid")
+```

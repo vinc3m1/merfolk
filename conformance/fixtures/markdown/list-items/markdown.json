@@ -1,0 +1,398 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Steps:\n\n1. Draw the flow:\n",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 5,
+          "offset": 43,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 6,
+          "offset": 59,
+          "source": 13
+        },
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 69,
+          "source": 23
+        }
+      ],
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 26,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": "flowchart LR\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "Then explain it.\n2. Nest it:\n   - A diagram in a nested item:\n\n",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 76,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 13,
+          "offset": 163,
+          "source": 0
+        },
+        {
+          "column": 6,
+          "line": 14,
+          "offset": 177,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 15,
+          "offset": 187,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 196,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 142,
+        "startColumn": 1,
+        "startLine": 12
+      },
+      "source": "graph TD\n  C --> D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nMore about it, indented five columns.\n- Next item\n",
+      "range": {
+        "end": 255,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 196,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 20,
+          "offset": 272,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 21,
+          "offset": 279,
+          "source": 4
+        },
+        {
+          "column": 1,
+          "line": 22,
+          "offset": 289,
+          "source": 14
+        }
+      ],
+      "range": {
+        "end": 296,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 255,
+        "startColumn": 1,
+        "startLine": 19
+      },
+      "source": "pie\n  \"a\" : 1\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "- Bullet with a fence that ends with the item:\n",
+      "range": {
+        "end": 343,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 296,
+        "startColumn": 1,
+        "startLine": 23
+      }
+    },
+    {
+      "index": 3,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 25,
+          "offset": 358,
+          "source": 0
+        },
+        {
+          "column": 3,
+          "line": 26,
+          "offset": 369,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 27,
+          "offset": 379,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 27,
+        "start": 343,
+        "startColumn": 1,
+        "startLine": 24
+      },
+      "source": "graph TD\n  E --> F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "Not indented, so the item and the fence end here.\n",
+      "range": {
+        "end": 429,
+        "endColumn": 1,
+        "endLine": 28,
+        "start": 379,
+        "startColumn": 1,
+        "startLine": 27
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Steps:\n\n1. Draw the flow:\n",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 5,
+          "offset": 43,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 6,
+          "offset": 59,
+          "source": 13
+        },
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 69,
+          "source": 23
+        }
+      ],
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 26,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": "flowchart LR\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "Then explain it.\n2. Nest it:\n   - A diagram in a nested item:\n\n",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 76,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 13,
+          "offset": 163,
+          "source": 0
+        },
+        {
+          "column": 6,
+          "line": 14,
+          "offset": 177,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 15,
+          "offset": 187,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 196,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 142,
+        "startColumn": 1,
+        "startLine": 12
+      },
+      "source": "graph TD\n  C --> D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nMore about it, indented five columns.\n- Next item\n",
+      "range": {
+        "end": 255,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 196,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 20,
+          "offset": 272,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 21,
+          "offset": 279,
+          "source": 4
+        },
+        {
+          "column": 1,
+          "line": 22,
+          "offset": 289,
+          "source": 14
+        }
+      ],
+      "range": {
+        "end": 296,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 255,
+        "startColumn": 1,
+        "startLine": 19
+      },
+      "source": "pie\n  \"a\" : 1\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "- Bullet with a fence that ends with the item:\n",
+      "range": {
+        "end": 343,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 296,
+        "startColumn": 1,
+        "startLine": 23
+      }
+    },
+    {
+      "index": 3,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 25,
+          "offset": 358,
+          "source": 0
+        },
+        {
+          "column": 3,
+          "line": 26,
+          "offset": 369,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 27,
+          "offset": 379,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 27,
+        "start": 343,
+        "startColumn": 1,
+        "startLine": 24
+      },
+      "source": "graph TD\n  E --> F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "Not indented, so the item and the fence end here.\n",
+      "range": {
+        "end": 429,
+        "endColumn": 1,
+        "endLine": 28,
+        "start": 379,
+        "startColumn": 1,
+        "startLine": 27
+      }
+    }
+  ]
+}

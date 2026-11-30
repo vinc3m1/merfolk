@@ -1,0 +1,8 @@
+{
+  "description": "A mermaid example inside a four-backtick markdown fence, and inside a tilde fence, is that fence's text; only the real fence after them is a diagram.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

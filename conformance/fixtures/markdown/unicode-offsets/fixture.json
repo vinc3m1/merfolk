@@ -1,0 +1,8 @@
+{
+  "description": "Characters outside the Basic Multilingual Plane and CJK before and inside a fence in a quote in a list item: offsets are UTF-16 and map back exactly.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

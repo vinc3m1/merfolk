@@ -1,0 +1,21 @@
+# Heading
+Para text
+2. ```mermaid
+not a diagram: an ordered item at 2 does not interrupt a paragraph
+
+Para text
+1. ```mermaid
+   graph TD
+     A --> B
+   ```
+- - -
+      ```mermaid
+      not a diagram: indented code after a thematic break
+      ```
+
+- item text
+lazy line
+  ```mermaid
+  graph LR
+  ```
+  after, without the item's indentation

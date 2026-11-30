@@ -1,0 +1,122 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Here is the flow:\n\n",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 30,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 43,
+          "source": 13
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 53,
+          "source": 23
+        }
+      ],
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "source": "flowchart TD\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nAnd that is all.\n",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Here is the flow:\n\n",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 30,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 43,
+          "source": 13
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 53,
+          "source": 23
+        }
+      ],
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "source": "flowchart TD\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nAnd that is all.\n",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

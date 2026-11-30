@@ -1,0 +1,8 @@
+{
+  "description": "Tabs count to the next multiple of four columns: a tab-indented fence is indented code; a list item's tab after its marker sets its indentation; a tab the item takes only part of is taken whole from the body.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

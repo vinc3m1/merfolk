@@ -1,0 +1,374 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "> A quoted diagram:\n",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 3,
+          "offset": 35,
+          "source": 0
+        },
+        {
+          "column": 3,
+          "line": 4,
+          "offset": 46,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 56,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": "graph TD\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> Still quoted after it.\n\n",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 9,
+          "offset": 103,
+          "source": 0
+        },
+        {
+          "column": 3,
+          "line": 10,
+          "offset": 114,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 124,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 88,
+        "startColumn": 1,
+        "startLine": 8
+      },
+      "source": "graph LR\n  C --> D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nThe blank line above ended the quote, and the fence with it.\n\n- > A quote in a list item:\n",
+      "range": {
+        "end": 215,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 124,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 16,
+          "offset": 234,
+          "source": 0
+        },
+        {
+          "column": 5,
+          "line": 17,
+          "offset": 242,
+          "source": 4
+        },
+        {
+          "column": 1,
+          "line": 18,
+          "offset": 252,
+          "source": 14
+        }
+      ],
+      "range": {
+        "end": 260,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 215,
+        "startColumn": 1,
+        "startLine": 15
+      },
+      "source": "pie\n  \"x\" : 1\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> After it.\n",
+      "range": {
+        "end": 274,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 260,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    },
+    {
+      "index": 3,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 21,
+          "offset": 291,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 22,
+          "offset": 303,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 23,
+          "offset": 313,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 320,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 274,
+        "startColumn": 1,
+        "startLine": 20
+      },
+      "source": "graph TD\n  E --> F\n"
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "> A quoted diagram:\n",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 3,
+          "offset": 35,
+          "source": 0
+        },
+        {
+          "column": 3,
+          "line": 4,
+          "offset": 46,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 56,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": "graph TD\n  A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> Still quoted after it.\n\n",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 9,
+          "offset": 103,
+          "source": 0
+        },
+        {
+          "column": 3,
+          "line": 10,
+          "offset": 114,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 124,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 88,
+        "startColumn": 1,
+        "startLine": 8
+      },
+      "source": "graph LR\n  C --> D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nThe blank line above ended the quote, and the fence with it.\n\n- > A quote in a list item:\n",
+      "range": {
+        "end": 215,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 124,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 16,
+          "offset": 234,
+          "source": 0
+        },
+        {
+          "column": 5,
+          "line": 17,
+          "offset": 242,
+          "source": 4
+        },
+        {
+          "column": 1,
+          "line": 18,
+          "offset": 252,
+          "source": 14
+        }
+      ],
+      "range": {
+        "end": 260,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 215,
+        "startColumn": 1,
+        "startLine": 15
+      },
+      "source": "pie\n  \"x\" : 1\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> After it.\n",
+      "range": {
+        "end": 274,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 260,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    },
+    {
+      "index": 3,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 21,
+          "offset": 291,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 22,
+          "offset": 303,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 23,
+          "offset": 313,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 320,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 274,
+        "startColumn": 1,
+        "startLine": 20
+      },
+      "source": "graph TD\n  E --> F\n"
+    }
+  ]
+}

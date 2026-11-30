@@ -1,0 +1,8 @@
+{
+  "description": "Fences in block quotes: one closed by its fence, one ended by a blank line, one in a quote in a list item, one in a quote in a quote; text after a fence keeps its >.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

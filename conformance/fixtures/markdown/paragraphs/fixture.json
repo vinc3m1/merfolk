@@ -1,0 +1,8 @@
+{
+  "description": "An ordered item at 2 does not interrupt a paragraph and one at 1 does; a thematic break is not a list item, so a line indented six columns after it is indented code; a lazy line keeps a list item open for the fence after it.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

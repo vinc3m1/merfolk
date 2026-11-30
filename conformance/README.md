@@ -72,6 +72,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-28T04:00-08:00 (the cores in folders: "Adding a diagram family" names a family's folders, `families/<name>/` in Kotlin and `Families/<Name>/` in Swift, and the Swift runner is in `Conformance/`; no fixture changed)
 - **Revised**: 2026-11-29T23:59-08:00 (validation: the `validate` stage, `validate.json` and `validate.txt` compared as exact text, and the shared `validate` folder; both languages)
 - **Revised**: 2026-11-30T00:40-08:00 (one flip rule for every family that turns a diagram (`FlipPolicy`, choice 6 under phone fit): prior cases, wide and streaming, added to `requirement-phone-fit/flip-and-wrap`, `architecture-phone-fit/turn-grid`, `mindmap-scene/phone-fit`, `timeline-scene/phone-fit` and `gitgraph-scene/phone-fit-flip`; every earlier case unchanged; both languages)
+- **Revised**: 2026-11-30T07:40-08:00 (Markdown fences: the `markdown` stage, `message.txt` and `markdown.json`, its promises checked on every prefix, and the shared `markdown` folder; both languages)
 
 ## Running
 
@@ -86,7 +87,7 @@ Each runner prints one summary line, for example `conformance (kotlin): 23 fixtu
 
 The Gradle test task gets the corpus path as the system property `merfolk.conformanceDir`. The Swift runner finds it from its own source path; `MERFOLK_CONFORMANCE_DIR` overrides that.
 
-`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`, `validate`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
+`MERFOLK_FAMILIES=pie,gantt` runs only those families' fixtures and the shared ones (`test-measurer`, `theme`, `diagram-family`, `fuzz-regressions`, `validate`, `markdown`), in both runners and both regenerators; `none` runs the shared ones only, `all` or unset everything, and an unknown name fails. A fixture's family is its top folder's: `mermaid-<family>`, `class-diagram`, or `<family>-<anything>`. CI sets it on pull requests from the changed files (docs/testing.md, "How a pull request's jobs are chosen").
 
 ## Layout
 
@@ -148,6 +149,7 @@ The viewport and the planner policy are not keys here but an input file of the `
 | `mermaidDb` (no `mermaidDb.json`) | `source.mmd`, `mermaid-db.json` | the strict model against Mermaid's recorded database (see [the Mermaid oracle](#the-mermaid-oracle)); never regenerated | both languages |
 | `theme.json` | `overrides.json` | `ThemeResolver.resolve(dark, host, source)`: every resolved colour token, and the diagnostics | both languages |
 | `validate.json`, `validate.txt` (stage `validate`) | `source.mmd` | `Merfolk(limits).validate(source)`: its JSON form and its plain-text form, exact text | both languages |
+| `markdown.json` | `message.txt` | `MermaidMarkdown.split(message, isComplete)` complete and streaming, and its promises on every prefix | both languages |
 | `adapt.json` | `source.mmd`, `viewports.json` (and `styles.json`) | the planner on each viewport case, by width class: the adaptation report, the layout (another family's whole scene) and the reading order | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
@@ -243,6 +245,15 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 #### `validate.json` and `validate.txt`
 
 The `validate` stage checks `Merfolk(limits).validate(source)` (docs/design/2026-11-29-validation.md) with the fixture's limits: `validate.json` is `toJson()` followed by a line break, and `validate.txt` is `toPromptText()`. Both are compared as exact text, not as JSON values, so the two languages must write the same bytes, key order, escapes and all; the regenerators write them as they are. A fixture with this stage needs `mermaid`, which the Mermaid verdict rule checks against strict mode, as for `diagnostics`. The hand-written cases are in `fixtures/validate/`, a shared folder that every scoped run has: the eight model mistakes of the API review (section 5.3), valid diagrams, the lints (`MF2009`, `MF5001`, `MF5002`), a limit, layout warnings, JSON escapes, CRLF, tabs and a long line.
+
+#### `message.txt` and `markdown.json`
+
+The `markdown` stage checks `MermaidMarkdown.split` (docs/design/2026-11-30-markdown-fences.md), which cuts a Markdown message into its text and its mermaid fences. `message.txt` is the message, read as UTF-8 with its bytes kept (`.gitattributes` keeps its line endings, so a CRLF fixture stays CRLF); it may be empty, and its end is where a streaming message stops. `markdown.json` is `{"complete": [...], "streaming": [...]}`, the parts of `split(message, isComplete = true)` and of `split(message, isComplete = false)`, in order:
+
+- a text: `kind` `"text"`, `markdown` and `range` (as a diagnostic's);
+- a diagram: `kind` `"diagram"`, `index`, `isComplete`, `source`, `range`, and `map`: for the start of each of the source's lines (after `\n`, `\r\n` or a lone `\r`) and its end, `source` (that offset), and the start of `messageRange` there, `offset`, `line` and `column`.
+
+Exact. The runner also checks what the splitter promises, which is not in the file, on both splits of the message and of each of its prefixes that does not split a surrogate pair: the parts are in order, inside the message and do not overlap; every range's lines and columns agree with its offsets; the indexes count from 0; each source line maps onto the same text in the message; and from one prefix to the next, while streaming, diagrams are only added, keep their index and start, never change once complete, and an incomplete one's source only grows at its end. The cases are in `fixtures/markdown/`, a shared folder that every scoped run has.
 
 #### `overrides.json` and `theme.json`
 

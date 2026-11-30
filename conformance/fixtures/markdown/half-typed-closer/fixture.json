@@ -1,0 +1,8 @@
+{
+  "description": "A last line in a fence that may still become its closing fence is held back while streaming; complete, it is a body line.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

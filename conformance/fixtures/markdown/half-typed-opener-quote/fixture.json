@@ -1,0 +1,8 @@
+{
+  "description": "A last line in a block quote that is already a mermaid fence but has not ended is held back while streaming; complete, it is an empty diagram.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

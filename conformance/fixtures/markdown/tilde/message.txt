@@ -1,0 +1,12 @@
+~~~mermaid
+pie
+  "a" : 1
+~~~
+Text between.
+~~~~mermaid
+sequenceDiagram
+```
+~~~
+  A->>B: hi
+  ~~~~~
+After.

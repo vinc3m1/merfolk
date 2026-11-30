@@ -1,0 +1,74 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 11,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 20,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 30,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 33,
+        "endColumn": 4,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "graph TD\n  A --> B\n"
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": false,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 11,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 20,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 30,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "graph TD\n  A --> B\n"
+    }
+  ]
+}

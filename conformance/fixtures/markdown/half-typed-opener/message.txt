@@ -1,0 +1,3 @@
+Here comes a diagram:
+
+```mer

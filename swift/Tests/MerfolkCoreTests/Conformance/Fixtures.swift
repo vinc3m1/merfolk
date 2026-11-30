@@ -26,6 +26,7 @@ enum Fixtures {
         "estimate": geometryTolerance,
         "theme": 0,
         "adapt": geometryTolerance,
+        MarkdownStage.stage: 0,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
@@ -59,7 +60,7 @@ enum Fixtures {
 
     /// The diagram family fixture `name` belongs to, from its top folder: `mermaid-<family>`, `class-diagram`,
     /// or `<family>-<anything>`. Nil for the shared folders (`test-measurer`, `theme`, `diagram-family`,
-    /// `fuzz-regressions`, `validate`) and any other folder not named for a family: those run in every scoped run. The
+    /// `fuzz-regressions`, `validate`, `markdown`) and any other folder not named for a family: those run in every scoped run. The
     /// same rule is in tools/ci/affected.rb.
     static func familyOf(_ name: String) -> String? {
         let top = name.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? name
@@ -328,6 +329,8 @@ enum Fixtures {
             return try themeJson(fixture)
         case "adapt":
             return try adaptJson(fixture)
+        case MarkdownStage.stage:
+            return try MarkdownStage.json(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }

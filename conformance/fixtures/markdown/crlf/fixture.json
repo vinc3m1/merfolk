@@ -1,0 +1,8 @@
+{
+  "description": "CRLF line endings: bodies keep them, offsets count both units; the last line ends with a lone carriage return, which may still be the first half of CRLF while streaming.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

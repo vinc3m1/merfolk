@@ -1,0 +1,30 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Here comes a diagram:\n\n```mer",
+      "range": {
+        "end": 29,
+        "endColumn": 7,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Here comes a diagram:\n\n",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

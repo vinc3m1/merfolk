@@ -1,0 +1,29 @@
+```mermaid title="Flow" theme=dark
+graph TD
+  A --> B
+```
+
+``` mermaid
+graph TD
+  C --> D
+```
+
+~~~mermaid	{x}
+graph TD
+  E --> F
+~~~
+
+```mermaidjs
+not a diagram
+```
+
+```mermaid-js
+not a diagram either
+```
+
+~~~{mermaid}
+not one either
+~~~
+
+```mermaid`x
+inline code, not a fence

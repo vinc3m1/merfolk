@@ -1,0 +1,7 @@
+Emoji 😀 and 漢字 before.
+
+- > ```mermaid
+  > graph TD
+  >   A["😀 smile"] --> B[漢字]
+  > ```
+  > 🎉 after

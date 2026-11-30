@@ -806,6 +806,49 @@ public struct MermaidFailure : Swift::Error, Swift::Hashable, Swift::Sendable, S
     get
   }
 }
+public enum MermaidMarkdown {
+  public static func split(_ markdown: Swift::String, isComplete: Swift::Bool = true) -> [MerfolkCore::MarkdownPart]
+}
+public enum MarkdownPart : Swift::Hashable, Swift::Sendable {
+  case text(MerfolkCore::MarkdownPart.MerfolkCore::Text)
+  case diagram(MerfolkCore::MarkdownPart.MerfolkCore::Diagram)
+  public var range: MerfolkCore::SourceRange {
+    get
+  }
+  public struct Text : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+    public let markdown: Swift::String
+    public let range: MerfolkCore::SourceRange
+    public var description: Swift::String {
+      get
+    }
+    public static func == (a: MerfolkCore::MarkdownPart.MerfolkCore::Text, b: MerfolkCore::MarkdownPart.MerfolkCore::Text) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public struct Diagram : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+    public let source: Swift::String
+    public let isComplete: Swift::Bool
+    public let index: Swift::Int
+    public let range: MerfolkCore::SourceRange
+    public func messageOffset(_ sourceOffset: Swift::Int) -> Swift::Int
+    public func messageRange(_ range: MerfolkCore::SourceRange) -> MerfolkCore::SourceRange
+    public var description: Swift::String {
+      get
+    }
+    public static func == (a: MerfolkCore::MarkdownPart.MerfolkCore::Diagram, b: MerfolkCore::MarkdownPart.MerfolkCore::Diagram) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public static func == (a: MerfolkCore::MarkdownPart, b: MerfolkCore::MarkdownPart) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
   public var adaptation: MerfolkCore::MermaidAdaptation
   public var now: Swift::Int?

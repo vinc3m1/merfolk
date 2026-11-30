@@ -1,0 +1,8 @@
+{
+  "description": "Two diagrams, adjacent, with text before and after: indexes 0 and 1, and no text part between them.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

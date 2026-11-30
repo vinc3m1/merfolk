@@ -1,0 +1,8 @@
+{
+  "description": "Tilde fences: three tildes, and four closed only by four or more (indented two columns); backticks and shorter tildes inside are body.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

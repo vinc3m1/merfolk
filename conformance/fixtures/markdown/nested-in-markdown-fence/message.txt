@@ -1,0 +1,23 @@
+Write a diagram like this:
+
+````markdown
+```mermaid
+graph TD
+  A --> B
+```
+````
+
+Or like this:
+
+~~~
+```mermaid
+graph TD
+```
+~~~
+
+Here it is drawn:
+
+```mermaid
+graph TD
+  A --> B
+```

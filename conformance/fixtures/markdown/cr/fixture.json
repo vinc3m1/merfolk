@@ -1,0 +1,8 @@
+{
+  "description": "Lone carriage returns end lines; an opening fence ended by a lone carriage return at the very end is held back while streaming.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

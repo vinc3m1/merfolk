@@ -1,0 +1,23 @@
+> A quoted diagram:
+> ```mermaid
+> graph TD
+>   A --> B
+> ```
+> Still quoted after it.
+
+> ```mermaid
+> graph LR
+>   C --> D
+
+The blank line above ended the quote, and the fence with it.
+
+- > A quote in a list item:
+  > ```mermaid
+  > pie
+  >   "x" : 1
+  > ```
+  > After it.
+>> ```mermaid
+>> graph TD
+>>   E --> F
+>> ```

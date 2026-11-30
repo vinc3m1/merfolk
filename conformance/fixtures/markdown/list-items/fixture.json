@@ -1,0 +1,8 @@
+{
+  "description": "Fences in ordered, bullet and nested list items, one on the marker's line, one ended by an unindented line; the text after a fence loses the items' indentation while the item continues.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

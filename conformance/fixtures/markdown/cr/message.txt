@@ -1,0 +1,1 @@
+A```mermaidgraph TD  A --> B```B```mermaid

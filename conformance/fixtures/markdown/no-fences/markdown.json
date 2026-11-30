@@ -1,0 +1,30 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "# Notes\n\nUse ```mermaid fences``` inline.\n\n```python\nprint(\"```mermaid\")\n```\n",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "# Notes\n\nUse ```mermaid fences``` inline.\n\n```python\nprint(\"```mermaid\")\n```\n",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

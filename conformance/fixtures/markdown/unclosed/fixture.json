@@ -1,0 +1,8 @@
+{
+  "description": "An unclosed fence at the end: incomplete while streaming, complete when the message is; its last line has not ended.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

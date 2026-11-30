@@ -1,0 +1,8 @@
+{
+  "description": "A mermaid fence between two paragraphs: a text, a diagram and a text.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

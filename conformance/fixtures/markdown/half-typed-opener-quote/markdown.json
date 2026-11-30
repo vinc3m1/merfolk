@@ -1,0 +1,52 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "> Look:\n",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 16,
+          "line": 2,
+          "offset": 23,
+          "source": 0
+        }
+      ],
+      "range": {
+        "end": 23,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": ""
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "> Look:\n",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 35,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 44,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 54,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "graph TD\n  A --> B\n"
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 71,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 8,
+          "offset": 80,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 9,
+          "offset": 90,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 6
+      },
+      "source": "graph TD\n  C --> D\n"
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 12,
+          "offset": 110,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 119,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 14,
+          "offset": 129,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 95,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "graph TD\n  E --> F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n```mermaidjs\nnot a diagram\n```\n\n```mermaid-js\nnot a diagram either\n```\n\n~~~{mermaid}\nnot one either\n~~~\n\n```mermaid`x\ninline code, not a fence\n",
+      "range": {
+        "end": 277,
+        "endColumn": 1,
+        "endLine": 30,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 35,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 44,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 4,
+          "offset": 54,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "graph TD\n  A --> B\n"
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 71,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 8,
+          "offset": 80,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 9,
+          "offset": 90,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 6
+      },
+      "source": "graph TD\n  C --> D\n"
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 12,
+          "offset": 110,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 119,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 14,
+          "offset": 129,
+          "source": 19
+        }
+      ],
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 95,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "graph TD\n  E --> F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n```mermaidjs\nnot a diagram\n```\n\n```mermaid-js\nnot a diagram either\n```\n\n~~~{mermaid}\nnot one either\n~~~\n\n```mermaid`x\ninline code, not a fence\n",
+      "range": {
+        "end": 277,
+        "endColumn": 1,
+        "endLine": 30,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ]
+}

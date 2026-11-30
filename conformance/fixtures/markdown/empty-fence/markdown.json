@@ -1,0 +1,94 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 11,
+          "source": 0
+        }
+      ],
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": ""
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 27,
+          "source": 0
+        }
+      ],
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 16,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": ""
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 2,
+          "offset": 11,
+          "source": 0
+        }
+      ],
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": ""
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 27,
+          "source": 0
+        }
+      ],
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 16,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": ""
+    }
+  ]
+}

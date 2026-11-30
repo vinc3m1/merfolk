@@ -1,0 +1,8 @@
+{
+  "description": "A closing fence whose line has not ended is held back while streaming, so the diagram is incomplete; complete, it closes the fence.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Fences indented one and three columns lose that much from each body line, at most; a line indented four columns is an indented code block, not a fence.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

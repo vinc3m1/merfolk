@@ -1,0 +1,8 @@
+{
+  "description": "A four-backtick mermaid fence holds a line of three backticks in its body.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

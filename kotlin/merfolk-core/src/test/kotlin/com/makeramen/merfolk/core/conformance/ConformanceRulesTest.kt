@@ -149,11 +149,11 @@ class ConformanceRulesTest {
         val names = listOf("gantt-scene/a", "mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e")
         assertEquals(listOf("mermaid-pie/b", "pie-parse/c", "test-measurer/d", "theme/e"), Fixtures.select(names, setOf("pie")))
         assertEquals(names, Fixtures.select(names, null))
-        // Every corpus folder is a family's or one of the shared five, so a misnamed folder shows here (it would
+        // Every corpus folder is a family's or one of the shared six, so a misnamed folder shows here (it would
         // run in every scoped run, which is safe, but tools/ci/affected.rb would not know whose it is).
         val dir = File(System.getProperty("merfolk.conformanceDir") ?: return, "fixtures")
         val shared = dir.listFiles().orEmpty().filter { it.isDirectory }.map { it.name }
             .filter { Fixtures.familyOf("$it/x") == null }.sorted()
-        assertEquals(listOf("diagram-family", "fuzz-regressions", "test-measurer", "theme", "validate"), shared)
+        assertEquals(listOf("diagram-family", "fuzz-regressions", "markdown", "test-measurer", "theme", "validate"), shared)
     }
 }

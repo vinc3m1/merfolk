@@ -1,0 +1,6 @@
+````mermaid
+graph TD
+  A["x"] --> B
+```
+  C --> D
+````

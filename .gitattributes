@@ -1,2 +1,3 @@
 # Conformance sources are compared byte for byte; never convert their line endings.
 conformance/fixtures/**/source.mmd -text
+conformance/fixtures/**/message.txt -text

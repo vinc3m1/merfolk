@@ -263,6 +263,10 @@ public class MermaidView @JvmOverloads constructor(
     /** The width the default error message last drawn wraps at, in pixels (0 before one), for tests. */
     internal val errorWrapWidth: Int get() = errorLayout?.width ?: 0
 
+    /** True when no edge is stretched (or glowing), for tests. */
+    internal val edgesAtRest: Boolean
+        get() = edgeLeft.isFinished && edgeRight.isFinished && edgeTop.isFinished && edgeBottom.isFinished
+
     /** Ops the last draw of the diagram drew (those inside the clip), for tests. */
     internal val drawnOps: Int get() = renderer.lastDrawnOps
 

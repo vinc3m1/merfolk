@@ -789,6 +789,77 @@ struct MermaidUIViewTests {
         #expect(children.allSatisfy { names($0).isEmpty })
     }
 
+    @Test func withTheSummaryTheViewIsOneElementWithItsActionsThroughEveryStateChange() async throws {
+        let view = MermaidUIView()
+        view.accessibility = .summary
+        view.setSource(TestSupport.samples[0].source + "\n%% summary \(UUID().uuidString)")
+        let window = host(view)
+        defer { window.isHidden = true }
+        #expect(await waitUntil { isReady(view) })
+        let d = try #require(view.diagram)
+        #expect(view.isAccessibilityElement)
+        #expect(view.accessibilityElements == nil, "no element children")
+        #expect(view.accessibilityLabel == d.accessibilityLabel)
+        func names() -> [String] { view.accessibilityCustomActions?.map(\.name) ?? [] }
+        #expect(names() == ["Zoom in", "Zoom out"])
+        #expect(!view.accessibilityTraits.contains(.button))
+        #expect(view.accessibilityActivate() == false, "nothing to open")
+        // "Open": a custom action, and VoiceOver's double tap.
+        var presses: [MermaidPressEvent] = []
+        view.onBackgroundTap = { presses.append($0) }
+        #expect(names() == ["Open", "Zoom in", "Zoom out"])
+        #expect(view.accessibilityTraits.contains(.button))
+        #expect(view.accessibilityActivate())
+        let open = try #require(view.accessibilityCustomActions?.first)
+        #expect(open.actionHandler?(open) == true)
+        #expect(presses.count == 2 && presses.allSatisfy { $0.element == nil })
+        view.zoom.gestures = .pan
+        #expect(names() == ["Open"])
+        // The mode holds through every state change: new content (a placeholder, then its diagram), and
+        // a reused row. Each state change set the view back to a container before.
+        view.setSource(TestSupport.samples[1].source + "\n%% summary again \(UUID().uuidString)")
+        #expect(view.isAccessibilityElement == false, "a placeholder is no element")
+        #expect(await waitUntil { isReady(view) })
+        #expect(view.isAccessibilityElement && view.accessibilityElements == nil)
+        view.clear()
+        view.setSource(TestSupport.samples[0].source + "\n%% summary reused \(UUID().uuidString)")
+        #expect(await waitUntil { isReady(view) })
+        #expect(view.isAccessibilityElement && view.accessibilityElements == nil)
+        // Back to the elements: a container of one element each.
+        view.accessibility = .elements
+        #expect(view.isAccessibilityElement == false)
+        #expect(!view.accessibilityTraits.contains(.button))
+        let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(children.count == view.diagram?.elements.count)
+        #expect(view.accessibilityCustomActions == nil)
+    }
+
+    @Test func theSwiftUIAccessibilityModifierReachesTheView() async throws {
+        let source = TestSupport.samples[0].source + "\n%% swiftui summary \(UUID().uuidString)"
+        let root = VStack {
+            MermaidView(source + "\n%% summary on").mermaidAccessibility(.summary)
+            MermaidView(source + "\n%% summary off")
+        }
+        .frame(width: 390)
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var views: [MermaidUIView] = []
+        #expect(await waitUntil {
+            controller.view.layoutIfNeeded()
+            views = findMermaidViews(in: controller.view)
+            return views.count == 2 && views.allSatisfy { isReady($0) }
+        })
+        let on = try #require(views.first { $0.source.hasSuffix("summary on") })
+        let off = try #require(views.first { $0.source.hasSuffix("summary off") })
+        #expect(on.accessibility == .summary && on.isAccessibilityElement && on.accessibilityElements == nil)
+        #expect(on.accessibilityLabel == on.diagram?.accessibilityLabel)
+        #expect(off.accessibility == .elements && !off.isAccessibilityElement)
+        #expect(((off.accessibilityElements as? [UIAccessibilityElement])?.count ?? 0) == off.diagram?.elements.count)
+    }
+
     @Test func theSwiftUIModifiersReachTheView() async throws {
         var heard: [String] = []
         let root = VStack {

@@ -121,6 +121,12 @@ struct MermaidStyleTests {
         #expect([MermaidZoom.inline, .fixed, .viewer].allSatisfy { $0.pan == .oneFinger })
     }
 
+    @Test func theAccessibilityModes() {
+        #expect([MermaidAccessibility.elements, .summary].map(\.id) == ["elements", "summary"])
+        #expect(MermaidAccessibility.summary.description == "summary")
+        #expect(MermaidAccessibility.elements != .summary)
+    }
+
     @Test func theGesturesAndWhatEachLetsTheViewsDo() {
         #expect([MermaidGestures.none, .pan, .panAndZoom].map(\.id) == ["none", "pan", "panAndZoom"])
         #expect(MermaidGestures.pan.description == "pan")

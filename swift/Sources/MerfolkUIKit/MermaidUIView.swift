@@ -155,6 +155,23 @@ public final class MermaidUIView: UIView {
         }
     }
 
+    /// How VoiceOver meets the diagram: `.elements` (the default) makes every element a stop of its own;
+    /// `.summary` makes the view one element, read as its summary, with "Open" (activation and a custom
+    /// action) while there is an ``onBackgroundTap``, the zoom actions while the gestures zoom, and the
+    /// three-finger scroll, and no element children: for list rows, so a long chat is not a swipe through
+    /// every node. It holds through every state change, new content and reuse. A change re-reads the
+    /// elements; it never renders.
+    public var accessibility: MermaidAccessibility = .elements {
+        didSet {
+            guard accessibility != oldValue else { return }
+            updateAccessibility()
+            if window != nil { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
+        }
+    }
+
+    /// True while the view is one VoiceOver element with no element children.
+    private var isSummary: Bool { accessibility == .summary }
+
     /// Called on the main thread when the diagram settles at a new scale or scroll position: after a
     /// pinch, double-tap, pan or a new diagram. It is delivered on the next turn of the main run
     /// loop, never from inside layout or a SwiftUI view update, so it may change state; several
@@ -962,16 +979,19 @@ public final class MermaidUIView: UIView {
 
     private static let minAccessibilitySize: CGFloat = 12
 
+    /// The view's own element, from the state and ``accessibility``, on every state change and change of
+    /// mode: a container of the elements, or (``MermaidAccessibility/summary``, or a failure with nothing
+    /// to show) one element itself; nothing for a placeholder.
     private func updateAccessibility() {
         accessibilityChildren = nil
         switch state {
         case .ready(let d):
-            isAccessibilityElement = false
+            isAccessibilityElement = isSummary
             // The source's accTitle (or the summary), and its accDescr as the hint VoiceOver reads after it.
             accessibilityLabel = d.accessibilityLabel
             accessibilityHint = d.accessibilityDescription
         case .failed(_, let lastGood):
-            isAccessibilityElement = lastGood == nil
+            isAccessibilityElement = lastGood == nil || isSummary
             accessibilityLabel = state.failure.map { MermaidConfiguration.strings.failure($0) }
             accessibilityHint = nil
         case .placeholder:
@@ -981,8 +1001,32 @@ public final class MermaidUIView: UIView {
         }
     }
 
+    /// With the summary, a button while a double tap opens the diagram (``onBackgroundTap``).
+    public override var accessibilityTraits: UIAccessibilityTraits {
+        get { isSummary && diagram != nil && onBackgroundTap != nil ? .button : super.accessibilityTraits }
+        set { super.accessibilityTraits = newValue }
+    }
+
+    /// With the summary, "Open" (with an ``onBackgroundTap``) and the zoom actions, on the view itself;
+    /// with the elements, they are on each element.
+    public override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get {
+            guard isSummary else { return super.accessibilityCustomActions }
+            return customActions(for: nil)
+        }
+        set { super.accessibilityCustomActions = newValue }
+    }
+
+    /// With the summary, VoiceOver's double tap is "Open": ``onBackgroundTap`` at the view's centre.
+    public override func accessibilityActivate() -> Bool {
+        guard isSummary else { return super.accessibilityActivate() }
+        return accessibilityBackgroundTap()
+    }
+
     public override var accessibilityElements: [Any]? {
         get {
+            // One element of its own: no children.
+            if isSummary { return nil }
             if let accessibilityChildren { return accessibilityChildren }
             let built = buildAccessibilityChildren()
             accessibilityChildren = built
@@ -1063,9 +1107,9 @@ public final class MermaidUIView: UIView {
         return true
     }
 
-    /// The VoiceOver actions on every element: the tap on empty space ("Open") while there is an
-    /// ``onBackgroundTap``, then the zoom actions.
-    fileprivate func customActions(for child: MermaidAccessibilityElement) -> [UIAccessibilityCustomAction]? {
+    /// The VoiceOver actions on every element (or, with the summary, on the view: `child` nil): the tap on
+    /// empty space ("Open") while there is an ``onBackgroundTap``, then the zoom actions.
+    fileprivate func customActions(for child: MermaidAccessibilityElement?) -> [UIAccessibilityCustomAction]? {
         var actions: [UIAccessibilityCustomAction] = []
         if onBackgroundTap != nil && diagram != nil {
             actions.append(
@@ -1079,7 +1123,7 @@ public final class MermaidUIView: UIView {
 
     /// "Zoom in" and "Zoom out" by 1.5 about the centre of the view, within the pinch range, as on
     /// Android. Only when the gestures are `.panAndZoom`.
-    fileprivate func zoomActions(for child: MermaidAccessibilityElement) -> [UIAccessibilityCustomAction]? {
+    fileprivate func zoomActions(for child: MermaidAccessibilityElement?) -> [UIAccessibilityCustomAction]? {
         guard zoom.zooms, diagram != nil else { return nil }
         let step = MermaidZoomLevels.accessibilityZoomStep
         let strings = MermaidConfiguration.strings

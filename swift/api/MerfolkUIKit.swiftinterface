@@ -93,6 +93,10 @@ extension MerfolkCore::MermaidDiagram {
     get
     set
   }
+  @_Concurrency::MainActor final public var accessibility: MerfolkCore::MermaidAccessibility {
+    get
+    set
+  }
   @_Concurrency::MainActor final public var onViewportChange: ((MerfolkCore::MermaidViewport) -> Swift::Void)?
   @_Concurrency::MainActor final public var viewport: MerfolkCore::MermaidViewport? {
     get
@@ -145,6 +149,15 @@ extension MerfolkCore::MermaidDiagram {
   @_Concurrency::MainActor @objc override final public func sizeThatFits(_ size: CoreFoundation::CGSize) -> CoreFoundation::CGSize
   @_Concurrency::MainActor @objc override final public func layoutSubviews()
   @_Concurrency::MainActor final public func element(at point: CoreFoundation::CGPoint, tolerance: CoreFoundation::CGFloat) -> MerfolkCore::MermaidElement?
+  @_Concurrency::MainActor @objc override final public var accessibilityTraits: UIKit::UIAccessibilityTraits {
+    @objc get
+    @objc set
+  }
+  @_Concurrency::MainActor @objc override final public var accessibilityCustomActions: [UIKit::UIAccessibilityCustomAction]? {
+    @objc get
+    @objc set
+  }
+  @_Concurrency::MainActor @objc override final public func accessibilityActivate() -> Swift::Bool
   @_Concurrency::MainActor @objc override final public var accessibilityElements: [Any]? {
     @objc get
     @objc set

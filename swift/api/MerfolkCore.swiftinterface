@@ -559,6 +559,19 @@ public struct Merfolk : Swift::Sendable {
   public func validate(_ source: Swift::String) -> MerfolkCore::Validation
   public static let mermaidVersion: Swift::String
 }
+public struct MermaidAccessibility : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let id: Swift::String
+  public var description: Swift::String {
+    get
+  }
+  public static let elements: MerfolkCore::MermaidAccessibility
+  public static let summary: MerfolkCore::MermaidAccessibility
+  public static func == (a: MerfolkCore::MermaidAccessibility, b: MerfolkCore::MermaidAccessibility) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidAdaptation : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   public let id: Swift::String
   public var description: Swift::String {

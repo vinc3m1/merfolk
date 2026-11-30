@@ -70,6 +70,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidOptions) private var options
     @Environment(\.mermaidViewportAction) private var viewportAction
     @Environment(\.mermaidMaxHeight) private var maxHeight
+    @Environment(\.mermaidAccessibility) private var accessibility
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var state: MermaidState = .placeholder(estimate: .zero)
@@ -116,6 +117,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             tapTolerance: tapTolerance,
             zoom: zoom,
             options: options,
+            accessibility: accessibility,
             viewportState: viewportState,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
@@ -263,6 +265,14 @@ extension View {
         environment(\.mermaidOptions, options)
     }
 
+    /// How VoiceOver meets Mermaid views inside this view (``MermaidUIView/accessibility``): `.elements`
+    /// (the default) makes every element a stop of its own; `.summary` makes each diagram one element,
+    /// read as its summary, with "Open" (``onMermaidBackgroundTap(_:)``, also a double tap) and the zoom
+    /// actions, and no element children: for list rows, so a long chat is not a swipe through every node.
+    public func mermaidAccessibility(_ accessibility: MermaidAccessibility) -> some View {
+        environment(\.mermaidAccessibility, accessibility)
+    }
+
     /// Caps Mermaid views inside this view at `height` points; a taller diagram fits or pans inside, as
     /// in a ``MermaidUIView`` of that height (with the contain fit, it fits). nil (the default)
     /// removes the cap. A `.frame(height:)` does not cap the view: SwiftUI gives a frame's height and a
@@ -301,6 +311,10 @@ private struct MermaidViewportActionKey: EnvironmentKey {
 
 private struct MermaidMaxHeightKey: EnvironmentKey {
     static let defaultValue: CGFloat? = nil
+}
+
+private struct MermaidAccessibilityKey: EnvironmentKey {
+    static let defaultValue = MermaidAccessibility.elements
 }
 
 struct MermaidTapAction {
@@ -405,6 +419,11 @@ extension EnvironmentValues {
         get { self[MermaidMaxHeightKey.self] }
         set { self[MermaidMaxHeightKey.self] = newValue }
     }
+
+    var mermaidAccessibility: MermaidAccessibility {
+        get { self[MermaidAccessibilityKey.self] }
+        set { self[MermaidAccessibilityKey.self] = newValue }
+    }
 }
 
 /// Hosts a ``MermaidUIView``. SwiftUI asks `sizeThatFits` for the size; `diagramSize` changes when
@@ -420,6 +439,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let tapTolerance: CGFloat
     let zoom: MermaidZoom
     let options: MermaidOptions
+    let accessibility: MermaidAccessibility
     let viewportState: MermaidViewportState?
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
@@ -471,6 +491,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.tapTolerance = tapTolerance
         view.zoom = zoom
         view.options = options
+        view.accessibility = accessibility
         if let onViewportChange {
             // MermaidUIView reports on the next turn of the run loop, never inside this update.
             let action = onViewportChange.action

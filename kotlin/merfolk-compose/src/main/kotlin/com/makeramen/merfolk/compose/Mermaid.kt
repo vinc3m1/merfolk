@@ -416,7 +416,8 @@ private fun MermaidDiagramContent(
     val currentOnBackgroundTap by rememberUpdatedState(onBackgroundTap)
     val currentOnLongPress by rememberUpdatedState(onLongPress)
     val longPresses = onLongPress != null
-    // Whether the touch in progress turned into a long press: the rest of it neither pans nor zooms.
+    // Whether the touch in progress turned into a long press, or new content came under it: the rest
+    // of it neither pans nor zooms.
     val press = remember { PressState() }
     val currentDiagram by rememberUpdatedState(diagram)
     val currentZoom by rememberUpdatedState(zoom)
@@ -570,7 +571,7 @@ private fun MermaidDiagramContent(
                 }
             }
             .clipToBounds()
-            .shareDragsWithViewParent(view, holder, pans, oneFinger = !twoFingers, twoFingers = zooms || twoFingers, { press.longPressed }) { sync() }
+            .shareDragsWithViewParent(view, holder, pans, oneFinger = !twoFingers, twoFingers = zooms || twoFingers, { press.ended }) { sync() }
             .overscroll(overscroll)
             .scrollable(
                 horizontal, Orientation.Horizontal, enabled = pans && !twoFingers && holder.pansHorizontally,
@@ -593,8 +594,8 @@ private fun MermaidDiagramContent(
                     awaitFirstDown(requireUnconsumed = false)
                     do {
                         val event = awaitPointerEvent()
-                        // After a long press the rest of the touch does nothing.
-                        if (event.changes.count { it.pressed } >= 2 && !press.longPressed) {
+                        // After a long press, or new content, the rest of the touch does nothing.
+                        if (event.changes.count { it.pressed } >= 2 && !press.ended) {
                             stopZoomAnimation()
                             val change = event.calculateZoom()
                             val pan = event.calculatePan()
@@ -625,6 +626,9 @@ private fun MermaidDiagramContent(
                 view.parent?.requestDisallowInterceptTouchEvent(true)
                 fireLongPress(hit(offset), offset)
             }
+            // Innermost, so it sees each event before the others: once the content changes under a
+            // finger, it consumes the rest of the touch.
+            .loseTouchOnNewContent(holder, press) { currentZoom }
             .onGloballyPositioned { coordinates ->
                 if (!diagram.hasStickyHeader && !diagram.hasStickyColumn) return@onGloballyPositioned
                 val bounds = coordinates.boundsInWindow()
@@ -682,10 +686,44 @@ private fun MermaidDiagramContent(
 
 private const val ZOOM_STEP = 1.5
 
-/** Whether the touch in progress turned into a long press: the rest of it neither pans nor zooms. */
+/** Whether the touch in progress turned into a long press, or lost its diagram: the rest of it neither pans nor zooms. */
 private class PressState {
     var longPressed = false
+
+    /** New content, a new fit or other gestures came while the touch was down ([loseTouchOnNewContent]). */
+    var lost = false
+
+    /** The rest of the touch does nothing here. */
+    val ended: Boolean get() = longPressed || lost
 }
+
+/**
+ * New content under a finger, as on `MermaidView`: when [holder] shows other content
+ * ([MermaidViewportState.content]: a new content id, a source that does not continue the last, a
+ * diagram from other content) while a touch is down, or [zoom] gets a new fit, gestures, pan or double
+ * tap, every change of the rest of that touch is consumed and [press] says it is lost. The drags stop
+ * where they are (a stretched edge springs back) and the pinch and the taps do nothing, so the new
+ * diagram stays at its initial fit until the next finger down. Without it a diagram ready on the same
+ * frame (from the caches) took the rest of the drag. A stream of the same content that grows is the
+ * same content: the touch goes on.
+ */
+private fun Modifier.loseTouchOnNewContent(holder: MermaidViewportState, press: PressState, zoom: () -> MermaidZoom): Modifier =
+    pointerInput(holder) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            press.lost = false
+            val content = holder.content
+            val down = zoom()
+            do {
+                val event = awaitPointerEvent()
+                val now = zoom()
+                if (!press.lost && (holder.content != content || now.fit != down.fit || now.gestures != down.gestures || now.pan != down.pan || now.doubleTap != down.doubleTap)) {
+                    press.lost = true
+                }
+                if (press.lost) for (c in event.changes) c.consume()
+            } while (event.changes.any { it.pressed })
+        }
+    }
 
 /**
  * Taps and, with [onDoubleTap], double taps, as `detectTapGestures` finds them (the same timeouts, the

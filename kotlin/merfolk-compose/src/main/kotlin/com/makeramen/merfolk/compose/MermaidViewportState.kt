@@ -190,6 +190,10 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     private var lastContentId: Any? = null
     private var lastDiagram: MermaidDiagram? = null
 
+    /** Counts the contents shown: a new number for each new content, so a touch down on the last can tell. */
+    internal var content: Int = 0
+        private set
+
     /**
      * Brings the transform up to date with [diagram], the size and the options. Called from measure
      * and draw, so it never bumps [version]: they already show the result.
@@ -225,7 +229,10 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         val lastId = lastContentId
         lastSource = source
         lastContentId = contentId
-        if (last != null && MermaidRenderLoop.isNewContent(last, lastId, source, contentId)) resetZoom()
+        if (last != null && MermaidRenderLoop.isNewContent(last, lastId, source, contentId)) {
+            content++
+            resetZoom()
+        }
     }
 
     /**
@@ -237,7 +244,10 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         val last = lastDiagram
         lastDiagram = diagram
         if (last == null || last === diagram) return
-        if (diagram.lineage == 0L || diagram.lineage != last.lineage) resetZoom()
+        if (diagram.lineage == 0L || diagram.lineage != last.lineage) {
+            content++
+            resetZoom()
+        }
     }
 
     /**

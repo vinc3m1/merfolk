@@ -44,6 +44,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-30T07:16-08:00 (Markdown fences: the corpus's `markdown` stage and its shared `markdown` folder, `MermaidMarkdownTest` with a hostile message's bound, and `RecipeSnippetTest`, which compiles the recipes' calls into merfolk)
 - **Revised**: 2026-11-30T08:26-08:00 (host styling: the corpus's `styled` stage and its shared `host-style` folder, which pins the scene under each source policy and the contrast floor's colours, the same in both cores; `HostStylingTest` in each core and each UI module; the `host-style` renderer cases, drawn with `"contrast": "high"`; `RecipeSnippetTest` also checks the Material 3 recipe against the file the demo compiles)
 - **Revised**: 2026-11-30T11:41-08:00 (a diagram drawn on four threads at once with two host styles: every draw gets its own style's palette, in merfolk-android's `HostStylingTest`, a race run for up to a second that failed in every run before the diagram's palette cache was one reference)
+- **Revised**: 2026-11-30T12:03-08:00 (content that changes under a finger on Compose, as on the View: a diagram from the caches ready on the same frame and a given diagram from other content take nothing of the drag or pinch, a new double-tap setting ends the drag, a growing stream keeps it: merfolk-compose's `GestureContentTest`)
 
 ## Overview
 

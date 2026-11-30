@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.android.MermaidRendering.SourceUpdate
+import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidStyle
@@ -19,10 +21,16 @@ import kotlinx.coroutines.currentCoroutineContext
  *   one deadline (2 seconds) and work budget ([RenderLimits]). Past either, a complete source fails
  *   (`MF3012`, `MF3004`); a streaming one waits for more text, keeping what is on screen. The deadline
  *   counts the parse's and the layout's own time, not the waits for a thread or between them; a
- *   source that ran out of time is tried again on the next restart or attach.
+ *   source that ran out of time is tried again on the next restart or attach, unless a newer source
+ *   came first. The same source again is nothing new.
  * - New content (a new content id, or with none a source that does not continue the last) starts a
  *   new [MermaidStream]: the render in flight is dropped and the state is a placeholder at once, so
  *   nothing of the previous content is shown, read out or tapped, even if the new source fails.
+ *
+ * Its state is two types: [Pending], the sources the stream has not finished with (none given,
+ * taken, waiting, parsing, out of time), and [Applied], what is on screen as far as the layout goes
+ * (nothing, a request's result for a width class, or a parse failure). A render goes on after each
+ * wait only while it is still the loop's.
  */
 @MerfolkInternal
 public class MermaidRenderLoop(private val host: Host) {
@@ -74,24 +82,16 @@ public class MermaidRenderLoop(private val host: Host) {
     /** The current content's stream: a new one for each new content ([startContent]). */
     private var stream = MermaidStream()
 
-    /** A source given to [setSource] that the stream has not taken yet: the next render parses it. */
-    private var update: MermaidRendering.SourceUpdate? = null
+    /** The sources given to [setSource] that the stream has not finished with. */
+    private var pending: Pending = Pending.Empty
 
-    /** The update the render in flight took, put back if that render is cancelled before it is done. */
-    private var inFlight: MermaidRendering.SourceUpdate? = null
-
-    /** A complete source whose parse ran out of time: tried again on the next restart or attach. */
-    private var stalled: MermaidRendering.SourceUpdate? = null
-
-    /** The request on screen failed because its layout ran out of time: laid out again on the next restart or attach. */
-    private var layoutStalled = false
-
-    /** The newest request, and the sequence number and layout target of the one whose result is on screen. */
+    /** The stream's newest request: laid out next, unless [applied] says it is on screen. */
     private var request: MermaidRequest? = null
-    private var appliedSequence = 0L
-    private var appliedTarget: MermaidLayoutTarget? = null
 
-    /** The one render in flight, if any. */
+    /** What is on screen of the current content, as far as the layout goes. */
+    private var applied: Applied = Applied.None
+
+    /** The one render in flight, if any. It checks that it still is after each wait ([isCurrent]). */
     private var job: Job? = null
 
     /**
@@ -102,15 +102,15 @@ public class MermaidRenderLoop(private val host: Host) {
         val newContent = isNewContent(this.source, this.contentId, source, contentId)
         if (newContent) {
             startContent()
-        } else if (source == this.source && isComplete == this.isComplete && (update != null || request != null || inFlight != null)) {
-            return false // nothing new: a host that sets the same source on every bind
+        } else if (pending !is Pending.Empty && source == this.source && isComplete == this.isComplete) {
+            // Nothing new: a host that sets the same source on every bind. One that failed is not
+            // parsed again; one that ran out of time is tried again on the next restart or attach.
+            return false
         }
         this.contentId = contentId
         this.source = source
         this.isComplete = isComplete
-        // Only the newest source is parsed; one skipped that was complete ends its stream.
-        val skipped = update
-        update = MermaidRendering.SourceUpdate(source, isComplete, skipped != null && (skipped.isComplete || skipped.afterComplete))
+        pending = pending.given(source, isComplete)
         submit()
         return newContent
     }
@@ -128,13 +128,9 @@ public class MermaidRenderLoop(private val host: Host) {
         job?.cancel()
         job = null
         stream = MermaidStream()
-        update = null
-        inFlight = null
-        stalled = null
-        layoutStalled = false
+        pending = Pending.Empty
         request = null
-        appliedSequence = 0L
-        appliedTarget = null
+        applied = Applied.None
         host.contentChanged()
         val s = state
         if (s !is MermaidState.Placeholder || s.estimate != EstimatedSize.ZERO) show(MermaidState.Placeholder())
@@ -149,16 +145,16 @@ public class MermaidRenderLoop(private val host: Host) {
         // A complete source whose parse is cached: the stream takes it here, with that parse and no
         // wait (unless a cancelled render still holds the stream), so a diagram seen before draws on
         // this frame. Anything else is the render's, off the main thread.
-        val u = update
+        val u = (pending as? Pending.Waiting)?.update
         val parsed = if (u != null && u.isComplete) RenderPipeline.cachedParse(u.source) else null
         if (u != null && parsed != null) {
             val step = stream.take(u.source, parsed, u.afterComplete)
             if (step != null) {
-                update = null
-                (step as? MermaidStream.Step.Render)?.let { request = it.request }
+                pending = Pending.Taken
+                (step as? MermaidStream.Step.Render)?.let { newRequest(it.request) }
             }
         }
-        if (update == null && !showKnown()) return
+        if (pending !is Pending.Waiting && !showKnown()) return
         val str = stream
         val launched = host.launch { render(str) } ?: return // rendered on attach
         renderCount++
@@ -169,25 +165,16 @@ public class MermaidRenderLoop(private val host: Host) {
     /** The measurer, font size or adaptation changed: stop the render in flight and render the newest source again. */
     public fun restart() {
         cancel()
-        layoutStalled = false
-        appliedSequence = 0L
-        appliedTarget = null
+        if (applied is Applied.Result) applied = Applied.None
         submit()
     }
 
-    /** The view is in a window (or composed) again: renders what is waiting. */
+    /** The view is in a window (or composed) again: renders what is waiting, and what ran out of time. */
     public fun attach() {
-        val back = stalled
-        if (back != null && update == null) {
-            stalled = null
-            update = back
-        }
-        if (layoutStalled) {
-            // The layout that ran out of time is on screen as a failure: it is laid out again.
-            layoutStalled = false
-            appliedSequence = 0L
-            appliedTarget = null
-        }
+        pending = pending.retried()
+        val shown = applied
+        // The layout that ran out of time is on screen as a failure: it is laid out again.
+        if (shown is Applied.Result && shown.timedOut) applied = Applied.None
         submit()
     }
 
@@ -199,20 +186,21 @@ public class MermaidRenderLoop(private val host: Host) {
     public fun cancel() {
         job?.cancel()
         job = null
-        val back = inFlight ?: stalled
-        inFlight = null
-        stalled = null
-        if (back != null) {
-            val waiting = update
-            update = if (waiting == null) back else MermaidRendering.SourceUpdate(waiting.source, waiting.isComplete, waiting.afterComplete || back.isComplete)
-        }
+        pending = pending.dropped()
     }
 
     /** A render ran out of memory outside the render's own checks: it fails, and the loop goes on. */
     public fun renderFailed() {
         job = null
+        pending = pending.failed()
         RenderPipeline.clearCache()
         if (isComplete) show(MermaidRendering.stopped(listOf(MermaidRendering.outOfMemory()), state, stream.lineage))
+    }
+
+    /** The stream gave [r], newer than [request]: a parse failure on screen no longer stops its layout. */
+    private fun newRequest(r: MermaidRequest) {
+        request = r
+        if (applied === Applied.ParseFailure) applied = Applied.None
     }
 
     /**
@@ -221,6 +209,8 @@ public class MermaidRenderLoop(private val host: Host) {
      */
     private fun showKnown(): Boolean {
         val req = request ?: return false
+        val shown = applied
+        if (shown === Applied.ParseFailure) return false // the newest source's failure is on screen
         val target = host.target()
         if (target == null) {
             // Laid out for a width not known yet: the placeholder until there is one.
@@ -228,10 +218,10 @@ public class MermaidRenderLoop(private val host: Host) {
             if (pending !== state) show(pending)
             return false
         }
-        if (req.sequence <= appliedSequence && target == appliedTarget) return false
+        if (shown is Applied.Result && req.sequence <= shown.sequence && target == shown.target) return false
         val known = MermaidRendering.peek(req, host.measurer, host.style, state, target)
         if (known != null) {
-            apply(req, target, known)
+            apply(req, target, known, timedOut = false)
             return false
         }
         val pending = MermaidRendering.pending(req, state, target)
@@ -240,56 +230,64 @@ public class MermaidRenderLoop(private val host: Host) {
     }
 
     /**
+     * True while the render [self], started for [str], is still the loop's: new content, a restart and
+     * a detach drop it. One dropped changes nothing more; whoever dropped it decides what is next.
+     */
+    private fun isCurrent(self: Job?, str: MermaidStream): Boolean = self != null && job === self && self.isActive && stream === str
+
+    /**
      * The render in flight, for [str] (the content it was started for): the parse of the newest
      * source off the main thread, then the placeholder's estimate, then the layout off the main
-     * thread, all under one deadline and work budget.
+     * thread, all under one deadline and work budget. After each wait, and after each state change
+     * the host hears of (it may set another source from there), it goes on only while it is current.
      */
     private suspend fun render(str: MermaidStream) {
         val self = currentCoroutineContext()[Job]
         if (job == null) job = self
         val rc = RenderControl(limits ?: RenderLimits.DEFAULT) { self != null && !self.isActive }
         try {
-            val taken = update
-            if (taken != null) {
-                update = null
-                inFlight = taken
+            val waiting = pending
+            if (waiting is Pending.Waiting) {
+                val taken = waiting.update
+                pending = Pending.Parsing(taken, null)
                 val step = MermaidRendering.updateStream(str, taken, rc)
-                inFlight = null
+                if (!isCurrent(self, str)) return
+                // Past the deadline or the budget: a complete source fails; a streaming one waits for more.
+                val timedOut = step === MermaidStream.Step.Stopped && taken.isComplete && rc.expired
+                var failure: Diagnostic? = if (timedOut) rc.deadlineDiagnostic() else null
                 when (step) {
-                    is MermaidStream.Step.Render -> request = step.request
+                    is MermaidStream.Step.Render -> newRequest(step.request)
                     MermaidStream.Step.Unchanged -> {
                         // A render cancelled after its stream took the source: the stream has the request.
                         val newest = str.current
-                        if (newest != null && newest.sequence > (request?.sequence ?: 0L)) request = newest
+                        if (newest != null && newest.sequence > (request?.sequence ?: 0L)) newRequest(newest)
                     }
-                    MermaidStream.Step.Stopped -> {
-                        // Past the deadline or the budget: a complete source fails; a streaming one waits for more.
-                        if (taken.isComplete && rc.expired) {
-                            stalled = taken
-                            request = null
-                            show(MermaidRendering.stopped(listOf(rc.deadlineDiagnostic()), state, str.lineage))
-                        }
-                    }
-                    is MermaidStream.Step.Failed -> if (taken.isComplete) {
-                        request = null
-                        show(MermaidRendering.stopped(listOf(step.diagnostic), state, str.lineage))
-                    }
+                    MermaidStream.Step.Stopped -> {}
+                    is MermaidStream.Step.Failed -> if (taken.isComplete) failure = step.diagnostic
+                }
+                // Out of time (a busy device, not the diagram): tried again on the next restart or
+                // attach, unless a newer source came meanwhile.
+                pending = pending.parsed(timedOut)
+                if (failure != null) {
+                    applied = Applied.ParseFailure
+                    show(MermaidRendering.stopped(listOf(failure), state, str.lineage))
+                    if (!isCurrent(self, str)) return
                 }
             }
             RenderFaults.at(RenderFaults.LOOP)
             // With the parse done, the placeholder shows the estimate while the layout runs.
-            if (showKnown()) {
+            if (showKnown() && isCurrent(self, str)) {
                 val req = request
                 val target = host.target()
                 if (req != null && target != null) {
                     val m = host.measurer
                     val st = host.style
                     val next = MermaidRendering.renderState(req, m, st, state, target, rc)
+                    if (!isCurrent(self, str)) return
                     // A render for a width class the view has left is dropped; the newest one follows.
                     if (next != null && m === host.measurer && st.fontSize == host.style.fontSize && target == host.target()) {
-                        apply(req, target, next)
-                        // Out of time (a busy device, not the diagram): tried again on the next restart or attach.
-                        layoutStalled = rc.expired
+                        // Out of time (a busy device, not the diagram): laid out again on the next restart or attach.
+                        apply(req, target, next, timedOut = rc.expired)
                     }
                 }
             }
@@ -299,11 +297,13 @@ public class MermaidRenderLoop(private val host: Host) {
         if (stream === str) submit()
     }
 
-    private fun apply(req: MermaidRequest, target: MermaidLayoutTarget, newState: MermaidState) {
+    /** Shows [newState], the result of [req] for [target], unless a newer one is on screen. */
+    private fun apply(req: MermaidRequest, target: MermaidLayoutTarget, newState: MermaidState, timedOut: Boolean) {
+        val shown = applied
         // A newer request is on screen already, or this one for this width class.
-        if (req.sequence < appliedSequence || (req.sequence == appliedSequence && target == appliedTarget)) return
-        appliedSequence = req.sequence
-        appliedTarget = target
+        if (shown is Applied.Result && (req.sequence < shown.sequence || (req.sequence == shown.sequence && target == shown.target))) return
+        // Recorded before the host hears of it, since it may set another source from there.
+        applied = Applied.Result(req.sequence, target, timedOut)
         if (newState !== state) show(newState)
     }
 
@@ -311,6 +311,81 @@ public class MermaidRenderLoop(private val host: Host) {
         val old = state
         state = newState
         host.stateChanged(old)
+    }
+
+    /**
+     * The sources given to [setSource] that the stream has not finished with: one render at a time
+     * parses the newest, and a newer source replaces one that only waits or ran out of time. Each
+     * transition is a function, so that the loop and its tests read the same rules.
+     */
+    internal sealed class Pending {
+        /** No source given to this content yet. */
+        object Empty : Pending()
+
+        /** The stream has taken every source given. */
+        object Taken : Pending()
+
+        /** [update] waits for the next render, which parses it. */
+        class Waiting(val update: SourceUpdate) : Pending()
+
+        /** The render in flight took [update] and is parsing it; [next], given meanwhile, waits for the render after it. */
+        class Parsing(val update: SourceUpdate, val next: SourceUpdate?) : Pending()
+
+        /** The complete [update]'s parse ran out of time and its failure is on screen: tried again on the next restart or attach. */
+        class TimedOut(val update: SourceUpdate) : Pending()
+
+        /**
+         * [source] given: it waits for a render. Only the newest is parsed: one it replaces that the
+         * stream never took ends its stream if it was complete. One that ran out of time is obsolete.
+         */
+        fun given(source: String, isComplete: Boolean): Pending {
+            val update = SourceUpdate(source, isComplete, false)
+            return when (this) {
+                is Waiting -> Waiting(update.after(this.update))
+                is Parsing -> Parsing(this.update, next?.let { update.after(it) } ?: update)
+                Empty, Taken, is TimedOut -> Waiting(update)
+            }
+        }
+
+        /** The parse of the source in flight is done; [timedOut]: it ran out of time. */
+        fun parsed(timedOut: Boolean): Pending = when {
+            this !is Parsing -> this
+            next != null -> Waiting(next)
+            timedOut -> TimedOut(update)
+            else -> Taken
+        }
+
+        /**
+         * The render in flight is dropped before it is done (a detach, a restart): its source waits
+         * again, unless a newer one came, which then ends the stream if the dropped one would have. A
+         * source that ran out of time waits again too.
+         */
+        fun dropped(): Pending = when (this) {
+            is Parsing -> Waiting(next?.after(update) ?: update)
+            is TimedOut -> Waiting(update)
+            else -> this
+        }
+
+        /** The view is back: a source that ran out of time is tried again. */
+        fun retried(): Pending = if (this is TimedOut) Waiting(update) else this
+
+        /** The render in flight failed (out of memory): its source is not tried again; one given meanwhile waits. */
+        fun failed(): Pending = if (this is Parsing) next?.let { Waiting(it.after(update)) } ?: Taken else this
+    }
+
+    /** What is on screen of the current content, as far as the layout goes. */
+    private sealed class Applied {
+        /** No layout of the newest request is on screen: new content, a restart, or one to lay out again. */
+        object None : Applied()
+
+        /**
+         * The result of request [sequence], laid out for [target]. [timedOut]: the layout ran out of
+         * time and its failure is on screen: laid out again on the next restart or attach.
+         */
+        class Result(val sequence: Long, val target: MermaidLayoutTarget, val timedOut: Boolean) : Applied()
+
+        /** The newest source's parse failed (out of time or memory), and its failure is on screen: nothing is laid out until a newer request. */
+        object ParseFailure : Applied()
     }
 
     @MerfolkInternal
@@ -324,3 +399,7 @@ public class MermaidRenderLoop(private val host: Host) {
             contentId != lastId || (contentId == null && !source.startsWith(lastSource))
     }
 }
+
+/** This source, given after [skipped], which the stream never took: one that was complete, or came after one that was, ends its stream. */
+private fun SourceUpdate.after(skipped: SourceUpdate): SourceUpdate =
+    SourceUpdate(source, isComplete, afterComplete || skipped.isComplete || skipped.afterComplete)

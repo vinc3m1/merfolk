@@ -95,12 +95,12 @@ rebuild the scene, and the view keeps its size while the user zooms. Tests check
 
 | Option | Default | Meaning |
 |---|---|---|
-| `fit` | `READABLE` | The initial fit. `WIDTH`: scaled down to fit the width (and a bounded height), never up past 1x. `READABLE`: the same, but never below `minTextSize`. |
+| `fit` | `READABLE` | The initial fit. `WIDTH`: scaled down to fit the width (and a bounded height), never up past 1x. `READABLE`: the same, but never below `minTextSize`. `CONTAIN`: as large as fits both ways, up to 2x (`MermaidZoom.CONTAIN_MAX_SCALE`) and `maxScale`, with the view taking the width and height it is offered: for a diagram on a screen of its own. |
 | `minTextSize` | 11 sp | The smallest body text (`MermaidStyle.fontSize`) the readable fit allows. 11 sp is Material's smallest type size. |
 | `maxScale` | 4 | The most a pinch, a double tap or `zoomTo` enlarges, relative to the natural size (1 = one diagram point per dp). |
 | `isEnabled` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
 
-`MermaidZoom.FIXED` is fit width with no gestures, for thumbnails.
+`MermaidZoom.INLINE` is the default, `MermaidZoom()`, for list rows. `MermaidZoom.FIXED` is fit width with no gestures, for thumbnails. `MermaidZoom.VIEWER` is the contain fit with every gesture, for a full-screen viewer.
 
 Why readable by default: fitting the width shrinks a wide left-to-right chart to about 6 sp on a
 phone, too small to read. With the readable fit the view is never wider than its parent offers;
@@ -115,13 +115,17 @@ diagram's natural size in pixels:
 
 - **fit** = min(1, w / W, h / H): the whole diagram.
 - **readable** = max(fit, min(1, `minTextSize` / `fontSize`)).
-- **base** (the initial zoom) = readable for `Readable`, fit for `Width`.
+- **contain** = max(fit, min(w / W, h / H, 2, `maxScale`)), where an axis with no bound (a
+  `wrap_content` height in a scrolling parent) does not limit it; with neither bounded, 1.
+- **base** (the initial zoom) = readable for `Readable`, fit for `Width`, contain for `Contain`.
 - Pinch stays within [min(fit, base), max(`maxScale`, base)]. With gestures off, both bounds are base.
 
 **Sizing** (`wrap_content` height, or Compose with no height constraint): width = min(offered
 width, W); height = H × max(width / W, `initialFloor`), rounded up, where `initialFloor` is readable
 for `Readable` and 0 for `Width`. So the view's height follows the base zoom, and nothing overflows
-vertically at the base zoom.
+vertically at the base zoom. `Contain` takes the offered width and height on each axis that is
+bounded (`match_parent`, or `wrap_content` in a parent that bounds it), and on an unbounded one (a
+scrolling parent) the diagram's size there × contain, rounded up.
 
 **Placement.** On an axis where the scaled diagram fits, it is centred. On an axis where it
 overflows, the pan is clamped so no empty space shows past an edge. The initial pan centres the
@@ -215,7 +219,9 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   and the finger left after it keeps panning.
 - **Double tap**: zooms about the tapped point to the first of fit, readable and 2 × readable (at
   most `maxScale`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
-  readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
+  readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. With `Contain`,
+  contain is a stop too and zoomed is 2 × the larger of readable and contain, so a small diagram's
+  double tap zooms in from where it rests. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
 - **Tap**: hit-tested in diagram coordinates under the current transform. The tolerance
   (`tapTolerance`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap
   fires once the double-tap timeout (300 ms) has passed; with gestures off, at once. A finger that

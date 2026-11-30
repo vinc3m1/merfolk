@@ -1474,6 +1474,7 @@ public final class com/makeramen/merfolk/core/MermaidFailure {
 }
 
 public final class com/makeramen/merfolk/core/MermaidFit {
+	public static final field CONTAIN Lcom/makeramen/merfolk/core/MermaidFit;
 	public static final field Companion Lcom/makeramen/merfolk/core/MermaidFit$Companion;
 	public static final field READABLE Lcom/makeramen/merfolk/core/MermaidFit;
 	public static final field WIDTH Lcom/makeramen/merfolk/core/MermaidFit;
@@ -1700,8 +1701,13 @@ public final class com/makeramen/merfolk/core/MermaidViewportSnapshot$Companion 
 }
 
 public final class com/makeramen/merfolk/core/MermaidZoom {
+	public static final field CONTAIN_MAX_SCALE D
 	public static final field Companion Lcom/makeramen/merfolk/core/MermaidZoom$Companion;
+	public static final field DEFAULT_MAX_SCALE D
+	public static final field DEFAULT_MIN_TEXT_SIZE D
 	public static final field FIXED Lcom/makeramen/merfolk/core/MermaidZoom;
+	public static final field INLINE Lcom/makeramen/merfolk/core/MermaidZoom;
+	public static final field VIEWER Lcom/makeramen/merfolk/core/MermaidZoom;
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;)V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;D)V

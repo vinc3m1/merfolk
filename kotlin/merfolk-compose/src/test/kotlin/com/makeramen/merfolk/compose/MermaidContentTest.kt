@@ -1,7 +1,9 @@
 package com.makeramen.merfolk.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -14,13 +16,18 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.unit.dp
+import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidTapEvent
+import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -117,6 +124,41 @@ class MermaidContentTest {
         assertNull((states.last() as MermaidState.Failed).lastGood)
         assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, (states.last() as MermaidState.Failed).diagnostics.first().code)
         compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(0)
+    }
+
+    @Test
+    fun theContainFitFillsABoundedBoxAndScalesWhereTheHeightIsUnbounded() {
+        val source = unique("flowchart TD\n  A[Start] --> B[Done]")
+        var bounded by mutableStateOf(true)
+        var viewport: MermaidViewportState? = null
+        val states = ArrayList<MermaidState>()
+        compose.setContent {
+            val state = rememberMermaidViewportState()
+            viewport = state
+            val mermaid = @androidx.compose.runtime.Composable {
+                Mermaid(source, Modifier.testTag("m").fillMaxWidth(), zoom = MermaidZoom.VIEWER, viewportState = state, onStateChange = { states.add(it) })
+            }
+            if (bounded) {
+                Box(Modifier.size(350.dp, 600.dp)) { mermaid() }
+            } else {
+                Column(Modifier.verticalScroll(rememberScrollState())) { mermaid() }
+            }
+        }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        compose.waitForIdle()
+        val d = (states.last() as MermaidState.Ready).diagram
+        assertTrue("a small diagram: ${d.width} x ${d.height}", d.width * 2 < 350 && d.height * 2 < 600)
+        // In a 350 x 600 dp box: the whole box, the diagram at twice its size.
+        compose.onNodeWithTag("m").assertWidthIsEqualTo(350.dp).assertHeightIsEqualTo(600.dp)
+        assertEquals(2.0, viewport!!.scale, 0.0)
+        // With no height bound: the 360 dp width, and the diagram's height at twice its size.
+        compose.runOnIdle { bounded = false }
+        compose.waitForIdle()
+        val size = compose.onNodeWithTag("m").fetchSemanticsNode().size
+        val expected = DiagramFit.desiredSize(d.width, d.height, 2f, 720, null, MermaidZoom.VIEWER, 14.0)
+        assertEquals(720, size.width)
+        assertEquals(expected[1], size.height)
+        assertEquals(kotlin.math.ceil(d.height * 2 * 2).toInt(), size.height)
     }
 
     @Test

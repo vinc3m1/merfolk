@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidBounds
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElement
+import com.makeramen.merfolk.core.MermaidFit
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlin.math.ceil
 
@@ -135,6 +136,54 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
             if (zoom < minZoom) zoom = if (minZoom > 1.0) 1.0 else minZoom
             val h = ceil(height * density * zoom).toInt()
             return intArrayOf(if (w < 0) 0 else w, if (h < 0) 0 else h)
+        }
+
+        /**
+         * The content size (px) a view asks for under [zoom] when offered at most [maxWidth] x
+         * [maxHeight] px (null: unbounded). [MermaidFit.WIDTH] and [MermaidFit.READABLE] ignore the
+         * height: [desiredSize] with [MermaidZoom.initialFloor] of [fontSize]. [MermaidFit.CONTAIN]
+         * takes the width and the height it is offered, and on an unbounded side the diagram's size at
+         * [containZoom], rounded up.
+         */
+        @JvmStatic
+        public fun desiredSize(width: Double, height: Double, density: Float, maxWidth: Int?, maxHeight: Int?, zoom: MermaidZoom, fontSize: Double): IntArray {
+            if (zoom.fit != MermaidFit.CONTAIN) return desiredSize(width, height, density, maxWidth, zoom.initialFloor(fontSize))
+            val naturalWidth = width * density
+            val naturalHeight = height * density
+            val boxWidth = if (maxWidth != null) maxWidth.toDouble() else Double.POSITIVE_INFINITY
+            val boxHeight = if (maxHeight != null) maxHeight.toDouble() else Double.POSITIVE_INFINITY
+            val contain = containZoom(naturalWidth, naturalHeight, boxWidth, boxHeight, zoom.maxScale)
+            val w = maxWidth ?: ceil(naturalWidth * contain).toInt()
+            val h = maxHeight ?: ceil(naturalHeight * contain).toInt()
+            return intArrayOf(if (w < 0) 0 else w, if (h < 0) 0 else h)
+        }
+
+        /**
+         * The zoom [MermaidFit.CONTAIN] rests at: a diagram of [naturalWidth] x [naturalHeight] px at
+         * zoom 1 as large as fits a [boxWidth] x [boxHeight] px box, at most
+         * [MermaidZoom.CONTAIN_MAX_SCALE] and [maxScale], but never below the plain fit (min(1, box /
+         * natural) on each axis). A side of [Double.POSITIVE_INFINITY] is unbounded and does not limit
+         * it, nor does a side the diagram has no size on; with neither limiting, 1.
+         */
+        @JvmStatic
+        public fun containZoom(naturalWidth: Double, naturalHeight: Double, boxWidth: Double, boxHeight: Double, maxScale: Double): Double {
+            var fit = 1.0
+            var most = Double.POSITIVE_INFINITY
+            if (naturalWidth > 0.0 && boxWidth < Double.POSITIVE_INFINITY) {
+                val z = boxWidth / naturalWidth
+                if (z < most) most = z
+                if (z < fit) fit = z
+            }
+            if (naturalHeight > 0.0 && boxHeight < Double.POSITIVE_INFINITY) {
+                val z = boxHeight / naturalHeight
+                if (z < most) most = z
+                if (z < fit) fit = z
+            }
+            if (most == Double.POSITIVE_INFINITY) return 1.0
+            if (most > MermaidZoom.CONTAIN_MAX_SCALE) most = MermaidZoom.CONTAIN_MAX_SCALE
+            if (most > maxScale) most = maxScale
+            if (fit < 0.0) fit = 0.0
+            return if (most < fit) fit else most
         }
     }
 }

@@ -2,8 +2,10 @@ public final class com/makeramen/merfolk/android/DiagramFit {
 	public static final field Companion Lcom/makeramen/merfolk/android/DiagramFit$Companion;
 	public fun <init> (FFFF)V
 	public final fun accessibilityBox (Lcom/makeramen/merfolk/core/MermaidElement;FII)[I
+	public static final fun containZoom (DDDDD)D
 	public static final fun desiredSize (DDFLjava/lang/Integer;)[I
 	public static final fun desiredSize (DDFLjava/lang/Integer;D)[I
+	public static final fun desiredSize (DDFLjava/lang/Integer;Ljava/lang/Integer;Lcom/makeramen/merfolk/core/MermaidZoom;D)[I
 	public final fun getOffsetX ()F
 	public final fun getOffsetY ()F
 	public final fun getScale ()F
@@ -21,8 +23,10 @@ public final class com/makeramen/merfolk/android/DiagramFit {
 }
 
 public final class com/makeramen/merfolk/android/DiagramFit$Companion {
+	public final fun containZoom (DDDDD)D
 	public final fun desiredSize (DDFLjava/lang/Integer;)[I
 	public final fun desiredSize (DDFLjava/lang/Integer;D)[I
+	public final fun desiredSize (DDFLjava/lang/Integer;Ljava/lang/Integer;Lcom/makeramen/merfolk/core/MermaidZoom;D)[I
 	public static synthetic fun desiredSize$default (Lcom/makeramen/merfolk/android/DiagramFit$Companion;DDFLjava/lang/Integer;DILjava/lang/Object;)[I
 	public final fun of (DDFII)Lcom/makeramen/merfolk/android/DiagramFit;
 }
@@ -36,6 +40,7 @@ public final class com/makeramen/merfolk/android/DiagramViewport {
 	public final fun dragOwner (DDD)Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
 	public final fun fit ()Lcom/makeramen/merfolk/android/DiagramFit;
 	public final fun getBaseZoom ()D
+	public final fun getContainZoom ()D
 	public final fun getFitZoom ()D
 	public final fun getMaxScrollX ()D
 	public final fun getMaxScrollY ()D

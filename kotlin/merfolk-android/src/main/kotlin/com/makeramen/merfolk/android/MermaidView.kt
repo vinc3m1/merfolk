@@ -119,7 +119,7 @@ public class MermaidView @JvmOverloads constructor(
      * adaptive layout. A new [MermaidZoom.fit], or turning [MermaidZoom.isEnabled] off, returns to the
      * initial fit.
      */
-    public var zoom: MermaidZoom = MermaidZoom()
+    public var zoom: MermaidZoom = MermaidZoom.INLINE
         set(value) {
             if (field == value) return
             val replan = field.minTextSize != value.minTextSize && options.adaptation == MermaidAdaptation.ADAPTIVE
@@ -642,7 +642,10 @@ public class MermaidView @JvmOverloads constructor(
             h = resolveSize((estimate * density).toInt() + vertical, heightMeasureSpec)
         } else {
             val maxContentWidth = if (widthMode == MeasureSpec.UNSPECIFIED) null else (widthSize - horizontal).coerceAtLeast(0)
-            val size = DiagramFit.desiredSize(d.width, d.height, density, maxContentWidth, zoom.initialFloor(style.fontSize))
+            // Only the contain fit reads the height: it takes what it is offered.
+            val heightMode = MeasureSpec.getMode(heightMeasureSpec)
+            val maxContentHeight = if (heightMode == MeasureSpec.UNSPECIFIED) null else (MeasureSpec.getSize(heightMeasureSpec) - vertical).coerceAtLeast(0)
+            val size = DiagramFit.desiredSize(d.width, d.height, density, maxContentWidth, maxContentHeight, zoom, style.fontSize)
             w = if (widthMode == MeasureSpec.EXACTLY) widthSize else size[0] + horizontal
             h = resolveSize(size[1] + vertical, heightMeasureSpec)
         }

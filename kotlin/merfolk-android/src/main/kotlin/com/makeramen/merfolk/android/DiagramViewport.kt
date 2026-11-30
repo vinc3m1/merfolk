@@ -38,7 +38,14 @@ public class DiagramViewport {
     public var readableZoom: Double = 1.0
         private set
 
-    /** The initial fit: [readableZoom] for [MermaidFit.READABLE], [fitZoom] for [MermaidFit.WIDTH]. */
+    /**
+     * As large as the whole diagram fits the box, at most [MermaidZoom.CONTAIN_MAX_SCALE] and
+     * [MermaidZoom.maxScale], but never below [fitZoom] ([DiagramFit.containZoom]).
+     */
+    public var containZoom: Double = 1.0
+        private set
+
+    /** The initial fit: [readableZoom] for [MermaidFit.READABLE], [containZoom] for [MermaidFit.CONTAIN], else [fitZoom]. */
     public var baseZoom: Double = 1.0
         private set
 
@@ -168,7 +175,14 @@ public class DiagramViewport {
         var readable = options.readableZoom(fontSize)
         if (readable < fit) readable = fit
         readableZoom = readable
-        baseZoom = if (options.fit == MermaidFit.READABLE) readable else fit
+        var contain = DiagramFit.containZoom(naturalWidth, naturalHeight, viewWidth, viewHeight, options.maxScale)
+        if (contain < fit) contain = fit
+        containZoom = contain
+        baseZoom = when (options.fit) {
+            MermaidFit.READABLE -> readable
+            MermaidFit.CONTAIN -> contain
+            else -> fit
+        }
     }
 
     /** Back to the initial fit, as before the first gesture. */
@@ -310,6 +324,8 @@ public class DiagramViewport {
      * The zoom a double tap goes to: the first of [fitZoom], [readableZoom] and twice [readableZoom]
      * (at most [maxZoom]) at least 1.2 times the current zoom, or else the smallest. So a double tap
      * steps fit, readable, zoomed, and from anywhere zoomed in (a pinch) goes back to the whole diagram.
+     * With [MermaidFit.CONTAIN], [containZoom] is a level too, and the zoomed one is twice the larger
+     * of it and [readableZoom], so a small diagram's double tap zooms in from where it rests.
      */
     public fun doubleTapZoom(): Double {
         val levels = doubleTapLevels()
@@ -321,8 +337,13 @@ public class DiagramViewport {
     public fun doubleTapLevels(): DoubleArray {
         val lo = minZoom
         val hi = maxZoom
-        val candidates = doubleArrayOf(fitZoom, readableZoom, readableZoom * 2.0)
-        val out = ArrayList<Double>(3)
+        val candidates = if (options.fit == MermaidFit.CONTAIN) {
+            val top = if (containZoom > readableZoom) containZoom else readableZoom
+            doubleArrayOf(fitZoom, readableZoom, containZoom, top * 2.0)
+        } else {
+            doubleArrayOf(fitZoom, readableZoom, readableZoom * 2.0)
+        }
+        val out = ArrayList<Double>(candidates.size)
         for (c in candidates) {
             val z = if (c < lo) lo else if (c > hi) hi else c
             if (out.none { abs(it - z) <= it * LEVEL_TOLERANCE }) out.add(z)
@@ -354,7 +375,7 @@ public class DiagramViewport {
     /** A snapshot of the transform for drawing and hit testing. */
     public fun fit(): DiagramFit = DiagramFit(scale.toFloat(), zoom.toFloat(), panX.toFloat(), panY.toFloat())
 
-    override fun toString(): String = "DiagramViewport(zoom=$zoom, pan=($panX, $panY), fit=$fitZoom, readable=$readableZoom, base=$baseZoom)"
+    override fun toString(): String = "DiagramViewport(zoom=$zoom, pan=($panX, $panY), fit=$fitZoom, readable=$readableZoom, contain=$containZoom, base=$baseZoom)"
 
     private companion object {
         /** Half a pixel: below this a diagram is taken to fit, so rounding never makes it pannable. */

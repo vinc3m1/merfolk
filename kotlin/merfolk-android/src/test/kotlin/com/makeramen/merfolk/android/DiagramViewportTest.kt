@@ -152,6 +152,111 @@ class DiagramViewportTest {
         assertArrayEquals(doubleArrayOf(1.0, 2.0), small.doubleTapLevels(), 0.0)
     }
 
+    /** A 100 x 50 dp diagram at density 2 (200 x 100 px) in a [w] x [h] px box. */
+    private fun small(options: MermaidZoom = MermaidZoom.VIEWER, w: Int = 400, h: Int = 800): DiagramViewport = DiagramViewport().apply {
+        update(100.0, 50.0, 2f, w, h, 14.0, options, 50.0, 25.0)
+    }
+
+    @Test
+    fun containRestsASmallDiagramAtTwiceItsSizeCappedByTheMaximum() {
+        val v = small()
+        assertEquals(1.0, v.fitZoom, 0.0)
+        assertEquals(2.0, v.containZoom, 0.0) // 400 / 200 = 2, 800 / 100 = 8: the 2x cap
+        assertEquals(2.0, v.baseZoom, 0.0)
+        assertEquals(2.0, v.zoom, 0.0)
+        assertFalse(v.overflowsHorizontally) // exactly the width
+        assertFalse(v.overflowsVertically)
+        assertEquals(0.0, v.panX, 1e-9)
+        assertEquals((800.0 - 200.0) / 2.0, v.panY, 1e-9) // centred vertically
+        // The pinch range holds the whole diagram and the default maximum.
+        assertEquals(1.0, v.minZoom, 0.0)
+        assertEquals(4.0, v.maxZoom, 0.0)
+        // The width limits it below the cap.
+        assertEquals(1.5, small(w = 300).baseZoom, 1e-12)
+        // So does a smaller maxScale, which is then also the most a pinch reaches.
+        val capped = small(MermaidZoom.VIEWER.withMaxScale(1.5))
+        assertEquals(1.5, capped.baseZoom, 0.0)
+        assertEquals(1.5, capped.maxZoom, 0.0)
+        // Never below the fit: a maxScale under 1 leaves a small diagram at its natural size.
+        assertEquals(1.0, small(MermaidZoom.VIEWER.withMaxScale(0.5)).baseZoom, 0.0)
+        // The other fits leave it at its natural size.
+        assertEquals(1.0, small(readable).baseZoom, 0.0)
+        assertEquals(1.0, small(width).baseZoom, 0.0)
+    }
+
+    @Test
+    fun containRestsALargeDiagramAtTheFit() {
+        val v = wide(MermaidZoom.VIEWER)
+        assertEquals(0.2, v.fitZoom, 1e-12)
+        assertEquals(0.2, v.containZoom, 1e-12)
+        assertEquals(0.2, v.baseZoom, 1e-12) // the whole diagram, not the readable 11/14
+        assertFalse(v.overflowsHorizontally)
+        // Too tall for the box: the height limits it.
+        val tall = DiagramViewport()
+        tall.update(100.0, 1000.0, 2f, 400, 800, 14.0, MermaidZoom.VIEWER, 50.0, 0.0)
+        assertEquals(0.4, tall.baseZoom, 1e-12)
+        assertFalse(tall.overflowsVertically)
+    }
+
+    @Test
+    fun containIsNotLimitedByAnUnboundedAxis() {
+        // A side with no bound does not limit it; with neither bounded, 1.
+        assertEquals(2.0, DiagramFit.containZoom(200.0, 100.0, 400.0, Double.POSITIVE_INFINITY, 4.0), 0.0)
+        assertEquals(1.5, DiagramFit.containZoom(200.0, 100.0, Double.POSITIVE_INFINITY, 150.0, 4.0), 0.0)
+        assertEquals(0.2, DiagramFit.containZoom(2000.0, 400.0, 400.0, Double.POSITIVE_INFINITY, 4.0), 1e-12)
+        assertEquals(1.0, DiagramFit.containZoom(200.0, 100.0, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, 4.0), 0.0)
+        // A diagram with no size limits nothing either.
+        assertEquals(1.0, DiagramFit.containZoom(0.0, 0.0, 400.0, 400.0, 4.0), 0.0)
+        // With wrap_content in a scrolling parent (no height bound), the view takes the width and the
+        // height of the contained diagram, so it rests at the width's scale with nothing to pan.
+        val size = DiagramFit.desiredSize(100.0, 50.0, 2f, 400, null, MermaidZoom.VIEWER, 14.0)
+        assertArrayEquals(intArrayOf(400, 200), size)
+        val v = small(w = size[0], h = size[1])
+        assertEquals(2.0, v.baseZoom, 0.0)
+        assertFalse(v.overflowsVertically)
+        assertEquals(0.0, v.panY, 1e-9)
+    }
+
+    @Test
+    fun doubleTapStepsThroughTheContainLevel() {
+        // A small diagram zooms in from where it rests: natural size, contain (2x), then twice that.
+        val v = small()
+        assertArrayEquals(doubleArrayOf(1.0, 2.0, 4.0), v.doubleTapLevels(), 0.0)
+        assertEquals(4.0, v.doubleTapZoom(), 0.0) // rest -> zoomed
+        v.zoomTo(v.doubleTapZoom(), 0.0, 0.0)
+        assertEquals(1.0, v.doubleTapZoom(), 0.0) // zoomed -> the smallest
+        v.zoomTo(v.doubleTapZoom(), 0.0, 0.0)
+        assertEquals(2.0, v.doubleTapZoom(), 0.0) // natural -> contain
+        // The zoomed level is at most maxScale.
+        assertArrayEquals(doubleArrayOf(1.0, 2.0, 3.0), small(MermaidZoom.VIEWER.withMaxScale(3.0)).doubleTapLevels(), 0.0)
+        // A large diagram: the contain level is the fit, so the levels are the readable fit's.
+        assertArrayEquals(doubleArrayOf(0.2, 11.0 / 14.0, 22.0 / 14.0), wide(MermaidZoom.VIEWER).doubleTapLevels(), 1e-12)
+        // In between, readable above contain: twice the larger of the two.
+        val mid = DiagramViewport()
+        mid.update(1000.0, 200.0, 2f, 1000, 400, 14.0, MermaidZoom.VIEWER, 20.0, 100.0)
+        assertEquals(0.5, mid.baseZoom, 1e-12)
+        assertArrayEquals(doubleArrayOf(0.5, 11.0 / 14.0, 22.0 / 14.0), mid.doubleTapLevels(), 1e-12)
+    }
+
+    @Test
+    fun aNewFitToContainReturnsToItsRest() {
+        val v = small(readable)
+        v.zoomTo(3.0, 0.0, 0.0)
+        assertTrue(v.isUserTransformed)
+        v.update(100.0, 50.0, 2f, 400, 800, 14.0, MermaidZoom.VIEWER, 50.0, 25.0)
+        assertFalse(v.isUserTransformed)
+        assertEquals(2.0, v.zoom, 0.0)
+    }
+
+    @Test
+    fun thePresets() {
+        assertEquals(MermaidZoom(), MermaidZoom.INLINE)
+        assertEquals(MermaidFit.CONTAIN, MermaidZoom.VIEWER.fit)
+        assertEquals(MermaidZoom().withFit(MermaidFit.CONTAIN), MermaidZoom.VIEWER)
+        assertEquals(2.0, MermaidZoom.CONTAIN_MAX_SCALE, 0.0)
+        assertEquals("contain", MermaidFit.CONTAIN.id)
+    }
+
     @Test
     fun withGesturesOffTheFitIsFixed() {
         val v = wide(MermaidZoom.FIXED)

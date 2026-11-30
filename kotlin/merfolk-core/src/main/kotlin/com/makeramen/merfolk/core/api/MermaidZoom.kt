@@ -9,7 +9,7 @@ package com.makeramen.merfolk.core
  * An open value, not an enum: a later version adds fits, so a `when` over it keeps an `else`
  * branch. Hosts use the constants; equal by [id].
  *
- * @property id the fit's name: `width` or `readable`.
+ * @property id the fit's name: `width`, `readable` or `contain`.
  */
 public class MermaidFit private constructor(public val id: String) {
     override fun equals(other: Any?): Boolean = other is MermaidFit && id == other.id
@@ -30,6 +30,16 @@ public class MermaidFit private constructor(public val id: String) {
          */
         @JvmField
         public val READABLE: MermaidFit = MermaidFit("readable")
+
+        /**
+         * As large as fits the view on both axes, up to [MermaidZoom.CONTAIN_MAX_SCALE] (2x) and
+         * [MermaidZoom.maxScale]: a small diagram is drawn larger, a large one is scaled down to show
+         * whole. For a view with a screen of its own (a full-screen viewer), not a list row. The view
+         * takes the width and height it is offered; on an axis with no bound (`wrap_content` in a
+         * scrolling parent), the diagram's size at that scale.
+         */
+        @JvmField
+        public val CONTAIN: MermaidFit = MermaidFit("contain")
     }
 }
 
@@ -41,7 +51,8 @@ public class MermaidFit private constructor(public val id: String) {
  * same words on every view: `scale` for the number, `zoomTo` and `resetZoom` for the calls.
  *
  * @property fit the initial fit. [MermaidFit.READABLE] by default, so a wide left-to-right chart
- *   keeps legible text and pans; [MermaidFit.WIDTH] shows the whole diagram at any size.
+ *   keeps legible text and pans; [MermaidFit.WIDTH] shows the whole diagram at any size;
+ *   [MermaidFit.CONTAIN] fills a view of its own, enlarging a small diagram up to 2x.
  * @property minTextSize the smallest body text (`MermaidStyle.fontSize`) [MermaidFit.READABLE]
  *   allows, in sp. 11 is Material's smallest type size (`labelSmall`).
  * @property maxScale the most a pinch, a double tap or `zoomTo` can enlarge the diagram, relative to
@@ -55,8 +66,8 @@ public class MermaidFit private constructor(public val id: String) {
  */
 public class MermaidZoom @JvmOverloads constructor(
     public val fit: MermaidFit = MermaidFit.READABLE,
-    public val minTextSize: Double = 11.0,
-    public val maxScale: Double = 4.0,
+    public val minTextSize: Double = DEFAULT_MIN_TEXT_SIZE,
+    public val maxScale: Double = DEFAULT_MAX_SCALE,
     public val isEnabled: Boolean = true,
 ) {
     /** These options with [fit]. */
@@ -97,8 +108,34 @@ public class MermaidZoom @JvmOverloads constructor(
     public fun initialFloor(fontSize: Double): Double = if (fit == MermaidFit.READABLE) readableZoom(fontSize) else 0.0
 
     public companion object {
+        /** [minTextSize]'s default, in sp. */
+        public const val DEFAULT_MIN_TEXT_SIZE: Double = 11.0
+
+        /** [maxScale]'s default. */
+        public const val DEFAULT_MAX_SCALE: Double = 4.0
+
+        /**
+         * The most [MermaidFit.CONTAIN] enlarges a diagram at rest: 2x, the double-tap close-up of a
+         * diagram at its natural size. Body text of 14 is then 28, about the size of the largest
+         * system title, so a tiny diagram in a full-screen viewer still reads as a diagram.
+         */
+        public const val CONTAIN_MAX_SCALE: Double = 2.0
+
+        /** For a diagram in a list row or a message: the readable fit with every gesture. Equals `MermaidZoom()`, the views' default. */
+        @JvmField
+        public val INLINE: MermaidZoom = MermaidZoom()
+
         /** The whole diagram, scaled down to fit, with no gestures: today's thumbnail behaviour. */
         @JvmField
         public val FIXED: MermaidZoom = MermaidZoom(fit = MermaidFit.WIDTH, isEnabled = false)
+
+        /**
+         * For a diagram on a screen of its own (a full-screen viewer): the [MermaidFit.CONTAIN] fit,
+         * with every other option at its default. When the views gain their finer gesture settings
+         * (which fingers pan, whether a double tap zooms), this preset takes the viewer's values for
+         * them: pan and zoom with one finger, and double tap on.
+         */
+        @JvmField
+        public val VIEWER: MermaidZoom = MermaidZoom(fit = MermaidFit.CONTAIN)
     }
 }

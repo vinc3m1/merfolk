@@ -137,7 +137,7 @@ public fun Mermaid(
     isComplete: Boolean = true,
     contentId: Any? = null,
     style: MermaidStyle = MermaidStyle(),
-    zoom: MermaidZoom = MermaidZoom(),
+    zoom: MermaidZoom = MermaidZoom.INLINE,
     options: MermaidOptions = MermaidOptions(),
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
@@ -172,7 +172,7 @@ public fun Mermaid(
     state: MermaidState,
     modifier: Modifier = Modifier,
     style: MermaidStyle = MermaidStyle(),
-    zoom: MermaidZoom = MermaidZoom(),
+    zoom: MermaidZoom = MermaidZoom.INLINE,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
@@ -537,7 +537,9 @@ private fun MermaidDiagramContent(
             },
     ) { measurables, constraints ->
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else null
-        val desired = DiagramFit.desiredSize(diagram.width, diagram.height, density, maxWidth, zoom.initialFloor(style.fontSize))
+        // Only the contain fit reads the height: it takes what it is offered.
+        val maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight else null
+        val desired = DiagramFit.desiredSize(diagram.width, diagram.height, density, maxWidth, maxHeight, zoom, style.fontSize)
         val width = if (constraints.hasFixedWidth) constraints.maxWidth else desired[0].coerceIn(constraints.minWidth, constraints.maxWidth)
         // A very tall diagram is cut to what a layout can be (2^24 px); it pans inside.
         val height = desired[1].coerceIn(constraints.minHeight, constraints.maxHeight).coerceAtMost(MAX_LAYOUT_PX)

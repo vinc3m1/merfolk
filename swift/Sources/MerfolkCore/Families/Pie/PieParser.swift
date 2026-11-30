@@ -16,8 +16,7 @@
 // followed by a line break. A statement may follow `pie` on its line (`pie title Pets`).
 //
 // The common terminals (white space, the line break, ACC_DESCR, ACC_TITLE, TITLE, STRING and the
-// hidden rules) are LangiumTerminals'; only NUMBER_PIE is the pie grammar's own. An `accDescr {` with
-// no `}` yet does not hold back what follows it here, as it does in packet and architecture.
+// hidden rules) are LangiumTerminals'; only NUMBER_PIE is the pie grammar's own.
 
 final class PieParser {
     private let ctx: ParseContext
@@ -55,7 +54,7 @@ final class PieParser {
         self.ctx = ctx
         text = MermaidLexing.attributeQuotes(ctx.text)
         n = text.count
-        t = LangiumTerminals(text, ctx.virtualNewline, holdAtOpenDescription: false)
+        t = LangiumTerminals(text, ctx.virtualNewline)
     }
 
     private var faulted: Bool { ctx.faulted || t.fault }
@@ -229,7 +228,7 @@ final class PieParser {
         }
     }
 
-    /// A statement span, held incomplete after a `%%{` that is not a directive yet.
+    /// A statement span, held incomplete after a `%%{`, `---` or `accDescr {` that later text may close.
     private func addStatement(_ s: Int, _ e: Int, _ statementKind: StatementKind, _ complete: Bool) {
         ctx.addStatement(s, e, statementKind, complete && (t.heldFrom < 0 || e <= t.heldFrom))
     }

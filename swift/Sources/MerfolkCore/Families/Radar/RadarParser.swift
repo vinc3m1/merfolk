@@ -37,8 +37,7 @@ final class RadarParser {
     private let text: [UInt16]
     private let n: Int
 
-    // The common terminals, reading the encoded text: the virtual line break as an index of it. An
-    // `accDescr {` with no `}` yet does not hold back what follows it here.
+    // The common terminals, reading the encoded text: the virtual line break as an index of it.
     private let t: LangiumTerminals
 
     // The current token.
@@ -81,7 +80,7 @@ final class RadarParser {
         enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
         text = enc.text
         n = text.count
-        t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline), holdAtOpenDescription: false)
+        t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline))
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastSourceNewline = k
@@ -428,7 +427,7 @@ final class RadarParser {
 
     /// A statement span from `s` to `e` in the encoded text, through the line break after it when one
     /// follows. It is complete once a line break of the source comes after it (the text before can no
-    /// longer change), and not after a `%%{` or `---` that later text may close.
+    /// longer change), and not after a `%%{`, `---` or `accDescr {` that later text may close.
     private func addStatement(_ s: Int, _ e: Int, _ statementKind: StatementKind, _ cutShort: Bool = false) {
         let os = enc.start(s)
         var oe = e > s ? enc.end(s, e) : os

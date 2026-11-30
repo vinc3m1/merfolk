@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix through an 'accDescr {' block whose word follows text the lexer skips (a '•'), so the skipped line is not cut short: until its '}' arrives, nothing after the '{' is drawn, so a section line inside it never appears and then goes; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

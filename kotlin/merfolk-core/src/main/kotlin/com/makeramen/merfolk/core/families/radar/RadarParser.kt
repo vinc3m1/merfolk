@@ -38,9 +38,8 @@ internal class RadarParser(private val ctx: ParseContext) {
     private val text: String = enc.text
     private val n = text.length
 
-    // The common terminals, reading the encoded text: the virtual line break as an index of it. An
-    // `accDescr {` with no `}` yet does not hold back what follows it here.
-    private val t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline), holdAtOpenDescription = false)
+    // The common terminals, reading the encoded text: the virtual line break as an index of it.
+    private val t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline))
 
     // The current token.
     private var kind = EOF
@@ -422,7 +421,7 @@ internal class RadarParser(private val ctx: ParseContext) {
     /**
      * A statement span from [s] to [e] in the encoded text, through the line break after it when one
      * follows. It is complete once a line break of the source comes after it (the text before can no
-     * longer change), and not after a `%%{` or `---` that later text may close.
+     * longer change), and not after a `%%{`, `---` or `accDescr {` that later text may close.
      */
     private fun addStatement(s: Int, e: Int, statementKind: StatementKind, cutShort: Boolean = false) {
         val os = enc.start(s)

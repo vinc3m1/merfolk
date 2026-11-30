@@ -236,6 +236,42 @@ struct StreamingSessionTests {
         #expect(ids(r) == ["node:A", "node:B", "edge:A->B#0"])
     }
 
+    /// The element ids of each render while `source` streams in one prefix at a time, then as final.
+    private func streamedIds(_ source: String, _ ids: (DiagramModel) -> [String]) -> [[String]] {
+        let session = StreamingSession()
+        var out: [[String]] = []
+        for (text, final) in prefixes(source) {
+            if case .render(let r) = session.update(text, isComplete: final) { out.append(r.model.map(ids) ?? []) }
+        }
+        return out
+    }
+
+    /// Until its `}` arrives, a line inside an `accDescr {` block reads as a statement of its own, and
+    /// the `}` then makes it part of the block: nothing after the `{` is drawn before that, so the line
+    /// never appears and then goes. In pie an open `accDescr {` is a lexer error that already cuts its
+    /// line short, unless the word follows text the lexer skips (`•accDescr`); in radar it reads as a
+    /// name and a brace.
+    @Test func anOpenDescriptionHoldsBackWhatFollowsItInPieAndRadar() {
+        let pie = "pie\n\"a\" : 1\n•accDescr {\n\"b\" : 2\n}\n\"c\" : 3\n"
+        #expect(
+            streamedIds(pie) { m in
+                guard case .pie(let p) = m else { return [] }
+                return p.sections.map(\.elementId)
+            } == [[], [], ["node:a"], ["node:a"], ["node:a", "node:c"], ["node:a", "node:c"]]
+        )
+        let radar = "radar-beta\naxis a, b\naccDescr {\naxis c\n}\naxis d\n"
+        #expect(
+            streamedIds(radar) { m in
+                guard case .radar(let r) = m else { return [] }
+                return r.axes.map(\.elementId)
+            } == [[], [], ["axis:0", "axis:1"], ["axis:0", "axis:1"], ["axis:0", "axis:1", "axis:2"], ["axis:0", "axis:1", "axis:2"]]
+        )
+        // The parse of an open block is held: text appended to it without a separator is parsed again,
+        // since a `}` may close it.
+        #expect(Merfolk().parse("pie\n\"a\" : 1\naccDescr { x").held)
+        #expect(Merfolk().parse("radar-beta\naxis a\naccDescr { x").held)
+    }
+
     @Test func theDirectionHoldsUntilTheFinalUpdate() throws {
         let session = StreamingSession()
         let first = try render(session.update("flowchart TD\nA --> B\n", isComplete: false))

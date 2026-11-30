@@ -18,15 +18,14 @@ package com.makeramen.merfolk.core
 // followed by a line break. A statement may follow `pie` on its line (`pie title Pets`).
 //
 // The common terminals (white space, the line break, ACC_DESCR, ACC_TITLE, TITLE, STRING and the
-// hidden rules) are LangiumTerminals'; only NUMBER_PIE is the pie grammar's own. An `accDescr {` with
-// no `}` yet does not hold back what follows it here, as it does in packet and architecture.
+// hidden rules) are LangiumTerminals'; only NUMBER_PIE is the pie grammar's own.
 
 internal class PieParser(private val ctx: ParseContext) {
     // Mermaid's cleanupText rewrites `="…"` inside HTML tags as `='…'` before anything else; the
     // rewrite keeps every offset, so the lexer reads this copy and ranges stay the text's.
     private val text: String = MermaidLexing.attributeQuotes(ctx.text)
     private val n = text.length
-    private val t = LangiumTerminals(text, ctx.virtualNewline, holdAtOpenDescription = false)
+    private val t = LangiumTerminals(text, ctx.virtualNewline)
 
     // The current token.
     private var kind = EOF
@@ -211,7 +210,7 @@ internal class PieParser(private val ctx: ParseContext) {
         else -> "Expected a section such as \"label\" : 1, a title or an accessibility statement, found ${describe()}"
     }
 
-    /** A statement span, held incomplete after a `%%{` that is not a directive yet. */
+    /** A statement span, held incomplete after a `%%{`, `---` or `accDescr {` that later text may close. */
     private fun addStatement(s: Int, e: Int, statementKind: StatementKind, complete: Boolean) {
         ctx.addStatement(s, e, statementKind, complete && (t.heldFrom < 0 || e <= t.heldFrom))
     }

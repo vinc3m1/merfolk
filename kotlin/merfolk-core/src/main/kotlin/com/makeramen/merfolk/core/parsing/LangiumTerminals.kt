@@ -24,11 +24,7 @@ package com.makeramen.merfolk.core
 // quote, an accessibility block's `}`, a YAML block's closing `---`, a directive's `}%%`) remember
 // where a search failed, so a later attempt in the same stretch fails at once.
 
-internal class LangiumTerminals(
-    private val text: String,
-    private val virtualNewline: Int,
-    private val holdAtOpenDescription: Boolean = true,
-) {
+internal class LangiumTerminals(private val text: String, private val virtualNewline: Int) {
     private val n = text.length
 
     /**
@@ -36,9 +32,7 @@ internal class LangiumTerminals(
      * `accDescr {` with no `}` after it, starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules and
      * its ACC_DESCR block would take everything up to a `}%%`, `---` or `}` written later, so no
      * statement after it is complete. The first one the matchers meet before [virtualNewline] (an index
-     * of [text]) is kept: it says what the lexer has read so far, not how one match went. With
-     * [holdAtOpenDescription] false an open `accDescr {` does not count, as the pie and radar lexers
-     * have always read it.
+     * of [text]) is kept: it says what the lexer has read so far, not how one match went.
      */
     var heldFrom = -1
         private set
@@ -116,7 +110,7 @@ internal class LangiumTerminals(
         i = MermaidLexing.skipSpaces(text, p + ACC_DESCR_WORD.length)
         if (i >= n || text[i] != '{') return if (i >= virtualNewline) TerminalMatch.failed(UNCLOSED_DESCRIPTION) else TerminalMatch.NO_MATCH
         if (lastBrace <= i) {
-            if (holdAtOpenDescription && heldFrom < 0 && p < virtualNewline) heldFrom = p
+            if (heldFrom < 0 && p < virtualNewline) heldFrom = p
             return TerminalMatch.failed(UNCLOSED_DESCRIPTION)
         }
         return TerminalMatch(text.indexOf('}', i + 1) + 1)

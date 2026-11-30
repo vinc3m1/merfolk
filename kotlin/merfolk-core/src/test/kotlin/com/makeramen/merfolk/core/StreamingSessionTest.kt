@@ -229,6 +229,42 @@ class StreamingSessionTest {
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(r))
     }
 
+    /** The element ids of each render while [source] streams in one prefix at a time, then as final. */
+    private fun streamedIds(source: String, ids: (DiagramModel) -> List<String>): List<List<String>> {
+        val session = StreamingSession()
+        val out = ArrayList<List<String>>()
+        for ((text, final) in prefixes(source)) {
+            val step = session.update(text, final)
+            if (step is StreamStep.Render) out.add(step.request.model?.let(ids) ?: emptyList())
+        }
+        return out
+    }
+
+    /**
+     * Until its `}` arrives, a line inside an `accDescr {` block reads as a statement of its own, and
+     * the `}` then makes it part of the block: nothing after the `{` is drawn before that, so the line
+     * never appears and then goes. In pie an open `accDescr {` is a lexer error that already cuts its
+     * line short, unless the word follows text the lexer skips (`•accDescr`); in radar it reads as a
+     * name and a brace.
+     */
+    @Test
+    fun anOpenDescriptionHoldsBackWhatFollowsItInPieAndRadar() {
+        val pie = "pie\n\"a\" : 1\n•accDescr {\n\"b\" : 2\n}\n\"c\" : 3\n"
+        assertEquals(
+            listOf(emptyList(), emptyList(), listOf("node:a"), listOf("node:a"), listOf("node:a", "node:c"), listOf("node:a", "node:c")),
+            streamedIds(pie) { m -> (m as PieModel).sections.map { it.elementId } },
+        )
+        val radar = "radar-beta\naxis a, b\naccDescr {\naxis c\n}\naxis d\n"
+        assertEquals(
+            listOf(emptyList(), emptyList(), listOf("axis:0", "axis:1"), listOf("axis:0", "axis:1"), listOf("axis:0", "axis:1", "axis:2"), listOf("axis:0", "axis:1", "axis:2")),
+            streamedIds(radar) { m -> (m as RadarModel).axes.map { it.elementId } },
+        )
+        // The parse of an open block is held: text appended to it without a separator is parsed again,
+        // since a `}` may close it.
+        assertTrue(Merfolk().parse("pie\n\"a\" : 1\naccDescr { x").held)
+        assertTrue(Merfolk().parse("radar-beta\naxis a\naccDescr { x").held)
+    }
+
     @Test
     fun theDirectionHoldsUntilTheFinalUpdate() {
         val session = StreamingSession()

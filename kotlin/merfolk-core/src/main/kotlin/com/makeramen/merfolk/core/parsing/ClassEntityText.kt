@@ -64,6 +64,16 @@ internal class ClassEntityText(source: String) {
     /** The source index of encoded index [i]. */
     fun start(i: Int): Int = origin[if (i < 0) 0 else if (i >= origin.size) origin.size - 1 else i]
 
+    /**
+     * The first encoded index that comes from [sourceIndex] or later, or the length of [text]: an
+     * encoded index is below it exactly when its [start] is below [sourceIndex].
+     */
+    fun firstFrom(sourceIndex: Int): Int {
+        var i = 0
+        while (i < origin.size - 1 && origin[i] < sourceIndex) i++
+        return i
+    }
+
     /** The source end of the encoded range `[s, e)`. */
     fun end(s: Int, e: Int): Int = if (e <= s) start(s) else start(e - 1) + 1
 

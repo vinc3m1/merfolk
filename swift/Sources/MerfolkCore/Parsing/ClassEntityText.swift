@@ -69,6 +69,14 @@ final class ClassEntityText {
     /// The source index of encoded index `i`.
     func start(_ i: Int) -> Int { origin[i < 0 ? 0 : i >= origin.count ? origin.count - 1 : i] }
 
+    /// The first encoded index that comes from `sourceIndex` or later, or the length of `text`: an
+    /// encoded index is below it exactly when its `start` is below `sourceIndex`.
+    func firstFrom(_ sourceIndex: Int) -> Int {
+        var i = 0
+        while i < origin.count - 1 && origin[i] < sourceIndex { i += 1 }
+        return i
+    }
+
     /// The source end of the encoded range `[s, e)`.
     func end(_ s: Int, _ e: Int) -> Int { e <= s ? start(s) : start(e - 1) + 1 }
 

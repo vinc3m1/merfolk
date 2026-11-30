@@ -1,8 +1,8 @@
 // The terminals of Mermaid 12.2.0's common Langium grammar (packages/parser/src/language/common/
 // common.langium, MIT, Copyright (c) 2014 - 2022 Knut Sveidqvist; see THIRD_PARTY_NOTICES.md), as
-// Chevrotain matches them, for the pie, packet and architecture lexers, and the common value converter's
-// clean-ups of `title`, `accTitle` and `accDescr` values (`single` and `block`), which every Langium
-// family uses: internal. Port changes line by line to LangiumTerminals.kt.
+// Chevrotain matches them, for the pie, radar, packet and architecture lexers, and the common value
+// converter's clean-ups of `title`, `accTitle` and `accDescr` values (`single` and `block`), which
+// every Langium family uses: internal. Port changes line by line to LangiumTerminals.kt.
 //
 // Each matcher answers where its terminal ends at a position, or -1. The three that can fail for a
 // reason more text may mend (STRING's closing quote, an ACC_DESCR block's `}`, the `{` after a bare

@@ -37,23 +37,17 @@ final class RadarParser {
     private let text: [UInt16]
     private let n: Int
 
+    // The common terminals, reading the encoded text: the virtual line break as an index of it. An
+    // `accDescr {` with no `}` yet does not hold back what follows it here.
+    private let t: LangiumTerminals
+
     // The current token.
     private var kind = RadarParser.eof
     private var tokStart = 0
     private var tokEnd = 0
     private var pos = 0
     private var prevEnd = 0
-    private var errorWhy = RadarParser.plain
-
-    // Failed look-ahead searches: from these positions on, the search cannot succeed.
-    private var stringFailFrom = [-1, -1]
-    private var stringFailAt = [-1, -1]
-    private let lastBrace: Int
-    private var yamlNoCloseFrom = -1
-    private var directiveNoCloseFrom = -1
-
-    /// Where a `%%{` that is not (yet) a directive, or an opening `---` line with no closing one, starts, or -1.
-    private var heldFrom = -1
+    private var errorWhy = LangiumTerminals.plain
 
     /// Where the last line break of the source itself (not the virtual one) is, or -1.
     private let lastSourceNewline: Int
@@ -87,20 +81,13 @@ final class RadarParser {
         enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
         text = enc.text
         n = text.count
-        var last = -1
-        var i = text.count - 1
-        while i >= 0 {
-            if text[i] == ch("}") {
-                last = i
-                break
-            }
-            i -= 1
-        }
-        lastBrace = last
+        t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline), holdAtOpenDescription: false)
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastSourceNewline = k
     }
+
+    private var faulted: Bool { ctx.faulted || t.fault }
 
     /// The unit at `i`, checked: out of range is a fault (MF9001), as Kotlin's index would throw.
     private func at(_ i: Int) -> UInt16 { text.checked(i, or: 0, fault: &ctx.fault) }
@@ -127,7 +114,8 @@ final class RadarParser {
                 skip(s)
             }
         }
-        ctx.holdFrom(heldFrom)
+        if t.fault { ctx.fault = true }
+        ctx.holdFrom(t.heldFrom)
         if ctx.rejected { return ctx.result(nil) }
         guard let curves = curves() else { return ctx.result(nil) }
         if ctx.rejected { return ctx.result(nil) }
@@ -446,7 +434,7 @@ final class RadarParser {
         var oe = e > s ? enc.end(s, e) : os
         if kind == RadarParser.newline { oe = enc.end(tokStart, tokEnd) }
         oe = min(max(os, oe), ctx.virtualNewline)
-        let complete = !cutShort && oe <= lastSourceNewline + 1 && lastSourceNewline >= os && (heldFrom < 0 || oe <= enc.start(heldFrom))
+        let complete = !cutShort && oe <= lastSourceNewline + 1 && lastSourceNewline >= os && (t.heldFrom < 0 || oe <= enc.start(t.heldFrom))
         ctx.addStatement(os, max(os, oe), statementKind, complete)
     }
 
@@ -457,9 +445,9 @@ final class RadarParser {
         let e = max(s, min(enc.end(tokStart, tokEnd), ctx.virtualNewline))
         if kind == RadarParser.error {
             switch errorWhy {
-            case RadarParser.unclosedDouble: ctx.problem(.unterminated, "A quoted text is not closed with '\"'", s, s + 1)
-            case RadarParser.unclosedSingle: ctx.problem(.unterminated, "A quoted text is not closed with \"'\"", s, s + 1)
-            case RadarParser.unclosedDescription: ctx.problem(.unterminated, "An accessibility description is not closed with '}'", s, e)
+            case LangiumTerminals.unclosedDouble: ctx.problem(.unterminated, "A quoted text is not closed with '\"'", s, s + 1)
+            case LangiumTerminals.unclosedSingle: ctx.problem(.unterminated, "A quoted text is not closed with \"'\"", s, s + 1)
+            case LangiumTerminals.unclosedDescription: ctx.problem(.unterminated, "An accessibility description is not closed with '}'", s, e)
             default: ctx.problem(.unrecognizedText, "Unrecognized text \(describe())", s, e)
             }
             return
@@ -475,7 +463,7 @@ final class RadarParser {
     private func skip(_ s: Int) {
         if ctx.stopped { return }
         // A statement the end of the input cut short (an open brace, a comma at the end) may still be mended.
-        let cutShort = kind == RadarParser.eof || (kind == RadarParser.error && errorWhy != RadarParser.plain)
+        let cutShort = kind == RadarParser.eof || (kind == RadarParser.error && errorWhy != LangiumTerminals.plain)
         while kind != RadarParser.newline && kind != RadarParser.eof { advance() }
         addStatement(s, prevEnd, .skipped, cutShort)
         if kind == RadarParser.newline { advance() }
@@ -531,18 +519,18 @@ final class RadarParser {
     }
 
     /// TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space.
-    private func titleValue(_ s: Int, _ e: Int) -> String { ClassEntityText.decode(LangiumTerminals.single(slice(after(s, RadarParser.titleWord), e))) }
+    private func titleValue(_ s: Int, _ e: Int) -> String { ClassEntityText.decode(LangiumTerminals.single(slice(after(s, LangiumTerminals.titleWord), e))) }
 
     /// ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as `titleValue`.
     private func accTitleValue(_ s: Int, _ e: Int) -> String {
-        var i = after(s, RadarParser.accTitleWord)
+        var i = after(s, LangiumTerminals.accTitleWord)
         while i < e && at(i) != ch(":") { i += 1 }
         return ClassEntityText.decode(LangiumTerminals.single(slice(i + 1, e)))
     }
 
     /// ACC_DESCR's value: a line as `titleValue`; a block with Langium's line clean-ups.
     private func accDescrValue(_ s: Int, _ e: Int) -> String {
-        var i = after(s, RadarParser.accDescrWord)
+        var i = after(s, LangiumTerminals.accDescrWord)
         while i < e && (at(i) == ch(" ") || at(i) == ch("\t")) { i += 1 }
         if at(i) == ch(":") { return ClassEntityText.decode(LangiumTerminals.single(slice(i + 1, e))) }
         while i < e && at(i) != ch("{") { i += 1 }
@@ -555,29 +543,29 @@ final class RadarParser {
     private func advance() {
         prevEnd = tokEnd
         while true {
-            if pos >= n || ctx.faulted {
+            if pos >= n || faulted {
                 kind = RadarParser.eof
                 tokStart = n
                 tokEnd = n
                 return
             }
-            let e = match(pos)
-            if e >= 0 {
+            let m = match(pos)
+            if m.matched {
                 if matched == RadarParser.hidden {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             let s = pos
-            errorWhy = failure
+            errorWhy = m.failure
             var p = pos + 1
-            while p < n && match(p) < 0 { p += 1 }
+            while p < n && !match(p).matched { p += 1 }
             kind = RadarParser.error
             tokStart = s
             tokEnd = p
@@ -589,23 +577,21 @@ final class RadarParser {
     /// What `match` matched: a token kind or `hidden`.
     private var matched = RadarParser.eof
 
-    /// Why `match` failed at its position: `plain`, or the construct that is not closed.
-    private var failure = RadarParser.plain
-
-    /// The end of the first token type that matches at `p` (its kind in `matched`), or -1.
-    private func match(_ p: Int) -> Int {
-        failure = RadarParser.plain
+    /// The end of the first token type that matches at `p` (its kind in `matched`), or why none does:
+    /// the reason of the last matcher tried that gave one (LangiumTerminals' rule).
+    private func match(_ p: Int) -> TerminalMatch {
+        var failed = TerminalMatch.noMatch
         let c = at(p)
         if c == ch("r") && MermaidSource.startsWith(text, "radar-beta:", p) {
             matched = RadarParser.radarColon
-            return p + 11
+            return TerminalMatch(p + 11)
         }
         if c == ch("r") && MermaidSource.startsWith(text, "radar-beta", p) {
             let e = p + 10
             if e >= n || MermaidSource.startsWith(text, "%%", e) || CharClasses.isJsSpace(text[e]) {
-                if idEnd(p) <= e {
+                if t.idEnd(p) <= e {
                     matched = RadarParser.radar
-                    return e
+                    return TerminalMatch(e)
                 }
             }
         }
@@ -613,13 +599,13 @@ final class RadarParser {
             let w = RadarParser.keywords[k]
             if c == w[0] && MermaidSource.startsWith(text, w, p) {
                 let e = p + w.count
-                let alt = idEnd(p)
+                let alt = t.idEnd(p)
                 if alt > e {
                     matched = RadarParser.id
-                    return alt
+                    return TerminalMatch(alt)
                 }
                 matched = RadarParser.keywordKinds[k]
-                return e
+                return TerminalMatch(e)
             }
         }
         switch c {
@@ -633,112 +619,90 @@ final class RadarParser {
         }
         if MermaidSource.startsWith(text, "circle", p) {
             matched = RadarParser.graticule
-            return p + 6
+            return TerminalMatch(p + 6)
         }
         if MermaidSource.startsWith(text, "polygon", p) {
             matched = RadarParser.graticule
-            return p + 7
+            return TerminalMatch(p + 7)
         }
         if MermaidSource.startsWith(text, "true", p) {
             matched = RadarParser.boolean
-            return p + 4
+            return TerminalMatch(p + 4)
         }
         if MermaidSource.startsWith(text, "false", p) {
             matched = RadarParser.boolean
-            return p + 5
+            return TerminalMatch(p + 5)
         }
         if c == ch("a") || c == ch("t") || c == ch(" ") || c == ch("\t") {
             var w = p
             while w < n && (text[w] == ch(" ") || text[w] == ch("\t")) { w += 1 }
-            var e = accDescrEnd(w)
-            if e >= 0 {
+            let d = t.accDescrEnd(w)
+            if d.matched {
                 matched = RadarParser.accDescr
-                return e
+                return d
             }
-            e = accTitleEnd(w)
+            failed = d
+            var e = t.accTitleEnd(w)
             if e >= 0 {
                 matched = RadarParser.accTitle
-                return e
+                return TerminalMatch(e)
             }
-            if MermaidSource.startsWith(text, RadarParser.titleWord, w) {
+            e = t.titleEnd(w)
+            if e >= 0 {
                 matched = RadarParser.title
-                return titleEnd(w + RadarParser.titleWord.utf16.count)
+                return TerminalMatch(e)
             }
         }
         if CharClasses.isDigit(c) {
             let e = numberEnd(p)
             if e >= 0 {
                 matched = RadarParser.number
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("\"") || c == ch("'") {
-            let e = stringEnd(p)
-            if e >= 0 {
+            let e = t.stringEnd(p)
+            if e.matched {
                 matched = RadarParser.string
                 return e
             }
+            failed = e
         }
         if CharClasses.isWord(c) {
             matched = RadarParser.id
-            return idEnd(p)
+            return TerminalMatch(t.idEnd(p))
         }
-        if c == ch("\n") {
-            matched = RadarParser.newline
-            return p + 1
-        }
-        if c == ch("\r") && p + 1 < n && text[p + 1] == ch("\n") {
-            matched = RadarParser.newline
-            return p + 2
+        if c == ch("\n") || c == ch("\r") {
+            let e = t.newlineEnd(p)
+            if e >= 0 {
+                matched = RadarParser.newline
+                return TerminalMatch(e)
+            }
         }
         if c == ch(" ") || c == ch("\t") {
-            var e = p + 1
-            while e < n && (text[e] == ch(" ") || text[e] == ch("\t")) { e += 1 }
             matched = RadarParser.hidden
-            return e
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if c == ch("-") {
-            let e = yamlEnd(p)
+            let e = t.yamlEnd(p)
             if e >= 0 {
                 matched = RadarParser.hidden
-                return e
+                return TerminalMatch(e)
             }
-            if heldFrom < 0 && enc.start(p) < ctx.virtualNewline && yamlOpenEnd(p) >= 0 { heldFrom = p }
         }
-        if c == ch("%") && MermaidSource.startsWith(text, "%%", p) {
-            if p + 2 < n && text[p + 2] == ch("{") {
-                let e = directiveEnd(p)
-                if e >= 0 {
-                    matched = RadarParser.hidden
-                    return e
-                }
-                if heldFrom < 0 && enc.start(p) < ctx.virtualNewline { heldFrom = p }
+        if c == ch("%") {
+            let e = t.commentEnd(p)
+            if e >= 0 {
+                matched = RadarParser.hidden
+                return TerminalMatch(e)
             }
-            matched = RadarParser.hidden
-            return lineEndFrom(p + 2)
         }
-        if failure == RadarParser.plain && c == ch("a") && MermaidSource.startsWith(text, RadarParser.accDescrWord, p) {
-            // `accDescr` with nothing but white space after it: a `{` may still come.
-            if MermaidLexing.skipSpaces(text, p + RadarParser.accDescrWord.utf16.count) >= ctx.virtualNewline { failure = RadarParser.unclosedDescription }
-        }
-        return -1
+        return failed
     }
 
-    private func single(_ k: Int, _ p: Int) -> Int {
+    private func single(_ k: Int, _ p: Int) -> TerminalMatch {
         matched = k
-        return p + 1
-    }
-
-    /// ID, `[\w]([-\w]*\w)?`, at `p`: its end (a run of word characters and dashes, back to its last word character), or -1.
-    private func idEnd(_ p: Int) -> Int {
-        if p >= n || !CharClasses.isWord(text[p]) { return -1 }
-        var q = p + 1
-        var last = p
-        while q < n && (CharClasses.isWord(text[q]) || text[q] == ch("-")) {
-            if text[q] != ch("-") { last = q }
-            q += 1
-        }
-        return last + 1
+        return TerminalMatch(p + 1)
     }
 
     /// NUMBER, `[0-9]+\.[0-9]+(?!\.)|0|[1-9][0-9]*(?!\.)`, with a regular expression's backtracking: a
@@ -761,130 +725,6 @@ final class RadarParser {
         var i = from
         while i < n && text[i] >= ch("0") && text[i] <= ch("9") { i += 1 }
         return i
-    }
-
-    private func lineEndFrom(_ p: Int) -> Int {
-        var i = p
-        while i < n && text[i] != ch("\n") && text[i] != ch("\r") { i += 1 }
-        return i
-    }
-
-    /// The first `%%` from `p` on its line, or the line's end: where `[^\n\r]*?(?=%%)|[^\n\r]*` stops.
-    private func valueEnd(_ p: Int) -> Int {
-        var i = p
-        while i < n && text[i] != ch("\n") && text[i] != ch("\r") {
-            if text[i] == ch("%") && i + 1 < n && text[i + 1] == ch("%") { return i }
-            i += 1
-        }
-        return i
-    }
-
-    /// TITLE after its word at `p`: `[\t ]` and the line to a `%%` or its end, or nothing.
-    private func titleEnd(_ p: Int) -> Int {
-        if p < n && (text[p] == ch(" ") || text[p] == ch("\t")) { return valueEnd(p + 1) }
-        return p
-    }
-
-    /// ACC_TITLE at `p` (after the spaces before it), `accTitle[\t ]*:` and the line to a `%%` or its end.
-    private func accTitleEnd(_ p: Int) -> Int {
-        if !MermaidSource.startsWith(text, RadarParser.accTitleWord, p) { return -1 }
-        var i = p + RadarParser.accTitleWord.utf16.count
-        while i < n && (text[i] == ch(" ") || text[i] == ch("\t")) { i += 1 }
-        if i >= n || text[i] != ch(":") { return -1 }
-        return valueEnd(i + 1)
-    }
-
-    /// ACC_DESCR at `p`: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`.
-    private func accDescrEnd(_ p: Int) -> Int {
-        if !MermaidSource.startsWith(text, RadarParser.accDescrWord, p) { return -1 }
-        var i = p + RadarParser.accDescrWord.utf16.count
-        while i < n && (text[i] == ch(" ") || text[i] == ch("\t")) { i += 1 }
-        if i < n && text[i] == ch(":") { return valueEnd(i + 1) }
-        i = MermaidLexing.skipSpaces(text, p + RadarParser.accDescrWord.utf16.count)
-        if i >= n || text[i] != ch("{") { return -1 }
-        if lastBrace <= i {
-            failure = RadarParser.unclosedDescription
-            return -1
-        }
-        var k = i + 1
-        while k < n && text[k] != ch("}") { k += 1 }
-        return k + 1
-    }
-
-    /// STRING, `"([^"\\]|\\.)*"|'([^'\\]|\\.)*'`.
-    private func stringEnd(_ p: Int) -> Int {
-        let q = at(p)
-        let slot = q == ch("\"") ? 0 : 1
-        if p > stringFailFrom[slot] && p < stringFailAt[slot] {
-            failure = slot == 0 ? RadarParser.unclosedDouble : RadarParser.unclosedSingle
-            return -1
-        }
-        var i = p + 1
-        while i < n {
-            let c = text[i]
-            if c == q { return i + 1 }
-            if c == ch("\\") {
-                if i + 1 >= n || CharClasses.isDotLineEnd(text[i + 1]) { break }
-                i += 2
-                continue
-            }
-            i += 1
-        }
-        stringFailFrom[slot] = p
-        stringFailAt[slot] = i
-        failure = slot == 0 ? RadarParser.unclosedDouble : RadarParser.unclosedSingle
-        return -1
-    }
-
-    /// The hidden YAML rule, `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`.
-    private func yamlEnd(_ p: Int) -> Int {
-        let open = yamlOpenEnd(p)
-        if open < 0 { return -1 }
-        if yamlNoCloseFrom < 0 || open < yamlNoCloseFrom {
-            var c = open
-            while c < n {
-                if text[c] == ch("\n") && MermaidSource.startsWith(text, "---", c + 1) {
-                    let e = fenceEnd(c + 4)
-                    if e >= 0 { return e }
-                }
-                c += 1
-            }
-            yamlNoCloseFrom = open
-        }
-        if MermaidSource.startsWith(text, "---", open) { return fenceEnd(open + 3) }
-        return -1
-    }
-
-    private func yamlOpenEnd(_ p: Int) -> Int {
-        if !MermaidSource.startsWith(text, "---", p) { return -1 }
-        var i = p + 3
-        while i < n && (text[i] == ch(" ") || text[i] == ch("\t")) { i += 1 }
-        if i < n && text[i] == ch("\r") { i += 1 }
-        if i >= n || text[i] != ch("\n") { return -1 }
-        return i + 1
-    }
-
-    private func fenceEnd(_ p: Int) -> Int {
-        if p >= n { return p }
-        if text[p] == ch("\n") { return p + 1 }
-        if text[p] == ch("\r") && p + 1 < n && text[p + 1] == ch("\n") { return p + 2 }
-        return CharClasses.isJsSpace(text[p]) ? p : -1
-    }
-
-    /// The hidden DIRECTIVE rule at a `%%{`: `%%{[\S\s]*?}%%(?:\r?\n|(?!\S))`.
-    private func directiveEnd(_ p: Int) -> Int {
-        let from = p + 3
-        if directiveNoCloseFrom >= 0 && from >= directiveNoCloseFrom { return -1 }
-        var r = from
-        while r + 3 <= n {
-            if MermaidSource.startsWith(text, "}%%", r) {
-                let e = fenceEnd(r + 3)
-                if e >= 0 { return e }
-            }
-            r += 1
-        }
-        directiveNoCloseFrom = from
-        return -1
     }
 
     /// `Missing entry for axis X`: a curve written with axis names lacks one.
@@ -923,17 +763,8 @@ final class RadarParser {
     private static let error = 25
     private static let hidden = 26
 
-    private static let plain = 0
-    private static let unclosedDouble = 1
-    private static let unclosedSingle = 2
-    private static let unclosedDescription = 3
-
     private static let keywords: [[UInt16]] = ["showLegend", "graticule", "curve", "ticks", "axis", "max", "min"].map { Array($0.utf16) }
     private static let keywordKinds = [showLegend, graticuleKey, curve, ticks, axis, maxKey, minKey]
-
-    private static let titleWord = "title"
-    private static let accTitleWord = "accTitle"
-    private static let accDescrWord = "accDescr"
 }
 
 /// The `radar:` settings Mermaid's renderer reads (`config.schema.yaml`, RadarDiagramConfig): numbers.

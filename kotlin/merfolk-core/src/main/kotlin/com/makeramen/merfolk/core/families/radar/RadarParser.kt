@@ -38,23 +38,17 @@ internal class RadarParser(private val ctx: ParseContext) {
     private val text: String = enc.text
     private val n = text.length
 
+    // The common terminals, reading the encoded text: the virtual line break as an index of it. An
+    // `accDescr {` with no `}` yet does not hold back what follows it here.
+    private val t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline), holdAtOpenDescription = false)
+
     // The current token.
     private var kind = EOF
     private var tokStart = 0
     private var tokEnd = 0
     private var pos = 0
     private var prevEnd = 0
-    private var errorWhy = PLAIN
-
-    // Failed look-ahead searches: from these positions on, the search cannot succeed.
-    private var stringFailFrom = intArrayOf(-1, -1)
-    private var stringFailAt = intArrayOf(-1, -1)
-    private val lastBrace: Int = text.lastIndexOf('}')
-    private var yamlNoCloseFrom = -1
-    private var directiveNoCloseFrom = -1
-
-    /** Where a `%%{` that is not (yet) a directive, or an opening `---` line with no closing one, starts, or -1. */
-    private var heldFrom = -1
+    private var errorWhy = LangiumTerminals.PLAIN
 
     /** Where the last line break of the source itself (not the virtual one) is, or -1. */
     private val lastSourceNewline: Int
@@ -112,7 +106,7 @@ internal class RadarParser(private val ctx: ParseContext) {
                 }
             }
         }
-        ctx.holdFrom(heldFrom)
+        ctx.holdFrom(t.heldFrom)
         if (ctx.rejected) return ctx.result(null)
         val curves = curves() ?: return ctx.result(null)
         if (ctx.rejected) return ctx.result(null)
@@ -435,7 +429,7 @@ internal class RadarParser(private val ctx: ParseContext) {
         var oe = if (e > s) enc.end(s, e) else os
         if (kind == NEWLINE) oe = enc.end(tokStart, tokEnd)
         oe = minOf(maxOf(os, oe), ctx.virtualNewline)
-        val complete = !cutShort && oe <= lastSourceNewline + 1 && lastSourceNewline >= os && (heldFrom < 0 || oe <= enc.start(heldFrom))
+        val complete = !cutShort && oe <= lastSourceNewline + 1 && lastSourceNewline >= os && (t.heldFrom < 0 || oe <= enc.start(t.heldFrom))
         ctx.addStatement(os, maxOf(os, oe), statementKind, complete)
     }
 
@@ -446,9 +440,10 @@ internal class RadarParser(private val ctx: ParseContext) {
         val e = maxOf(s, minOf(enc.end(tokStart, tokEnd), ctx.virtualNewline))
         if (kind == ERROR) {
             when (errorWhy) {
-                UNCLOSED_DOUBLE -> ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with '\"'", s, s + 1)
-                UNCLOSED_SINGLE -> ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with \"'\"", s, s + 1)
-                UNCLOSED_DESCRIPTION -> ctx.problem(DiagnosticCode.UNTERMINATED, "An accessibility description is not closed with '}'", s, e)
+                LangiumTerminals.UNCLOSED_DOUBLE -> ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with '\"'", s, s + 1)
+                LangiumTerminals.UNCLOSED_SINGLE -> ctx.problem(DiagnosticCode.UNTERMINATED, "A quoted text is not closed with \"'\"", s, s + 1)
+                LangiumTerminals.UNCLOSED_DESCRIPTION ->
+                    ctx.problem(DiagnosticCode.UNTERMINATED, "An accessibility description is not closed with '}'", s, e)
                 else -> ctx.problem(DiagnosticCode.UNRECOGNIZED_TEXT, "Unrecognized text ${describe()}", s, e)
             }
             return
@@ -464,7 +459,7 @@ internal class RadarParser(private val ctx: ParseContext) {
     private fun skip(s: Int) {
         if (ctx.stopped) return
         // A statement the end of the input cut short (an open brace, a comma at the end) may still be mended.
-        val cutShort = kind == EOF || (kind == ERROR && errorWhy != PLAIN)
+        val cutShort = kind == EOF || (kind == ERROR && errorWhy != LangiumTerminals.PLAIN)
         while (kind != NEWLINE && kind != EOF) advance()
         addStatement(s, prevEnd, StatementKind.SKIPPED, cutShort)
         if (kind == NEWLINE) advance()
@@ -514,18 +509,19 @@ internal class RadarParser(private val ctx: ParseContext) {
     }
 
     /** TITLE's value (`title([\t ][^\n\r]*|)`): trimmed, runs of two or more tabs and spaces as one space. */
-    private fun titleValue(s: Int, e: Int): String = ClassEntityText.decode(LangiumTerminals.single(text.substring(after(s, TITLE_WORD), e)))
+    private fun titleValue(s: Int, e: Int): String =
+        ClassEntityText.decode(LangiumTerminals.single(text.substring(after(s, LangiumTerminals.TITLE_WORD), e)))
 
     /** ACC_TITLE's value (`accTitle[\t ]*:([^\n\r]*)`), as [titleValue]. */
     private fun accTitleValue(s: Int, e: Int): String {
-        var i = after(s, ACC_TITLE_WORD)
+        var i = after(s, LangiumTerminals.ACC_TITLE_WORD)
         while (text[i] != ':') i++
         return ClassEntityText.decode(LangiumTerminals.single(text.substring(i + 1, e)))
     }
 
     /** ACC_DESCR's value: a line as [titleValue]; a block with Langium's line clean-ups. */
     private fun accDescrValue(s: Int, e: Int): String {
-        var i = after(s, ACC_DESCR_WORD)
+        var i = after(s, LangiumTerminals.ACC_DESCR_WORD)
         while (text[i] == ' ' || text[i] == '\t') i++
         if (text[i] == ':') return ClassEntityText.decode(LangiumTerminals.single(text.substring(i + 1, e)))
         while (text[i] != '{') i++
@@ -544,23 +540,23 @@ internal class RadarParser(private val ctx: ParseContext) {
                 tokEnd = n
                 return
             }
-            val e = match(pos)
-            if (e >= 0) {
+            val m = match(pos)
+            if (m.matched) {
                 if (matched == HIDDEN) {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             val s = pos
-            errorWhy = failure
+            errorWhy = m.failure
             var p = pos + 1
-            while (p < n && match(p) < 0) p++
+            while (p < n && !match(p).matched) p++
             kind = ERROR
             tokStart = s
             tokEnd = p
@@ -572,23 +568,23 @@ internal class RadarParser(private val ctx: ParseContext) {
     /** What [match] matched: a token kind or [HIDDEN]. */
     private var matched = EOF
 
-    /** Why [match] failed at its position: [PLAIN], or the construct that is not closed. */
-    private var failure = PLAIN
-
-    /** The end of the first token type that matches at [p] (its kind in [matched]), or -1. */
-    private fun match(p: Int): Int {
-        failure = PLAIN
+    /**
+     * The end of the first token type that matches at [p] (its kind in [matched]), or why none does:
+     * the reason of the last matcher tried that gave one (LangiumTerminals' rule).
+     */
+    private fun match(p: Int): TerminalMatch {
+        var failed = TerminalMatch.NO_MATCH
         val c = text[p]
         if (c == 'r' && MermaidSource.startsWith(text, "radar-beta:", p)) {
             matched = RADAR_COLON
-            return p + 11
+            return TerminalMatch(p + 11)
         }
         if (c == 'r' && MermaidSource.startsWith(text, "radar-beta", p)) {
             val e = p + 10
             if (e >= n || MermaidSource.startsWith(text, "%%", e) || CharClasses.isJsSpace(text[e])) {
-                if (idEnd(p) <= e) {
+                if (t.idEnd(p) <= e) {
                     matched = RADAR
-                    return e
+                    return TerminalMatch(e)
                 }
             }
         }
@@ -596,13 +592,13 @@ internal class RadarParser(private val ctx: ParseContext) {
             val w = KEYWORDS[k]
             if (c == w[0] && MermaidSource.startsWith(text, w, p)) {
                 val e = p + w.length
-                val alt = idEnd(p)
+                val alt = t.idEnd(p)
                 if (alt > e) {
                     matched = ID
-                    return alt
+                    return TerminalMatch(alt)
                 }
                 matched = KEYWORD_KINDS[k]
-                return e
+                return TerminalMatch(e)
             }
         }
         when (c) {
@@ -615,113 +611,92 @@ internal class RadarParser(private val ctx: ParseContext) {
         }
         if (MermaidSource.startsWith(text, "circle", p)) {
             matched = GRATICULE
-            return p + 6
+            return TerminalMatch(p + 6)
         }
         if (MermaidSource.startsWith(text, "polygon", p)) {
             matched = GRATICULE
-            return p + 7
+            return TerminalMatch(p + 7)
         }
         if (MermaidSource.startsWith(text, "true", p)) {
             matched = BOOLEAN
-            return p + 4
+            return TerminalMatch(p + 4)
         }
         if (MermaidSource.startsWith(text, "false", p)) {
             matched = BOOLEAN
-            return p + 5
+            return TerminalMatch(p + 5)
         }
         if (c == 'a' || c == 't' || c == ' ' || c == '\t') {
             var w = p
             while (w < n && (text[w] == ' ' || text[w] == '\t')) w++
-            var e = accDescrEnd(w)
-            if (e >= 0) {
+            val d = t.accDescrEnd(w)
+            if (d.matched) {
                 matched = ACC_DESCR
-                return e
+                return d
             }
-            e = accTitleEnd(w)
+            failed = d
+            var e = t.accTitleEnd(w)
             if (e >= 0) {
                 matched = ACC_TITLE
-                return e
+                return TerminalMatch(e)
             }
-            if (MermaidSource.startsWith(text, TITLE_WORD, w)) {
+            e = t.titleEnd(w)
+            if (e >= 0) {
                 matched = TITLE
-                return titleEnd(w + TITLE_WORD.length)
+                return TerminalMatch(e)
             }
         }
         if (CharClasses.isDigit(c)) {
             val e = numberEnd(p)
             if (e >= 0) {
                 matched = NUMBER
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == '"' || c == '\'') {
-            val e = stringEnd(p)
-            if (e >= 0) {
+            val e = t.stringEnd(p)
+            if (e.matched) {
                 matched = STRING
                 return e
             }
+            failed = e
         }
         if (CharClasses.isWord(c)) {
             matched = ID
-            return idEnd(p)
+            return TerminalMatch(t.idEnd(p))
         }
-        if (c == '\n') {
-            matched = NEWLINE
-            return p + 1
-        }
-        if (c == '\r' && p + 1 < n && text[p + 1] == '\n') {
-            matched = NEWLINE
-            return p + 2
+        if (c == '\n' || c == '\r') {
+            val e = t.newlineEnd(p)
+            if (e >= 0) {
+                matched = NEWLINE
+                return TerminalMatch(e)
+            }
         }
         if (c == ' ' || c == '\t') {
-            var e = p + 1
-            while (e < n && (text[e] == ' ' || text[e] == '\t')) e++
             matched = HIDDEN
-            return e
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if (c == '-') {
-            val e = yamlEnd(p)
+            val e = t.yamlEnd(p)
             if (e >= 0) {
                 matched = HIDDEN
-                return e
+                return TerminalMatch(e)
             }
-            if (heldFrom < 0 && enc.start(p) < ctx.virtualNewline && yamlOpenEnd(p) >= 0) heldFrom = p
         }
-        if (c == '%' && MermaidSource.startsWith(text, "%%", p)) {
-            if (p + 2 < n && text[p + 2] == '{') {
-                val e = directiveEnd(p)
-                if (e >= 0) {
-                    matched = HIDDEN
-                    return e
-                }
-                if (heldFrom < 0 && enc.start(p) < ctx.virtualNewline) heldFrom = p
+        if (c == '%') {
+            val e = t.commentEnd(p)
+            if (e >= 0) {
+                matched = HIDDEN
+                return TerminalMatch(e)
             }
-            matched = HIDDEN
-            return lineEndFrom(p + 2)
         }
-        if (failure == PLAIN && c == 'a' && MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) {
-            // `accDescr` with nothing but white space after it: a `{` may still come.
-            if (MermaidLexing.skipSpaces(text, p + ACC_DESCR_WORD.length) >= ctx.virtualNewline) failure = UNCLOSED_DESCRIPTION
-        }
-        return -1
+        return failed
     }
 
-    private fun single(k: Int, p: Int): Int {
+    private fun single(k: Int, p: Int): TerminalMatch {
         matched = k
-        return p + 1
+        return TerminalMatch(p + 1)
     }
 
-    /** ID, `[\w]([-\w]*\w)?`, at [p]: its end (a run of word characters and dashes, back to its last word character), or -1. */
-    private fun idEnd(p: Int): Int {
-        if (p >= n || !CharClasses.isWord(text[p])) return -1
-        var q = p + 1
-        var last = p
-        while (q < n && (CharClasses.isWord(text[q]) || text[q] == '-')) {
-            if (text[q] != '-') last = q
-            q++
-        }
-        return last + 1
-    }
 
     /**
      * NUMBER, `[0-9]+\.[0-9]+(?!\.)|0|[1-9][0-9]*(?!\.)`, with a regular expression's backtracking: a
@@ -745,130 +720,6 @@ internal class RadarParser(private val ctx: ParseContext) {
         var i = from
         while (i < n && text[i] in '0'..'9') i++
         return i
-    }
-
-    private fun lineEndFrom(p: Int): Int {
-        var i = p
-        while (i < n && text[i] != '\n' && text[i] != '\r') i++
-        return i
-    }
-
-    /** The first `%%` from [p] on its line, or the line's end: where `[^\n\r]*?(?=%%)|[^\n\r]*` stops. */
-    private fun valueEnd(p: Int): Int {
-        var i = p
-        while (i < n && text[i] != '\n' && text[i] != '\r') {
-            if (text[i] == '%' && i + 1 < n && text[i + 1] == '%') return i
-            i++
-        }
-        return i
-    }
-
-    /** TITLE after its word at [p]: `[\t ]` and the line to a `%%` or its end, or nothing. */
-    private fun titleEnd(p: Int): Int {
-        if (p < n && (text[p] == ' ' || text[p] == '\t')) return valueEnd(p + 1)
-        return p
-    }
-
-    /** ACC_TITLE at [p] (after the spaces before it), `accTitle[\t ]*:` and the line to a `%%` or its end. */
-    private fun accTitleEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, ACC_TITLE_WORD, p)) return -1
-        var i = p + ACC_TITLE_WORD.length
-        while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i >= n || text[i] != ':') return -1
-        return valueEnd(i + 1)
-    }
-
-    /** ACC_DESCR at [p]: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. */
-    private fun accDescrEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) return -1
-        var i = p + ACC_DESCR_WORD.length
-        while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i < n && text[i] == ':') return valueEnd(i + 1)
-        i = MermaidLexing.skipSpaces(text, p + ACC_DESCR_WORD.length)
-        if (i >= n || text[i] != '{') return -1
-        if (lastBrace <= i) {
-            failure = UNCLOSED_DESCRIPTION
-            return -1
-        }
-        return text.indexOf('}', i + 1) + 1
-    }
-
-    /** STRING, `"([^"\\]|\\.)*"|'([^'\\]|\\.)*'`. */
-    private fun stringEnd(p: Int): Int {
-        val q = text[p]
-        val slot = if (q == '"') 0 else 1
-        if (p > stringFailFrom[slot] && p < stringFailAt[slot]) {
-            failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-            return -1
-        }
-        var i = p + 1
-        while (i < n) {
-            val c = text[i]
-            if (c == q) return i + 1
-            if (c == '\\') {
-                if (i + 1 >= n || CharClasses.isDotLineEnd(text[i + 1])) break
-                i += 2
-                continue
-            }
-            i++
-        }
-        stringFailFrom[slot] = p
-        stringFailAt[slot] = i
-        failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-        return -1
-    }
-
-    /** The hidden YAML rule, `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`. */
-    private fun yamlEnd(p: Int): Int {
-        val open = yamlOpenEnd(p)
-        if (open < 0) return -1
-        if (yamlNoCloseFrom < 0 || open < yamlNoCloseFrom) {
-            var c = open
-            while (true) {
-                c = text.indexOf('\n', c)
-                if (c < 0) break
-                if (MermaidSource.startsWith(text, "---", c + 1)) {
-                    val e = fenceEnd(c + 4)
-                    if (e >= 0) return e
-                }
-                c++
-            }
-            yamlNoCloseFrom = open
-        }
-        if (MermaidSource.startsWith(text, "---", open)) return fenceEnd(open + 3)
-        return -1
-    }
-
-    private fun yamlOpenEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, "---", p)) return -1
-        var i = p + 3
-        while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i < n && text[i] == '\r') i++
-        if (i >= n || text[i] != '\n') return -1
-        return i + 1
-    }
-
-    private fun fenceEnd(p: Int): Int {
-        if (p >= n) return p
-        if (text[p] == '\n') return p + 1
-        if (text[p] == '\r' && p + 1 < n && text[p + 1] == '\n') return p + 2
-        return if (CharClasses.isJsSpace(text[p])) p else -1
-    }
-
-    /** The hidden DIRECTIVE rule at a `%%{`: `%%{[\S\s]*?}%%(?:\r?\n|(?!\S))`. */
-    private fun directiveEnd(p: Int): Int {
-        val from = p + 3
-        if (directiveNoCloseFrom >= 0 && from >= directiveNoCloseFrom) return -1
-        var r = from
-        while (true) {
-            r = text.indexOf("}%%", r)
-            if (r < 0) break
-            val e = fenceEnd(r + 3)
-            if (e >= 0) return e
-            r++
-        }
-        directiveNoCloseFrom = from
-        return -1
     }
 
     internal companion object {
@@ -908,17 +759,8 @@ internal class RadarParser(private val ctx: ParseContext) {
         private const val ERROR = 25
         private const val HIDDEN = 26
 
-        private const val PLAIN = 0
-        private const val UNCLOSED_DOUBLE = 1
-        private const val UNCLOSED_SINGLE = 2
-        private const val UNCLOSED_DESCRIPTION = 3
-
         private val KEYWORDS = arrayOf("showLegend", "graticule", "curve", "ticks", "axis", "max", "min")
         private val KEYWORD_KINDS = intArrayOf(SHOW_LEGEND, GRATICULE_KEY, CURVE, TICKS, AXIS, MAX, MIN)
-
-        private const val TITLE_WORD = "title"
-        private const val ACC_TITLE_WORD = "accTitle"
-        private const val ACC_DESCR_WORD = "accDescr"
     }
 }
 

@@ -417,12 +417,41 @@ For streaming, a text that is not yet complete stays "incomplete", not an error,
 
 ## 8. Plan, ranked
 
+**Where it stands (2026-11-30T06:51-08:00).**
+
+Built and on main: plan items 1 to 5 and 10, as designed in [the view API before 1.0](../design/2026-11-29-view-api-before-1-0.md) and [validation](../design/2026-11-29-validation.md).
+- **Validation**:
+  - `validate()`, JSON and text forms, and hints, in both cores (`a239465a4` to `6128f2746`);
+  - errors where Mermaid rejects (`dab6030a8`), and the `;` hint (`79b087e5a`);
+  - `merfolk check` as a jar and as a Swift executable.
+- **The shared values in the cores**: steps 1 and 2, `dd703f445` to `5452dab4c`.
+- **The gesture value**:
+  - one value with `gestures` and `doubleTap` (`5f9f5de6b`, `3272c2d39`);
+  - two-finger pan (`8b4271fbc`, `024fa4fdb`);
+  - the contain fit and `VIEWER` (`4bc179914`, `a1ba09860`).
+- **SwiftUI's `.mermaidMaxHeight`** (`689d3fc87`). It is opt-in, not a default: section 3.4 of the design says why.
+- **Showing a given diagram and viewport snapshots on Kotlin**: `c9d6936c0`, `d3430090f`.
+- **Taps on empty space and long press**: `685270faa`, `06ce6548a`.
+- **The full-screen viewers** in all four UI modules, and "tap to open full screen" in both demos: `5ba0d8a81` to `fc48acdee`.
+- **The hosting setups**:
+  - kept as device and UI tests (`29a18d07a`, `b68b3198d`, `7bc920781`);
+  - `MermaidView` in a `LazyColumn` fixed (`fc8f2e13e`);
+  - `Mermaid()` in a `RecyclerView` fixed (`73b1a69da`);
+  - the hosting-controller row recipe (`ddd2c5c42`).
+- **Bugs found while building**:
+  - Compose's taps ignored the touch slop, so a swipe was a tap and two swipes a double-tap zoom (with `8b4271fbc`);
+  - the Android render loop wrote Compose state off the main thread under the unconfined test rule (`6e39f5b04`);
+  - three tests passed only in a given order.
+- **Stale docs**: fixed along the way.
+
+Not started: items 6 (the fence splitter in the library), 7 (styling), 8's `repair()`, the prompt guide and publishing to Maven Central, and 9 (list defaults). The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions, are still to do.
+
 **Bugs found by this review, fixed now (not API changes)**
 
 - iOS: a `MermaidUIView` sized to zero and back goes blank and stops panning. This hits every `UITableView`. Fixed in `2dcd46219`.
 - iOS: the table recipe in `docs/ios.md` makes UIKit assert and the table jump. Fixed in `682c0cc98`.
 - SwiftUI: a per-row viewport state is lost on reuse. Fixed in `20b8cdb39`.
-- Android: `MermaidView` in an `AndroidView` in a `LazyColumn` keeps the placeholder's height. The cause needs confirming on a device.
+- Android: `MermaidView` in an `AndroidView` in a `LazyColumn` keeps the placeholder's height. Confirmed on a device and fixed in `fc8f2e13e`.
 - The recipes' fence splitter splits out a mermaid fence nested inside another fence.
 - Stale docs (section 7).
 
@@ -465,3 +494,4 @@ The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, record
 - 2026-11-30T00:30-08:00: the iOS hosting checks of section 1.2 (row heights, streaming, reuse, scrolling, panning and pinching in hosts A, B and C) are now demo UI tests, `MerfolkDemoHostUITests`; table host B follows docs/ios.md's current recipe.
 - 2026-11-30T02:25-08:00: host C also needs `host.view.invalidateIntrinsicContentSize()` each time `rootView` is set. The hosting view reports the new content's size at once but tells Auto Layout only at its next layout, after the table has measured the cell, so a reused cell was measured at the previous row's height and sized again on screen; in about one run in three, the UI test's flings to the bottom then came to rest short of the last row. Now in docs/ios.md.
 - 2026-11-30T04:20-08:00: the Android hosting checks of section 1.2 are demo tests for both hosts, `AndroidViewInLazyColumnTest` (A) and `ComposeViewInRecyclerViewTest` (B), measured on the Pixel 10 Pro emulator. A's wrong row heights: the cause confirmed (the request stopped at an AndroidView measured but not laid out) and fixed in `MermaidView`, 0 of 253 row checks wrong. B: everything passes but the predicted one, a zoomed vertical drag scrolled the `RecyclerView`; fixed in `Mermaid()`. What a host writes for each is in kotlin/merfolk-android/README.md.
+- 2026-11-30T06:51-08:00: section 8 says where the plan stands: items 1 to 5 and 10 built, with the bugs found while building; items 6, 7, 9 and part of 8 not started.

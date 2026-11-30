@@ -436,8 +436,15 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
   pinch range, [min(fit, base), max(`maxScale`, base)]; unless the gestures are `PAN_AND_ZOOM` the
   range is just the base zoom, so it does nothing. `resetZoom` always returns to the initial fit.
-- **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
-  animation, once it is; the later of the two asks wins. New content drops what is waiting (a
+- **Before the diagram is laid out**, a zoom and a restore wait and are applied, without
+  animation, once it is, with the outcome the same calls give on a laid-out view (decided
+  2026-11-30): a restore replaces whatever waits, as it sets the scale and the centre both; a zoom
+  replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre, as a zoom
+  goes about the centre. So `restoring = saved` and then a zoom from a `LaunchedEffect` (or
+  `.onAppear`) show the saved centre at the new zoom, attached or not. All four views keep it by
+  this one rule (Compose's state, the View's, iOS's `DeferredViewport`), and so do Compose's and
+  SwiftUI's states with no view attached; a SwiftUI view that goes before its diagram came hands
+  what waits in it to the next view of the same content. New content drops what is waiting (a
   source that does not continue the last, another given diagram), except a fresh view's first
   content: so set a viewer's diagram, then restore. A NaN zoom does nothing (an infinite one
   clamps to the largest).
@@ -448,8 +455,9 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   back before the first gesture): the view can still change size after the first layout. A restore
   that lands on the initial fit leaves the view untransformed. With `PAN` the restored scale is
   clamped to the base zoom and the centre is put back; with `NONE`, where no touch moves the
-  diagram, a restore is dropped. A zoom still waiting for the first layout is not saved (it has no
-  centre yet). A saved scale that is not above 0, or a centre that
+  diagram, a restore is dropped. A zoom waiting for the first layout is saved (and read back from
+  the snapshot) only as the scale of a restore waiting with it: alone it has no centre. A saved
+  scale that is not above 0, or a centre that
   is not finite (a corrupt Bundle, a hand-built or decoded snapshot), is dropped.
 - **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom`, a new
   source, a new `fit`, or narrower `gestures` (`PAN_AND_ZOOM` to `PAN` or `NONE`, `PAN` to `NONE`):
@@ -464,7 +472,10 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 - **When it is reported.** Compose's state is snapshot state, updated on every frame of a gesture
   (read it in a lambda or `derivedStateOf` to recompose less). SwiftUI's state is published when
   the diagram settles (as `onMermaidViewportChange`), never during a gesture, so a host view that
-  shows it is not redrawn on every frame.
+  shows it is not redrawn on every frame; it is nil while no diagram is on screen. The View's and
+  UIKit's `onViewportChange` and the SwiftUI state report new content's first settle even where it
+  rests as the last content did, so a reused row's new message, or a state newly given the view,
+  hears of it.
 - **Moving the holder.** A hoisted Compose state outlives its `Mermaid()`: a row that leaves a
   `LazyColumn` and comes back keeps its zoom, and so does a rotation while no `Mermaid()` shows
   the state (its zoom waits as a restore, and is saved as one). The SwiftUI state does the same for

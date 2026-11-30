@@ -8,7 +8,8 @@
   - items 1 to 6 of section 2: the render loops' pending and applied types, the parse's "held" flag behind the streaming shortcut, `FlipPolicy` (every family follows the flowchart's rule), the Class parser's `Phase`, the Android `Gesture`, the C4 parser's frames;
   - the dead state in section 3, apart from `openDepth` and Sequence's `blockDepth`, which are kept because computing them each time is quadratic on hostile input.
 
-  Still open: iOS deferred restore and zoom, the Android palette cache read from two threads, the Compose same-frame gesture difference, and section 2 items 7 to 9.
+  Still open: the Android palette cache read from two threads, the Compose same-frame gesture difference, and section 2 items 7 to 9.
+  Fixed 2026-11-30T11:48-08:00: iOS deferred restore and zoom, with Compose's state, which had the same one-slot flaw. One rule on all four views and in both states (a restore replaces what waits; a waiting restore takes a later zoom's scale), the SwiftUI state carries a zoom still waiting in a view that goes, and `lastReported` is reset for new content and a nil viewport is published (see the pan and zoom design's revision of that time).
 - **What counts**: behaviour whose states and transitions exist but are not modelled by one named type. That means several booleans, nullables or counters that together encode a mode; Int "phase" constants; call-order rules; latches; out-parameters held in fields. Lexer condition stacks ported from jison are listed as already explicit.
 
 ## Verdict

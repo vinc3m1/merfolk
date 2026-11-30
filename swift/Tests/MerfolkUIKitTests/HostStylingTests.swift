@@ -65,6 +65,8 @@ struct HostStylingTests {
     }
 
     @MainActor @Test func theViewFollowsIncreaseContrast() {
+        // Trait overrides are iOS 17's; the package supports iOS 16, and Xcode 26.6 (CI) says so.
+        guard #available(iOS 17.0, *) else { return }
         let view = MermaidUIView(frame: CGRect(x: 0, y: 0, width: 320, height: 200))
         #expect(!view.isHighContrast)
         view.traitOverrides.accessibilityContrast = .high

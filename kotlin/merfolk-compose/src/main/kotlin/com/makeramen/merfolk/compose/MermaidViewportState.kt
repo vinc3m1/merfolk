@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidRenderLoop
 import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -45,12 +46,16 @@ public fun rememberMermaidViewportState(): MermaidViewportState =
  * every frame of a gesture, so reading them in composition recomposes that often; read them in a
  * lambda (`derivedStateOf`, `snapshotFlow`, a draw block) to do less. One state belongs to one
  * `Mermaid()` at a time. Main thread only.
+ *
+ * To hand the zoom to another `Mermaid()` (a full-screen viewer, a row shown again), read [snapshot]
+ * and pass it to the other's state: `MermaidViewportState(restoring = snapshot)` or [restore].
+ *
+ * @param restoring a [snapshot] to put back once the diagram is laid out, clamped; null (the
+ *   default), or one whose scale is not above 0 or whose centre is not finite, starts at the initial fit.
  */
 @Stable
 @MainThread
-public class MermaidViewportState private constructor(restored: Pending?) {
-    /** A state at the initial fit. */
-    public constructor() : this(null)
+public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
 
     /** Zoom relative to the diagram's natural size: 1 draws one diagram point per dp. 1 until the first layout. */
     public var scale: Double by mutableDoubleStateOf(1.0)
@@ -81,6 +86,38 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         stopZoomAnimation()
         viewport.reset()
         changed()
+    }
+
+    /**
+     * The zoom to keep when the diagram goes away (a viewer closed, a row scrolled off): the scale and
+     * the diagram point at the centre of the view. Null at the initial fit and before the diagram is
+     * laid out, unless a restore is waiting for it (then that one). Not snapshot state: read it when
+     * it is needed, as the viewer closes.
+     */
+    public val snapshot: MermaidViewportSnapshot?
+        get() = when (val waiting = pending) {
+            is Pending.Restore -> waiting.snapshot
+            is Pending.Zoom -> null
+            null -> if (laidOut) current() else null
+        }
+
+    /**
+     * Puts a [snapshot] back, clamped to the zoom range and the edges: now if the diagram is laid
+     * out, else once it is (a new source or diagram drops it). Until the next gesture or call, a new
+     * size puts it back again. With pan only (`MermaidGestures.PAN`) the zoom stays at the initial fit
+     * and only the centre is put back; with no gestures (`MermaidGestures.NONE`), or for a snapshot
+     * whose scale is not above 0 or whose centre is not finite, nothing happens. No re-layout.
+     */
+    public fun restore(snapshot: MermaidViewportSnapshot) {
+        if (!snapshot.isValid) return
+        stopZoomAnimation()
+        pending = Pending.Restore(snapshot)
+        val zoom = lastZoom
+        if (!laidOut || zoom == null) return
+        if (applyPending(zoom)) {
+            version++
+            refresh()
+        }
     }
 
     /**
@@ -138,7 +175,10 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     private var zoomJob: Job? = null
     private var laidOut = false
-    private var pending: Pending? = restored
+    private var pending: Pending? = restoring?.takeIf { it.isValid }?.let { Pending.Restore(it) }
+
+    /** The gesture settings of the last [sync], for a [restore] once the diagram is laid out. */
+    private var lastZoom: MermaidZoom? = null
 
     /**
      * The transform last restored, until the next move: until then every change of size or diagram
@@ -147,12 +187,14 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     private var restoredTo: Pending.Restore? = null
     private var lastSource: String? = null
     private var lastContentId: Any? = null
+    private var lastDiagram: MermaidDiagram? = null
 
     /**
      * Brings the transform up to date with [diagram], the size and the options. Called from measure
      * and draw, so it never bumps [version]: they already show the result.
      */
     internal fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
+        lastZoom = zoom
         var moved = viewport.update(diagram, density, width, height, fontSize, zoom)
         // A new fit or narrower gestures went back to the initial fit: the restore is over too.
         if (!viewport.isUserTransformed) restoredTo = null
@@ -186,13 +228,25 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     }
 
     /**
+     * Mermaid(state) shows [diagram]: one from other content resets the transform. That is another
+     * diagram object, unless both come from the same source's stream (as a streamed reply grows); a
+     * headless render's diagrams have no stream, so each is its own content.
+     */
+    internal fun onDiagram(diagram: MermaidDiagram) {
+        val last = lastDiagram
+        lastDiagram = diagram
+        if (last == null || last === diagram) return
+        if (diagram.lineage == 0L || diagram.lineage != last.lineage) resetZoom()
+    }
+
+    /**
      * The diagram left the screen: calls wait for the next layout. The transform is kept as a
      * restore waiting for that layout, so it is also saved while no `Mermaid()` shows this state
      * (a hoisted state whose row scrolled off, a tab not shown), as SwiftUI's state keeps it.
      */
     internal fun detach() {
         stopZoomAnimation()
-        if (laidOut && pending == null) pending = current()
+        if (laidOut && pending == null) pending = current()?.let { Pending.Restore(it) }
         laidOut = false
         restoredTo = null
         animationScope = null
@@ -221,8 +275,8 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     }
 
     /**
-     * Applies a saved transform or an early [zoomTo] once there is a layout: a restore where a touch
-     * can move the diagram, a zoom where it can zoom. True when it moved.
+     * Applies a restore or an early [zoomTo] once there is a layout: a restore where a touch can move
+     * the diagram, a zoom where it can zoom. True when it moved.
      */
     private fun applyPending(zoom: MermaidZoom): Boolean {
         val p = pending ?: return false
@@ -240,9 +294,9 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     /** [p]'s zoom, clamped, with its centre point at the centre of the view, clamped. True when it moved. */
     private fun place(p: Pending.Restore): Boolean {
-        val zoomed = viewport.zoomTo(p.scale, 0.0, 0.0)
+        val zoomed = viewport.zoomTo(p.snapshot.scale, 0.0, 0.0)
         val s = viewport.scale
-        val panned = viewport.panTo(width / 2.0 - p.centreX * s, height / 2.0 - p.centreY * s)
+        val panned = viewport.panTo(width / 2.0 - p.snapshot.centerX * s, height / 2.0 - p.snapshot.centerY * s)
         return zoomed || panned
     }
 
@@ -259,35 +313,29 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         if (pansVertically != vert) pansVertically = vert
     }
 
-    /** The transform on screen as a restore, or null at the initial fit (nothing to keep). */
-    private fun current(): Pending.Restore? {
+    /** The transform on screen as a snapshot, or null at the initial fit (nothing to keep). */
+    private fun current(): MermaidViewportSnapshot? {
         val v = viewport
         val s = v.scale
         if (!v.isUserTransformed || width <= 0 || height <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
-        return Pending.Restore(v.zoom, (width / 2.0 - v.panX) / s, (height / 2.0 - v.panY) / s)
+        return MermaidViewportSnapshot(v.zoom, (width / 2.0 - v.panX) / s, (height / 2.0 - v.panY) / s)
     }
 
     /**
      * What is saved: nothing at the initial fit; else the zoom and the diagram point at the view's
-     * centre. A zoom still waiting for the first layout is not saved, as on iOS (it has no centre).
+     * centre ([snapshot]). A zoom still waiting for the first layout is not saved, as on iOS (it has
+     * no centre).
      */
     private fun saved(): List<Float> {
-        val p = when (val waiting = pending) {
-            is Pending.Restore -> waiting
-            is Pending.Zoom -> null
-            null -> if (laidOut) current() else null
-        } ?: return emptyList()
-        return listOf(p.scale.toFloat(), p.centreX.toFloat(), p.centreY.toFloat())
+        val s = snapshot ?: return emptyList()
+        return listOf(s.scale.toFloat(), s.centerX.toFloat(), s.centerY.toFloat())
     }
 
     private sealed interface Pending {
         class Zoom(val scale: Double) : Pending
 
-        /** [scale], with diagram point ([centreX], [centreY]) at the centre of the view. */
-        class Restore(val scale: Double, val centreX: Double, val centreY: Double) : Pending {
-            /** A scale above 0 and a finite centre: anything else (a corrupt Bundle) is dropped. */
-            val isValid: Boolean get() = scale > 0.0 && centreX.isFinite() && centreY.isFinite()
-        }
+        /** [snapshot]'s scale, with its diagram point at the centre of the view. */
+        class Restore(val snapshot: MermaidViewportSnapshot) : Pending
     }
 
     public companion object {
@@ -295,8 +343,9 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         public val Saver: Saver<MermaidViewportState, *> = listSaver(
             save = { it.saved() },
             restore = {
-                val p = if (it.size == 3) Pending.Restore(it[0].toDouble(), it[1].toDouble(), it[2].toDouble()) else null
-                MermaidViewportState(p?.takeIf { r -> r.isValid })
+                // A corrupt Bundle (a scale of 0 or less, a centre that is not finite) is dropped.
+                val s = if (it.size == 3) MermaidViewportSnapshot(it[0].toDouble(), it[1].toDouble(), it[2].toDouble()) else null
+                MermaidViewportState(restoring = s)
             },
         )
 

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.foundation.ScrollState
@@ -23,12 +24,19 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.unit.dp
 import com.makeramen.merfolk.android.DiagramFit
+import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.contentDescription
+import com.makeramen.merfolk.android.renderBlocking
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,6 +44,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.UUID
@@ -44,7 +53,8 @@ import java.util.UUID
  * The Compose `Mermaid()`'s content identity on Robolectric, as merfolk-android's
  * MermaidViewContentTest: a source recomposed to unrelated content never shows, reads out or keeps
  * the previous diagram, even when the new source fails; an edit keeps its last good one; a content
- * id decides; and a diagram taller than Constraints can hold lays out.
+ * id decides; a diagram taller than Constraints can hold lays out; and a given `MermaidState.Ready`
+ * draws on its first frame with no render, a diagram from other content starting at the initial fit.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -151,14 +161,59 @@ class MermaidContentTest {
         // In a 350 x 600 dp box: the whole box, the diagram at twice its size.
         compose.onNodeWithTag("m").assertWidthIsEqualTo(350.dp).assertHeightIsEqualTo(600.dp)
         assertEquals(2.0, viewport!!.scale, 0.0)
-        // With no height bound: the 360 dp width, and the diagram's height at twice its size.
+        // With no height bound: the 360 dp width, and the diagram's height at twice its size. A new
+        // width class (360 dp, from 320) lays it out again off the main thread, which waitForIdle
+        // does not wait for: wait for the new composable's diagram.
+        val before = states.size
         compose.runOnIdle { bounded = false }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { states.size > before && states.last() is MermaidState.Ready }
         compose.waitForIdle()
         val size = compose.onNodeWithTag("m").fetchSemanticsNode().size
         val expected = DiagramFit.desiredSize(d.width, d.height, 2f, 720, null, MermaidZoom.VIEWER, 14.0)
         assertEquals(720, size.width)
         assertEquals(expected[1], size.height)
         assertEquals(kotlin.math.ceil(d.height * 2 * 2).toInt(), size.height)
+    }
+
+    @Test
+    fun aGivenReadyStateDrawsOnItsFirstFrameWithNoRender() {
+        val context = RuntimeEnvironment.getApplication()
+        val d = MermaidDiagram.renderBlocking(context, unique(goodA))
+        val builds = MermaidDebug.sceneBuilds
+        val hits = MermaidDebug.cacheHits
+        compose.setContent { Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth().testTag("given")) }
+        compose.onAllNodesWithContentDescription("Alpha, node").assertCountEquals(1)
+        assertEquals(d.contentDescription, compose.onNodeWithTag("given").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single())
+        // Neither a render nor a cache lookup: the diagram is drawn as it is.
+        assertEquals(builds, MermaidDebug.sceneBuilds)
+        assertEquals(hits, MermaidDebug.cacheHits)
+    }
+
+    @Test
+    fun aGivenDiagramFromOtherContentStartsAtTheInitialFit() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val context = RuntimeEnvironment.getApplication()
+        val asAuthored = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        val d = MermaidDiagram.renderBlocking(context, unique(wide), options = asAuthored)
+        val e = MermaidDiagram.renderBlocking(context, unique(wide), options = asAuthored)
+        var state by mutableStateOf<MermaidState>(MermaidState.Ready(d))
+        val viewport = MermaidViewportState()
+        compose.setContent { Mermaid(state, Modifier.fillMaxWidth(), viewportState = viewport) }
+        compose.waitForIdle()
+        val base = viewport.scale
+        compose.runOnIdle { viewport.zoomTo(2.0) }
+        compose.waitForIdle()
+        assertTrue(viewport.isTransformed)
+        // The same diagram in a new state object: the same content, the zoom stays.
+        compose.runOnIdle { state = MermaidState.Ready(d) }
+        compose.waitForIdle()
+        assertEquals(2.0, viewport.scale, 1e-9)
+        // Another render's diagram: other content, back to the initial fit.
+        compose.runOnIdle { state = MermaidState.Ready(e) }
+        compose.waitForIdle()
+        assertFalse(viewport.isTransformed)
+        assertEquals(base, viewport.scale, 1e-9)
     }
 
     @Test

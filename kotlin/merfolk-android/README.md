@@ -7,11 +7,11 @@ through the same measurer and renderer and follows every rule below. Plan of rec
 
 ## API tiers
 
-Stable: `MermaidView`, `Mermaid()`, `MermaidState`, `MermaidDiagram` (with the suspend `render` and
+Stable: `MermaidView`, `Mermaid()` (from a source, and `Mermaid(state)` for a diagram the host
+already has), `MermaidState`, `MermaidDiagram` (with the suspend `render` and
 `bitmap`, their blocking `renderBlocking` and `bitmapBlocking`, and `draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
 `MermaidViewport`, `MermaidViewportSnapshot`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
-Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget`, Compose's `rememberMermaidState` and
-`Mermaid(state)`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
+Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget` and Compose's `rememberMermaidState`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
 tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the streaming session
 and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the
 views' test counters. iOS keeps the same split with `package` access and `@_spi`.
@@ -138,14 +138,25 @@ subgraphs are passed over, since one can span the whole diagram), clamped, so a 
 starts: a left-to-right chart at its left edge, a right-to-left one at its right edge, a wide
 top-down tree at its root.
 
+**A given diagram.** `MermaidView.setDiagram(diagram, contentId)` and Compose's
+`Mermaid(MermaidState.Ready(diagram))` show a diagram the host already has (a row's, for a viewer;
+a headless `MermaidDiagram.render`'s) on the frame it is given, with no parse, no render and no
+placeholder. It is drawn as it was laid out: the style's colour scheme, colours and background
+apply, its font and font size, the view's width and the adaptation do not, since they would need a
+new layout (pass the style it was rendered with: the readable fit reads its font size). Its text is
+drawn from the diagram's own text layouts, so a second view draws exactly what the first one did.
+On the View, `source` is then "" and `isComplete` true, a later `setSource` or `clear()` replaces it,
+and a render still in flight for an older source never does.
+
 **Keeping the transform.** Until the first gesture, any change (a streamed diagram that grows, a new
 view size, rotation) re-places the initial fit. After a gesture, the zoom and pan are kept, clamped
 to the new bounds. New content resets to the initial fit: a new content id, or with none a source
 that does not start with the previous source (a recycled list row, a different chart); streaming
-text that only grows does not, and with an id neither does an edit in the middle. The Compose
-`Mermaid(state)` overload has no source: call `resetZoom()` on its viewport state, or with the
-default state wrap it in `key()`, to reset. A failed render that keeps the last good diagram keeps
-the transform too.
+text that only grows does not, and with an id neither does an edit in the middle. A given diagram
+(`MermaidView.setDiagram`, Compose's `Mermaid(state)`) is new content when it is another diagram
+object or, on the View, has a new content id; with `Mermaid(state)`, the diagrams one source's stream
+gives as it grows (`rememberMermaidState`) are one content. A failed render that keeps the last good
+diagram keeps the transform too.
 
 ### Zoom from code
 
@@ -157,15 +168,18 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 | Reset | `resetZoom(animated)` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
 | Zoom | `zoomTo(scale, animated)` | `zoomTo(scale)`, `animateZoomTo(scale)` | `zoom(to:animated:)` | `zoom(to:animated:)` |
 | Read | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `viewport`, `scale`, `isTransformed` (published) |
-| Keep across recreation | saved state (`onSaveInstanceState`; the view needs an id) | saved by `rememberSaveable`, also with no holder passed | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
+| Hand over | `viewportSnapshot`, `restoreViewport(snapshot)` | `snapshot`, `MermaidViewportState(restoring = …)`, `restore(snapshot)` | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` |
+| Keep across recreation | saved state (`onSaveInstanceState`; the view needs an id), or a snapshot's `toBundle()` | saved by `rememberSaveable`, also with no holder passed, or a snapshot's `toBundle()` | a snapshot (`Codable`) | a snapshot (`Codable`, for `@SceneStorage`) |
 
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
   pinch range, [min(fit, base), max(`maxScale`, base)]; unless the gestures are `PAN_AND_ZOOM` the
   range is just the base zoom, so it does nothing. `resetZoom` always returns to the initial fit.
 - **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
-  animation, once it is. A source that does not continue the last drops what is waiting. A NaN
-  zoom does nothing (an infinite one clamps to the largest).
+  animation, once it is; the later of the two asks wins. New content drops what is waiting (a
+  source that does not continue the last, another given diagram), except a fresh view's first
+  content: so set a viewer's diagram, then restore. A NaN zoom does nothing (an infinite one
+  clamps to the largest).
 - **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the
   initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and
   zoom range, so a rotated screen shows the same part of the diagram. Until the next gesture or
@@ -195,15 +209,16 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   the state (its zoom waits as a restore, and is saved as one). The SwiftUI state does the same for
   a view SwiftUI makes again. Either way, a source that does not continue the old one drops it.
   One holder belongs to one view at a time.
-- **Known gap (2026-11-21), to close before 1.0.** The surfaces are not yet the same shape. The
-  Android `MermaidView` has `zoomTo`, `isTransformed`, `onViewportChange` (2026-11-27) and
-  `onSaveInstanceState`, but no snapshot to read or restore from code. Kotlin has the snapshot type
-  since 2026-11-30, `MermaidViewportSnapshot` in merfolk-core (the scale and the diagram point at the
-  centre, as iOS saves, with `toBundle()` and `fromBundle(bundle)`), but no view makes or takes one
-  yet, so Compose saves only through `rememberSaveable`. iOS has `viewportSnapshot` and
-  `restoreViewport(_:)` on UIKit and `snapshot`, `restore(_:)` and `init(restoring:)` on SwiftUI.
-  The plan: `MermaidView.viewportSnapshot` and `restoreViewport(snapshot)`, and `snapshot`,
-  `restore` and `MermaidViewportState(restoring)` on the Compose state, with the same names as iOS.
+- **Handing the zoom over** (since 2026-11-30, closing the gap the surfaces had until then). A
+  `MermaidViewportSnapshot` is the zoom and the diagram point at the centre of the view, the same
+  two values on all four views: read it from one view and restore it on another, as a row hands its
+  zoom to a full-screen viewer and takes the viewer's back when it closes, or a `ViewModel` keeps one
+  per message in a plain map. It is not `Parcelable` (merfolk-core is plain JVM):
+  `snapshot.toBundle()` and `MermaidViewportSnapshot.fromBundle(bundle)` put one in saved state, the
+  latter null when the bundle holds none or an invalid one. `snapshot` is null at the initial fit;
+  Compose's is not snapshot state, so read it when it is needed. A restore follows the rules of
+  "What is saved" above (clamped; with `PAN` the centre only; dropped with `NONE`).
+  `MermaidView`'s own saved instance state and Compose's `Saver` keep what they saved before.
 
 ### Gestures
 

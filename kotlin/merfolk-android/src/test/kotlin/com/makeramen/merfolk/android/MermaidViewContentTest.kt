@@ -40,12 +40,15 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * MermaidView's render loop on Robolectric (the real StaticLayout measurer and canvas): content
  * identity (a rebound row never shows, reads out or taps the previous diagram; an edit keeps its last
  * good one), the parse off the main thread with a cached first frame, the deadline, taps on pinned
- * labels, the saved zoom, culling and the bounded error message. The same cases run on the iOS
+ * labels, the saved zoom, culling, the bounded error message, and a given diagram (setDiagram: ready
+ * at once, replaced by a later source, never by an older source's render). The same cases run on the iOS
  * Simulator in swift/Tests/MerfolkUIKitTests/ContentIdentityTests.swift.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -524,6 +527,128 @@ class MermaidViewContentTest {
         same.setSource(source)
         ready(same)
         assertEquals(zoomed, same.scale, 1e-6)
+    }
+
+    /** What [view] draws, as a bitmap of its size. */
+    private fun pixels(view: MermaidView): Bitmap {
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        return bitmap
+    }
+
+    @Test
+    fun aGivenDiagramIsReadyOnTheSameFrameAndALaterSourceReplacesIt() {
+        val row = view()
+        row.setSource(unique(goodA))
+        val d = ready(row)
+        val drawn = pixels(row)
+        // A second view (a viewer) given the row's diagram: ready at once, with no render.
+        val viewer = view()
+        val states = ArrayList<MermaidState>()
+        viewer.onStateChange = { states.add(it) }
+        viewer.setDiagram(d)
+        assertTrue("${viewer.state}", viewer.state is MermaidState.Ready)
+        assertSame(d, viewer.diagram)
+        assertEquals("", viewer.source)
+        assertTrue(viewer.isComplete)
+        assertEquals(0, viewer.renderCount)
+        assertEquals("no placeholder first: $states", 1, states.size)
+        assertEquals(d.contentDescription, viewer.contentDescription)
+        idle()
+        assertEquals(0, viewer.renderCount)
+        assertEquals(row.height, viewer.height)
+        // Drawn from the diagram's own text layouts: exactly what the row drew.
+        assertTrue("the same pixels as the row", pixels(viewer).sameAs(drawn))
+        // The same diagram again is nothing new; a restart (a new font size) renders nothing.
+        viewer.setDiagram(d)
+        viewer.style = MermaidStyle(fontSize = 15.0)
+        idle()
+        assertEquals(1, states.size)
+        assertSame(d, viewer.diagram)
+        assertEquals(0, viewer.renderCount)
+        // A later source replaces it: new content, from a placeholder on that frame.
+        viewer.style = MermaidStyle()
+        viewer.setSource(unique("flowchart LR\n  P[Pear] --> Q[Quince]"))
+        assertTrue("${viewer.state}", viewer.state is MermaidState.Placeholder)
+        val pear = ready(viewer)
+        assertTrue(pear.elements.any { it.id == "node:P" })
+        assertEquals(1, viewer.renderCount)
+        // clear() replaces one too.
+        viewer.setDiagram(d, "message-1")
+        assertSame(d, viewer.diagram)
+        assertEquals("message-1", viewer.contentId)
+        viewer.clear()
+        assertTrue(viewer.state is MermaidState.Placeholder)
+        assertNull(viewer.contentId)
+    }
+
+    @Test
+    fun anotherGivenDiagramOrContentIdIsNewContent() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val row = view()
+        row.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        row.setSource(unique(wide))
+        val d = ready(row)
+        row.setSource(unique(wide))
+        val e = ready(row)
+        assertTrue(d !== e)
+        val viewer = view()
+        viewer.setDiagram(d, "m1")
+        ready(viewer)
+        viewer.zoomTo(2.0)
+        assertTrue(viewer.isTransformed)
+        // The same diagram and id: the zoom stays.
+        viewer.setDiagram(d, "m1")
+        assertTrue(viewer.isTransformed)
+        // A new id: back to the initial fit.
+        viewer.setDiagram(d, "m2")
+        assertFalse(viewer.isTransformed)
+        viewer.zoomTo(2.0)
+        // Another diagram object with the same id: back to the initial fit too.
+        viewer.setDiagram(e, "m2")
+        assertFalse(viewer.isTransformed)
+        assertSame(e, viewer.diagram)
+        assertEquals(0, viewer.renderCount)
+    }
+
+    @Test
+    fun aRenderInFlightForAnOlderSourceNeverReplacesAGivenDiagram() {
+        val row = view()
+        row.setSource(unique(goodA))
+        val d = ready(row)
+        val main = Looper.getMainLooper().thread
+        for (stage in listOf(RenderFaults.PARSE, RenderFaults.LAYOUT)) {
+            val viewer = view()
+            val started = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            // The older source's render is held at its parse, or at its layout.
+            RenderFaults.inject = {
+                if (it == stage && Thread.currentThread() !== main) {
+                    started.countDown()
+                    release.await(20, TimeUnit.SECONDS)
+                }
+            }
+            val states = ArrayList<MermaidState>()
+            try {
+                viewer.setSource(unique("flowchart LR\n  P[Pear] --> Q[Quince]"))
+                idleUntil("held at $stage") { started.count == 0L }
+                viewer.onStateChange = { states.add(it) }
+                viewer.setDiagram(d)
+            } finally {
+                release.countDown()
+                RenderFaults.inject = null
+            }
+            // The older render goes on to its end; the given diagram stays, and nothing else is shown.
+            repeat(40) {
+                looper.idleFor(Duration.ofMillis(5))
+                Thread.sleep(5)
+            }
+            idle()
+            assertSame(stage, d, viewer.diagram)
+            assertTrue(stage, viewer.state is MermaidState.Ready)
+            assertEquals("$stage: $states", 1, states.size)
+            assertEquals(stage, 1, viewer.renderCount)
+        }
     }
 
     @Test

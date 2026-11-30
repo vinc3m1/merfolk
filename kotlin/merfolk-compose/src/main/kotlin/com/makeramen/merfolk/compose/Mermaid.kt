@@ -163,11 +163,18 @@ public fun Mermaid(
 }
 
 /**
- * Draws a state from [rememberMermaidState], for hosts that hoist it. It has no source to tell a
- * new diagram by: call [MermaidViewportState.resetZoom], or with the default [viewportState] wrap
- * it in `key()`, to reset the zoom. Preview tier, with [rememberMermaidState].
+ * Draws [state] as it is: no parse and no render. To show a diagram the host already has (another
+ * view's, a headless `MermaidDiagram.render`'s), pass `MermaidState.Ready(diagram)`: it is drawn on
+ * the first frame, as it was laid out. The style's colour scheme, colours and background apply, but
+ * its font and font size, the width and the adaptation do not, as they would need a new layout; pass
+ * the style the diagram was rendered with, since the readable fit reads its font size. Its text is
+ * drawn from the diagram's own text layouts, so this draws exactly what the first view did. A state
+ * hoisted from [rememberMermaidState] (preview tier) works too.
+ *
+ * A diagram from other content (another render, or another source's stream) starts at the initial
+ * fit, unless a restore is waiting ([MermaidViewportState.restore]); the diagrams one streamed source
+ * gives as it grows keep the zoom, as `Mermaid(source)` does.
  */
-@MerfolkPreview
 @Composable
 public fun Mermaid(
     state: MermaidState,
@@ -180,6 +187,9 @@ public fun Mermaid(
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
+    // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
+    val diagram = state.diagram
+    SideEffect { if (diagram != null) viewportState.onDiagram(diagram) }
     MermaidContent(state, modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
 }
 

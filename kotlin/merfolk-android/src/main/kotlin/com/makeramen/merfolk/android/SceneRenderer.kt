@@ -341,7 +341,8 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         val current = prepared
         if (current != null && current.scene === scene) return current
         prepareCount++
-        val p = PreparedScene.of(scene, measurer)
+        // With the measurer that measured it, when a headless render says which: the text it was laid out for.
+        val p = PreparedScene.of(scene, diagram.measuredWith ?: measurer)
         prepared = p
         return p
     }

@@ -4,6 +4,7 @@ import com.makeramen.merfolk.android.MermaidRendering.SourceUpdate
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import kotlinx.coroutines.Job
@@ -27,11 +28,13 @@ import kotlinx.coroutines.currentCoroutineContext
  * - New content (a new content id, or with none a source that does not continue the last) starts a
  *   new [MermaidStream]: the render in flight is dropped and the state is a placeholder at once, so
  *   nothing of the previous content is shown, read out or tapped, even if the new source fails.
+ * - [setDiagram] shows a diagram the host already has: new content, ready at once, with no source to
+ *   parse and nothing to lay out. A later [setSource] or [clear] is new content again.
  *
  * Its state is two types: [Pending], the sources the stream has not finished with (none given,
  * taken, waiting, parsing, out of time), and [Applied], what is on screen as far as the layout goes
- * (nothing, a request's result for a width class, or a parse failure). A render goes on after each
- * wait only while it is still the loop's.
+ * (nothing, a request's result for a width class, a parse failure, or a given diagram). A render goes
+ * on after each wait only while it is still the loop's.
  */
 @MerfolkInternal
 public class MermaidRenderLoop(private val host: Host) {
@@ -53,7 +56,10 @@ public class MermaidRenderLoop(private val host: Host) {
         /** [MermaidRenderLoop.state] changed from [old]. */
         public fun stateChanged(old: MermaidState)
 
-        /** New content started: the view goes back to its initial fit. */
+        /**
+         * New content starts: the view goes back to its initial fit. Called before the loop forgets the
+         * old content, so [source], [contentId] and [givenDiagram] are still the old content's.
+         */
         public fun contentChanged()
     }
 
@@ -69,9 +75,12 @@ public class MermaidRenderLoop(private val host: Host) {
     public var isComplete: Boolean = true
         private set
 
-    /** The content id passed to [setSource]. */
+    /** The content id passed to [setSource] or [setDiagram]. */
     public var contentId: Any? = null
         private set
+
+    /** The diagram passed to [setDiagram] while it is shown, else null. */
+    public val givenDiagram: MermaidDiagram? get() = (applied as? Applied.Given)?.diagram
 
     /** Background renders started (a source shown from the caches starts none). For tests. */
     public var renderCount: Int = 0
@@ -100,7 +109,8 @@ public class MermaidRenderLoop(private val host: Host) {
      * new content.
      */
     public fun setSource(source: String, isComplete: Boolean, contentId: Any?): Boolean {
-        val newContent = isNewContent(this.source, this.contentId, source, contentId)
+        // A given diagram has no source for this one to continue: anything after it is new content.
+        val newContent = applied is Applied.Given || isNewContent(this.source, this.contentId, source, contentId)
         if (newContent) {
             startContent()
         } else if (pending !is Pending.Empty && source == this.source && isComplete == this.isComplete) {
@@ -116,6 +126,25 @@ public class MermaidRenderLoop(private val host: Host) {
         return newContent
     }
 
+    /**
+     * Shows [diagram] as it was laid out (see [MermaidView.setDiagram]): ready at once, with no parse,
+     * no render and no placeholder; [source] is "" and [isComplete] true. It is new content unless
+     * this same diagram object, given with an equal [contentId], is already shown: the render in
+     * flight is dropped, and none starts until a [setSource]. True when it is new content.
+     */
+    public fun setDiagram(diagram: MermaidDiagram, contentId: Any?): Boolean {
+        val shown = applied
+        if (shown is Applied.Given && shown.diagram === diagram && contentId == this.contentId) return false
+        dropContent()
+        // Recorded before the host hears of it, since it may set other content from there.
+        applied = Applied.Given(diagram)
+        this.contentId = contentId
+        source = ""
+        isComplete = true
+        show(MermaidState.Ready(diagram))
+        return true
+    }
+
     /** Nothing to show, as a new view: no source, no content id, no diagram, no render in flight. */
     public fun clear() {
         startContent()
@@ -126,15 +155,23 @@ public class MermaidRenderLoop(private val host: Host) {
 
     /** New content: a new stream, nothing of the old one on screen. */
     private fun startContent() {
+        dropContent()
+        val s = state
+        if (s !is MermaidState.Placeholder || s.estimate != EstimatedSize.ZERO) show(MermaidState.Placeholder())
+    }
+
+    /**
+     * Drops the current content: the render in flight, the stream and what is on screen. The host
+     * hears of it first, while [source], [contentId] and [givenDiagram] are still the old content's.
+     */
+    private fun dropContent() {
         job?.cancel()
         job = null
+        host.contentChanged()
         stream = MermaidStream()
         pending = Pending.Empty
         request = null
         applied = Applied.None
-        host.contentChanged()
-        val s = state
-        if (s !is MermaidState.Placeholder || s.estimate != EstimatedSize.ZERO) show(MermaidState.Placeholder())
     }
 
     /**
@@ -195,7 +232,10 @@ public class MermaidRenderLoop(private val host: Host) {
         job = null
         pending = pending.failed()
         RenderPipeline.clearCache()
-        if (isComplete) show(MermaidRendering.stopped(listOf(MermaidRendering.outOfMemory()), state, stream.lineage))
+        // A given diagram has no render of its own: one dropped for it does not fail it.
+        if (isComplete && applied !is Applied.Given) {
+            show(MermaidRendering.stopped(listOf(MermaidRendering.outOfMemory()), state, stream.lineage))
+        }
     }
 
     /** The stream gave [r], newer than [request]: a parse failure on screen no longer stops its layout. */
@@ -387,6 +427,9 @@ public class MermaidRenderLoop(private val host: Host) {
 
         /** The newest source's parse failed (out of time or memory), and its failure is on screen: nothing is laid out until a newer request. */
         object ParseFailure : Applied()
+
+        /** [diagram], given by [setDiagram], is on screen: no source, no request, nothing to lay out. */
+        class Given(val diagram: MermaidDiagram) : Applied()
     }
 
     @MerfolkInternal

@@ -32,23 +32,27 @@ import com.makeramen.merfolk.compose.rememberMermaidViewportState
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidFit
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 // The Compose viewport state holder: reset, programmatic zoom (at once and animated), observable
-// scale and offset, saving across recreation, and zero re-layouts throughout.
+// scale and offset, saving across recreation, a snapshot handed to another Mermaid() and back, and
+// zero re-layouts throughout.
 @RunWith(AndroidJUnit4::class)
 class MermaidViewportStateTest {
     @get:Rule
@@ -459,6 +463,99 @@ class MermaidViewportStateTest {
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(v().minScale, v().scale, 0.0001)
+    }
+
+    /** The diagram point at the centre of the node tagged [tag], shown with [state]. */
+    private fun centreOf(tag: String, state: MermaidViewportState): Offset {
+        val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val s = (state.scale * rule.density.density).toFloat()
+        return Offset((node.size.width / 2f - state.offset.x) / s, (node.size.height / 2f - state.offset.y) / s)
+    }
+
+    @Test
+    fun aSnapshotGivesAnotherMermaidTheSameScaleAndCentre() {
+        var given by mutableStateOf<MermaidDiagram?>(null)
+        var viewer by mutableStateOf<MermaidViewportState?>(null)
+        rule.setContent {
+            Column {
+                Content()
+                // A viewer: the row's diagram as given, with a state of its own.
+                val d = given
+                val state = viewer
+                if (d != null && state != null) {
+                    Mermaid(
+                        MermaidState.Ready(d),
+                        style = MermaidStyle(colorScheme = MermaidColorScheme.LIGHT),
+                        viewportState = state,
+                        modifier = Modifier.fillMaxWidth().padding(padding).testTag("viewer"),
+                    )
+                }
+            }
+        }
+        awaitReady()
+        assertNull("nothing to keep at the initial fit", v().snapshot)
+        val before = MermaidDebug.sceneBuilds
+        rule.runOnIdle { v().zoomTo(2.5) }
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        val snapshot = checkNotNull(v().snapshot)
+        assertEquals(2.5, snapshot.scale, 0.0001)
+        val centre = centre()
+        assertEquals(centre.x, snapshot.centerX.toFloat(), 0.5f)
+        assertEquals(centre.y, snapshot.centerY.toFloat(), 0.5f)
+        // The viewer starts from the snapshot, which waits for its layout.
+        val state = MermaidViewportState(restoring = snapshot)
+        assertEquals(snapshot, state.snapshot)
+        rule.runOnIdle {
+            given = (this.state as MermaidState.Ready).diagram
+            viewer = state
+        }
+        rule.waitForIdle()
+        assertEquals(2.5, state.scale, 0.0001)
+        assertTrue(state.isTransformed)
+        assertEquals(centre.x, centreOf("viewer", state).x, 0.5f)
+        assertEquals(centre.y, centreOf("viewer", state).y, 0.5f)
+        // Handed back: the row's own state takes the viewer's zoom, put back at once.
+        rule.runOnIdle { v().resetZoom() }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        rule.runOnIdle { v().restore(checkNotNull(state.snapshot)) }
+        assertEquals(2.5, v().scale, 0.0001)
+        rule.waitForIdle()
+        assertEquals(centre.x, centre().x, 0.5f)
+        assertEquals(centre.y, centre().y, 0.5f)
+        assertEquals("no scene built for the viewer", before, MermaidDebug.sceneBuilds)
+    }
+
+    @Test
+    fun restoringIsClampedAndAnInvalidSnapshotIsDropped() {
+        setUp()
+        val base = v().scale
+        rule.runOnIdle { v().restore(MermaidViewportSnapshot(40.0, -1000.0, -1000.0)) }
+        rule.waitForIdle()
+        assertEquals("clamped to the largest zoom", 4.0, v().scale, 0.0001)
+        assertEquals("and to the edges", Offset.Zero, v().offset)
+        rule.runOnIdle { v().resetZoom() }
+        rule.waitForIdle()
+        assertNull(v().snapshot)
+        for (bad in listOf(
+            MermaidViewportSnapshot(Double.NaN, 10.0, 10.0), MermaidViewportSnapshot(2.0, Double.NaN, 0.0),
+            MermaidViewportSnapshot(2.0, 0.0, Double.POSITIVE_INFINITY), MermaidViewportSnapshot(0.0, 0.0, 0.0),
+        )) {
+            rule.runOnIdle { v().restore(bad) }
+            rule.waitForIdle()
+            assertEquals("$bad", base, v().scale, 0.0001)
+            assertFalse(v().isTransformed)
+            assertNull(MermaidViewportState(restoring = bad).snapshot)
+        }
+        // Gestures off: a snapshot does nothing.
+        rule.runOnIdle { zoom = MermaidZoom.FIXED }
+        rule.waitForIdle()
+        val fixed = v().scale
+        rule.runOnIdle { v().restore(MermaidViewportSnapshot(2.0, 0.0, 0.0)) }
+        rule.waitForIdle()
+        assertEquals(fixed, v().scale, 0.0001)
+        assertFalse(v().isTransformed)
     }
 
     @Test

@@ -49,6 +49,7 @@ import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidViewport
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
 import com.makeramen.merfolk.core.MermaidZoom
 import com.makeramen.merfolk.core.Tokens
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -169,13 +170,16 @@ public class MermaidView @JvmOverloads constructor(
     /** What the view shows now. */
     public val state: MermaidState get() = loop.state
 
-    /** The source passed to [setSource]. */
+    /** The source passed to [setSource]; "" after [setDiagram]. */
     public val source: String get() = loop.source
 
     /** False while the source is still streaming in. */
     public val isComplete: Boolean get() = loop.isComplete
 
-    /** The content id passed to [setSource], or null when the source's own lineage tells content apart. */
+    /**
+     * The content id passed to [setSource] or [setDiagram], or null when the source's own lineage
+     * tells content apart.
+     */
     public val contentId: Any? get() = loop.contentId
 
     private var measurer = StaticLayoutTextMeasurer.create(context, style.font)
@@ -195,8 +199,8 @@ public class MermaidView @JvmOverloads constructor(
             override fun stateChanged(old: MermaidState) = this@MermaidView.stateChanged(old)
 
             override fun contentChanged() {
-                // A fresh view's first source is not new content for a zoom restored before it.
-                if (loop.source.isEmpty() && loop.contentId == null) return
+                // A fresh view's first content is not new content for a zoom restored before it.
+                if (loop.source.isEmpty() && loop.contentId == null && loop.givenDiagram == null) return
                 pendingRestore = null
                 // A finger still down was on the last content: the rest of its gesture does nothing.
                 loseGesture()
@@ -212,8 +216,18 @@ public class MermaidView @JvmOverloads constructor(
             loop.limits = value
         }
 
-    /** A zoom and centre from saved instance state, put back once the diagram is laid out, if it is the same content. */
+    /**
+     * A zoom and centre waiting for a diagram ([restoreViewport], or saved instance state), put back
+     * once one is laid out: from saved state only if it is the same content.
+     */
     private var pendingRestore: SavedZoom? = null
+
+    /**
+     * The snapshot last put back and where it left the transform, until the next move (a gesture, a
+     * call): until then a new size or diagram puts it back again, as the initial fit is put back
+     * before the first gesture.
+     */
+    private var restoredTo: Restored? = null
 
     /** The content width in dp from the last measure (infinite when unbounded); NaN before the first. */
     private var availableWidthDp = Double.NaN
@@ -305,6 +319,28 @@ public class MermaidView @JvmOverloads constructor(
     @JvmOverloads
     public fun setSource(source: String, isComplete: Boolean = true, contentId: Any? = null) {
         loop.setSource(source, isComplete, contentId)
+    }
+
+    /**
+     * Shows [diagram], one the host already has (another view's, a headless [MermaidDiagram.render]'s),
+     * as it was laid out: [state] is [MermaidState.Ready] at once, with no parse, no render and no
+     * placeholder. Afterwards [source] is "" and [isComplete] true, and a later [setSource] or [clear]
+     * replaces it.
+     *
+     * A different diagram object, or a new [contentId], is new content: the render in flight is
+     * dropped and the zoom goes back to the initial fit, unless a [restoreViewport] is waiting (a
+     * fresh view's first content keeps it; call it after this one otherwise). The same diagram with
+     * the same id again changes nothing.
+     *
+     * Drawn as laid out: the [style]'s colour scheme, colours and background apply, but its font and
+     * font size, the view's width and [options]' adaptation do not, as they would need a new layout;
+     * pass the style the diagram was rendered with, since the readable fit reads its font size. Its
+     * text is drawn from the diagram's own text layouts, so a second view draws exactly what the
+     * first one did.
+     */
+    @JvmOverloads
+    public fun setDiagram(diagram: MermaidDiagram, contentId: Any? = null) {
+        loop.setDiagram(diagram, contentId)
     }
 
     /**
@@ -407,6 +443,7 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     private fun finishReset() {
+        restoredTo = null
         transform.reset()
         invalidate()
         accessibility.invalidateRoot()
@@ -446,31 +483,77 @@ public class MermaidView @JvmOverloads constructor(
     /** Brings the viewport up to date with the diagram, the content box and the options. */
     private fun syncViewport(): DiagramViewport? {
         val d = diagram ?: return null
-        transform.update(d, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom)
+        // Moved since the restore (a gesture, a call): from here the zoom and pan are the user's.
+        if (restoredTo?.isAt(transform) == false) restoredTo = null
+        val moved = transform.update(d, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom)
+        // A new fit, or narrower gestures, went back to the initial fit: the restore is over too.
+        if (!transform.isUserTransformed) restoredTo = null
+        val sized = contentWidth() > 0 && contentHeight() > 0
         val r = pendingRestore
-        if (r != null && contentWidth() > 0 && contentHeight() > 0) {
+        val again = restoredTo
+        if (r != null && sized) {
             pendingRestore = null
             // Only for the content it was saved with, however late the host set the source, and
             // only where a touch can move the diagram (the zoom is clamped to what the gestures allow).
-            if (zoom.pans && r.isFor(source, contentId)) {
-                // The saved zoom, clamped, with the saved diagram point at the centre of the view.
-                val t = r.transform
-                transform.zoomTo(t[0], 0.0, 0.0)
-                val s = transform.scale
-                transform.panTo(contentWidth() / 2.0 - t[1] * s, contentHeight() / 2.0 - t[2] * s)
-            }
+            if (zoom.pans && r.isFor(source, contentId)) place(r.snapshot)
+        } else if (moved && again != null && sized && zoom.pans) {
+            place(again.snapshot)
         }
         return transform
     }
 
+    /** [snapshot]'s zoom, clamped, with its diagram point at the centre of the view, clamped. */
+    private fun place(snapshot: MermaidViewportSnapshot) {
+        transform.zoomTo(snapshot.scale, 0.0, 0.0)
+        val s = transform.scale
+        transform.panTo(contentWidth() / 2.0 - snapshot.centerX * s, contentHeight() / 2.0 - snapshot.centerY * s)
+        // One that lands on the initial fit leaves the view untransformed, with nothing to keep.
+        restoredTo = if (transform.isUserTransformed) Restored(snapshot, transform) else null
+    }
+
+    /**
+     * The zoom to keep when this view goes away (a screen closed, a row scrolled off, a message shown
+     * in a viewer): the scale and the diagram point at the centre of the view. Null at the initial fit
+     * and before a diagram is on screen, unless a [restoreViewport] is waiting for one (then that).
+     * Pass it to [restoreViewport] on this view or another, or keep it in saved state with
+     * [MermaidViewportSnapshot.toBundle].
+     */
+    public val viewportSnapshot: MermaidViewportSnapshot?
+        get() {
+            pendingRestore?.let { return it.snapshot }
+            val v = syncViewport() ?: return null
+            val s = v.scale
+            if (!v.isUserTransformed || contentWidth() <= 0 || contentHeight() <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
+            return MermaidViewportSnapshot(v.zoom, (contentWidth() / 2.0 - v.panX) / s, (contentHeight() / 2.0 - v.panY) / s)
+        }
+
+    /**
+     * Puts a [viewportSnapshot] back, clamped to this view's zoom range and edges: now if a diagram is
+     * on screen, else once one is (new content drops it, but a fresh view's first content does not).
+     * Until the next gesture or call, a new size puts it back again. With pan only
+     * ([com.makeramen.merfolk.core.MermaidGestures.PAN]) the zoom stays at the initial fit and only
+     * the centre is put back; with no gestures ([com.makeramen.merfolk.core.MermaidGestures.NONE]),
+     * or for a snapshot whose scale is not above 0 or whose centre is not finite, nothing happens. A
+     * view transform: nothing is laid out again.
+     */
+    public fun restoreViewport(snapshot: MermaidViewportSnapshot) {
+        if (!snapshot.isValid) return
+        // The newest ask wins: a zoom waiting for a diagram goes.
+        pendingScale = null
+        pendingRestore = SavedZoom(snapshot, null)
+        stopMotion()
+        if (syncViewport() == null) return
+        invalidate()
+        accessibility.invalidateRoot()
+        settle()
+    }
+
     /** The zoom and the diagram point at the centre of the view, for this content, or null at the initial fit (nothing to keep). */
     private fun savedZoom(): SavedZoom? {
-        pendingRestore?.let { return it }
-        val v = syncViewport() ?: return null
-        val s = v.scale
-        if (!v.isUserTransformed || contentWidth() <= 0 || contentHeight() <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
-        val t = doubleArrayOf(v.zoom, (contentWidth() / 2.0 - v.panX) / s, (contentHeight() / 2.0 - v.panY) / s)
-        return SavedZoom.of(t, source, contentId)
+        // One from saved state keeps its own content's fingerprint, until that content comes.
+        pendingRestore?.let { if (it.fingerprint != null) return it }
+        val snapshot = viewportSnapshot ?: return null
+        return SavedZoom.of(snapshot, source, contentId)
     }
 
     /**
@@ -484,7 +567,8 @@ public class MermaidView @JvmOverloads constructor(
         val bundle = Bundle()
         bundle.putParcelable(STATE_SUPER, super.onSaveInstanceState())
         savedZoom()?.let {
-            bundle.putDoubleArray(STATE_TRANSFORM, it.transform)
+            val s = it.snapshot
+            bundle.putDoubleArray(STATE_TRANSFORM, doubleArrayOf(s.scale, s.centerX, s.centerY))
             bundle.putLongArray(STATE_CONTENT, it.fingerprint)
         }
         return bundle
@@ -499,9 +583,11 @@ public class MermaidView @JvmOverloads constructor(
         super.onRestoreInstanceState(state.getParcelable(STATE_SUPER))
         val t = state.getDoubleArray(STATE_TRANSFORM) ?: return
         val content = state.getLongArray(STATE_CONTENT) ?: return
-        if (t.size != 3 || !(t[0] > 0.0) || !t[1].isFinite() || !t[2].isFinite() || content.size != SavedZoom.FINGERPRINT_SIZE) return
+        if (t.size != 3 || content.size != SavedZoom.FINGERPRINT_SIZE) return
+        val snapshot = MermaidViewportSnapshot(t[0], t[1], t[2])
+        if (!snapshot.isValid) return
         // Checked against the content when it is put back (the host may set the source later).
-        pendingRestore = SavedZoom(t, content)
+        pendingRestore = SavedZoom(snapshot, content)
         invalidate()
         accessibility.invalidateRoot()
     }
@@ -1528,16 +1614,19 @@ internal fun availableWidth(unbounded: Boolean, contentPx: Int, density: Double)
 }
 
 /**
- * A saved zoom ([transform]: the zoom and the diagram point at the centre of the view) and the content
- * it was saved for, as a [fingerprint]: the source's length and 64-bit hash, and whether there was a
- * content id and its hash. Small in a `Parcel` whatever the source's length.
+ * A zoom to put back ([snapshot]: the zoom and the diagram point at the centre of the view) and, from
+ * saved state, the content it was saved for, as a [fingerprint]: the source's length and 64-bit hash,
+ * and whether there was a content id and its hash. Small in a `Parcel` whatever the source's length.
+ * One from [MermaidView.restoreViewport] has none: it is for whatever content is on screen when it
+ * is put back.
  */
-internal class SavedZoom(val transform: DoubleArray, val fingerprint: LongArray) {
+internal class SavedZoom(val snapshot: MermaidViewportSnapshot, val fingerprint: LongArray?) {
     /**
      * True when [source] with [contentId] is the content this was saved for: the same content id, or
      * with none saved, a source that is the saved one or continues it (more of the same streaming text).
      */
     fun isFor(source: String, contentId: Any?): Boolean {
+        val fingerprint = fingerprint ?: return true
         if (fingerprint[2] != 0L) return contentId != null && contentId.hashCode().toLong() == fingerprint[3]
         val length = fingerprint[0]
         return length in 0..source.length.toLong() && hash(source, length.toInt()) == fingerprint[1]
@@ -1546,8 +1635,8 @@ internal class SavedZoom(val transform: DoubleArray, val fingerprint: LongArray)
     companion object {
         const val FINGERPRINT_SIZE = 4
 
-        fun of(transform: DoubleArray, source: String, contentId: Any?): SavedZoom = SavedZoom(
-            transform,
+        fun of(snapshot: MermaidViewportSnapshot, source: String, contentId: Any?): SavedZoom = SavedZoom(
+            snapshot,
             longArrayOf(source.length.toLong(), hash(source, source.length), if (contentId != null) 1L else 0L, contentId?.hashCode()?.toLong() ?: 0L),
         )
 
@@ -1560,4 +1649,14 @@ internal class SavedZoom(val transform: DoubleArray, val fingerprint: LongArray)
             return h
         }
     }
+}
+
+/** A snapshot put back, and where it left the transform. */
+private class Restored(val snapshot: MermaidViewportSnapshot, transform: DiagramViewport) {
+    private val zoom = transform.zoom
+    private val panX = transform.panX
+    private val panY = transform.panY
+
+    /** True while [transform] is where this left it: no gesture or call has moved it since. */
+    fun isAt(transform: DiagramViewport): Boolean = transform.zoom == zoom && transform.panX == panX && transform.panY == panY
 }

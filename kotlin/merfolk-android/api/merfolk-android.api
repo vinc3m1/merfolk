@@ -153,6 +153,7 @@ public final class com/makeramen/merfolk/android/MermaidRenderLoop {
 	public final fun cancel ()V
 	public final fun clear ()V
 	public final fun getContentId ()Ljava/lang/Object;
+	public final fun getGivenDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
 	public final fun getRenderCount ()I
 	public final fun getSource ()Ljava/lang/String;
 	public final fun getState ()Lcom/makeramen/merfolk/core/MermaidState;
@@ -160,6 +161,7 @@ public final class com/makeramen/merfolk/android/MermaidRenderLoop {
 	public static final fun isNewContent (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)Z
 	public final fun renderFailed ()V
 	public final fun restart ()V
+	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)Z
 	public final fun setSource (Ljava/lang/String;ZLjava/lang/Object;)Z
 	public final fun submit ()V
 }
@@ -238,6 +240,7 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun getStyle ()Lcom/makeramen/merfolk/core/MermaidStyle;
 	public final fun getTapTolerance ()F
 	public final fun getViewport ()Lcom/makeramen/merfolk/core/MermaidViewport;
+	public final fun getViewportSnapshot ()Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;
 	public final fun getZoom ()Lcom/makeramen/merfolk/core/MermaidZoom;
 	public final fun isComplete ()Z
 	public final fun isTransformed ()Z
@@ -247,6 +250,10 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun resetZoom ()V
 	public final fun resetZoom (Z)V
 	public static synthetic fun resetZoom$default (Lcom/makeramen/merfolk/android/MermaidView;ZILjava/lang/Object;)V
+	public final fun restoreViewport (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)V
+	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)V
+	public static synthetic fun setDiagram$default (Lcom/makeramen/merfolk/android/MermaidView;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;ILjava/lang/Object;)V
 	public final fun setOnStateChange (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnViewportChange (Lkotlin/jvm/functions/Function1;)V

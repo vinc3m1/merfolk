@@ -14,13 +14,17 @@ public final class com/makeramen/merfolk/compose/MermaidViewportState {
 	public static final field $stable I
 	public static final field Companion Lcom/makeramen/merfolk/compose/MermaidViewportState$Companion;
 	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun animateZoomTo (DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getMaxScale ()D
 	public final fun getMinScale ()D
 	public final fun getOffset-F1C5BW0 ()J
 	public final fun getScale ()D
+	public final fun getSnapshot ()Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;
 	public final fun isTransformed ()Z
 	public final fun resetZoom ()V
+	public final fun restore (Lcom/makeramen/merfolk/core/MermaidViewportSnapshot;)V
 	public final fun zoomTo (D)V
 }
 

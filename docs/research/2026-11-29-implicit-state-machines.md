@@ -3,6 +3,12 @@
 - **Date**: 2026-11-29T23:15-08:00
 - **Reviewed**: main at `e960128d9`, all source in both ports: the Android view layer and demo app, the UIKit and SwiftUI views, both cores (api, parsing, text, theme, runtime), all 21 family lexers, parsers and model builders, layout (planner, Pele) and scene code, and `tools/`.
 - **Method**: six independent read-only audits, one per area, each reading Kotlin and Swift side by side. One audit checked its streaming finding with throwaway JVM probes against the built core jar, over every prefix of every conformance source. One checked its "faithful to Mermaid" verdicts against a Mermaid 12.2.0 source clone. The coordinator re-read the code behind each bug below.
+- **Status** (2026-11-30T02:30-08:00): fixed on main:
+  - the five bugs in section 1, plus three of the smaller items there: the lost `afterComplete`, the Android gesture under new content, and architecture's flip that the views never passed back;
+  - items 1 to 6 of section 2: the render loops' pending and applied types, the parse's "held" flag behind the streaming shortcut, `FlipPolicy` (every family follows the flowchart's rule), the Class parser's `Phase`, the Android `Gesture`, the C4 parser's frames;
+  - the dead state in section 3, apart from `openDepth` and Sequence's `blockDepth`, which are kept because computing them each time is quadratic on hostile input.
+
+  Still open: iOS deferred restore and zoom, the Android palette cache read from two threads, the Compose same-frame gesture difference, and section 2 items 7 to 9.
 - **What counts**: behaviour whose states and transitions exist but are not modelled by one named type. That means several booleans, nullables or counters that together encode a mode; Int "phase" constants; call-order rules; latches; out-parameters held in fields. Lexer condition stacks ported from jison are listed as already explicit.
 
 ## Verdict

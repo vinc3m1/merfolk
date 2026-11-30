@@ -164,7 +164,7 @@ MermaidView(textSoFar, isComplete: done)        // SwiftUI
 view.setSource(textSoFar, isComplete: done)     // MermaidUIView
 ```
 
-Before the first diagram the view reserves an estimated height, so a list row jumps less. One render runs at a time; a newer text replaces any that is waiting.
+From its first frame the view reserves a height: guessed from the source's text (its diagram type and how many statements it has, without parsing), then the parse's estimate, then the diagram's own. So a list opened on many diagrams lays out, and renders, only the rows that fit, and a row jumps less. One render runs at a time; a newer text replaces any that is waiting.
 
 In a list, give each row's view its message's id, so a recycled row never shows the previous message's diagram, even for a moment or behind an error; without one, a text that does not continue the previous one counts as a new diagram. The last good diagram is kept behind an error only for the same content, so pass an id too where one document's text changes in the middle (an editor).
 
@@ -231,6 +231,41 @@ enum DiagramLinks {
 
 // UIKit: view.onTap = { event in if let url = DiagramLinks.allowedURL(event) { UIApplication.shared.open(url) } }
 ```
+
+### Long lists
+
+Two settings for a long chat ([design](docs/design/2026-11-30-list-defaults.md)):
+
+- **One screen-reader stop per diagram.** By default every element is a TalkBack or VoiceOver stop of its own. With `MermaidAccessibility.SUMMARY` (Swift `.summary`) the diagram is one stop, read as its summary, with "Open" (your `onBackgroundTap`, which can open the full-screen viewer, where the elements are), the long press and the zoom actions: `MermaidView.accessibility`, `Mermaid(accessibility = …)`, `MermaidUIView.accessibility`, `.mermaidAccessibility(.summary)`.
+- **Prefetch.** `MermaidPrefetch.start(…)` lays out a diagram that is about to scroll into view, into the views' caches, so its row shows it on its first frame with no render. Give it the settings the rows' views have; it runs below the renders of the rows on screen and returns a handle to `cancel()`.
+
+```kotlin
+val prefetched = HashSet<String>()                      // message ids
+recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+    override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+        val last = (rv.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
+        for (m in messages.subList(minOf(last + 1, messages.size), minOf(last + 5, messages.size))) {
+            val source = m.diagram ?: continue
+            if (prefetched.add(m.id)) MermaidPrefetch.start(rv.context, source, rowWidthDp, rowStyle, rowZoom)
+        }
+    }
+})
+```
+
+```swift
+// UICollectionViewDataSourcePrefetching
+func collectionView(_ cv: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
+    for ip in indexPaths {
+        guard let source = messages[ip.item].diagram else { continue }
+        prefetches[ip] = MermaidPrefetch.start(source, width: rowWidth, contentSizeCategory: cv.traitCollection.preferredContentSizeCategory, style: rowStyle)
+    }
+}
+func collectionView(_ cv: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath]) {
+    for ip in indexPaths { prefetches.removeValue(forKey: ip)?.cancel() }
+}
+```
+
+A `LazyColumn` composes the items it prefetches itself, which renders them; for more ahead, start prefetches from the list's state (kotlin/merfolk-android/README.md shows how). The width is the row view's content width; any width in the same width class matches. The scene cache keeps 64 diagrams, so prefetch what is about to show, not a whole history.
 
 ### Taps, images and settings
 
@@ -346,6 +381,7 @@ A diagram's own `themeVariables`, `classDef` and `style` statements draw over th
 ## Accessibility
 
 - Every element (node, edge, participant, slice, bar…) is an accessibility element with its label, in reading order, for TalkBack and VoiceOver, with bounds that follow pan and zoom; focusing one pans it into view (Android Views, UIKit and SwiftUI).
+- For list rows, `MermaidAccessibility.SUMMARY` (`.summary`) makes each diagram one stop instead: its summary, with "Open" (`onBackgroundTap`), the long press and the zoom actions, and no element children; the viewer it opens has the elements ("Long lists" above).
 - A diagram that overflows its view is scrollable by the screen reader's scroll actions whatever its gestures, and has **Zoom in** and **Zoom out** actions while its gestures zoom (`PAN_AND_ZOOM`, the default).
 - Taps on empty space and long presses reach screen readers too, only while something listens: on Android the diagram itself is clickable ("Open", `MermaidStrings.backgroundTapAction`) with `onBackgroundTap`, and the diagram and every element are long-clickable with `onLongPress`; TalkBack still stops on each element and reads the summary once. On iOS every element has an "Open" action with `onBackgroundTap` (there is no empty space for VoiceOver to activate), and double-tap-and-hold on an element is a long press there.
 - `fontSize` scales with the user's text size, and the readable fit keeps body text at 11 sp or pt or more.

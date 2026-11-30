@@ -142,6 +142,8 @@ B's prediction is confirmed: a View list takes a drag at the touch slop, before 
 - **Every element of every diagram is its own screen reader stop.** In a long chat that is a lot of swiping. There is no summary-only mode for list rows, and UIKit resets `isAccessibilityElement` on every state change (`MermaidUIView.swift:847-860`), so a host cannot collapse it itself.
 - **No prefetch.** `MermaidDiagram.render(…)` at the row's width warms the views' cache (`ios.md:185`), but this is not documented as prefetch. It must match the view's width class, style, text size and options exactly. On iOS it shares the render pool with visible rows, first come first served, with no priority. Since `c58f5f280`, which landed during this review, the pool has two lanes, not one queue.
 
+The first, third and fourth are built (plan item 9, 2026-11-30: section 8).
+
 ## 2. Gestures: defaults and what a host can change
 
 ### 2.1 Today's defaults (all four views)
@@ -417,7 +419,7 @@ For streaming, a text that is not yet complete stays "incomplete", not an error,
 
 ## 8. Plan, ranked
 
-**Where it stands (2026-11-30T06:51-08:00).**
+**Where it stands (2026-11-30T08:06-08:00).**
 
 Built and on main: plan items 1 to 5 and 10, as designed in [the view API before 1.0](../design/2026-11-29-view-api-before-1-0.md) and [validation](../design/2026-11-29-validation.md).
 - **Validation**:
@@ -445,7 +447,12 @@ Built and on main: plan items 1 to 5 and 10, as designed in [the view API before
 - **Stale docs**: fixed along the way.
 - **The fence splitter** (item 6), added 2026-11-30T07:24-08:00: `MermaidMarkdown.split` in both cores, as [its design](../design/2026-11-30-markdown-fences.md) says, with 24 conformance fixtures (`8d5896ec1`, `9871e5df8`); every recipe calls it, with content ids and a style (`acd51c8fc`). The recipes' calls into merfolk are compiled by the core tests; the recipes themselves are still not built in CI.
 
-Not started: items 7 (styling), 8's `repair()`, the prompt guide and publishing to Maven Central, and 9 (list defaults). The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions, are still to do.
+- **List defaults** (item 9), added 2026-11-30T08:06-08:00, as [its design](../design/2026-11-30-list-defaults.md) says, each part Kotlin then Swift:
+  - a new diagram's placeholder has a height from the first frame, guessed from the source text (`607f4ced9`, `bce13e5df`): a fresh history of 50 diagrams binds 3 `RecyclerView` rows and composes 4 `LazyColumn` items (was 50 each), and asks a `UICollectionView` for 5 cells (was 50) and a SwiftUI `List` for 5 rows (was 16);
+  - `MermaidAccessibility.SUMMARY` makes a diagram one screen-reader stop, and UIKit no longer resets `isAccessibilityElement` on every state change (`2e9b4a382`, `4a4018ffa`);
+  - `MermaidPrefetch` lays a row's diagram out ahead under the view's own key, below the visible renders (`7e7f8adaf`, `844dc2841`).
+
+Not started: items 7 (styling), and 8's `repair()`, the prompt guide and publishing to Maven Central. The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions and of the summary mode, are still to do.
 
 **Bugs found by this review, fixed now (not API changes)**
 
@@ -496,3 +503,4 @@ The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, record
 - 2026-11-30T02:25-08:00: host C also needs `host.view.invalidateIntrinsicContentSize()` each time `rootView` is set. The hosting view reports the new content's size at once but tells Auto Layout only at its next layout, after the table has measured the cell, so a reused cell was measured at the previous row's height and sized again on screen; in about one run in three, the UI test's flings to the bottom then came to rest short of the last row. Now in docs/ios.md.
 - 2026-11-30T04:20-08:00: the Android hosting checks of section 1.2 are demo tests for both hosts, `AndroidViewInLazyColumnTest` (A) and `ComposeViewInRecyclerViewTest` (B), measured on the Pixel 10 Pro emulator. A's wrong row heights: the cause confirmed (the request stopped at an AndroidView measured but not laid out) and fixed in `MermaidView`, 0 of 253 row checks wrong. B: everything passes but the predicted one, a zoomed vertical drag scrolled the `RecyclerView`; fixed in `Mermaid()`. What a host writes for each is in kotlin/merfolk-android/README.md.
 - 2026-11-30T06:51-08:00: section 8 says where the plan stands: items 1 to 5 and 10 built, with the bugs found while building; items 6, 7, 9 and part of 8 not started.
+- 2026-11-30T08:06-08:00: item 9, list defaults, built: a placeholder height from the first frame, a summary-only screen-reader mode, and prefetch below the visible renders, with the first-frame counts in section 8.

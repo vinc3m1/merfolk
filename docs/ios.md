@@ -68,6 +68,7 @@ struct ReplyDiagram: View {
 | `mermaidStyle(_:)` | neo-lite, following the system's light or dark | colours, font, size, background (README, "Theming") |
 | `mermaidZoom(_:)` | `.inline` | one `MermaidZoom`: the fit, the readable text size, which gestures move the diagram, the double tap and the largest zoom (below); an inner `.mermaidZoom` replaces an outer one whole |
 | `mermaidMaxHeight(_:)` | nil, no cap | the most the view's height may be; a taller diagram pans inside (with `.contain`, it fits whole) |
+| `mermaidAccessibility(_:)` | `.elements` | how VoiceOver meets the diagram: every element an element of its own, or with `.summary` the diagram one element, with "Open" and the zoom actions (Long lists, below) |
 | `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
 | `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `x` and `y` and the element's `viewBounds` in the view (`location` and `viewFrame` as `CGPoint` and `CGRect`) |
 | `onMermaidBackgroundTap(_:)` | | a tap on empty space: a `MermaidPressEvent` with the `diagram` and no element (Taps and long presses, below) |
@@ -163,7 +164,7 @@ final class DiagramCell: UITableViewCell {
 
 SwiftUI's `MermaidView` in UIKit cells: `UIHostingConfiguration` (iOS 16) sizes the cell by itself. With a `UIHostingController` in the cell instead (`sizingOptions = .intrinsicContentSize`, its view pinned to the content view), call `host.view.invalidateIntrinsicContentSize()` each time you set `rootView`. The hosting view tells Auto Layout of the new size only at its next layout, after the table has measured the cell, so a reused cell is otherwise measured at the height of the row it showed last and sized again once on screen, moving the rows below it.
 
-The properties match the SwiftUI modifiers: `style`, `zoom` (a `MermaidZoom`: `view.zoom = .fixed`, `view.zoom.gestures = .pan`, `view.zoom.pan = .twoFingers`, `view.zoom.maxScale = 3`), `options`, `tapTolerance`, `showsErrorMessage`, `onTap`, `onBackgroundTap`, `onLongPress`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
+The properties match the SwiftUI modifiers: `style`, `zoom` (a `MermaidZoom`: `view.zoom = .fixed`, `view.zoom.gestures = .pan`, `view.zoom.pan = .twoFingers`, `view.zoom.maxScale = 3`), `options`, `accessibility`, `tapTolerance`, `showsErrorMessage`, `onTap`, `onBackgroundTap`, `onLongPress`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
 
 ## Streaming
 
@@ -174,7 +175,35 @@ MermaidView(textSoFar, isComplete: done)        // SwiftUI
 view.setSource(textSoFar, isComplete: done)     // UIKit
 ```
 
-Only complete statements are drawn, the drawing changes only when one completes, and errors wait until `isComplete` is true, with the last good diagram on screen. Before the first diagram the view reserves an estimated height. Parsing and rendering run off the main thread, on a render pool of merfolk's own that runs two renders at once, so one slow diagram does not hold up the others; a newer text replaces one that is waiting, and a render that takes more than 2 seconds fails with `MF3012`. In a list, pass `contentID:` (the message's id) so a reused view never shows the previous message's diagram. For a ```` ```mermaid ```` fence inside a Markdown message, see the recipes for [MarkdownUI](recipes/ios-markdownui.md), [Textual](recipes/ios-textual.md) and [Down](recipes/ios-down.md).
+Only complete statements are drawn, the drawing changes only when one completes, and errors wait until `isComplete` is true, with the last good diagram on screen. From its first frame the view reserves a height, guessed from the source's text before it is parsed (its diagram type and number of statements), then the parse's estimate, so a list of new diagrams makes only the cells that fit. Parsing and rendering run off the main thread, on a render pool of merfolk's own that runs two renders at once, so one slow diagram does not hold up the others; a newer text replaces one that is waiting, and a render that takes more than 2 seconds fails with `MF3012`. In a list, pass `contentID:` (the message's id) so a reused view never shows the previous message's diagram. For a ```` ```mermaid ```` fence inside a Markdown message, see the recipes for [MarkdownUI](recipes/ios-markdownui.md), [Textual](recipes/ios-textual.md) and [Down](recipes/ios-down.md).
+
+## Long lists
+
+Two settings for a long chat ([design](design/2026-11-30-list-defaults.md)).
+
+**One VoiceOver element per diagram.** `view.accessibility = .summary` (SwiftUI `.mermaidAccessibility(.summary)`) makes the diagram one element, read as its summary, instead of one element per node and edge. Double tap and the "Open" action call `onBackgroundTap` (give it one that opens the viewer, where the elements are), and the rotor has the zoom actions; there are no element children, so an element's `onTap` is out of VoiceOver's reach. The mode holds through renders, new content and reuse.
+
+**Prefetch.** `MermaidPrefetch.start(_:width:contentSizeCategory:style:zoom:options:)` lays out a diagram that is about to scroll into view, into the views' caches, under the key a view with the same settings at that width uses, so the row shows it on its first frame with no render. It runs on the views' render pool after every view's render waiting there, on at most one of its two lanes, and returns a handle to `cancel()`. Pass the settings your rows' views have, the row view's width and the list's text size:
+
+```swift
+final class Messages: NSObject, UICollectionViewDataSourcePrefetching {
+    var prefetches: [IndexPath: MermaidPrefetch] = [:]
+
+    func collectionView(_ cv: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
+        for ip in indexPaths {
+            guard let source = messages[ip.item].diagram else { continue }
+            prefetches[ip] = MermaidPrefetch.start(
+                source, width: rowWidth, contentSizeCategory: cv.traitCollection.preferredContentSizeCategory, style: rowStyle)
+        }
+    }
+
+    func collectionView(_ cv: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath]) {
+        for ip in indexPaths { prefetches.removeValue(forKey: ip)?.cancel() }
+    }
+}
+```
+
+`UITableView` has the same callbacks (`UITableViewDataSourcePrefetching`). A SwiftUI `List` has none: start the next few from a row's `.onAppear`, with `UIContentSizeCategory(dynamicTypeSize)` for the text size. Any width in the row's width class matches. The scene cache keeps 64 diagrams, so prefetch what is about to show, not a whole history.
 
 ## Taps and links
 
@@ -259,7 +288,7 @@ With `colorScheme: .automatic` (the default) a view follows its trait collection
 
 ## Accessibility
 
-Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. While there is an `onBackgroundTap`, every element has an "Open" action that calls it, and double-tap-and-hold on an element is a long press there. The full-screen viewer's buttons are labelled buttons, and the escape gesture closes the viewer once its diagram is at its fit. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
+Every diagram element is a VoiceOver element with its label, in reading order, with frames that follow pan and zoom; focusing one scrolls it into view. The whole diagram is announced by its `accTitle` (or frontmatter title), else a summary, with its `accDescr` as the hint; with `.summary` (Long lists, above) the diagram is that one element, with no element children. A three-finger swipe pans by 80% of the view and hands over to the list at the edge; the rotor's actions zoom in and out; the escape gesture (two-finger scrub) returns to the initial fit. While there is an `onBackgroundTap`, every element has an "Open" action that calls it, and double-tap-and-hold on an element is a long press there. The full-screen viewer's buttons are labelled buttons, and the escape gesture closes the viewer once its diagram is at its fit. An element keeps its VoiceOver element, and the focus, across updates while it is still in the diagram. Without an `accTitle` the summary is the family's own ("Pie chart, 3 slices"). The words are English by default and replaceable through `MermaidConfiguration.strings` (`MermaidStrings`).
 
 ## Images and drawing without a view
 

@@ -81,6 +81,52 @@ read in the options' time zone (`timeZoneId`, an IANA id such as `Europe/Berlin`
 device's zone when the view renders; `options.withNow(now, timeZone)` takes a `java.util.TimeZone`),
 and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
 
+## Long lists
+
+A list opened on many diagrams lays out only the rows that fit: a new diagram's placeholder has a
+height from its first frame, guessed from the source's text before it is parsed (its type and number
+of statements, a bounded read of at most 8,192 characters, about 5 µs for a chat-sized diagram), then
+the parse's estimate, then the diagram. Two settings help further
+([design](../../docs/design/2026-11-30-list-defaults.md)):
+
+**One TalkBack stop per diagram.** `view.accessibility = MermaidAccessibility.SUMMARY` (Compose
+`Mermaid(accessibility = MermaidAccessibility.SUMMARY)`) makes the diagram one stop, read as its
+summary, with the click "Open" (`onBackgroundTap`, which can open `MermaidViewerDialog` or
+`MermaidViewer`, where the elements are), the long click, the zoom and the scroll actions, and no
+element nodes. An element's `onTap` is then out of TalkBack's reach. The default, `ELEMENTS`, keeps
+every element a stop of its own.
+
+**Prefetch.** `MermaidPrefetch.start(context, source, widthDp, style, zoom, options)` lays out a
+diagram that is about to scroll into view, into the views' caches, under the key a view with the same
+settings `widthDp` wide (its content width) uses, so the row shows it on its first frame with no
+render. Prefetches run one at a time on a thread of their own at background priority, never on a
+thread a view's render would use, and `cancel()` stops one. Give it the settings the rows' views have:
+
+```kotlin
+// RecyclerView: from a scroll listener, a few rows ahead.
+val prefetched = HashSet<String>()                      // message ids
+recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+    override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+        val last = (rv.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
+        for (m in messages.subList(minOf(last + 1, messages.size), minOf(last + 5, messages.size))) {
+            val source = m.diagram ?: continue
+            if (prefetched.add(m.id)) MermaidPrefetch.start(rv.context, source, rowWidthDp, rowStyle, rowZoom)
+        }
+    }
+})
+
+// LazyColumn: it composes (and so renders) the items it prefetches itself; further ahead, from its state.
+LaunchedEffect(listState) {
+    snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect { last ->
+        for (m in messages.drop(last + 1).take(4)) m.diagram?.let { MermaidPrefetch.start(context, it, rowWidthDp, rowStyle, rowZoom) }
+    }
+}
+```
+
+A width anywhere in the row's width class matches (`MermaidLayoutTarget.widthClassName`, such as
+`w360`). The scene cache keeps 64 diagrams, least recently used out first, so prefetch what is about
+to show, not a whole history; a fresh history can prefetch its last screenful when it loads.
+
 ## In a list of the other toolkit
 
 Either view works in the other toolkit's list. Both setups below are what the demo's tests run
@@ -490,6 +536,10 @@ only two fingers pan ("Two fingers").
 
 ### Accessibility
 
+- `MermaidAccessibility.SUMMARY` (`MermaidView.accessibility`, `Mermaid(accessibility = …)`) makes the
+  diagram one stop with no element nodes ("Long lists", above): the View's `ExploreByTouchHelper`
+  reports no virtual views and its own node is screen-reader focusable; Compose's diagram node merges
+  and has no element children. The points below are for `ELEMENTS`, the default.
 - Element nodes (View: `ExploreByTouchHelper` virtual views; Compose: semantics children) take their
   bounds from the current transform, at least 12 dp on screen each way, clipped to the view
   (`DiagramFit.accessibilityBox`; unclipped, a long edge at 4x can pass 32767 px, past what Compose

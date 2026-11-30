@@ -1,7 +1,7 @@
 # List defaults: a height on the first frame, one screen-reader stop per diagram, prefetch
 
 - **Date**: 2026-11-30T07:26-08:00
-- **Status**: accepted; written before the code
+- **Status**: built in both ports on 2026-11-30 (see Results); written before the code
 - **Builds**: plan item 9 of [the API review by use case](../research/2026-11-29-api-use-case-review.md) ("List defaults"), from the three problems in its section 1.3
 - **Builds on**: [the views' render loop](2026-11-27-view-render-loop.md) (the loop's states, the caches, the render pool) and [the view API before 1.0](2026-11-29-view-api-before-1-0.md) (the value types in the cores, open values, the names)
 - **Port rule**: every name below is given in both languages. Kotlin lands first, Swift follows line by line, one commit per part and language.
@@ -62,7 +62,7 @@ How good it is, on the same corpus, against the drawn height:
 | the parse's estimate (`EstimatedSize.of(model, …)`, what the placeholder shows today once the parse is done) | 84% | 6% |
 | today's first frame | 0% | 100% (0 points tall) |
 
-The text guess is wider of the mark than the parse's on most diagrams but as often within a factor of two, which is what decides how many rows a list lays out. All arithmetic is integer counts and `+ - * /` on whole numbers, so both cores give the same guess to the bit; core unit tests in both languages check the same values.
+The text guess is wider of the mark than the parse's on most diagrams but as often within a factor of two, which is what decides how many rows a list lays out. All arithmetic is integer counts and `+ - * /` on whole numbers, so both cores give the same guess to the bit; core unit tests in both languages check the same values. Swift reads the source's UTF-8 rather than copying out its UTF-16 (a native string holds UTF-8): everything the guess looks at is ASCII, which both encode alike and no other character's code units contain, and it stops after the character that brings the UTF-16 count to 8,192, where Kotlin's scan stops.
 
 ### Why not parse short sources on the main thread
 
@@ -145,7 +145,7 @@ A change of mode re-reads the tree (`invalidateRoot()` on Android, a semantics c
 
 ### Tests
 
-- Android View (`AccessibilityModeTest`, Robolectric): the node tree in each mode (virtual children, the host node's description, actions and screen-reader focus), switching at run time, and the mode kept across a new source and a reused row.
+- Android View (`MermaidViewContentTest`, Robolectric): the node tree in each mode (virtual children, the host node's description, actions and screen-reader focus), switching at run time, and the mode kept across a new source and a reused row.
 - Compose (`MermaidSemanticsTest`): the unmerged tree in each mode (no element nodes in `SUMMARY`, one merged node with the summary, "Open", the zoom actions).
 - UIKit (`MermaidUIViewTests`): `isAccessibilityElement`, `accessibilityElements`, the custom actions and activation in each mode, kept across state changes (it failed before: ready, then new content, then ready again).
 - SwiftUI through UIKit (`MermaidUIViewTests`): `.mermaidAccessibility(.summary)` on a hosted `MermaidView`, read on the `MermaidUIView` inside.
@@ -265,12 +265,39 @@ The scene cache holds 64 diagrams, about 12 MB on Android and 20 MB on iOS, leas
 ### Tests
 
 - Android (`PrefetchTest`, Robolectric): a prefetched diagram is ready on the first measure of a `MermaidView` at that width (and in a `RecyclerView` row), with `renderCount` 0; one prefetched with another `zoom.minTextSize`, font size or width class is not; a cancelled one caches nothing; 20 prefetches with the first held, then a view's render: the view's diagram is ready while prefetches 2 to 20 have not started. Compose (`LazyRowHeightTest`): a prefetched row's first state is the diagram.
-- iOS (`PrefetchTests`, Simulator): the same for `MermaidUIView`; and on a pool of its own, 20 prefetches then a visible render: the render starts before prefetches 2 to 20, also with the other lane busy; prefetches never run on two lanes at once; `RenderPoolTests` as before.
+- iOS (`PrefetchTests`, Simulator, with caches of their own): the same for `MermaidUIView`; and on a pool of its own, 20 prefetches behind a held one, then a visible render (`RenderQueue.run`, as the views give theirs): it runs while none of the 20 has started; with both lanes busy, the freed lane takes the visible render before the waiting prefetches; prefetches never run on two lanes at once; `RenderPoolTests` as before.
+
+Besides `cancel()`, `MermaidPrefetch` has `await(millis)` on Android in the internal tier (`@MerfolkInternal`), for merfolk's own tests in other modules (Compose's waits for a prefetch with it).
 
 ## Commits
 
 Kotlin then Swift for each part, each with its tests, CHANGELOG lines and API dumps: the first-frame height, the accessibility mode, prefetch. Then the READMEs, docs/ios.md, kotlin/merfolk-android/README.md, the review's section 8 and its History.
 
+## Results
+
+Measured 2026-11-30, with the tests above.
+
+**Rows laid out on the first frame** of 50 new diagrams (flowcharts, sequence, pie, class and state diagrams of a few statements each, in turn):
+
+| List | Before (0-tall placeholders) | After (the text guess) |
+|---|---|---|
+| `RecyclerView`, 800 dp screen (Robolectric) | 50 rows bound, 50 renders started | 3 rows bound, 3 renders |
+| `LazyColumn`, 800 dp screen (Robolectric) | 50 items composed | 4 items composed |
+| self-sizing `UICollectionView` list, iPhone 17 Pro Simulator | 50 cells asked for, 50 renders started | 5 cells, 5 renders |
+| SwiftUI `List`, iPhone 17 Pro Simulator | 16 rows made, each 0 tall (a `List` row's minimum height kept it from 50) | 5 rows |
+
+**The guess's cost on the main thread**, the best of five runs of 200 calls:
+
+| Source | Android emulator (`emulator-5592`, debug app) | iOS Simulator, release build | iOS Simulator, debug build |
+|---|---|---|---|
+| a chat-sized flowchart (12 statements) | 4.9 µs | 0.5 µs | 22 µs |
+| a sequence diagram at the scan's limit (8,192 units) | 50 µs | 16 µs | 563 µs |
+| the core's longest source (50,000 units) | 49 µs | 16 µs | 562 µs |
+| the same, not ASCII | 49 µs | 24 µs | 940 µs |
+
+**Prefetch order**: with the first of 20 prefetches held at its layout, a view's render ran to its diagram while none of prefetches 2 to 20 had started (Android, on the real threads under Robolectric); on iOS a visible render given after 20 waiting prefetches ran while none had started, and with both lanes busy the freed lane took the visible render first; no two prefetches ever ran at once.
+
 ## History
 
 - 2026-11-30T07:26-08:00: written.
+- 2026-11-30T08:06-08:00: built in both ports; the accuracy table uses the rounded constants (84% within 2×, 24% median, was 85% and 21% before rounding); the results above; Swift's guess reads UTF-8 and stops where Kotlin's does; the Android View's mode test is in `MermaidViewContentTest`.

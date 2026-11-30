@@ -67,5 +67,16 @@ extension MerfolkCore::MermaidColor {
   public init(_ color: SwiftUICore::Color)
   public init(light: SwiftUICore::Color, dark: SwiftUICore::Color)
 }
+@_Concurrency::MainActor @preconcurrency public struct MermaidViewer<Share> : SwiftUICore::View where Share : SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public init(_ diagram: MerfolkCore::MermaidDiagram, source: Swift::String? = nil, asAuthored: Swift::Bool = false, zoom: MerfolkCore::MermaidZoom = .viewer, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, showsCopySource: Swift::Bool = true, onClose: (@_Concurrency::MainActor @Sendable () -> Swift::Void)? = nil, @SwiftUICore::ViewBuilder share: @escaping (MerfolkCore::MermaidDiagram) -> Share)
+  @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
+    get
+  }
+  public typealias Body = @_opaqueReturnTypeOf("$s14MerfolkSwiftUI13MermaidViewerV4bodyQrvp", 0) __<Share>
+}
+extension MerfolkSwiftUI::MermaidViewer where Share == SwiftUICore::EmptyView {
+  @_Concurrency::MainActor @preconcurrency public init(_ diagram: MerfolkCore::MermaidDiagram, source: Swift::String? = nil, asAuthored: Swift::Bool = false, zoom: MerfolkCore::MermaidZoom = .viewer, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, showsCopySource: Swift::Bool = true, onClose: (@_Concurrency::MainActor @Sendable () -> Swift::Void)? = nil)
+}
 extension MerfolkSwiftUI::MermaidView : Swift::Sendable {}
 extension MerfolkSwiftUI::MermaidViewportState : Swift::Sendable {}
+extension MerfolkSwiftUI::MermaidViewer : Swift::Sendable {}

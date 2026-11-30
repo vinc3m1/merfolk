@@ -1,0 +1,327 @@
+// The full-screen viewers on the iOS Simulator (view API design, section 3.5): MermaidViewerController
+// and the SwiftUI MermaidViewer show the given diagram with no render, start from a row's snapshot and
+// hand their zoom back, copy the source, show share only when given, lay the source out as authored
+// (keeping the given diagram when that fails, at the fit, handing nothing back), and label their
+// buttons and take the diagram's colours. These tests run with no app (no UIApplication), so nothing is
+// presented here: the viewers are their window's root, and their buttons' actions are called directly.
+// Presenting and dismissing (the close button, `dismiss` from code, VoiceOver's escape, a cover's
+// environment `dismiss`) run in the demo app's hosted tests, swift/Demo/MerfolkDemoTests. Mirrors
+// merfolk-android's MermaidViewerTest.kt and merfolk-compose's MermaidViewerTest.kt.
+#if canImport(UIKit)
+import Foundation
+import SwiftUI
+import Testing
+import UIKit
+@_spi(Preview) import MerfolkCore
+@_spi(Preview) @testable import MerfolkUIKit
+@testable import MerfolkSwiftUI
+
+@MainActor
+struct ViewerTests {
+    let support = ZoomViewTests()
+
+    func unique(_ source: String) -> String { source + "\n%% \(UUID().uuidString)\n" }
+
+    func close(_ a: Double, _ b: Double, _ eps: Double = 0.001) -> Bool { abs(a - b) < eps }
+
+    /// A row as a list has it: 390 points wide, adapted to that width, its diagram ready.
+    func row(_ source: String) async throws -> (MermaidUIView, UIWindow) {
+        let view = MermaidUIView()
+        view.setSource(source)
+        let window = support.host(view)
+        try #require(await support.waitUntil { view.diagram != nil && view.diagramFit() != nil })
+        window.layoutIfNeeded()
+        return (view, window)
+    }
+
+    /// A row zoomed in and scrolled along, and its snapshot.
+    func zoomedRow() async throws -> (MermaidUIView, UIWindow, MermaidViewportSnapshot) {
+        let (view, window) = try await row(unique(ZoomViewTests.wide))
+        view.zoom(to: 2, animated: false)
+        view.scrollView.setContentOffset(CGPoint(x: view.scrollView.contentOffset.x + 40, y: view.scrollView.contentOffset.y + 60), animated: false)
+        return (view, window, try #require(view.viewportSnapshot))
+    }
+
+    /// `controller` as the root of a phone-sized window.
+    func host(_ controller: UIViewController) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        window.layoutIfNeeded()
+        return window
+    }
+
+    func laidOut(_ view: MermaidUIView) async throws {
+        try #require(await support.waitUntil { view.diagramFit() != nil && view.bounds.height > 0 })
+        view.window?.layoutIfNeeded()
+    }
+
+    // MARK: UIKit
+
+    @Test func theControllerShowsTheGivenDiagramWithNoRender() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let d = try #require(row.diagram)
+        let viewer = MermaidViewerController(diagram: d, source: row.source)
+        #expect(viewer.modalPresentationStyle == .fullScreen)
+        // Ready at once.
+        #expect(viewer.mermaidView.state == .ready(d))
+        let window = host(viewer)
+        try await laidOut(viewer.mermaidView)
+        #expect(viewer.mermaidView.renderCount == 0)
+        #expect(viewer.mermaidView.zoom == .viewer)
+        #expect(viewer.viewportSnapshot == nil, "at the initial fit")
+        // The diagram fills what the bar leaves, inside the safe area.
+        let safe = viewer.view.safeAreaLayoutGuide.layoutFrame
+        #expect(abs(viewer.mermaidView.frame.height - (safe.height - ViewerChrome.barHeight)) < 0.5)
+        #expect(abs(viewer.mermaidView.frame.width - safe.width) < 0.5)
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func theControllerStartsFromTheRowsZoomAndHandsItsOwnBack() async throws {
+        let (row, rowWindow, snapshot) = try await zoomedRow()
+        let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: row.source, style: row.style)
+        viewer.restoreViewport(snapshot)
+        #expect(viewer.viewportSnapshot == snapshot, "waiting for the layout")
+        let window = host(viewer)
+        try await laidOut(viewer.mermaidView)
+        #expect(close(viewer.mermaidView.scale, snapshot.scale))
+        #expect(viewer.mermaidView.renderCount == 0)
+        viewer.mermaidView.zoom(to: 3, animated: false)
+        let moved = try #require(viewer.viewportSnapshot)
+        #expect(close(moved.scale, 3))
+        // The host hands it back: the row has the viewer's zoom.
+        row.restoreViewport(moved)
+        #expect(close(row.scale, 3))
+        // Back at its fit, it hands nothing back (the host resets the row).
+        viewer.mermaidView.resetZoom(animated: false)
+        #expect(viewer.viewportSnapshot == nil)
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func voiceOversEscapeFirstResetsAZoomedDiagram() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let viewer = MermaidViewerController(diagram: try #require(row.diagram))
+        let window = host(viewer)
+        try await laidOut(viewer.mermaidView)
+        viewer.mermaidView.zoom(to: 3, animated: false)
+        // The escape goes to the focused element's view first: the diagram view resets its zoom.
+        #expect(viewer.mermaidView.accessibilityPerformEscape())
+        #expect(!viewer.mermaidView.isTransformed)
+        // At its fit the diagram view declines, and the escape reaches the controller (which closes it:
+        // the demo's hosted tests present it).
+        #expect(!viewer.mermaidView.accessibilityPerformEscape())
+        #expect(viewer.accessibilityPerformEscape())
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func copyPutsTheSourceOnThePasteboard() async throws {
+        let source = unique(ZoomViewTests.wide)
+        let (row, rowWindow) = try await row(source)
+        let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: source)
+        let pasteboard = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: pasteboard.name) }
+        viewer.pasteboard = pasteboard
+        viewer.loadViewIfNeeded()
+        #expect(!viewer.copyButton.isHidden)
+        #expect(viewer.copyButton.actions(forTarget: viewer, forControlEvent: .touchUpInside) == ["copySource"])
+        viewer.copySource()
+        #expect(pasteboard.string == source)
+        // Hidden when turned off, and with no source.
+        viewer.showsCopySource = false
+        #expect(viewer.copyButton.isHidden)
+        let none = MermaidViewerController(diagram: try #require(row.diagram))
+        none.loadViewIfNeeded()
+        #expect(none.copyButton.isHidden)
+        rowWindow.isHidden = true
+    }
+
+    @Test func shareShowsOnlyWithAHandler() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let d = try #require(row.diagram)
+        let viewer = MermaidViewerController(diagram: d)
+        viewer.loadViewIfNeeded()
+        #expect(viewer.shareButton.isHidden)
+        var shared: MermaidDiagram?
+        viewer.onShare = { shared = $0 }
+        #expect(!viewer.shareButton.isHidden)
+        #expect(viewer.shareButton.actions(forTarget: viewer, forControlEvent: .touchUpInside) == ["share"])
+        viewer.share()
+        #expect(shared === d)
+        viewer.onShare = nil
+        #expect(viewer.shareButton.isHidden)
+        #expect(!viewer.closeButton.isHidden, "close is always there")
+        #expect(viewer.closeButton.actions(forTarget: viewer, forControlEvent: .touchUpInside) == ["close"])
+        rowWindow.isHidden = true
+    }
+
+    @Test func asAuthoredRendersAgainAndStartsAtTheFit() async throws {
+        let (row, rowWindow, snapshot) = try await zoomedRow()
+        let given = try #require(row.diagram)
+        #expect(!given.adaptations.isEmpty, "the row's diagram is adapted: \(given.adaptations)")
+        let viewer = MermaidViewerController(diagram: given, source: row.source, asAuthored: true)
+        viewer.restoreViewport(snapshot)
+        #expect(viewer.mermaidView.diagram === given, "the given diagram first")
+        let window = host(viewer)
+        await viewer.authoredTask?.value
+        let authored = try #require(viewer.mermaidView.diagram)
+        #expect(authored !== given)
+        #expect(authored.adaptations.isEmpty, "as authored: \(authored.adaptations)")
+        #expect(authored.width > authored.height, "left to right: \(authored.size)")
+        try await laidOut(viewer.mermaidView)
+        #expect(!viewer.mermaidView.isTransformed, "at the fit")
+        #expect(viewer.mermaidView.renderCount == 0, "rendered headless, not by the view")
+        // Zoomed, it still hands nothing back.
+        viewer.mermaidView.zoom(to: 3, animated: false)
+        #expect(viewer.mermaidView.isTransformed)
+        #expect(viewer.viewportSnapshot == nil)
+        var shared: MermaidDiagram?
+        viewer.onShare = { shared = $0 }
+        viewer.share()
+        #expect(shared === authored, "share hands over the diagram on screen")
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func asAuthoredKeepsTheGivenDiagramWhenTheRenderFails() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let given = try #require(row.diagram)
+        let viewer = MermaidViewerController(diagram: given, source: "this is not a diagram \(UUID().uuidString)", asAuthored: true)
+        let window = host(viewer)
+        let task = try #require(viewer.authoredTask)
+        await task.value
+        #expect(viewer.mermaidView.diagram === given)
+        #expect(viewer.mermaidView.state == .ready(given))
+        // Without a source, as authored is ignored: the zoom goes in and out.
+        let (zoomed, zoomedWindow, snapshot) = try await zoomedRow()
+        let plain = MermaidViewerController(diagram: try #require(zoomed.diagram), asAuthored: true)
+        plain.restoreViewport(snapshot)
+        let plainWindow = host(plain)
+        try await laidOut(plain.mermaidView)
+        #expect(plain.authoredTask == nil)
+        #expect(close(plain.mermaidView.scale, snapshot.scale))
+        #expect(plain.viewportSnapshot != nil)
+        window.isHidden = true
+        plainWindow.isHidden = true
+        zoomedWindow.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func theBarsButtonsAreLabelledButtons() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: "flowchart TD\n  A --> B")
+        viewer.onShare = { _ in }
+        let window = host(viewer)
+        let buttons = [viewer.closeButton, viewer.copyButton, viewer.shareButton]
+        #expect(buttons.map(\.accessibilityLabel) == ["Close", "Copy source", "Share"])
+        for b in buttons {
+            #expect(b.accessibilityTraits.contains(.button))
+            #expect(b.bounds.size == CGSize(width: 44, height: 44))
+        }
+        // Close leads, the others trail.
+        #expect(viewer.closeButton.frame.minX < viewer.copyButton.frame.minX)
+        #expect(viewer.copyButton.frame.maxX < viewer.shareButton.frame.maxX)
+        window.isHidden = true
+        // The host's words.
+        let saved = MermaidConfiguration.strings
+        defer { MermaidConfiguration.strings = saved }
+        var french = MermaidStrings()
+        french.close = "Fermer"
+        french.copySource = "Copier la source"
+        french.share = "Partager"
+        MermaidConfiguration.strings = french
+        let other = MermaidViewerController(diagram: try #require(row.diagram))
+        other.loadViewIfNeeded()
+        #expect([other.closeButton, other.copyButton, other.shareButton].map(\.accessibilityLabel) == ["Fermer", "Copier la source", "Partager"])
+        rowWindow.isHidden = true
+    }
+
+    @Test func theBarTakesTheDiagramsColours() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let d = try #require(row.diagram)
+        for (scheme, dark) in [(MermaidColorScheme.light, false), (.dark, true)] {
+            let style = MermaidStyle(colorScheme: scheme)
+            let viewer = MermaidViewerController(diagram: d, style: style)
+            viewer.loadViewIfNeeded()
+            let palette = style.palette(dark: dark, diagram: d)
+            #expect(components(viewer.colors.bar) == rgb(palette.color(Tokens.background)))
+            #expect(components(viewer.colors.icon) == rgb(palette.color(Tokens.lineColor)))
+            #expect(viewer.preferredStatusBarStyle == (dark ? .lightContent : .darkContent))
+        }
+        rowWindow.isHidden = true
+    }
+
+    func components(_ color: UIColor) -> (Int, Int, Int) {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
+    }
+
+    // MARK: SwiftUI
+
+    /// The SwiftUI viewer's MermaidUIView.
+    func mermaidView(in view: UIView) -> MermaidUIView? {
+        if let m = view as? MermaidUIView { return m }
+        for sub in view.subviews { if let m = mermaidView(in: sub) { return m } }
+        return nil
+    }
+
+    @Test func theSwiftUIViewerShowsTheGivenDiagramWithNoRenderAndStartsFromTheRowsZoom() async throws {
+        let (row, rowWindow, snapshot) = try await zoomedRow()
+        let d = try #require(row.diagram)
+        let state = MermaidViewportState(restoring: snapshot)
+        let hosting = UIHostingController(rootView: MermaidViewer(d, source: row.source, viewport: state, onClose: {}))
+        let window = host(hosting)
+        let view = try #require(await waitForView(in: hosting))
+        try await laidOut(view)
+        #expect(view.state == .ready(d))
+        #expect(view.renderCount == 0)
+        #expect(view.zoom == .viewer)
+        #expect(close(view.scale, snapshot.scale))
+        // It fills what the bar leaves.
+        #expect(abs(view.bounds.height - (hosting.view.safeAreaLayoutGuide.layoutFrame.height - ViewerChrome.barHeight)) < 1)
+        view.zoom(to: 3, animated: false)
+        // Its state hands the viewer's zoom back.
+        #expect(close(try #require(state.snapshot).scale, 3))
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    func waitForView(in host: UIViewController) async -> MermaidUIView? {
+        _ = await support.waitUntil {
+            host.view.layoutIfNeeded()
+            return mermaidView(in: host.view) != nil
+        }
+        return mermaidView(in: host.view)
+    }
+
+    @Test func theSwiftUIViewerAsAuthoredRendersAgainAndKeepsTheGivenOnFailure() async throws {
+        let (row, rowWindow, snapshot) = try await zoomedRow()
+        let given = try #require(row.diagram)
+        let state = MermaidViewportState(restoring: snapshot)
+        let renders = ViewerHooks.authoredRenders
+        let hosting = UIHostingController(rootView: MermaidViewer(given, source: row.source, asAuthored: true, viewport: state, onClose: {}))
+        let window = host(hosting)
+        try #require(await support.waitUntil { ViewerHooks.authoredRenders > renders })
+        let view = try #require(await waitForView(in: hosting))
+        try #require(await support.waitUntil { view.diagram !== given })
+        let authored = try #require(view.diagram)
+        #expect(authored.adaptations.isEmpty)
+        try await laidOut(view)
+        #expect(!view.isTransformed, "at the fit")
+        #expect(state.snapshot == nil, "the row's zoom is not taken, and none is handed back")
+        window.isHidden = true
+        // A source that fails: the given diagram stays.
+        let failing = ViewerHooks.authoredRenders
+        let other = UIHostingController(rootView: MermaidViewer(given, source: "not a diagram \(UUID().uuidString)", asAuthored: true, onClose: {}))
+        let w = host(other)
+        try #require(await support.waitUntil { ViewerHooks.authoredRenders > failing })
+        other.view.layoutIfNeeded()
+        #expect(mermaidView(in: other.view)?.diagram === given)
+        w.isHidden = true
+        rowWindow.isHidden = true
+    }
+}
+#endif

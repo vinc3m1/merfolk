@@ -106,6 +106,59 @@ struct ViewGoldenTests {
         expectGolden(snapshot(view), "views/viewer-small_light.png")
     }
 
+    /// The full-screen viewer around the same small diagram, on a 390 x 844 screen, light and dark:
+    /// `MermaidViewerController` with its three buttons, and the SwiftUI `MermaidViewer` with close, copy
+    /// source and a `ShareLink` in its share slot. The simulator's safe area is taken away (it differs
+    /// from one iPhone to the next), so the bar is at the top. The same diagram as merfolk-android's ViewerGoldenTest.kt and merfolk-compose's viewer
+    /// goldens; each platform has its own.
+    @Test(arguments: ["light", "dark"])
+    func theViewerControllerMatchesGolden(_ scheme: String) async throws {
+        try GoldenGate.requireMatchingRuntime()
+        let source = "flowchart TD\n  A[Start] -->|then| B[Ship it]\n"
+        let d = try await MermaidDiagram.render(source, width: 390)
+        let viewer = MermaidViewerController(diagram: d, source: source)
+        viewer.onShare = { _ in }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = scheme == "dark" ? .dark : .light
+        window.rootViewController = viewer
+        window.isHidden = false
+        defer { window.isHidden = true }
+        noSafeArea(viewer, in: window)
+        try #require(await waitUntil { viewer.mermaidView.diagramFit() != nil && viewer.mermaidView.bounds.height > 0 }, "viewer laid out")
+        window.layoutIfNeeded()
+        #expect(viewer.mermaidView.renderCount == 0)
+        expectGolden(snapshot(viewer.view), "views/viewer-bar_\(scheme).png")
+    }
+
+    @Test(arguments: ["light", "dark"])
+    func theSwiftUIViewerMatchesGolden(_ scheme: String) async throws {
+        try GoldenGate.requireMatchingRuntime()
+        let source = "flowchart TD\n  A[Start] -->|then| B[Ship it]\n"
+        let d = try await MermaidDiagram.render(source, width: 390)
+        let controller = UIHostingController(rootView: MermaidViewer(d, source: source, onClose: {}) { _ in ShareLink(item: source) })
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = scheme == "dark" ? .dark : .light
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        noSafeArea(controller, in: window)
+        try #require(await waitUntil {
+            controller.view.layoutIfNeeded()
+            return findMermaidView(in: controller.view).map { $0.diagramFit() != nil && $0.bounds.height > 0 } ?? false
+        }, "viewer laid out")
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        expectGolden(snapshot(controller.view), "views/swiftui_viewer-bar_\(scheme).png")
+    }
+
+    /// Takes the window's safe area away from `controller`, so a golden does not depend on the iPhone.
+    func noSafeArea(_ controller: UIViewController, in window: UIWindow) {
+        window.layoutIfNeeded()
+        let insets = window.safeAreaInsets
+        controller.additionalSafeAreaInsets = UIEdgeInsets(top: -insets.top, left: -insets.left, bottom: -insets.bottom, right: -insets.right)
+        window.layoutIfNeeded()
+    }
+
     /// What `view` and its subviews draw, at 2x, without scroll indicators (they fade on a timer).
     func snapshot(_ view: UIView) -> UIImage {
         hideScrollIndicators(view)

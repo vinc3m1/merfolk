@@ -824,6 +824,9 @@ public struct MermaidStrings : Swift::Sendable {
   public var zoomOut: Swift::String
   public var scrolledAcross: @Sendable (Swift::Int) -> Swift::String
   public var backgroundTapAction: Swift::String
+  public var close: Swift::String
+  public var copySource: Swift::String
+  public var share: Swift::String
   public init()
 }
 public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {

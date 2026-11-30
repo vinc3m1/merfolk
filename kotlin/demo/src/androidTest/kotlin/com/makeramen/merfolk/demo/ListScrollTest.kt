@@ -350,15 +350,22 @@ class ListScrollTest {
         val pan = onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } }
         assertTrue("wider than the row", onMain { row.canScrollHorizontally(1) })
         val c = centreOnScreen(row)
-        // Held, then dragged up and sideways: both would move something without the hold (below).
-        touch.holdThenDrag(c[0], c[1], dx = -300f, dy = -600f) { SystemClock.sleep(longPressMs) }
-        Thread.sleep(300)
-        assertTrue("long-pressed: ${read(s) { it.lastLongPress }}", read(s) { it.lastLongPress }?.startsWith("row2: ") == true)
-        assertEquals("the list stays still", offset, onMain { list.computeVerticalScrollOffset() })
-        assertEquals("the diagram stays", pan, onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } })
+        // Held, then dragged sideways, and held, then dragged up: without the hold (below) the first
+        // pans the diagram and the second scrolls the list.
+        for ((dx, dy) in listOf(-300f to 0f, 0f to -600f)) {
+            s.onActivity { it.lastLongPress = null }
+            touch.holdThenDrag(c[0], c[1], dx = dx, dy = dy) { SystemClock.sleep(longPressMs) }
+            Thread.sleep(300)
+            assertTrue("long-pressed: ${read(s) { it.lastLongPress }}", read(s) { it.lastLongPress }?.startsWith("row2: ") == true)
+            assertEquals("the list stays still after ($dx, $dy)", offset, onMain { list.computeVerticalScrollOffset() })
+            assertEquals("the diagram stays after ($dx, $dy)", pan, onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } })
+        }
         assertEquals("no tap", null, read(s) { it.lastTap ?: it.lastBackgroundTap })
-        // The same drag with no hold scrolls the list.
-        touch.swipe(c[0], c[1], c[0] - 300f, c[1] - 600f, hold = true)
+        // The same drags with no hold: sideways pans the diagram, up scrolls the list.
+        touch.swipe(c[0], c[1], c[0] - 300f, c[1], hold = true)
+        Thread.sleep(300)
+        assertTrue("panned", onMain { row.diagramFit()!!.offsetX } < pan.first - 100f)
+        touch.swipe(c[0], c[1], c[0], c[1] - 600f, hold = true)
         Thread.sleep(300)
         assertTrue("the list scrolled", onMain { list.computeVerticalScrollOffset() } - offset > 300)
     }
@@ -396,17 +403,25 @@ class ListScrollTest {
         val pan = lazyScroll("row2", horizontal = true).first
         assertTrue("wider than the row", lazyScroll("row2", horizontal = true).second > 0f)
         val b = lazyRowBounds("row2")
-        touch.holdThenDrag(b.centerX(), b.centerY(), dx = -300f, dy = -600f) {
-            compose.mainClock.advanceTimeBy(longPressMs)
-            SystemClock.sleep(100)
+        // Held, then dragged sideways, and held, then dragged up: without the hold (below) the first
+        // pans the diagram and the second scrolls the list.
+        for ((dx, dy) in listOf(-300f to 0f, 0f to -600f)) {
+            s.onActivity { it.lastLongPress = null }
+            touch.holdThenDrag(b.centerX(), b.centerY(), dx = dx, dy = dy) {
+                compose.mainClock.advanceTimeBy(longPressMs)
+                SystemClock.sleep(100)
+            }
+            compose.waitForIdle()
+            assertTrue("long-pressed: ${read(s) { it.lastLongPress }}", read(s) { it.lastLongPress }?.startsWith("row2: ") == true)
+            assertEquals("the list stays still after ($dx, $dy)", before, lazyPosition(s))
+            assertEquals("the diagram stays after ($dx, $dy)", pan, lazyScroll("row2", horizontal = true).first)
         }
-        compose.waitForIdle()
-        assertTrue("long-pressed: ${read(s) { it.lastLongPress }}", read(s) { it.lastLongPress }?.startsWith("row2: ") == true)
-        assertEquals("the list stays still", before, lazyPosition(s))
-        assertEquals("the diagram stays", pan, lazyScroll("row2", horizontal = true).first)
         assertEquals("no tap", null, read(s) { it.lastTap ?: it.lastBackgroundTap })
-        // The same drag with no hold scrolls the list.
-        touch.swipe(b.centerX(), b.centerY(), b.centerX() - 300f, b.centerY() - 600f, hold = true)
+        // The same drags with no hold: sideways pans the diagram, up scrolls the list.
+        touch.swipe(b.centerX(), b.centerY(), b.centerX() - 300f, b.centerY(), hold = true)
+        compose.waitForIdle()
+        assertTrue("panned", lazyScroll("row2", horizontal = true).first > pan + 100f)
+        touch.swipe(b.centerX(), b.centerY(), b.centerX(), b.centerY() - 600f, hold = true)
         compose.waitForIdle()
         assertTrue("the list scrolled: $before -> ${lazyPosition(s)}", lazyPosition(s) != before)
     }

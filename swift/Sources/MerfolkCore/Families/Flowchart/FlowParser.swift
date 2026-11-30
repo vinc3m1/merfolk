@@ -299,9 +299,6 @@ final class FlowParser: ProblemSink {
     private var groupStarts: [Int] = []
     private var pendingLinks: [LinkInfo] = []
 
-    /// The last group was followed by spaces that `parseNodeGroup` took.
-    private var spaceAfterGroup = false
-
     private var failure: Failure?
     private var pendingKind = StatementKind.graph
 
@@ -960,19 +957,15 @@ final class FlowParser: ProblemSink {
     // ---- Node lists ----
 
     /// Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to `refs` as one group, each vertex
-    /// with the shape data after it, if any. Spaces after the last vertex are taken too, and
-    /// `spaceAfterGroup` says so. `first` is true for the statement's first group.
+    /// with the shape data after it, if any. Spaces after the last vertex are taken too.
+    /// `first` is true for the statement's first group.
     private func parseNodeGroup(_ first: Bool) -> Bool {
         groupStarts.append(refs.count)
-        spaceAfterGroup = false
         guard let v = parseNode(first) else { return false }
         refs.append(v)
         while peek().type == .SPACE {
             consume()
-            if peek().type != .AMP {
-                spaceAfterGroup = true
-                return true
-            }
+            if peek().type != .AMP { return true }
             consume()
             let space = peek()
             if space.type != .SPACE { return failUnexpected(space, "a space after '&' in a node list") }

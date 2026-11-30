@@ -233,9 +233,6 @@ internal class FlowParser(
     private val groupStarts = ArrayList<Int>()
     private val pendingLinks = ArrayList<LinkInfo>()
 
-    /** The last group was followed by spaces that [parseNodeGroup] took. */
-    private var spaceAfterGroup = false
-
     private var failure: Failure? = null
     private var pendingKind = StatementKind.GRAPH
 
@@ -835,19 +832,15 @@ internal class FlowParser(
 
     /**
      * Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to [refs] as one group, each vertex
-     * with the shape data after it, if any. Spaces after the last vertex are taken too, and
-     * [spaceAfterGroup] says so. [first] is true for the statement's first group.
+     * with the shape data after it, if any. Spaces after the last vertex are taken too.
+     * [first] is true for the statement's first group.
      */
     private fun parseNodeGroup(first: Boolean): Boolean {
         groupStarts.add(refs.size)
-        spaceAfterGroup = false
         refs.add(parseNode(first) ?: return false)
         while (peek().type == Tok.SPACE) {
             consume()
-            if (peek().type != Tok.AMP) {
-                spaceAfterGroup = true
-                return true
-            }
+            if (peek().type != Tok.AMP) return true
             consume()
             val space = peek()
             if (space.type != Tok.SPACE) return failUnexpected(space, "a space after '&' in a node list")

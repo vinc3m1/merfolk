@@ -635,7 +635,7 @@ public class MermaidView @JvmOverloads constructor(
             loseGesture()
         }
         if (d != null && d !== oldDiagram) post { diagramPlaced() }
-        if (sizeChanged && !measuring) requestLayout()
+        if (sizeChanged && !measuring) requestRemeasure()
         invalidate()
         accessibility.invalidateRoot()
         if (measuring) {
@@ -645,6 +645,28 @@ public class MermaidView @JvmOverloads constructor(
         } else {
             onStateChange?.invoke(newState)
         }
+    }
+
+    /**
+     * The size the view asks for changed: [requestLayout], and make sure the request reaches a parent
+     * that will measure the view again. `requestLayout()` stops at the first ancestor with a layout
+     * already pending, trusting that ancestor's own request went on up. Compose's AndroidView breaks
+     * that: its container (AndroidViewsHandler) clears its own flag and re-measures an AndroidView
+     * only when a request reaches it. A LazyColumn item measured ahead of time and not yet placed (a
+     * prefetch) keeps its AndroidView's layout pending, so a diagram arriving then stopped there, and
+     * the row was placed at the placeholder's estimate and stayed so. When the pending ancestors end
+     * below a view with none pending, the request goes on from the top of them; in a plain view tree
+     * they reach the window, and nothing more is sent.
+     */
+    private fun requestRemeasure() {
+        requestLayout()
+        var top: View = this
+        var above = parent
+        while (above is View && above.isLayoutRequested) {
+            top = above
+            above = above.parent
+        }
+        if (top !== this && above is View) top.requestLayout()
     }
 
     private fun replaceMeasurer(m: StaticLayoutTextMeasurer) {

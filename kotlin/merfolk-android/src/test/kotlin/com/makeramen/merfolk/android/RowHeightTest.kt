@@ -2,6 +2,7 @@ package com.makeramen.merfolk.android
 
 import android.app.Activity
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -286,5 +287,43 @@ class RowHeightTest {
             moved -= 400
             assertRowsFit(rv, "up at $moved")
         }
+    }
+
+    /**
+     * A parent that never keeps a layout request of its own and measures a child again only when a
+     * request reaches it, as Compose's AndroidViewsHandler does for the AndroidViews of a composition.
+     */
+    private class ComposeLikeContainer(context: android.content.Context) : FrameLayout(context) {
+        var requests = 0
+
+        override fun requestLayout() {
+            requests++
+        }
+    }
+
+    @Test
+    fun aDiagramThatArrivesWhileItsParentWaitsForALayoutReachesTheFirstParentWithNone() {
+        // A LazyColumn item with an AndroidView: the AndroidView (the holder) measured ahead of time
+        // and not placed yet (a prefetch), so its layout is pending; the composition's container is not.
+        val container = ComposeLikeContainer(activity)
+        root.addView(container, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val holder = FrameLayout(activity)
+        container.addView(holder, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val view = MermaidView(activity)
+        holder.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        looper.idle()
+        assertTrue(holder.isLaidOut)
+        view.setSource(chain(5))
+        assertTrue("${view.state}", view.state is MermaidState.Placeholder)
+        // The item bound (a layout request) and measured, not laid out.
+        holder.requestLayout()
+        val width = View.MeasureSpec.makeMeasureSpec(container.width, View.MeasureSpec.EXACTLY)
+        holder.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        assertTrue("the holder waits for its layout", holder.isLayoutRequested)
+        assertFalse(container.isLayoutRequested)
+        val before = container.requests
+        // The render lands: the view's request stops at the holder, so it must be sent on from there.
+        idleUntil("the diagram") { view.state is MermaidState.Ready }
+        assertTrue("the container heard of the new size (${container.requests - before} requests)", container.requests > before)
     }
 }

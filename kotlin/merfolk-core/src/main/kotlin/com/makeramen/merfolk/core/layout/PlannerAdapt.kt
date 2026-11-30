@@ -36,10 +36,21 @@ internal class Wrap(
     val count: Int,
 )
 
-/** One rung of the ladder that was laid out. */
+/** The spacing and direction of a rung: rungs 1, 2 and 4; rungs 3 and 5 are 2 and 4 with labels wrapped. */
+internal enum class Rung {
+    AS_AUTHORED,
+    COMPACT,
+    FLIPPED,
+    ;
+
+    /** Turned to run down, always with compact spacing. */
+    val flipped: Boolean get() = this == FLIPPED
+    val compact: Boolean get() = this != AS_AUTHORED
+}
+
+/** One rung of the ladder that was laid out; [wrap] only on a compact one (rungs 3 and 5). */
 internal class Candidate(
-    val flipped: Boolean,
-    val compact: Boolean,
+    val rung: Rung,
     val wrap: Wrap?,
     val attempt: Attempt,
 )
@@ -54,39 +65,77 @@ internal class PlannerAdapt(
     private val styles: ResolvedStyles,
 ) {
     private val metrics = planner.theme.metrics
+    private val normalSpacing = LayoutSpacing.of(metrics)
+    private val compactSpacing = normalSpacing.compact()
     private var layouts = 0
-    private var error: String? = null
+
+    /** What [candidate] came to: the rung laid out, or the layout stopped or failed (the plan ends). */
+    private sealed class Laid {
+        class Done(val candidate: Candidate) : Laid()
+        class Stopped(val error: String) : Laid()
+    }
+
+    /** What [wrapped] came to: the first wrapped rung that fits, none, or the work stopped or failed (the plan ends). */
+    private sealed class Fit {
+        class Fits(val candidate: Candidate) : Fit()
+        data object DoesNotFit : Fit()
+        class Stopped(val error: String) : Fit()
+    }
+
+    /** What [wrap] came to: labels wrapped narrower, nothing that would change, or [control] said stop. */
+    private sealed class Wrapping {
+        class Wrapped(val wrap: Wrap) : Wrapping()
+        data object Unchanged : Wrapping()
+        class Stopped(val error: String) : Wrapping()
+    }
 
     /** Plans [model] from its first measurement, [measured] (the answers to [batch], break widths included). */
     fun plan(batch: LabelBatch, measured: List<TextMeasurement>, fallback: Boolean): PlanOutcome {
         val budget = viewport.budget(metrics.fontSize)
         val natural = LabelSet.of(model, batch, measured)
-        val normal = LayoutSpacing.of(metrics)
-        val compact = normal.compact()
         // The bars: an unflipped rung must clear `stayBar` to be kept, a flipped one `turnBar`.
         val flip = FlipPolicy.of(canFlip(model), budget, viewport.streaming, prior)
 
         var chosen: Candidate? = null
         val unflipped = ArrayList<Candidate>()
         if (!flip.holds) {
-            val authored = candidate(false, false, null, natural, normal) ?: return failed()
+            val authored = when (val laid = candidate(Rung.AS_AUTHORED, null, natural)) {
+                is Laid.Done -> laid.candidate
+                is Laid.Stopped -> return failed(laid.error)
+            }
             unflipped.add(authored)
             if (flip.keeps(authored.attempt.layout.width)) chosen = authored
             if (chosen == null) {
-                val tight = candidate(false, true, null, natural, compact) ?: return failed()
+                val tight = when (val laid = candidate(Rung.COMPACT, null, natural)) {
+                    is Laid.Done -> laid.candidate
+                    is Laid.Stopped -> return failed(laid.error)
+                }
                 unflipped.add(tight)
                 if (flip.keeps(tight.attempt.layout.width)) chosen = tight
-                if (chosen == null) chosen = wrapped(tight, UNFLIPPED_WRAPS, natural, batch, measured, compact, budget, flip.stayBar, unflipped)
-                if (error != null) return failed()
+                if (chosen == null) {
+                    when (val fit = wrapped(tight, UNFLIPPED_WRAPS, natural, batch, measured, budget, flip.stayBar, unflipped)) {
+                        is Fit.Fits -> chosen = fit.candidate
+                        Fit.DoesNotFit -> {}
+                        is Fit.Stopped -> return failed(fit.error)
+                    }
+                }
             }
         }
         val flipped = ArrayList<Candidate>()
         if (chosen == null && flip.canFlip) {
-            val turned = candidate(true, true, null, natural, compact) ?: return failed()
+            val turned = when (val laid = candidate(Rung.FLIPPED, null, natural)) {
+                is Laid.Done -> laid.candidate
+                is Laid.Stopped -> return failed(laid.error)
+            }
             flipped.add(turned)
             if (flip.fits(turned.attempt.layout.width)) chosen = turned
-            if (chosen == null) chosen = wrapped(turned, FLIPPED_WRAPS, natural, batch, measured, compact, budget, flip.turnBar, flipped)
-            if (error != null) return failed()
+            if (chosen == null) {
+                when (val fit = wrapped(turned, FLIPPED_WRAPS, natural, batch, measured, budget, flip.turnBar, flipped)) {
+                    is Fit.Fits -> chosen = fit.candidate
+                    Fit.DoesNotFit -> {}
+                    is Fit.Stopped -> return failed(fit.error)
+                }
+            }
             if (chosen == null && flip.holds) chosen = narrowest(flipped)
         }
         // A flipped diagram that cannot stay flipped turns back as soon as it fits at all.
@@ -95,14 +144,15 @@ internal class PlannerAdapt(
                 if (chosen == null && flip.turnsBack(c.attempt.layout.width)) chosen = c
             }
         }
-        val kept = chosen ?: narrowest(unflipped) ?: return failed()
-        return realize(kept, batch, measured, fallback, if (kept.compact) compact else normal, budget)
+        val kept = chosen ?: narrowest(unflipped) ?: return failed("stopped")
+        return realize(kept, batch, measured, fallback, budget)
     }
 
     /**
      * Up to [tries] layouts of [from] with labels wrapped to fit [aim], each wrap narrower than the
      * one before and worked out from the last layout's overflow past [aim]; each is added to [tried].
-     * The first no wider than [bar], or null (with [error] set if the work stopped).
+     * The first no wider than [bar] ([Fit.Fits]); [Fit.DoesNotFit] when none is, or nothing more
+     * would wrap.
      */
     private fun wrapped(
         from: Candidate,
@@ -110,39 +160,44 @@ internal class PlannerAdapt(
         natural: LabelSet,
         batch: LabelBatch,
         measured: List<TextMeasurement>,
-        spacing: LayoutSpacing,
         aim: Double,
         bar: Double,
         tried: MutableList<Candidate>,
-    ): Candidate? {
+    ): Fit {
         var last = from
         for (t in 0 until tries) {
             // Within the aim already: a narrower wrap is not worked out.
-            if (last.attempt.layout.width <= aim) return null
-            val wrap = wrap(last, natural, batch, measured, aim) ?: return null
+            if (last.attempt.layout.width <= aim) return Fit.DoesNotFit
+            val wrap = when (val wrapping = wrap(last, natural, batch, measured, aim)) {
+                is Wrapping.Wrapped -> wrapping.wrap
+                Wrapping.Unchanged -> return Fit.DoesNotFit
+                is Wrapping.Stopped -> return Fit.Stopped(wrapping.error)
+            }
             val before = last.wrap
-            if (before != null && !(wrap.width < before.width)) return null
-            val c = candidate(from.flipped, true, wrap, wrap.estimated, spacing) ?: return null
+            if (before != null && !(wrap.width < before.width)) return Fit.DoesNotFit
+            val c = when (val laid = candidate(from.rung, wrap, wrap.estimated)) {
+                is Laid.Done -> laid.candidate
+                is Laid.Stopped -> return Fit.Stopped(laid.error)
+            }
             tried.add(c)
-            if (c.attempt.layout.width <= bar) return c
+            if (c.attempt.layout.width <= bar) return Fit.Fits(c)
             last = c
         }
-        return null
+        return Fit.DoesNotFit
     }
 
-    /** Lays out one rung; null (with [error] set) when the layout stopped or failed. */
-    private fun candidate(flipped: Boolean, compact: Boolean, wrap: Wrap?, labels: LabelSet, spacing: LayoutSpacing): Candidate? {
+    /** Lays out one rung, its labels wrapped by [wrap] if there is one. */
+    private fun candidate(rung: Rung, wrap: Wrap?, labels: LabelSet): Laid {
         layouts++
-        val outcome = planner.attempt(model, labels, spacing, minLabelWidth(wrap), direction(flipped), control)
-        val attempt = outcome.attempt
-        if (attempt == null) {
-            error = outcome.error ?: "layout failed"
-            return null
-        }
-        return Candidate(flipped, compact, wrap, attempt)
+        val outcome = planner.attempt(model, labels, spacing(rung), minLabelWidth(wrap), direction(rung), control)
+        val attempt = outcome.attempt ?: return Laid.Stopped(outcome.error ?: "layout failed")
+        return Laid.Done(Candidate(rung, wrap, attempt))
     }
 
-    private fun failed(): PlanOutcome = PlanOutcome(null, error ?: "stopped")
+    private fun failed(error: String): PlanOutcome = PlanOutcome(null, error)
+
+    /** The theme's spacing, or its compact variant. */
+    private fun spacing(rung: Rung): LayoutSpacing = if (rung.compact) compactSpacing else normalSpacing
 
     /** Nodes are at least Mermaid's minimum width inside, or the wrap width when that is narrower. */
     private fun minLabelWidth(wrap: Wrap?): Double {
@@ -151,8 +206,8 @@ internal class PlannerAdapt(
     }
 
     /** The top-level direction of a rung: LR turns to TB and RL to BT. */
-    private fun direction(flipped: Boolean): FlowDirection {
-        if (!flipped) return model.direction
+    private fun direction(rung: Rung): FlowDirection {
+        if (!rung.flipped) return model.direction
         return if (model.direction == FlowDirection.RL) FlowDirection.BT else FlowDirection.TB
     }
 
@@ -168,18 +223,14 @@ internal class PlannerAdapt(
     /**
      * Labels wrapped so that [from], [budget] overflowed, would fit: a wrap width from the widest row
      * across it ([wrapWidth]), then each node and edge label wider than that re-wrapped from its break
-     * widths; the others stay [natural]. Null when nothing would change, or when [control] said stop
-     * ([error] set).
+     * widths; the others stay [natural]. [Wrapping.Unchanged] when nothing would change.
      */
-    private fun wrap(from: Candidate, natural: LabelSet, batch: LabelBatch, measured: List<TextMeasurement>, budget: Double): Wrap? {
+    private fun wrap(from: Candidate, natural: LabelSet, batch: LabelBatch, measured: List<TextMeasurement>, budget: Double): Wrapping {
         val width = wrapWidth(from, budget)
         val nodeMax = metrics.nodeLabelMaxWidth
         val edgeMax = metrics.edgeLabelMaxWidth
-        if (!(width < metrics.nodeLabelMinWidth) && !(width < nodeMax) && !(width < edgeMax)) return null
-        if (!control.charge(batch.requests.size.toLong())) {
-            error = "stopped"
-            return null
-        }
+        if (!(width < metrics.nodeLabelMinWidth) && !(width < nodeMax) && !(width < edgeMax)) return Wrapping.Unchanged
+        if (!control.charge(batch.requests.size.toLong())) return Wrapping.Stopped("stopped")
         var count = 0
         val nodeRequests = ArrayList<TextRequest?>(model.nodes.size)
         val nodes = ArrayList<TextMeasurement>(model.nodes.size)
@@ -200,8 +251,8 @@ internal class PlannerAdapt(
             if (rewrapped != null) count++
         }
         // Lowering the minimum node width alone changes the layout too, if a node is narrower for it.
-        if (count == 0 && !(width < metrics.nodeLabelMinWidth && narrows(nodes, width))) return null
-        return Wrap(width, nodeRequests, edgeRequests, LabelSet(nodes, edges, natural.titles), count)
+        if (count == 0 && !(width < metrics.nodeLabelMinWidth && narrows(nodes, width))) return Wrapping.Unchanged
+        return Wrapping.Wrapped(Wrap(width, nodeRequests, edgeRequests, LabelSet(nodes, edges, natural.titles), count))
     }
 
     /** Whether a node with [labels] is narrower when its minimum width inside is [min]: a box, its label narrower than Mermaid's minimum. */
@@ -345,7 +396,6 @@ internal class PlannerAdapt(
         batch: LabelBatch,
         measured: List<TextMeasurement>,
         firstFallback: Boolean,
-        spacing: LayoutSpacing,
         budget: Double,
     ): PlanOutcome {
         var fallback = firstFallback
@@ -403,22 +453,22 @@ internal class PlannerAdapt(
                 attempt = Attempt(real, kept.attempt.shapes, kept.attempt.layout)
             } else {
                 layouts++
-                val outcome = planner.attempt(model, real, spacing, minLabelWidth(wrap), direction(kept.flipped), control)
+                val outcome = planner.attempt(model, real, spacing(kept.rung), minLabelWidth(wrap), direction(kept.rung), control)
                 attempt = outcome.attempt ?: return PlanOutcome(null, outcome.error ?: "layout failed")
             }
         }
         val wrapped = wrap != null && wrap.count > 0
         val narrowed = wrap != null && narrows(attempt.labels.nodes, wrap.width)
         val adaptations = ArrayList<String>()
-        if (kept.compact) adaptations.add(Adaptations.COMPACT_SPACING)
+        if (kept.rung.compact) adaptations.add(Adaptations.COMPACT_SPACING)
         if (wrapped) adaptations.add(Adaptations.WRAP_LABELS)
         if (narrowed) adaptations.add(Adaptations.NARROW_NODES)
-        if (kept.flipped) adaptations.add(Adaptations.FLIP_DIRECTION)
-        val drawn = direction(kept.flipped)
+        if (kept.rung.flipped) adaptations.add(Adaptations.FLIP_DIRECTION)
+        val drawn = direction(kept.rung)
         val width = attempt.layout.width
         val report = AdaptationReport(
             adaptations, fallback, LayoutPolicy.ADAPTIVE, viewport.widthClass, drawn, if (wrapped || narrowed) wrap?.width else null, wrap?.count ?: 0,
-            width <= budget, planner.fitTextSize(viewport, width), rounds, layouts, AdaptationDecision(kept.flipped),
+            width <= budget, planner.fitTextSize(viewport, width), rounds, layouts, AdaptationDecision(kept.rung.flipped),
         )
         val labels = attempt.labels
         return PlanOutcome(

@@ -394,6 +394,12 @@ enum ClassScene {
         let tight: Bool
     }
 
+    /// What `draw` came to: a drawing, or why the layout stopped or failed ("stopped" when the `Control` said stop).
+    private enum Drawing {
+        case done(Drawn)
+        case failed(String)
+    }
+
     private static func numberOption(_ value: Double?, _ fallback: Double) -> Double {
         if let value, value > 0 { return Js.min(value, 2000.0) }
         return fallback
@@ -410,12 +416,11 @@ enum ClassScene {
 
     /// Pele's `draw`: `turned` lays a diagram that runs across out running down; `tight` gives up the
     /// room that keeps a namespace's name clear of an edge coming in beside it. `maxWidth` (0 for
-    /// none) moves disconnected parts into rows when the diagram is wider. Nil and `error` set when
-    /// the layout stopped or failed.
+    /// none) moves disconnected parts into rows when the diagram is wider.
     private static func draw(
         _ model: ClassModel, _ graph: Graph, _ m: Measured, _ theme: Theme, _ control: Control, _ turned: Bool, _ tight: Bool,
-        _ maxWidth: Double, _ error: inout String?
-    ) -> Drawn? {
+        _ maxWidth: Double
+    ) -> Drawing {
         let conf = model.config
         let hideEmpty = conf.hideEmptyMembersBox
         let size = theme.metrics.fontSize
@@ -457,10 +462,7 @@ enum ClassScene {
         views.reserveCapacity(count)
         cnodes.reserveCapacity(count)
         for i in 0..<count {
-            if !control.charge(1) {
-                error = "stopped"
-                return nil
-            }
+            if !control.charge(1) { return .failed("stopped") }
             let node = nodes[i]
             let t = m.nodes[i]
             let view = View(node)
@@ -566,10 +568,7 @@ enum ClassScene {
             rankSep: numberOption(conf.rankSpacing, lettered ? rankSep + 16 : rankSep) + tallCards, portSep: 20.0, apart: true
         )
         let outcome = PeleLayout.layout(cnodes, cedges, dir(rootDir), options, control)
-        guard let layout = outcome.result else {
-            error = outcome.error ?? "layout failed"
-            return nil
-        }
+        guard let layout = outcome.result else { return .failed(outcome.error ?? "layout failed") }
 
         // Every edge reaches the middle of a side. Where several share a side they are spread along
         // it, in the order of where they come from. An end with text runs straight for the length of
@@ -778,9 +777,11 @@ enum ClassScene {
         }
         let ox = pad - minX
         let oy = pad - minY
-        return Drawn(
-            width: (maxX - minX + 2 * pad).rounded(.up), height: (maxY - minY + 2 * pad).rounded(.up), ox: ox, oy: oy, views: views,
-            cnodes: cnodes, cedges: cedges, drawn: drawn, loopAt: loopAt, cards: cards, direction: rootDir, wrapped: wrapped, tight: tight
+        return .done(
+            Drawn(
+                width: (maxX - minX + 2 * pad).rounded(.up), height: (maxY - minY + 2 * pad).rounded(.up), ox: ox, oy: oy, views: views,
+                cnodes: cnodes, cedges: cedges, drawn: drawn, loopAt: loopAt, cards: cards, direction: rootDir, wrapped: wrapped, tight: tight
+            )
         )
     }
 
@@ -856,39 +857,49 @@ enum ClassScene {
         let budget = viewport.budget(theme.metrics.fontSize)
         let adaptive = policy == .adaptive && budget != Double.infinity
         let maxWidth = adaptive ? budget : 0.0
-        var error: String?
         var layouts = 0
-        func attempt(_ turned: Bool, _ tight: Bool) -> Drawn? {
+        func attempt(_ turned: Bool, _ tight: Bool) -> Drawing {
             layouts += 1
-            return draw(model, graph, measured, theme, control, turned, tight, maxWidth, &error)
+            return draw(model, graph, measured, theme, control, turned, tight, maxWidth)
         }
         // Pele's tighten: loose, and tight instead when loose does not fit and tight is narrower.
-        func fitted(_ turned: Bool) -> Drawn? {
-            guard let loose = attempt(turned, false) else { return nil }
-            if !adaptive || loose.width <= maxWidth { return loose }
-            guard let tight = attempt(turned, true) else { return nil }
-            return tight.width < loose.width ? tight : loose
+        func fitted(_ turned: Bool) -> Drawing {
+            let loose = attempt(turned, false)
+            guard case .done(let l) = loose else { return loose }
+            if !adaptive || l.width <= maxWidth { return loose }
+            let tight = attempt(turned, true)
+            guard case .done(let t) = tight else { return tight }
+            return t.width < l.width ? tight : loose
         }
         let flip = FlipPolicy.of(canFlip: adaptive && ClassFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
         var turned = false
-        // While a turn holds, across is not laid out at all.
-        let first = flip.holds ? nil : fitted(false)
-        var chosen = first
-        // Pele's turnToFit: down instead when across does not fit, the width is under its breakpoint
-        // (640), and down is narrower. After a turn, FlipPolicy's rule says whether it stays (the
-        // breakpoint is for a new turn only).
-        let across = first.map { flip.tries($0.width) && (maxWidth < 640 || flip.priorFlipped) } ?? false
-        if flip.holds || across {
-            if let down = fitted(true) {
-                if first.map({ flip.narrower(down.width, $0.width) }) ?? true {
+        var chosen: Drawing
+        if flip.holds {
+            // While a turn holds, across is not laid out at all.
+            chosen = fitted(true)
+            if case .done = chosen { turned = true }
+        } else {
+            let first = fitted(false)
+            chosen = first
+            // Pele's turnToFit: down instead when across does not fit, the width is under its breakpoint
+            // (640), and down is narrower. After a turn, FlipPolicy's rule says whether it stays (the
+            // breakpoint is for a new turn only).
+            if case .done(let across) = first, flip.tries(across.width) && (maxWidth < 640 || flip.priorFlipped) {
+                let down = fitted(true)
+                if case .done(let d) = down {
+                    if flip.narrower(d.width, across.width) {
+                        chosen = down
+                        turned = true
+                    }
+                } else {
                     chosen = down
-                    turned = true
                 }
-            } else {
-                chosen = nil
             }
         }
-        guard let drawn = chosen else {
+        let drawn: Drawn
+        switch chosen {
+        case .done(let d): drawn = d
+        case .failed(let error):
             if control.stopReason != nil || error == "stopped" { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
             return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error, diagramRange(model))])
         }

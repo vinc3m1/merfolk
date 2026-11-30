@@ -349,6 +349,12 @@ internal object ClassScene {
         val tight: Boolean,
     )
 
+    /** What [draw] came to: a drawing, or why the layout stopped or failed ("stopped" when the [Control] said stop). */
+    private sealed class Drawing {
+        class Done(val drawn: Drawn) : Drawing()
+        class Failed(val error: String) : Drawing()
+    }
+
     private fun numberOption(value: Double?, fallback: Double): Double = if (value != null && value > 0) min(value, 2000.0) else fallback
 
     private fun dir(d: FlowDirection): Dir = when (d) {
@@ -361,8 +367,7 @@ internal object ClassScene {
     /**
      * Pele's `draw`: [turned] lays a diagram that runs across out running down; [tight] gives up the
      * room that keeps a namespace's name clear of an edge coming in beside it. [maxWidth] (0 for
-     * none) moves disconnected parts into rows when the diagram is wider. Null and [error] set when
-     * the layout stopped or failed.
+     * none) moves disconnected parts into rows when the diagram is wider.
      */
     private fun draw(
         model: ClassModel,
@@ -373,8 +378,7 @@ internal object ClassScene {
         turned: Boolean,
         tight: Boolean,
         maxWidth: Double,
-        error: Array<String?>,
-    ): Drawn? {
+    ): Drawing {
         val conf = model.config
         val hideEmpty = conf.hideEmptyMembersBox
         val size = theme.metrics.fontSize
@@ -414,10 +418,7 @@ internal object ClassScene {
         val views = ArrayList<View>(count)
         val cnodes = ArrayList<CNode>(count)
         for (i in nodes.indices) {
-            if (!control.charge(1)) {
-                error[0] = "stopped"
-                return null
-            }
+            if (!control.charge(1)) return Drawing.Failed("stopped")
             val node = nodes[i]
             val t = m.nodes[i]
             val view = View(node)
@@ -533,11 +534,7 @@ internal object ClassScene {
             apart = true,
         )
         val outcome = PeleLayout.layout(cnodes, cedges, dir(rootDir), options, control)
-        val layout = outcome.result
-        if (layout == null) {
-            error[0] = outcome.error ?: "layout failed"
-            return null
-        }
+        val layout = outcome.result ?: return Drawing.Failed(outcome.error ?: "layout failed")
 
         // Every edge reaches the middle of a side. Where several share a side they are spread along
         // it, in the order of where they come from. An end with text runs straight for the length of
@@ -757,8 +754,8 @@ internal object ClassScene {
         }
         val ox = pad - minX
         val oy = pad - minY
-        return Drawn(
-            ceil(maxX - minX + 2 * pad), ceil(maxY - minY + 2 * pad), ox, oy, views, cnodes, cedges, drawn, loopAt, cards, rootDir, wrapped, tight,
+        return Drawing.Done(
+            Drawn(ceil(maxX - minX + 2 * pad), ceil(maxY - minY + 2 * pad), ox, oy, views, cnodes, cedges, drawn, loopAt, cards, rootDir, wrapped, tight),
         )
     }
 
@@ -840,40 +837,51 @@ internal object ClassScene {
         val budget = viewport.budget(theme.metrics.fontSize)
         val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY
         val maxWidth = if (adaptive) budget else 0.0
-        val error = arrayOfNulls<String>(1)
         var layouts = 0
-        fun attempt(turned: Boolean, tight: Boolean): Drawn? {
+        fun attempt(turned: Boolean, tight: Boolean): Drawing {
             layouts++
-            return draw(model, graph, measured, theme, control, turned, tight, maxWidth, error)
+            return draw(model, graph, measured, theme, control, turned, tight, maxWidth)
         }
         // Pele's tighten: loose, and tight instead when loose does not fit and tight is narrower.
-        fun fitted(turned: Boolean): Drawn? {
-            val loose = attempt(turned, false) ?: return null
-            if (!adaptive || loose.width <= maxWidth) return loose
-            val tight = attempt(turned, true) ?: return null
-            return if (tight.width < loose.width) tight else loose
+        fun fitted(turned: Boolean): Drawing {
+            val loose = attempt(turned, false)
+            if (loose !is Drawing.Done) return loose
+            if (!adaptive || loose.drawn.width <= maxWidth) return loose
+            val tight = attempt(turned, true)
+            if (tight !is Drawing.Done) return tight
+            return if (tight.drawn.width < loose.drawn.width) tight else loose
         }
         val flip = FlipPolicy.of(adaptive && ClassFamily.canFlip(model), budget, viewport.streaming, prior)
         var turned = false
-        // While a turn holds, across is not laid out at all.
-        val first = if (flip.holds) null else fitted(false)
-        var chosen = first
-        // Pele's turnToFit: down instead when across does not fit, the width is under its breakpoint
-        // (640), and down is narrower. After a turn, FlipPolicy's rule says whether it stays (the
-        // breakpoint is for a new turn only).
-        if (flip.holds || (first != null && flip.tries(first.width) && (maxWidth < 640 || flip.priorFlipped))) {
-            val down = fitted(true)
-            if (down == null) {
-                chosen = null
-            } else if (first == null || flip.narrower(down.width, first.width)) {
-                chosen = down
-                turned = true
+        var chosen: Drawing
+        if (flip.holds) {
+            // While a turn holds, across is not laid out at all.
+            chosen = fitted(true)
+            turned = chosen is Drawing.Done
+        } else {
+            val first = fitted(false)
+            chosen = first
+            // Pele's turnToFit: down instead when across does not fit, the width is under its breakpoint
+            // (640), and down is narrower. After a turn, FlipPolicy's rule says whether it stays (the
+            // breakpoint is for a new turn only).
+            if (first is Drawing.Done && flip.tries(first.drawn.width) && (maxWidth < 640 || flip.priorFlipped)) {
+                val down = fitted(true)
+                if (down is Drawing.Done) {
+                    if (flip.narrower(down.drawn.width, first.drawn.width)) {
+                        chosen = down
+                        turned = true
+                    }
+                } else {
+                    chosen = down
+                }
             }
         }
-        val drawn = chosen
-        if (drawn == null) {
-            if (control.stopReason != null || error[0] == "stopped") return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-            return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(error[0], diagramRange(model))))
+        val drawn = when (val c = chosen) {
+            is Drawing.Done -> c.drawn
+            is Drawing.Failed -> {
+                if (control.stopReason != null || c.error == "stopped") return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+                return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(c.error, diagramRange(model))))
+            }
         }
         val adaptations = ArrayList<String>()
         if (drawn.tight) adaptations.add(Adaptations.COMPACT_SPACING)

@@ -37,10 +37,20 @@ struct Wrap: Sendable {
     let count: Int
 }
 
-/// One rung of the ladder that was laid out.
+/// The spacing and direction of a rung: rungs 1, 2 and 4; rungs 3 and 5 are 2 and 4 with labels wrapped.
+enum Rung: Sendable {
+    case asAuthored
+    case compact
+    case flipped
+
+    /// Turned to run down, always with compact spacing.
+    var flipped: Bool { self == .flipped }
+    var compact: Bool { self != .asAuthored }
+}
+
+/// One rung of the ladder that was laid out; `wrap` only on a compact one (rungs 3 and 5).
 struct Candidate: Sendable {
-    let flipped: Bool
-    let compact: Bool
+    let rung: Rung
     let wrap: Wrap?
     let attempt: Attempt
 }
@@ -54,8 +64,29 @@ struct PlannerAdapt {
     private let prior: AdaptationDecision?
     private let styles: ResolvedStyles
     private let metrics: ThemeMetrics
+    private let normalSpacing: LayoutSpacing
+    private let compactSpacing: LayoutSpacing
     private var layouts = 0
-    private var error: String?
+
+    /// What `candidate` came to: the rung laid out, or the layout stopped or failed (the plan ends).
+    private enum Laid {
+        case done(Candidate)
+        case stopped(String)
+    }
+
+    /// What `wrapped` came to: the first wrapped rung that fits, none, or the work stopped or failed (the plan ends).
+    private enum Fit {
+        case fits(Candidate)
+        case doesNotFit
+        case stopped(String)
+    }
+
+    /// What `wrap` came to: labels wrapped narrower, nothing that would change, or `control` said stop.
+    private enum Wrapping {
+        case wrapped(Wrap)
+        case unchanged
+        case stopped(String)
+    }
 
     init(
         _ planner: Planner, _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control, _ viewport: Viewport, _ prior: AdaptationDecision?,
@@ -69,38 +100,60 @@ struct PlannerAdapt {
         self.viewport = viewport
         self.prior = prior
         self.metrics = planner.theme.metrics
+        self.normalSpacing = LayoutSpacing.of(planner.theme.metrics)
+        self.compactSpacing = normalSpacing.compact()
     }
 
     /// Plans `model` from its first measurement, `measured` (the answers to `batch`, break widths included).
     mutating func plan(_ batch: LabelBatch, _ measured: [TextMeasurement], _ fallback: Bool) -> PlanOutcome {
         let budget = viewport.budget(metrics.fontSize)
         let natural = LabelSet.of(model, batch, measured)
-        let normal = LayoutSpacing.of(metrics)
-        let compact = normal.compact()
         // The bars: an unflipped rung must clear `stayBar` to be kept, a flipped one `turnBar`.
         let flip = FlipPolicy.of(canFlip: Self.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
 
         var chosen: Candidate?
         var unflipped: [Candidate] = []
         if !flip.holds {
-            guard let authored = candidate(false, false, nil, natural, normal) else { return failed() }
+            let authored: Candidate
+            switch candidate(.asAuthored, nil, natural) {
+            case .done(let c): authored = c
+            case .stopped(let error): return failed(error)
+            }
             unflipped.append(authored)
             if flip.keeps(authored.attempt.layout.width) { chosen = authored }
             if chosen == nil {
-                guard let tight = candidate(false, true, nil, natural, compact) else { return failed() }
+                let tight: Candidate
+                switch candidate(.compact, nil, natural) {
+                case .done(let c): tight = c
+                case .stopped(let error): return failed(error)
+                }
                 unflipped.append(tight)
                 if flip.keeps(tight.attempt.layout.width) { chosen = tight }
-                if chosen == nil { chosen = wrapped(tight, Self.unflippedWraps, natural, batch, measured, compact, budget, flip.stayBar, &unflipped) }
-                if error != nil { return failed() }
+                if chosen == nil {
+                    switch wrapped(tight, Self.unflippedWraps, natural, batch, measured, budget, flip.stayBar, &unflipped) {
+                    case .fits(let c): chosen = c
+                    case .doesNotFit: break
+                    case .stopped(let error): return failed(error)
+                    }
+                }
             }
         }
         var flipped: [Candidate] = []
         if chosen == nil && flip.canFlip {
-            guard let turned = candidate(true, true, nil, natural, compact) else { return failed() }
+            let turned: Candidate
+            switch candidate(.flipped, nil, natural) {
+            case .done(let c): turned = c
+            case .stopped(let error): return failed(error)
+            }
             flipped.append(turned)
             if flip.fits(turned.attempt.layout.width) { chosen = turned }
-            if chosen == nil { chosen = wrapped(turned, Self.flippedWraps, natural, batch, measured, compact, budget, flip.turnBar, &flipped) }
-            if error != nil { return failed() }
+            if chosen == nil {
+                switch wrapped(turned, Self.flippedWraps, natural, batch, measured, budget, flip.turnBar, &flipped) {
+                case .fits(let c): chosen = c
+                case .doesNotFit: break
+                case .stopped(let error): return failed(error)
+                }
+            }
             if chosen == nil && flip.holds { chosen = narrowest(flipped) }
         }
         // A flipped diagram that cannot stay flipped turns back as soon as it fits at all.
@@ -109,43 +162,53 @@ struct PlannerAdapt {
                 chosen = c
             }
         }
-        guard let kept = chosen ?? narrowest(unflipped) else { return failed() }
-        return realize(kept, batch, measured, fallback, kept.compact ? compact : normal, budget)
+        guard let kept = chosen ?? narrowest(unflipped) else { return failed("stopped") }
+        return realize(kept, batch, measured, fallback, budget)
     }
 
     /// Up to `tries` layouts of `from` with labels wrapped to fit `aim`, each wrap narrower than the
     /// one before and worked out from the last layout's overflow past `aim`; each is added to `tried`.
-    /// The first no wider than `bar`, or nil (with `error` set if the work stopped).
+    /// The first no wider than `bar` (`.fits`); `.doesNotFit` when none is, or nothing more
+    /// would wrap.
     private mutating func wrapped(
-        _ from: Candidate, _ tries: Int, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ spacing: LayoutSpacing,
-        _ aim: Double, _ bar: Double, _ tried: inout [Candidate]
-    ) -> Candidate? {
+        _ from: Candidate, _ tries: Int, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ aim: Double,
+        _ bar: Double, _ tried: inout [Candidate]
+    ) -> Fit {
         var last = from
         for _ in 0..<tries {
             // Within the aim already: a narrower wrap is not worked out.
-            if last.attempt.layout.width <= aim { return nil }
-            guard let wrap = wrap(last, natural, batch, measured, aim) else { return nil }
-            if let before = last.wrap, !(wrap.width < before.width) { return nil }
-            guard let c = candidate(from.flipped, true, wrap, wrap.estimated, spacing) else { return nil }
+            if last.attempt.layout.width <= aim { return .doesNotFit }
+            let wrap: Wrap
+            switch self.wrap(last, natural, batch, measured, aim) {
+            case .wrapped(let w): wrap = w
+            case .unchanged: return .doesNotFit
+            case .stopped(let error): return .stopped(error)
+            }
+            if let before = last.wrap, !(wrap.width < before.width) { return .doesNotFit }
+            let c: Candidate
+            switch candidate(from.rung, wrap, wrap.estimated) {
+            case .done(let laid): c = laid
+            case .stopped(let error): return .stopped(error)
+            }
             tried.append(c)
-            if c.attempt.layout.width <= bar { return c }
+            if c.attempt.layout.width <= bar { return .fits(c) }
             last = c
         }
-        return nil
+        return .doesNotFit
     }
 
-    /// Lays out one rung; nil (with `error` set) when the layout stopped or failed.
-    private mutating func candidate(_ flipped: Bool, _ compact: Bool, _ wrap: Wrap?, _ labels: LabelSet, _ spacing: LayoutSpacing) -> Candidate? {
+    /// Lays out one rung, its labels wrapped by `wrap` if there is one.
+    private mutating func candidate(_ rung: Rung, _ wrap: Wrap?, _ labels: LabelSet) -> Laid {
         layouts += 1
-        let outcome = planner.attempt(model, labels, spacing, minLabelWidth(wrap), direction(flipped), control)
-        guard let attempt = outcome.attempt else {
-            error = outcome.error ?? "layout failed"
-            return nil
-        }
-        return Candidate(flipped: flipped, compact: compact, wrap: wrap, attempt: attempt)
+        let outcome = planner.attempt(model, labels, spacing(rung), minLabelWidth(wrap), direction(rung), control)
+        guard let attempt = outcome.attempt else { return .stopped(outcome.error ?? "layout failed") }
+        return .done(Candidate(rung: rung, wrap: wrap, attempt: attempt))
     }
 
-    private func failed() -> PlanOutcome { PlanOutcome(nil, error ?? "stopped") }
+    private func failed(_ error: String) -> PlanOutcome { PlanOutcome(nil, error) }
+
+    /// The theme's spacing, or its compact variant.
+    private func spacing(_ rung: Rung) -> LayoutSpacing { rung.compact ? compactSpacing : normalSpacing }
 
     /// Nodes are at least Mermaid's minimum width inside, or the wrap width when that is narrower.
     private func minLabelWidth(_ wrap: Wrap?) -> Double {
@@ -155,8 +218,8 @@ struct PlannerAdapt {
     }
 
     /// The top-level direction of a rung: LR turns to TB and RL to BT.
-    private func direction(_ flipped: Bool) -> FlowDirection {
-        if !flipped { return model.direction }
+    private func direction(_ rung: Rung) -> FlowDirection {
+        if !rung.flipped { return model.direction }
         return model.direction == .rl ? .bt : .tb
     }
 
@@ -172,17 +235,13 @@ struct PlannerAdapt {
 
     /// Labels wrapped so that `from`, `budget` overflowed, would fit: a wrap width from the widest row
     /// across it (``wrapWidth(_:_:)``), then each node and edge label wider than that re-wrapped from
-    /// its break widths; the others stay `natural`. Nil when nothing would change, or when `control`
-    /// said stop (`error` set).
-    private mutating func wrap(_ from: Candidate, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ budget: Double) -> Wrap? {
+    /// its break widths; the others stay `natural`. `.unchanged` when nothing would change.
+    private func wrap(_ from: Candidate, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ budget: Double) -> Wrapping {
         let width = wrapWidth(from, budget)
         let nodeMax = metrics.nodeLabelMaxWidth
         let edgeMax = metrics.edgeLabelMaxWidth
-        if !(width < metrics.nodeLabelMinWidth) && !(width < nodeMax) && !(width < edgeMax) { return nil }
-        if !control.charge(batch.requests.count) {
-            error = "stopped"
-            return nil
-        }
+        if !(width < metrics.nodeLabelMinWidth) && !(width < nodeMax) && !(width < edgeMax) { return .unchanged }
+        if !control.charge(batch.requests.count) { return .stopped("stopped") }
         var count = 0
         var nodeRequests: [TextRequest?] = []
         nodeRequests.reserveCapacity(model.nodes.count)
@@ -207,8 +266,10 @@ struct PlannerAdapt {
             if rewrapped != nil { count += 1 }
         }
         // Lowering the minimum node width alone changes the layout too, if a node is narrower for it.
-        if count == 0 && !(width < metrics.nodeLabelMinWidth && narrows(nodes, width)) { return nil }
-        return Wrap(width: width, nodeRequests: nodeRequests, edgeRequests: edgeRequests, estimated: LabelSet(nodes, edges, natural.titles), count: count)
+        if count == 0 && !(width < metrics.nodeLabelMinWidth && narrows(nodes, width)) { return .unchanged }
+        return .wrapped(
+            Wrap(width: width, nodeRequests: nodeRequests, edgeRequests: edgeRequests, estimated: LabelSet(nodes, edges, natural.titles), count: count)
+        )
     }
 
     /// Whether a node with `labels` is narrower when its minimum width inside is `min`: a box, its label narrower than Mermaid's minimum.
@@ -344,7 +405,7 @@ struct PlannerAdapt {
     /// `kept` with its labels measured for real: as it is when nothing was re-wrapped, otherwise
     /// after one more measure round for the re-wrapped labels and one more layout.
     private mutating func realize(
-        _ kept: Candidate, _ batch: LabelBatch, _ measured: [TextMeasurement], _ firstFallback: Bool, _ spacing: LayoutSpacing, _ budget: Double
+        _ kept: Candidate, _ batch: LabelBatch, _ measured: [TextMeasurement], _ firstFallback: Bool, _ budget: Double
     ) -> PlanOutcome {
         var fallback = firstFallback
         var rounds = 1
@@ -401,7 +462,7 @@ struct PlannerAdapt {
                 attempt = Attempt(labels: real, shapes: kept.attempt.shapes, layout: kept.attempt.layout)
             } else {
                 layouts += 1
-                let outcome = planner.attempt(model, real, spacing, minLabelWidth(wrap), direction(kept.flipped), control)
+                let outcome = planner.attempt(model, real, spacing(kept.rung), minLabelWidth(wrap), direction(kept.rung), control)
                 guard let a = outcome.attempt else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
                 attempt = a
             }
@@ -409,15 +470,15 @@ struct PlannerAdapt {
         let wrapped = wrap.map { $0.count > 0 } ?? false
         let narrowed = wrap.map { narrows(attempt.labels.nodes, $0.width) } ?? false
         var adaptations: [String] = []
-        if kept.compact { adaptations.append(Adaptations.compactSpacing) }
+        if kept.rung.compact { adaptations.append(Adaptations.compactSpacing) }
         if wrapped { adaptations.append(Adaptations.wrapLabels) }
         if narrowed { adaptations.append(Adaptations.narrowNodes) }
-        if kept.flipped { adaptations.append(Adaptations.flipDirection) }
-        let drawn = direction(kept.flipped)
+        if kept.rung.flipped { adaptations.append(Adaptations.flipDirection) }
+        let drawn = direction(kept.rung)
         let width = attempt.layout.width
         let report = AdaptationReport(
             adaptations, fallback, .adaptive, viewport.widthClass, drawn, wrapped || narrowed ? wrap?.width : nil, wrap?.count ?? 0,
-            width <= budget, planner.fitTextSize(viewport, width), rounds, layouts, AdaptationDecision(flipped: kept.flipped)
+            width <= budget, planner.fitTextSize(viewport, width), rounds, layouts, AdaptationDecision(flipped: kept.rung.flipped)
         )
         let labels = attempt.labels
         return PlanOutcome(

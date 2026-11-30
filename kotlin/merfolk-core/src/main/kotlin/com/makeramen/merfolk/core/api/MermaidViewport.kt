@@ -9,8 +9,10 @@ package com.makeramen.merfolk.core
  *
  * @property scale the zoom: view dp (points on iOS) per diagram point, 1 at the natural size.
  * @property visibleBounds the part of the diagram inside the view, in diagram points.
- * @property minScale the smallest [scale] a pinch or `zoomTo` reaches (the initial fit when gestures are off).
- * @property maxScale the largest: `MermaidZoom.maxScale`, never below the initial fit.
+ * @property minScale the smallest [scale] a pinch or `zoomTo` reaches (the initial fit unless
+ *   `MermaidZoom.gestures` is `MermaidGestures.PAN_AND_ZOOM`).
+ * @property maxScale the largest: `MermaidZoom.maxScale`, never below the initial fit (the initial fit
+ *   unless the gestures zoom).
  * @property isTransformed true once a gesture or a call moved the diagram from its initial fit; a
  *   reset and a new source clear it.
  * @property isAtRest true at the scale the view rests at (its initial fit), within 1%.

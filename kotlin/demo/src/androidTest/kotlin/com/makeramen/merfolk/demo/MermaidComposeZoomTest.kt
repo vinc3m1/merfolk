@@ -31,6 +31,7 @@ import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
@@ -170,14 +171,51 @@ class MermaidComposeZoomTest {
         setUp()
         rule.runOnIdle { zoom = MermaidZoom.FIXED }
         rule.waitForIdle()
-        // No pan, no scroll range, no zoom actions.
+        // No pan (the whole diagram shows: nothing to scroll), no zoom actions.
         val config = diagramNode.fetchSemanticsNode().config
-        assertNull(config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange))
+        assertEquals(0f, config[SemanticsProperties.HorizontalScrollAxisRange].maxValue())
         assertNull(config.getOrNull(SemanticsActions.CustomActions))
         val box = rule.onNodeWithContentDescription(node("Request")).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         diagramNode.performTouchInput { click(Offset(box.center.x - root.left, box.center.y - root.top)) }
         rule.runOnIdle { assertEquals("node:A", tapped?.id) }
+    }
+
+    @Test
+    fun withPanOnlyASwipePansAndNothingZooms() {
+        zoom = MermaidZoom.INLINE.withGestures(MermaidGestures.PAN)
+        setUp()
+        val before = counters()
+        val range = maxScrollX()
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        assertTrue("panned: ${scrollX()}", scrollX() > 0f)
+        // A pinch, a double tap and the zoom actions do nothing: the diagram keeps its size, so its
+        // scroll range stays.
+        val middle = Offset(diagramNode.fetchSemanticsNode().size.width / 2f, diagramNode.fetchSemanticsNode().size.height / 2f)
+        pinchAbout(middle)
+        assertEquals(range, maxScrollX(), 0.5f)
+        diagramNode.performTouchInput { doubleClick(middle) }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
+        assertEquals(range, maxScrollX(), 0.5f)
+        assertNull(diagramNode.fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions))
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun withNoGesturesASwipeDoesNotPanButTheScreenReaderDoes() {
+        zoom = MermaidZoom.INLINE.withGestures(MermaidGestures.NONE)
+        setUp()
+        assertTrue(maxScrollX() > 0f)
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        assertEquals(0f, scrollX())
+        val scroll = diagramNode.fetchSemanticsNode().config[SemanticsActions.ScrollBy]
+        rule.runOnIdle { scroll.action!!.invoke(200f, 0f) }
+        rule.waitForIdle()
+        assertTrue("the screen reader pans: ${scrollX()}", scrollX() > 0f)
+        assertNull(diagramNode.fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions))
     }
 
     @Test

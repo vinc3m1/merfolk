@@ -60,7 +60,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     public var offset: Offset by mutableStateOf(Offset.Zero)
         private set
 
-    /** The smallest [scale] a pinch or [zoomTo] reaches: the whole diagram (the initial fit when gestures are off). */
+    /** The smallest [scale] a pinch or [zoomTo] reaches: the whole diagram (the initial fit unless the gestures zoom). */
     public var minScale: Double by mutableDoubleStateOf(1.0)
         private set
 
@@ -70,7 +70,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     /**
      * True once a gesture or a call moved away from the initial fit; [resetZoom], a new source, a new
-     * `MermaidZoom.fit` and turning `MermaidZoom.isEnabled` off clear it.
+     * `MermaidZoom.fit` and narrower `MermaidZoom.gestures` clear it.
      */
     public var isTransformed: Boolean by mutableStateOf(false)
         private set
@@ -85,8 +85,8 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     /**
      * Zooms to [scale] (clamped to [minScale]..[maxScale]) about the centre of the view, at once.
-     * Before the diagram is laid out, it is applied when it is. Does nothing with gestures off
-     * (`MermaidZoom.isEnabled` false), where the initial fit is fixed, or for NaN.
+     * Before the diagram is laid out, it is applied when it is. Does nothing unless the gestures are
+     * `MermaidGestures.PAN_AND_ZOOM` (the range is then just the initial fit), or for NaN.
      */
     public fun zoomTo(scale: Double) {
         if (scale.isNaN()) return
@@ -154,10 +154,10 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      */
     internal fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
         var moved = viewport.update(diagram, density, width, height, fontSize, zoom)
-        // A new fit or gestures turned off went back to the initial fit: the restore is over too.
+        // A new fit or narrower gestures went back to the initial fit: the restore is over too.
         if (!viewport.isUserTransformed) restoredTo = null
         val r = restoredTo
-        if (moved && r != null && laidOut && zoom.isEnabled) place(r)
+        if (moved && r != null && laidOut && zoom.pans) place(r)
         if (!laidOut && width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0) {
             laidOut = true
             if (applyPending(zoom)) moved = true
@@ -220,13 +220,16 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         return job
     }
 
-    /** Applies a saved transform or an early [zoomTo] once there is a layout. True when it moved. */
+    /**
+     * Applies a saved transform or an early [zoomTo] once there is a layout: a restore where a touch
+     * can move the diagram, a zoom where it can zoom. True when it moved.
+     */
     private fun applyPending(zoom: MermaidZoom): Boolean {
         val p = pending ?: return false
         pending = null
-        if (!zoom.isEnabled) return false
+        if (!zoom.pans) return false
         return when (p) {
-            is Pending.Zoom -> viewport.zoomTo(p.scale, width / 2.0, height / 2.0)
+            is Pending.Zoom -> zoom.zooms && viewport.zoomTo(p.scale, width / 2.0, height / 2.0)
             is Pending.Restore -> {
                 val moved = place(p)
                 restoredTo = if (viewport.isUserTransformed) p else null

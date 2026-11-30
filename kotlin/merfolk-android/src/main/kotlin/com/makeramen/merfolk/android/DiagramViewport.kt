@@ -61,15 +61,18 @@ public class DiagramViewport {
     public var panY: Double = 0.0
         private set
 
-    /** True once a gesture or an action moved away from the initial fit. [reset], a new fit and turning gestures off clear it. */
+    /** True once a gesture or an action moved away from the initial fit. [reset], a new fit and narrower gestures clear it. */
     public var isUserTransformed: Boolean = false
         private set
 
-    /** Pinch and double tap stop here: the whole diagram ([fitZoom]), or [baseZoom] when gestures are off. */
-    public val minZoom: Double get() = if (options.isEnabled && fitZoom < baseZoom) fitZoom else baseZoom
+    /**
+     * Pinch and double tap stop here: the whole diagram ([fitZoom]), or [baseZoom] unless the gestures
+     * are [com.makeramen.merfolk.core.MermaidGestures.PAN_AND_ZOOM].
+     */
+    public val minZoom: Double get() = if (options.zooms && fitZoom < baseZoom) fitZoom else baseZoom
 
-    /** Pinch and double tap stop here: [MermaidZoom.maxScale], but never below [baseZoom]. */
-    public val maxZoom: Double get() = if (options.isEnabled && options.maxScale > baseZoom) options.maxScale else baseZoom
+    /** Pinch and double tap stop here: [MermaidZoom.maxScale], but never below [baseZoom]; [baseZoom] without zoom gestures. */
+    public val maxZoom: Double get() = if (options.zooms && options.maxScale > baseZoom) options.maxScale else baseZoom
 
     /** Pixels per diagram point now. */
     public val scale: Double get() = density * zoom
@@ -88,8 +91,8 @@ public class DiagramViewport {
      * (diagram points) the initial fit centres on when the diagram overflows: views pass the centre of
      * the first element in reading order, so the chart opens where it starts. Before the first
      * gesture, a change re-places the initial fit; after one, the zoom and pan are kept, clamped,
-     * except that a new [MermaidZoom.fit] or turning [MermaidZoom.isEnabled] off returns to the
-     * initial fit and clears [isUserTransformed].
+     * except that a new [MermaidZoom.fit] or narrower [MermaidZoom.gestures]
+     * ([MermaidZoom.returnsToFitFrom]) returns to the initial fit and clears [isUserTransformed].
      *
      * @return true when anything changed.
      */
@@ -113,8 +116,8 @@ public class DiagramViewport {
         ) {
             return false
         }
-        // Turning gestures off or a new fit goes back to the initial fit, as on iOS.
-        val dropTransform = (this.options.isEnabled && !options.isEnabled) || this.options.fit != options.fit
+        // Narrower gestures or a new fit go back to the initial fit, as on iOS.
+        val dropTransform = options.returnsToFitFrom(this.options)
         this.diagramWidth = diagramWidth
         this.diagramHeight = diagramHeight
         this.density = d

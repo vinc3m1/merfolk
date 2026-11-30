@@ -33,6 +33,7 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidFit
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
@@ -434,10 +435,18 @@ class MermaidViewportStateTest {
         rule.runOnIdle { v().zoomTo(2.0) }
         rule.waitForIdle()
         assertTrue(v().isTransformed)
-        rule.runOnIdle { zoom = MermaidZoom(isEnabled = false) }
+        rule.runOnIdle { zoom = MermaidZoom(gestures = MermaidGestures.NONE) }
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         assertEquals(base, v().scale, 0.0001)
+        // Pan only keeps the range at the initial fit: a zoom from code does nothing.
+        rule.runOnIdle { zoom = MermaidZoom(gestures = MermaidGestures.PAN) }
+        rule.waitForIdle()
+        rule.runOnIdle { v().zoomTo(2.0) }
+        rule.waitForIdle()
+        assertEquals(base, v().scale, 0.0001)
+        assertEquals(base, v().minScale, 0.0001)
+        assertEquals(base, v().maxScale, 0.0001)
         // On again: still at the initial fit, and zoomable.
         rule.runOnIdle { zoom = MermaidZoom() }
         rule.waitForIdle()

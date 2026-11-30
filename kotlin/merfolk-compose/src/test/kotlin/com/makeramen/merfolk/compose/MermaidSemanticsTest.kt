@@ -8,18 +8,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import com.makeramen.merfolk.android.MermaidConfiguration
+import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidElement
+import com.makeramen.merfolk.core.MermaidGestures
+import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStrings
 import com.makeramen.merfolk.core.MermaidTapEvent
+import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,6 +110,35 @@ class MermaidSemanticsTest {
         compose.runOnIdle { assertEquals("node:B", tapped?.id) }
         // The reading order is still the element order.
         assertNotNull(withTap.config.getOrNull(SemanticsProperties.TraversalIndex))
+    }
+
+    @Test
+    fun theZoomActionsComeWithZoomAndTheScreenReaderPansWhateverTheGestures() {
+        var zoom by mutableStateOf(MermaidZoom.INLINE)
+        var ready: MermaidState.Ready? = null
+        compose.setContent {
+            Mermaid(
+                "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]\n",
+                Modifier.fillMaxWidth().testTag("diagram"),
+                zoom = zoom,
+                options = MermaidOptions(MermaidAdaptation.AS_AUTHORED),
+                onStateChange = { if (it is MermaidState.Ready) ready = it },
+            )
+        }
+        compose.waitUntil(timeoutMillis = 20_000) { ready != null }
+        for (gestures in listOf(MermaidGestures.PAN_AND_ZOOM, MermaidGestures.PAN, MermaidGestures.NONE)) {
+            compose.runOnIdle { zoom = MermaidZoom.INLINE.withGestures(gestures) }
+            compose.waitForIdle()
+            val node = compose.onNodeWithTag("diagram").onChild()
+            val config = node.fetchSemanticsNode().config
+            assertEquals("$gestures", gestures == MermaidGestures.PAN_AND_ZOOM, config.getOrNull(SemanticsActions.CustomActions) != null)
+            val range = config[SemanticsProperties.HorizontalScrollAxisRange]
+            assertTrue("$gestures overflows", range.maxValue() > 0f)
+            val before = range.value()
+            compose.runOnIdle { config[SemanticsActions.ScrollBy].action!!.invoke(100f, 0f) }
+            compose.waitForIdle()
+            assertTrue("$gestures: the screen reader pans", node.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value() > before)
+        }
     }
 
     @Test

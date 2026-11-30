@@ -18,10 +18,12 @@ import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFont
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
+import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -569,5 +571,145 @@ class MermaidViewContentTest {
         val cornerY = bandY
         val cornerX = fit.toViewX(column.left + dx + (column.right - column.left) / 2) + view.paddingLeft
         assertTrue("corner: ${tap(view, cornerX, cornerY)}", tap(view, cornerX, cornerY).isEmpty())
+    }
+
+    // The gesture value (view API design, section 2.5): double tap off, pan only, and the screen
+    // reader whatever the gestures.
+
+    /** One finger down at ([x], [y]) and up 50 ms later, with nothing run after the release. */
+    private fun press(view: MermaidView, x: Float, y: Float) {
+        val t = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0)
+        view.dispatchTouchEvent(down)
+        looper.idleFor(Duration.ofMillis(50))
+        val up = MotionEvent.obtain(t, t + 50, MotionEvent.ACTION_UP, x, y, 0)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        up.recycle()
+    }
+
+    /** One finger from ([x0], [y0]) to ([x1], [y1]) in ten moves 10 ms apart, then held and lifted. */
+    private fun drag(view: MermaidView, x0: Float, y0: Float, x1: Float, y1: Float) {
+        val t = SystemClock.uptimeMillis()
+        view.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x0, y0, 0))
+        for (i in 1..10) {
+            looper.idleFor(Duration.ofMillis(10))
+            val f = i / 10f
+            view.dispatchTouchEvent(MotionEvent.obtain(t, t + 10L * i, MotionEvent.ACTION_MOVE, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 0))
+        }
+        looper.idleFor(Duration.ofMillis(200))
+        view.dispatchTouchEvent(MotionEvent.obtain(t, t + 300, MotionEvent.ACTION_MOVE, x1, y1, 0))
+        view.dispatchTouchEvent(MotionEvent.obtain(t, t + 310, MotionEvent.ACTION_UP, x1, y1, 0))
+        looper.idleFor(Duration.ofMillis(400))
+    }
+
+    /** Two fingers either side of ([cx], [cy]), from 200 px apart to 600 px apart, then lifted. */
+    private fun pinch(view: MermaidView, cx: Float, cy: Float) {
+        val t = SystemClock.uptimeMillis()
+        fun event(time: Long, action: Int, span: Float, count: Int): MotionEvent {
+            val properties = Array(count) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }
+            val coords = Array(count) { i -> MotionEvent.PointerCoords().apply { x = cx + (if (i == 0) -span else span) / 2; y = cy } }
+            return MotionEvent.obtain(t, time, action, count, properties, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
+        }
+        view.dispatchTouchEvent(event(t, MotionEvent.ACTION_DOWN, 200f, 1))
+        view.dispatchTouchEvent(event(t + 10, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 200f, 2))
+        for (i in 1..10) {
+            looper.idleFor(Duration.ofMillis(10))
+            view.dispatchTouchEvent(event(t + 10 + 10L * i, MotionEvent.ACTION_MOVE, 200f + 40f * i, 2))
+        }
+        view.dispatchTouchEvent(event(t + 130, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 600f, 2))
+        view.dispatchTouchEvent(event(t + 140, MotionEvent.ACTION_UP, 600f, 1))
+        looper.idleFor(Duration.ofMillis(400))
+    }
+
+    private val wideChart = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+
+    @Test
+    fun withDoubleTapOffAnElementTapFiresAtOnceAndQuickScaleIsOff() {
+        val view = view()
+        assertTrue("quick scale is on by default", view.isQuickScaleEnabled)
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        val (ax, ay) = centre(view, d.elements.first { it.id == "node:A" })
+        val taps = ArrayList<MermaidTapEvent>()
+        view.onTap = { taps.add(it) }
+        // Double tap on: the tap waits for the double-tap timeout.
+        press(view, ax, ay)
+        assertTrue("waits for a second tap", taps.isEmpty())
+        looper.idleFor(Duration.ofMillis(400))
+        assertEquals(listOf("node:A"), taps.map { it.id })
+        // Off: on the release, and the scale detector's double-tap-and-drag zoom is off with it.
+        view.zoom = MermaidZoom.INLINE.withDoubleTap(false)
+        assertFalse(view.isQuickScaleEnabled)
+        taps.clear()
+        press(view, ax, ay)
+        assertEquals("at once", listOf("node:A"), taps.map { it.id })
+        // A second tap right after is a tap of its own, not a zoom.
+        val scale = view.scale
+        taps.clear()
+        press(view, ax, ay)
+        assertEquals(listOf("node:A"), taps.map { it.id })
+        looper.idleFor(Duration.ofMillis(400))
+        assertEquals(scale, view.scale, 0.0)
+        // Pan only and no gestures have no double tap either.
+        for (gestures in listOf(MermaidGestures.PAN, MermaidGestures.NONE)) {
+            view.zoom = MermaidZoom.INLINE.withGestures(gestures)
+            assertFalse("$gestures", view.isQuickScaleEnabled)
+            taps.clear()
+            press(view, ax, ay)
+            assertEquals("$gestures", listOf("node:A"), taps.map { it.id })
+        }
+        view.zoom = MermaidZoom.INLINE
+        assertTrue(view.isQuickScaleEnabled)
+    }
+
+    @Test
+    fun withPanOnlyADragPansAWideDiagramAndAPinchDoesNotZoom() {
+        val view = view()
+        view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        view.zoom = MermaidZoom.INLINE.withGestures(MermaidGestures.PAN)
+        view.setSource(unique(wideChart))
+        ready(view)
+        val rest = view.scale
+        val viewport = view.viewport!!
+        assertEquals(rest, viewport.minScale, 0.0)
+        assertEquals(rest, viewport.maxScale, 0.0)
+        assertTrue("wider than the view", view.canScrollHorizontally(1))
+        val cy = view.height / 2f
+        drag(view, view.width * 0.8f, cy, view.width * 0.2f, cy)
+        val panned = view.diagramFit()!!.offsetX
+        assertTrue("panned: $panned", panned < -100f)
+        assertTrue(view.isTransformed)
+        pinch(view, view.width / 2f, cy)
+        assertEquals("no zoom", rest, view.scale, 0.0)
+        // No zoom from code or the screen reader either.
+        view.zoomTo(rest * 2)
+        assertEquals(rest, view.scale, 0.0)
+        assertTrue(view.createAccessibilityNodeInfo().actionList.none { it.label == "Zoom in" })
+        // Nothing: the drag does not move the diagram, and the view does not scroll for its parent.
+        view.zoom = MermaidZoom.INLINE.withGestures(MermaidGestures.NONE)
+        assertFalse("narrower gestures return to the fit", view.isTransformed)
+        val start = view.diagramFit()!!.offsetX
+        drag(view, view.width * 0.8f, cy, view.width * 0.2f, cy)
+        assertEquals(start, view.diagramFit()!!.offsetX, 0f)
+        assertFalse(view.canScrollHorizontally(1))
+    }
+
+    @Test
+    fun screenReaderScrollingPansAnOverflowingDiagramWhateverTheGestures() {
+        val source = unique(wideChart)
+        for (gestures in listOf(MermaidGestures.NONE, MermaidGestures.PAN, MermaidGestures.PAN_AND_ZOOM)) {
+            val view = view()
+            view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+            view.zoom = MermaidZoom.INLINE.withGestures(gestures)
+            view.setSource(source)
+            ready(view)
+            val node = view.createAccessibilityNodeInfo()
+            assertTrue("$gestures", node.isScrollable)
+            assertEquals("$gestures", gestures == MermaidGestures.PAN_AND_ZOOM, node.actionList.any { it.label == "Zoom in" })
+            val before = view.diagramFit()!!.offsetX
+            assertTrue("$gestures", view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
+            assertTrue("$gestures", view.diagramFit()!!.offsetX < before)
+        }
     }
 }

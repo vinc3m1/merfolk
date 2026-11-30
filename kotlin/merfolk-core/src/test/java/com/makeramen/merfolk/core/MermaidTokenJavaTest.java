@@ -50,7 +50,9 @@ class MermaidTokenJavaTest {
         assertEquals("asAuthored", MermaidAdaptation.AS_AUTHORED.getId());
         MermaidZoom zoom = new MermaidZoom(MermaidFit.WIDTH);
         assertEquals(MermaidFit.WIDTH, zoom.getFit());
-        assertEquals(MermaidZoom.FIXED, zoom.withEnabled(false));
+        assertEquals(MermaidZoom.FIXED, zoom.withGestures(MermaidGestures.NONE).withDoubleTap(false));
+        assertEquals(MermaidZoom.FIXED, new MermaidZoom(MermaidFit.WIDTH, MermaidZoom.DEFAULT_MIN_TEXT_SIZE, MermaidGestures.NONE, false));
+        assertEquals("panAndZoom", MermaidZoom.INLINE.getGestures().getId());
         MermaidOptions options = new MermaidOptions(MermaidAdaptation.AS_AUTHORED);
         assertNull(options.getNow());
         assertNull(options.getTimeZoneId());

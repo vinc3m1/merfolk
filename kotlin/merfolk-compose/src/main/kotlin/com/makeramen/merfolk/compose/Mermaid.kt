@@ -113,8 +113,9 @@ import com.makeramen.merfolk.core.MermaidZoom
  *   previous one stays on screen, in the semantics or under a tap. With none (null), a source that
  *   does not continue the previous one is new content. Pass one where one content's text changes in
  *   the middle (an editor).
- * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
- *   resets the zoom and pan.
+ * @param zoom the initial fit and the gestures ([MermaidZoom.INLINE] by default; [MermaidZoom.FIXED]
+ *   for a picture). A [source] that does not continue the previous one resets the zoom and pan, as
+ *   do a new fit and narrower gestures.
  * @param options whether the diagram is laid out for the width the composable is given
  *   ([MermaidAdaptation.ADAPTIVE], the default: tighter spacing, narrower labels and a left-to-right
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
@@ -375,7 +376,8 @@ private fun MermaidDiagramContent(
         holder.animationScope = scope
         onDispose { holder.detach() }
     }
-    val gestures = zoom.isEnabled
+    val pans = zoom.pans
+    val zooms = zoom.zooms
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
     val visibleTop = remember { mutableFloatStateOf(0f) }
@@ -393,7 +395,7 @@ private fun MermaidDiagramContent(
         return holder.launchZoomAnimation(scope, target, focus.x, focus.y) != null
     }
     fun zoomStep(factor: Double): Boolean {
-        if (!currentZoom.isEnabled) return false
+        if (!currentZoom.zooms) return false
         val v = sync()
         return animateZoomTo(v.zoom * factor, Offset(holder.width / 2f, holder.height / 2f))
     }
@@ -438,44 +440,46 @@ private fun MermaidDiagramContent(
             .semantics {
                 isTraversalGroup = true
                 contentDescription = diagram.contentDescription
-                if (gestures) {
+                if (zooms) {
                     val strings = MermaidConfiguration.strings
                     customActions = listOf(
                         CustomAccessibilityAction(strings.zoomIn) { zoomStep(ZOOM_STEP) },
                         CustomAccessibilityAction(strings.zoomOut) { zoomStep(1.0 / ZOOM_STEP) },
                     )
-                    horizontalScrollAxisRange = ScrollAxisRange(
-                        value = { sync().scrollX.toFloat() },
-                        maxValue = { sync().maxScrollX.toFloat() },
-                    )
-                    verticalScrollAxisRange = ScrollAxisRange(
-                        value = { sync().scrollY.toFloat() },
-                        maxValue = { sync().maxScrollY.toFloat() },
-                    )
-                    // Scrolling forward shows more to the right or below: the diagram moves the other way.
-                    scrollBy { x, y ->
-                        stopZoomAnimation()
-                        val used = sync().panBy(-x.toDouble(), -y.toDouble())
-                        val moved = used[0] != 0.0 || used[1] != 0.0
-                        if (moved) holder.changed()
-                        moved
-                    }
+                }
+                // Whatever the gestures: a screen reader reaches all of an overflowing diagram.
+                horizontalScrollAxisRange = ScrollAxisRange(
+                    value = { sync().scrollX.toFloat() },
+                    maxValue = { sync().maxScrollX.toFloat() },
+                )
+                verticalScrollAxisRange = ScrollAxisRange(
+                    value = { sync().scrollY.toFloat() },
+                    maxValue = { sync().maxScrollY.toFloat() },
+                )
+                // Scrolling forward shows more to the right or below: the diagram moves the other way.
+                scrollBy { x, y ->
+                    stopZoomAnimation()
+                    val used = sync().panBy(-x.toDouble(), -y.toDouble())
+                    val moved = used[0] != 0.0 || used[1] != 0.0
+                    if (moved) holder.changed()
+                    moved
                 }
             }
             .clipToBounds()
             .overscroll(overscroll)
             .scrollable(
-                horizontal, Orientation.Horizontal, enabled = gestures && holder.pansHorizontally,
+                horizontal, Orientation.Horizontal, enabled = pans && holder.pansHorizontally,
                 overscrollEffect = overscroll,
             )
             .scrollable(
-                vertical, Orientation.Vertical, enabled = gestures && holder.pansVertically,
+                vertical, Orientation.Vertical, enabled = pans && holder.pansVertically,
                 overscrollEffect = overscroll,
             )
             // Keyed on the state too: a host can pass another, and a handler that kept the old one
-            // would zoom a transform no longer on screen.
-            .pointerInput(holder, gestures) {
-                if (!gestures) return@pointerInput
+            // would zoom a transform no longer on screen. And on the whole zoom value, so a new one
+            // never leaves a handler that reads the old gestures.
+            .pointerInput(holder, zoom) {
+                if (!zooms) return@pointerInput
                 // Two fingers: zoom about the point between them, and pan as they move together.
                 // Consumed, so neither the diagram's drags nor the parent list move meanwhile.
                 awaitEachGesture {
@@ -496,9 +500,10 @@ private fun MermaidDiagramContent(
                     } while (event.changes.any { it.pressed })
                 }
             }
-            .pointerInput(holder, diagram, gestures) {
+            .pointerInput(holder, diagram, zoom) {
+                // With no double tap to wait for, a tap fires on release.
                 detectTapGestures(
-                    onDoubleTap = if (gestures) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
+                    onDoubleTap = if (zoom.doubleTapZooms) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->
                         // A pinned header or column is hit where it is drawn, before what it covers.
                         val element = sync().fit().hitTest(diagram, offset.x, offset.y, toleranceDp, visibleLeft.floatValue, visibleTop.floatValue)

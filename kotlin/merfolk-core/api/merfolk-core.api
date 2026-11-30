@@ -1506,6 +1506,20 @@ public final class com/makeramen/merfolk/core/MermaidFont$System : com/makeramen
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/makeramen/merfolk/core/MermaidGestures {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidGestures$Companion;
+	public static final field NONE Lcom/makeramen/merfolk/core/MermaidGestures;
+	public static final field PAN Lcom/makeramen/merfolk/core/MermaidGestures;
+	public static final field PAN_AND_ZOOM Lcom/makeramen/merfolk/core/MermaidGestures;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidGestures$Companion {
+}
+
 public final class com/makeramen/merfolk/core/MermaidOptions {
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidAdaptation;)V
@@ -1711,20 +1725,27 @@ public final class com/makeramen/merfolk/core/MermaidZoom {
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;)V
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;D)V
-	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DD)V
-	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DDZ)V
-	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DLcom/makeramen/merfolk/core/MermaidGestures;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DLcom/makeramen/merfolk/core/MermaidGestures;Z)V
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DLcom/makeramen/merfolk/core/MermaidGestures;ZD)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/MermaidFit;DLcom/makeramen/merfolk/core/MermaidGestures;ZDILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDoubleTap ()Z
+	public final fun getDoubleTapZooms ()Z
 	public final fun getFit ()Lcom/makeramen/merfolk/core/MermaidFit;
+	public final fun getGestures ()Lcom/makeramen/merfolk/core/MermaidGestures;
 	public final fun getMaxScale ()D
 	public final fun getMinTextSize ()D
+	public final fun getPans ()Z
+	public final fun getZooms ()Z
 	public fun hashCode ()I
 	public final fun initialFloor (D)D
-	public final fun isEnabled ()Z
 	public final fun readableZoom (D)D
+	public final fun returnsToFitFrom (Lcom/makeramen/merfolk/core/MermaidZoom;)Z
 	public fun toString ()Ljava/lang/String;
-	public final fun withEnabled (Z)Lcom/makeramen/merfolk/core/MermaidZoom;
+	public final fun withDoubleTap (Z)Lcom/makeramen/merfolk/core/MermaidZoom;
 	public final fun withFit (Lcom/makeramen/merfolk/core/MermaidFit;)Lcom/makeramen/merfolk/core/MermaidZoom;
+	public final fun withGestures (Lcom/makeramen/merfolk/core/MermaidGestures;)Lcom/makeramen/merfolk/core/MermaidZoom;
 	public final fun withMaxScale (D)Lcom/makeramen/merfolk/core/MermaidZoom;
 	public final fun withMinTextSize (D)Lcom/makeramen/merfolk/core/MermaidZoom;
 }

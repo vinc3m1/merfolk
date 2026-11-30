@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFit
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidZoom
 import com.makeramen.merfolk.core.TestTextMeasurer
@@ -253,6 +254,9 @@ class DiagramViewportTest {
         assertEquals(MermaidZoom(), MermaidZoom.INLINE)
         assertEquals(MermaidFit.CONTAIN, MermaidZoom.VIEWER.fit)
         assertEquals(MermaidZoom().withFit(MermaidFit.CONTAIN), MermaidZoom.VIEWER)
+        assertEquals(MermaidGestures.PAN_AND_ZOOM, MermaidZoom.VIEWER.gestures)
+        assertTrue(MermaidZoom.VIEWER.doubleTap)
+        assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, gestures = MermaidGestures.NONE, doubleTap = false), MermaidZoom.FIXED)
         assertEquals(2.0, MermaidZoom.CONTAIN_MAX_SCALE, 0.0)
         assertEquals("contain", MermaidFit.CONTAIN.id)
     }
@@ -283,11 +287,66 @@ class DiagramViewportTest {
     }
 
     @Test
+    fun theRangeFollowsTheGestures() {
+        // Pan and zoom: from the whole diagram to the largest zoom.
+        val zooms = wide()
+        assertEquals(zooms.fitZoom, zooms.minZoom, 0.0)
+        assertEquals(4.0, zooms.maxZoom, 0.0)
+        // Pan only, or nothing: just the initial fit, so nothing zooms, but a wide diagram still pans.
+        for (gestures in listOf(MermaidGestures.PAN, MermaidGestures.NONE)) {
+            val v = wide(readable.withGestures(gestures))
+            assertEquals("$gestures", v.baseZoom, v.minZoom, 0.0)
+            assertEquals("$gestures", v.baseZoom, v.maxZoom, 0.0)
+            assertFalse(v.zoomBy(2.0, 0.0, 0.0))
+            assertFalse(v.zoomTo(0.1, 0.0, 0.0))
+            assertEquals(v.baseZoom, v.zoom, 0.0)
+            assertEquals(listOf(v.baseZoom), v.doubleTapLevels().toList())
+            assertTrue(v.overflowsHorizontally)
+            v.panBy(-100.0, 0.0)
+            assertEquals(-100.0, v.panX, 1e-9)
+        }
+        // Double tap off narrows nothing: the range is the zoom's.
+        val noDoubleTap = wide(readable.withDoubleTap(false))
+        assertEquals(noDoubleTap.fitZoom, noDoubleTap.minZoom, 0.0)
+        assertEquals(4.0, noDoubleTap.maxZoom, 0.0)
+    }
+
+    @Test
+    fun narrowingTheGesturesReturnsToTheFitAndWideningThemKeepsTheTransform() {
+        val v = wide()
+        v.zoomTo(2.0, 200.0, 200.0)
+        // Pan and zoom to pan: back at the initial fit.
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.withGestures(MermaidGestures.PAN), 20.0, 100.0)
+        assertFalse(v.isUserTransformed)
+        assertEquals(v.baseZoom, v.zoom, 0.0)
+        assertEquals(0.0, v.panX, 0.0)
+        // A pan under pan only is kept when the gestures widen again.
+        v.panBy(-120.0, 0.0)
+        assertTrue(v.isUserTransformed)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable, 20.0, 100.0)
+        assertTrue(v.isUserTransformed)
+        assertEquals(-120.0, v.panX, 1e-9)
+        // Pan to nothing narrows too.
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.withGestures(MermaidGestures.PAN), 20.0, 100.0)
+        assertEquals(0.0, v.panX, 0.0)
+        v.panBy(-120.0, 0.0)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.withGestures(MermaidGestures.NONE), 20.0, 100.0)
+        assertFalse(v.isUserTransformed)
+        assertEquals(0.0, v.panX, 0.0)
+        // Double tap off is no narrowing: the zoom stays.
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable, 20.0, 100.0)
+        v.zoomTo(2.0, 200.0, 200.0)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.withDoubleTap(false), 20.0, 100.0)
+        assertTrue(v.isUserTransformed)
+        assertEquals(2.0, v.zoom, 0.0)
+    }
+
+    @Test
     fun turningGesturesOffOrANewFitReturnsToTheInitialFit() {
         val v = wide()
         v.zoomTo(2.0, 200.0, 200.0)
         assertTrue(v.isUserTransformed)
-        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.withEnabled(false), 20.0, 100.0)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.withGestures(MermaidGestures.NONE), 20.0, 100.0)
         assertFalse(v.isUserTransformed)
         assertEquals(v.baseZoom, v.zoom, 0.0)
         // Gestures back on: still at the initial fit.

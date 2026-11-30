@@ -97,10 +97,13 @@ rebuild the scene, and the view keeps its size while the user zooms. Tests check
 |---|---|---|
 | `fit` | `READABLE` | The initial fit. `WIDTH`: scaled down to fit the width (and a bounded height), never up past 1x. `READABLE`: the same, but never below `minTextSize`. `CONTAIN`: as large as fits both ways, up to 2x (`MermaidZoom.CONTAIN_MAX_SCALE`) and `maxScale`, with the view taking the width and height it is offered: for a diagram on a screen of its own. |
 | `minTextSize` | 11 sp | The smallest body text (`MermaidStyle.fontSize`) the readable fit allows. 11 sp is Material's smallest type size. |
+| `gestures` | `PAN_AND_ZOOM` | Which touches move the diagram (`MermaidGestures`). `PAN_AND_ZOOM`: drag, fling, pinch, double tap and the zoom actions. `PAN`: drag and fling pan a diagram larger than the view, with no pinch, no double-tap zoom and no zoom actions, so the scale stays at the initial fit. `NONE`: no touch moves the diagram, and every drag goes to the scrolling parent. |
+| `doubleTap` | true | With `PAN_AND_ZOOM`: a double tap zooms (and, on the View, a double tap and drag), so a single tap waits for the double-tap timeout. False, or any other `gestures`: no double-tap zoom, and taps fire at once. |
 | `maxScale` | 4 | The most a pinch, a double tap or `zoomTo` enlarges, relative to the natural size (1 = one diagram point per dp). |
-| `isEnabled` | true | Pinch, double tap, drag, fling and the zoom actions. Off: the initial fit is fixed and taps fire at once. |
 
-`MermaidZoom.INLINE` is the default, `MermaidZoom()`, for list rows. `MermaidZoom.FIXED` is fit width with no gestures, for thumbnails. `MermaidZoom.VIEWER` is the contain fit with every gesture, for a full-screen viewer.
+`MermaidZoom.INLINE` is the default, `MermaidZoom()`, for list rows. `MermaidZoom.FIXED` is fit width with no gestures and no double tap, for a picture: the list always scrolls. `MermaidZoom.VIEWER` is the contain fit with pan and zoom, for a full-screen viewer. Change one field with the `with…` functions: `MermaidZoom.INLINE.withGestures(MermaidGestures.PAN)`.
+
+Whatever the gestures, taps and screen-reader activation work, and screen-reader scrolling and focus pan a diagram larger than the view, so no part of it is out of a screen reader's reach. With `PAN`, a wide diagram in a list row still pans sideways while the row never zooms: the choice for a row that should not zoom but must not cut a wide chart off.
 
 Why readable by default: fitting the width shrinks a wide left-to-right chart to about 6 sp on a
 phone, too small to read. With the readable fit the view is never wider than its parent offers;
@@ -118,7 +121,8 @@ diagram's natural size in pixels:
 - **contain** = max(fit, min(w / W, h / H, 2, `maxScale`)), where an axis with no bound (a
   `wrap_content` height in a scrolling parent) does not limit it; with neither bounded, 1.
 - **base** (the initial zoom) = readable for `Readable`, fit for `Width`, contain for `Contain`.
-- Pinch stays within [min(fit, base), max(`maxScale`, base)]. With gestures off, both bounds are base.
+- Pinch stays within [min(fit, base), max(`maxScale`, base)]. Unless the gestures are
+  `PAN_AND_ZOOM`, both bounds are base.
 
 **Sizing** (`wrap_content` height, or Compose with no height constraint): width = min(offered
 width, W); height = H × max(width / W, `initialFloor`), rounded up, where `initialFloor` is readable
@@ -157,8 +161,8 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
-  pinch range, [min(fit, base), max(`maxScale`, base)]; with gestures off the range is just the base
-  zoom, so it does nothing. `resetZoom` always returns to the initial fit.
+  pinch range, [min(fit, base), max(`maxScale`, base)]; unless the gestures are `PAN_AND_ZOOM` the
+  range is just the base zoom, so it does nothing. `resetZoom` always returns to the initial fit.
 - **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
   animation, once it is. A source that does not continue the last drops what is waiting. A NaN
   zoom does nothing (an infinite one clamps to the largest).
@@ -167,12 +171,15 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   zoom range, so a rotated screen shows the same part of the diagram. Until the next gesture or
   call, every change of size or diagram puts the restored transform back (as the initial fit is put
   back before the first gesture): the view can still change size after the first layout. A restore
-  that lands on the initial fit leaves the view untransformed. A zoom still waiting for the first
-  layout is not saved (it has no centre yet). A saved scale that is not above 0, or a centre that
+  that lands on the initial fit leaves the view untransformed. With `PAN` the restored scale is
+  clamped to the base zoom and the centre is put back; with `NONE`, where no touch moves the
+  diagram, a restore is dropped. A zoom still waiting for the first layout is not saved (it has no
+  centre yet). A saved scale that is not above 0, or a centre that
   is not finite (a corrupt Bundle, a hand-built or decoded snapshot), is dropped.
 - **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom`, a new
-  source, a new `fit`, or turning gestures (zoom) off: all four return to the initial fit, on
-  Android and iOS alike.
+  source, a new `fit`, or narrower `gestures` (`PAN_AND_ZOOM` to `PAN` or `NONE`, `PAN` to `NONE`):
+  all four return to the initial fit, on Android and iOS alike. Wider gestures and a new
+  `doubleTap` keep the transform.
 - **Defaults.** With no holder passed, Compose keeps its own from `rememberMermaidViewportState()`,
   so the zoom survives rotation (decided 2026-11-22), and SwiftUI keeps its own (SwiftUI keeps a
   view across rotation; nothing is saved for a relaunch). Two changes
@@ -200,6 +207,11 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 
 ### Gestures
 
+`gestures` says which of these run: all of them with `PAN_AND_ZOOM`; drag and fling with `PAN`
+(a second finger is no pinch: the first goes on with its drag); none with `NONE`, where the View
+never holds the list back and its drags all go to the parent. The double tap (and quick scale) runs
+only with `PAN_AND_ZOOM` and `doubleTap`.
+
 - **Drag** (one finger). Ownership is decided once the finger passes the touch slop and kept to the
   end of the gesture:
   - Mostly sideways, and the diagram overflows horizontally: the view pans. At the ends it shows
@@ -222,13 +234,15 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. With `Contain`,
   contain is a stop too and zoomed is 2 × the larger of readable and contain, so a small diagram's
   double tap zooms in from where it rests. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
+  With `doubleTap` false the View's gesture detector has no double-tap listener and its scale
+  detector's quick scale is off, so neither waits for a second tap.
 - **Tap**: hit-tested in diagram coordinates under the current transform. The tolerance
-  (`tapTolerance`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap
-  fires once the double-tap timeout (300 ms) has passed; with gestures off, at once. A finger that
-  stops a fling is not a tap.
+  (`tapTolerance`, 12 dp) is on screen, so it is divided by the zoom. With double-tap zoom on
+  (`PAN_AND_ZOOM` and `doubleTap`), a tap fires once the double-tap timeout (300 ms) has passed;
+  otherwise at once, on release. A finger that stops a fling is not a tap.
 - **New content under a finger** (the View): when the content changes while a finger is down (a
   new content id, a source that does not continue the last, `clear()`, or the diagram gone to a
-  placeholder or an error), a new fit, or gestures turned on or off, the rest of that gesture does
+  placeholder or an error), a new fit, or new `gestures` or `doubleTap`, the rest of that gesture does
   nothing: no pan, zoom, fling or tap, on the old diagram or the new one. A stretched edge springs
   back, and the new diagram stays at its initial fit until the next finger down. A stream of the
   same content that grows keeps the gesture. In the View the gesture is one value (`Gesture` in
@@ -241,16 +255,18 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   bounds from the current transform, at least 12 dp on screen each way, clipped to the view
   (`DiagramFit.accessibilityBox`; unclipped, a long edge at 4x can pass 32767 px, past what Compose
   constraints hold). An element panned fully out of the view keeps a 1 px sliver at the nearest
-  edge, so swiping through the elements still reaches it. On the View, screen-reader or keyboard focus on an element pans it into view.
+  edge, so swiping through the elements still reaches it. On the View, screen-reader or keyboard focus on an element pans it into view, whatever the gestures.
 - Each element is announced by its label, then its role description (`MermaidStrings.roleDescription`:
   `node`, `slice`, `message`, or `link` for an element with a `click` link). The View sets the
   virtual view's role description; Compose has none to set, so the role follows the label in the
   semantics child's content description (`Stadium, node`), which TalkBack reads the same way.
-- The container is scrollable while the diagram overflows: scroll forward and backward (and left,
-  right, up, down on the View) pan by 80 % of the view. Compose exposes the same through `scrollBy`
-  and the horizontal and vertical scroll axis ranges.
+- The container is scrollable while the diagram overflows, whatever the gestures, so a screen
+  reader reaches all of it even with `NONE`: scroll forward and backward (and left, right, up, down
+  on the View) pan by 80 % of the view. Compose exposes the same through `scrollBy` and the
+  horizontal and vertical scroll axis ranges. (Before the gesture value, the View dropped them with
+  gestures off.)
 - Two custom actions, **Zoom in** and **Zoom out**, zoom by 1.5 about the centre of the view, within
-  the pinch bounds. They are absent when gestures are off.
+  the pinch bounds. They are there only with `PAN_AND_ZOOM`.
 
 ### Known differences and limits
 

@@ -16,6 +16,7 @@ import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidState
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,10 +45,10 @@ class ListScrollTest {
         scenario?.close()
     }
 
-    private fun launch(kind: ListActivity.Kind): ActivityScenario<ListActivity> =
+    private fun launch(kind: ListActivity.Kind, gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM): ActivityScenario<ListActivity> =
         ActivityScenario.launch<ListActivity>(
             // As authored, so that the wide rows pan sideways.
-            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED),
+            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED, gestures),
         ).also { scenario = it }
 
     private fun <T> onMain(block: () -> T): T {
@@ -156,6 +157,86 @@ class ListScrollTest {
         assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
     }
 
+    // The gestures (view API design, section 2.5). A drag mostly sideways but also up: with pan, the
+    // diagram's from the start, so the list stays still; with none, the list scrolls with its upward
+    // part, as for any row with nothing to drag.
+
+    private fun panDrag(c: FloatArray) = touch.swipe(c[0] + 300f, c[1], c[0] - 300f, c[1] - 150f, hold = true)
+
+    @Test
+    fun recyclerViewWithPanOnlyASidewaysDragPansAWideDiagramAndTheListStaysStill() {
+        // The regression test for the unreachable diagram: with zoom off, a wide diagram did not pan,
+        // so its right part could not be seen at all.
+        val (list, row) = recyclerAndRow(launch(ListActivity.Kind.RecyclerView, MermaidGestures.PAN), "row2")
+        val offset = onMain { list.computeVerticalScrollOffset() }
+        val builds = MermaidDebug.sceneBuilds
+        val rest = onMain { row.scale }
+        assertTrue("wider than the row", onMain { row.canScrollHorizontally(1) })
+        val c = centreOnScreen(row)
+        panDrag(c)
+        Thread.sleep(300)
+        assertTrue("panned: ${onMain { row.diagramFit()!!.offsetX }}", onMain { row.diagramFit()!!.offsetX } < -200f)
+        assertEquals("the list stays still", offset, onMain { list.computeVerticalScrollOffset() })
+        // A pinch zooms nothing, and the list still stays put.
+        touch.pinch(c[0], c[1], 480f, 940f)
+        Thread.sleep(300)
+        assertEquals(rest, onMain { row.scale }, 0.0)
+        assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
+        assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
+        // A vertical drag scrolls the list, as with every gesture on.
+        touch.swipe(c[0], c[1], c[0] + 10f, c[1] - 600f, hold = true)
+        Thread.sleep(300)
+        assertTrue(onMain { list.computeVerticalScrollOffset() } - offset > 400)
+    }
+
+    @Test
+    fun recyclerViewWithNoGesturesTheDragScrollsTheList() {
+        val (list, row) = recyclerAndRow(launch(ListActivity.Kind.RecyclerView, MermaidGestures.NONE), "row2")
+        val offset = onMain { list.computeVerticalScrollOffset() }
+        val pan = onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } }
+        val c = centreOnScreen(row)
+        panDrag(c)
+        Thread.sleep(300)
+        assertEquals("the diagram stays", pan, onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } })
+        val moved = onMain { list.computeVerticalScrollOffset() } - offset
+        assertTrue("the list scrolled by $moved", moved > 50)
+        val c2 = centreOnScreen(row)
+        touch.swipe(c2[0], c2[1], c2[0] + 10f, c2[1] - 600f, hold = true)
+        Thread.sleep(300)
+        assertTrue(onMain { list.computeVerticalScrollOffset() } - offset > moved + 400)
+        assertEquals(pan, onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } })
+    }
+
+    @Test
+    fun lazyColumnWithPanOnlyASidewaysDragPansAWideDiagramAndTheListStaysStill() {
+        val s = launchLazy(MermaidGestures.PAN)
+        val before = lazyPosition(s)
+        val builds = MermaidDebug.sceneBuilds
+        val b = lazyRowBounds("row2")
+        val range = lazyScroll("row2", horizontal = true).second
+        assertTrue(range > 0f)
+        panDrag(floatArrayOf(b.centerX(), b.centerY()))
+        compose.waitForIdle()
+        assertTrue("panned: ${lazyScroll("row2", horizontal = true)}", lazyScroll("row2", horizontal = true).first > 200f)
+        assertEquals("the list stays still", before, lazyPosition(s))
+        touch.pinch(b.centerX(), b.centerY(), 480f, 940f)
+        compose.waitForIdle()
+        assertEquals("no zoom", range, lazyScroll("row2", horizontal = true).second, 0.5f)
+        assertEquals(before, lazyPosition(s))
+        assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
+    }
+
+    @Test
+    fun lazyColumnWithNoGesturesTheDragScrollsTheList() {
+        val s = launchLazy(MermaidGestures.NONE)
+        val before = lazyPosition(s)
+        val b = lazyRowBounds("row2")
+        panDrag(floatArrayOf(b.centerX(), b.centerY()))
+        compose.waitForIdle()
+        assertTrue("list moved: $before -> ${lazyPosition(s)}", lazyPosition(s) != before)
+        assertEquals("the diagram stays", 0f, lazyScroll("row2", horizontal = true).first)
+    }
+
     // LazyColumn of Mermaid().
 
     private fun lazyRowBounds(id: String): android.graphics.RectF {
@@ -176,8 +257,8 @@ class ListScrollTest {
         return result
     }
 
-    private fun launchLazy(): ActivityScenario<ListActivity> {
-        val s = launch(ListActivity.Kind.LazyColumn)
+    private fun launchLazy(gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM): ActivityScenario<ListActivity> {
+        val s = launch(ListActivity.Kind.LazyColumn, gestures)
         compose.waitUntil(15_000) {
             runCatching { lazyScroll("row2", horizontal = true).second > 0f }.getOrDefault(false)
         }

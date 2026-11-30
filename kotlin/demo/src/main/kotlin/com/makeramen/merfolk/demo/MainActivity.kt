@@ -48,6 +48,7 @@ import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidAdaptationKind
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidFit
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
@@ -186,7 +187,7 @@ class MainActivity : ComponentActivity() {
             Caption("Mermaid()" + adaptedNote(adapted))
             // Hoisted and saved: the zoom survives rotation, and the bar zooms and resets from code.
             val viewport = rememberMermaidViewportState()
-            ViewportBar(sample.id, viewport, zoom.isEnabled)
+            ViewportBar(sample.id, viewport, zoom.gestures == MermaidGestures.PAN_AND_ZOOM)
             Mermaid(
                 source = sample.source,
                 style = style,

@@ -41,7 +41,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidZoom
 
 /**
  * Thirty diagrams in one scrolling list, as MermaidView rows in a RecyclerView or Mermaid() items in a
@@ -64,10 +66,14 @@ class ListActivity : ComponentActivity() {
 
     private var adaptation = MermaidAdaptation.ADAPTIVE
 
+    /** The rows' zoom: the default, or other gestures when the intent asks (the gesture tests do). */
+    private var zoom = MermaidZoom.INLINE
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
         adaptation = intent?.getStringExtra(EXTRA_ADAPTATION)?.let { id -> MainActivity.ADAPTATIONS.firstOrNull { it.id == id } } ?: MermaidAdaptation.ADAPTIVE
+        intent?.getStringExtra(EXTRA_GESTURES)?.let { id -> GESTURES.firstOrNull { it.id == id } }?.let { zoom = zoom.withGestures(it) }
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -109,6 +115,7 @@ class ListActivity : ComponentActivity() {
             root.addView(title)
             val diagram = MermaidView(context)
             diagram.options = MermaidOptions(adaptation)
+            diagram.zoom = zoom
             root.addView(diagram, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return Holder(root, title, diagram)
         }
@@ -143,6 +150,7 @@ class ListActivity : ComponentActivity() {
                                 Mermaid(
                                     source = sample.source,
                                     options = MermaidOptions(adaptation),
+                                    zoom = zoom,
                                     onTap = { lastTap = "${sample.id}: ${it.id}" },
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(rowTag(sample.id)),
                                 )
@@ -157,13 +165,22 @@ class ListActivity : ComponentActivity() {
     companion object {
         const val EXTRA_KIND = "kind"
         const val EXTRA_ADAPTATION = "adaptation"
+        const val EXTRA_GESTURES = "gestures"
         const val RECYCLER_TAG = "recycler"
         const val LAZY_TAG = "lazy"
 
+        private val GESTURES = listOf(MermaidGestures.NONE, MermaidGestures.PAN, MermaidGestures.PAN_AND_ZOOM)
+
         fun rowTag(id: String): String = "row:$id"
 
-        fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE): Intent =
+        fun intent(
+            context: Context,
+            kind: Kind,
+            adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE,
+            gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
+        ): Intent =
             Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.id)
+                .putExtra(EXTRA_GESTURES, gestures.id)
 
         private fun dp(context: Context, value: Float): Int =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()

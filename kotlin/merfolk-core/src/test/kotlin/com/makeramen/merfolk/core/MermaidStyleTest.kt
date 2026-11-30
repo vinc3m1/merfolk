@@ -2,8 +2,10 @@ package com.makeramen.merfolk.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 // The style values in the core: host colours (precedence level 2) resolved per scheme, the presets,
 // tokens and the open values, with no platform. MermaidStyleTests.swift (MerfolkCoreTests) checks
@@ -54,10 +56,36 @@ class MermaidStyleTest {
         assertEquals(MermaidSourceTheme.IGNORE, style.withSourceTheme(MermaidSourceTheme.IGNORE).sourceTheme)
         assertEquals(16.0, style.withDrawBackground(false).fontSize)
         assertEquals(MermaidColor(1, 1), MermaidColor(1))
-        val zoom = MermaidZoom.FIXED.withEnabled(true).withMaxScale(2.0)
+        val zoom = MermaidZoom.FIXED.withGestures(MermaidGestures.PAN_AND_ZOOM).withDoubleTap(true).withMaxScale(2.0)
         assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, maxScale = 2.0), zoom)
         assertEquals(MermaidFit.READABLE, zoom.withFit(MermaidFit.READABLE).fit)
         assertEquals(14.0, zoom.withMinTextSize(14.0).minTextSize)
+        assertNotEquals(zoom, zoom.withGestures(MermaidGestures.PAN))
+        assertNotEquals(zoom, zoom.withDoubleTap(false))
+    }
+
+    @Test
+    fun theZoomPresetsAndTheGestures() {
+        assertEquals(MermaidZoom(), MermaidZoom.INLINE)
+        assertEquals(MermaidZoom(MermaidFit.READABLE, 11.0, MermaidGestures.PAN_AND_ZOOM, true, 4.0), MermaidZoom.INLINE)
+        assertEquals(MermaidZoom(fit = MermaidFit.WIDTH, gestures = MermaidGestures.NONE, doubleTap = false), MermaidZoom.FIXED)
+        assertEquals(MermaidZoom(fit = MermaidFit.CONTAIN), MermaidZoom.VIEWER)
+        assertEquals(listOf("none", "pan", "panAndZoom"), listOf(MermaidGestures.NONE, MermaidGestures.PAN, MermaidGestures.PAN_AND_ZOOM).map { it.id })
+        assertEquals("pan", MermaidGestures.PAN.toString())
+        // Narrower gestures or a new fit return to the initial fit; wider ones and other fields do not.
+        val inline = MermaidZoom.INLINE
+        assertTrue(inline.withGestures(MermaidGestures.PAN).returnsToFitFrom(inline))
+        assertTrue(inline.withGestures(MermaidGestures.NONE).returnsToFitFrom(inline.withGestures(MermaidGestures.PAN)))
+        assertFalse(inline.returnsToFitFrom(inline.withGestures(MermaidGestures.NONE)))
+        assertFalse(inline.withGestures(MermaidGestures.PAN).returnsToFitFrom(inline.withGestures(MermaidGestures.NONE)))
+        assertTrue(inline.withFit(MermaidFit.WIDTH).returnsToFitFrom(inline))
+        assertFalse(inline.withDoubleTap(false).withMaxScale(2.0).returnsToFitFrom(inline))
+        // What each choice lets the views do.
+        assertTrue(inline.pans && inline.zooms && inline.doubleTapZooms)
+        assertFalse(inline.withDoubleTap(false).doubleTapZooms)
+        val pan = inline.withGestures(MermaidGestures.PAN)
+        assertTrue(pan.pans && !pan.zooms && !pan.doubleTapZooms)
+        assertFalse(MermaidZoom.FIXED.pans || MermaidZoom.FIXED.zooms || MermaidZoom.FIXED.doubleTapZooms)
     }
 
     @Test

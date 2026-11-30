@@ -6,7 +6,14 @@ package com.makeramen.merfolk.core
 // clean-ups of `title`, `accTitle` and `accDescr` values ([single] and [block]), which every Langium
 // family uses: internal. Port changes line by line to LangiumTerminals.swift.
 //
-// Each matcher answers where its terminal ends at a position, or -1. The lexers try their token types
+// Each matcher answers where its terminal ends at a position, or -1. The three that can fail for a
+// reason more text may mend (STRING's closing quote, an ACC_DESCR block's `}`, the `{` after a bare
+// `accDescr`) answer a [TerminalMatch] instead: the end, or the reason. A lexer that finds no rule
+// matching at a position reports the reason of the last such matcher it tried there ([PLAIN] when none
+// gave one). Each lexer picks its rules by the position's first character, and no character leads to
+// two of these matchers, so at most one gives a reason at a position and the order never shows.
+// (Architecture's ARCH_TITLE reads a quoted text inside `[…]` with [quotedEnd] and drops the reason:
+// it is the STRING rule's at the quote, not ARCH_TITLE's at the `[`.) The lexers try their token types
 // in the order Langium's token builder gives them (checked against Mermaid's generated lexer: the
 // grammar's keywords, then its terminals, then the common ones: ACC_DESCR, ACC_TITLE, TITLE, STRING,
 // ID, NEWLINE, WHITESPACE and the hidden YAML, DIRECTIVE and SINGLE_LINE_COMMENT). The common
@@ -20,16 +27,15 @@ package com.makeramen.merfolk.core
 internal class LangiumTerminals(private val text: String, private val virtualNewline: Int) {
     private val n = text.length
 
-    /** Why the last matcher failed: [PLAIN], or a construct the end of the text leaves open. */
-    var failure = PLAIN
-
     /**
      * Where a `%%{` that is not (yet) a directive, an opening `---` line with no closing one, or an
      * `accDescr {` with no `}` after it, starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules and
      * its ACC_DESCR block would take everything up to a `}%%`, `---` or `}` written later, so no
-     * statement after it is complete.
+     * statement after it is complete. The first one the matchers meet before [virtualNewline] is kept:
+     * it says what the lexer has read so far, not how one match went.
      */
     var heldFrom = -1
+        private set
 
     private val quoteFrom = intArrayOf(-1, -1)
     private val quoteTo = intArrayOf(-1, -1)
@@ -91,48 +97,44 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
     }
 
     /**
-     * ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. A `{`
-     * with no `}` after it yet sets [heldFrom]: a `}` written later would make a block of every line
-     * up to it.
+     * ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. It fails
+     * as [UNCLOSED_DESCRIPTION] at a `{` with no `}` after it, and at an `accDescr` with nothing but
+     * white space after it to the end of the source (a `{` may still come). A `{` with no `}` after it
+     * yet sets [heldFrom]: a `}` written later would make a block of every line up to it.
      */
-    fun accDescrEnd(p: Int): Int {
-        if (!MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) return -1
+    fun accDescrEnd(p: Int): TerminalMatch {
+        if (!MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) return TerminalMatch.NO_MATCH
         var i = p + ACC_DESCR_WORD.length
         while (i < n && (text[i] == ' ' || text[i] == '\t')) i++
-        if (i < n && text[i] == ':') return valueEnd(i + 1)
+        if (i < n && text[i] == ':') return TerminalMatch(valueEnd(i + 1))
         i = MermaidLexing.skipSpaces(text, p + ACC_DESCR_WORD.length)
-        if (i >= n || text[i] != '{') {
-            // `accDescr` with nothing but white space after it: a `{` may still come.
-            if (failure == PLAIN && i >= virtualNewline) failure = UNCLOSED_DESCRIPTION
-            return -1
-        }
+        if (i >= n || text[i] != '{') return if (i >= virtualNewline) TerminalMatch.failed(UNCLOSED_DESCRIPTION) else TerminalMatch.NO_MATCH
         if (lastBrace <= i) {
-            failure = UNCLOSED_DESCRIPTION
             if (heldFrom < 0 && p < virtualNewline) heldFrom = p
-            return -1
+            return TerminalMatch.failed(UNCLOSED_DESCRIPTION)
         }
-        return text.indexOf('}', i + 1) + 1
+        return TerminalMatch(text.indexOf('}', i + 1) + 1)
     }
 
     /** STRING, `"([^"\\]|\\.)*"|'([^'\\]|\\.)*'`: a quote, then other characters or escapes up to the same quote. */
-    fun stringEnd(p: Int): Int {
+    fun stringEnd(p: Int): TerminalMatch {
         val q = text[p]
-        if (q != '"' && q != '\'') return -1
+        if (q != '"' && q != '\'') return TerminalMatch.NO_MATCH
         return quotedEnd(p)
     }
 
     /**
      * The end of a quoted text whose opening quote is at [p] (`"([^"\\]|\\.)*"` or the same with `'`),
-     * past its closing quote, or -1 (with [failure] set) when the text has none. Each search is kept: a
-     * quote of the same kind inside its stretch was escaped content there, so a search from it reads
-     * the same characters and ends the same way.
+     * past its closing quote, or [UNCLOSED_DOUBLE] or [UNCLOSED_SINGLE] when the text has none. Each
+     * search is kept: a quote of the same kind inside its stretch was escaped content there, so a
+     * search from it reads the same characters and ends the same way.
      */
-    fun quotedEnd(p: Int): Int {
+    fun quotedEnd(p: Int): TerminalMatch {
         val q = text[p]
         val slot = if (q == '"') 0 else 1
+        val unclosed = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
         if (p > quoteFrom[slot] && p < quoteTo[slot]) {
-            if (quoteResult[slot] < 0) failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-            return quoteResult[slot]
+            return if (quoteResult[slot] < 0) TerminalMatch.failed(unclosed) else TerminalMatch(quoteResult[slot])
         }
         var i = p + 1
         var result = -1
@@ -152,8 +154,7 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
         quoteFrom[slot] = p
         quoteTo[slot] = i
         quoteResult[slot] = result
-        if (result < 0) failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-        return result
+        return if (result < 0) TerminalMatch.failed(unclosed) else TerminalMatch(result)
     }
 
     /**
@@ -294,6 +295,7 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
     }
 
     internal companion object {
+        // Why a matcher failed (TerminalMatch.failure).
         const val PLAIN = 0
         const val UNCLOSED_DOUBLE = 1
         const val UNCLOSED_SINGLE = 2
@@ -394,5 +396,32 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
             }
             return d.toString()
         }
+    }
+}
+
+/**
+ * A matcher's answer at a position: where its terminal ends, or that it does not match there and why
+ * ([LangiumTerminals.PLAIN], or a construct the end of the text leaves open: UNCLOSED_DOUBLE,
+ * UNCLOSED_SINGLE or UNCLOSED_DESCRIPTION). One Int, an end or -1 minus the reason, so it costs no
+ * allocation; `TerminalMatch(end)` with an end of -1 reads as a plain failure, the way the other
+ * matchers answer.
+ */
+@JvmInline
+internal value class TerminalMatch(private val raw: Int) {
+    /** Whether the terminal matched. */
+    val matched: Boolean get() = raw >= 0
+
+    /** Where the terminal ends, when it [matched]. */
+    val end: Int get() = raw
+
+    /** Why it did not match: [LangiumTerminals.PLAIN] when it matched, or failed for no reason. */
+    val failure: Int get() = if (raw >= 0) LangiumTerminals.PLAIN else -1 - raw
+
+    companion object {
+        /** No match, for no reason. */
+        val NO_MATCH: TerminalMatch = TerminalMatch(-1)
+
+        /** No match, because of [why]. */
+        fun failed(why: Int): TerminalMatch = TerminalMatch(-1 - why)
     }
 }

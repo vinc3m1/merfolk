@@ -4,7 +4,14 @@
 // clean-ups of `title`, `accTitle` and `accDescr` values (`single` and `block`), which every Langium
 // family uses: internal. Port changes line by line to LangiumTerminals.kt.
 //
-// Each matcher answers where its terminal ends at a position, or -1. The lexers try their token types
+// Each matcher answers where its terminal ends at a position, or -1. The three that can fail for a
+// reason more text may mend (STRING's closing quote, an ACC_DESCR block's `}`, the `{` after a bare
+// `accDescr`) answer a `TerminalMatch` instead: the end, or the reason. A lexer that finds no rule
+// matching at a position reports the reason of the last such matcher it tried there (`plain` when none
+// gave one). Each lexer picks its rules by the position's first character, and no character leads to
+// two of these matchers, so at most one gives a reason at a position and the order never shows.
+// (Architecture's ARCH_TITLE reads a quoted text inside `[…]` with `quotedEnd` and drops the reason:
+// it is the STRING rule's at the quote, not ARCH_TITLE's at the `[`.) The lexers try their token types
 // in the order Langium's token builder gives them (checked against Mermaid's generated lexer: the
 // grammar's keywords, then its terminals, then the common ones: ACC_DESCR, ACC_TITLE, TITLE, STRING,
 // ID, NEWLINE, WHITESPACE and the hidden YAML, DIRECTIVE and SINGLE_LINE_COMMENT). The common
@@ -20,14 +27,12 @@ final class LangiumTerminals {
     private let n: Int
     private let virtualNewline: Int
 
-    /// Why the last matcher failed: `plain`, or a construct the end of the text leaves open.
-    var failure = LangiumTerminals.plain
-
     /// Where a `%%{` that is not (yet) a directive, an opening `---` line with no closing one, or an
     /// `accDescr {` with no `}` after it, starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules and
     /// its ACC_DESCR block would take everything up to a `}%%`, `---` or `}` written later, so no
-    /// statement after it is complete.
-    var heldFrom = -1
+    /// statement after it is complete. The first one the matchers meet before `virtualNewline` is kept:
+    /// it says what the lexer has read so far, not how one match went.
+    private(set) var heldFrom = -1
 
     private var quoteFrom = [-1, -1]
     private var quoteTo = [-1, -1]
@@ -109,47 +114,45 @@ final class LangiumTerminals {
         return valueEnd(i + 1)
     }
 
-    /// ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. A `{`
-    /// with no `}` after it yet sets `heldFrom`: a `}` written later would make a block of every line
-    /// up to it.
-    func accDescrEnd(_ p: Int) -> Int {
-        if !MermaidSource.startsWith(text, LangiumTerminals.accDescrWord, p) { return -1 }
+    /// ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. It fails
+    /// as `unclosedDescription` at a `{` with no `}` after it, and at an `accDescr` with nothing but
+    /// white space after it to the end of the source (a `{` may still come). A `{` with no `}` after it
+    /// yet sets `heldFrom`: a `}` written later would make a block of every line up to it.
+    func accDescrEnd(_ p: Int) -> TerminalMatch {
+        if !MermaidSource.startsWith(text, LangiumTerminals.accDescrWord, p) { return TerminalMatch.noMatch }
         var i = p + LangiumTerminals.accDescrWord.utf16.count
         while i < n && (text[i] == ch(" ") || text[i] == ch("\t")) { i += 1 }
-        if i < n && text[i] == ch(":") { return valueEnd(i + 1) }
+        if i < n && text[i] == ch(":") { return TerminalMatch(valueEnd(i + 1)) }
         i = MermaidLexing.skipSpaces(text, p + LangiumTerminals.accDescrWord.utf16.count)
         if i >= n || text[i] != ch("{") {
-            // `accDescr` with nothing but white space after it: a `{` may still come.
-            if failure == LangiumTerminals.plain && i >= virtualNewline { failure = LangiumTerminals.unclosedDescription }
-            return -1
+            return i >= virtualNewline ? TerminalMatch.failed(LangiumTerminals.unclosedDescription) : TerminalMatch.noMatch
         }
         if lastBrace <= i {
-            failure = LangiumTerminals.unclosedDescription
             if heldFrom < 0 && p < virtualNewline { heldFrom = p }
-            return -1
+            return TerminalMatch.failed(LangiumTerminals.unclosedDescription)
         }
         var j = i + 1
         while j < n && text[j] != ch("}") { j += 1 }
-        return j + 1
+        return TerminalMatch(j + 1)
     }
 
     /// STRING, `"([^"\\]|\\.)*"|'([^'\\]|\\.)*'`: a quote, then other characters or escapes up to the same quote.
-    func stringEnd(_ p: Int) -> Int {
+    func stringEnd(_ p: Int) -> TerminalMatch {
         let q = at(p)
-        if q != ch("\"") && q != ch("'") { return -1 }
+        if q != ch("\"") && q != ch("'") { return TerminalMatch.noMatch }
         return quotedEnd(p)
     }
 
     /// The end of a quoted text whose opening quote is at `p` (`"([^"\\]|\\.)*"` or the same with `'`),
-    /// past its closing quote, or -1 (with `failure` set) when the text has none. Each search is kept: a
-    /// quote of the same kind inside its stretch was escaped content there, so a search from it reads
-    /// the same characters and ends the same way.
-    func quotedEnd(_ p: Int) -> Int {
+    /// past its closing quote, or `unclosedDouble` or `unclosedSingle` when the text has none. Each
+    /// search is kept: a quote of the same kind inside its stretch was escaped content there, so a
+    /// search from it reads the same characters and ends the same way.
+    func quotedEnd(_ p: Int) -> TerminalMatch {
         let q = at(p)
         let slot = q == ch("\"") ? 0 : 1
+        let unclosed = slot == 0 ? LangiumTerminals.unclosedDouble : LangiumTerminals.unclosedSingle
         if p > quoteFrom[slot] && p < quoteTo[slot] {
-            if quoteResult[slot] < 0 { failure = slot == 0 ? LangiumTerminals.unclosedDouble : LangiumTerminals.unclosedSingle }
-            return quoteResult[slot]
+            return quoteResult[slot] < 0 ? TerminalMatch.failed(unclosed) : TerminalMatch(quoteResult[slot])
         }
         var i = p + 1
         var result = -1
@@ -169,8 +172,7 @@ final class LangiumTerminals {
         quoteFrom[slot] = p
         quoteTo[slot] = i
         quoteResult[slot] = result
-        if result < 0 { failure = slot == 0 ? LangiumTerminals.unclosedDouble : LangiumTerminals.unclosedSingle }
-        return result
+        return result < 0 ? TerminalMatch.failed(unclosed) : TerminalMatch(result)
     }
 
     /// The hidden YAML rule, `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`. An opening line with
@@ -306,6 +308,7 @@ final class LangiumTerminals {
         return MermaidLexing.accDescription(LangiumTerminals.block(text.checkedSlice(i + 1, e - 1, fault: &fault)))
     }
 
+    // Why a matcher failed (TerminalMatch.failure).
     static let plain = 0
     static let unclosedDouble = 1
     static let unclosedSingle = 2
@@ -409,4 +412,30 @@ final class LangiumTerminals {
         }
         return utf16String(d)
     }
+}
+
+/// A matcher's answer at a position: where its terminal ends, or that it does not match there and why
+/// (`LangiumTerminals.plain`, or a construct the end of the text leaves open: `unclosedDouble`,
+/// `unclosedSingle` or `unclosedDescription`). One Int, an end or -1 minus the reason, as in Kotlin's
+/// value class; `TerminalMatch(end)` with an end of -1 reads as a plain failure, the way the other
+/// matchers answer.
+struct TerminalMatch {
+    private let raw: Int
+
+    init(_ raw: Int) { self.raw = raw }
+
+    /// Whether the terminal matched.
+    var matched: Bool { raw >= 0 }
+
+    /// Where the terminal ends, when it `matched`.
+    var end: Int { raw }
+
+    /// Why it did not match: `LangiumTerminals.plain` when it matched, or failed for no reason.
+    var failure: Int { raw >= 0 ? LangiumTerminals.plain : -1 - raw }
+
+    /// No match, for no reason.
+    static let noMatch = TerminalMatch(-1)
+
+    /// No match, because of `why`.
+    static func failed(_ why: Int) -> TerminalMatch { TerminalMatch(-1 - why) }
 }

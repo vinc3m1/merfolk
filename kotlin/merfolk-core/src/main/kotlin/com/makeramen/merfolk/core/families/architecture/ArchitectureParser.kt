@@ -593,23 +593,23 @@ internal class ArchitectureParser(private val ctx: ParseContext) {
                 tokEnd = n
                 return
             }
-            val e = match(pos)
-            if (e >= 0) {
+            val m = match(pos)
+            if (m.matched) {
                 if (matched == HIDDEN) {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             val s = pos
-            errorWhy = t.failure
+            errorWhy = m.failure
             var p = pos + 1
-            while (p < n && match(p) < 0) p++
+            while (p < n && !match(p).matched) p++
             kind = ERROR
             tokStart = s
             tokEnd = p
@@ -634,19 +634,22 @@ internal class ArchitectureParser(private val ctx: ParseContext) {
         return e
     }
 
-    /** The end of the first rule that matches at [p] (its kind in [matched]), or -1. */
-    private fun match(p: Int): Int {
-        t.failure = LangiumTerminals.PLAIN
+    /**
+     * The end of the first rule that matches at [p] (its kind in [matched]), or why none does: the
+     * reason of the last matcher tried that gave one (LangiumTerminals' rule).
+     */
+    private fun match(p: Int): TerminalMatch {
+        var failed = TerminalMatch.NO_MATCH
         val c = text[p]
         if (c == ' ' || c == '\t') {
             matched = HIDDEN
-            return t.whitespaceEnd(p)
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if (c == '\n' || c == '\r') {
             val e = t.newlineEnd(p)
             if (e >= 0) {
                 matched = NEWLINE
-                return e
+                return TerminalMatch(e)
             }
         }
         val kw = when (c) {
@@ -662,88 +665,90 @@ internal class ArchitectureParser(private val ctx: ParseContext) {
             'i' -> keyword("in", IN, p)
             else -> -1
         }
-        if (kw >= 0) return kw
+        if (kw >= 0) return TerminalMatch(kw)
         if (c == '-') {
             // `--` or `-`, unless the hidden YAML rule (their longer alternative) matches more.
             val y = t.yamlEnd(p)
             val e = if (p + 1 < n && text[p + 1] == '-') p + 2 else p + 1
             if (y > e) {
                 matched = HIDDEN
-                return y
+                return TerminalMatch(y)
             }
             matched = if (e == p + 2) DASHES else DASH
-            return e
+            return TerminalMatch(e)
         }
         when (c) {
             ':' -> {
                 matched = COLON
-                return p + 1
+                return TerminalMatch(p + 1)
             }
             'L', 'R', 'T', 'B' -> {
                 matched = DIRECTION
-                return p + 1
+                return TerminalMatch(p + 1)
             }
             '{' -> if (MermaidSource.startsWith(text, "{group}", p)) {
                 matched = ARROW_GROUP
-                return p + 7
+                return TerminalMatch(p + 7)
             }
             '<', '>' -> {
                 matched = ARROW_INTO
-                return p + 1
+                return TerminalMatch(p + 1)
             }
         }
         if (c == 'a') {
-            var e = t.accDescrEnd(p)
-            if (e >= 0) {
+            val d = t.accDescrEnd(p)
+            if (d.matched) {
                 matched = ACC_DESCR
-                return e
+                return d
             }
-            e = t.accTitleEnd(p)
+            failed = d
+            val e = t.accTitleEnd(p)
             if (e >= 0) {
                 matched = ACC_TITLE
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == 't') {
             val e = t.titleEnd(p)
             if (e >= 0) {
                 matched = TITLE
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == '"' || c == '\'') {
             val e = t.stringEnd(p)
-            if (e >= 0) {
+            if (e.matched) {
                 matched = STRING
                 return e
             }
+            failed = e
         }
         if (LangiumTerminals.isWord(c)) {
             matched = ID
-            return t.idEnd(p)
+            return TerminalMatch(t.idEnd(p))
         }
         if (c == '%') {
             val e = t.commentEnd(p)
             if (e >= 0) {
                 matched = HIDDEN
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == '(') {
             val e = iconEnd(p)
             if (e >= 0) {
                 matched = ICON
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == '[') {
             val e = labelEnd(p)
             if (e >= 0) {
                 matched = LABEL
-                return e
+                return TerminalMatch(e)
             }
         }
-        return -1
+        return failed
     }
 
     /** ARCH_ICON, `\([\w-:]+\)`. */
@@ -753,13 +758,14 @@ internal class ArchitectureParser(private val ctx: ParseContext) {
         return if (i > p + 1 && i < n && text[i] == ')') i + 1 else -1
     }
 
-    /** ARCH_TITLE, `\[(?:"([^"\\]|\\.)*"|'([^'\\]|\\.)*'|[^\[\]\r\n]+)\]`, its alternatives in order. */
+    /**
+     * ARCH_TITLE, `\[(?:"([^"\\]|\\.)*"|'([^'\\]|\\.)*'|[^\[\]\r\n]+)\]`, its alternatives in order. An
+     * unclosed quote only makes the first fail: its reason is not ARCH_TITLE's.
+     */
     private fun labelEnd(p: Int): Int {
         if (p + 1 < n && (text[p + 1] == '"' || text[p + 1] == '\'')) {
-            val saved = t.failure
             val q = t.quotedEnd(p + 1)
-            t.failure = saved
-            if (q >= 0 && q < n && text[q] == ']') return q + 1
+            if (q.matched && q.end < n && text[q.end] == ']') return q.end + 1
         }
         var i = p + 1
         while (i < n && text[i] != '[' && text[i] != ']' && text[i] != '\r' && text[i] != '\n') i++

@@ -358,23 +358,23 @@ internal class PacketParser(private val ctx: ParseContext) {
                 tokEnd = n
                 return
             }
-            val e = match(pos)
-            if (e >= 0) {
+            val m = match(pos)
+            if (m.matched) {
                 if (matched == HIDDEN) {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             val s = pos
-            errorWhy = t.failure
+            errorWhy = m.failure
             var p = pos + 1
-            while (p < n && match(p) < 0) p++
+            while (p < n && !match(p).matched) p++
             kind = ERROR
             tokStart = s
             tokEnd = p
@@ -386,86 +386,91 @@ internal class PacketParser(private val ctx: ParseContext) {
     /** What [match] matched: a token kind or [HIDDEN]. */
     private var matched = EOF
 
-    /** The end of the first rule that matches at [p] (its kind in [matched]), or -1. */
-    private fun match(p: Int): Int {
-        t.failure = LangiumTerminals.PLAIN
+    /**
+     * The end of the first rule that matches at [p] (its kind in [matched]), or why none does: the
+     * reason of the last matcher tried that gave one (LangiumTerminals' rule).
+     */
+    private fun match(p: Int): TerminalMatch {
+        var failed = TerminalMatch.NO_MATCH
         val c = text[p]
         if (c == ' ' || c == '\t') {
             matched = HIDDEN
-            return t.whitespaceEnd(p)
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if (c == '\n' || c == '\r') {
             val e = t.newlineEnd(p)
             if (e >= 0) {
                 matched = NEWLINE
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == 'p') {
             if (MermaidSource.startsWith(text, PACKET_BETA_WORD, p)) {
                 matched = PACKET_BETA
-                return p + PACKET_BETA_WORD.length
+                return TerminalMatch(p + PACKET_BETA_WORD.length)
             }
             if (t.keywordAt(PACKET_WORD, p)) {
                 matched = PACKET
-                return p + PACKET_WORD.length
+                return TerminalMatch(p + PACKET_WORD.length)
             }
         }
         if (c == '-') {
             // `-`, unless the hidden YAML rule (its longer alternative) matches more.
             val y = t.yamlEnd(p)
             matched = if (y > p + 1) HIDDEN else DASH
-            return if (y > p + 1) y else p + 1
+            return TerminalMatch(if (y > p + 1) y else p + 1)
         }
         if (c == '+') {
             matched = PLUS
-            return p + 1
+            return TerminalMatch(p + 1)
         }
         if (c == ':') {
             matched = COLON
-            return p + 1
+            return TerminalMatch(p + 1)
         }
         if (c == 'a') {
-            var e = t.accDescrEnd(p)
-            if (e >= 0) {
+            val d = t.accDescrEnd(p)
+            if (d.matched) {
                 matched = ACC_DESCR
-                return e
+                return d
             }
-            e = t.accTitleEnd(p)
+            failed = d
+            val e = t.accTitleEnd(p)
             if (e >= 0) {
                 matched = ACC_TITLE
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == 't') {
             val e = t.titleEnd(p)
             if (e >= 0) {
                 matched = TITLE
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c in '0'..'9') {
             val e = intEnd(p)
             if (e >= 0) {
                 matched = INT
-                return e
+                return TerminalMatch(e)
             }
         }
         if (c == '"' || c == '\'') {
             val e = t.stringEnd(p)
-            if (e >= 0) {
+            if (e.matched) {
                 matched = STRING
                 return e
             }
+            failed = e
         }
         if (c == '%') {
             val e = t.commentEnd(p)
             if (e >= 0) {
                 matched = HIDDEN
-                return e
+                return TerminalMatch(e)
             }
         }
-        return -1
+        return failed
     }
 
     /** INT, `0|[1-9][0-9]*(?!\.)`, with a regular expression's backtracking: `12.` reads `1`. */

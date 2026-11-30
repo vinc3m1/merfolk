@@ -373,23 +373,23 @@ final class PacketParser {
                 tokEnd = n
                 return
             }
-            let e = match(pos)
-            if e >= 0 {
+            let m = match(pos)
+            if m.matched {
                 if matched == PacketParser.hidden {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             let s = pos
-            errorWhy = t.failure
+            errorWhy = m.failure
             var p = pos + 1
-            while p < n && match(p) < 0 { p += 1 }
+            while p < n && !match(p).matched { p += 1 }
             kind = PacketParser.error
             tokStart = s
             tokEnd = p
@@ -401,86 +401,89 @@ final class PacketParser {
     /// What `match` matched: a token kind or `hidden`.
     private var matched = PacketParser.eof
 
-    /// The end of the first rule that matches at `p` (its kind in `matched`), or -1.
-    private func match(_ p: Int) -> Int {
-        t.failure = LangiumTerminals.plain
+    /// The end of the first rule that matches at `p` (its kind in `matched`), or why none does: the
+    /// reason of the last matcher tried that gave one (LangiumTerminals' rule).
+    private func match(_ p: Int) -> TerminalMatch {
+        var failed = TerminalMatch.noMatch
         let c = at(p)
         if c == ch(" ") || c == ch("\t") {
             matched = PacketParser.hidden
-            return t.whitespaceEnd(p)
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if c == ch("\n") || c == ch("\r") {
             let e = t.newlineEnd(p)
             if e >= 0 {
                 matched = PacketParser.newline
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("p") {
             if MermaidSource.startsWith(text, PacketParser.packetBetaWord, p) {
                 matched = PacketParser.packetBeta
-                return p + PacketParser.packetBetaWord.utf16.count
+                return TerminalMatch(p + PacketParser.packetBetaWord.utf16.count)
             }
             if t.keywordAt(PacketParser.packetWord, p) {
                 matched = PacketParser.packet
-                return p + PacketParser.packetWord.utf16.count
+                return TerminalMatch(p + PacketParser.packetWord.utf16.count)
             }
         }
         if c == ch("-") {
             // `-`, unless the hidden YAML rule (its longer alternative) matches more.
             let y = t.yamlEnd(p)
             matched = y > p + 1 ? PacketParser.hidden : PacketParser.dash
-            return y > p + 1 ? y : p + 1
+            return TerminalMatch(y > p + 1 ? y : p + 1)
         }
         if c == ch("+") {
             matched = PacketParser.plus
-            return p + 1
+            return TerminalMatch(p + 1)
         }
         if c == ch(":") {
             matched = PacketParser.colon
-            return p + 1
+            return TerminalMatch(p + 1)
         }
         if c == ch("a") {
-            var e = t.accDescrEnd(p)
-            if e >= 0 {
+            let d = t.accDescrEnd(p)
+            if d.matched {
                 matched = PacketParser.accDescrKind
-                return e
+                return d
             }
-            e = t.accTitleEnd(p)
+            failed = d
+            let e = t.accTitleEnd(p)
             if e >= 0 {
                 matched = PacketParser.accTitleKind
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("t") {
             let e = t.titleEnd(p)
             if e >= 0 {
                 matched = PacketParser.titleKind
-                return e
+                return TerminalMatch(e)
             }
         }
         if c >= ch("0") && c <= ch("9") {
             let e = intEnd(p)
             if e >= 0 {
                 matched = PacketParser.int
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("\"") || c == ch("'") {
             let e = t.stringEnd(p)
-            if e >= 0 {
+            if e.matched {
                 matched = PacketParser.string
                 return e
             }
+            failed = e
         }
         if c == ch("%") {
             let e = t.commentEnd(p)
             if e >= 0 {
                 matched = PacketParser.hidden
-                return e
+                return TerminalMatch(e)
             }
         }
-        return -1
+        return failed
     }
 
     /// INT, `0|[1-9][0-9]*(?!\.)`, with a regular expression's backtracking: `12.` reads `1`.

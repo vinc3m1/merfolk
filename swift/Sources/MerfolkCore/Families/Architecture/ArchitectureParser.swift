@@ -661,23 +661,23 @@ final class ArchitectureParser {
                 tokEnd = n
                 return
             }
-            let e = match(pos)
-            if e >= 0 {
+            let m = match(pos)
+            if m.matched {
                 if matched == ArchitectureParser.hidden {
-                    pos = e
+                    pos = m.end
                     continue
                 }
                 kind = matched
                 tokStart = pos
-                tokEnd = e
-                pos = e
+                tokEnd = m.end
+                pos = m.end
                 return
             }
             // A lexer error: skip characters until some rule matches again.
             let s = pos
-            errorWhy = t.failure
+            errorWhy = m.failure
             var p = pos + 1
-            while p < n && match(p) < 0 { p += 1 }
+            while p < n && !match(p).matched { p += 1 }
             kind = ArchitectureParser.error
             tokStart = s
             tokEnd = p
@@ -702,19 +702,20 @@ final class ArchitectureParser {
         return e
     }
 
-    /// The end of the first rule that matches at `p` (its kind in `matched`), or -1.
-    private func match(_ p: Int) -> Int {
-        t.failure = LangiumTerminals.plain
+    /// The end of the first rule that matches at `p` (its kind in `matched`), or why none does: the
+    /// reason of the last matcher tried that gave one (LangiumTerminals' rule).
+    private func match(_ p: Int) -> TerminalMatch {
+        var failed = TerminalMatch.noMatch
         let c = at(p)
         if c == ch(" ") || c == ch("\t") {
             matched = ArchitectureParser.hidden
-            return t.whitespaceEnd(p)
+            return TerminalMatch(t.whitespaceEnd(p))
         }
         if c == ch("\n") || c == ch("\r") {
             let e = t.newlineEnd(p)
             if e >= 0 {
                 matched = ArchitectureParser.newline
-                return e
+                return TerminalMatch(e)
             }
         }
         let kw: Int
@@ -730,87 +731,89 @@ final class ArchitectureParser {
         case ch("i"): kw = keyword("in", ArchitectureParser.inKind, p)
         default: kw = -1
         }
-        if kw >= 0 { return kw }
+        if kw >= 0 { return TerminalMatch(kw) }
         if c == ch("-") {
             // `--` or `-`, unless the hidden YAML rule (their longer alternative) matches more.
             let y = t.yamlEnd(p)
             let e = p + 1 < n && text[p + 1] == ch("-") ? p + 2 : p + 1
             if y > e {
                 matched = ArchitectureParser.hidden
-                return y
+                return TerminalMatch(y)
             }
             matched = e == p + 2 ? ArchitectureParser.dashes : ArchitectureParser.dash
-            return e
+            return TerminalMatch(e)
         }
         switch c {
         case ch(":"):
             matched = ArchitectureParser.colon
-            return p + 1
+            return TerminalMatch(p + 1)
         case ch("L"), ch("R"), ch("T"), ch("B"):
             matched = ArchitectureParser.direction
-            return p + 1
+            return TerminalMatch(p + 1)
         case ch("{"):
             if MermaidSource.startsWith(text, "{group}", p) {
                 matched = ArchitectureParser.arrowGroup
-                return p + 7
+                return TerminalMatch(p + 7)
             }
         case ch("<"), ch(">"):
             matched = ArchitectureParser.arrowInto
-            return p + 1
+            return TerminalMatch(p + 1)
         default: break
         }
         if c == ch("a") {
-            var e = t.accDescrEnd(p)
-            if e >= 0 {
+            let d = t.accDescrEnd(p)
+            if d.matched {
                 matched = ArchitectureParser.accDescrKind
-                return e
+                return d
             }
-            e = t.accTitleEnd(p)
+            failed = d
+            let e = t.accTitleEnd(p)
             if e >= 0 {
                 matched = ArchitectureParser.accTitleKind
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("t") {
             let e = t.titleEnd(p)
             if e >= 0 {
                 matched = ArchitectureParser.titleKind
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("\"") || c == ch("'") {
             let e = t.stringEnd(p)
-            if e >= 0 {
+            if e.matched {
                 matched = ArchitectureParser.string
                 return e
             }
+            failed = e
         }
         if LangiumTerminals.isWord(c) {
             matched = ArchitectureParser.id
-            return t.idEnd(p)
+            return TerminalMatch(t.idEnd(p))
         }
         if c == ch("%") {
             let e = t.commentEnd(p)
             if e >= 0 {
                 matched = ArchitectureParser.hidden
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("(") {
             let e = iconEnd(p)
             if e >= 0 {
                 matched = ArchitectureParser.icon
-                return e
+                return TerminalMatch(e)
             }
         }
         if c == ch("[") {
             let e = labelEnd(p)
             if e >= 0 {
                 matched = ArchitectureParser.label
-                return e
+                return TerminalMatch(e)
             }
         }
-        return -1
+        return failed
     }
 
     /// ARCH_ICON, `\([\w-:]+\)`.
@@ -820,13 +823,12 @@ final class ArchitectureParser {
         return i > p + 1 && i < n && text[i] == ch(")") ? i + 1 : -1
     }
 
-    /// ARCH_TITLE, `\[(?:"([^"\\]|\\.)*"|'([^'\\]|\\.)*'|[^\[\]\r\n]+)\]`, its alternatives in order.
+    /// ARCH_TITLE, `\[(?:"([^"\\]|\\.)*"|'([^'\\]|\\.)*'|[^\[\]\r\n]+)\]`, its alternatives in order. An
+    /// unclosed quote only makes the first fail: its reason is not ARCH_TITLE's.
     private func labelEnd(_ p: Int) -> Int {
         if p + 1 < n && (text[p + 1] == ch("\"") || text[p + 1] == ch("'")) {
-            let saved = t.failure
             let q = t.quotedEnd(p + 1)
-            t.failure = saved
-            if q >= 0 && q < n && text[q] == ch("]") { return q + 1 }
+            if q.matched && q.end < n && text[q.end] == ch("]") { return q.end + 1 }
         }
         var i = p + 1
         while i < n && text[i] != ch("[") && text[i] != ch("]") && text[i] != ch("\r") && text[i] != ch("\n") { i += 1 }

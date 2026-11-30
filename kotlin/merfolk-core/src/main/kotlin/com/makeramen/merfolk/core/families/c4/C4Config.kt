@@ -26,7 +26,6 @@ internal class C4ConfigSection : ConfigSection() {
 
     /** The top-level `wrap` as written (a boolean, number or string), or null. */
     private var topWrap: C4Value? = null
-    private var wrapDirectives = 0
     private var anyWrapDirective = false
 
     override fun clear() {
@@ -96,7 +95,6 @@ internal class C4ConfigSection : ConfigSection() {
 
     override fun readDirective(type: String, start: Int, end: Int, reader: ConfigReader): Boolean {
         if (type.indexOf("wrap") < 0) return false
-        wrapDirectives++
         if (type == "wrap") anyWrapDirective = true
         return true
     }
@@ -105,11 +103,7 @@ internal class C4ConfigSection : ConfigSection() {
      * What the database's autoWrap() gives, the top-level `wrap` (null when unset): `%%{wrap}%%` makes
      * it true, as for sequence diagrams.
      */
-    fun wrapValue(): C4Value? = when {
-        wrapDirectives == 1 && anyWrapDirective -> C4Value.bool(true)
-        wrapDirectives > 1 -> if (anyWrapDirective) C4Value.bool(true) else topWrap
-        else -> topWrap
-    }
+    fun wrapValue(): C4Value? = if (anyWrapDirective) C4Value.bool(true) else topWrap
 
     fun settings(): C4Settings {
         val d = C4Settings.DEFAULT

@@ -23,7 +23,6 @@ final class C4ConfigSection: ConfigSection {
 
     /// The top-level `wrap` as written (a boolean, number or string), or nil.
     private var topWrap: C4Value?
-    private var wrapDirectives = 0
     private var anyWrapDirective = false
 
     override func clear() {
@@ -95,7 +94,6 @@ final class C4ConfigSection: ConfigSection {
 
     override func readDirective(_ type: String, _ start: Int, _ end: Int, _ reader: ConfigReader) -> Bool {
         if !C4ConfigSection.contains(Array(type.utf16), Array("wrap".utf16)) { return false }
-        wrapDirectives += 1
         if type == "wrap" { anyWrapDirective = true }
         return true
     }
@@ -111,9 +109,7 @@ final class C4ConfigSection: ConfigSection {
     /// What the database's autoWrap() gives, the top-level `wrap` (nil when unset): `%%{wrap}%%` makes
     /// it true, as for sequence diagrams.
     func wrapValue() -> C4Value? {
-        if wrapDirectives == 1 && anyWrapDirective { return C4Value.bool(true) }
-        if wrapDirectives > 1 { return anyWrapDirective ? C4Value.bool(true) : topWrap }
-        return topWrap
+        anyWrapDirective ? C4Value.bool(true) : topWrap
     }
 
     func settings() -> C4Settings {

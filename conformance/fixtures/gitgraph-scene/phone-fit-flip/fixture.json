@@ -1,5 +1,5 @@
 {
-  "description": "At 320 points under adaptive, a left-to-right graph too wide to read runs top to bottom instead (flipDirection); as authored it stays across; a streaming update with a prior turn keeps it.",
+  "description": "At 320 points under adaptive, a left-to-right graph too wide to read runs top to bottom instead (flipDirection); as authored it stays across; a streaming update with a prior turn keeps it. After a turn, wide enough for it across, it turns back unless still streaming.",
   "licence": "MIT OR Apache-2.0",
   "pendingIn": [],
   "provenance": "hand-written for merfolk",

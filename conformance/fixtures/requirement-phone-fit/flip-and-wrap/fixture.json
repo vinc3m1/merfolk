@@ -1,5 +1,5 @@
 {
-  "description": "On a phone a diagram running across is drawn running down (flipDirection) and its long fields wrap (wrapLabels); as authored and wide, Mermaid's layout.",
+  "description": "On a phone a diagram running across is drawn running down (flipDirection) and its long fields wrap (wrapLabels); as authored and wide, Mermaid's layout. After a turn, wide enough for it across, it turns back; while streaming it stays turned.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

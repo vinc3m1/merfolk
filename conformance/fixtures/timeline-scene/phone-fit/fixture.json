@@ -1,5 +1,5 @@
 {
-  "description": "On a phone the timeline does not fit across, so it is drawn running down; wide and as authored it is not.",
+  "description": "On a phone the timeline does not fit across, so it is drawn running down; wide and as authored it is not. After the turn, wide enough to run across, it runs across again; while streaming it stays down.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

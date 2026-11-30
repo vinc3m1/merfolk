@@ -1,5 +1,5 @@
 {
-  "description": "A long row on a phone: tight spacing, then the grid turned across its diagonal so the row runs down (compactSpacing, turnGrid); as authored and wide, Mermaid's spacing.",
+  "description": "A long row on a phone: tight spacing, then the grid turned across its diagonal so the row runs down (compactSpacing, turnGrid); as authored and wide, Mermaid's spacing. After a turn, wide, it turns back where the authored layout fits, but while streaming it stays turned even there.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

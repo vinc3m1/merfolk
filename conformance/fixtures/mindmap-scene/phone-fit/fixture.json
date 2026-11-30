@@ -1,5 +1,5 @@
 {
-  "description": "On a phone the map does not fit spread to both sides, so it is drawn as an outline running down; wide and as authored it is not.",
+  "description": "On a phone the map does not fit spread to both sides, so it is drawn as an outline running down; wide and as authored it is not. After the turn, wide enough to spread, it spreads again; while streaming it stays an outline.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

@@ -8,5 +8,18 @@
   },
   {
     "width": 1024
+  },
+  {
+    "width": 2048,
+    "prior": {
+      "flipped": true
+    }
+  },
+  {
+    "width": 2048,
+    "prior": {
+      "flipped": true
+    },
+    "streaming": true
   }
 ]

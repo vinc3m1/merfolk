@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
@@ -388,6 +389,7 @@ private fun MermaidDiagramContent(
     }
     val pans = zoom.pans
     val zooms = zoom.zooms
+    val view = LocalView.current
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
     val visibleTop = remember { mutableFloatStateOf(0f) }
@@ -476,6 +478,7 @@ private fun MermaidDiagramContent(
                 }
             }
             .clipToBounds()
+            .shareDragsWithViewParent(view, holder, pans, zooms) { sync() }
             .overscroll(overscroll)
             .scrollable(
                 horizontal, Orientation.Horizontal, enabled = pans && holder.pansHorizontally,

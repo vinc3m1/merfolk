@@ -4,6 +4,7 @@ import com.makeramen.merfolk.android.MermaidRendering.SourceUpdate
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext

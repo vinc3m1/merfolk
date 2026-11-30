@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

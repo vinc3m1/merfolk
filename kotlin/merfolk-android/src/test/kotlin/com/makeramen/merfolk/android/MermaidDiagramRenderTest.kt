@@ -5,6 +5,8 @@ import android.content.pm.ApplicationInfo
 import android.os.Looper
 import android.util.Log
 import android.view.ViewGroup
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,7 +40,7 @@ class MermaidDiagramRenderTest {
     }
 
     private fun warnings(): List<ShadowLog.LogItem> =
-        ShadowLog.getLogsForTag(MermaidDiagram.LOG_TAG).filter { it.type == Log.WARN && it.msg == MermaidDiagram.MAIN_THREAD_WARNING }
+        ShadowLog.getLogsForTag(HeadlessDiagrams.LOG_TAG).filter { it.type == Log.WARN && it.msg == HeadlessDiagrams.MAIN_THREAD_WARNING }
 
     @Test
     fun theSuspendRenderRunsFromTheMainThreadWithoutAWarning() {

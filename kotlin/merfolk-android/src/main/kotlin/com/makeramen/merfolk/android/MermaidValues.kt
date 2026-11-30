@@ -3,18 +3,24 @@
 package com.makeramen.merfolk.android
 
 import android.content.res.Configuration
+import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.Bundle
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidBounds
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidFont
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
 import com.makeramen.merfolk.core.Palette
 import java.util.TimeZone
 
-// The Android parts of merfolk-core's values (MermaidStyle, MermaidOptions, MermaidFont): what needs
-// a Configuration, a TimeZone or a Typeface. From Java, static methods of MermaidValues
-// (`MermaidValues.isDark(style, configuration)`). Mirrored by MerfolkUIKit's MermaidValues.swift.
+// The Android parts of merfolk-core's values (MermaidStyle, MermaidOptions, MermaidFont, MermaidBounds,
+// MermaidViewportSnapshot): what needs a Configuration, a TimeZone, a Typeface, a RectF or a Bundle.
+// From Java, static methods of MermaidValues (`MermaidValues.isDark(style, configuration)`). Mirrored
+// by MerfolkUIKit's MermaidValues.swift.
 
 /** True when this style draws with the dark palette under [configuration] (its night mode, for [MermaidColorScheme.AUTOMATIC]). */
 public fun MermaidStyle.isDark(configuration: Configuration): Boolean = when (colorScheme) {
@@ -48,3 +54,34 @@ public fun MermaidStyle.palette(dark: Boolean, diagram: MermaidDiagram?): Palett
 
 /** The typeface this font draws with ([MermaidConfiguration.registerFont]). */
 internal val MermaidFont.typeface: Typeface get() = FontRegistry.typeface(this)
+
+/** These bounds as a [RectF] (`left`, `top`, `right`, `bottom`), for a canvas or a popup's anchor. */
+public fun MermaidBounds.toRectF(): RectF = RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
+
+/**
+ * This snapshot in a [Bundle], for saved state (`onSaveInstanceState`, a `SavedStateHandle`); read it
+ * back with [MermaidViewportSnapshot.Companion.fromBundle]. The keys are `scale`, `centerX` and
+ * `centerY`, as iOS's `Codable` snapshot has.
+ */
+public fun MermaidViewportSnapshot.toBundle(): Bundle = Bundle().apply {
+    putDouble(SNAPSHOT_SCALE, scale)
+    putDouble(SNAPSHOT_CENTER_X, centerX)
+    putDouble(SNAPSHOT_CENTER_Y, centerY)
+}
+
+/**
+ * The snapshot [toBundle] put in [bundle], or null when there is none: no bundle, a key missing, or
+ * values no view can restore (a scale of 0 or less, a centre that is not finite).
+ */
+public fun MermaidViewportSnapshot.Companion.fromBundle(bundle: Bundle?): MermaidViewportSnapshot? {
+    if (bundle == null) return null
+    if (!bundle.containsKey(SNAPSHOT_SCALE) || !bundle.containsKey(SNAPSHOT_CENTER_X) || !bundle.containsKey(SNAPSHOT_CENTER_Y)) return null
+    val snapshot = MermaidViewportSnapshot(
+        bundle.getDouble(SNAPSHOT_SCALE, Double.NaN), bundle.getDouble(SNAPSHOT_CENTER_X, Double.NaN), bundle.getDouble(SNAPSHOT_CENTER_Y, Double.NaN),
+    )
+    return snapshot.takeIf { it.isValid }
+}
+
+private const val SNAPSHOT_SCALE = "scale"
+private const val SNAPSHOT_CENTER_X = "centerX"
+private const val SNAPSHOT_CENTER_Y = "centerY"

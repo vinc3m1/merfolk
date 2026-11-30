@@ -2,7 +2,9 @@ package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidAdaptationKind
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.TestTextMeasurer
 import org.junit.Assert.assertEquals

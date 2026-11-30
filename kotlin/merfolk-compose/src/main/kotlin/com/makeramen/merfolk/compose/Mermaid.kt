@@ -69,24 +69,24 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
-import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidConfiguration
-import com.makeramen.merfolk.android.MermaidDiagram
-import com.makeramen.merfolk.android.MermaidElement
 import com.makeramen.merfolk.android.MermaidLayoutTarget
 import com.makeramen.merfolk.android.MermaidRenderLoop
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
+import com.makeramen.merfolk.android.contentDescription
 import com.makeramen.merfolk.android.target
 import com.makeramen.merfolk.core.MerfolkPreview
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColor
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidFailure
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidZoom
 
 /**
@@ -107,6 +107,12 @@ import com.makeramen.merfolk.core.MermaidZoom
  *
  * @param isComplete false while the source is still streaming in: only complete statements are
  *   drawn, and errors and direction changes are held back until it is true.
+ * @param contentId which piece of content [source] is (a chat message's id, a document's), as for
+ *   `MermaidView.setSource`: the last good diagram is kept behind an error, and the zoom and pan are
+ *   kept, only within one content. A new id is new content, shown from a placeholder: nothing of the
+ *   previous one stays on screen, in the semantics or under a tap. With none (null), a source that
+ *   does not continue the previous one is new content. Pass one where one content's text changes in
+ *   the middle (an editor).
  * @param zoom the initial fit and the gestures. A [source] that does not continue the previous one
  *   resets the zoom and pan.
  * @param options whether the diagram is laid out for the width the composable is given
@@ -121,12 +127,6 @@ import com.makeramen.merfolk.core.MermaidZoom
  *   theme change, process death); pass `remember { MermaidViewportState() }` for one that is not saved.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
- * @param contentId which piece of content [source] is (a chat message's id, a document's), as for
- *   `MermaidView.setSource`: the last good diagram is kept behind an error, and the zoom and pan are
- *   kept, only within one content. A new id is new content, shown from a placeholder: nothing of the
- *   previous one stays on screen, in the semantics or under a tap. With none (null), a source that
- *   does not continue the previous one is new content. Pass one where one content's text changes in
- *   the middle (an editor).
  * @param placeholder shown before the first diagram, given an estimated height.
  * @param error shown when the source fails and there is no earlier diagram to keep, with why.
  */
@@ -135,6 +135,7 @@ public fun Mermaid(
     source: String,
     modifier: Modifier = Modifier,
     isComplete: Boolean = true,
+    contentId: Any? = null,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
     options: MermaidOptions = MermaidOptions(),
@@ -142,7 +143,6 @@ public fun Mermaid(
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
-    contentId: Any? = null,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
@@ -384,10 +384,8 @@ private fun MermaidDiagramContent(
     /** Tells the host of a tap at [at] on [element], in this composable's pixels; null for an accessibility click, at its centre. */
     fun fire(element: MermaidElement, at: Offset?) {
         val handler = currentOnTap ?: return
-        val b = sync().fit().viewBounds(element, 0f)
-        handler(
-            if (at == null) MermaidTapEvent.centred(element, b[0], b[1], b[2], b[3]) else MermaidTapEvent.of(element, at.x, at.y, b[0], b[1], b[2], b[3]),
-        )
+        val bounds = sync().fit().tapBounds(element)
+        handler(if (at == null) MermaidTapEvent.centred(element, bounds) else MermaidTapEvent.of(element, at.x.toDouble(), at.y.toDouble(), bounds))
     }
     fun stopZoomAnimation() = holder.stopZoomAnimation()
     fun animateZoomTo(target: Double, focus: Offset): Boolean {
@@ -566,7 +564,7 @@ private const val ZOOM_STEP = 1.5
 /**
  * An element's content description: its label, then its role description (`Stadium, node`), as
  * TalkBack reads a MermaidView virtual view's label and role description. Either may be empty (a
- * host's [com.makeramen.merfolk.android.MermaidStrings] can return "" to drop the role).
+ * host's [com.makeramen.merfolk.core.MermaidStrings] can return "" to drop the role).
  */
 internal fun elementDescription(label: String, role: String): String = when {
     role.isEmpty() -> label

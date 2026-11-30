@@ -27,14 +27,14 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.makeramen.merfolk.android.MermaidDebug
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

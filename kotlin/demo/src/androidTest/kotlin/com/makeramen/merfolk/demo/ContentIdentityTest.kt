@@ -19,13 +19,13 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.makeramen.merfolk.android.MermaidElement
-import com.makeramen.merfolk.android.MermaidElementKind
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidElement
+import com.makeramen.merfolk.core.MermaidElementKind
+import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidTapEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -101,8 +101,8 @@ class ContentIdentityTest {
         val at = IntArray(2)
         view.getLocationOnScreen(at)
         floatArrayOf(
-            at[0] + view.paddingLeft + fit.toViewX(element.left + element.width / 2),
-            at[1] + view.paddingTop + fit.toViewY(element.top + element.height / 2),
+            at[0] + view.paddingLeft + fit.toViewX(element.bounds.left + element.bounds.width / 2),
+            at[1] + view.paddingTop + fit.toViewY(element.bounds.top + element.bounds.height / 2),
         )
     }
 
@@ -183,7 +183,7 @@ class ContentIdentityTest {
             scroll!!.getLocationOnScreen(at)
             // 20 points into the pinned row, which starts at the top of what shows (below the scroll view's
             // status-bar padding): inside Alice's box.
-            floatArrayOf(at[0] + fit.toViewX(alice.left + alice.width / 2), at[1] + scroll!!.paddingTop + 20f * fit.scale)
+            floatArrayOf(at[0] + fit.toViewX(alice.bounds.left + alice.bounds.width / 2), at[1] + scroll!!.paddingTop + 20f * fit.scale)
         }
         assertEquals(listOf(alice.id), tap(v, p).map { it.id })
     }

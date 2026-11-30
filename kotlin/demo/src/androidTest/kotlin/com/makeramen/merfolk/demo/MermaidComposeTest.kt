@@ -22,12 +22,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidDebug
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -82,13 +82,13 @@ class MermaidComposeTest {
             val first = diagram.elements.first()
             viewport.update(
                 diagram.width, diagram.height, density, node.size.width, node.size.height, 14.0, MermaidZoom(),
-                first.left + first.width / 2.0, first.top + first.height / 2.0,
+                first.bounds.left + first.bounds.width / 2.0, first.bounds.top + first.bounds.height / 2.0,
             )
             val fit = viewport.fit()
             val a = diagram.elements.first { it.id == "node:A" }
             tapped = null
             rule.onNodeWithTag("diagram").performTouchInput {
-                click(Offset(fit.toViewX(a.left + a.width / 2), fit.toViewY(a.top + a.height / 2)))
+                click(Offset(fit.toViewX(a.bounds.left + a.bounds.width / 2), fit.toViewY(a.bounds.top + a.bounds.height / 2)))
             }
             // A tap is confirmed once the double-tap timeout has passed.
             rule.mainClock.advanceTimeBy(500)

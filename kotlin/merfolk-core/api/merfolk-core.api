@@ -1370,6 +1370,19 @@ public final class com/makeramen/merfolk/core/MermaidAdaptationKind$Companion {
 	public final fun of (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidAdaptationKind;
 }
 
+public final class com/makeramen/merfolk/core/MermaidBounds {
+	public fun <init> (DDDD)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottom ()D
+	public final fun getHeight ()D
+	public final fun getLeft ()D
+	public final fun getRight ()D
+	public final fun getTop ()D
+	public final fun getWidth ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/MermaidColor {
 	public fun <init> (I)V
 	public fun <init> (II)V
@@ -1387,6 +1400,68 @@ public final class com/makeramen/merfolk/core/MermaidColorScheme : java/lang/Enu
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MermaidColorScheme;
 	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidColorScheme;
+}
+
+public final class com/makeramen/merfolk/core/MermaidDiagram {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidDiagram$Companion;
+	public fun <init> (Lcom/makeramen/merfolk/core/Scene;Ljava/util/List;ZJJLcom/makeramen/merfolk/core/DiagramType;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/Scene;Ljava/util/List;ZJJLcom/makeramen/merfolk/core/DiagramType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accessibilityLabel (Lcom/makeramen/merfolk/core/MermaidStrings;)Ljava/lang/String;
+	public final fun getAccessibilityDescription ()Ljava/lang/String;
+	public final fun getAccessibilityTitle ()Ljava/lang/String;
+	public final fun getAdaptations ()Ljava/util/List;
+	public final fun getDecision ()Lcom/makeramen/merfolk/core/AdaptationDecision;
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getDrawing ()Ljava/lang/Object;
+	public final fun getElements ()Ljava/util/List;
+	public final fun getHasStickyColumn ()Z
+	public final fun getHasStickyHeader ()Z
+	public final fun getHeight ()D
+	public final fun getLineage ()J
+	public final fun getScene ()Lcom/makeramen/merfolk/core/Scene;
+	public final fun getStream ()J
+	public final fun getSummary ()Lcom/makeramen/merfolk/core/DiagramSummary;
+	public final fun getType ()Lcom/makeramen/merfolk/core/DiagramType;
+	public final fun getWidth ()D
+	public final fun hitTest (DDD)Lcom/makeramen/merfolk/core/MermaidElement;
+	public final fun isPartial ()Z
+	public final fun palettes (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)[Lcom/makeramen/merfolk/core/Palette;
+	public final fun setDrawing (Ljava/lang/Object;)V
+}
+
+public final class com/makeramen/merfolk/core/MermaidDiagram$Companion {
+}
+
+public final class com/makeramen/merfolk/core/MermaidElement {
+	public final fun getBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public final fun getCallback ()Ljava/lang/String;
+	public final fun getCallbackArguments ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKind ()Lcom/makeramen/merfolk/core/MermaidElementKind;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getLinkTarget ()Ljava/lang/String;
+	public final fun getOrder ()I
+	public final fun getRole ()Lcom/makeramen/merfolk/core/ElementRole;
+	public final fun getSourceRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTooltip ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidElementKind {
+	public static final field CLUSTER Lcom/makeramen/merfolk/core/MermaidElementKind;
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidElementKind$Companion;
+	public static final field EDGE Lcom/makeramen/merfolk/core/MermaidElementKind;
+	public static final field NODE Lcom/makeramen/merfolk/core/MermaidElementKind;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidElementKind$Companion {
 }
 
 public final class com/makeramen/merfolk/core/MermaidFailure {
@@ -1461,6 +1536,46 @@ public final class com/makeramen/merfolk/core/MermaidSourceTheme : java/lang/Enu
 	public static fun values ()[Lcom/makeramen/merfolk/core/MermaidSourceTheme;
 }
 
+public abstract class com/makeramen/merfolk/core/MermaidState {
+	public abstract fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
+public final class com/makeramen/merfolk/core/MermaidState$Failed : com/makeramen/merfolk/core/MermaidState {
+	public fun <init> (Ljava/util/List;Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public final fun getDiagnostics ()Ljava/util/List;
+	public fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public final fun getFailure ()Lcom/makeramen/merfolk/core/MermaidFailure;
+	public final fun getLastGood ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidState$Placeholder : com/makeramen/merfolk/core/MermaidState {
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun estimatedHeight (D)D
+	public fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public final fun getEstimate ()Lcom/makeramen/merfolk/core/EstimatedSize;
+	public final fun getEstimatedHeight ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidState$Ready : com/makeramen/merfolk/core/MermaidState {
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public fun toString ()Ljava/lang/String;
+}
+
+public class com/makeramen/merfolk/core/MermaidStrings {
+	public fun <init> ()V
+	public fun failure (Lcom/makeramen/merfolk/core/MermaidFailure;)Ljava/lang/String;
+	public fun getZoomIn ()Ljava/lang/String;
+	public fun getZoomOut ()Ljava/lang/String;
+	public fun roleDescription (Lcom/makeramen/merfolk/core/MermaidElement;)Ljava/lang/String;
+	public fun summary (Lcom/makeramen/merfolk/core/DiagramSummary;)Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/MermaidStyle {
 	public static final field AUTOMATIC Lcom/makeramen/merfolk/core/MermaidStyle;
 	public static final field Companion Lcom/makeramen/merfolk/core/MermaidStyle$Companion;
@@ -1497,6 +1612,34 @@ public final class com/makeramen/merfolk/core/MermaidStyle {
 public final class com/makeramen/merfolk/core/MermaidStyle$Companion {
 }
 
+public final class com/makeramen/merfolk/core/MermaidTapEvent {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidTapEvent$Companion;
+	public static final fun centred (Lcom/makeramen/merfolk/core/MermaidElement;Lcom/makeramen/merfolk/core/MermaidBounds;)Lcom/makeramen/merfolk/core/MermaidTapEvent;
+	public final fun getBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public final fun getCallback ()Ljava/lang/String;
+	public final fun getCallbackArguments ()Ljava/util/List;
+	public final fun getElement ()Lcom/makeramen/merfolk/core/MermaidElement;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKind ()Lcom/makeramen/merfolk/core/MermaidElementKind;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getLinkTarget ()Ljava/lang/String;
+	public final fun getRole ()Lcom/makeramen/merfolk/core/ElementRole;
+	public final fun getSourceRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTooltip ()Ljava/lang/String;
+	public final fun getViewBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public final fun getX ()D
+	public final fun getY ()D
+	public static final fun of (Lcom/makeramen/merfolk/core/MermaidElement;DDLcom/makeramen/merfolk/core/MermaidBounds;)Lcom/makeramen/merfolk/core/MermaidTapEvent;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidTapEvent$Companion {
+	public final fun centred (Lcom/makeramen/merfolk/core/MermaidElement;Lcom/makeramen/merfolk/core/MermaidBounds;)Lcom/makeramen/merfolk/core/MermaidTapEvent;
+	public final fun of (Lcom/makeramen/merfolk/core/MermaidElement;DDLcom/makeramen/merfolk/core/MermaidBounds;)Lcom/makeramen/merfolk/core/MermaidTapEvent;
+}
+
 public final class com/makeramen/merfolk/core/MermaidToken {
 	public static final field BACKGROUND Lcom/makeramen/merfolk/core/MermaidToken;
 	public static final field CLUSTER_BKG Lcom/makeramen/merfolk/core/MermaidToken;
@@ -1526,6 +1669,34 @@ public final class com/makeramen/merfolk/core/MermaidToken {
 public final class com/makeramen/merfolk/core/MermaidToken$Companion {
 	public final fun borderColor (I)Lcom/makeramen/merfolk/core/MermaidToken;
 	public final fun clusterFill (I)Lcom/makeramen/merfolk/core/MermaidToken;
+}
+
+public final class com/makeramen/merfolk/core/MermaidViewport {
+	public fun <init> (DLcom/makeramen/merfolk/core/MermaidBounds;DDZZ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxScale ()D
+	public final fun getMinScale ()D
+	public final fun getScale ()D
+	public final fun getVisibleBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public fun hashCode ()I
+	public final fun isAtRest ()Z
+	public final fun isTransformed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidViewportSnapshot {
+	public static final field Companion Lcom/makeramen/merfolk/core/MermaidViewportSnapshot$Companion;
+	public fun <init> (DDD)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCenterX ()D
+	public final fun getCenterY ()D
+	public final fun getScale ()D
+	public fun hashCode ()I
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MermaidViewportSnapshot$Companion {
 }
 
 public final class com/makeramen/merfolk/core/MermaidZoom {

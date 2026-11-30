@@ -3,8 +3,8 @@ package com.makeramen.merfolk.android.golden
 import android.app.Activity
 import android.os.Looper
 import android.view.ViewGroup
-import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.scenejson.ViewCase
 import com.makeramen.merfolk.core.scenejson.ViewCases
 import org.junit.Assert.assertTrue

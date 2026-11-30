@@ -17,6 +17,7 @@ import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.PathCommand

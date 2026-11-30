@@ -17,10 +17,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import com.makeramen.merfolk.android.MermaidElementKind
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.MermaidElementKind
+import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidTapEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -173,7 +173,7 @@ class MermaidContentTest {
         compose.waitForIdle()
         val visibleTop = scroll.value.toFloat()
         assertTrue("scrolled: $visibleTop", visibleTop > fit.toViewY(header.bottom))
-        val x = fit.toViewX(alice.left + alice.width / 2)
+        val x = fit.toViewX(alice.bounds.left + alice.bounds.width / 2)
         val y = visibleTop + (header.bottom - header.top).toFloat() * fit.scale / 2
         // Where the pinned box is drawn, the diagram beneath is not Alice's box.
         assertTrue(fit.hitTest(d, x, y, 0f)?.id != alice.id)

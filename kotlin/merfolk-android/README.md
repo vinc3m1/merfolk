@@ -9,7 +9,7 @@ through the same measurer and renderer and follows every rule below. Plan of rec
 
 Stable: `MermaidView`, `Mermaid()`, `MermaidState`, `MermaidDiagram` (with the suspend `render` and
 `bitmap`, their blocking `renderBlocking` and `bitmapBlocking`, and `draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
-`MermaidViewport`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
+`MermaidViewport`, `MermaidViewportSnapshot`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
 Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget`, Compose's `rememberMermaidState` and
 `Mermaid(state)`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
 tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the streaming session
@@ -20,13 +20,30 @@ The values a view takes and gives back that hold no Android type are in merfolk-
 `com.makeramen.merfolk.core`, so a later view on another platform takes the same ones:
 `MermaidStyle` (with `MermaidColorScheme`, `MermaidSourceTheme`, `MermaidToken`, `MermaidColor`,
 `MermaidFont` and the presets `MermaidStyle.AUTOMATIC`, `LIGHT` and `DARK`), `MermaidOptions` (with
-`MermaidAdaptation` and `MermaidAdaptationKind`), `MermaidZoom` (with `MermaidFit`), `MermaidFailure`
-and `MermaidRenderException`. Their Android parts are extensions here, in `MermaidValues.kt`:
-`style.isDark(configuration)` and `options.withNow(now, timeZone)`. From Java they are static methods
-of `MermaidValues` (`MermaidValues.isDark(style, configuration)`); the values themselves are plain
-classes Java builds directly (`new MermaidToken("pie1")`, `MermaidToken.borderColor(3)`,
+`MermaidAdaptation` and `MermaidAdaptationKind`), `MermaidZoom` (with `MermaidFit`), `MermaidFailure`,
+`MermaidRenderException`, `MermaidState`, `MermaidDiagram`'s data (its elements, hit testing, summary
+and accessibility title), `MermaidElement` and `MermaidElementKind`, `MermaidBounds`,
+`MermaidTapEvent`, `MermaidViewport`, `MermaidViewportSnapshot` and `MermaidStrings`. Their Android
+parts are extensions here. `MermaidDiagrams.kt` draws and renders a diagram: `diagram.draw(canvas,
+context)`, `bitmap`, `bitmapBlocking`, `MermaidDiagram.render(context, source)`, `renderBlocking`,
+and what TalkBack says for it with `MermaidConfiguration.strings`, `diagram.accessibilityLabel` and
+`contentDescription`. `MermaidValues.kt` has `style.isDark(configuration)`,
+`options.withNow(now, timeZone)`, `bounds.toRectF()`, and a snapshot's `toBundle()` and
+`MermaidViewportSnapshot.fromBundle(bundle)` for saved state; merfolk-compose adds `bounds.toRect()`.
+Kotlin reads them as members once they are imported (`import com.makeramen.merfolk.android.*`). From
+Java they are static methods of `MermaidDiagrams` and `MermaidValues`
+(`MermaidDiagrams.bitmapBlocking(diagram, context)`,
+`MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, source)`,
+`MermaidValues.isDark(style, configuration)`); the values themselves are plain classes Java builds
+directly (`new MermaidToken("pie1")`, `MermaidToken.borderColor(3)`,
 `new MermaidStyle().withFontSize(16.0)`). `MermaidFit` and `MermaidAdaptation` are open values, not
 enums: a `when` over one keeps an `else` branch, so a later fit or adaptation breaks no host.
+
+One geometry vocabulary, the same on iOS: an element's box is `bounds`, a `MermaidBounds` (`left`,
+`top`, `width`, `height`, `right`, `bottom`) in diagram dp, and an edge's label box is
+`labelBounds`. A tap gives `x`, `y` (`Double`s) and `viewBounds` in the view's own pixels. Every
+scale is a `Double`, Compose's `MermaidViewportState.scale`, `minScale`, `maxScale`, `zoomTo` and
+`animateZoomTo` included.
 
 A custom font is a name: register its typeface once at app start, then name it in the style.
 
@@ -132,7 +149,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 | Reset | `resetZoom(animated)` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
 | Zoom | `zoomTo(scale, animated)` | `zoomTo(scale)`, `animateZoomTo(scale)` | `zoom(to:animated:)` | `zoom(to:animated:)` |
 | Read | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `scale`, `viewport`, `isTransformed`, `onViewportChange` | `viewport`, `scale`, `isTransformed` (published) |
-| Keep across recreation | not saved | saved by `rememberSaveable`, also with no holder passed | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
+| Keep across recreation | saved state (`onSaveInstanceState`; the view needs an id) | saved by `rememberSaveable`, also with no holder passed | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
 
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
@@ -168,13 +185,14 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   a view SwiftUI makes again. Either way, a source that does not continue the old one drops it.
   One holder belongs to one view at a time.
 - **Known gap (2026-11-21), to close before 1.0.** The surfaces are not yet the same shape. The
-  Android `MermaidView` has `zoomTo`, `isTransformed` and `onViewportChange` (2026-11-27) but no saved state;
-  Kotlin has no public snapshot type, so Compose saves only through `rememberSaveable` (a Bundle).
-  iOS has `viewportSnapshot` and `restoreViewport(_:)` on UIKit and `snapshot`, `restore(_:)` and
-  `init(restoring:)` on SwiftUI. Until Android matches, treat the iOS snapshot API as provisional:
-  its name and shape may change to match. The plan: `MermaidView.zoomTo(scale)`, `isTransformed`
-  and `onSaveInstanceState` with the same scale and centre, and a small Kotlin snapshot class with
-  `snapshot` and `restore` on the Compose state.
+  Android `MermaidView` has `zoomTo`, `isTransformed`, `onViewportChange` (2026-11-27) and
+  `onSaveInstanceState`, but no snapshot to read or restore from code. Kotlin has the snapshot type
+  since 2026-11-30, `MermaidViewportSnapshot` in merfolk-core (the scale and the diagram point at the
+  centre, as iOS saves, with `toBundle()` and `fromBundle(bundle)`), but no view makes or takes one
+  yet, so Compose saves only through `rememberSaveable`. iOS has `viewportSnapshot` and
+  `restoreViewport(_:)` on UIKit and `snapshot`, `restore(_:)` and `init(restoring:)` on SwiftUI.
+  The plan: `MermaidView.viewportSnapshot` and `restoreViewport(snapshot)`, and `snapshot`,
+  `restore` and `MermaidViewportState(restoring)` on the Compose state, with the same names as iOS.
 
 ### Gestures
 
@@ -199,7 +217,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   most `maxScale`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
   readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
 - **Tap**: hit-tested in diagram coordinates under the current transform. The tolerance
-  (`tapToleranceDp`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap
+  (`tapTolerance`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap
   fires once the double-tap timeout (300 ms) has passed; with gestures off, at once. A finger that
   stops a fling is not a tap.
 - **New content under a finger** (the View): when the content changes while a finger is down (a

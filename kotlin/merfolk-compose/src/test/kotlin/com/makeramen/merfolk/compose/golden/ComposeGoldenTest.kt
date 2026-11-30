@@ -8,8 +8,8 @@ import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.scenejson.ViewCases
 import org.junit.Assert.assertEquals
 import org.junit.Rule

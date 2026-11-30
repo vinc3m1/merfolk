@@ -14,9 +14,14 @@ import android.widget.FrameLayout
 import android.widget.ScrollView
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElement
+import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFont
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -101,7 +106,7 @@ class MermaidViewContentTest {
     /** The centre of [element] in view pixels. */
     private fun centre(view: MermaidView, element: MermaidElement): Pair<Float, Float> {
         val fit = view.diagramFit()!!
-        return (fit.toViewX(element.left + element.width / 2) + view.paddingLeft) to (fit.toViewY(element.top + element.height / 2) + view.paddingTop)
+        return (fit.toViewX(element.bounds.left + element.bounds.width / 2) + view.paddingLeft) to (fit.toViewY(element.bounds.top + element.bounds.height / 2) + view.paddingTop)
     }
 
     /** The accessibility children (one per element) the view exposes now. */
@@ -266,8 +271,8 @@ class MermaidViewContentTest {
         val alice = d.elements.first { it.label.contains("Alice") && it.kind == MermaidElementKind.NODE }
         val bob = d.elements.first { it.label.contains("Bob") && it.kind == MermaidElementKind.NODE }
         // Between the two participant boxes, further from both than a tap's tolerance.
-        val between = (alice.left + alice.width + bob.left) / 2
-        assertTrue("a gap between the boxes", bob.left - (alice.left + alice.width) > 2 * 12.0 + 2)
+        val between = (alice.bounds.left + alice.bounds.width + bob.bounds.left) / 2
+        assertTrue("a gap between the boxes", bob.bounds.left - (alice.bounds.left + alice.bounds.width) > 2 * 12.0 + 2)
         val fit = view.diagramFit()!!
         // The parent scrolls the view's top out of sight: the participant row is pinned at the top of what shows.
         val bandMiddle = (header.top + header.bottom) / 2
@@ -540,9 +545,9 @@ class MermaidViewContentTest {
         val dx = StickyPin.shift(column.left, column.right, d.scene.width, fit.offsetX, fit.scale, 0f)
         assertTrue("the column is pinned: $dx", dx > 0f)
         // A task's name in the column, below the header.
-        val task = d.elements.first { it.top > header.bottom && it.left <= column.right && it.left + it.width >= column.left && it.label.contains("Task number 7") }
-        val cx = (maxOf(task.left, column.left) + minOf(task.left + task.width, column.right)) / 2
-        val cy = task.top + task.height / 2
+        val task = d.elements.first { it.bounds.top > header.bottom && it.bounds.left <= column.right && it.bounds.left + it.bounds.width >= column.left && it.label.contains("Task number 7") }
+        val cx = (maxOf(task.bounds.left, column.left) + minOf(task.bounds.left + task.bounds.width, column.right)) / 2
+        val cy = task.bounds.top + task.bounds.height / 2
         val expected = d.hitTest(cx, cy, 0.0)
         assertNotNull(expected)
         val x = fit.toViewX(cx + dx) + view.paddingLeft

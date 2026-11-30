@@ -9,10 +9,14 @@ import com.makeramen.merfolk.core.Line
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidAdaptationKind
+import com.makeramen.merfolk.core.MermaidBounds
 import com.makeramen.merfolk.core.MermaidColor
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidSourceTheme
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
@@ -52,18 +56,22 @@ class RenderPipelineTest {
         // The edge's label box is inside its bounds; nodes have none.
         val label = assertNotNullAnd(d.elements[2].labelBounds)
         val edge = d.elements[2]
-        assertTrue(label.left >= edge.left && label.left + label.width <= edge.left + edge.width + 1e-9)
+        assertTrue(label.left >= edge.bounds.left && label.left + label.width <= edge.bounds.left + edge.bounds.width + 1e-9)
         assertTrue(label.width > 0.0 && label.height > 0.0)
         assertNull(d.elements[0].labelBounds)
-        val tap = MermaidTapEvent.of(edge, 15f, 25f, 10f, 20f, 30f, 60f)
+        val onScreen = MermaidBounds(10.0, 20.0, 20.0, 40.0)
+        val tap = MermaidTapEvent.of(edge, 15.0, 25.0, onScreen)
         assertEquals(label, tap.labelBounds)
-        assertEquals(MermaidBounds(edge.left, edge.top, edge.width, edge.height), tap.bounds)
+        assertEquals(edge.bounds, tap.bounds)
         assertSame(edge, tap.element)
-        assertEquals(15f, tap.x)
-        assertEquals(MermaidBounds(10.0, 20.0, 20.0, 40.0), tap.viewBounds)
-        val click = MermaidTapEvent.centred(edge, 10f, 20f, 30f, 60f)
-        assertEquals(20f, click.x)
-        assertEquals(40f, click.y)
+        assertEquals(15.0, tap.x, 0.0)
+        assertEquals(25.0, tap.y, 0.0)
+        assertEquals(onScreen, tap.viewBounds)
+        assertEquals(30.0, tap.viewBounds.right, 0.0)
+        assertEquals(60.0, tap.viewBounds.bottom, 0.0)
+        val click = MermaidTapEvent.centred(edge, onScreen)
+        assertEquals(20.0, click.x, 0.0)
+        assertEquals(40.0, click.y, 0.0)
     }
 
     @Test
@@ -102,7 +110,7 @@ class RenderPipelineTest {
     fun hitTestingFindsTheNodeAtItsCentre() {
         val d = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val a = d.elements.first { it.id == "node:A" }
-        assertEquals("node:A", d.hitTest(a.left + a.width / 2, a.top + a.height / 2, 0.0)?.id)
+        assertEquals("node:A", d.hitTest(a.bounds.left + a.bounds.width / 2, a.bounds.top + a.bounds.height / 2, 0.0)?.id)
         assertNull(d.hitTest(-100.0, -100.0, 1.0))
     }
 
@@ -294,16 +302,16 @@ class RenderPipelineTest {
         assertEquals("Build then ship", d.accessibilityDescription)
         assertEquals("Pipeline", d.accessibilityLabel)
         assertEquals("Pipeline. Build then ship", d.contentDescription)
-        val a = MermaidTapEvent.centred(d.elements.first { it.id == "node:A" }, 0f, 0f, 10f, 10f)
+        val a = MermaidTapEvent.centred(d.elements.first { it.id == "node:A" }, MermaidBounds(0.0, 0.0, 10.0, 10.0))
         assertEquals("https://example.com/", a.link)
         assertEquals("_blank", a.linkTarget)
         assertEquals("Docs", a.tooltip)
         assertNull(a.callback)
-        val b = MermaidTapEvent.centred(d.elements.first { it.id == "node:B" }, 0f, 0f, 10f, 10f)
+        val b = MermaidTapEvent.centred(d.elements.first { it.id == "node:B" }, MermaidBounds(0.0, 0.0, 10.0, 10.0))
         assertEquals("ship", b.callback)
         assertEquals(listOf("B", "2"), b.callbackArguments)
         assertNull(b.link)
-        val c = MermaidTapEvent.centred(d.elements.first { it.id == "node:C" }, 0f, 0f, 10f, 10f)
+        val c = MermaidTapEvent.centred(d.elements.first { it.id == "node:C" }, MermaidBounds(0.0, 0.0, 10.0, 10.0))
         assertNull(c.link)
         assertNull(c.callback)
         // Without accTitle the summary is the label.

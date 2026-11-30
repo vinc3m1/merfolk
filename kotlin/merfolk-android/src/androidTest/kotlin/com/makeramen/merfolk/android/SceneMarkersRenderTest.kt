@@ -9,6 +9,7 @@ import com.makeramen.merfolk.core.AdaptationReport
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.MarkerKind
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.Rgba
 import com.makeramen.merfolk.core.Scene

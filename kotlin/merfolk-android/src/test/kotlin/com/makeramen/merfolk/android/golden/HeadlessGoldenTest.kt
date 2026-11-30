@@ -3,10 +3,15 @@ package com.makeramen.merfolk.android.golden
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import com.makeramen.merfolk.android.MermaidDiagram
+import com.makeramen.merfolk.android.bitmap
+import com.makeramen.merfolk.android.bitmapBlocking
+import com.makeramen.merfolk.android.draw
+import com.makeramen.merfolk.android.render
+import com.makeramen.merfolk.android.renderBlocking
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DiagramType
 import com.makeramen.merfolk.core.MermaidColorScheme
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidRenderException
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.scenejson.ViewCases

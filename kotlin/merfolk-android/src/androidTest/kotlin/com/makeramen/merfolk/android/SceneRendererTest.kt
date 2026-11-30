@@ -13,6 +13,8 @@ import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.MermaidColor
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.Planner
@@ -72,10 +74,10 @@ class SceneRendererTest {
             val bitmap = draw(d, dark)
             val palette = if (dark) Theme.NEO_LITE.dark else Theme.NEO_LITE.light
             fun token(name: String) = SceneRenderer.argb(palette.color(name)!!)
-            val left = a.left.toInt()
-            val top = a.top.toInt()
-            val right = (a.left + a.width).toInt()
-            val bottom = (a.top + a.height).toInt()
+            val left = a.bounds.left.toInt()
+            val top = a.bounds.top.toInt()
+            val right = (a.bounds.left + a.bounds.width).toInt()
+            val bottom = (a.bounds.top + a.bounds.height).toInt()
             // Inside, away from the label: the node fill.
             near(token("mainBkg"), bitmap.getPixel(left + 6, top + 6))
             // On the outline (2 pt wide, centred on the edge).
@@ -118,11 +120,11 @@ class SceneRendererTest {
         val bitmap = draw(d, false, scale = 4)
         val line = SceneRenderer.argb(Theme.NEO_LITE.light.color("lineColor")!!)
         // The filled circle at A's end (centre 9.8 out, radius 7) is wider than the line.
-        val ax = a.left + a.width / 2
-        near(line, at4(bitmap, ax + 4, a.top + a.height + 9.8), 60)
+        val ax = a.bounds.left + a.bounds.width / 2
+        near(line, at4(bitmap, ax + 4, a.bounds.top + a.bounds.height + 9.8), 60)
         // The cross at D's end (centre 8.16 out): its strokes meet at the centre and reach 5.2 to each side.
-        val dx = nodeD.left + nodeD.width / 2
-        val crossY = nodeD.top - 8.16
+        val dx = nodeD.bounds.left + nodeD.bounds.width / 2
+        val crossY = nodeD.bounds.top - 8.16
         near(line, at4(bitmap, dx, crossY), 60)
         near(line, at4(bitmap, dx + 4, crossY - 4), 80)
     }
@@ -137,14 +139,14 @@ class SceneRendererTest {
         // The start arrowhead (11.5 long, 14 wide) has its tip on A and its base 11.5 out: 7.7 out it
         // is 9.4 wide, so 3 to the side of the line is inside it; 2 out it is 2.4 wide, so 3 to the
         // side is outside it (on A's shadow). Pointing the other way, both would be inside.
-        val ax = a.left + a.width / 2
-        val aBottom = a.top + a.height
+        val ax = a.bounds.left + a.bounds.width / 2
+        val aBottom = a.bounds.top + a.bounds.height
         near(line, at4(bitmap, ax + 3, aBottom + 7.7), 80)
         far(line, at4(bitmap, ax + 3, aBottom + 2))
         // The end arrowhead (10.5 long, 12.8 wide), tip on B: inside 7.7 out, outside 1.5 out.
-        val bx = b.left + b.width / 2
-        near(line, at4(bitmap, bx + 3, b.top - 7.7), 80)
-        far(line, at4(bitmap, bx + 3, b.top - 1.5))
+        val bx = b.bounds.left + b.bounds.width / 2
+        near(line, at4(bitmap, bx + 3, b.bounds.top - 7.7), 80)
+        far(line, at4(bitmap, bx + 3, b.bounds.top - 1.5))
     }
 
     @Test
@@ -201,8 +203,8 @@ class SceneRendererTest {
         val bitmap = draw(d, false)
         val text = SceneRenderer.argb(Theme.NEO_LITE.light.color("nodeTextColor")!!)
         var dark = 0
-        val cy = (a.top + a.height / 2).toInt()
-        for (x in (a.left + 20).toInt() until (a.left + a.width - 20).toInt()) {
+        val cy = (a.bounds.top + a.bounds.height / 2).toInt()
+        for (x in (a.bounds.left + 20).toInt() until (a.bounds.left + a.bounds.width - 20).toInt()) {
             for (y in cy - 6..cy + 6) {
                 val p = bitmap.getPixel(x, y)
                 if (Color.red(p) < 128 && Color.alpha(p) > 0) dark++
@@ -225,10 +227,10 @@ class SceneRendererTest {
             val canvas = Canvas(bitmap)
             renderer.drawBackground(canvas, styled, dark, bitmap.width.toFloat(), bitmap.height.toFloat())
             renderer.draw(canvas, d, styled, dark)
-            near(if (dark) blue else red, bitmap.getPixel(a.left.toInt() + 6, a.top.toInt() + 6))
+            near(if (dark) blue else red, bitmap.getPixel(a.bounds.left.toInt() + 6, a.bounds.top.toInt() + 6))
             // The outline keeps neo-lite's colour.
             val border = SceneRenderer.argb((if (dark) Theme.NEO_LITE.dark else Theme.NEO_LITE.light).color("nodeBorder")!!)
-            near(border, bitmap.getPixel(a.left.toInt() + 10, a.top.toInt()))
+            near(border, bitmap.getPixel(a.bounds.left.toInt() + 10, a.bounds.top.toInt()))
         }
         // Default colours again: still the same prepared scene, the one the render made.
         draw(d, false, renderer)
@@ -407,8 +409,8 @@ class SceneRendererTest {
                 if (element.kind != MermaidElementKind.NODE) continue
                 var text = 0
                 var red = 0
-                for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {
-                    for (y in element.top.toInt() + 4 until (element.top + element.height).toInt() - 4) {
+                for (x in element.bounds.left.toInt() + 4 until (element.bounds.left + element.bounds.width).toInt() - 4) {
+                    for (y in element.bounds.top.toInt() + 4 until (element.bounds.top + element.bounds.height).toInt() - 4) {
                         val p = bitmap.getPixel(x, y)
                         if (Color.red(p) > 200 && Color.green(p) < 60 && Color.blue(p) < 60) red++
                         if (element.id == "node:C") {

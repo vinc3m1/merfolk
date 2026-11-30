@@ -12,10 +12,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import com.makeramen.merfolk.android.MermaidConfiguration
-import com.makeramen.merfolk.android.MermaidElement
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidStrings
-import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.core.MermaidElement
+import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidStrings
+import com.makeramen.merfolk.core.MermaidTapEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

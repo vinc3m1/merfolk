@@ -40,8 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.compose.MermaidViewportState
@@ -51,7 +49,9 @@ import com.makeramen.merfolk.core.MermaidAdaptationKind
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidFit
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -266,7 +266,7 @@ class MainActivity : ComponentActivity() {
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.testTag("scale:$id"),
             )
-            TextButton(onClick = { scope.launch { viewport.animateZoomTo(2f) } }, enabled = gestures) { Text("2x") }
+            TextButton(onClick = { scope.launch { viewport.animateZoomTo(2.0) } }, enabled = gestures) { Text("2x") }
             TextButton(
                 onClick = { viewport.resetZoom() },
                 enabled = viewport.isTransformed,

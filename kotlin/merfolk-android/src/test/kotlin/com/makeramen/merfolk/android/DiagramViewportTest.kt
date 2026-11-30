@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFit
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidZoom
@@ -271,14 +273,14 @@ class DiagramViewportTest {
         v.panBy(-200.0, -40.0)
         val fit = v.fit()
         for (e in d.elements.filter { it.kind == MermaidElementKind.NODE }) {
-            val x = fit.toViewX(e.left + e.width / 2)
-            val y = fit.toViewY(e.top + e.height / 2)
+            val x = fit.toViewX(e.bounds.left + e.bounds.width / 2)
+            val y = fit.toViewY(e.bounds.top + e.bounds.height / 2)
             assertEquals(e.id, fit.hitTest(d, x, y, 0f)?.id)
         }
         // Tolerance is in screen dp: 12 dp outside node A's right... at 2.5x is 4.8 points.
         val a = d.elements.first { it.id == "node:A" }
-        val justOutside = fit.toViewY(a.top) - 3f * 10f // 10 dp above A on screen (3 px per dp)
-        val cx = fit.toViewX(a.left + a.width / 2)
+        val justOutside = fit.toViewY(a.bounds.top) - 3f * 10f // 10 dp above A on screen (3 px per dp)
+        val cx = fit.toViewX(a.bounds.left + a.bounds.width / 2)
         assertEquals("node:A", fit.hitTest(d, cx, justOutside, 12f)?.id)
         assertNull(fit.hitTest(d, cx, justOutside, 8f))
     }
@@ -294,7 +296,7 @@ class DiagramViewportTest {
         v.panBy(-30.0, -10.0)
         val after = v.fit().viewBounds(a, 12f)
         assertEquals((before[2] - before[0]) * 2f, after[2] - after[0], 1e-3f)
-        assertEquals(v.panX.toFloat() + (a.left * v.scale).toFloat(), after[0], 1e-3f)
+        assertEquals(v.panX.toFloat() + (a.bounds.left * v.scale).toFloat(), after[0], 1e-3f)
         // A straight edge still gets 12 dp on screen across it, at any zoom.
         val edge = d.elements.first { it.kind == MermaidElementKind.EDGE }
         val b = v.fit().viewBounds(edge, 12f)

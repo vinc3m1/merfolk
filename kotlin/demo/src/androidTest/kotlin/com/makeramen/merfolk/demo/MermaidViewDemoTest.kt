@@ -14,13 +14,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidDebug
-import com.makeramen.merfolk.android.MermaidElement
-import com.makeramen.merfolk.android.MermaidElementKind
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidColor
+import com.makeramen.merfolk.core.MermaidElement
+import com.makeramen.merfolk.core.MermaidElementKind
+import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidToken
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,8 +87,8 @@ class MermaidViewDemoTest {
     private fun centreOf(view: MermaidView, element: MermaidElement): FloatArray = onMain {
         val fit = view.diagramFit()!!
         floatArrayOf(
-            view.paddingLeft + fit.toViewX(element.left + element.width / 2),
-            view.paddingTop + fit.toViewY(element.top + element.height / 2),
+            view.paddingLeft + fit.toViewX(element.bounds.left + element.bounds.width / 2),
+            view.paddingTop + fit.toViewY(element.bounds.top + element.bounds.height / 2),
         )
     }
 
@@ -146,7 +146,7 @@ class MermaidViewDemoTest {
         // Just inside the cluster's bottom-left corner: no node or edge there.
         val (x, y) = onMain {
             val fit = v.diagramFit()!!
-            (v.paddingLeft + fit.toViewX(checkout.left + 4)) to (v.paddingTop + fit.toViewY(checkout.top + checkout.height - 4))
+            (v.paddingLeft + fit.toViewX(checkout.bounds.left + 4)) to (v.paddingTop + fit.toViewY(checkout.bounds.top + checkout.bounds.height - 4))
         }
         // The corner is on screen at the initial fit.
         assertTrue(onMain { x >= 0f && x <= v.width && y >= 0f && y <= v.height })
@@ -259,8 +259,8 @@ class MermaidViewDemoTest {
         // Inside node A, away from its label: the node fill.
         fun fillPixel(): Int = onMain {
             val fit = first.diagramFit()!!
-            val x = (first.paddingLeft + fit.toViewX(a.left + 4.0)).toInt()
-            val y = (first.paddingTop + fit.toViewY(a.top + 4.0)).toInt()
+            val x = (first.paddingLeft + fit.toViewX(a.bounds.left + 4.0)).toInt()
+            val y = (first.paddingTop + fit.toViewY(a.bounds.top + 4.0)).toInt()
             val bitmap = Bitmap.createBitmap(first.width, first.height, Bitmap.Config.ARGB_8888)
             first.draw(Canvas(bitmap))
             bitmap.getPixel(x, y)

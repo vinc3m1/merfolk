@@ -1,6 +1,8 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFit
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlin.math.abs
@@ -148,10 +150,10 @@ public class DiagramViewport {
         val column = diagram.scene.stickyColumn
         val anchorX = when {
             column != null -> (column.left + column.right) / 2.0
-            first != null -> first.left + first.width / 2.0
+            first != null -> first.bounds.left + first.bounds.width / 2.0
             else -> diagram.width / 2.0
         }
-        val anchorY = if (first != null) first.top + first.height / 2.0 else diagram.height / 2.0
+        val anchorY = if (first != null) first.bounds.top + first.bounds.height / 2.0 else diagram.height / 2.0
         return update(diagram.width, diagram.height, density, contentWidth, contentHeight, fontSize, options, anchorX, anchorY)
     }
 

@@ -13,14 +13,14 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidDebug
-import com.makeramen.merfolk.android.MermaidElementKind
-import com.makeramen.merfolk.android.MermaidState
-import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
-import com.makeramen.merfolk.android.MermaidViewport
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidTapEvent
+import com.makeramen.merfolk.core.MermaidViewport
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -135,7 +135,7 @@ class MermaidViewZoomTest {
         val target = onMain {
             val fit = v.diagramFit()!!
             v.diagram!!.elements.filter { it.kind == MermaidElementKind.NODE }.map { e ->
-                Triple(e, fit.toViewX(e.left + e.width / 2), fit.toViewY(e.top + e.height / 2))
+                Triple(e, fit.toViewX(e.bounds.left + e.bounds.width / 2), fit.toViewY(e.bounds.top + e.bounds.height / 2))
             }.first { (_, x, y) -> x > 20 && x < v.width - 20 && y > 20 && y < v.height - 20 }
         }
         touch.tap(origin[0] + target.second, origin[1] + target.third)
@@ -226,7 +226,7 @@ class MermaidViewZoomTest {
             v.onTap = { tapped = it }
             val a = v.diagram!!.elements.first { it.id == "node:A" }
             val fit = v.diagramFit()!!
-            floatArrayOf(fit.toViewX(a.left + a.width / 2), fit.toViewY(a.top + a.height / 2))
+            floatArrayOf(fit.toViewX(a.bounds.left + a.bounds.width / 2), fit.toViewY(a.bounds.top + a.bounds.height / 2))
         }
         onMain {
             val t = SystemClock.uptimeMillis()

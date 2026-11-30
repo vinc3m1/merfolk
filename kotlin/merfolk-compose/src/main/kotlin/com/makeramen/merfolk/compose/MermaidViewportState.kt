@@ -6,7 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -15,8 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.makeramen.merfolk.android.DiagramViewport
-import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidRenderLoop
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -53,7 +53,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     public constructor() : this(null)
 
     /** Zoom relative to the diagram's natural size: 1 draws one diagram point per dp. 1 until the first layout. */
-    public var scale: Float by mutableFloatStateOf(1f)
+    public var scale: Double by mutableDoubleStateOf(1.0)
         private set
 
     /** Where the diagram's top-left corner sits in the composable, in pixels: 0 or less on an axis it overflows, centred on one it does not. */
@@ -61,11 +61,11 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         private set
 
     /** The smallest [scale] a pinch or [zoomTo] reaches: the whole diagram (the initial fit when gestures are off). */
-    public var minScale: Float by mutableFloatStateOf(1f)
+    public var minScale: Double by mutableDoubleStateOf(1.0)
         private set
 
     /** The largest [scale] a pinch or [zoomTo] reaches: `MermaidZoom.maxScale`, never below the initial fit. */
-    public var maxScale: Float by mutableFloatStateOf(1f)
+    public var maxScale: Double by mutableDoubleStateOf(1.0)
         private set
 
     /**
@@ -88,14 +88,14 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      * Before the diagram is laid out, it is applied when it is. Does nothing with gestures off
      * (`MermaidZoom.isEnabled` false), where the initial fit is fixed, or for NaN.
      */
-    public fun zoomTo(scale: Float) {
+    public fun zoomTo(scale: Double) {
         if (scale.isNaN()) return
         stopZoomAnimation()
         if (!laidOut) {
             pending = Pending.Zoom(scale)
             return
         }
-        if (viewport.zoomTo(scale.toDouble(), width / 2.0, height / 2.0)) changed()
+        if (viewport.zoomTo(scale, width / 2.0, height / 2.0)) changed()
     }
 
     /**
@@ -103,14 +103,14 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      * interrupted by a gesture or another call, or the diagram leaves the screen; cancelling the
      * caller stops it where it is. Before the diagram is laid out, the same as [zoomTo].
      */
-    public suspend fun animateZoomTo(scale: Float) {
+    public suspend fun animateZoomTo(scale: Double) {
         if (scale.isNaN()) return
         val scope = animationScope
         if (scope == null || !laidOut) {
             zoomTo(scale)
             return
         }
-        val job = launchZoomAnimation(scope, scale.toDouble(), width / 2f, height / 2f) ?: return
+        val job = launchZoomAnimation(scope, scale, width / 2f, height / 2f) ?: return
         try {
             job.join()
         } finally {
@@ -226,7 +226,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         pending = null
         if (!zoom.isEnabled) return false
         return when (p) {
-            is Pending.Zoom -> viewport.zoomTo(p.scale.toDouble(), width / 2.0, height / 2.0)
+            is Pending.Zoom -> viewport.zoomTo(p.scale, width / 2.0, height / 2.0)
             is Pending.Restore -> {
                 val moved = place(p)
                 restoredTo = if (viewport.isUserTransformed) p else null
@@ -245,10 +245,10 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     private fun refresh() {
         val v = viewport
-        scale = v.zoom.toFloat()
+        scale = v.zoom
         offset = Offset(v.panX.toFloat(), v.panY.toFloat())
-        minScale = v.minZoom.toFloat()
-        maxScale = v.maxZoom.toFloat()
+        minScale = v.minZoom
+        maxScale = v.maxZoom
         isTransformed = v.isUserTransformed
         val h = v.overflowsHorizontally
         val vert = v.overflowsVertically
@@ -278,7 +278,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     }
 
     private sealed interface Pending {
-        class Zoom(val scale: Float) : Pending
+        class Zoom(val scale: Double) : Pending
 
         /** [scale], with diagram point ([centreX], [centreY]) at the centre of the view. */
         class Restore(val scale: Double, val centreX: Double, val centreY: Double) : Pending {

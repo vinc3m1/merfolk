@@ -11,6 +11,7 @@ import android.widget.EdgeEffect
 import android.widget.FrameLayout
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import java.time.Duration
 import java.util.UUID
 import org.junit.Assert.assertEquals

@@ -4,7 +4,9 @@ import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DiagramSummary
 import com.makeramen.merfolk.core.Limits
+import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidFailure
+import com.makeramen.merfolk.core.MermaidStrings
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.TestTextMeasurer
 import kotlinx.coroutines.runBlocking

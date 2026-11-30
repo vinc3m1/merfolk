@@ -42,8 +42,13 @@ import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.MermaidTapEvent
+import com.makeramen.merfolk.core.MermaidViewport
 import com.makeramen.merfolk.core.MermaidZoom
 import com.makeramen.merfolk.core.Tokens
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -158,7 +163,7 @@ public class MermaidView @JvmOverloads constructor(
     public var onStateChange: ((MermaidState) -> Unit)? = null
 
     /** How far outside an element a tap still counts, in dp of the screen (not of the diagram). */
-    public var tapToleranceDp: Float = 12f
+    public var tapTolerance: Float = 12f
 
     /** What the view shows now. */
     public val state: MermaidState get() = loop.state
@@ -332,7 +337,7 @@ public class MermaidView @JvmOverloads constructor(
         get() {
             val v = syncViewport() ?: return null
             val d = diagram ?: return null
-            return MermaidViewport.of(v, d, contentWidth(), contentHeight())
+            return viewportOf(v, d, contentWidth(), contentHeight())
         }
 
     /**
@@ -1296,7 +1301,7 @@ public class MermaidView @JvmOverloads constructor(
     private fun tapAt(x: Float, y: Float) {
         if (tapSuppressed) return
         val d = diagram ?: return
-        val element = elementAt(d, x, y, tapToleranceDp) ?: return
+        val element = elementAt(d, x, y, tapTolerance) ?: return
         fireTap(element, x, y)
         performClick()
     }
@@ -1330,16 +1335,12 @@ public class MermaidView @JvmOverloads constructor(
     private fun fireTap(element: MermaidElement, x: Float = Float.NaN, y: Float = Float.NaN) {
         val handler = onTap ?: return
         val fit = diagramFit() ?: return
-        val b = fit.viewBounds(element, 0f)
-        val left = b[0] + paddingLeft
-        val top = b[1] + paddingTop
-        val right = b[2] + paddingLeft
-        val bottom = b[3] + paddingTop
+        val bounds = fit.tapBounds(element, paddingLeft.toFloat(), paddingTop.toFloat())
         handler(
             if (x.isNaN() || y.isNaN()) {
-                MermaidTapEvent.centred(element, left, top, right, bottom)
+                MermaidTapEvent.centred(element, bounds)
             } else {
-                MermaidTapEvent.of(element, x, y, left, top, right, bottom)
+                MermaidTapEvent.of(element, x.toDouble(), y.toDouble(), bounds)
             },
         )
     }
@@ -1360,7 +1361,8 @@ public class MermaidView @JvmOverloads constructor(
         val element = diagram?.elements?.getOrNull(id) ?: return
         val v = syncViewport() ?: return
         if (!zoom.isEnabled) return
-        if (v.reveal(element.left, element.top, element.width, element.height)) {
+        val b = element.bounds
+        if (v.reveal(b.left, b.top, b.width, b.height)) {
             invalidate()
             accessibility.invalidateVirtualView(id)
         }

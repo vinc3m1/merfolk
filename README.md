@@ -234,11 +234,14 @@ enum DiagramLinks {
 
 ### Taps, images and settings
 
-A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element` (its id, kind, family role such as `slice` or `message`, label, and `click` link or callback) and where it is in the view, `x`/`y` and `viewBounds` on Android, `location` and `viewFrame` on iOS, under the current zoom, ready to anchor a popup. Elements are clickable for screen readers only while there is a tap handler.
+A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element` (its id, kind, family role such as `slice` or `message`, label, its `bounds` in the diagram, and `click` link or callback) and where it is in the view, `x`/`y` and `viewBounds` on Android (`viewBounds.toRectF()` for a `RectF`, `toRect()` in Compose), `location` and `viewFrame` on iOS, under the current zoom, ready to anchor a popup. Elements are clickable for screen readers only while there is a tap handler.
 
 To draw a diagram with no view (a share sheet, a notification, a PDF), render it, then draw it. `render` suspends (Kotlin) or is `async` (Swift) and is safe to call from the main thread: the work runs where the views render, with their caches (a diagram a view already shows, at the same width, style and text size, comes back at once) and their limits (a 2-second deadline and `MermaidConfiguration.workBudget`), and cancelling the coroutine or task stops it with nothing cached:
 
 ```kotlin
+import com.makeramen.merfolk.android.*   // render, bitmap and draw are extensions there
+import com.makeramen.merfolk.core.MermaidDiagram
+
 // In a coroutine (lifecycleScope.launch { … }):
 val diagram = MermaidDiagram.render(context, source, widthDp = 360.0)  // throws MermaidRenderException
 val bitmap = diagram.bitmap(context)                                      // drawn off the main thread
@@ -252,7 +255,7 @@ let image = await diagram.image()                                   // drawn off
 // or diagram.draw(in: cgContext) into a context of your own
 ```
 
-A cancelled render throws `CancellationException` on Android and a `MermaidFailure` whose `isCancelled` is true (`MF3005`) on iOS. On a background thread of your own, `MermaidDiagram.renderBlocking(…)` and `diagram.bitmapBlocking(…)` (Android, also for Java) or `MermaidDiagram.renderSync(…)` and `diagram.imageSync(…)` (iOS) do the same work on that thread; never call them on the main thread (debug builds warn when you do).
+A cancelled render throws `CancellationException` on Android and a `MermaidFailure` whose `isCancelled` is true (`MF3005`) on iOS. On a background thread of your own, `MermaidDiagram.renderBlocking(…)` and `diagram.bitmapBlocking(…)` (Android; from Java, `MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, source)` and `MermaidDiagrams.bitmapBlocking(diagram, context)`) or `MermaidDiagram.renderSync(…)` and `diagram.imageSync(…)` (iOS) do the same work on that thread; never call them on the main thread (debug builds warn when you do).
 
 `MermaidConfiguration` is the one place for process-wide settings: the core's `limits`, the scene cache's `cacheSize` and `clearCache()`, the `workBudget` of each render (50,000,000 units by default; each render also has a 2-second deadline), and `strings`, the words screen readers hear (`MermaidStrings`: the summary, such as "Pie chart, 3 slices", the failure text and the zoom actions), English by default. `MermaidOptions` carries what a view lays a diagram out for: the adaptation and the clock a Gantt chart's today line marks (`MermaidView.options`, `Mermaid(options = …)`, `MermaidUIView.options`, `.mermaidOptions(_:)`).
 
@@ -272,7 +275,7 @@ view.style = MermaidStyle(font: .named("Avenir Next"))
 
 `colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (the system font or a named one) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour.
 
-The style, options and zoom values hold no platform type, so they live in the cores: on iOS in `MerfolkCore`, which `MerfolkUIKit` and `MerfolkSwiftUI` re-export, so `import MerfolkSwiftUI` or `import MerfolkUIKit` is still the one import; on Android, `import com.makeramen.merfolk.core.MermaidStyle` (and `MermaidColorScheme`, `MermaidToken`, `MermaidColor`, `MermaidFont`, `MermaidOptions`, `MermaidZoom` and the rest of that family; merfolk-android brings merfolk-core in). A font is a name on both platforms. iOS finds `.named(_:)` among the app's and the system's fonts; on Android, register the typeface once at app start and name it in the style:
+The style, options and zoom values hold no platform type, so they live in the cores: on iOS in `MerfolkCore`, which `MerfolkUIKit` and `MerfolkSwiftUI` re-export, so `import MerfolkSwiftUI` or `import MerfolkUIKit` is still the one import; on Android, `import com.makeramen.merfolk.core.MermaidStyle` (and `MermaidColorScheme`, `MermaidToken`, `MermaidColor`, `MermaidFont`, `MermaidOptions`, `MermaidZoom`, and what the views give back: `MermaidState`, `MermaidDiagram`, `MermaidElement`, `MermaidTapEvent`, `MermaidViewport` and the rest of that family; merfolk-android brings merfolk-core in). What needs an Android type stays in merfolk-android as extensions, which `import com.makeramen.merfolk.android.*` brings in: drawing and rendering a diagram, `style.isDark(configuration)`, `bounds.toRectF()`. A font is a name on both platforms. iOS finds `.named(_:)` among the app's and the system's fonts; on Android, register the typeface once at app start and name it in the style:
 
 ```kotlin
 MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.font.inter)!!)

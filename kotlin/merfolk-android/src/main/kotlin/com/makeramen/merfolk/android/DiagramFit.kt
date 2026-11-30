@@ -1,6 +1,9 @@
 package com.makeramen.merfolk.android
 
 import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.MermaidBounds
+import com.makeramen.merfolk.core.MermaidDiagram
+import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidZoom
 import kotlin.math.ceil
 
@@ -55,10 +58,11 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
     public fun viewBounds(element: MermaidElement, minSizeDp: Float): FloatArray {
         val z = if (zoom > 0f) zoom else 1f
         val min = (minSizeDp / z).toDouble()
-        var left = element.left
-        var top = element.top
-        var w = element.width
-        var h = element.height
+        val bounds = element.bounds
+        var left = bounds.left
+        var top = bounds.top
+        var w = bounds.width
+        var h = bounds.height
         if (w < min) {
             left -= (min - w) / 2.0
             w = min
@@ -68,6 +72,19 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
             h = min
         }
         return floatArrayOf(toViewX(left), toViewY(top), toViewX(left + w), toViewY(top + h))
+    }
+
+    /**
+     * [element]'s box in content-box pixels, moved by ([dx], [dy]) (a view's padding), as a tap event
+     * reports it: [viewBounds] with no minimum size.
+     */
+    public fun tapBounds(element: MermaidElement, dx: Float = 0f, dy: Float = 0f): MermaidBounds {
+        val b = viewBounds(element, 0f)
+        val left = b[0] + dx
+        val top = b[1] + dy
+        val right = b[2] + dx
+        val bottom = b[3] + dy
+        return MermaidBounds(left.toDouble(), top.toDouble(), (right - left).toDouble(), (bottom - top).toDouble())
     }
 
     /**
@@ -167,11 +184,11 @@ internal object StickyPin {
         if (inHeader && inColumn) return null
         if (inHeader) {
             val hit = diagram.hitTest(px, py - dy, tolerance) ?: return null
-            return hit.takeIf { it.top <= header.bottom && it.top + it.height >= header.top }
+            return hit.takeIf { it.bounds.top <= header.bottom && it.bounds.top + it.bounds.height >= header.top }
         }
         if (inColumn) {
             val hit = diagram.hitTest(px - dx, py, tolerance) ?: return null
-            return hit.takeIf { it.left <= column.right && it.left + it.width >= column.left }
+            return hit.takeIf { it.bounds.left <= column.right && it.bounds.left + it.bounds.width >= column.left }
         }
         return diagram.hitTest(px, py, tolerance)
     }

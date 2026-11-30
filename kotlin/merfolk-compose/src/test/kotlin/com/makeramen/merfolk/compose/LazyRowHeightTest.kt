@@ -27,7 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.makeramen.merfolk.android.DiagramFit
-import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals

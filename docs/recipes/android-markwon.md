@@ -33,7 +33,7 @@ class MarkwonMessageView @JvmOverloads constructor(
     private var messageId: Any? = null
 
     /** Called when a diagram element is tapped; see "Opening a tapped link" in the README. */
-    var onDiagramTap: ((com.makeramen.merfolk.android.MermaidTapEvent) -> Unit)? = null
+    var onDiagramTap: ((com.makeramen.merfolk.core.MermaidTapEvent) -> Unit)? = null
 
     init {
         orientation = VERTICAL

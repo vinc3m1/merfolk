@@ -270,6 +270,8 @@ public class MermaidView @JvmOverloads constructor(
                 // A finger still down was on the last content: the rest of its gesture does nothing.
                 loseGesture()
                 resetZoom()
+                // Its first settle is reported even where it rests as the last content did (a reused row).
+                lastReported = null
             }
         },
     )

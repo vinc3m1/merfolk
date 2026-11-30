@@ -326,4 +326,21 @@ class ViewportSnapshotTest {
         later.restoreViewport(snapshot)
         assertEquals(snapshot, later.viewportSnapshot)
     }
+
+    /** A reused row whose new content rests where the last one did still reports where it rests. */
+    @Test
+    fun newContentReportsItsViewportEvenWhereTheLastRested() {
+        val row = view()
+        val reported = ArrayList<com.makeramen.merfolk.core.MermaidViewport>()
+        row.onViewportChange = { reported.add(it) }
+        val source = unique(wide)
+        row.setSource(source, contentId = "m1")
+        ready(row)
+        idleUntil("the first report") { reported.size == 1 }
+        // Another message with the same text: the same diagram, at the same place.
+        row.setSource(source, contentId = "m2")
+        ready(row)
+        idleUntil("a report for the new content") { reported.size == 2 }
+        assertEquals(reported[0], reported[1])
+    }
 }

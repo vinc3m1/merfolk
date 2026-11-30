@@ -37,7 +37,6 @@ final class SankeyLayout {
     private let y0: Double
     private let x1: Double
     private let y1: Double
-    private let m: Int
 
     /// Each node's `sourceLinks` and `targetLinks` (link indices), sorted in place as d3 sorts them.
     private(set) var sourceLinks: [[Int]]
@@ -89,7 +88,6 @@ final class SankeyLayout {
         self.y0 = y0
         self.x1 = x1
         self.y1 = y1
-        m = linkSource.count
         value = (0..<linkSource.count).map { k in
             let v = k < linkValue.count ? linkValue[k] : 0.0
             return v.isNaN || v.isInfinite ? 0.0 : v

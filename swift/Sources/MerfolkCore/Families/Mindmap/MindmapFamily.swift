@@ -35,7 +35,8 @@ enum MindmapFamily: DiagramFamily {
 
     /// `Merfolk.scene` for `model`. Under `LayoutPolicy.adaptive`, a map whose branches spread to both
     /// sides and do not fit `viewport` at readable size is drawn as an outline running down instead,
-    /// when that is narrower (Pele's `turnToFit`); after that (`prior`) the narrower of the two is kept.
+    /// when that is narrower (Pele's `turnToFit`); after that (`prior`) it stays turned or turns back by
+    /// `FlipPolicy`'s rule.
     static func scene(
         _ model: MindmapModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
@@ -55,6 +56,9 @@ enum MindmapFamily: DiagramFamily {
         for e in model.edges { ids.append(e.elementId) }
         return ids
     }
+
+    /// A map of more than one node: drawn as an outline instead.
+    static func canFlip(_ model: MindmapModel) -> Bool { model.nodes.count > 1 }
 
     /// A mindmap has no direction; never called.
     static func withDirection(_ model: MindmapModel, _ direction: FlowDirection) -> MindmapModel { model }

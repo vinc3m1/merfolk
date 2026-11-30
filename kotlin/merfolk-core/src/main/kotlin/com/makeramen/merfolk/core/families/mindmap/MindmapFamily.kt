@@ -39,7 +39,8 @@ internal object MindmapFamily : DiagramFamily<MindmapModel> {
     /**
      * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a map whose branches spread to both
      * sides and do not fit [viewport] at readable size is drawn as an outline running down instead,
-     * when that is narrower (Pele's `turnToFit`); after that ([prior]) the narrower of the two is kept.
+     * when that is narrower (Pele's `turnToFit`); after that ([prior]) it stays turned or turns back by
+     * [FlipPolicy]'s rule.
      */
     @Suppress("UNUSED_PARAMETER")
     override fun scene(
@@ -64,6 +65,9 @@ internal object MindmapFamily : DiagramFamily<MindmapModel> {
         for (e in model.edges) ids.add(e.elementId)
         return ids
     }
+
+    /** A map of more than one node: drawn as an outline instead. */
+    override fun canFlip(model: MindmapModel): Boolean = model.nodes.size > 1
 
     /** A mindmap has no direction; never called. */
     @Suppress("UNUSED_PARAMETER")

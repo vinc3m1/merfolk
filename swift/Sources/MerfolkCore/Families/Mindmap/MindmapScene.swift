@@ -128,12 +128,13 @@ enum MindmapScene {
         var rounds = 1
         var adaptations: [String] = []
         var decision = AdaptationDecision.none
-        if adaptive && n > 1 && (laid.width > budget || prior?.flipped == true) {
+        let flip = FlipPolicy.of(canFlip: adaptive && MindmapFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
+        if flip.tries(laid.width) {
             guard let m2 = measure(true) else { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
             rounds += 1
             let turned = layout(model, theme, labelsOf(m2.1), true)
             layouts += 1
-            if turned.width < laid.width {
+            if flip.narrower(turned.width, laid.width) {
                 laid = turned
                 m = m2
                 down = true

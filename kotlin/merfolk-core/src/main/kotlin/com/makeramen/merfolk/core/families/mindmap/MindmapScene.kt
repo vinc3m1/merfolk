@@ -125,12 +125,13 @@ internal object MindmapScene {
         var rounds = 1
         val adaptations = ArrayList<String>()
         var decision = AdaptationDecision.NONE
-        if (adaptive && n > 1 && (laid.width > budget || prior?.flipped == true)) {
+        val flip = FlipPolicy.of(adaptive && MindmapFamily.canFlip(model), budget, viewport.streaming, prior)
+        if (flip.tries(laid.width)) {
             val m2 = measure(true) ?: return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
             rounds++
             val turned = layout(model, theme, labelsOf(m2.second), true)
             layouts++
-            if (turned.width < laid.width) {
+            if (flip.narrower(turned.width, laid.width)) {
                 laid = turned
                 m = m2
                 down = true

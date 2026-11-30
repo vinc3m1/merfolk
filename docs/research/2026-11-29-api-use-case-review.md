@@ -77,7 +77,7 @@ Four bugs, all confirmed in the code:
 3. **SwiftUI drops a per-row viewport state on reuse.** `updateUIView` sets the new source before detaching the old state (`MerfolkSwiftUI.swift:400-403`). New content resets the zoom, so the outgoing message's state saves nothing. Adding `.id(message.id)` works around it.
 4. **`.frame(height: 200)` does not cap SwiftUI `MermaidView`.** It stays 856 pt tall, spills 328 pt over its neighbours above and below, and cannot pan inside the box (`MerfolkSwiftUI.swift:423-429`). `MermaidUIView` with a 200 pt height constraint works: it clips, fits to 0.79 and pans inside.
 
-Bugs 1 to 3 are being fixed on main, with regression tests. Bug 4 changes what a bounded height means for SwiftUI, so it is part of plan item 5.
+Bugs 1 to 3 are fixed on main (`2dcd46219`, `20b8cdb39`, `682c0cc98`), each with a regression test that failed before its fix. The fix for bug 1 also covers a second case: a cleared or reused view given a diagram of the same size as its last one lost its content size too. Kotlin had neither bug 1 nor bug 3. Bug 4 changes what a bounded height means for SwiftUI, so it is part of plan item 5.
 
 Taps: merfolk's single-tap recognizer always begins and cancels the touch (`DiagramViewport.swift:551-554`), and a tap on no element is dropped (`MermaidUIView.swift:810`). A host's `.onTapGesture`, `didSelectItemAt` or cell recognizer never hears a tap on the diagram; a tap in the cell margin does. This is what section 3's `onBackgroundTap` is for.
 
@@ -403,9 +403,9 @@ For streaming, a text that is not yet complete stays "incomplete", not an error,
 
 **Bugs found by this review, fixed now (not API changes)**
 
-- iOS: a `MermaidUIView` sized to zero and back goes blank and stops panning. This hits every `UITableView`.
-- iOS: the table recipe in `docs/ios.md` makes UIKit assert and the table jump.
-- SwiftUI: a per-row viewport state is lost on reuse.
+- iOS: a `MermaidUIView` sized to zero and back goes blank and stops panning. This hits every `UITableView`. Fixed in `2dcd46219`.
+- iOS: the table recipe in `docs/ios.md` makes UIKit assert and the table jump. Fixed in `682c0cc98`.
+- SwiftUI: a per-row viewport state is lost on reuse. Fixed in `20b8cdb39`.
 - Android: `MermaidView` in an `AndroidView` in a `LazyColumn` keeps the placeholder's height. The cause needs confirming on a device.
 - The recipes' fence splitter splits out a mermaid fence nested inside another fence.
 - Stale docs (section 7).
@@ -434,6 +434,8 @@ For streaming, a text that is not yet complete stays "incomplete", not an error,
 
 ## 9. Decisions for the owner
 
+The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, recorded in [decision record 0010, the view API's shape before 1.0](../decisions/0010-api-shape-before-1-0.md). Question 5 was not asked and stays a proposal.
+
 1. **Gesture value.** Adopt the one-value gesture model in section 2.3, renaming iOS's separate properties to match Kotlin's `MermaidZoom`? Recommended: yes.
 2. **Full screen.** Ship a viewer view in each UI module, or only the pieces plus a recipe? Recommended: ship it. Every chat app needs one, and it is where free pan and zoom pay off.
 3. **Shared types.** Move the platform-neutral value types into the cores before 1.0, for Compose Multiplatform and macOS later? Recommended: yes, now, while breaking is free.
@@ -443,3 +445,4 @@ For streaming, a text that is not yet complete stays "incomplete", not an error,
 ## History
 
 - 2026-11-29T04:58-08:00: written.
+- 2026-11-29T06:40-08:00: the three iOS fixes landed; the owner's decisions recorded in decision record 0010.

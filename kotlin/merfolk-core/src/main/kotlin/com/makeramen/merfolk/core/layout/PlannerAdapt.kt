@@ -14,9 +14,10 @@ package com.makeramen.merfolk.core
 //   5. flipped + compact + labels wrapped   kept if it fits
 //   otherwise the narrowest of 1 to 3: a flip is made only when it makes the diagram fit.
 //
-// Hysteresis: after a flip (prior decision flipped), rungs 1 to 3 must fit B / 1.15 to turn back,
-// and rungs 4 and 5 stay while they fit B * 1.15; while streaming, rungs 1 to 3 are not tried at all
-// (the flip holds until the source is complete; the narrowest flipped layout is kept). Wrap widths
+// Hysteresis (FlipPolicy.kt, the rule every family shares): after a flip (prior decision flipped),
+// rungs 1 to 3 must fit B / 1.15 to turn back, and rungs 4 and 5 stay while they fit B * 1.15; while
+// streaming, rungs 1 to 3 are not tried at all (the flip holds until the source is complete; the
+// narrowest flipped layout is kept). Wrap widths
 // always aim at B, whatever the prior, so the prior moves only the bar a rung must clear, never the
 // rungs themselves. Wrapped labels are first sized by arithmetic from the break
 // widths measured with the first batch, and measured once more only if the layout that wraps them
@@ -62,40 +63,36 @@ internal class PlannerAdapt(
         val natural = LabelSet.of(model, batch, measured)
         val normal = LayoutSpacing.of(metrics)
         val compact = normal.compact()
-        val canFlip = canFlip()
-        val priorFlipped = canFlip && prior != null && prior.flipped
-        val hold = priorFlipped && viewport.streaming
-        // The bars: an unflipped rung must clear `stay` to be kept, a flipped one `flip`.
-        val stay = if (priorFlipped) budget / HYSTERESIS else budget
-        val flip = if (priorFlipped) budget * HYSTERESIS else budget
+        // The bars: an unflipped rung must clear `stayBar` to be kept, a flipped one `turnBar`.
+        val flip = FlipPolicy.of(canFlip(model), budget, viewport.streaming, prior)
 
         var chosen: Candidate? = null
         val unflipped = ArrayList<Candidate>()
-        if (!hold) {
+        if (!flip.holds) {
             val authored = candidate(false, false, null, natural, normal) ?: return failed()
             unflipped.add(authored)
-            if (authored.attempt.layout.width <= stay) chosen = authored
+            if (flip.keeps(authored.attempt.layout.width)) chosen = authored
             if (chosen == null) {
                 val tight = candidate(false, true, null, natural, compact) ?: return failed()
                 unflipped.add(tight)
-                if (tight.attempt.layout.width <= stay) chosen = tight
-                if (chosen == null) chosen = wrapped(tight, UNFLIPPED_WRAPS, natural, batch, measured, compact, budget, stay, unflipped)
+                if (flip.keeps(tight.attempt.layout.width)) chosen = tight
+                if (chosen == null) chosen = wrapped(tight, UNFLIPPED_WRAPS, natural, batch, measured, compact, budget, flip.stayBar, unflipped)
                 if (error != null) return failed()
             }
         }
         val flipped = ArrayList<Candidate>()
-        if (chosen == null && canFlip) {
+        if (chosen == null && flip.canFlip) {
             val turned = candidate(true, true, null, natural, compact) ?: return failed()
             flipped.add(turned)
-            if (turned.attempt.layout.width <= flip) chosen = turned
-            if (chosen == null) chosen = wrapped(turned, FLIPPED_WRAPS, natural, batch, measured, compact, budget, flip, flipped)
+            if (flip.fits(turned.attempt.layout.width)) chosen = turned
+            if (chosen == null) chosen = wrapped(turned, FLIPPED_WRAPS, natural, batch, measured, compact, budget, flip.turnBar, flipped)
             if (error != null) return failed()
-            if (chosen == null && hold) chosen = narrowest(flipped)
+            if (chosen == null && flip.holds) chosen = narrowest(flipped)
         }
         // A flipped diagram that cannot stay flipped turns back as soon as it fits at all.
-        if (chosen == null && priorFlipped) {
+        if (chosen == null) {
             for (c in unflipped) {
-                if (chosen == null && c.attempt.layout.width <= budget) chosen = c
+                if (chosen == null && flip.turnsBack(c.attempt.layout.width)) chosen = c
             }
         }
         val kept = chosen ?: narrowest(unflipped) ?: return failed()
@@ -151,15 +148,6 @@ internal class PlannerAdapt(
     private fun minLabelWidth(wrap: Wrap?): Double {
         val min = metrics.nodeLabelMinWidth
         return if (wrap != null && wrap.width < min) wrap.width else min
-    }
-
-    /**
-     * Whether the top level may turn: it runs across (LR or RL), and no cluster's own `direction`
-     * would turn with it (one an edge crosses is drawn as the top level, Mermaid's rule).
-     */
-    private fun canFlip(): Boolean {
-        if (model.direction != FlowDirection.LR && model.direction != FlowDirection.RL) return false
-        return !LayoutFlowchart.ownDirectionFollowsTop(model)
     }
 
     /** The top-level direction of a rung: LR turns to TB and RL to BT. */
@@ -469,8 +457,14 @@ internal class PlannerAdapt(
     }
 
     internal companion object {
-        /** How much narrower than the budget an unflipped layout must be to turn a flipped diagram back. */
-        const val HYSTERESIS: Double = 1.15
+        /**
+         * Whether [model]'s top level may turn: it runs across (LR or RL), and no cluster's own
+         * `direction` would turn with it (one an edge crosses is drawn as the top level, Mermaid's rule).
+         */
+        fun canFlip(model: FlowchartModel): Boolean {
+            if (model.direction != FlowDirection.LR && model.direction != FlowDirection.RL) return false
+            return !LayoutFlowchart.ownDirectionFollowsTop(model)
+        }
 
         /** Labels never wrap narrower than this many ems (70 points at 14). */
         const val WRAP_FLOOR_EM: Double = 5.0

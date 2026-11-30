@@ -64,6 +64,9 @@ internal object FlowchartFamily : DiagramFamily<FlowchartModel> {
     override fun withDirection(model: FlowchartModel, direction: FlowDirection): FlowchartModel =
         FlowchartModel(direction, model.nodes, model.edges, model.clusters)
 
+    /** A top level that runs across, no cluster's own direction drawn as it (PlannerAdapt.kt). */
+    override fun canFlip(model: FlowchartModel): Boolean = PlannerAdapt.canFlip(model)
+
     override fun longLabels(model: FlowchartModel, labels: LongLabels) {
         for (n in model.nodes) labels.check(n.range, if (n.labelMarkdown != null) LongLabels.lexed(n.labelMarkdown) else n.label)
         for (e in model.edges) labels.check(e.range, if (e.labelMarkdown != null) LongLabels.lexed(e.labelMarkdown) else e.label)

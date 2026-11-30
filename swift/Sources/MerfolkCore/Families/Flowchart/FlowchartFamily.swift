@@ -65,6 +65,9 @@ enum FlowchartFamily: DiagramFamily {
         FlowchartModel(direction: direction, nodes: model.nodes, edges: model.edges, clusters: model.clusters)
     }
 
+    /// A top level that runs across, no cluster's own direction drawn as it (PlannerAdapt.swift).
+    static func canFlip(_ model: FlowchartModel) -> Bool { PlannerAdapt.canFlip(model) }
+
     static func longLabels(_ model: FlowchartModel, _ labels: inout LongLabels) {
         for n in model.nodes { labels.check(n.range, n.labelMarkdown.map(LongLabels.lexed) ?? n.label) }
         for e in model.edges { labels.check(e.range, e.labelMarkdown.map(LongLabels.lexed) ?? e.label) }

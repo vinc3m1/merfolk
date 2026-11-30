@@ -12,9 +12,10 @@
 //   5. flipped + compact + labels wrapped   kept if it fits
 //   otherwise the narrowest of 1 to 3: a flip is made only when it makes the diagram fit.
 //
-// Hysteresis: after a flip (prior decision flipped), rungs 1 to 3 must fit B / 1.15 to turn back,
-// and rungs 4 and 5 stay while they fit B * 1.15; while streaming, rungs 1 to 3 are not tried at all
-// (the flip holds until the source is complete; the narrowest flipped layout is kept). Wrap widths
+// Hysteresis (FlipPolicy.swift, the rule every family shares): after a flip (prior decision flipped),
+// rungs 1 to 3 must fit B / 1.15 to turn back, and rungs 4 and 5 stay while they fit B * 1.15; while
+// streaming, rungs 1 to 3 are not tried at all (the flip holds until the source is complete; the
+// narrowest flipped layout is kept). Wrap widths
 // always aim at B, whatever the prior, so the prior moves only the bar a rung must clear, never the
 // rungs themselves. Wrapped labels are first sized by arithmetic from the break
 // widths measured with the first batch, and measured once more only if the layout that wraps them
@@ -76,39 +77,35 @@ struct PlannerAdapt {
         let natural = LabelSet.of(model, batch, measured)
         let normal = LayoutSpacing.of(metrics)
         let compact = normal.compact()
-        let canFlip = canFlip()
-        let priorFlipped = canFlip && prior != nil && (prior?.flipped ?? false)
-        let hold = priorFlipped && viewport.streaming
-        // The bars: an unflipped rung must clear `stay` to be kept, a flipped one `flip`.
-        let stay = priorFlipped ? budget / Self.hysteresis : budget
-        let flip = priorFlipped ? budget * Self.hysteresis : budget
+        // The bars: an unflipped rung must clear `stayBar` to be kept, a flipped one `turnBar`.
+        let flip = FlipPolicy.of(canFlip: Self.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
 
         var chosen: Candidate?
         var unflipped: [Candidate] = []
-        if !hold {
+        if !flip.holds {
             guard let authored = candidate(false, false, nil, natural, normal) else { return failed() }
             unflipped.append(authored)
-            if authored.attempt.layout.width <= stay { chosen = authored }
+            if flip.keeps(authored.attempt.layout.width) { chosen = authored }
             if chosen == nil {
                 guard let tight = candidate(false, true, nil, natural, compact) else { return failed() }
                 unflipped.append(tight)
-                if tight.attempt.layout.width <= stay { chosen = tight }
-                if chosen == nil { chosen = wrapped(tight, Self.unflippedWraps, natural, batch, measured, compact, budget, stay, &unflipped) }
+                if flip.keeps(tight.attempt.layout.width) { chosen = tight }
+                if chosen == nil { chosen = wrapped(tight, Self.unflippedWraps, natural, batch, measured, compact, budget, flip.stayBar, &unflipped) }
                 if error != nil { return failed() }
             }
         }
         var flipped: [Candidate] = []
-        if chosen == nil && canFlip {
+        if chosen == nil && flip.canFlip {
             guard let turned = candidate(true, true, nil, natural, compact) else { return failed() }
             flipped.append(turned)
-            if turned.attempt.layout.width <= flip { chosen = turned }
-            if chosen == nil { chosen = wrapped(turned, Self.flippedWraps, natural, batch, measured, compact, budget, flip, &flipped) }
+            if flip.fits(turned.attempt.layout.width) { chosen = turned }
+            if chosen == nil { chosen = wrapped(turned, Self.flippedWraps, natural, batch, measured, compact, budget, flip.turnBar, &flipped) }
             if error != nil { return failed() }
-            if chosen == nil && hold { chosen = narrowest(flipped) }
+            if chosen == nil && flip.holds { chosen = narrowest(flipped) }
         }
         // A flipped diagram that cannot stay flipped turns back as soon as it fits at all.
-        if chosen == nil && priorFlipped {
-            for c in unflipped where chosen == nil && c.attempt.layout.width <= budget {
+        if chosen == nil {
+            for c in unflipped where chosen == nil && flip.turnsBack(c.attempt.layout.width) {
                 chosen = c
             }
         }
@@ -155,13 +152,6 @@ struct PlannerAdapt {
         let min = metrics.nodeLabelMinWidth
         if let wrap, wrap.width < min { return wrap.width }
         return min
-    }
-
-    /// Whether the top level may turn: it runs across (LR or RL), and no cluster's own `direction`
-    /// would turn with it (one an edge crosses is drawn as the top level, Mermaid's rule).
-    private func canFlip() -> Bool {
-        if model.direction != .lr && model.direction != .rl { return false }
-        return !LayoutFlowchart.ownDirectionFollowsTop(model)
     }
 
     /// The top-level direction of a rung: LR turns to TB and RL to BT.
@@ -461,8 +451,12 @@ struct PlannerAdapt {
         return true
     }
 
-    /// How much narrower than the budget an unflipped layout must be to turn a flipped diagram back.
-    static let hysteresis: Double = 1.15
+    /// Whether `model`'s top level may turn: it runs across (LR or RL), and no cluster's own
+    /// `direction` would turn with it (one an edge crosses is drawn as the top level, Mermaid's rule).
+    static func canFlip(_ model: FlowchartModel) -> Bool {
+        if model.direction != .lr && model.direction != .rl { return false }
+        return !LayoutFlowchart.ownDirectionFollowsTop(model)
+    }
 
     /// Labels never wrap narrower than this many ems (70 points at 14).
     static let wrapFloorEm: Double = 5.0

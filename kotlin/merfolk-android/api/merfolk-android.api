@@ -228,6 +228,8 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun getContentId ()Ljava/lang/Object;
 	public final fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
 	public final fun getDrawCount ()I
+	public final fun getOnBackgroundTap ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnLongPress ()Lkotlin/jvm/functions/Function1;
 	public final fun getOnStateChange ()Lkotlin/jvm/functions/Function1;
 	public final fun getOnTap ()Lkotlin/jvm/functions/Function1;
 	public final fun getOnViewportChange ()Lkotlin/jvm/functions/Function1;
@@ -254,6 +256,9 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
 	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)V
 	public static synthetic fun setDiagram$default (Lcom/makeramen/merfolk/android/MermaidView;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;ILjava/lang/Object;)V
+	public fun setLongClickable (Z)V
+	public final fun setOnBackgroundTap (Lkotlin/jvm/functions/Function1;)V
+	public final fun setOnLongPress (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnStateChange (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnViewportChange (Lkotlin/jvm/functions/Function1;)V

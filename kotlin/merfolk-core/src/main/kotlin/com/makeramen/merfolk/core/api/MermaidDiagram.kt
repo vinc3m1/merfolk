@@ -1,6 +1,6 @@
 package com.makeramen.merfolk.core
 
-// The public diagram, element, tap and state values: stable tier. Platform-neutral, so every view (and
+// The public diagram, element, tap, press and state values: stable tier. Platform-neutral, so every view (and
 // a later one on another platform) gives back the same values; drawing and rendering are in the UI
 // modules, as extensions. Port changes line by line to MermaidDiagram.swift.
 
@@ -161,6 +161,44 @@ public class MermaidTapEvent internal constructor(
         public fun centred(element: MermaidElement, viewBounds: MermaidBounds): MermaidTapEvent =
             of(element, (viewBounds.left + viewBounds.right) / 2.0, (viewBounds.top + viewBounds.bottom) / 2.0, viewBounds)
     }
+}
+
+/**
+ * A tap on the diagram's empty space or a long press (or a screen reader's click or long click on
+ * them): what the views give `onBackgroundTap` and `onLongPress`. merfolk never acts on one; the
+ * host decides, such as opening [diagram] full screen or offering to copy or share it.
+ *
+ * [x], [y] and [viewBounds] are in the view's own pixels on Android and points on iOS, under the zoom
+ * and pan at the time, as for [MermaidTapEvent].
+ *
+ * @property diagram the diagram on screen: hand it to a viewer, or share it.
+ * @property element the element long-pressed, or null on empty space (always null for a tap on empty space).
+ * @property x where the press was, in view pixels; for a screen reader's, the centre of [viewBounds],
+ *   or of the view with no element.
+ * @property y the same, down.
+ * @property viewBounds the element's drawn extent in view pixels, or null with no element.
+ */
+public class MermaidPressEvent @MerfolkInternal public constructor(
+    public val diagram: MermaidDiagram,
+    public val element: MermaidElement?,
+    public val x: Double,
+    public val y: Double,
+    public val viewBounds: MermaidBounds?,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is MermaidPressEvent && diagram == other.diagram && element == other.element && x == other.x && y == other.y &&
+            viewBounds == other.viewBounds
+
+    override fun hashCode(): Int {
+        var result = diagram.hashCode()
+        result = 31 * result + (element?.hashCode() ?: 0)
+        result = 31 * result + x.hashCode()
+        result = 31 * result + y.hashCode()
+        result = 31 * result + (viewBounds?.hashCode() ?: 0)
+        return result
+    }
+
+    override fun toString(): String = "MermaidPressEvent(${element?.id ?: "empty space"} at ($x, $y))"
 }
 
 /**

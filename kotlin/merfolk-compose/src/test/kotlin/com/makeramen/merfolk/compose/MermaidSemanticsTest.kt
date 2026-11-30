@@ -13,12 +13,15 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStrings
 import com.makeramen.merfolk.core.MermaidTapEvent
@@ -139,6 +142,90 @@ class MermaidSemanticsTest {
             compose.waitForIdle()
             assertTrue("$gestures: the screen reader pans", node.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value() > before)
         }
+    }
+
+    @Test
+    fun theDiagramIsClickableAndLongClickableOnlyWhileSomethingListens() {
+        var onBackgroundTap by mutableStateOf<((MermaidPressEvent) -> Unit)?>(null)
+        var onLongPress by mutableStateOf<((MermaidPressEvent) -> Unit)?>(null)
+        var ready: MermaidState.Ready? = null
+        compose.setContent {
+            Mermaid(
+                "flowchart TD\n  A[Build] --> B[Ship]\n",
+                Modifier.fillMaxWidth().testTag("diagram"),
+                onBackgroundTap = onBackgroundTap,
+                onLongPress = onLongPress,
+                onStateChange = { if (it is MermaidState.Ready) ready = it },
+            )
+        }
+        compose.waitUntil(timeoutMillis = 20_000) { ready != null }
+        compose.waitForIdle()
+        val diagram = compose.onNodeWithTag("diagram").onChild()
+        val ship = compose.onNodeWithContentDescription("Ship, node")
+        assertNull(diagram.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick))
+        assertNull(diagram.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnLongClick))
+        assertNull(ship.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnLongClick))
+
+        val heard = ArrayList<MermaidPressEvent>()
+        compose.runOnIdle {
+            onBackgroundTap = { heard.add(it) }
+            onLongPress = { heard.add(it) }
+        }
+        compose.waitForIdle()
+        // TalkBack's double tap on the diagram, labelled with the host's word, and its double-tap-and-hold.
+        assertEquals("Open", diagram.fetchSemanticsNode().config[SemanticsActions.OnClick].label)
+        assertNotNull(diagram.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnLongClick))
+        assertNotNull(ship.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnLongClick))
+        diagram.performSemanticsAction(SemanticsActions.OnClick)
+        diagram.performSemanticsAction(SemanticsActions.OnLongClick)
+        ship.performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.runOnIdle {
+            assertEquals(listOf(null, null, "node:B"), heard.map { it.element?.id })
+            // On the diagram itself: at its centre. On an element: at the element's.
+            val size = diagram.fetchSemanticsNode().size
+            assertEquals(size.width / 2.0, heard[0].x, 0.5)
+            assertEquals(size.height / 2.0, heard[1].y, 0.5)
+            val b = heard[2].viewBounds!!
+            assertEquals((b.left + b.right) / 2.0, heard[2].x, 1e-9)
+            assertTrue(heard.all { it.diagram === ready!!.diagram })
+        }
+        // TalkBack still stops on each element on its own: nothing merges them into the clickable diagram.
+        val node = diagram.fetchSemanticsNode()
+        assertTrue(!node.config.isMergingSemanticsOfDescendants)
+        assertTrue(node.children.size >= 3)
+        assertTrue(node.children.none { it.config.isMergingSemanticsOfDescendants })
+
+        compose.runOnIdle {
+            onBackgroundTap = null
+            onLongPress = null
+        }
+        compose.waitForIdle()
+        assertNull(diagram.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick))
+        assertNull(diagram.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnLongClick))
+        assertNull(ship.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnLongClick))
+    }
+
+    @Test
+    fun aLongClickOnAnElementCallsOnLongPressWithIt() {
+        val heard = ArrayList<String>()
+        var ready: MermaidState.Ready? = null
+        compose.setContent {
+            Mermaid(
+                "flowchart TD\n  A[Build] --> B[Ship]\n",
+                Modifier.fillMaxWidth().testTag("diagram"),
+                onTap = { heard.add("tap ${it.id}") },
+                onLongPress = { heard.add("long press ${it.element?.id}") },
+                onStateChange = { if (it is MermaidState.Ready) ready = it },
+            )
+        }
+        compose.waitUntil(timeoutMillis = 20_000) { ready != null }
+        compose.waitForIdle()
+        val diagram = compose.onNodeWithTag("diagram").onChild()
+        val origin = diagram.fetchSemanticsNode().boundsInRoot.topLeft
+        val ship = compose.onNodeWithContentDescription("Ship, node").fetchSemanticsNode().boundsInRoot.center - origin
+        diagram.performTouchInput { longClick(ship) }
+        compose.waitForIdle()
+        assertEquals(listOf("long press node:B"), heard)
     }
 
     @Test

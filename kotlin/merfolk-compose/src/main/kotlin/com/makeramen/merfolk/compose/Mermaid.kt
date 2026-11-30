@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.horizontalScrollAxisRange
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -85,6 +86,7 @@ import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidFailure
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
@@ -128,6 +130,13 @@ import com.makeramen.merfolk.core.MermaidZoom
  *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
  *   theme change, process death); pass `remember { MermaidViewportState() }` for one that is not saved.
  * @param onTap an element was tapped (or clicked through accessibility).
+ * @param onBackgroundTap a tap hit no element (empty space, or farther than [tapTolerance] from every
+ *   element) while a diagram is shown, or a screen reader clicked the diagram itself (at its centre).
+ *   It waits for the double-tap timeout exactly when [onTap] does. The event has the diagram and no element.
+ * @param onLongPress one finger stayed down for the long-press timeout without passing the touch slop,
+ *   on an element (the event's) or on empty space, or a screen reader long-clicked one. The rest of
+ *   that touch is neither a tap nor a pan, and the list does not scroll. Long presses are detected
+ *   only while this is set; otherwise a long hold is a tap.
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
  * @param error shown when the source fails and there is no earlier diagram to keep, with why.
@@ -143,6 +152,8 @@ public fun Mermaid(
     options: MermaidOptions = MermaidOptions(),
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
+    onBackgroundTap: ((MermaidPressEvent) -> Unit)? = null,
+    onLongPress: ((MermaidPressEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
@@ -159,7 +170,7 @@ public fun Mermaid(
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
         // New content starts a fresh zoom and pan, as `MermaidView.setSource` does.
         SideEffect { viewportState.onSource(source, contentId) }
-        MermaidContent(state, Modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
+        MermaidContent(state, Modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
     }
 }
 
@@ -184,6 +195,8 @@ public fun Mermaid(
     zoom: MermaidZoom = MermaidZoom.INLINE,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
+    onBackgroundTap: ((MermaidPressEvent) -> Unit)? = null,
+    onLongPress: ((MermaidPressEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
@@ -191,7 +204,7 @@ public fun Mermaid(
     // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
     val diagram = state.diagram
     SideEffect { if (diagram != null) viewportState.onDiagram(diagram) }
-    MermaidContent(state, modifier, style, zoom, viewportState, onTap, tapTolerance, placeholder, error)
+    MermaidContent(state, modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
 }
 
 @Composable
@@ -202,16 +215,19 @@ private fun MermaidContent(
     zoom: MermaidZoom,
     viewportState: MermaidViewportState,
     onTap: ((MermaidTapEvent) -> Unit)?,
+    onBackgroundTap: ((MermaidPressEvent) -> Unit)?,
+    onLongPress: ((MermaidPressEvent) -> Unit)?,
     tapTolerance: Dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit,
     error: @Composable (MermaidFailure) -> Unit,
 ) {
+    // Taps and long presses only on a diagram: never on the placeholder, or an error with none.
     when (state) {
-        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, viewportState, onTap, tapTolerance)
+        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
         is MermaidState.Failed -> {
             val lastGood = state.lastGood
             if (lastGood != null) {
-                MermaidDiagramContent(lastGood, modifier, style, zoom, viewportState, onTap, tapTolerance)
+                MermaidDiagramContent(lastGood, modifier, style, zoom, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
             } else {
                 Box(modifier) { error(state.failure) }
             }
@@ -370,12 +386,19 @@ private fun MermaidDiagramContent(
     zoom: MermaidZoom,
     holder: MermaidViewportState,
     onTap: ((MermaidTapEvent) -> Unit)?,
+    onBackgroundTap: ((MermaidPressEvent) -> Unit)?,
+    onLongPress: ((MermaidPressEvent) -> Unit)?,
     tapTolerance: Dp,
 ) {
     val measurer = rememberMeasurer(style)
     val renderer = remember(measurer) { SceneRenderer(measurer) }
     val dark = isDark(style)
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnBackgroundTap by rememberUpdatedState(onBackgroundTap)
+    val currentOnLongPress by rememberUpdatedState(onLongPress)
+    val longPresses = onLongPress != null
+    // Whether the touch in progress turned into a long press: the rest of it neither pans nor zooms.
+    val press = remember { PressState() }
     val currentDiagram by rememberUpdatedState(diagram)
     val currentZoom by rememberUpdatedState(zoom)
     val fontSize by rememberUpdatedState(style.fontSize)
@@ -401,6 +424,30 @@ private fun MermaidDiagramContent(
         val bounds = sync().fit().tapBounds(element)
         handler(if (at == null) MermaidTapEvent.centred(element, bounds) else MermaidTapEvent.of(element, at.x.toDouble(), at.y.toDouble(), bounds))
     }
+    /**
+     * A press at [at] on [element], or on empty space (null), in this composable's pixels; null for an
+     * accessibility action, at the element's centre, or the composable's with none.
+     */
+    fun pressEvent(element: MermaidElement?, at: Offset?): MermaidPressEvent {
+        val d = currentDiagram
+        val bounds = element?.let { sync().fit().tapBounds(it) }
+        return when {
+            at != null -> MermaidPressEvent(d, element, at.x.toDouble(), at.y.toDouble(), bounds)
+            bounds != null -> MermaidPressEvent(d, element, (bounds.left + bounds.right) / 2.0, (bounds.top + bounds.bottom) / 2.0, bounds)
+            else -> MermaidPressEvent(d, null, holder.width / 2.0, holder.height / 2.0, null)
+        }
+    }
+    fun fireBackgroundTap(at: Offset?) {
+        val handler = currentOnBackgroundTap ?: return
+        handler(pressEvent(null, at))
+    }
+    fun fireLongPress(element: MermaidElement?, at: Offset?) {
+        val handler = currentOnLongPress ?: return
+        handler(pressEvent(element, at))
+    }
+    /** The element at [offset], in this composable's pixels: a pinned header or column is hit where it is drawn, before what it covers. */
+    fun hit(offset: Offset): MermaidElement? =
+        sync().fit().hitTest(currentDiagram, offset.x, offset.y, toleranceDp, visibleLeft.floatValue, visibleTop.floatValue)
     fun stopZoomAnimation() = holder.stopZoomAnimation()
     fun animateZoomTo(target: Double, focus: Offset): Boolean {
         sync()
@@ -444,6 +491,13 @@ private fun MermaidDiagramContent(
                                 true
                             }
                         }
+                        // Long-clickable only with an onLongPress: that element, at its centre.
+                        if (onLongPress != null) {
+                            onLongClick {
+                                fireLongPress(element, null)
+                                true
+                            }
+                        }
                     },
                 )
             }
@@ -452,6 +506,21 @@ private fun MermaidDiagramContent(
             .semantics {
                 isTraversalGroup = true
                 contentDescription = diagram.contentDescription
+                // A tap on empty space and a long press, only while something listens: TalkBack's
+                // double tap and double-tap-and-hold on the diagram itself. The element children stay
+                // focusable leaves of their own, so TalkBack still reaches each one.
+                if (onBackgroundTap != null) {
+                    onClick(label = MermaidConfiguration.strings.backgroundTapAction) {
+                        fireBackgroundTap(null)
+                        true
+                    }
+                }
+                if (onLongPress != null) {
+                    onLongClick {
+                        fireLongPress(null, null)
+                        true
+                    }
+                }
                 if (zooms) {
                     val strings = MermaidConfiguration.strings
                     customActions = listOf(
@@ -478,7 +547,7 @@ private fun MermaidDiagramContent(
                 }
             }
             .clipToBounds()
-            .shareDragsWithViewParent(view, holder, pans, zooms) { sync() }
+            .shareDragsWithViewParent(view, holder, pans, zooms, { press.longPressed }) { sync() }
             .overscroll(overscroll)
             .scrollable(
                 horizontal, Orientation.Horizontal, enabled = pans && holder.pansHorizontally,
@@ -499,7 +568,8 @@ private fun MermaidDiagramContent(
                     awaitFirstDown(requireUnconsumed = false)
                     do {
                         val event = awaitPointerEvent()
-                        if (event.changes.count { it.pressed } >= 2) {
+                        // After a long press the rest of the touch does nothing.
+                        if (event.changes.count { it.pressed } >= 2 && !press.longPressed) {
                             stopZoomAnimation()
                             val change = event.calculateZoom()
                             val pan = event.calculatePan()
@@ -518,11 +588,17 @@ private fun MermaidDiagramContent(
                 detectTapGestures(
                     onDoubleTap = if (zoom.doubleTapZooms) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->
-                        // A pinned header or column is hit where it is drawn, before what it covers.
-                        val element = sync().fit().hitTest(diagram, offset.x, offset.y, toleranceDp, visibleLeft.floatValue, visibleTop.floatValue)
-                        if (element != null) fire(element, offset)
+                        val element = hit(offset)
+                        if (element != null) fire(element, offset) else fireBackgroundTap(offset)
                     },
                 )
+            }
+            // Inside the tap detector, so it sees each event first: once it has fired, it consumes the
+            // rest of the touch, which cancels the tap, the drags and the list's scrolling.
+            .detectLongPress(longPresses, zoom.doubleTapZooms, press, holder, diagram) { offset ->
+                // A View list around the composition must not take the rest of the touch either.
+                view.parent?.requestDisallowInterceptTouchEvent(true)
+                fireLongPress(hit(offset), offset)
             }
             .onGloballyPositioned { coordinates ->
                 if (!diagram.hasStickyHeader && !diagram.hasStickyColumn) return@onGloballyPositioned
@@ -580,6 +656,56 @@ private fun MermaidDiagramContent(
 }
 
 private const val ZOOM_STEP = 1.5
+
+/** Whether the touch in progress turned into a long press: the rest of it neither pans nor zooms. */
+private class PressState {
+    var longPressed = false
+}
+
+/**
+ * A long press, while [enabled]: one finger down for the long-press timeout without passing the touch
+ * slop, and no second finger. Not `detectTapGestures`' own, which fires however far the finger has
+ * moved inside the composable and with two fingers down. Not on the second press of a double tap
+ * ([doubleTaps]), which is the tap detector's. Once it fires ([onLongPress], where the finger went
+ * down), every change of the touch is consumed until the last finger lifts, so the tap detector
+ * cancels its tap, and the drags and the list never start; [press] says so meanwhile. [keys] restart
+ * it with the content.
+ */
+private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, press: PressState, vararg keys: Any?, onLongPress: (Offset) -> Unit): Modifier =
+    pointerInput(enabled, doubleTaps, *keys) {
+        var lastUp = Long.MIN_VALUE / 2
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            // A new touch: whatever the last one was is over.
+            press.longPressed = false
+            if (!enabled) return@awaitEachGesture
+            // The second press of a double tap is the tap detector's.
+            if (doubleTaps && down.uptimeMillis - lastUp < viewConfiguration.doubleTapTimeoutMillis) return@awaitEachGesture
+            val slop = viewConfiguration.touchSlop
+            val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                var over = false
+                while (!over) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    if (change == null || !change.pressed) {
+                        if (change != null) lastUp = change.uptimeMillis
+                        over = true
+                    } else if (event.changes.count { it.pressed } > 1 || change.isConsumed || (change.position - down.position).getDistance() > slop) {
+                        over = true
+                    }
+                }
+                true
+            }
+            if (ended != null) return@awaitEachGesture
+            press.longPressed = true
+            onLongPress(down.position)
+            // The rest of the touch is the long press's.
+            do {
+                val event = awaitPointerEvent()
+                for (c in event.changes) c.consume()
+            } while (event.changes.any { it.pressed })
+        }
+    }
 
 /**
  * An element's content description: its label, then its role description (`Stadium, node`), as

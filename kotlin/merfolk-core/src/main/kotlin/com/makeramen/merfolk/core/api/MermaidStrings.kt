@@ -33,4 +33,10 @@ public open class MermaidStrings {
 
     /** The accessibility action that zooms out. */
     public open val zoomOut: String get() = "Zoom out"
+
+    /**
+     * The accessibility action that taps the diagram's empty space (the views' `onBackgroundTap`),
+     * such as opening it full screen: TalkBack's click on the view itself. Name what your handler does.
+     */
+    public open val backgroundTapAction: String get() = "Open"
 }

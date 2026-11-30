@@ -61,6 +61,28 @@ class Touch(private val instrumentation: Instrumentation) {
     }
 
     /**
+     * One finger down at ([x], [y]), still while [hold] runs (past the long-press timeout, say: real
+     * time for a View, the compose rule's clock for Compose, whose timeouts run on it under test), then
+     * moved by ([dx], [dy]) over 300 ms, held still and lifted.
+     */
+    fun holdThenDrag(x: Float, y: Float, dx: Float = 0f, dy: Float = 0f, steps: Int = 20, hold: () -> Unit) {
+        val t = SystemClock.uptimeMillis()
+        send(event(t, t, MotionEvent.ACTION_DOWN, listOf(floatArrayOf(x, y))))
+        hold()
+        val start = SystemClock.uptimeMillis()
+        var end = start
+        if (dx != 0f || dy != 0f) {
+            for (i in 1..steps) {
+                val f = i.toFloat() / steps
+                send(event(t, start + 300L * i / steps, MotionEvent.ACTION_MOVE, listOf(floatArrayOf(x + dx * f, y + dy * f))))
+            }
+            for (i in 1..5) send(event(t, start + 300 + 40L * i, MotionEvent.ACTION_MOVE, listOf(floatArrayOf(x + dx, y + dy))))
+            end = start + 500
+        }
+        send(event(t, end + 10, MotionEvent.ACTION_UP, listOf(floatArrayOf(x + dx, y + dy))))
+    }
+
+    /**
      * Two fingers either side of ([cx], [cy]) on a horizontal line (a vertical one when [vertical]),
      * from [startSpan] apart to [endSpan] apart.
      */

@@ -23,7 +23,7 @@ The values a view takes and gives back that hold no Android type are in merfolk-
 `MermaidAdaptation` and `MermaidAdaptationKind`), `MermaidZoom` (with `MermaidFit`), `MermaidFailure`,
 `MermaidRenderException`, `MermaidState`, `MermaidDiagram`'s data (its elements, hit testing, summary
 and accessibility title), `MermaidElement` and `MermaidElementKind`, `MermaidBounds`,
-`MermaidTapEvent`, `MermaidViewport`, `MermaidViewportSnapshot` and `MermaidStrings`. Their Android
+`MermaidTapEvent`, `MermaidPressEvent`, `MermaidViewport`, `MermaidViewportSnapshot` and `MermaidStrings`. Their Android
 parts are extensions here. `MermaidDiagrams.kt` draws and renders a diagram: `diagram.draw(canvas,
 context)`, `bitmap`, `bitmapBlocking`, `MermaidDiagram.render(context, source)`, `renderBlocking`,
 and what TalkBack says for it with `MermaidConfiguration.strings`, `diagram.accessibilityLabel` and
@@ -136,6 +136,78 @@ A View list takes a drag as soon as it passes the touch slop, before Compose see
 Compose holds its View parents back only once it has used a move. So `Mermaid()` holds them back
 itself while the diagram can pan, as `MermaidView` does (Gestures, below): a zoomed diagram pans to
 its edge, then the list scrolls.
+
+## Taps, long presses and the row around the view
+
+A tap on an element goes to `onTap`; a tap that hits no element (empty space, or farther than
+`tapTolerance` from every element) goes to `onBackgroundTap`; a long press, on an element or not, to
+`onLongPress`. Both new ones give a `MermaidPressEvent`: the `diagram` on screen, the `element`
+pressed (always null for a tap on empty space), and `x`, `y` and `viewBounds` in the view's pixels.
+They are what a host builds "tap to open full screen" and a copy or share menu from.
+
+```kotlin
+// Compose: tap the diagram to open it full screen; hold it for a menu (a DropdownMenu of your own:
+// Copy source, Share).
+var open by remember { mutableStateOf<MermaidDiagram?>(null) }
+var menu by remember { mutableStateOf(false) }
+Mermaid(message.text, contentId = message.id, onBackgroundTap = { open = it.diagram }, onLongPress = { menu = true })
+open?.let { diagram ->
+    Dialog(onDismissRequest = { open = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Mermaid(MermaidState.Ready(diagram), Modifier.fillMaxSize(), zoom = MermaidZoom.VIEWER)
+    }
+}
+
+// Views: the same, with a menu anchored to the view.
+// openFullScreen: a screen of yours whose MermaidView has zoom = MermaidZoom.VIEWER, then
+// setDiagram(diagram) and restoreViewport(snapshot), so it opens at the row's zoom.
+view.onBackgroundTap = { event -> openFullScreen(event.diagram, view.viewportSnapshot) }
+view.onLongPress = {
+    val menu = PopupMenu(view.context, view)
+    menu.menu.add("Copy source").setOnMenuItemClickListener {
+        clipboard.setPrimaryClip(ClipData.newPlainText("Mermaid", message.text))
+        true
+    }
+    menu.menu.add("Share").setOnMenuItemClickListener {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message.text)
+        view.context.startActivity(Intent.createChooser(send, null))
+        true
+    }
+    menu.show()
+}
+```
+
+The rules, the same on every view:
+
+- A tap on empty space waits for the double-tap timeout exactly when `onTap` does: with
+  `PAN_AND_ZOOM` and `doubleTap` it waits, so a double tap can zoom; otherwise it fires on release.
+- A long press is the platform's long-press timeout with one finger that has not passed the touch
+  slop. Once it fires, the rest of that touch is neither a tap nor a pan, and the list around the
+  view does not scroll.
+- Long presses are detected only while something listens: `onLongPress`, or on the View a
+  long-clickable view (a long-click listener or a context menu makes it so). With nothing listening
+  a long hold is a tap, as on any view.
+- Neither fires on a placeholder, or an error with no diagram; the View then handles touches as a
+  plain `View`.
+
+**The View's listeners.** `MermaidView` calls `performClick()` after every tap on the diagram, on an
+element or not, so `setOnClickListener` hears every tap (before, it heard only taps on an element).
+After `onLongPress` it calls `performLongClick(x, y)`: the long-click listener, or else a context menu
+registered on the view or a parent. So `registerForContextMenu(recyclerView)` works for a row whose
+diagram listens for long presses (`view.isLongClickable = true`, or an `onLongPress`). The long-press
+haptic comes from the long-click listener's handling, else from the view's own when `onLongPress` is
+set.
+
+**A row's listeners.** The view takes the touch from its first finger down, to hold the list back while
+the diagram may pan, as any clickable child (a `Button`) does. So the row's own click and long-click
+listeners do not hear touches on the diagram; forward them:
+
+```kotlin
+view.onBackgroundTap = { row.performClick() }
+view.onLongPress = { row.performLongClick() }
+```
+
+In Compose an outer `Modifier.clickable` does not fire on the diagram either (its tap detector consumes
+the release): pass the same action as `onBackgroundTap`.
 
 ## Pan and zoom
 
@@ -315,7 +387,14 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
 - **Tap**: hit-tested in diagram coordinates under the current transform. The tolerance
   (`tapTolerance`, 12 dp) is on screen, so it is divided by the zoom. With double-tap zoom on
   (`PAN_AND_ZOOM` and `doubleTap`), a tap fires once the double-tap timeout (300 ms) has passed;
-  otherwise at once, on release. A finger that stops a fling is not a tap.
+  otherwise at once, on release. A tap that hits no element is a tap on empty space
+  (`onBackgroundTap`). A finger that stops a fling is not a tap.
+- **Long press**, only while something listens (`onLongPress`; on the View also a long-clickable
+  view): one finger still inside the touch slop at the platform's long-press timeout, not the second
+  press of a double tap and with no second finger. The View has `GestureDetector` report it and then
+  ends the gesture as for new content (below), holding the parent back; Compose uses a detector of its
+  own (`detectTapGestures`' long press ignores the slop and a second finger) that consumes the rest of
+  the touch, which cancels the tap, the drags and the list.
 - **New content under a finger** (the View): when the content changes while a finger is down (a
   new content id, a source that does not continue the last, `clear()`, or the diagram gone to a
   placeholder or an error), a new fit, or new `gestures` or `doubleTap`, the rest of that gesture does
@@ -343,6 +422,14 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
   gestures off.)
 - Two custom actions, **Zoom in** and **Zoom out**, zoom by 1.5 about the centre of the view, within
   the pinch bounds. They are there only with `PAN_AND_ZOOM`.
+- The view itself is clickable, labelled `MermaidStrings.backgroundTapAction` ("Open"), while
+  `onBackgroundTap` is set (or, on the View, the view is clickable): TalkBack's double tap calls it at
+  the view's centre, then (View) `performClick()`. It is long-clickable while `onLongPress` is set (or
+  the View is long-clickable): double-tap-and-hold calls it, then (View) `performLongClick()`. Each
+  element is long-clickable while `onLongPress` is set, at its centre. The element nodes stay
+  focusable on their own (`ExploreByTouchHelper` makes the View's so; Compose's are unmerged leaves),
+  so a clickable diagram does not swallow them: TalkBack still stops on each and reads the summary
+  once, on the view.
 
 ### Known differences and limits
 
@@ -354,5 +441,5 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
 - The words a screen reader hears (the summary, from the core's per-family `DiagramSummary`, the
   role descriptions, the failure text and the Zoom in and Zoom out action names) are English by
   default; a host sets its own with `MermaidConfiguration.strings` (`MermaidStrings`), here and on
-  iOS. Elements are clickable only while there is an `onTap`; an element with a `click` link is
-  described as a link.
+  iOS. Elements are clickable only while there is an `onTap`, and long-clickable only while there is
+  an `onLongPress`; an element with a `click` link is described as a link.

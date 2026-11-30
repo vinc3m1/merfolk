@@ -45,10 +45,14 @@ class ListScrollTest {
         scenario?.close()
     }
 
-    private fun launch(kind: ListActivity.Kind, gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM): ActivityScenario<ListActivity> =
+    private fun launch(
+        kind: ListActivity.Kind,
+        gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
+        presses: ListActivity.Presses = ListActivity.Presses.NONE,
+    ): ActivityScenario<ListActivity> =
         ActivityScenario.launch<ListActivity>(
             // As authored, so that the wide rows pan sideways.
-            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED, gestures),
+            ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AS_AUTHORED, gestures, presses),
         ).also { scenario = it }
 
     private fun <T> onMain(block: () -> T): T {
@@ -257,8 +261,11 @@ class ListScrollTest {
         return result
     }
 
-    private fun launchLazy(gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM): ActivityScenario<ListActivity> {
-        val s = launch(ListActivity.Kind.LazyColumn, gestures)
+    private fun launchLazy(
+        gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
+        presses: ListActivity.Presses = ListActivity.Presses.NONE,
+    ): ActivityScenario<ListActivity> {
+        val s = launch(ListActivity.Kind.LazyColumn, gestures, presses)
         compose.waitUntil(15_000) {
             runCatching { lazyScroll("row2", horizontal = true).second > 0f }.getOrDefault(false)
         }
@@ -320,5 +327,87 @@ class ListScrollTest {
         assertEquals("the list stays put", before, lazyPosition(s))
         assertTrue(lazyScroll("row2", horizontal = true).second > range * 2f)
         assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
+    }
+
+    // Long presses (view API design, section 3.1): once one has fired, the rest of the touch neither
+    // pans the diagram nor scrolls the list, and a context menu registered on the list opens.
+
+    /** Past the long-press timeout, with room for a busy emulator. */
+    private val longPressMs = android.view.ViewConfiguration.getLongPressTimeout() + 400L
+
+    private fun <T> read(s: ActivityScenario<ListActivity>, what: (ListActivity) -> T): T {
+        var result: T? = null
+        s.onActivity { result = what(it) }
+        @Suppress("UNCHECKED_CAST")
+        return result as T
+    }
+
+    @Test
+    fun recyclerViewALongPressThenADragNeitherPansNorScrollsTheList() {
+        val s = launch(ListActivity.Kind.RecyclerView, presses = ListActivity.Presses.HANDLERS)
+        val (list, row) = recyclerAndRow(s, "row2")
+        val offset = onMain { list.computeVerticalScrollOffset() }
+        val pan = onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } }
+        assertTrue("wider than the row", onMain { row.canScrollHorizontally(1) })
+        val c = centreOnScreen(row)
+        // Held, then dragged up and sideways: both would move something without the hold (below).
+        touch.holdThenDrag(c[0], c[1], dx = -300f, dy = -600f) { SystemClock.sleep(longPressMs) }
+        Thread.sleep(300)
+        assertTrue("long-pressed: ${read(s) { it.lastLongPress }}", read(s) { it.lastLongPress }?.startsWith("row2: ") == true)
+        assertEquals("the list stays still", offset, onMain { list.computeVerticalScrollOffset() })
+        assertEquals("the diagram stays", pan, onMain { row.diagramFit()!!.let { it.offsetX to it.offsetY } })
+        assertEquals("no tap", null, read(s) { it.lastTap ?: it.lastBackgroundTap })
+        // The same drag with no hold scrolls the list.
+        touch.swipe(c[0], c[1], c[0] - 300f, c[1] - 600f, hold = true)
+        Thread.sleep(300)
+        assertTrue("the list scrolled", onMain { list.computeVerticalScrollOffset() } - offset > 300)
+    }
+
+    @Test
+    fun recyclerViewAContextMenuRegisteredOnTheListOpensOnALongPress() {
+        val s = launch(ListActivity.Kind.RecyclerView, presses = ListActivity.Presses.MENU)
+        val (list, row) = recyclerAndRow(s, "row2")
+        val offset = onMain { list.computeVerticalScrollOffset() }
+        assertEquals(0, read(s) { it.contextMenus })
+        val c = centreOnScreen(row)
+        touch.holdThenDrag(c[0], c[1]) { SystemClock.sleep(longPressMs) }
+        waitFor("the list's context menu") { read(s) { it.contextMenus } == 1 }
+        // On screen, with the focus: the activity's window lost it.
+        waitFor("the menu has the focus") { read(s) { !it.hasWindowFocus() } }
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        waitFor("the menu closed") { read(s) { it.hasWindowFocus() } }
+        assertEquals(offset, onMain { list.computeVerticalScrollOffset() })
+        assertEquals("no tap", null, read(s) { it.lastTap })
+        // A quick tap is still a tap, and opens nothing.
+        val element = onMain { row.diagram!!.elements.first() }
+        val fit = onMain { row.diagramFit()!! }
+        val p = IntArray(2).also { a -> onMain { row.getLocationOnScreen(a) } }
+        val ex = p[0] + row.paddingLeft + fit.toViewX(element.bounds.left + element.bounds.width / 2)
+        val ey = p[1] + row.paddingTop + fit.toViewY(element.bounds.top + element.bounds.height / 2)
+        touch.tap(ex, ey)
+        waitFor("the tap") { read(s) { it.lastTap } == "row2: ${element.id}" }
+        assertEquals(1, read(s) { it.contextMenus })
+    }
+
+    @Test
+    fun lazyColumnALongPressThenADragNeitherPansNorScrollsTheList() {
+        val s = launchLazy(presses = ListActivity.Presses.HANDLERS)
+        val before = lazyPosition(s)
+        val pan = lazyScroll("row2", horizontal = true).first
+        assertTrue("wider than the row", lazyScroll("row2", horizontal = true).second > 0f)
+        val b = lazyRowBounds("row2")
+        touch.holdThenDrag(b.centerX(), b.centerY(), dx = -300f, dy = -600f) {
+            compose.mainClock.advanceTimeBy(longPressMs)
+            SystemClock.sleep(100)
+        }
+        compose.waitForIdle()
+        assertTrue("long-pressed: ${read(s) { it.lastLongPress }}", read(s) { it.lastLongPress }?.startsWith("row2: ") == true)
+        assertEquals("the list stays still", before, lazyPosition(s))
+        assertEquals("the diagram stays", pan, lazyScroll("row2", horizontal = true).first)
+        assertEquals("no tap", null, read(s) { it.lastTap ?: it.lastBackgroundTap })
+        // The same drag with no hold scrolls the list.
+        touch.swipe(b.centerX(), b.centerY(), b.centerX() - 300f, b.centerY() - 600f, hold = true)
+        compose.waitForIdle()
+        assertTrue("the list scrolled: $before -> ${lazyPosition(s)}", lazyPosition(s) != before)
     }
 }

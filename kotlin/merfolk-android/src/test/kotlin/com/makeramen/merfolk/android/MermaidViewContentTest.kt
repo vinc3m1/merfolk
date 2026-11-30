@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.SparseArray
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
@@ -20,7 +21,9 @@ import com.makeramen.merfolk.core.MermaidElementKind
 import com.makeramen.merfolk.core.MermaidFont
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidStrings
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidZoom
@@ -835,6 +838,340 @@ class MermaidViewContentTest {
             val before = view.diagramFit()!!.offsetX
             assertTrue("$gestures", view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
             assertTrue("$gestures", view.diagramFit()!!.offsetX < before)
+        }
+    }
+
+    // A tap on empty space and a long press (view API design, section 3.1).
+
+    /** A point of [view] on no element, at least [marginDp] from all of them (more than the tap tolerance). */
+    private fun emptySpot(view: MermaidView, d: MermaidDiagram, marginDp: Double = 20.0): Pair<Float, Float> {
+        val fit = view.diagramFit()!!
+        val density = view.resources.displayMetrics.density
+        for (y in 4 until view.height - view.paddingBottom step 8) {
+            for (x in 4 until view.width - view.paddingRight step 8) {
+                val dx = fit.toDiagramX(x - view.paddingLeft.toFloat())
+                val dy = fit.toDiagramY(y - view.paddingTop.toFloat())
+                if (d.hitTest(dx, dy, marginDp * density / fit.scale) == null) return x.toFloat() to y.toFloat()
+            }
+        }
+        throw AssertionError("no empty space in $d")
+    }
+
+    /** What the handlers and listeners of [view] heard, in order. */
+    private class Heard(view: MermaidView, clicks: Boolean = true, longClicks: Boolean = true) {
+        val all = ArrayList<String>()
+        val taps = ArrayList<MermaidTapEvent>()
+        val backgroundTaps = ArrayList<MermaidPressEvent>()
+        val longPresses = ArrayList<MermaidPressEvent>()
+
+        init {
+            view.onTap = { taps.add(it); all.add("tap ${it.id}") }
+            view.onBackgroundTap = { backgroundTaps.add(it); all.add("background") }
+            view.onLongPress = { longPresses.add(it); all.add("long press ${it.element?.id ?: "empty"}") }
+            if (clicks) view.setOnClickListener { all.add("click") }
+            if (longClicks) {
+                view.setOnLongClickListener {
+                    all.add("long click")
+                    true
+                }
+            }
+        }
+    }
+
+    /**
+     * One finger down at ([x], [y]) on [target] (the view, or a parent it is in, in that parent's
+     * pixels), held for [holdMs], then moved by ([dx], [dy]) in ten steps and lifted.
+     */
+    private fun hold(target: View, x: Float, y: Float, holdMs: Long, dx: Float = 0f, dy: Float = 0f) {
+        val t = SystemClock.uptimeMillis()
+        target.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0))
+        looper.idleFor(Duration.ofMillis(holdMs))
+        var time = t + holdMs
+        if (dx != 0f || dy != 0f) {
+            for (i in 1..10) {
+                looper.idleFor(Duration.ofMillis(10))
+                time += 10
+                target.dispatchTouchEvent(MotionEvent.obtain(t, time, MotionEvent.ACTION_MOVE, x + dx * i / 10, y + dy * i / 10, 0))
+            }
+        }
+        target.dispatchTouchEvent(MotionEvent.obtain(t, time + 10, MotionEvent.ACTION_UP, x + dx, y + dy, 0))
+        looper.idleFor(Duration.ofMillis(400))
+    }
+
+    private val longPressMs get() = ViewConfiguration.getLongPressTimeout() + 100L
+
+    @Test
+    fun aTapOnEmptySpaceCallsOnBackgroundTapAndTheClickListenerNotOnTap() {
+        val view = view()
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        val heard = Heard(view)
+        val (ex, ey) = emptySpot(view, d)
+        // It waits for the double-tap timeout, as onTap does.
+        press(view, ex, ey)
+        assertTrue("waits for a second tap: ${heard.all}", heard.all.isEmpty())
+        looper.idleFor(Duration.ofMillis(400))
+        assertEquals(listOf("background", "click"), heard.all)
+        val event = heard.backgroundTaps.single()
+        assertSame(d, event.diagram)
+        assertNull(event.element)
+        assertNull(event.viewBounds)
+        assertEquals(ex.toDouble(), event.x, 0.0)
+        assertEquals(ey.toDouble(), event.y, 0.0)
+        // A tap on an element: onTap, then the click listener too (it heard only these before).
+        heard.all.clear()
+        val (ax, ay) = centre(view, d.elements.first { it.id == "node:A" })
+        press(view, ax, ay)
+        looper.idleFor(Duration.ofMillis(400))
+        assertEquals(listOf("tap node:A", "click"), heard.all)
+        // Within the tolerance of an element is a tap on it, not on empty space.
+        heard.all.clear()
+        val a = view.diagramFit()!!.tapBounds(d.elements.first { it.id == "node:A" })
+        press(view, a.right.toFloat() + 6f, ay)
+        looper.idleFor(Duration.ofMillis(400))
+        assertEquals(listOf("tap node:A", "click"), heard.all)
+        // With no handler a tap on empty space still clicks.
+        heard.all.clear()
+        view.onBackgroundTap = null
+        press(view, ex, ey)
+        looper.idleFor(Duration.ofMillis(400))
+        assertEquals(listOf("click"), heard.all)
+    }
+
+    @Test
+    fun withDoubleTapOffATapOnEmptySpaceFiresAtOnce() {
+        val view = view()
+        view.zoom = MermaidZoom.INLINE.withDoubleTap(false)
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        val heard = Heard(view)
+        val (ex, ey) = emptySpot(view, d)
+        press(view, ex, ey)
+        assertEquals("at once", listOf("background", "click"), heard.all)
+        // And with no gestures, where there is no double tap either.
+        heard.all.clear()
+        view.zoom = MermaidZoom.FIXED
+        press(view, ex, ey)
+        assertEquals(listOf("background", "click"), heard.all)
+    }
+
+    @Test
+    fun aLongPressCallsOnLongPressThenTheLongClickListenerAndTheRestOfTheTouchDoesNothing() {
+        // A wide diagram, as authored, so a sideways drag would pan it, in a scroll view that a
+        // vertical drag would scroll.
+        val view = MermaidView(activity)
+        view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        val column = android.widget.LinearLayout(activity)
+        column.orientation = android.widget.LinearLayout.VERTICAL
+        column.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        column.addView(View(activity), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 4000))
+        val scroll = ScrollView(activity)
+        scroll.addView(column, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(scroll, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view.setSource(unique(wideChart))
+        val d = ready(view)
+        assertTrue("pans sideways", view.canScrollHorizontally(1))
+        val heard = Heard(view)
+        val b = d.elements.first { it.id == "node:B" }
+        val (bx, by) = centre(view, b)
+        val offset = view.diagramFit()!!.offsetX
+        // Held, then dragged up and sideways: no tap, no pan, and the scroll view stays put.
+        hold(scroll, bx, by, longPressMs, dx = -300f, dy = -300f)
+        assertEquals(listOf("long press node:B", "long click"), heard.all)
+        val event = heard.longPresses.single()
+        assertSame(d, event.diagram)
+        assertSame(b, event.element)
+        assertEquals(bx.toDouble(), event.x, 0.0)
+        assertEquals(by.toDouble(), event.y, 0.0)
+        assertEquals(view.diagramFit()!!.tapBounds(b, view.paddingLeft.toFloat(), view.paddingTop.toFloat()), event.viewBounds)
+        assertEquals("no pan", offset, view.diagramFit()!!.offsetX, 0f)
+        assertFalse(view.isTransformed)
+        assertEquals("the scroll view stays put", 0, scroll.scrollY)
+        // The same drag with no hold first scrolls the scroll view (at rest a vertical drag is its).
+        heard.all.clear()
+        hold(scroll, bx, by, 0L, dx = 0f, dy = -300f)
+        assertTrue("scrolled: ${scroll.scrollY}", scroll.scrollY > 100)
+        assertEquals(emptyList<String>(), heard.all)
+        scroll.scrollTo(0, 0)
+        idle()
+        // On empty space the event has no element; with no long-click listener, onLongPress's own haptic.
+        heard.all.clear()
+        view.setOnLongClickListener(null)
+        // (The wide chart's row of nodes fills the view's height: a tolerance of 0 leaves empty space.)
+        view.tapTolerance = 0f
+        val (ex, ey) = emptySpot(view, d, marginDp = 2.0)
+        hold(view, ex, ey, longPressMs)
+        assertEquals(listOf("long press empty"), heard.all)
+        assertNull(heard.longPresses.last().element)
+        assertNull(heard.longPresses.last().viewBounds)
+    }
+
+    @Test
+    fun withNothingListeningALongHoldIsATapAndALongClickListenerIsHeard() {
+        val view = view()
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        val heard = Heard(view, longClicks = false)
+        view.onLongPress = null
+        assertFalse(view.isLongClickable)
+        val (ax, ay) = centre(view, d.elements.first { it.id == "node:A" })
+        hold(view, ax, ay, longPressMs * 2)
+        assertEquals(listOf("tap node:A", "click"), heard.all)
+        // A long-click listener alone makes it a long press (setOnLongClickListener makes the view long-clickable).
+        heard.all.clear()
+        view.setOnLongClickListener {
+            heard.all.add("long click")
+            true
+        }
+        hold(view, ax, ay, longPressMs)
+        assertEquals(listOf("long click"), heard.all)
+        // And so does a context menu, registered on the view: the long press opens it.
+        heard.all.clear()
+        view.setOnLongClickListener(null)
+        view.isLongClickable = false
+        view.setOnCreateContextMenuListener { menu, _, _ ->
+            heard.all.add("context menu")
+            menu.add("Copy source")
+        }
+        assertTrue(view.isLongClickable)
+        hold(view, ax, ay, longPressMs)
+        assertEquals(listOf("context menu"), heard.all)
+        // Long-clickable off again: a long hold is a tap once more.
+        heard.all.clear()
+        view.isLongClickable = false
+        hold(view, ax, ay, longPressMs)
+        assertEquals(listOf("tap node:A", "click"), heard.all)
+    }
+
+    @Test
+    fun nothingFiresOnAPlaceholderOrAnErrorWithNoDiagram() {
+        val view = view()
+        val heard = Heard(view, clicks = false, longClicks = false)
+        view.setSource(unique("info\n"))
+        idleUntil("failed") { view.state is MermaidState.Failed && view.height > 0 }
+        press(view, 10f, 10f)
+        looper.idleFor(Duration.ofMillis(400))
+        hold(view, 10f, 10f, longPressMs)
+        assertEquals(emptyList<String>(), heard.all)
+        assertTrue(view.createAccessibilityNodeInfo().actionList.none { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK })
+        assertFalse(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+    }
+
+    /** The view's own node and its element nodes, as TalkBack gets them. */
+    private fun hostNode(view: MermaidView): AccessibilityNodeInfo = view.accessibilityNodeProvider!!.createAccessibilityNodeInfo(View.NO_ID)!!
+
+    private fun elementNodes(view: MermaidView): List<AccessibilityNodeInfo> {
+        val provider = view.accessibilityNodeProvider!!
+        return view.diagram!!.elements.indices.map { provider.createAccessibilityNodeInfo(it)!! }
+    }
+
+    private fun AccessibilityNodeInfo.has(action: Int): Boolean = actionList.any { it.id == action }
+
+    @Test
+    fun theViewsOwnNodeOffersAClickAndALongClickOnlyWhileSomethingListens() {
+        val view = view()
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        val host = hostNode(view)
+        assertFalse(host.has(AccessibilityNodeInfo.ACTION_CLICK))
+        assertFalse(host.has(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        assertTrue(elementNodes(view).none { it.has(AccessibilityNodeInfo.ACTION_LONG_CLICK) })
+        val heard = Heard(view, clicks = false, longClicks = false)
+        // A handler for taps on empty space: TalkBack's double tap on the view, labelled.
+        val withHandlers = hostNode(view)
+        val click = withHandlers.actionList.single { it.id == AccessibilityNodeInfo.ACTION_CLICK }
+        assertEquals("Open", click.label)
+        assertTrue(withHandlers.isClickable)
+        assertTrue(withHandlers.has(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        assertTrue(withHandlers.isLongClickable)
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        val tap = heard.backgroundTaps.single()
+        assertNull(tap.element)
+        assertEquals(view.width / 2.0, tap.x, 0.0)
+        assertEquals(view.height / 2.0, tap.y, 0.0)
+        // TalkBack's double-tap-and-hold, on the view and on an element (at its centre).
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+        assertNull(heard.longPresses.last().element)
+        val nodes = elementNodes(view)
+        assertTrue(nodes.all { it.has(AccessibilityNodeInfo.ACTION_LONG_CLICK) && it.isLongClickable })
+        val bIndex = d.elements.indexOfFirst { it.id == "node:B" }
+        assertTrue(view.accessibilityNodeProvider!!.performAction(bIndex, AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+        val onB = heard.longPresses.last()
+        assertEquals("node:B", onB.element?.id)
+        val bounds = onB.viewBounds!!
+        assertEquals((bounds.left + bounds.right) / 2.0, onB.x, 1e-9)
+        assertEquals(listOf("background", "long press empty", "long press node:B"), heard.all)
+        // Gone with the handlers.
+        view.onBackgroundTap = null
+        view.onLongPress = null
+        val none = hostNode(view)
+        assertFalse(none.has(AccessibilityNodeInfo.ACTION_CLICK))
+        assertFalse(none.has(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        assertTrue(elementNodes(view).none { it.has(AccessibilityNodeInfo.ACTION_LONG_CLICK) })
+        assertFalse(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+        // A click listener and a long-click listener alone: the view's node offers both (the elements no
+        // long click), and TalkBack's actions reach the listeners.
+        var clicks = 0
+        var longClicks = 0
+        view.setOnClickListener { clicks++ }
+        view.setOnLongClickListener {
+            longClicks++
+            true
+        }
+        val listeners = hostNode(view)
+        assertEquals("Open", listeners.actionList.single { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label)
+        assertTrue(listeners.has(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        assertTrue(elementNodes(view).none { it.has(AccessibilityNodeInfo.ACTION_LONG_CLICK) })
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+        assertEquals(1, clicks)
+        assertEquals(1, longClicks)
+    }
+
+    @Test
+    fun theActionsLabelIsTheHostsString() {
+        val strings = MermaidConfiguration.strings
+        MermaidConfiguration.strings = object : MermaidStrings() {
+            override val backgroundTapAction: String get() = "Show full screen"
+        }
+        try {
+            val view = view()
+            view.setSource(unique(goodA))
+            ready(view)
+            view.onBackgroundTap = {}
+            assertEquals("Show full screen", hostNode(view).actionList.single { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label)
+        } finally {
+            MermaidConfiguration.strings = strings
+        }
+    }
+
+    /**
+     * TalkBack's rule for what it stops on (`AccessibilityNodeInfoUtils.shouldFocusNode`): an
+     * actionable node (clickable, long-clickable, focusable or screen-reader-focusable) that has
+     * something to say, or one with text and no actionable ancestor. A clickable view could have
+     * swallowed its elements into one stop, reading them after the summary.
+     */
+    @Test
+    fun withTheViewClickableTalkBackStillStopsOnEveryElementAndReadsTheSummaryOnce() {
+        val view = view()
+        view.setSource(unique(goodA))
+        val d = ready(view)
+        view.onBackgroundTap = {}
+        view.onLongPress = {}
+        view.setOnClickListener {}
+        val host = hostNode(view)
+        assertTrue(host.isClickable && host.isLongClickable)
+        fun actionable(n: AccessibilityNodeInfo) = n.isClickable || n.isLongClickable || n.isFocusable || n.isScreenReaderFocusable
+        // The view stops once, for the summary.
+        assertTrue(actionable(host))
+        assertEquals(d.contentDescription, host.contentDescription.toString())
+        assertEquals(d.elements.size, host.childCount)
+        // Every element is a stop of its own, though its parent is clickable, and says only its own words.
+        val nodes = elementNodes(view)
+        for ((element, node) in d.elements.zip(nodes)) {
+            assertTrue("${element.id} is a stop of its own", actionable(node))
+            assertEquals(element.label, node.contentDescription.toString())
+            assertFalse(node.contentDescription.toString().contains(d.contentDescription))
         }
     }
 }

@@ -20,6 +20,7 @@ import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -45,6 +46,7 @@ import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
@@ -161,6 +163,48 @@ public class MermaidView @JvmOverloads constructor(
             if (clickable) accessibility.invalidateRoot()
         }
 
+    /**
+     * Called on the main thread when a tap hits no element (empty space, or farther than [tapTolerance]
+     * from every element) while a diagram is shown, or when a screen reader clicks the view itself
+     * (at its centre). The event has the diagram and no element. It waits for the double-tap timeout
+     * exactly when [onTap] does (with [MermaidZoom.doubleTap] on and the gestures zooming). Every tap
+     * on the diagram, on an element or not, then calls [performClick], so a click listener hears it.
+     *
+     * The view takes the touch from its start to decide whether it pans, as any clickable child does,
+     * so a list row's own listeners do not hear taps on the diagram: forward them, with
+     * `view.onBackgroundTap = { row.performClick() }` and `view.onLongPress = { row.performLongClick() }`.
+     */
+    public var onBackgroundTap: ((MermaidPressEvent) -> Unit)? = null
+        set(value) {
+            val changed = (field != null) != (value != null)
+            field = value
+            // The view itself is clickable through accessibility only while something listens.
+            if (changed) accessibility.invalidateRoot()
+        }
+
+    /**
+     * Called on the main thread when one finger stays down for the long-press timeout without passing
+     * the touch slop, on an element (the event's element) or on empty space (none), or when a screen
+     * reader long-clicks an element or the view. Then [performLongClick] runs: the long-click listener,
+     * or else a context menu registered on the view or a parent (`registerForContextMenu`, on this view
+     * or on the RecyclerView). The rest of that touch is neither a tap nor a pan, and the list around
+     * the view does not scroll.
+     *
+     * Long presses are detected only while this is set or the view is long-clickable (a long-click
+     * listener or a context menu makes it so); otherwise a long hold is a tap, as on any view. Never on
+     * a placeholder, or an error with no diagram: the view then handles touches as a plain `View`.
+     */
+    public var onLongPress: ((MermaidPressEvent) -> Unit)? = null
+        set(value) {
+            val changed = (field != null) != (value != null)
+            field = value
+            if (changed) {
+                updateLongPress()
+                // The view and its elements are long-clickable through accessibility only while something listens.
+                accessibility.invalidateRoot()
+            }
+        }
+
     /** Called on the main thread whenever [state] changes. */
     public var onStateChange: ((MermaidState) -> Unit)? = null
 
@@ -244,6 +288,9 @@ public class MermaidView @JvmOverloads constructor(
     private val transform = DiagramViewport()
     private val gestures = Gestures()
     private val tapDetector = GestureDetector(context, gestures).apply { setIsLongpressEnabled(false) }
+
+    /** False while View's constructor runs, before this view's own fields are set (it may call [setLongClickable]). */
+    private var constructed = false
     private val scaleDetector = ScaleGestureDetector(context, gestures)
     private val scroller = OverScroller(context)
     private var velocityTracker: VelocityTracker? = null
@@ -300,6 +347,27 @@ public class MermaidView @JvmOverloads constructor(
         updateDetectors()
         updateZoomActions()
         RenderPipeline.registerTrimCallbacks(context)
+        constructed = true
+        updateLongPress()
+    }
+
+    /**
+     * Also keeps the long-press detection in step: a long-click listener or a context menu (which make
+     * the view long-clickable) are heard on the diagram too.
+     */
+    override fun setLongClickable(longClickable: Boolean) {
+        super.setLongClickable(longClickable)
+        if (!constructed) return
+        updateLongPress()
+        accessibility.invalidateRoot()
+    }
+
+    /** True while a long press is listened for: [onLongPress], or a long-clickable view. */
+    private val listensForLongPress: Boolean get() = onLongPress != null || isLongClickable
+
+    /** The gesture detector reports a long press only while something listens for one. */
+    private fun updateLongPress() {
+        tapDetector.setIsLongpressEnabled(listensForLongPress)
     }
 
     /**
@@ -949,7 +1017,10 @@ public class MermaidView @JvmOverloads constructor(
             var focusY = 0f
         }
 
-        /** The content changed or went under the finger: what is left of the gesture does nothing. */
+        /**
+         * The content changed or went from under the finger, or the finger long-pressed: what is left
+         * of the gesture does nothing.
+         */
         data object Lost : Gesture()
 
         /** The finger this gesture follows, or none. */
@@ -1001,6 +1072,8 @@ public class MermaidView @JvmOverloads constructor(
             stopMotion()
             gesture = Gesture.Pending(event.getPointerId(0), event.x, event.y)
             velocityTracker?.clear()
+            // A view made long-clickable without setLongClickable (in XML) is heard too.
+            updateLongPress()
         }
         if (pans) {
             val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
@@ -1238,9 +1311,9 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     /**
-     * New content, or none, with a finger down: what is left of the gesture does nothing (it was on
-     * another diagram), the detectors forget it so no tap or zoom comes of it, and a stretched edge
-     * springs back. The next finger down starts afresh.
+     * New content, or none, with a finger down, or a long press: what is left of the gesture does
+     * nothing (it was on another diagram, or it was a long press), the detectors forget it so no tap or
+     * zoom comes of it, and a stretched edge springs back. The next finger down starts afresh.
      */
     private fun loseGesture() {
         if (gesture === Gesture.Idle || gesture === Gesture.Lost) return
@@ -1363,7 +1436,32 @@ public class MermaidView @JvmOverloads constructor(
 
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         if (scrollForAccessibility(action)) return true
+        if (pressForAccessibility(action)) return true
         return super.performAccessibilityAction(action, arguments)
+    }
+
+    /**
+     * A screen reader's click or long click on the view itself, while a diagram is shown and something
+     * listens: [onBackgroundTap] then [performClick], or [onLongPress] then [performLongClick], each at
+     * the view's centre with no element.
+     */
+    private fun pressForAccessibility(action: Int): Boolean {
+        val d = diagram ?: return false
+        when (action) {
+            AccessibilityNodeInfoCompat.ACTION_CLICK -> {
+                if (onBackgroundTap == null && !isClickable) return false
+                onBackgroundTap?.let { handler -> pressEvent(d, null)?.let(handler) }
+                performClick()
+                return true
+            }
+            AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> {
+                if (!listensForLongPress) return false
+                onLongPress?.let { handler -> pressEvent(d, null)?.let(handler) }
+                performLongClick()
+                return true
+            }
+        }
+        return false
     }
 
     /** Scroll actions page the diagram by most of the view, whatever the gestures: nothing is out of a screen reader's reach. */
@@ -1404,6 +1502,11 @@ public class MermaidView @JvmOverloads constructor(
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
             if (zoom.doubleTapZooms) tapAt(e.x, e.y)
             return true
+        }
+
+        override fun onLongPress(e: MotionEvent) {
+            // Where the finger went down; it has not passed the touch slop since.
+            longPressAt(e.x, e.y)
         }
 
         override fun onDoubleTap(e: MotionEvent): Boolean {
@@ -1455,12 +1558,43 @@ public class MermaidView @JvmOverloads constructor(
         }
     }
 
+    /** A single tap at view pixel ([x], [y]): on an element, [onTap]; elsewhere, [onBackgroundTap]; then [performClick]. */
     private fun tapAt(x: Float, y: Float) {
         if (tapSuppressed) return
         val d = diagram ?: return
-        val element = elementAt(d, x, y, tapTolerance) ?: return
-        fireTap(element, x, y)
+        val element = elementAt(d, x, y, tapTolerance)
+        if (element != null) fireTap(element, x, y) else onBackgroundTap?.let { handler -> pressEvent(d, null, x, y)?.let(handler) }
         performClick()
+    }
+
+    /**
+     * The finger stayed down at view pixel ([x], [y]) for the long-press timeout: [onLongPress], then
+     * [performLongClick] (the long-click listener, or a registered context menu). Only for one finger
+     * still inside the touch slop: a drag, a pinch or a double tap is that instead. The rest of the
+     * touch does nothing, and the scrolling parent is held back for it.
+     */
+    private fun longPressAt(x: Float, y: Float) {
+        if (gesture !is Gesture.Pending) return
+        val d = diagram ?: return
+        val handler = onLongPress
+        if (handler == null && !isLongClickable) return
+        parent?.requestDisallowInterceptTouchEvent(true)
+        loseGesture()
+        if (handler != null) pressEvent(d, elementAt(d, x, y, tapTolerance), x, y)?.let(handler)
+        // The listener's haptic comes with it; with none, onLongPress's own.
+        if (!performLongClick(x, y) && handler != null) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    /**
+     * A press at view pixel ([x], [y]) on [element], or on empty space (null); NaN for a screen reader's,
+     * at the element's centre, or the view's with none.
+     */
+    private fun pressEvent(d: MermaidDiagram, element: MermaidElement?, x: Float = Float.NaN, y: Float = Float.NaN): MermaidPressEvent? {
+        val fit = diagramFit() ?: return null
+        val bounds = element?.let { fit.tapBounds(it, paddingLeft.toFloat(), paddingTop.toFloat()) }
+        if (!x.isNaN() && !y.isNaN()) return MermaidPressEvent(d, element, x.toDouble(), y.toDouble(), bounds)
+        if (bounds == null) return MermaidPressEvent(d, null, width / 2.0, height / 2.0, null)
+        return MermaidPressEvent(d, element, (bounds.left + bounds.right) / 2.0, (bounds.top + bounds.bottom) / 2.0, bounds)
     }
 
     override fun performClick(): Boolean = super.performClick()
@@ -1547,6 +1681,18 @@ public class MermaidView @JvmOverloads constructor(
             if (v.canPanHorizontally(1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_RIGHT)
             if (v.canPanVertically(-1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_UP)
             if (v.canPanVertically(1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_DOWN)
+            // A tap on empty space and a long press, only while something listens: TalkBack's double tap
+            // and double-tap-and-hold on the view itself. The element nodes stay focusable on their own
+            // (ExploreByTouchHelper makes them so), so TalkBack still reaches each of them, and reads the
+            // summary once, here.
+            if (onBackgroundTap != null || isClickable) {
+                node.addAction(AccessibilityActionCompat(AccessibilityNodeInfoCompat.ACTION_CLICK, MermaidConfiguration.strings.backgroundTapAction))
+                node.isClickable = true
+            }
+            if (listensForLongPress) {
+                node.addAction(AccessibilityActionCompat.ACTION_LONG_CLICK)
+                node.isLongClickable = true
+            }
         }
 
         override fun onPopulateNodeForVirtualView(virtualViewId: Int, node: AccessibilityNodeInfoCompat) {
@@ -1567,6 +1713,11 @@ public class MermaidView @JvmOverloads constructor(
                 node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
                 node.isClickable = true
             }
+            // Long-clickable only with onLongPress: a long-click listener on the view is offered on the view's own node.
+            if (onLongPress != null) {
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK)
+                node.isLongClickable = true
+            }
             @Suppress("DEPRECATION")
             node.setBoundsInParent(boundsOf(element))
         }
@@ -1581,11 +1732,27 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || onTap == null) return false
-            val element = diagram?.elements?.getOrNull(virtualViewId) ?: return false
-            fireTap(element)
-            sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
-            return true
+            val d = diagram ?: return false
+            val element = d.elements.getOrNull(virtualViewId) ?: return false
+            when (action) {
+                AccessibilityNodeInfoCompat.ACTION_CLICK -> {
+                    if (onTap == null) return false
+                    fireTap(element)
+                    sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
+                    // As a tap on the element: the click listener hears it too.
+                    performClick()
+                    return true
+                }
+                AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> {
+                    val handler = onLongPress ?: return false
+                    // As a long press on the element, at its centre: then the long-click listener or a context menu.
+                    val event = pressEvent(d, element) ?: return false
+                    handler(event)
+                    performLongClick(event.x.toFloat(), event.y.toFloat())
+                    return true
+                }
+            }
+            return false
         }
 
         /**

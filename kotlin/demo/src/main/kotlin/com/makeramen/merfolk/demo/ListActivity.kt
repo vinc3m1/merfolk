@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.ContextMenu
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -49,12 +51,28 @@ import com.makeramen.merfolk.core.MermaidZoom
  * Thirty diagrams in one scrolling list, as MermaidView rows in a RecyclerView or Mermaid() items in a
  * LazyColumn: vertical drags scroll the list, horizontal drags pan a wide diagram, pinch zooms one.
  * Rows are laid out for their width unless the intent asks for them as authored (the pan tests do).
+ * The intent's [Presses] say what listens for taps on empty space and long presses (the press tests).
  */
 class ListActivity : ComponentActivity() {
     enum class Kind { RecyclerView, LazyColumn }
 
+    /**
+     * What listens for presses: nothing ([NONE], the default); `onBackgroundTap` and `onLongPress` on
+     * every row ([HANDLERS]); or, in the RecyclerView, a context menu registered on the list, with the
+     * rows' diagrams long-clickable ([MENU]).
+     */
+    enum class Presses { NONE, HANDLERS, MENU }
+
     /** The last tap, for tests. */
     var lastTap by mutableStateOf<String?>(null)
+
+    /** The last tap on a row's empty space (the row) and the last long press (`row: element`, or `row: empty`), for tests. */
+    var lastBackgroundTap by mutableStateOf<String?>(null)
+    var lastLongPress by mutableStateOf<String?>(null)
+
+    /** Context menus opened on the list, for tests (main thread). */
+    var contextMenus = 0
+        private set
 
     /** The RecyclerView, for tests (null in the LazyColumn variant). */
     var recycler: RecyclerView? = null
@@ -69,11 +87,14 @@ class ListActivity : ComponentActivity() {
     /** The rows' zoom: the default, or other gestures when the intent asks (the gesture tests do). */
     private var zoom = MermaidZoom.INLINE
 
+    private var presses = Presses.NONE
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
         adaptation = intent?.getStringExtra(EXTRA_ADAPTATION)?.let { id -> MainActivity.ADAPTATIONS.firstOrNull { it.id == id } } ?: MermaidAdaptation.ADAPTIVE
         intent?.getStringExtra(EXTRA_GESTURES)?.let { id -> GESTURES.firstOrNull { it.id == id } }?.let { zoom = zoom.withGestures(it) }
+        presses = intent?.getStringExtra(EXTRA_PRESSES)?.let { Presses.valueOf(it) } ?: Presses.NONE
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -91,7 +112,17 @@ class ListActivity : ComponentActivity() {
             insets
         }
         recycler = list
+        // A context menu for the whole list: a row's long press opens it, through the row's diagram.
+        if (presses == Presses.MENU) registerForContextMenu(list)
         setContentView(list)
+    }
+
+    override fun onCreateContextMenu(menu: ContextMenu, v: View, menuInfo: ContextMenu.ContextMenuInfo?) {
+        super.onCreateContextMenu(menu, v, menuInfo)
+        contextMenus++
+        menu.setHeaderTitle("Diagram")
+        menu.add(0, 1, 0, "Copy source")
+        menu.add(0, 2, 0, "Share")
     }
 
     private fun isNight(): Boolean =
@@ -116,6 +147,8 @@ class ListActivity : ComponentActivity() {
             val diagram = MermaidView(context)
             diagram.options = MermaidOptions(adaptation)
             diagram.zoom = zoom
+            // The list's context menu needs a long press on the diagram, which takes the row's touches.
+            if (presses == Presses.MENU) diagram.isLongClickable = true
             root.addView(diagram, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return Holder(root, title, diagram)
         }
@@ -125,6 +158,10 @@ class ListActivity : ComponentActivity() {
             holder.title.text = sample.title
             holder.diagram.tag = rowTag(sample.id)
             holder.diagram.onTap = { lastTap = "${sample.id}: ${it.id}" }
+            if (presses == Presses.HANDLERS) {
+                holder.diagram.onBackgroundTap = { lastBackgroundTap = sample.id }
+                holder.diagram.onLongPress = { lastLongPress = "${sample.id}: ${it.element?.id ?: "empty"}" }
+            }
             // A recycled row is new content (its sample's id): the previous row's diagram, zoom and
             // pan are gone at once, even while the new one renders or if it fails.
             holder.diagram.setSource(sample.source, contentId = sample.id)
@@ -152,6 +189,12 @@ class ListActivity : ComponentActivity() {
                                     options = MermaidOptions(adaptation),
                                     zoom = zoom,
                                     onTap = { lastTap = "${sample.id}: ${it.id}" },
+                                    onBackgroundTap = if (presses == Presses.HANDLERS) { _ -> lastBackgroundTap = sample.id } else null,
+                                    onLongPress = if (presses == Presses.HANDLERS) {
+                                        { lastLongPress = "${sample.id}: ${it.element?.id ?: "empty"}" }
+                                    } else {
+                                        null
+                                    },
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(rowTag(sample.id)),
                                 )
                             }
@@ -166,6 +209,7 @@ class ListActivity : ComponentActivity() {
         const val EXTRA_KIND = "kind"
         const val EXTRA_ADAPTATION = "adaptation"
         const val EXTRA_GESTURES = "gestures"
+        const val EXTRA_PRESSES = "presses"
         const val RECYCLER_TAG = "recycler"
         const val LAZY_TAG = "lazy"
 
@@ -178,9 +222,10 @@ class ListActivity : ComponentActivity() {
             kind: Kind,
             adaptation: MermaidAdaptation = MermaidAdaptation.ADAPTIVE,
             gestures: MermaidGestures = MermaidGestures.PAN_AND_ZOOM,
+            presses: Presses = Presses.NONE,
         ): Intent =
             Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.id)
-                .putExtra(EXTRA_GESTURES, gestures.id)
+                .putExtra(EXTRA_GESTURES, gestures.id).putExtra(EXTRA_PRESSES, presses.name)
 
         private fun dp(context: Context, value: Float): Int =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()

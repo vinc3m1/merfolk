@@ -19,10 +19,18 @@ import com.makeramen.merfolk.android.DiagramViewport
  * every move it consumes, inside the same dispatch, so the release is posted to run after it: the
  * list takes the drag from the next move. Inside a Compose list this changes nothing: no View parent
  * takes drags there, and the diagram's edge hands the drag on by nested scroll. On with [pans] (the
- * gestures pan). [viewport] gives the diagram's viewport now; [key] is what it reads that can change
- * (the viewport state).
+ * gestures pan). Once [longPressed] says the touch turned into a long press, its rest is the diagram's:
+ * the parents stay held back. [viewport] gives the diagram's viewport now; [key] is what it reads that
+ * can change (the viewport state).
  */
-internal fun Modifier.shareDragsWithViewParent(view: View, key: Any?, pans: Boolean, pinches: Boolean, viewport: () -> DiagramViewport): Modifier =
+internal fun Modifier.shareDragsWithViewParent(
+    view: View,
+    key: Any?,
+    pans: Boolean,
+    pinches: Boolean,
+    longPressed: () -> Boolean,
+    viewport: () -> DiagramViewport,
+): Modifier =
     if (!pans) {
         this
     } else {
@@ -41,6 +49,12 @@ internal fun Modifier.shareDragsWithViewParent(view: View, key: Any?, pans: Bool
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val pressed = event.changes.count { it.pressed }
                     if (pressed == 0) break
+                    if (longPressed()) {
+                        // The long press holds the parents back itself; nothing lets them go.
+                        held = true
+                        owner = DiagramViewport.Drag.HORIZONTAL
+                        continue
+                    }
                     if (pressed >= 2 && pinches) {
                         // A pinch is the diagram's, and so is the finger left after it.
                         if (!held) hold()

@@ -1538,6 +1538,18 @@ public final class com/makeramen/merfolk/core/MermaidOptions {
 	public static synthetic fun withNow$default (Lcom/makeramen/merfolk/core/MermaidOptions;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/MermaidOptions;
 }
 
+public final class com/makeramen/merfolk/core/MermaidPressEvent {
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidDiagram;Lcom/makeramen/merfolk/core/MermaidElement;DDLcom/makeramen/merfolk/core/MermaidBounds;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public final fun getElement ()Lcom/makeramen/merfolk/core/MermaidElement;
+	public final fun getViewBounds ()Lcom/makeramen/merfolk/core/MermaidBounds;
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/MermaidRenderException : java/lang/Exception {
 	public fun <init> (Lcom/makeramen/merfolk/core/MermaidFailure;)V
 	public final fun getFailure ()Lcom/makeramen/merfolk/core/MermaidFailure;
@@ -1585,6 +1597,7 @@ public final class com/makeramen/merfolk/core/MermaidState$Ready : com/makeramen
 public class com/makeramen/merfolk/core/MermaidStrings {
 	public fun <init> ()V
 	public fun failure (Lcom/makeramen/merfolk/core/MermaidFailure;)Ljava/lang/String;
+	public fun getBackgroundTapAction ()Ljava/lang/String;
 	public fun getZoomIn ()Ljava/lang/String;
 	public fun getZoomOut ()Ljava/lang/String;
 	public fun roleDescription (Lcom/makeramen/merfolk/core/MermaidElement;)Ljava/lang/String;

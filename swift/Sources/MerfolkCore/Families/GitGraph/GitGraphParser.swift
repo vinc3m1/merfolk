@@ -114,9 +114,6 @@ final class GitGraphParser {
     private var title = ""
     private var accTitle = ""
     private var accDescr = ""
-    private var titleSet = false
-    private var accTitleSet = false
-    private var accDescrSet = false
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
@@ -470,13 +467,10 @@ final class GitGraphParser {
             return true
         case GitTok.title:
             title = GitGraphText.title(s.value)
-            titleSet = true
         case GitTok.accTitle:
             accTitle = GitGraphText.accTitle(s.value)
-            accTitleSet = true
         case GitTok.accDescr:
             accDescr = GitGraphText.accDescr(s.value)
-            accDescrSet = true
         case GitTok.commit:
             return commit(s)
         case GitTok.branch:
@@ -702,9 +696,9 @@ final class GitGraphParser {
         }
         return GitGraphModel(
             direction, list, branches, currentBranch, head?.id, config: config,
-            accTitle: accTitleSet && !accTitle.isEmpty ? accTitle : nil,
-            accDescr: accDescrSet && !accDescr.isEmpty ? accDescr : nil,
-            title: titleSet && !title.isEmpty ? title : nil,
+            accTitle: accTitle.isEmpty ? nil : accTitle,
+            accDescr: accDescr.isEmpty ? nil : accDescr,
+            title: title.isEmpty ? nil : title,
             frontmatterTitle: reader?.title,
             themeVariables: reader?.themeVariables() ?? []
         )

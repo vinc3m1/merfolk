@@ -75,9 +75,6 @@ internal class GitGraphParser(private val ctx: ParseContext) {
     private var title = ""
     private var accTitle = ""
     private var accDescr = ""
-    private var titleSet = false
-    private var accTitleSet = false
-    private var accDescrSet = false
 
     fun parse(): ParseResult {
         val section = GitGraphConfigSection()
@@ -419,18 +416,9 @@ internal class GitGraphParser(private val ctx: ParseContext) {
     private fun apply(s: Stmt): Boolean {
         when (s.kind) {
             HEADER -> return true
-            GitTok.TITLE -> {
-                title = GitGraphText.title(s.value)
-                titleSet = true
-            }
-            GitTok.ACC_TITLE -> {
-                accTitle = GitGraphText.accTitle(s.value)
-                accTitleSet = true
-            }
-            GitTok.ACC_DESCR -> {
-                accDescr = GitGraphText.accDescr(s.value)
-                accDescrSet = true
-            }
+            GitTok.TITLE -> title = GitGraphText.title(s.value)
+            GitTok.ACC_TITLE -> accTitle = GitGraphText.accTitle(s.value)
+            GitTok.ACC_DESCR -> accDescr = GitGraphText.accDescr(s.value)
             GitTok.COMMIT -> return commit(s)
             GitTok.BRANCH -> return branch(s)
             GitTok.MERGE -> return merge(s)
@@ -622,9 +610,9 @@ internal class GitGraphParser(private val ctx: ParseContext) {
         }
         return GitGraphModel(
             direction, list, branches, currentBranch, head?.id, config,
-            if (accTitleSet && accTitle.isNotEmpty()) accTitle else null,
-            if (accDescrSet && accDescr.isNotEmpty()) accDescr else null,
-            if (titleSet && title.isNotEmpty()) title else null,
+            accTitle.ifEmpty { null },
+            accDescr.ifEmpty { null },
+            title.ifEmpty { null },
             reader?.title,
             reader?.themeVariables() ?: emptyList(),
         )

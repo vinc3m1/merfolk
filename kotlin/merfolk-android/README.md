@@ -79,6 +79,64 @@ read in the options' time zone (`timeZoneId`, an IANA id such as `Europe/Berlin`
 device's zone when the view renders; `options.withNow(now, timeZone)` takes a `java.util.TimeZone`),
 and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](../../docs/design/2026-11-22-gantt-charts.md).
 
+## In a list of the other toolkit
+
+Either view works in the other toolkit's list. Both setups below are what the demo's tests run
+(`AndroidViewInLazyColumnTest`, `ComposeViewInRecyclerViewTest`): rows as tall as their diagrams,
+also when a diagram arrives while its row is off screen; a streamed diagram growing its row; a reused
+row never showing another message's diagram; and drags, pinches and zoomed pans shared with the
+list as in a list of the view's own toolkit.
+
+**`MermaidView` in a Compose `LazyColumn`**, through `AndroidView`. Make the view in `factory`, bind
+the message in `update` with its id as the content id, and clear it in `onReset`. With `onReset`
+the list reuses a view for the next item (without it, every item makes a new one); `clear()` drops
+the last message's diagram, zoom and render before `update` binds the next.
+
+```kotlin
+LazyColumn {
+    items(messages, key = { it.id }) { message ->
+        AndroidView(
+            factory = { context -> MermaidView(context) },
+            modifier = Modifier.fillMaxWidth(),
+            onReset = { view -> view.clear() },
+            update = { view -> view.setSource(message.text, message.done, contentId = message.id) },
+        )
+    }
+}
+```
+
+A diagram can arrive while the list has measured its item ahead of time and not placed it yet (a
+prefetch). The AndroidView's layout is then pending, and a plain `requestLayout()` stops there,
+while Compose measures an AndroidView again only when a request reaches its own container; so
+`MermaidView` sends the request on past it, and the item is placed at the diagram's height.
+
+**`Mermaid()` in a `RecyclerView`**, with `ComposeView` rows. Set the composition strategy in
+`onCreateViewHolder` (this one is Compose's default; it keeps a row's composition while the list
+keeps the row, pooled ones included), and the content in `onBindViewHolder` with the message's id
+as the content id. For a streamed message, `notifyItemChanged(position, payload)`: with a payload
+the list binds the same row again in place, without the change animation's cross-fade.
+
+```kotlin
+override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+    val row = ComposeView(parent.context)
+    row.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+    row.layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+    return Holder(row)
+}
+
+override fun onBindViewHolder(holder: Holder, position: Int) {
+    val message = messages[position]
+    holder.row.setContent {
+        Mermaid(message.text, Modifier.fillMaxWidth(), isComplete = message.done, contentId = message.id)
+    }
+}
+```
+
+A View list takes a drag as soon as it passes the touch slop, before Compose sees that move, and
+Compose holds its View parents back only once it has used a move. So `Mermaid()` holds them back
+itself while the diagram can pan, as `MermaidView` does (Gestures, below): a zoomed diagram pans to
+its edge, then the list scrolls.
+
 ## Pan and zoom
 
 Decided 2026-11-21. Written for both Android views, and as the spec for the iOS views
@@ -237,7 +295,10 @@ only with `PAN_AND_ZOOM` and `doubleTap`.
   - Anything else, including every vertical drag at the base zoom: the parent list scrolls.
   - A list intercepts once a drag passes the same touch slop, so while the diagram can pan at all
     the View asks its parent not to intercept on touch down, and lets go as soon as the drag turns
-    out to be the parent's (the list then starts one move later). Compose needs nothing extra.
+    out to be the parent's (the list then starts one move later). Compose does the same with the
+    View parents of its composition (a `ComposeView` row of a `RecyclerView`, a `ViewPager`), also
+    at a vertical drag's edge; since Compose holds them back again after each move it uses, the
+    release is posted to run after that move. In a `LazyColumn` there is no View parent to hold.
 - **Fling** after a drag the view owned, within the pan bounds; an edge hit absorbs into the edge effect.
 - **Pinch** (two fingers): zooms about the point between the fingers, and pans as they move together.
   Zooming starts with the first move, however close the fingers are (the View measures the span

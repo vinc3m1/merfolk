@@ -44,9 +44,9 @@ Three things are cheaper now than after 1.0:
 | SwiftUI `MermaidView` in `List` / `LazyVStack` | tested (`RowHeightTests`, demo UI test) | tested (`ContentIdentityTests`) | tested (demo UI test); pinch in a `List` untested | lost unless the host keeps a `MermaidViewportState` per message |
 | `MermaidUIView` in `UICollectionView` | tested (demo) | tested | tested (demo UI test) | host can keep `viewportSnapshot` per message |
 | `MermaidUIView` in `UITableView` | only the recipe in `docs/ios.md`; **checked by hand: wide rows go blank, the recipe makes the table jump** (section 1.2) | checked by hand: pass | checked by hand: sideways pan fails | as above |
-| Compose `Mermaid()` in a `ComposeView` row of a `RecyclerView` (old hosts new) | untested | untested | untested | untested |
+| Compose `Mermaid()` in a `ComposeView` row of a `RecyclerView` (old hosts new) | tested (`ComposeViewInRecyclerViewTest`, 2026-11-30): pass | tested: pass | tested; **a zoomed vertical drag went to the list**, fixed 2026-11-30 (section 1.2) | untested |
 | SwiftUI `MermaidView` in `UIHostingConfiguration` cells (old hosts new) | **checked by hand: pass** (section 1.2) | checked by hand: pass | checked by hand: pass | **lost, even with a state per message** |
-| Android `MermaidView` via `AndroidView` in `LazyColumn` (new hosts old) | **checked by hand: 53 of 242 rows wrong**, left at the placeholder's height (section 1.2) | checked by hand: pass with `onReset = { it.clear() }`; not in the docs | checked by hand: pass | reset |
+| Android `MermaidView` via `AndroidView` in `LazyColumn` (new hosts old) | **checked by hand: 53 of 242 rows wrong**, left at the placeholder's height; fixed and tested (`AndroidViewInLazyColumnTest`) 2026-11-30 (section 1.2) | tested: pass with `onReset = { it.clear() }`, now in kotlin/merfolk-android/README.md | tested: pass | reset |
 
 The fourth hybrid, `MermaidUIView` in a SwiftUI `List` through `UIViewRepresentable`, is what SwiftUI `MermaidView` already is.
 
@@ -118,6 +118,22 @@ From the code, setup B is predicted:
 - zoom resets on a new content id.
 
 All three are unconfirmed.
+
+**Measured and fixed (2026-11-30).** Both hosts are now demo tests on the Pixel 10 Pro emulator, `AndroidViewInLazyColumnTest` (A) and `ComposeViewInRecyclerViewTest` (B), with the checks above but the taps (they wait for section 3's `onBackgroundTap` and `onLongPress`) and the zoom after reuse. Run B's first attempt never laid out a row because the test polled the main thread alone: the compose rule drives every composition's frame clock, the `ComposeView` rows' too, and it moves only while the test waits through the rule. Results, before and after the two fixes below:
+
+| Check | A: `MermaidView` in `AndroidView` items of a `LazyColumn` | B: `Mermaid()` in `ComposeView` rows of a `RecyclerView` |
+|---|---|---|
+| Row height, including diagrams drawn while off screen | **fail**: 52 of 242 row checks wrong (8 rows), worst by 2,724 px; **fixed**: 253 checks, 0 wrong, 16 rows drawn off screen and checked on screen | pass: 308 checks, 0 wrong (2 rows drawn off screen; the rule's clock lets few renders land while the test is not waiting) |
+| Row grows as a streamed diagram grows | pass (435 → 699 → 1,230 → 1,761 px, each equal to its diagram) | pass (the same) |
+| Reused row never shows the previous diagram | pass: 300 frames, 0 wrong; 30 views, 87 resets | pass: 217 samples of every row's semantics (1,190 elements), 0 wrong; 31 holders, 120 binds |
+| Vertical swipe scrolls the list | pass (591 of 600 px; diagram still) | pass (591 px; 540 px on the wide diagram) |
+| Sideways swipe pans the wide diagram | pass (570 px; list 0) | pass (591 px; list 0) |
+| Pinch zooms, list still | pass (1.00 → 1.98; list 0) | pass (1.00 → 1.96; list 0) |
+| Zoomed in: vertical pan, then the list | pass: the diagram pans to its edge (601 px), the list takes 1,184 px of the same swipe | **fail**: the diagram stays (592 of 1,183 px), the list scrolls 1,181 px; **fixed**: the diagram pans to its edge (592 → 1,184 of 1,184 px), the list takes 547 px of the same swipe and 540 px of the next |
+
+A's cause is confirmed as predicted, logged at the moment each diagram lands: the AndroidView (`ViewFactoryHolder`) had been measured at the estimate (978 px) but not laid out (still 435 px, from its last item) and had a layout pending; its container (`AndroidViewsHandler`) had none, because it clears its own flag. `MermaidView.requestLayout()` stopped at the holder, nothing measured the item again, and the next event was a layout at 978 px. The fix (`fc8f2e13e`): when the size `MermaidView` asks for changes and the ancestors with a pending layout end below a view with none, the request is sent on from the top of them; in a plain view tree they reach the window and nothing more is sent. A Robolectric test with a container that keeps no flag, as `AndroidViewsHandler` does, fails without it (`RowHeightTest`).
+
+B's prediction is confirmed: a View list takes a drag at the touch slop, before Compose sees that move, and Compose holds its View parents back only after it has used a move. The fix (`73b1a69da`): `Mermaid()` holds them back from touch down while the diagram can pan, and lets go when the drag is the list's or a vertical one reaches the diagram's edge, as `MermaidView` does; the release is posted, because Compose holds them back again after each move it uses. kotlin/merfolk-android/README.md now shows what a host writes for A and B.
 
 ### 1.3 Other list problems found
 
@@ -448,3 +464,4 @@ The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, record
 - 2026-11-29T06:40-08:00: the three iOS fixes landed; the owner's decisions recorded in decision record 0010.
 - 2026-11-30T00:30-08:00: the iOS hosting checks of section 1.2 (row heights, streaming, reuse, scrolling, panning and pinching in hosts A, B and C) are now demo UI tests, `MerfolkDemoHostUITests`; table host B follows docs/ios.md's current recipe.
 - 2026-11-30T02:25-08:00: host C also needs `host.view.invalidateIntrinsicContentSize()` each time `rootView` is set. The hosting view reports the new content's size at once but tells Auto Layout only at its next layout, after the table has measured the cell, so a reused cell was measured at the previous row's height and sized again on screen; in about one run in three, the UI test's flings to the bottom then came to rest short of the last row. Now in docs/ios.md.
+- 2026-11-30T04:20-08:00: the Android hosting checks of section 1.2 are demo tests for both hosts, `AndroidViewInLazyColumnTest` (A) and `ComposeViewInRecyclerViewTest` (B), measured on the Pixel 10 Pro emulator. A's wrong row heights: the cause confirmed (the request stopped at an AndroidView measured but not laid out) and fixed in `MermaidView`, 0 of 253 row checks wrong. B: everything passes but the predicted one, a zoomed vertical drag scrolled the `RecyclerView`; fixed in `Mermaid()`. What a host writes for each is in kotlin/merfolk-android/README.md.

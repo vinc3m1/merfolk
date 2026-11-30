@@ -628,7 +628,7 @@ No rule that looks only at the proposal tells a frame's 200 points from a stack'
 
 The attempt (the rule, its tests and the history-based variant) is not on main.
 
-**Decided (2026-11-30T01:20-08:00): opt in, with a height the host states.** Today's sizing stays the default, because the default must not break `List` rows, the main use. Two opt-ins cap the view, and neither reads the proposal to guess who sent it:
+**Decided (2026-11-30T00:54-08:00): opt in, with a height the host states.** Today's sizing stays the default, because the default must not break `List` rows, the main use. Two opt-ins cap the view, and neither reads the proposal to guess who sent it:
 
 ```swift
 // MerfolkSwiftUI
@@ -805,4 +805,4 @@ Each step lands in this order: Kotlin commit, then Swift commit. Each commit inc
 - 2026-11-29T23:39-08:00: accepted; the five open questions settled on their recommendations (the owner may reopen any).
 - 2026-11-30T00:11-08:00: step 1 landed. Two changes to the plan: `MermaidStrings` moves in step 2, not step 1, because Kotlin's `roleDescription(element)` takes a `MermaidElement`, which moves then; and Swift's `MermaidOptions(adaptation:now:timeZone:)` takes `timeZone: TimeZone? = nil`, so the `Date` form, like the core's, reads the device's zone when the view renders unless given one.
 - 2026-11-30T00:55-08:00: section 3.4: building step 6 showed that the rule as written breaks `List` rows whose diagrams arrive while hidden, and that a stack offers the view only its share; step 6 is on hold for a decision.
-- 2026-11-30T01:20-08:00: section 3.4 decided: today's SwiftUI sizing stays the default; `.mermaidMaxHeight(_:)` caps the view, and the contain fit fills a finite proposal. Step 6 becomes that modifier.
+- 2026-11-30T00:54-08:00: section 3.4 decided: today's SwiftUI sizing stays the default; `.mermaidMaxHeight(_:)` caps the view, and the contain fit fills a finite proposal. Step 6 becomes that modifier.

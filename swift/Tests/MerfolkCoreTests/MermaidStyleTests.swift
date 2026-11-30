@@ -98,7 +98,7 @@ struct MermaidStyleTests {
 
     @Test func theZoomPresetsAreAndroids() {
         #expect(MermaidZoom.inline == MermaidZoom())
-        #expect(MermaidZoom() == MermaidZoom(fit: .readable, minTextSize: 11, gestures: .panAndZoom, doubleTap: true, maxScale: 4))
+        #expect(MermaidZoom() == MermaidZoom(fit: .readable, minTextSize: 11, gestures: .panAndZoom, pan: .oneFinger, doubleTap: true, maxScale: 4))
         #expect(MermaidZoom.fixed == MermaidZoom(fit: .width, gestures: .none, doubleTap: false))
         #expect(MermaidZoom.viewer == MermaidZoom(fit: .contain))
         #expect(MermaidZoom.viewer.gestures == .panAndZoom && MermaidZoom.viewer.doubleTap)
@@ -114,6 +114,11 @@ struct MermaidStyleTests {
         zoom.gestures = .panAndZoom
         zoom.doubleTap = false
         #expect(zoom != .inline)
+        zoom = .inline
+        zoom.pan = .twoFingers
+        #expect(zoom != .inline && zoom.hashValue != MermaidZoom.inline.hashValue)
+        // Every preset pans with one finger.
+        #expect([MermaidZoom.inline, .fixed, .viewer].allSatisfy { $0.pan == .oneFinger })
     }
 
     @Test func theGesturesAndWhatEachLetsTheViewsDo() {
@@ -140,6 +145,18 @@ struct MermaidStyleTests {
         #expect(!other.doubleTapZooms)
         #expect(pan.pans && !pan.zooms && !pan.doubleTapZooms)
         #expect(!MermaidZoom.fixed.pans && !MermaidZoom.fixed.zooms && !MermaidZoom.fixed.doubleTapZooms)
+        // The two-finger pan: only where something pans, and no narrowing either way.
+        #expect([MermaidPan.oneFinger, .twoFingers].map(\.id) == ["oneFinger", "twoFingers"])
+        #expect(MermaidPan.twoFingers.description == "twoFingers")
+        var two = inline
+        two.pan = .twoFingers
+        #expect(two.twoFingerPan && two.zooms && two.doubleTapZooms && !inline.twoFingerPan)
+        two.gestures = .pan
+        #expect(two.twoFingerPan)
+        two.gestures = .none
+        #expect(!two.twoFingerPan)
+        two.gestures = .panAndZoom
+        #expect(!two.returnsToFit(from: inline) && !inline.returnsToFit(from: two))
     }
 
     @Test func optionsHoldTheClockAsPlainValues() {

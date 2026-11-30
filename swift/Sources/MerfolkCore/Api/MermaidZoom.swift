@@ -61,6 +61,31 @@ public struct MermaidGestures: Hashable, Sendable, CustomStringConvertible {
     public static let panAndZoom = MermaidGestures("panAndZoom")
 }
 
+/// How many fingers pan a diagram in its view. Taps, long presses and VoiceOver's scrolling are the
+/// same with either. Ignored with ``MermaidGestures/none``.
+///
+/// An open value, not an enum: a `switch` over it keeps a `default` branch. Hosts use the constants;
+/// equal by ``id``.
+public struct MermaidPan: Hashable, Sendable, CustomStringConvertible {
+    /// The choice's name: `oneFinger` or `twoFingers`.
+    public let id: String
+
+    private init(_ id: String) {
+        self.id = id
+    }
+
+    public var description: String { id }
+
+    /// One finger pans: a sideways drag on a diagram wider than the view, and an up or down drag on a
+    /// zoomed one until its edge, are the diagram's; other drags go to the enclosing list. The default.
+    public static let oneFinger = MermaidPan("oneFinger")
+
+    /// Two fingers pan, and pinch with `.panAndZoom`; every one-finger drag goes to the enclosing list,
+    /// whatever its direction, as with a map in a scrolling page. A list may already have taken the
+    /// drag when the second finger lands a moment after the first.
+    public static let twoFingers = MermaidPan("twoFingers")
+}
+
 /// Pan and zoom for a Mermaid view: the one gesture value every view takes (`MermaidUIView.zoom`,
 /// SwiftUI's `.mermaidZoom(_:)`). Zoom and pan are a view transform: they never re-measure, re-lay out
 /// or rebuild the scene (native architecture doc, section 9).
@@ -74,6 +99,8 @@ public struct MermaidGestures: Hashable, Sendable, CustomStringConvertible {
 ///   (Dynamic Type scales it with the labels). 11 by default.
 /// - `gestures`: which touches move the diagram: `.panAndZoom` (the default), `.pan` (no zoom, but a
 ///   diagram larger than the view still pans) or `.none`.
+/// - `pan`: how many fingers pan: `.oneFinger` (the default), or `.twoFingers`, with which a
+///   one-finger drag always goes to the enclosing list. Ignored with `.none`.
 /// - `doubleTap`: with `.panAndZoom`, whether a double tap zooms: it steps through the zoom stops, and
 ///   a single tap waits for the double tap to fail. False, or any other `gestures`: no double-tap zoom,
 ///   and taps fire at once.
@@ -85,16 +112,18 @@ public struct MermaidZoom: Hashable, Sendable {
     public var fit: MermaidFit
     public var minTextSize: Double
     public var gestures: MermaidGestures
+    public var pan: MermaidPan
     public var doubleTap: Bool
     public var maxScale: Double
 
     public init(
         fit: MermaidFit = .readable, minTextSize: Double = MermaidZoom.defaultMinTextSize, gestures: MermaidGestures = .panAndZoom,
-        doubleTap: Bool = true, maxScale: Double = MermaidZoom.defaultMaxScale
+        pan: MermaidPan = .oneFinger, doubleTap: Bool = true, maxScale: Double = MermaidZoom.defaultMaxScale
     ) {
         self.fit = fit
         self.minTextSize = minTextSize
         self.gestures = gestures
+        self.pan = pan
         self.doubleTap = doubleTap
         self.maxScale = maxScale
     }
@@ -104,6 +133,10 @@ public struct MermaidZoom: Hashable, Sendable {
 
     /// True with `.panAndZoom`: pinch, a zoom from code and the zoom actions zoom. For the views.
     package var zooms: Bool { gestures == .panAndZoom }
+
+    /// True when only two fingers pan (`pans` and `.twoFingers`): every one-finger drag is the
+    /// enclosing list's. For the views.
+    package var twoFingerPan: Bool { pans && pan == .twoFingers }
 
     /// True when a double tap zooms (`zooms` and `doubleTap`), so a single tap waits for it to fail. For the views.
     package var doubleTapZooms: Bool { zooms && doubleTap }
@@ -123,16 +156,16 @@ public struct MermaidZoom: Hashable, Sendable {
     /// diagram in a full-screen viewer still reads as a diagram.
     public static let containMaxScale: Double = 2
 
-    /// For a diagram in a list row or a message: the readable fit, pan and zoom, double tap on. Equals
-    /// `MermaidZoom()`, the views' default.
+    /// For a diagram in a list row or a message: the readable fit, pan and zoom with one finger, double
+    /// tap on. Equals `MermaidZoom()`, the views' default.
     public static let inline = MermaidZoom()
 
     /// A picture: the whole diagram scaled down to fit the width, with no gestures, so the list always
     /// scrolls and taps fire at once.
     public static let fixed = MermaidZoom(fit: .width, gestures: .none, doubleTap: false)
 
-    /// For a diagram on a screen of its own (a full-screen viewer): the `.contain` fit, pan and zoom,
-    /// double tap on.
+    /// For a diagram on a screen of its own (a full-screen viewer): the `.contain` fit, pan and zoom
+    /// with one finger, double tap on.
     public static let viewer = MermaidZoom(fit: .contain)
 
     /// How far `gestures` reach: 0 for none, 1 to pan, 2 to pan and zoom.

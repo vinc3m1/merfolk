@@ -551,6 +551,47 @@ struct MermaidUIViewTests {
         #expect(view.scrollView.pinchGestureRecognizer?.isEnabled == true)
     }
 
+    @Test func withTheTwoFingerPanOnlyTwoTouchesPanAndEveryOneFingerDragIsTheLists() async throws {
+        // XCUITest has no two-finger drag, so the demo's UI tests cannot drive this; these are the
+        // recognizer settings and the rule that decides whether the scroll view's pan begins.
+        var zoom = MermaidZoom.inline
+        zoom.pan = .twoFingers
+        let (view, window) = try await wideView(zoom, "two fingers")
+        defer { window.isHidden = true }
+        let s = try #require(view.scrollView as? DiagramScrollView)
+        #expect(s.panGestureRecognizer.minimumNumberOfTouches == 2)
+        #expect(s.isScrollEnabled && s.pinchGestureRecognizer?.isEnabled == true, "two fingers pan and pinch")
+        // At rest a vertical drag is the list's either way, and so, with two fingers, is a sideways
+        // one-finger drag on a wide diagram; a two-finger drag is the diagram's whichever way it goes.
+        let up = CGPoint(x: 0, y: -40)
+        let sideways = CGPoint(x: -40, y: 2)
+        #expect(s.panBegins(up, touches: 2) && s.panBegins(sideways, touches: 2))
+        #expect(!s.panBegins(up, touches: 1))
+        // No touches (a trackpad or a mouse wheel on iPad): the one-finger rules.
+        #expect(s.panBegins(sideways, touches: 0) && !s.panBegins(up, touches: 0))
+        // Taps, the double tap and VoiceOver's scrolling are as with one finger.
+        let (tap, doubleTap) = view.tapRecognizers
+        #expect(tap.isEnabled && doubleTap.isEnabled)
+        #expect(view.accessibilityScroll(.left))
+        #expect((view.viewport?.visibleBounds.left ?? 0) > 0)
+        // Pan only: two fingers still pan, and nothing pinches.
+        view.zoom.gestures = .pan
+        #expect(s.panGestureRecognizer.minimumNumberOfTouches == 2 && s.isScrollEnabled)
+        #expect(s.pinchGestureRecognizer.map { !$0.isEnabled } ?? true)
+        // No gestures ignore it: nothing pans.
+        view.zoom.gestures = .none
+        #expect(!s.isScrollEnabled && s.panGestureRecognizer.minimumNumberOfTouches == 1)
+        // Back to one finger: one touch pans again, and two touches follow the one-finger rules.
+        view.zoom = .inline
+        #expect(s.panGestureRecognizer.minimumNumberOfTouches == 1 && s.isScrollEnabled)
+        #expect(!s.panBegins(up, touches: 2) && s.panBegins(sideways, touches: 1))
+        // A new pan is no narrowing: a zoom stays.
+        view.zoom(to: 2, animated: false)
+        view.zoom.pan = .twoFingers
+        #expect(view.isTransformed && abs(view.scale - 2) < 0.001)
+        #expect(s.panGestureRecognizer.minimumNumberOfTouches == 2)
+    }
+
     @Test func withDoubleTapOffTheTapDoesNotWaitForTheDoubleTap() async throws {
         let (view, window) = try await wideView(.inline, "double tap")
         defer { window.isHidden = true }

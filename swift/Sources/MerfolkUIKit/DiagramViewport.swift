@@ -33,11 +33,29 @@ final class DiagramScrollView: UIScrollView {
         return canScrollHorizontally
     }
 
+    /// With the two-finger pan (``MermaidZoom/pan``), the pan recognizer needs two touches
+    /// (`minimumNumberOfTouches`), so a one-finger drag never begins it and goes to the enclosing list.
+    var twoFingerPan = false {
+        didSet {
+            let touches = twoFingerPan ? 2 : 1
+            if panGestureRecognizer.minimumNumberOfTouches != touches { panGestureRecognizer.minimumNumberOfTouches = touches }
+        }
+    }
+
+    /// Whether the pan recognizer begins for a pan of `touches` touches that has moved by
+    /// `translation`: with the two-finger pan a two-finger drag is the diagram's whichever way it goes;
+    /// otherwise ``takesDrag(_:)`` decides, as for scrolling with no touches (a trackpad or a mouse
+    /// wheel on iPad, which `minimumNumberOfTouches` may not hold back).
+    func panBegins(_ translation: CGPoint, touches: Int) -> Bool {
+        if twoFingerPan && touches >= 2 { return true }
+        return takesDrag(translation)
+    }
+
     override func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
         if recognizer === panGestureRecognizer {
             var t = panGestureRecognizer.translation(in: self)
             if t == .zero { t = panGestureRecognizer.velocity(in: self) }
-            if !takesDrag(t) { return false }
+            if !panBegins(t, touches: panGestureRecognizer.numberOfTouches) { return false }
         }
         return super.gestureRecognizerShouldBegin(recognizer)
     }
@@ -226,6 +244,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// The recognizers for the owner's gestures (``MermaidZoom/gestures``, ``MermaidZoom/doubleTap``):
     /// - Pan unless `.none`. With scrolling off the scroll view's pan never begins, so a drag goes to
     ///   the enclosing list; VoiceOver's scrolling and focus still move the content offset.
+    /// - With the two-finger pan, the pan recognizer needs two touches, so every one-finger drag goes to
+    ///   the enclosing list, and a two-finger drag pans whichever way it goes.
     /// - Pinch only with `.panAndZoom`. Equal zoom bounds stop the zoom, but the recognizer could still
     ///   begin and claim a two-finger touch, so it is turned off as well. The scroll view makes it
     ///   only once its zoom bounds differ, so this runs again after every change of them.
@@ -234,6 +254,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     private func applyGestures() {
         let zoom = owner.zoom
         if scrollView.isScrollEnabled != zoom.pans { scrollView.isScrollEnabled = zoom.pans }
+        if scrollView.twoFingerPan != zoom.twoFingerPan { scrollView.twoFingerPan = zoom.twoFingerPan }
         if let pinch = scrollView.pinchGestureRecognizer, pinch.isEnabled != zoom.zooms { pinch.isEnabled = zoom.zooms }
         if doubleTap.isEnabled != zoom.doubleTapZooms { doubleTap.isEnabled = zoom.doubleTapZooms }
     }

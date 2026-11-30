@@ -9,6 +9,7 @@
 - **Revised**: 2026-11-30T01:00-08:00 (the values a view gives back have Android's names and live in `MerfolkCore`: `MermaidViewport`'s `visibleRect`, `minimumScale` and `maximumScale` are `visibleBounds`, `minScale` and `maxScale`, `Double`s; `MermaidViewportSnapshot`'s `center` is `centerX` and `centerY`, and its `Codable` keys are `scale`, `centerX`, `centerY`; see the view API design)
 - **Revised**: 2026-11-30T04:06-08:00 (the snapshot API is no longer provisional: Android's `MermaidView` and Compose state take and give the same snapshot, with the same rules; see step 5 of the view API design)
 - **Revised**: 2026-11-30T04:15-08:00 (one gesture value: `MermaidUIView.fit`, `minimumTextSize`, `isZoomEnabled` and `maximumScale` are `MermaidUIView.zoom`, a `MermaidZoom`, and SwiftUI's two modifiers are `.mermaidZoom(_:)`; new `gestures` (`.pan` keeps the pan with no zoom, `.none` turns scrolling off) and `doubleTap`; see the view API design, section 2)
+- **Revised**: 2026-11-30T06:31-08:00 (the two-finger pan: `zoom.pan = .twoFingers` makes the scroll view's pan recognizer need two touches, so one finger always scrolls the list; see the view API design, section 2, and "Two fingers" in docs/ios.md)
 - **Builds on**: [native architecture](2026-11-16-native-architecture.md), section 8 (host view API, "Sizing") and section 9 (zoom is a view transform, never a re-layout)
 
 **The rules are in one place:** the "Pan and zoom" section of [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.
@@ -22,6 +23,7 @@ Both platforms take one `MermaidZoom` (in merfolk-core and `MerfolkCore`): `Merm
 | `fit` (`READABLE`, `WIDTH`, `CONTAIN`) | `fit` (`.readable`, `.width`, `.contain`) | readable |
 | `minTextSize` (sp) | `minTextSize` (pt) | 11 |
 | `gestures` (`PAN_AND_ZOOM`, `PAN`, `NONE`) | `gestures` (`.panAndZoom`, `.pan`, `.none`) | pan and zoom |
+| `pan` (`ONE_FINGER`, `TWO_FINGERS`) | `pan` (`.oneFinger`, `.twoFingers`) | one finger |
 | `doubleTap` | `doubleTap` | on |
 | `maxScale` | `maxScale` | 4 |
 

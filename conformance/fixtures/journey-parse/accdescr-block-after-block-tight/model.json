@@ -1,0 +1,93 @@
+{
+  "model": {
+    "accDescr": "Two",
+    "actors": [
+      "Me"
+    ],
+    "sections": [
+      "S"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Task",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 64,
+          "endColumn": 14,
+          "endLine": 4,
+          "start": 53,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "score": "5",
+        "section": "S"
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 24,
+        "endColumn": 17,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 24,
+        "startColumn": 17,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

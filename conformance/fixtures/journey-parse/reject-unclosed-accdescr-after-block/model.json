@@ -1,0 +1,59 @@
+{
+  "model": {
+    "accDescr": "b",
+    "actors": [],
+    "sections": [],
+    "tasks": [],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 19,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 30,
+        "endColumn": 23,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 13,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 30,
+        "endColumn": 23,
+        "endLine": 2,
+        "start": 30,
+        "startColumn": 23,
+        "startLine": 2
+      }
+    }
+  ]
+}

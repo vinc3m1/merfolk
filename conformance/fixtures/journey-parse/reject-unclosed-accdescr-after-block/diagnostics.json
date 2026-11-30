@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "An accessibility description is not closed with '}'",
+      "range": {
+        "end": 30,
+        "endColumn": 23,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "An accessibility description is not closed with '}'",
+      "range": {
+        "end": 30,
+        "endColumn": 23,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

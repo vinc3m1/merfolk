@@ -1,0 +1,12 @@
+{
+  "description": "Two closed multi-line accDescr blocks with nothing between them, then a section: Mermaid takes both (the last one wins).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

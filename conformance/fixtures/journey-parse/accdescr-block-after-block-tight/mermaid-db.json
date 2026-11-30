@@ -1,0 +1,20 @@
+{
+  "accDescr": "Two",
+  "actors": [
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "S"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "S",
+      "task": "Task"
+    }
+  ]
+}

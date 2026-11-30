@@ -184,6 +184,12 @@ public final class MermaidUIView: UIView {
         set { loop.limits = newValue }
     }
 
+    /// Holds a render where it waits for the main actor, for tests (``MermaidRenderLoop/heldAtHop``).
+    var renderHeldAtHop: (@MainActor (RenderHop) async -> Void)? {
+        get { loop.heldAtHop }
+        set { loop.heldAtHop = newValue }
+    }
+
     /// Times this view drew a diagram. For tests.
     package var drawCount: Int { renderer.drawCount }
 

@@ -38,16 +38,10 @@ final class XyChartParser {
     private var accTitle: String?
     private var accDescr: String?
     private var orientation: XyChartOrientation?
-    private var xKind = XyChartAxisKind.band
     private var xTitle = ""
-    private var xCategories: [String] = []
-    private var xMin = 0.0
-    private var xMax = 0.0
+    private var xData = XAxisData.unset
     private var yTitle = ""
-    private var yMin = Double.infinity
-    private var yMax = -Double.infinity
-    private var hasSetXAxis = false
-    private var hasSetYAxis = false
+    private var yRange = YRange.unset
     private var plots: [XyChartPlot] = []
     private var dataPoints = 0
 
@@ -84,8 +78,18 @@ final class XyChartParser {
             i = after
         }
         if ctx.rejected { return ctx.result(nil) }
-        let xAxis = XyChartAxis(xKind, xTitle, xCategories, xKind == .linear ? xMin : 0.0, xKind == .linear ? xMax : 0.0)
-        let yAxis = XyChartAxis(.linear, yTitle, [], yMin, yMax)
+        let xAxis: XyChartAxis
+        switch xData {
+        case .unset: xAxis = XyChartAxis(.band, xTitle, [], 0.0, 0.0)
+        case .band(let categories): xAxis = XyChartAxis(.band, xTitle, categories, 0.0, 0.0)
+        case .linear(let min, let max): xAxis = XyChartAxis(.linear, xTitle, [], min, max)
+        }
+        let yAxis: XyChartAxis
+        switch yRange {
+        case .unset: yAxis = XyChartAxis(.linear, yTitle, [], Double.infinity, -Double.infinity)
+        case .grown(let min, let max): yAxis = XyChartAxis(.linear, yTitle, [], min, max)
+        case .pinned(let min, let max): yAxis = XyChartAxis(.linear, yTitle, [], min, max)
+        }
         let fmTitle = reader?.title
         return ctx.result(
             .xyChart(
@@ -301,19 +305,13 @@ final class XyChartParser {
         // The axis data's action runs first, then the title's (an x-axis without one gets "").
         if x {
             if let categories {
-                xKind = .band
-                xCategories = categories
-                hasSetXAxis = true
+                xData = .band(categories)
             } else if range {
-                setXAxisRange(lo, hi)
+                xData = .linear(lo, hi)
             }
             if axisTitle != nil || categories != nil || range { xTitle = axisTitle ?? "" }
         } else {
-            if range {
-                yMin = lo
-                yMax = hi
-                hasSetYAxis = true
-            }
+            if range { yRange = .pinned(lo, hi) }
             yTitle = axisTitle ?? ""
         }
         span(i, k, .setting)
@@ -386,41 +384,55 @@ final class XyChartParser {
 
     // MARK: The database
 
-    private func setXAxisRange(_ min: Double, _ max: Double) {
-        xKind = .linear
-        xCategories = []
-        xMin = min
-        xMax = max
-        hasSetXAxis = true
+    /// `xyChartData.xAxis` with `hasSetXAxis`: Mermaid's default until an x-axis statement or the first
+    /// series sets it, then a band axis's categories or a linear axis's range.
+    private enum XAxisData {
+        /// Nothing has set it: Mermaid's default, a band axis with no categories.
+        case unset
+        case band([String])
+        case linear(Double, Double)
+    }
+
+    /// `xyChartData.yAxis`'s range with `hasSetYAxis` (the y-axis is always linear).
+    private enum YRange {
+        /// No series and no range yet: Mermaid's default, from +Infinity to -Infinity.
+        case unset
+        /// Grown to hold each series so far: the next one grows it further.
+        case grown(Double, Double)
+        /// Written by a y-axis statement: series no longer change it.
+        case pinned(Double, Double)
     }
 
     /// transformDataWithoutCategory: the series' `[x, value]` pairs, setting the axes as Mermaid does.
     private func transform(_ input: [Double]) -> [XyChartDatum] {
         var data = input
-        if !hasSetXAxis {
-            let prevMin = xKind == .linear ? xMin : Double.infinity
-            let prevMax = xKind == .linear ? xMax : -Double.infinity
-            setXAxisRange(Js.min(prevMin, 1.0), Js.max(prevMax, Double(data.count)))
-        }
-        if xKind == .band && data.count > xCategories.count { data = Array(data[0..<xCategories.count]) }
-        if !hasSetYAxis {
+        // The default band axis has no range, so Mermaid's min(Infinity, 1) and max(-Infinity, length)
+        // make the first series' linear axis run from 1 to its length.
+        if case .unset = xData { xData = .linear(1.0, Double(data.count)) }
+        let x = xData
+        if case .band(let categories) = x, data.count > categories.count { data = Array(data[0..<categories.count]) }
+        let y = yRange
+        if case .pinned = y {} else {
             var lo = Double.infinity
             var hi = -Double.infinity
             for v in data {
                 lo = Js.min(lo, v)
                 hi = Js.max(hi, v)
             }
-            yMin = Js.min(yMin, lo)
-            yMax = Js.max(yMax, hi)
+            if case .grown(let min, let max) = y { yRange = .grown(Js.min(min, lo), Js.max(max, hi)) } else { yRange = .grown(lo, hi) }
         }
         var out: [XyChartDatum] = []
-        if xKind == .band {
-            for c in xCategories.indices { out.append(XyChartDatum(xCategories[c], c < data.count ? data[c] : nil)) }
-        } else if data.count == 1 {
-            out.append(XyChartDatum(JsNumber.string(xMin), data[0]))
-        } else {
-            let step = (xMax - xMin) / Double(data.count - 1)
-            for index in data.indices { out.append(XyChartDatum(JsNumber.string(xMin + Double(index) * step), data[index])) }
+        switch x {
+        case .band(let categories):
+            for c in categories.indices { out.append(XyChartDatum(categories[c], c < data.count ? data[c] : nil)) }
+        case .linear(let min, let max):
+            if data.count == 1 {
+                out.append(XyChartDatum(JsNumber.string(min), data[0]))
+            } else {
+                let step = (max - min) / Double(data.count - 1)
+                for index in data.indices { out.append(XyChartDatum(JsNumber.string(min + Double(index) * step), data[index])) }
+            }
+        case .unset: break
         }
         return out
     }

@@ -39,16 +39,10 @@ internal class XyChartParser(private val ctx: ParseContext) {
     private var accTitle: String? = null
     private var accDescr: String? = null
     private var orientation: XyChartOrientation? = null
-    private var xKind = XyChartAxisKind.BAND
     private var xTitle = ""
-    private var xCategories: List<String> = emptyList()
-    private var xMin = 0.0
-    private var xMax = 0.0
+    private var xData: XAxisData = XAxisData.Unset
     private var yTitle = ""
-    private var yMin = Double.POSITIVE_INFINITY
-    private var yMax = Double.NEGATIVE_INFINITY
-    private var hasSetXAxis = false
-    private var hasSetYAxis = false
+    private var yRange: YRange = YRange.Unset
     private val plots = ArrayList<XyChartPlot>()
     private var dataPoints = 0
 
@@ -79,8 +73,16 @@ internal class XyChartParser(private val ctx: ParseContext) {
             i = after
         }
         if (ctx.rejected) return ctx.result(null)
-        val xAxis = XyChartAxis(xKind, xTitle, xCategories, if (xKind == XyChartAxisKind.LINEAR) xMin else 0.0, if (xKind == XyChartAxisKind.LINEAR) xMax else 0.0)
-        val yAxis = XyChartAxis(XyChartAxisKind.LINEAR, yTitle, emptyList(), yMin, yMax)
+        val xAxis = when (val x = xData) {
+            XAxisData.Unset -> XyChartAxis(XyChartAxisKind.BAND, xTitle, emptyList(), 0.0, 0.0)
+            is XAxisData.Band -> XyChartAxis(XyChartAxisKind.BAND, xTitle, x.categories, 0.0, 0.0)
+            is XAxisData.Linear -> XyChartAxis(XyChartAxisKind.LINEAR, xTitle, emptyList(), x.min, x.max)
+        }
+        val yAxis = when (val y = yRange) {
+            YRange.Unset -> XyChartAxis(XyChartAxisKind.LINEAR, yTitle, emptyList(), Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+            is YRange.Grown -> XyChartAxis(XyChartAxisKind.LINEAR, yTitle, emptyList(), y.min, y.max)
+            is YRange.Pinned -> XyChartAxis(XyChartAxisKind.LINEAR, yTitle, emptyList(), y.min, y.max)
+        }
         val fmTitle = reader?.title
         return ctx.result(
             XyChartModel(
@@ -285,19 +287,13 @@ internal class XyChartParser(private val ctx: ParseContext) {
         // The axis data's action runs first, then the title's (an x-axis without one gets "").
         if (x) {
             if (categories != null) {
-                xKind = XyChartAxisKind.BAND
-                xCategories = categories
-                hasSetXAxis = true
+                xData = XAxisData.Band(categories)
             } else if (range) {
-                setXAxisRange(lo, hi)
+                xData = XAxisData.Linear(lo, hi)
             }
             if (axisTitle != null || categories != null || range) xTitle = axisTitle ?: ""
         } else {
-            if (range) {
-                yMin = lo
-                yMax = hi
-                hasSetYAxis = true
-            }
+            if (range) yRange = YRange.Pinned(lo, hi)
             yTitle = axisTitle ?: ""
         }
         span(i, k, StatementKind.SETTING)
@@ -363,41 +359,59 @@ internal class XyChartParser(private val ctx: ParseContext) {
 
     // ---- The database ----
 
-    private fun setXAxisRange(min: Double, max: Double) {
-        xKind = XyChartAxisKind.LINEAR
-        xCategories = emptyList()
-        xMin = min
-        xMax = max
-        hasSetXAxis = true
+    /**
+     * `xyChartData.xAxis` with `hasSetXAxis`: Mermaid's default until an x-axis statement or the first
+     * series sets it, then a band axis's categories or a linear axis's range.
+     */
+    private sealed interface XAxisData {
+        /** Nothing has set it: Mermaid's default, a band axis with no categories. */
+        object Unset : XAxisData
+
+        class Band(val categories: List<String>) : XAxisData
+
+        class Linear(val min: Double, val max: Double) : XAxisData
+    }
+
+    /** `xyChartData.yAxis`'s range with `hasSetYAxis` (the y-axis is always linear). */
+    private sealed interface YRange {
+        /** No series and no range yet: Mermaid's default, from +Infinity to -Infinity. */
+        object Unset : YRange
+
+        /** Grown to hold each series so far: the next one grows it further. */
+        class Grown(val min: Double, val max: Double) : YRange
+
+        /** Written by a y-axis statement: series no longer change it. */
+        class Pinned(val min: Double, val max: Double) : YRange
     }
 
     /** transformDataWithoutCategory: the series' `[x, value]` pairs, setting the axes as Mermaid does. */
     private fun transform(input: List<Double>): List<XyChartDatum> {
         var data = input
-        if (!hasSetXAxis) {
-            val prevMin = if (xKind == XyChartAxisKind.LINEAR) xMin else Double.POSITIVE_INFINITY
-            val prevMax = if (xKind == XyChartAxisKind.LINEAR) xMax else Double.NEGATIVE_INFINITY
-            setXAxisRange(Js.min(prevMin, 1.0), Js.max(prevMax, data.size.toDouble()))
-        }
-        if (xKind == XyChartAxisKind.BAND && data.size > xCategories.size) data = data.subList(0, xCategories.size)
-        if (!hasSetYAxis) {
+        // The default band axis has no range, so Mermaid's min(Infinity, 1) and max(-Infinity, length)
+        // make the first series' linear axis run from 1 to its length.
+        if (xData is XAxisData.Unset) xData = XAxisData.Linear(1.0, data.size.toDouble())
+        val x = xData
+        if (x is XAxisData.Band && data.size > x.categories.size) data = data.subList(0, x.categories.size)
+        val y = yRange
+        if (y !is YRange.Pinned) {
             var lo = Double.POSITIVE_INFINITY
             var hi = Double.NEGATIVE_INFINITY
             for (v in data) {
                 lo = Js.min(lo, v)
                 hi = Js.max(hi, v)
             }
-            yMin = Js.min(yMin, lo)
-            yMax = Js.max(yMax, hi)
+            yRange = if (y is YRange.Grown) YRange.Grown(Js.min(y.min, lo), Js.max(y.max, hi)) else YRange.Grown(lo, hi)
         }
         val out = ArrayList<XyChartDatum>()
-        if (xKind == XyChartAxisKind.BAND) {
-            for (c in xCategories.indices) out.add(XyChartDatum(xCategories[c], if (c < data.size) data[c] else null))
-        } else if (data.size == 1) {
-            out.add(XyChartDatum(JsNumber.string(xMin), data[0]))
-        } else {
-            val step = (xMax - xMin) / (data.size - 1).toDouble()
-            for (index in data.indices) out.add(XyChartDatum(JsNumber.string(xMin + index.toDouble() * step), data[index]))
+        when (x) {
+            is XAxisData.Band -> for (c in x.categories.indices) out.add(XyChartDatum(x.categories[c], if (c < data.size) data[c] else null))
+            is XAxisData.Linear -> if (data.size == 1) {
+                out.add(XyChartDatum(JsNumber.string(x.min), data[0]))
+            } else {
+                val step = (x.max - x.min) / (data.size - 1).toDouble()
+                for (index in data.indices) out.add(XyChartDatum(JsNumber.string(x.min + index.toDouble() * step), data[index]))
+            }
+            XAxisData.Unset -> {}
         }
         return out
     }

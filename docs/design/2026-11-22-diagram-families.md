@@ -21,6 +21,7 @@ How sequence, state, class and ER diagrams plug into merfolk, so the four famili
 - **Revised**: 2026-11-28T03:15-08:00 (one family registry: the shared lists are gone. Each family is a `DiagramFamily` descriptor (`<Family>Family.kt` and `.swift`, the flowchart's in `FlowchartFamily`) and `Families.ALL` (Swift `Families.all`) lists them; `SUPPORTED` and `CODES` are the descriptor's `supported` and `codes`, and its code block is reserved there. The checklist for a new family is conformance/README.md's "Adding a diagram family", which the registry tests enforce)
 - **Revised**: 2026-11-28T04:00-08:00 (each family's files in its own folder in both cores, the conformance hooks too; the table below names them)
 - **Revised**: 2026-11-22T16:50-08:00 (round 7 merged one branch at a time: kanban and requirement, then C4, then the performance hardening, twenty-one families in all; family codes past packet take `MFx760` (kanban), `MFx780` (requirement) and `MFx800` (C4); the failed-state source is an `info` diagram, which merfolk still does not draw)
+- **Revised**: 2026-11-30T01:00-08:00 (a family that turns a diagram says so in `canFlip` and keeps the turn with FlipPolicy, step 3 of "Landing a family")
 
 ## What a source goes through
 
@@ -52,7 +53,7 @@ The stubs' signatures are what `Families` and the runners call: keep them. The f
 
 1. Model and parser in the family's files; `parse` takes a `ParseContext` and returns `context.result(model)`.
 2. `scene` (with the theme, measurer, `Control`, viewport, policy and prior decision, as `Merfolk.scene` has them) and `estimate`.
-3. `withDirection` for a family with a `direction`; the model's `direction` returns it (null for sequence).
+3. `withDirection` for a family with a `direction`; the model's `direction` returns it (null for sequence). A family whose scene turns a diagram to fit says which in `canFlip`, and keeps the turn across renders with `FlipPolicy` (revised 2026-11-30T01:00-08:00).
 4. Set `SUPPORTED = true` (Swift `supported = true`; since 2026-11-28 the descriptor's `supported`, true unless the family overrides it). From then on the runners compare the strict model with Mermaid's database instead of counting the fixture as `unsupported-family`.
 5. `<Family>Conformance`: write the model's `model.json` object (its `type` first) and compare it with `mermaid-db.json` in `compareDb`; `elementIds` in the scene's element order.
 6. Run both regenerators: markers that go are agreement; a `pendingReason` that changes is a fixture that now stops somewhere else. The family is done when no marker is left in its folder (or each remaining difference is a `mermaidException`).

@@ -6,6 +6,7 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 - **Status**: built in Kotlin and Swift; every class fixture passes in both, with no decimal difference between them.
 - **Revised**: 2026-11-22T05:36-08:00 (which text keeps Pele's line heights; self-relations: labels side by side and loops spread by a marker's height, unlike Pele)
 - **Revised**: 2026-11-22T08:45-08:00 (visual audit against Mermaid 12.2.0: dashed and dotted lines 2 on, 2 off as the neo look draws them; compartment dividers as wide as the outline; see docs/research/2026-11-22-visual-audit.md)
+- **Revised**: 2026-11-30T01:00-08:00 (phone fit: an earlier turn is kept or undone by the shared rule, FlipPolicy (the phone-fit design, "Hysteresis and streaming"), where it was ignored outside streaming)
 
 ## Result
 
@@ -48,7 +49,7 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 
 **Colours**: each class takes a palette slot in declaration order, `bkgColorArray[k]` and `borderColorArray[k]`, as Mermaid 12.2.0's redux-color does for class boxes. Neo-lite's palette has no tokens for namespaces and notes, so they use the closest it has: a namespace is `mainBkg` with an `edgeLabelBackground` outline (Mermaid's `clusterBkg` #F9F9FB and `clusterBorder` #BDBCCC), a note palette slot 7 (yellow, whose border is Mermaid's `noteBorderColor` #FACC15). Adding Mermaid's `noteBkgColor`, `noteBorderColor`, `clusterBkg` and `clusterBorder` to the palettes would draw them exactly; it touches the shared theme and both renderers' palettes, so it is left for the families together.
 
-**Phone fit** follows Pele's class renderer under `LayoutPolicy.ADAPTIVE`, with the viewport's readable width as Pele's `maxWidth`: a left-to-right or right-to-left diagram that does not fit is drawn top-down when the width is under Pele's 640 breakpoint and that is narrower (`flipDirection`, held while streaming), a crossed namespace gives up its title room when that is narrower (`compactSpacing`), and disconnected parts move into rows (`wrapParts`, a new report name).
+**Phone fit** follows Pele's class renderer under `LayoutPolicy.ADAPTIVE`, with the viewport's readable width as Pele's `maxWidth`: a left-to-right or right-to-left diagram that does not fit is drawn top-down when the width is under Pele's 640 breakpoint and that is narrower (`flipDirection`; after a turn it stays or turns back by the shared rule, `FlipPolicy`, the breakpoint barring only a new turn, and holds while streaming), a crossed namespace gives up its title room when that is narrower (`compactSpacing`), and disconnected parts move into rows (`wrapParts`, a new report name).
 
 **Reading order**: namespaces first, then classes, notes and interfaces by rows along the flow, then relations.
 

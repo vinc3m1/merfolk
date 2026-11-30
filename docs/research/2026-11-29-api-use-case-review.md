@@ -446,3 +446,4 @@ The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, record
 
 - 2026-11-29T04:58-08:00: written.
 - 2026-11-29T06:40-08:00: the three iOS fixes landed; the owner's decisions recorded in decision record 0010.
+- 2026-11-30T00:30-08:00: the iOS hosting checks of section 1.2 (row heights, streaming, reuse, scrolling, panning and pinching in hosts A, B and C) are now demo UI tests, `MerfolkDemoHostUITests`; table host B follows docs/ios.md's current recipe.

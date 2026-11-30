@@ -12,7 +12,11 @@ struct DemoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            DemoScreen(model: model)
+            if HostSettings.isOn {
+                HostScreen(model: model)
+            } else {
+                DemoScreen(model: model)
+            }
         }
     }
 }
@@ -20,7 +24,8 @@ struct DemoApp: App {
 /// Launch arguments, for UI tests and screenshots: `-variant uikit|swiftui`, `-dark YES|NO`,
 /// `-sample <id>` (show one sample only; `stream` shows none but the streaming one),
 /// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart),
-/// `-screen list` (the long list of 30 diagrams instead of the samples), `-adaptation asAuthored`
+/// `-screen list` (the long list of 30 diagrams instead of the samples), `-screen hosts -host <host>` (30
+/// diagrams in another list host: HostLists.swift), `-adaptation asAuthored`
 /// (lay every diagram out as authored; by default they adapt to the width), `-slowMainMs <n>` (keep the
 /// main thread busy, as on a slow machine).
 enum DemoSettings {

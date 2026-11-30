@@ -145,6 +145,40 @@ class AdversarialInputTest {
         }
     }
 
+    /**
+     * Sources with thousands of diagnostics, each of which validate gives a hint and a source line: on
+     * many lines, on one long line (each hint and excerpt reads only near its diagnostic), and code
+     * fences, which the lint matches against the parse's diagnostics and nodes.
+     */
+    private val validateCases: List<Pair<String, String>> = listOf(
+        "many unquoted labels" to "flowchart TD\n" + "A[foo (bar)] --> B\n".repeat(2_600),
+        "one long line of icons" to "flowchart TD\n" + (0 until 2_000).joinToString("") { "n$it@{ icon: 'x' };" },
+        "many smart quotes" to "flowchart TD\n" + "A[\u201Cx (y)\u201D] --> B\n".repeat(2_700),
+        "many sequence messages with pipe labels" to "sequenceDiagram\n" + "A->>|x| B\n".repeat(4_900),
+        "many code fences drawn as a node" to "flowchart TD\n" + "```\n".repeat(12_000),
+        "many code fences the parse rejects" to "sequenceDiagram\n" + "```\n".repeat(12_000),
+    )
+
+    @Test
+    fun validateStaysFastOnThousandsOfDiagnostics() {
+        for ((name, source) in validateCases) {
+            assertTrue(source.length <= 50_000, "$name: ${source.length} units")
+            val v = Merfolk().validate(source)
+            assertTrue(v.diagnostics.size >= 2_000, "$name: ${v.diagnostics.size} diagnostics")
+            v.toPromptText()
+            v.toJson()
+            // 25 to 75 ms each on an M5 Pro; reading the whole line or every diagnostic for each was quadratic.
+            val bound = cpuBound(300)
+            val ms = cpuMillis(bound) {
+                val again = Merfolk().validate(source)
+                again.toPromptText()
+                again.toJson()
+            }
+            println("adversarial validate input: $ms ms for $name")
+            assertTrue(ms < bound, "took $ms ms on $name, bound $bound")
+        }
+    }
+
     @Test
     fun aLabelPastTheLimitIsDrawnCutWithAWarning() {
         val source = "graph TD\nA[\"" + "x".repeat(2_500) + "\"]\nB[\"" + "y".repeat(2_000) + "\"]"

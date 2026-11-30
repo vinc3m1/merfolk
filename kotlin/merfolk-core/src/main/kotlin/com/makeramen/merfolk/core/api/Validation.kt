@@ -244,6 +244,10 @@ internal object Validator {
      */
     private fun codeFences(source: String, model: DiagramModel, lenient: List<Diagnostic>): List<Diagnostic> {
         val out = ArrayList<Diagnostic>()
+        // Sorted, so each fence line is one search, not a walk over every diagnostic and node.
+        val starts = IntArray(lenient.size) { lenient[it].range.start }
+        starts.sort()
+        val nodes = nodeStarts(model)
         var lineStart = 0
         var line = 1
         while (lineStart <= source.length) {
@@ -253,10 +257,10 @@ internal object Validator {
             while (s < lineEnd && CharClasses.isJsSpace(source[s])) s++
             var e = lineEnd
             while (e > s && CharClasses.isJsSpace(source[e - 1])) e--
-            if (isFence(source, s, e) && !startsWithin(lenient, lineStart, lineEnd)) {
+            if (isFence(source, s, e) && !startsWithin(starts, lineStart, lineEnd)) {
                 val text = source.substring(s, e)
                 val range = SourceRange(s, e, line, s - lineStart + 1, line, e - lineStart + 1)
-                val node = nodeOnLine(model, lineStart, lineEnd)
+                val node = nodeOnLine(model, nodes, lineStart, lineEnd)
                 val message = if (node != null) {
                     "The Markdown code fence '$text' is drawn as a node labelled '$node'"
                 } else {
@@ -279,19 +283,36 @@ internal object Validator {
         return source[s + 1] == c && source[s + 2] == c
     }
 
-    private fun startsWithin(diagnostics: List<Diagnostic>, start: Int, end: Int): Boolean {
-        for (d in diagnostics) {
-            if (d.range.start >= start && d.range.start <= end) return true
-        }
-        return false
+    /** Whether one of [starts] (sorted) is in [start] to [end], both included. */
+    private fun startsWithin(starts: IntArray, start: Int, end: Int): Boolean {
+        val i = firstAtOrAfter(starts.size, { starts[it] }, start)
+        return i < starts.size && starts[i] <= end
     }
 
-    /** The label of a flowchart node whose range starts on the line [start] to [end], or null. */
-    private fun nodeOnLine(model: DiagramModel, start: Int, end: Int): String? {
-        if (model !is FlowchartModel) return null
-        for (n in model.nodes) {
-            if (n.range.start >= start && n.range.start < end) return n.label
+    /** The first index below [size] whose value ([at], ascending) is [value] or more. */
+    private fun firstAtOrAfter(size: Int, at: (Int) -> Int, value: Int): Int {
+        var lo = 0
+        var hi = size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (at(mid) < value) lo = mid + 1 else hi = mid
         }
+        return lo
+    }
+
+    /** A flowchart's node indices by where each node starts (model order for equal starts); empty for another family. */
+    private fun nodeStarts(model: DiagramModel): IntArray {
+        if (model !is FlowchartModel) return IntArray(0)
+        val nodes = model.nodes
+        return nodes.indices.sortedWith(compareBy<Int>({ nodes[it].range.start }, { it })).toIntArray()
+    }
+
+    /** The label of the flowchart node that starts first on the line [start] to [end], or null. */
+    private fun nodeOnLine(model: DiagramModel, order: IntArray, start: Int, end: Int): String? {
+        if (model !is FlowchartModel) return null
+        val nodes = model.nodes
+        val i = firstAtOrAfter(order.size, { nodes[order[it]].range.start }, start)
+        if (i < order.size && nodes[order[i]].range.start < end) return nodes[order[i]].label
         return null
     }
 }

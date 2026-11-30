@@ -14,9 +14,13 @@ enum ValidationHints {
         "block", "packet-beta", "packet", "architecture-beta", "kanban", "radar-beta",
     ]
 
-    /// The hint for `d`, a diagnostic of `source` (of Mermaid's type `type`), or nil.
-    static func hint(_ d: Diagnostic, _ source: String, _ type: String?) -> String? {
-        find(d, Array(source.utf16), type)
+    /// How far from a diagnostic's start its line is read for a hint, in UTF-16 units each way, so a
+    /// source of thousands of diagnostics on one long line costs each of them this much, not the line.
+    private static let context = 200
+
+    /// The hint for `d`, a diagnostic of `source` (its UTF-16 units; of Mermaid's type `type`), or nil.
+    static func hint(_ d: Diagnostic, _ source: [UInt16], _ type: String?) -> String? {
+        find(d, source, type)
     }
 
     private static func find(_ d: Diagnostic, _ source: [UInt16], _ type: String?) -> String? {
@@ -34,25 +38,31 @@ enum ValidationHints {
             break
         }
         if d.severity == .info { return nil }
+        // The diagnostic's line, at most `context` units on either side of its start; `whole` when that is all of it.
+        let start = min(d.range.start, source.count)
         let lineStart = lineStart(source, d.range)
-        let lineEnd = lineEnd(source, lineStart)
-        let line = Array(source[lineStart..<lineEnd])
+        let from = max(lineStart, start - context)
+        var to = from
+        let cap = min(source.count, start + context)
+        while to < cap && source[to] != 0x0A && source[to] != 0x0D { to += 1 }
+        let whole = from == lineStart && (to == source.count || source[to] == 0x0A || source[to] == 0x0D)
+        let line = Array(source[from..<to])
         if line.contains(0x201C) || line.contains(0x201D) {
-            return "Use straight double quotes (\") around the label; \u{201C} and \u{201D} are text to Mermaid, not quotes: "
-                + utf16String(trimmed(line).map { $0 == 0x201C || $0 == 0x201D ? 0x22 : $0 })
+            let quotes = "Use straight double quotes (\") around the label; \u{201C} and \u{201D} are text to Mermaid, not quotes"
+            if !whole { return quotes }
+            return quotes + ": " + utf16String(trimmed(line).map { $0 == 0x201C || $0 == 0x201D ? 0x22 : $0 })
         }
         if d.code == .unknownDiagramType { return header(source, d, type) }
-        let token = text(source, d.range)
         let tokenish = d.code == .unexpectedToken || d.code == .unrecognizedText
-        if type == "flowchart-v2" && d.code == .unexpectedToken && token.elementsEqual("end".utf16)
-            && !isBlank(source, lineStart, d.range.start)
+        if type == "flowchart-v2" && d.code == .unexpectedToken && d.range.end - start == 3
+            && source[start..<min(start + 3, source.count)].elementsEqual("end".utf16) && !isBlank(source, from, start)
         {
             return "'end' is a keyword: write the id as 'End' or 'END', or give the node a label, such as endNode[end]"
         }
         if type == "flowchart-v2" && tokenish {
-            if let quoted = quotedLabel(source, lineStart, lineEnd, d.range.start) { return "Put the label in double quotes: \(quoted)" }
+            if let quoted = quotedLabel(source, from, to, start) { return "Put the label in double quotes: \(quoted)" }
         }
-        if type == "sequence" && tokenish { return pipeLabel(line) }
+        if type == "sequence" && tokenish { return pipeLabel(line, whole) }
         return nil
     }
 
@@ -219,12 +229,12 @@ enum ValidationHints {
     }
 
     /// For a sequence message written with a flowchart's pipe label (`Alice->>|hello| Bob`): the hint, with
-    /// the message rewritten when it has that shape, else in general.
-    private static func pipeLabel(_ line: [UInt16]) -> String? {
+    /// the message rewritten when it has that shape and `line` is `whole`, else in general.
+    private static func pipeLabel(_ line: [UInt16], _ whole: Bool) -> String? {
         let t = trimmed(line)
         guard let first = t.firstIndex(of: 0x7C) else { return nil }
         let general = "A sequence message's text goes after a colon, as in Alice->>Bob: hello; |text| is flowchart syntax"
-        guard let second = t[(first + 1)...].firstIndex(of: 0x7C) else { return general }
+        guard let second = t[(first + 1)...].firstIndex(of: 0x7C), whole else { return general }
         let before = trimmed(Array(t[0..<first]))
         let label = trimmed(Array(t[(first + 1)..<second]))
         let after = trimmed(Array(t[(second + 1)...]))
@@ -261,12 +271,6 @@ enum ValidationHints {
     private static func lineStart(_ source: [UInt16], _ range: SourceRange) -> Int {
         let s = range.start - (range.startColumn - 1)
         return s < 0 ? 0 : s > source.count ? source.count : s
-    }
-
-    private static func lineEnd(_ source: [UInt16], _ from: Int) -> Int {
-        var e = from
-        while e < source.count && source[e] != 0x0A && source[e] != 0x0D { e += 1 }
-        return e
     }
 
     private static func isBlank(_ source: [UInt16], _ start: Int, _ end: Int) -> Bool {

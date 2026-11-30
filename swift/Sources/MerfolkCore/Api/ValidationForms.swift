@@ -101,8 +101,11 @@ enum ValidationForms {
         var lineStart = range.start - column
         if lineStart < 0 { lineStart = 0 }
         if lineStart > source.count { lineStart = source.count }
-        var lineEnd = lineStart
-        while lineEnd < source.count && source[lineEnd] != 0x0A && source[lineEnd] != 0x0D { lineEnd += 1 }
+        // From the range's start (the line has no break before it) and no further than the window can
+        // reach: a longer line shows the same window and `…`.
+        var lineEnd = lineStart + column < source.count ? lineStart + column : source.count
+        let cap = column + window + 1 < source.count - lineStart ? lineStart + column + window + 1 : source.count
+        while lineEnd < cap && source[lineEnd] != 0x0A && source[lineEnd] != 0x0D { lineEnd += 1 }
         let length = lineEnd - lineStart
         let caretStart = column < length ? column : length
         let carets = range.endLine == range.startLine ? range.endColumn - range.startColumn : length - caretStart

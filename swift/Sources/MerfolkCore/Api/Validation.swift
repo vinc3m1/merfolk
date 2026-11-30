@@ -193,13 +193,14 @@ enum Validator {
             a.diagnostic.range.start != b.diagnostic.range.start ? a.diagnostic.range.start < b.diagnostic.range.start : a.index < b.index
         }
         let type = mermaidDiagramType(source, merfolk.limits)
+        let units = Array(source.utf16)
         var out: [ValidationDiagnostic] = []
         out.reserveCapacity(sorted.count)
         var warned = false
         for f in sorted {
             let d = f.diagnostic
             if d.severity != .info { warned = true }
-            out.append(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, ValidationHints.hint(d, source, type)))
+            out.append(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, ValidationHints.hint(d, units, type)))
         }
         let verdict: Verdict = !drawn ? .fails : warned ? .drawsWithWarnings : .draws
         return Validation(source, verdict, !strict.hasErrors, type, out)
@@ -239,6 +240,10 @@ enum Validator {
     private static func codeFences(_ text: String, _ model: DiagramModel, _ lenient: [Diagnostic]) -> [Diagnostic] {
         let source = Array(text.utf16)
         var out: [Diagnostic] = []
+        // Sorted, so each fence line is one search, not a walk over every diagnostic and node.
+        // parity: integers, a total order.
+        let starts = lenient.map { $0.range.start }.sorted()
+        let nodes = nodeStarts(model)
         var lineStart = 0
         var line = 1
         while lineStart <= source.count {
@@ -248,11 +253,11 @@ enum Validator {
             while s < lineEnd && CharClasses.isJsSpace(source[s]) { s += 1 }
             var e = lineEnd
             while e > s && CharClasses.isJsSpace(source[e - 1]) { e -= 1 }
-            if isFence(source, s, e) && !startsWithin(lenient, lineStart, lineEnd) {
+            if isFence(source, s, e) && !startsWithin(starts, lineStart, lineEnd) {
                 let fence = utf16String(source[s..<e])
                 let range = SourceRange(start: s, end: e, startLine: line, startColumn: s - lineStart + 1, endLine: line, endColumn: e - lineStart + 1)
                 let message: String
-                if let node = nodeOnLine(model, lineStart, lineEnd) {
+                if let node = nodeOnLine(model, nodes, lineStart, lineEnd) {
                     message = "The Markdown code fence '\(fence)' is drawn as a node labelled '\(node)'"
                 } else {
                     message = "The Markdown code fence '\(fence)' is read as part of the diagram"
@@ -274,15 +279,39 @@ enum Validator {
         return source[s + 1] == c && source[s + 2] == c
     }
 
-    private static func startsWithin(_ diagnostics: [Diagnostic], _ start: Int, _ end: Int) -> Bool {
-        for d in diagnostics where d.range.start >= start && d.range.start <= end { return true }
-        return false
+    /// Whether one of `starts` (sorted) is in `start` to `end`, both included.
+    private static func startsWithin(_ starts: [Int], _ start: Int, _ end: Int) -> Bool {
+        let i = firstAtOrAfter(starts.count, { starts[$0] }, start)
+        return i < starts.count && starts[i] <= end
     }
 
-    /// The label of a flowchart node whose range starts on the line `start` to `end`, or nil.
-    private static func nodeOnLine(_ model: DiagramModel, _ start: Int, _ end: Int) -> String? {
+    /// The first index below `size` whose value (`at`, ascending) is `value` or more.
+    private static func firstAtOrAfter(_ size: Int, _ at: (Int) -> Int, _ value: Int) -> Int {
+        var lo = 0
+        var hi = size
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if at(mid) < value { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    /// A flowchart's node indices by where each node starts (model order for equal starts); empty for another family.
+    private static func nodeStarts(_ model: DiagramModel) -> [Int] {
+        guard case .flowchart(let m) = model else { return [] }
+        let nodes = m.nodes
+        // parity: a total order, with the index as the tie-break.
+        return Array(nodes.indices).sorted { a, b in
+            nodes[a].range.start != nodes[b].range.start ? nodes[a].range.start < nodes[b].range.start : a < b
+        }
+    }
+
+    /// The label of the flowchart node that starts first on the line `start` to `end`, or nil.
+    private static func nodeOnLine(_ model: DiagramModel, _ order: [Int], _ start: Int, _ end: Int) -> String? {
         guard case .flowchart(let m) = model else { return nil }
-        for n in m.nodes where n.range.start >= start && n.range.start < end { return n.label }
+        let nodes = m.nodes
+        let i = firstAtOrAfter(order.count, { nodes[order[$0]].range.start }, start)
+        if i < order.count && nodes[order[i]].range.start < end { return nodes[order[i]].label }
         return nil
     }
 }

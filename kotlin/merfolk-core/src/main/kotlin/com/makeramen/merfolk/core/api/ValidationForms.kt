@@ -100,8 +100,11 @@ internal object ValidationForms {
         var lineStart = range.start - column
         if (lineStart < 0) lineStart = 0
         if (lineStart > source.length) lineStart = source.length
-        var lineEnd = lineStart
-        while (lineEnd < source.length && source[lineEnd] != '\n' && source[lineEnd] != '\r') lineEnd++
+        // From the range's start (the line has no break before it) and no further than the window can
+        // reach: a longer line shows the same window and `…`.
+        var lineEnd = if (lineStart + column < source.length) lineStart + column else source.length
+        val cap = if (column + WINDOW + 1 < source.length - lineStart) lineStart + column + WINDOW + 1 else source.length
+        while (lineEnd < cap && source[lineEnd] != '\n' && source[lineEnd] != '\r') lineEnd++
         val length = lineEnd - lineStart
         val caretStart = if (column < length) column else length
         val carets = if (range.endLine == range.startLine) range.endColumn - range.startColumn else length - caretStart

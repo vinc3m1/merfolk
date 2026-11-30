@@ -176,6 +176,37 @@ struct AdversarialInputTests {
         return out
     }
 
+    /// Sources with thousands of diagnostics, each of which validate gives a hint and a source line: on
+    /// many lines, on one long line (each hint and excerpt reads only near its diagnostic), and code
+    /// fences, which the lint matches against the parse's diagnostics and nodes.
+    private static let validateCases: [(String, String)] = [
+        ("many unquoted labels", "flowchart TD\n" + rep("A[foo (bar)] --> B\n", 2_600)),
+        ("one long line of icons", "flowchart TD\n" + (0..<2_000).map { "n\($0)@{ icon: 'x' };" }.joined()),
+        ("many smart quotes", "flowchart TD\n" + rep("A[\u{201C}x (y)\u{201D}] --> B\n", 2_700)),
+        ("many sequence messages with pipe labels", "sequenceDiagram\n" + rep("A->>|x| B\n", 4_900)),
+        ("many code fences drawn as a node", "flowchart TD\n" + rep("```\n", 12_000)),
+        ("many code fences the parse rejects", "sequenceDiagram\n" + rep("```\n", 12_000)),
+    ]
+
+    @Test func validateStaysFastOnThousandsOfDiagnostics() {
+        for (name, source) in Self.validateCases {
+            #expect(source.utf16.count <= 50_000, "\(name): \(source.utf16.count) units")
+            let v = Merfolk().validate(source)
+            #expect(v.diagnostics.count >= 2_000, "\(name): \(v.diagnostics.count) diagnostics")
+            _ = v.toPromptText()
+            _ = v.toJson()
+            // 190 to 530 ms each in a debug build here; reading the whole line or every diagnostic for
+            // each was quadratic.
+            let (ms, bound) = cpuTime(bound: 2_200) {
+                let again = Merfolk().validate(source)
+                _ = again.toPromptText()
+                _ = again.toJson()
+            }
+            print("adversarial validate input: \(ms) ms for \(name)")
+            #expect(ms < bound, "took \(ms) ms on \(name), bound \(bound)")
+        }
+    }
+
     @Test func aLabelPastTheLimitIsDrawnCutWithAWarning() throws {
         let source = "graph TD\nA[\"" + Self.rep("x", 2_500) + "\"]\nB[\"" + Self.rep("y", 2_000) + "\"]"
         for mode in [ParseMode.strict, .lenient] {

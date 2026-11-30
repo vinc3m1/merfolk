@@ -16,6 +16,12 @@ internal object ValidationHints {
         "block", "packet-beta", "packet", "architecture-beta", "kanban", "radar-beta",
     )
 
+    /**
+     * How far from a diagnostic's start its line is read for a hint, in UTF-16 units each way, so a
+     * source of thousands of diagnostics on one long line costs each of them this much, not the line.
+     */
+    private const val CONTEXT: Int = 200
+
     /** The hint for [d], a diagnostic of [source] (of Mermaid's type [type]), or null. */
     fun hint(d: Diagnostic, source: String, type: String?): String? {
         val h = find(d, source, type) ?: return null
@@ -36,26 +42,31 @@ internal object ValidationHints {
             }
         }
         if (d.severity == Severity.INFO) return null
+        // The diagnostic's line, at most CONTEXT units on either side of its start; `whole` when that is all of it.
+        val start = minOf(d.range.start, source.length)
         val lineStart = lineStart(source, d.range)
-        val lineEnd = lineEnd(source, lineStart)
-        val line = source.substring(lineStart, lineEnd)
-        if (line.indexOf('“') >= 0 || line.indexOf('”') >= 0) {
-            return "Use straight double quotes (\") around the label; “ and ” are text to Mermaid, not quotes: " +
-                trimmed(line).replace('“', '"').replace('”', '"')
+        val from = maxOf(lineStart, start - CONTEXT)
+        var to = from
+        val cap = minOf(source.length, start + CONTEXT)
+        while (to < cap && source[to] != '\n' && source[to] != '\r') to++
+        val whole = from == lineStart && (to == source.length || source[to] == '\n' || source[to] == '\r')
+        val line = source.substring(from, to)
+        if (line.indexOf('\u201C') >= 0 || line.indexOf('\u201D') >= 0) {
+            val quotes = "Use straight double quotes (\") around the label; \u201C and \u201D are text to Mermaid, not quotes"
+            return if (!whole) quotes else quotes + ": " + trimmed(line).replace('\u201C', '"').replace('\u201D', '"')
         }
         if (d.code == DiagnosticCode.UNKNOWN_DIAGRAM_TYPE) return header(source, d, type)
-        val token = text(source, d.range)
         val tokenish = d.code == DiagnosticCode.UNEXPECTED_TOKEN || d.code == DiagnosticCode.UNRECOGNIZED_TEXT
-        if (type == "flowchart-v2" && d.code == DiagnosticCode.UNEXPECTED_TOKEN && token == "end" &&
-            !isBlank(source, lineStart, d.range.start)
+        if (type == "flowchart-v2" && d.code == DiagnosticCode.UNEXPECTED_TOKEN && d.range.end - start == 3 &&
+            source.startsWith("end", start) && !isBlank(source, from, start)
         ) {
             return "'end' is a keyword: write the id as 'End' or 'END', or give the node a label, such as endNode[end]"
         }
         if (type == "flowchart-v2" && tokenish) {
-            val quoted = quotedLabel(source, lineStart, lineEnd, d.range.start)
+            val quoted = quotedLabel(source, from, to, start)
             if (quoted != null) return "Put the label in double quotes: $quoted"
         }
-        if (type == "sequence" && tokenish) return pipeLabel(line)
+        if (type == "sequence" && tokenish) return pipeLabel(line, whole)
         return null
     }
 
@@ -207,15 +218,15 @@ internal object ValidationHints {
 
     /**
      * For a sequence message written with a flowchart's pipe label (`Alice->>|hello| Bob`): the hint, with
-     * the message rewritten when it has that shape, else in general.
+     * the message rewritten when it has that shape and [line] is [whole], else in general.
      */
-    private fun pipeLabel(line: String): String? {
+    private fun pipeLabel(line: String, whole: Boolean): String? {
         val t = trimmed(line)
         val first = t.indexOf('|')
         if (first < 0) return null
         val second = t.indexOf('|', first + 1)
         val general = "A sequence message's text goes after a colon, as in Alice->>Bob: hello; |text| is flowchart syntax"
-        if (second < 0) return general
+        if (second < 0 || !whole) return general
         val before = trimmed(t.substring(0, first))
         val label = trimmed(t.substring(first + 1, second))
         val after = trimmed(t.substring(second + 1))
@@ -248,12 +259,6 @@ internal object ValidationHints {
     private fun lineStart(source: String, range: SourceRange): Int {
         val s = range.start - (range.startColumn - 1)
         return if (s < 0) 0 else if (s > source.length) source.length else s
-    }
-
-    private fun lineEnd(source: String, from: Int): Int {
-        var e = from
-        while (e < source.length && source[e] != '\n' && source[e] != '\r') e++
-        return e
     }
 
     private fun isBlank(source: String, start: Int, end: Int): Boolean {

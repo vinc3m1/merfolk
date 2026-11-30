@@ -205,8 +205,8 @@ final class DemoModel: ObservableObject {
     }
 
     static func describe(_ v: MermaidViewport) -> String {
-        let scale = String(format: "%.2f", Double(v.scale))
-        return "scale \(scale) · x \(Int(v.visibleRect.minX.rounded())) · y \(Int(v.visibleRect.minY.rounded())) · rest \(v.isAtRest ? "yes" : "no")"
+        let scale = String(format: "%.2f", v.scale)
+        return "scale \(scale) · x \(Int(v.visibleBounds.left.rounded())) · y \(Int(v.visibleBounds.top.rounded())) · rest \(v.isAtRest ? "yes" : "no")"
     }
 }
 

@@ -6,6 +6,7 @@
 - **Revised**: 2026-11-21T21:39-08:00 (zoom from code: SwiftUI's `MermaidViewportState`, UIKit snapshots; the shared rules are in "Zoom from code" in the Android README)
 - **Revised**: 2026-11-21T22:04-08:00 (review fixes: a snapshot with a NaN or non-positive scale or a non-finite centre is dropped; a new fit and turning zoom off now clear the transform on Android too; the snapshot API is provisional until Android has its counterparts, see "Known gap" in the Android README)
 - **Revised**: 2026-11-30T00:03-08:00 (Android View: content that changes or goes while a finger is down ends that gesture, so a stretched edge springs back and the next diagram does not jump; the rule is "New content under a finger" in the Android README's Gestures. The iOS views are unchanged: their gestures are UIKit's and SwiftUI's own)
+- **Revised**: 2026-11-30T01:00-08:00 (the values a view gives back have Android's names and live in `MerfolkCore`: `MermaidViewport`'s `visibleRect`, `minimumScale` and `maximumScale` are `visibleBounds`, `minScale` and `maxScale`, `Double`s; `MermaidViewportSnapshot`'s `center` is `centerX` and `centerY`, and its `Codable` keys are `scale`, `centerX`, `centerY`; see the view API design)
 - **Builds on**: [native architecture](2026-11-16-native-architecture.md), section 8 (host view API, "Sizing") and section 9 (zoom is a view transform, never a re-layout)
 
 **The rules are in one place:** the "Pan and zoom" section of [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.
@@ -18,6 +19,15 @@
 | `minTextSize` (sp) | `minimumTextSize` (pt) | same modifier | 11 |
 | `maxZoom` | `maximumZoom` | `.mermaidZoom(_:maximumScale:)` | 4 |
 | `gestures` | `isZoomEnabled` | `.mermaidZoom(false)` | on |
+
+What the views give back has the same names on both platforms (`MermaidViewport` and `MermaidViewportSnapshot` in `MerfolkCore`, merfolk-core on Android):
+
+| Android and iOS | Before, on iOS | CoreGraphics form (MerfolkUIKit) |
+|---|---|---|
+| `MermaidViewport.scale: Double` | `scale: CGFloat` | the view's `scale` stays a `CGFloat` |
+| `visibleBounds: MermaidBounds` | `visibleRect: CGRect` | `visibleRect` |
+| `minScale`, `maxScale` | `minimumScale`, `maximumScale` | — |
+| `MermaidViewportSnapshot.centerX`, `centerY` | `center: CGPoint` | `center`, `init(scale:center:)` |
 
 - 11 pt is the smallest size Apple's interface guidelines use for body text, as 11 sp is Material's. It scales with Dynamic Type like the labels, so the readable floor is `11 / 14 = 0.786` of the natural size with the default 14 pt labels.
 - `onViewportChange` (SwiftUI: `.onMermaidViewportChange`) reports the scale and the visible part of the diagram after it settles. It is delivered on the next turn of the main run loop, never from inside layout or a SwiftUI view update, so a host may change state in it. Several settles in one turn report once, with the latest viewport.

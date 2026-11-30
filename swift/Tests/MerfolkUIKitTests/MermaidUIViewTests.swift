@@ -110,9 +110,14 @@ struct MermaidUIViewTests {
         #expect(taps.map(\.id) == ["node:C"])
         #expect(taps.first?.label == "Stadium")
         // The event says where the element is in the view: an activation is at its centre.
-        #expect(taps.first?.viewFrame == center)
-        #expect(taps.first?.location == CGPoint(x: center.midX, y: center.midY))
-        #expect(taps.first?.element.frame == c.frame)
+        let tap = try #require(taps.first)
+        #expect(tap.viewBounds == MermaidBounds(center))
+        #expect(tap.x == (tap.viewBounds.left + tap.viewBounds.right) / 2 && tap.y == (tap.viewBounds.top + tap.viewBounds.bottom) / 2)
+        #expect(abs(tap.x - Double(center.midX)) < 1e-9 && abs(tap.y - Double(center.midY)) < 1e-9)
+        #expect(tap.element.bounds == c.bounds)
+        // The CoreGraphics forms, for a popover's source rect.
+        #expect(tap.viewFrame == center)
+        #expect(tap.location == CGPoint(x: tap.x, y: tap.y))
         window.isHidden = true
     }
 

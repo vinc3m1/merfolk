@@ -212,7 +212,7 @@ struct ZoomViewTests {
         #expect(s.canScrollHorizontally)
         #expect(!s.canScrollVertically, "a vertical drag goes to an enclosing scroll view")
         // Starts at the leading edge.
-        #expect(view.viewport?.visibleRect.minX == 0)
+        #expect(view.viewport?.visibleBounds.left == 0)
         window.isHidden = true
     }
 
@@ -281,9 +281,9 @@ struct ZoomViewTests {
         // It still pans sideways, and a sideways drag is its own.
         #expect(s.canScrollHorizontally)
         #expect(s.takesDrag(CGPoint(x: -40, y: 2)))
-        let x = view.viewport?.visibleRect.minX ?? -1
+        let x = view.viewport?.visibleBounds.left ?? -1
         s.setContentOffset(CGPoint(x: s.contentOffset.x + 100, y: s.contentOffset.y), animated: false)
-        #expect((view.viewport?.visibleRect.minX ?? -1) > x + 10, "panned sideways")
+        #expect((view.viewport?.visibleBounds.left ?? -1) > x + 10, "panned sideways")
         window.isHidden = true
     }
 
@@ -419,7 +419,7 @@ struct ZoomViewTests {
         window.layoutIfNeeded()
         #expect(s.contentSize == before, "content size \(before) -> \(s.contentSize)")
         #expect(s.canScrollHorizontally)
-        #expect(view.viewport?.visibleRect.minX == 0, "at the leading edge, as before")
+        #expect(view.viewport?.visibleBounds.left == 0, "at the leading edge, as before")
         window.isHidden = true
     }
 
@@ -551,12 +551,12 @@ struct ZoomViewTests {
         let (view, window) = try await ready(rl)
         let d = try #require(view.diagram)
         let v = try #require(view.viewport)
-        #expect(abs(v.visibleRect.maxX - d.width) < 0.5, "the first node is at the right end, and so is the view")
+        #expect(abs(v.visibleBounds.right - d.width) < 0.5, "the first node is at the right end, and so is the view")
         #expect(view.accessibilityPerformEscape() == false, "the initial fit is rest for the escape gesture")
         // Panned to the left end and escaped: back to the right end.
         try scroll(view).setContentOffset(.zero, animated: false)
         #expect(view.accessibilityPerformEscape())
-        #expect(abs((view.viewport?.visibleRect.maxX ?? 0) - d.width) < 0.5)
+        #expect(abs((view.viewport?.visibleBounds.right ?? 0) - d.width) < 0.5)
         window.isHidden = true
     }
 
@@ -569,11 +569,11 @@ struct ZoomViewTests {
             let d = try #require(view.diagram)
             #expect(d.elements.first?.kind == .cluster)
             let v = try #require(view.viewport)
-            #expect(v.visibleRect.width < d.width - 1, "\(direction): the diagram overflows")
+            #expect(v.visibleBounds.width < d.width - 1, "\(direction): the diagram overflows")
             if direction == "LR" {
-                #expect(abs(v.visibleRect.minX) < 0.5, "LR opens at the left edge")
+                #expect(abs(v.visibleBounds.left) < 0.5, "LR opens at the left edge")
             } else {
-                #expect(abs(v.visibleRect.maxX - d.width) < 0.5, "RL opens at the right edge")
+                #expect(abs(v.visibleBounds.right - d.width) < 0.5, "RL opens at the right edge")
             }
             window.isHidden = true
         }
@@ -612,7 +612,7 @@ struct ZoomViewTests {
         var steps = 0
         while zoomOut(actions[1]) && steps < 10 { steps += 1 }
         #expect(steps >= 2)
-        #expect(abs(view.scale - (view.viewport?.minimumScale ?? 0)) < 0.001, "clamped to the whole diagram")
+        #expect(abs(view.scale - (view.viewport?.minScale ?? 0)) < 0.001, "clamped to the whole diagram")
         #expect(!zoomOut(actions[1]), "at the end of the range: false")
         #expect(view.renderCount == renders, "no re-layout")
         view.isZoomEnabled = false
@@ -653,10 +653,10 @@ struct ZoomViewTests {
         let (view, window) = try await ready(Self.wide)
         #expect(view.accessibilityPerformEscape() == false, "at rest the escape is not ours")
         #expect(view.accessibilityScroll(.left), "a three-finger swipe pans")
-        #expect((view.viewport?.visibleRect.minX ?? 0) > 0)
+        #expect((view.viewport?.visibleBounds.left ?? 0) > 0)
         #expect(view.accessibilityScroll(.up) == false, "nothing to scroll vertically: the list scrolls")
         #expect(view.accessibilityPerformEscape())
-        #expect(view.viewport?.visibleRect.minX == 0)
+        #expect(view.viewport?.visibleBounds.left == 0)
         window.isHidden = true
     }
 

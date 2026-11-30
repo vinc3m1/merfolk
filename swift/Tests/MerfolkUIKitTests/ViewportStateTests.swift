@@ -64,7 +64,7 @@ struct ViewportStateTests {
         let snapshot = try #require(first.viewportSnapshot)
         #expect(close(snapshot.scale, 2.5))
         let centre = try self.centre(first)
-        #expect(close(snapshot.center.x, centre.x, 0.5) && close(snapshot.center.y, centre.y, 0.5))
+        #expect(close(snapshot.centerX, centre.x, 0.5) && close(snapshot.centerY, centre.y, 0.5))
         #expect(first.renderCount == renders, "no re-layout")
         #expect(first.bounds.size == size)
         window.isHidden = true
@@ -91,9 +91,9 @@ struct ViewportStateTests {
     @Test func restoringIsClampedAndResetClearsIt() async throws {
         let (view, window) = try await support.ready(Self.wide)
         let renders = view.renderCount
-        view.restoreViewport(MermaidViewportSnapshot(scale: 40, center: CGPoint(x: -1000, y: -1000)))
+        view.restoreViewport(MermaidViewportSnapshot(scale: 40, centerX: -1000, centerY: -1000))
         #expect(close(view.scale, 4), "clamped to the largest zoom")
-        #expect(view.viewport?.visibleRect.minX == 0, "and to the edges")
+        #expect(view.viewport?.visibleBounds.left == 0, "and to the edges")
         #expect(view.isTransformed)
         view.resetZoom(animated: false)
         #expect(close(view.scale, Self.floor))
@@ -101,7 +101,7 @@ struct ViewportStateTests {
         #expect(view.viewportSnapshot == nil)
         // Zoom off: a snapshot does nothing.
         view.isZoomEnabled = false
-        view.restoreViewport(MermaidViewportSnapshot(scale: 2, center: .zero))
+        view.restoreViewport(MermaidViewportSnapshot(scale: 2, centerX: 0, centerY: 0))
         #expect(close(view.scale, Self.floor))
         #expect(view.renderCount == renders, "no re-layout")
         window.isHidden = true
@@ -112,11 +112,11 @@ struct ViewportStateTests {
         let renders = view.renderCount
         let offset = view.scrollView.contentOffset
         let bad: [MermaidViewportSnapshot] = [
-            MermaidViewportSnapshot(scale: .nan, center: CGPoint(x: 10, y: 10)),
-            MermaidViewportSnapshot(scale: 2, center: CGPoint(x: CGFloat.nan, y: 0)),
-            MermaidViewportSnapshot(scale: 2, center: CGPoint(x: 0, y: CGFloat.infinity)),
-            MermaidViewportSnapshot(scale: 0, center: .zero),
-            MermaidViewportSnapshot(scale: -1, center: .zero),
+            MermaidViewportSnapshot(scale: .nan, centerX: 10, centerY: 10),
+            MermaidViewportSnapshot(scale: 2, centerX: .nan, centerY: 0),
+            MermaidViewportSnapshot(scale: 2, centerX: 0, centerY: .infinity),
+            MermaidViewportSnapshot(scale: 0, centerX: 0, centerY: 0),
+            MermaidViewportSnapshot(scale: -1, centerX: 0, centerY: 0),
         ]
         for snapshot in bad {
             view.restoreViewport(snapshot)
@@ -129,7 +129,7 @@ struct ViewportStateTests {
         #expect(close(view.scale, Self.floor))
         #expect(!view.isTransformed)
         // An infinite scale is a valid ask: it clamps to the largest zoom.
-        view.restoreViewport(MermaidViewportSnapshot(scale: .infinity, center: CGPoint(x: 10, y: 10)))
+        view.restoreViewport(MermaidViewportSnapshot(scale: .infinity, centerX: 10, centerY: 10))
         #expect(close(view.scale, 4))
         #expect(view.renderCount == renders, "no re-layout")
         window.isHidden = true
@@ -137,7 +137,7 @@ struct ViewportStateTests {
         // Before a diagram: nothing waits, and a NaN zoom does not replace a waiting one.
         let early = MermaidUIView()
         early.options.adaptation = .asAuthored
-        early.restoreViewport(MermaidViewportSnapshot(scale: .nan, center: .zero))
+        early.restoreViewport(MermaidViewportSnapshot(scale: .nan, centerX: 0, centerY: 0))
         #expect(early.viewportSnapshot == nil)
         early.zoom(to: 2, animated: false)
         early.zoom(to: .nan, animated: false)
@@ -201,7 +201,7 @@ struct ViewportStateTests {
         // A pan by the user shows too.
         view.scrollView.setContentOffset(CGPoint(x: 200, y: 0), animated: false)
         view.scrollView.delegate?.scrollViewDidEndDecelerating?(view.scrollView)
-        #expect(await support.waitUntil { (state.viewport?.visibleRect.minX ?? 0) > 100 })
+        #expect(await support.waitUntil { (state.viewport?.visibleBounds.left ?? 0) > 100 })
         #expect(view.renderCount == renders, "no re-layout")
         #expect(view.bounds.height == height)
         window.isHidden = true
@@ -237,9 +237,9 @@ struct ViewportStateTests {
     }
 
     @Test func theSwiftUIStateDropsANonFiniteSnapshot() {
-        let state = MermaidViewportState(restoring: MermaidViewportSnapshot(scale: .nan, center: .zero))
+        let state = MermaidViewportState(restoring: MermaidViewportSnapshot(scale: .nan, centerX: 0, centerY: 0))
         #expect(state.snapshot == nil)
-        state.restore(MermaidViewportSnapshot(scale: 2, center: CGPoint(x: CGFloat.infinity, y: 0)))
+        state.restore(MermaidViewportSnapshot(scale: 2, centerX: .infinity, centerY: 0))
         #expect(state.snapshot == nil)
         state.zoom(to: .nan)
         #expect(!state.isTransformed)
@@ -329,7 +329,7 @@ struct ViewportStateTests {
         controller.rootView = Row(source: Self.wide, id: "m1", viewport: first)
         #expect(await support.waitUntil { shows("m1", "Write the code") != nil && close(view.scale, 2) }, "scale \(view.scale)")
         let centre = try self.centre(view)
-        #expect(close(centre.x, saved.center.x, 0.5) && close(centre.y, saved.center.y, 0.5), "\(centre) vs \(saved.center)")
+        #expect(close(centre.x, saved.centerX, 0.5) && close(centre.y, saved.centerY, 0.5), "\(centre) vs \(saved)")
         #expect(second.snapshot == savedSecond)
         controller.rootView = Row(source: other, id: "m2", viewport: second)
         #expect(await support.waitUntil { shows("m2", "Draft the code") != nil && close(view.scale, 1.5) }, "scale \(view.scale)")

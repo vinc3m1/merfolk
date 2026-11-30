@@ -70,7 +70,7 @@ struct ReplyDiagram: View {
 | `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest |
 | `mermaidZoom(_:maximumScale:)` | on, 4x | pinch, double tap, pan; off for thumbnails |
 | `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
-| `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `location` and the element's `viewFrame` in the view |
+| `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `x` and `y` and the element's `viewBounds` in the view (`location` and `viewFrame` as `CGPoint` and `CGRect`) |
 | `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |
 | `onMermaidViewportChange(_:)` | | where the diagram settled after a pan or zoom |
 
@@ -138,7 +138,7 @@ final class DiagramCell: UITableViewCell {
 }
 ```
 
-The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumScale`, `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; keep it across launches with `viewportSnapshot` and `restoreViewport(_:)`.
+The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumScale`, `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; keep it across launches with `viewportSnapshot` and `restoreViewport(_:)`. A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
 
 ## Streaming
 
@@ -153,7 +153,18 @@ Only complete statements are drawn, the drawing changes only when one completes,
 
 ## Taps and links
 
-`MermaidTapEvent` carries the `element` and the element's `id`, `kind`, `role`, `label`, `sourceRange`, `frame` and `labelFrame`, and for an element with a `click` statement its `link`, `linkTarget`, `tooltip`, `callback` and `callbackArguments`; `location` is the tap in the view's points and `viewFrame` the element's frame there, under the current zoom and scroll (for a VoiceOver activation, the element's centre). merfolk never opens the link or calls the callback; open links through a scheme allow-list, as the README's "Opening a tapped link safely" shows.
+`MermaidTapEvent` carries the `element` and the element's `id`, `kind`, `role`, `label`, `sourceRange`, `bounds` and `labelBounds` (in diagram points), and for an element with a `click` statement its `link`, `linkTarget`, `tooltip`, `callback` and `callbackArguments`; `x` and `y` are the tap in the view's points and `viewBounds` the element's box there, under the current zoom and scroll (for a VoiceOver activation, the element's centre). The boxes are `MermaidBounds` (`left`, `top`, `width`, `height`, `right`, `bottom`), the same values Android gives; each has its CoreGraphics form, for a popover or a highlight: `event.location` (a `CGPoint`), `event.viewFrame`, `event.frame`, `element.frame` and `bounds.cgRect` (`CGRect`s), and `MermaidBounds(rect)` back. merfolk never opens the link or calls the callback; open links through a scheme allow-list, as the README's "Opening a tapped link safely" shows.
+
+```swift
+view.onTap = { [weak self, weak view] event in
+    guard let self, let view else { return }
+    let menu = ElementMenuController(event.element)  // the host's own
+    menu.modalPresentationStyle = .popover
+    menu.popoverPresentationController?.sourceView = view
+    menu.popoverPresentationController?.sourceRect = event.viewFrame  // the element as it is drawn now
+    present(menu, animated: true)
+}
+```
 
 ## Light, dark and Dynamic Type
 

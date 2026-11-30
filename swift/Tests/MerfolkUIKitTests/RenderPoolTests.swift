@@ -226,7 +226,7 @@ struct RenderPoolTests {
             for i in jobs {
                 group.addTask {
                     guard case .ready(let d) = await HeadlessRender.render(sources[i], measurer, style, target, cache: cache) else { return (i, nil, nil) }
-                    let diagram = MermaidDiagram(d.scene, d.diagnostics, prepared: d.prepared, type: d.type, measuredWith: measurer)
+                    let diagram = MermaidDiagram(d.scene, d.diagnostics, drawing: DiagramDrawing(prepared: d.prepared, measuredWith: measurer), type: d.type)
                     let image = await diagram.image(style: style, dark: i % 2 == 0, scale: 1)
                     return (i, d.size, image.size)
                 }

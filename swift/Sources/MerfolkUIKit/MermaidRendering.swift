@@ -714,7 +714,7 @@ enum RenderPipeline {
     private static func diagram(_ scene: Scene, _ request: StreamRequest, _ stream: Int, _ lineage: Int, _ prepared: PreparedScene?) -> MermaidDiagram {
         MermaidDiagram(
             scene, request.diagnostics.filter { $0.severity != .error }, isPartial: !request.isComplete, stream: stream, lineage: lineage,
-            prepared: prepared, type: request.model?.diagramType ?? DiagramType("diagram")
+            drawing: DiagramDrawing(prepared: prepared), type: request.model?.diagramType ?? DiagramType("diagram")
         )
     }
 

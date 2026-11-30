@@ -3,61 +3,6 @@
 #if canImport(UIKit)
 import UIKit
 
-/// Where a diagram is on screen now, reported by ``MermaidUIView/onViewportChange`` after it settles.
-/// Mirrored by merfolk-android's `MermaidViewport`.
-public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
-    /// View points per diagram point: the zoom, 1 at the diagram's natural size.
-    public let scale: CGFloat
-    /// The part of the diagram inside the view, in diagram points.
-    public let visibleRect: CGRect
-    /// The smallest ``scale`` a pinch or ``MermaidUIView/zoom(to:animated:)`` reaches (the initial fit
-    /// when zoom is off).
-    public let minimumScale: CGFloat
-    /// The largest: ``MermaidUIView/maximumScale``, never below the initial fit.
-    public let maximumScale: CGFloat
-    /// True once a gesture or a call moved the diagram from its initial fit; a reset and a new source clear it.
-    public let isTransformed: Bool
-    /// The scale the view rests at (its ``MermaidUIView/fit``).
-    let restScale: CGFloat
-
-    package init(scale: CGFloat, visibleRect: CGRect, levels: MermaidZoomLevels, isTransformed: Bool) {
-        self.scale = scale
-        self.visibleRect = visibleRect
-        self.minimumScale = levels.minimum
-        self.maximumScale = levels.maximum
-        self.isTransformed = isTransformed
-        self.restScale = levels.rest
-    }
-
-    /// True at the scale the view rests at (``MermaidUIView/fit``), within 1%.
-    public var isAtRest: Bool { scale <= restScale * MermaidZoomLevels.sameScale && scale * MermaidZoomLevels.sameScale >= restScale }
-
-    public var description: String {
-        func f(_ v: CGFloat) -> String { String(format: "%.2f", Double(v)) }
-        return "MermaidViewport(scale \(f(scale)), visible x \(f(visibleRect.minX)) y \(f(visibleRect.minY)) w \(f(visibleRect.width)) h \(f(visibleRect.height)))"
-    }
-}
-
-/// What a view's zoom needs to come back after its view is gone (a scene restored, a screen shown
-/// again): the scale and the diagram point at the centre of the view. ``MermaidUIView/viewportSnapshot``
-/// makes one; ``MermaidUIView/restoreViewport(_:)`` puts it back, clamped. `Codable`, so it can go in
-/// `@SceneStorage` or user defaults. Android's `rememberMermaidViewportState()` saves the same two.
-public struct MermaidViewportSnapshot: Hashable, Sendable, Codable {
-    /// View points per diagram point.
-    public var scale: CGFloat
-    /// The diagram point at the centre of the view, in diagram points.
-    public var center: CGPoint
-
-    public init(scale: CGFloat, center: CGPoint) {
-        self.scale = scale
-        self.center = center
-    }
-
-    /// A scale above 0 and a finite centre. A restore drops anything else (a corrupt or hand-built
-    /// snapshot): a NaN would reach the scroll view's zoom and offset, which UIKit rejects.
-    package var isValid: Bool { scale > 0 && center.x.isFinite && center.y.isFinite }
-}
-
 /// The inner scroll view. Horizontal pans scroll with deceleration; a pan it should not take never
 /// begins, so it goes to an enclosing scroll view such as a list (see ``takesDrag(_:)``).
 final class DiagramScrollView: UIScrollView {
@@ -393,7 +338,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     /// `snapshot`'s scale, clamped, with its centre point at the centre of the view, clamped.
     private func place(_ snapshot: MermaidViewportSnapshot) {
-        let target = min(max(snapshot.scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
+        let target = min(max(CGFloat(snapshot.scale), scrollView.minimumZoomScale), scrollView.maximumZoomScale)
         configuring = true
         if scrollView.zoomScale != target { scrollView.zoomScale = target }
         centre()
@@ -424,7 +369,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         if case .restore(let waiting) = pending { return waiting }
         guard shown != nil, levels != nil, isUserTransformed else { return nil }
         let centre = owner.convert(CGPoint(x: owner.bounds.midX, y: owner.bounds.midY), to: contentView)
-        return MermaidViewportSnapshot(scale: scrollView.zoomScale, center: centre)
+        return MermaidViewportSnapshot(scale: Double(scrollView.zoomScale), centerX: Double(centre.x), centerY: Double(centre.y))
     }
 
     // MARK: Where the diagram is
@@ -439,7 +384,10 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     var viewport: MermaidViewport? {
         guard let d = shown, let lv = levels else { return nil }
         let visible = owner.convert(owner.bounds, to: contentView).intersection(CGRect(origin: .zero, size: d.size))
-        return MermaidViewport(scale: scrollView.zoomScale, visibleRect: visible.isNull ? .zero : visible, levels: lv, isTransformed: isUserTransformed)
+        return MermaidViewport(
+            scale: Double(scrollView.zoomScale), visibleBounds: MermaidBounds(visible.isNull ? .zero : visible), minScale: Double(lv.minimum),
+            maxScale: Double(lv.maximum), restScale: Double(lv.rest), isTransformed: isUserTransformed
+        )
     }
 
     /// Tells the owner where the diagram rests, if that changed, on the next turn of the main run

@@ -1,5 +1,9 @@
-// The UIKit parts of MerfolkCore's values (MermaidStyle, MermaidColor, MermaidOptions): what needs a
-// trait collection, a UIColor, a Date or a TimeZone. Mirrors merfolk-android's MermaidValues.kt.
+// The UIKit parts of MerfolkCore's values (MermaidStyle, MermaidColor, MermaidOptions, and the geometry
+// of MermaidBounds, MermaidElement, MermaidTapEvent, MermaidViewport and MermaidViewportSnapshot): what
+// needs a trait collection, a UIColor, a Date, a TimeZone, a CGRect or a CGPoint. Every point and
+// rectangle the moved values give has a CoreGraphics form here, under the name it had before it moved
+// (`location`, `viewFrame`, `frame`, `labelFrame`, `visibleRect`, `center`), for popovers and
+// highlights. Mirrors merfolk-android's MermaidValues.kt.
 #if canImport(UIKit)
 import UIKit
 @_spi(Preview) import MerfolkCore
@@ -74,6 +78,53 @@ extension MermaidOptions {
     func target(width: Double, minimumTextSize: Double) -> MermaidLayoutTarget {
         MermaidLayoutTarget.of(width: width, adaptation: adaptation, minimumTextSize: minimumTextSize)
             .withClock(milliseconds: now, timeZone: zone)
+    }
+}
+extension MermaidBounds {
+    /// These bounds as a `CGRect`: origin (``left``, ``top``), size ``width`` x ``height``.
+    public var cgRect: CGRect { CGRect(x: left, y: top, width: width, height: height) }
+
+    /// `rect`'s origin and size, as they are: ``cgRect`` gives `rect` back.
+    public init(_ rect: CGRect) {
+        self.init(left: Double(rect.origin.x), top: Double(rect.origin.y), width: Double(rect.size.width), height: Double(rect.size.height))
+    }
+}
+
+extension MermaidElement {
+    /// ``bounds`` as a `CGRect`: the drawn extent in diagram points, label included, shadow not.
+    public var frame: CGRect { bounds.cgRect }
+
+    /// ``labelBounds`` as a `CGRect`, or nil.
+    public var labelFrame: CGRect? { labelBounds?.cgRect }
+}
+
+extension MermaidTapEvent {
+    /// (``x``, ``y``) as a `CGPoint`: where the tap was, in view points.
+    public var location: CGPoint { CGPoint(x: x, y: y) }
+
+    /// ``viewBounds`` as a `CGRect`: the element's drawn extent in view points, to anchor a popover
+    /// (`popoverPresentationController.sourceRect`) or a highlight.
+    public var viewFrame: CGRect { viewBounds.cgRect }
+
+    /// ``bounds`` as a `CGRect`, in diagram points.
+    public var frame: CGRect { bounds.cgRect }
+
+    /// ``labelBounds`` as a `CGRect`, in diagram points, or nil.
+    public var labelFrame: CGRect? { labelBounds?.cgRect }
+}
+
+extension MermaidViewport {
+    /// ``visibleBounds`` as a `CGRect`, in diagram points.
+    public var visibleRect: CGRect { visibleBounds.cgRect }
+}
+
+extension MermaidViewportSnapshot {
+    /// (``centerX``, ``centerY``) as a `CGPoint`, in diagram points.
+    public var center: CGPoint { CGPoint(x: centerX, y: centerY) }
+
+    /// A snapshot of `scale` with diagram point `center` at the centre of the view.
+    public init(scale: CGFloat, center: CGPoint) {
+        self.init(scale: Double(scale), centerX: Double(center.x), centerY: Double(center.y))
     }
 }
 #endif

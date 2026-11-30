@@ -20,9 +20,9 @@ extension MerfolkSwiftUI::MermaidView where Placeholder == SwiftUICore::EmptyVie
 extension SwiftUICore::View {
   @_Concurrency::MainActor @preconcurrency public func mermaidStyle(_ style: MerfolkCore::MermaidStyle) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func onMermaidTap(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidTapEvent) -> Swift::Void) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func onMermaidTap(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidTapEvent) -> Swift::Void) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func onMermaidStateChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidState) -> Swift::Void) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func onMermaidStateChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidState) -> Swift::Void) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func mermaidTapTolerance(_ tolerance: CoreFoundation::CGFloat) -> some SwiftUICore::View
   
@@ -32,14 +32,14 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func mermaidOptions(_ options: MerfolkCore::MermaidOptions) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
   
 }
 @_Concurrency::MainActor final public class MermaidViewportState : Combine::ObservableObject {
-  @Combine::Published<MerfolkUIKit::MermaidViewport?> @_projectedValueProperty($viewport) @_Concurrency::MainActor final public var viewport: MerfolkUIKit::MermaidViewport? {
+  @Combine::Published<MerfolkCore::MermaidViewport?> @_projectedValueProperty($viewport) @_Concurrency::MainActor final public var viewport: MerfolkCore::MermaidViewport? {
     get
   }
-  @_Concurrency::MainActor final public var $viewport: Combine::Published<MerfolkUIKit::MermaidViewport?>.Combine::Publisher {
+  @_Concurrency::MainActor final public var $viewport: Combine::Published<MerfolkCore::MermaidViewport?>.Combine::Publisher {
     get
   }
   @_Concurrency::MainActor final public var scale: CoreFoundation::CGFloat {
@@ -48,13 +48,13 @@ extension SwiftUICore::View {
   @_Concurrency::MainActor final public var isTransformed: Swift::Bool {
     get
   }
-  @_Concurrency::MainActor final public var snapshot: MerfolkUIKit::MermaidViewportSnapshot? {
+  @_Concurrency::MainActor final public var snapshot: MerfolkCore::MermaidViewportSnapshot? {
     get
   }
-  @_Concurrency::MainActor public init(restoring snapshot: MerfolkUIKit::MermaidViewportSnapshot? = nil)
+  @_Concurrency::MainActor public init(restoring snapshot: MerfolkCore::MermaidViewportSnapshot? = nil)
   @_Concurrency::MainActor final public func resetZoom(animated: Swift::Bool = false)
   @_Concurrency::MainActor final public func zoom(to scale: CoreFoundation::CGFloat, animated: Swift::Bool = false)
-  @_Concurrency::MainActor final public func restore(_ snapshot: MerfolkUIKit::MermaidViewportSnapshot)
+  @_Concurrency::MainActor final public func restore(_ snapshot: MerfolkCore::MermaidViewportSnapshot)
   public typealias ObjectWillChangePublisher = Combine::ObservableObjectPublisher
   @objc deinit
 }

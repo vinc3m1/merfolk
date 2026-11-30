@@ -448,7 +448,7 @@ public final class MermaidViewportState: ObservableObject {
     @Published public private(set) var viewport: MermaidViewport?
 
     /// View points per diagram point when the diagram last settled (1 before one is on screen).
-    public var scale: CGFloat { viewport?.scale ?? 1 }
+    public var scale: CGFloat { CGFloat(viewport?.scale ?? 1) }
 
     /// True once a gesture or a call moved the diagram from its initial fit; ``resetZoom(animated:)``
     /// and a source that does not continue the last clear it.

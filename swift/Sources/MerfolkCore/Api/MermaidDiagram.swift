@@ -1,13 +1,11 @@
-// The public diagram, element, tap and state types: stable tier. Mirrors merfolk-android's
-// MermaidDiagram.kt.
-#if canImport(UIKit)
-import CoreGraphics
-@_spi(Preview) import MerfolkCore
+// The public diagram, element, tap and state values: stable tier. Platform-neutral, so every view (and
+// a later one on another platform) gives back the same values; drawing and rendering are in the UI
+// modules, as extensions. Port changes line by line to MermaidDiagram.kt.
 
 /// What shape of element was tapped or focused: a box (``node``), a line (``edge``) or a box that
 /// holds others (``cluster``, a subgraph's). An open value, so a later version can add kinds without
 /// breaking hosts (keep a `default` branch); what the element is in its diagram is
-/// ``MermaidElement/role``. Mirrors merfolk-android's `MermaidElementKind`.
+/// ``MermaidElement/role``.
 public struct MermaidElementKind: Hashable, Sendable, RawRepresentable, CustomStringConvertible {
     public let rawValue: String
 
@@ -22,6 +20,33 @@ public struct MermaidElementKind: Hashable, Sendable, RawRepresentable, CustomSt
     public static let cluster = MermaidElementKind(rawValue: "cluster")
 }
 
+/// A rectangle: ``left``, ``top`` is the top-left corner, ``width`` and ``height`` its size. In
+/// diagram points for an element's own box (unscaled), in the view's points for a box on screen.
+/// MerfolkUIKit converts with `cgRect` and `MermaidBounds(_:)` from a `CGRect`.
+public struct MermaidBounds: Hashable, Sendable, Codable, CustomStringConvertible {
+    public let left: Double
+    public let top: Double
+    public let width: Double
+    public let height: Double
+
+    public init(left: Double, top: Double, width: Double, height: Double) {
+        self.left = left
+        self.top = top
+        self.width = width
+        self.height = height
+    }
+
+    /// The right edge: ``left`` + ``width``.
+    public var right: Double { left + width }
+
+    /// The bottom edge: ``top`` + ``height``.
+    public var bottom: Double { top + height }
+
+    public var description: String { "MermaidBounds(\(left), \(top), \(width) x \(height))" }
+
+    static func of(_ box: Box) -> MermaidBounds { MermaidBounds(left: box.x, top: box.y, width: box.width, height: box.height) }
+}
+
 /// One element of a drawn diagram, in diagram points, unscaled.
 public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConvertible {
     /// The stable element id, such as `node:A` or `edge:A->B#0`.
@@ -29,15 +54,15 @@ public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConv
     /// Its shape: a node, an edge or a cluster.
     public let kind: MermaidElementKind
     /// What it is in its diagram: a pie chart's slice, a sequence diagram's message, a flowchart's
-    /// node (the core's `ElementRole`).
+    /// node (``ElementRole``).
     public let role: ElementRole
     /// What a screen reader says for it.
     public let label: String
     /// The drawn extent in diagram points, label included, shadow not.
-    public let frame: CGRect
+    public let bounds: MermaidBounds
     /// An edge's label box in diagram points (hit before the edge line), or nil for nodes and edges
     /// without a label. Hosts can anchor a popup or highlight to it.
-    public let labelFrame: CGRect?
+    public let labelBounds: MermaidBounds?
     /// Reading position, 0 first.
     public let order: Int
     public let sourceRange: SourceRange
@@ -59,22 +84,32 @@ public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConv
 /// host decides, and a `click` link or callback in the source is only data here: merfolk never opens
 /// the link or runs anything.
 ///
-/// ``location`` and ``viewFrame`` are in the view's own points (``MermaidUIView``'s bounds; the
-/// SwiftUI `MermaidView`'s local space), under the zoom and scroll at the time of the tap, so a host
-/// can anchor a popover or a highlight without knowing the transform. The element's own geometry, in
-/// diagram points, is on ``element``. Mirrors merfolk-android's `MermaidTapEvent`.
+/// ``x``, ``y`` and ``viewBounds`` are in the view's own points (`MermaidUIView`'s bounds; the
+/// SwiftUI `MermaidView`'s local space; pixels on Android), under the zoom and scroll at the time of
+/// the tap, so a host can anchor a popover or a highlight without knowing the transform. The
+/// element's own geometry, in diagram points, is on ``element``. MerfolkUIKit gives the same as
+/// CoreGraphics values: `location` and `viewFrame`.
 public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
-    /// The element tapped: its id, kind, role, label, frame and `click` data.
+    /// The element tapped: its id, kind, role, label, bounds and `click` data.
     public let element: MermaidElement
-    /// Where the tap was, in view points; for a VoiceOver activation, the centre of ``viewFrame``.
-    public let location: CGPoint
+    /// Where the tap was, in view points; for a VoiceOver activation, the centre of ``viewBounds``.
+    public let x: Double
+    /// The same, down.
+    public let y: Double
     /// The element's drawn extent in view points (it can reach past the view when zoomed in).
-    public let viewFrame: CGRect
+    public let viewBounds: MermaidBounds
 
-    package init(_ element: MermaidElement, location: CGPoint, viewFrame: CGRect) {
+    /// A tap at view point (`x`, `y`) on `element`, whose box under the current transform is `viewBounds`. For the views.
+    package init(_ element: MermaidElement, x: Double, y: Double, viewBounds: MermaidBounds) {
         self.element = element
-        self.location = location
-        self.viewFrame = viewFrame
+        self.x = x
+        self.y = y
+        self.viewBounds = viewBounds
+    }
+
+    /// A VoiceOver activation of `element`, whose box is `viewBounds`: at its centre. For the views.
+    package static func centred(_ element: MermaidElement, viewBounds: MermaidBounds) -> MermaidTapEvent {
+        MermaidTapEvent(element, x: (viewBounds.left + viewBounds.right) / 2.0, y: (viewBounds.top + viewBounds.bottom) / 2.0, viewBounds: viewBounds)
     }
 
     /// ``element``'s id, such as `node:A`.
@@ -84,9 +119,9 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
     public var label: String { element.label }
     public var sourceRange: SourceRange { element.sourceRange }
     /// The element's drawn extent in diagram points, unscaled.
-    public var frame: CGRect { element.frame }
+    public var bounds: MermaidBounds { element.bounds }
     /// An edge's label box in diagram points, or nil.
-    public var labelFrame: CGRect? { element.labelFrame }
+    public var labelBounds: MermaidBounds? { element.labelBounds }
     /// The node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or nil.
     public var link: String? { element.link }
     /// The link's target as written (`_blank`, `_self`, `_parent`, `_top`), or nil.
@@ -99,13 +134,15 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
     public var callbackArguments: [String] { element.callbackArguments }
 
     public var description: String {
-        "MermaidTapEvent(\(id), \(kind), \"\(label)\" at (\(location.x), \(location.y))" + (link.map { ", link=\($0)" } ?? "")
+        "MermaidTapEvent(\(id), \(kind), \"\(label)\" at (\(x), \(y))" + (link.map { ", link=\($0)" } ?? "")
             + (callback.map { ", callback=\($0)" } ?? "") + ")"
     }
 }
 
 /// A rendered diagram: the core's scene plus what a view needs to show it. Immutable; one diagram
-/// draws in light and in dark without being rebuilt. Equality is identity.
+/// draws in light and in dark without being rebuilt. Equality is identity. Drawing it and rendering
+/// one with no view are in MerfolkUIKit (`render`, `renderSync`, `draw(in:)`, `image`, `imageSync`,
+/// `size` and `accessibilityLabel`, as extensions).
 public final class MermaidDiagram: Hashable, Sendable {
     package let scene: Scene
     /// Warnings from lenient parsing (a ready diagram has no errors). Empty while streaming: problems
@@ -117,34 +154,29 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// Every element in reading order (the core's `Scene.accessibilityOrder()`).
     public let elements: [MermaidElement]
     /// The stream of the request it answers, for the next render's prior decision.
-    let stream: Int
-    /// The content (its ``MermaidStream``) it shows: a view keeps it behind an error only for the same content.
-    let lineage: Int
-    /// The renderer's paths and lines for `scene`, made off the main thread with it by the measurer that
-    /// measured it; nil for a diagram a renderer prepares itself on first draw.
-    let prepared: PreparedScene?
-    /// What the diagram is: the core's `DiagramType`, such as `pie` or `sequence`.
+    package let stream: Int
+    /// The content it shows: a view keeps it behind an error only for the same content.
+    package let lineage: Int
+    /// The UI module's drawing of `scene`: its paths, text lines and the measurer that measured it.
+    /// Opaque to the core; nil for a diagram a renderer prepares itself on first draw.
+    package let drawing: (any Sendable)?
+    /// What the diagram is: ``DiagramType``, such as `pie` or `sequence`.
     public let type: DiagramType
     /// The diagram's type and how many of its main elements it has (`Pie chart, 3 slices`), from the
     /// core, the same on Android: what VoiceOver says when the source has no title.
     public let summary: DiagramSummary
 
-    /// The measurer ``render(_:width:style:options:contentSizeCategory:)`` laid the diagram out with, so
-    /// ``draw(in:style:dark:)`` draws its text the same. Nil from a view.
-    let measuredWith: CoreTextMeasurer?
-
     package init(
         _ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0, lineage: Int = 0,
-        prepared: PreparedScene? = nil, type: DiagramType = DiagramType("diagram"), measuredWith: CoreTextMeasurer? = nil
+        drawing: (any Sendable)? = nil, type: DiagramType = DiagramType("diagram")
     ) {
         self.scene = scene
         self.diagnostics = diagnostics
         self.isPartial = isPartial
         self.stream = stream
         self.lineage = lineage
-        self.prepared = prepared
+        self.drawing = drawing
         self.type = type
-        self.measuredWith = measuredWith
         self.summary = DiagramSummary.of(type, scene)
         self.elements = Self.buildElements(scene, type)
     }
@@ -155,21 +187,20 @@ public final class MermaidDiagram: Hashable, Sendable {
     public var adaptations: [MermaidAdaptationKind] { scene.report.adaptations.map { MermaidAdaptationKind(rawValue: $0) } }
 
     /// True for a diagram with a row the views keep in sight while it scrolls up (a sequence diagram's
-    /// participants); a custom view draws it with ``SceneRenderer/drawStickyHeader(_:in:style:dark:fit:shift:width:)``.
+    /// participants); a custom view draws it with MerfolkUIKit's `SceneRenderer.drawStickyHeader`.
     public var hasStickyHeader: Bool { scene.stickyHeader != nil }
 
     /// True for a diagram with a column the views keep in sight while it scrolls sideways (a Gantt
-    /// chart's task names on a phone); a custom view draws it with
-    /// ``SceneRenderer/drawStickyColumn(_:in:style:dark:fit:shift:headerShift:height:)``, after the header.
+    /// chart's task names on a phone); a custom view draws it with MerfolkUIKit's
+    /// `SceneRenderer.drawStickyColumn`, after the header.
     public var hasStickyColumn: Bool { scene.stickyColumn != nil }
 
     /// The planner's choice, passed back as the prior decision when the same stream renders again.
-    var decision: AdaptationDecision { scene.report.decision }
+    package var decision: AdaptationDecision { scene.report.decision }
 
     /// The diagram's natural size in points. Views scale it down to fit, never up.
     public var width: Double { scene.width }
     public var height: Double { scene.height }
-    public var size: CGSize { CGSize(width: scene.width, height: scene.height) }
 
     /// The element at (`x`, `y`) in diagram points, within `tolerance` points, or nil (core hit testing).
     public func hitTest(x: Double, y: Double, tolerance: Double) -> MermaidElement? {
@@ -184,9 +215,10 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// The source's accessibility description (`accDescr`), or nil. Views give it as the accessibility hint.
     public var accessibilityDescription: String? { scene.accessibilityDescription }
 
-    /// What VoiceOver says for the whole diagram: its `accessibilityTitle`, else the ``summary`` in
-    /// ``MermaidConfiguration/strings`` (its English text by default).
-    public var accessibilityLabel: String { scene.accessibilityTitle ?? MermaidConfiguration.strings.summary(summary) }
+    /// What VoiceOver says for the whole diagram: its ``accessibilityTitle``, else the ``summary`` in
+    /// `strings`' words. The views use their process-wide strings (`MermaidConfiguration.strings`:
+    /// MerfolkUIKit's `diagram.accessibilityLabel`).
+    public func accessibilityLabel(strings: MermaidStrings) -> String { scene.accessibilityTitle ?? strings.summary(summary) }
 
     public static func == (lhs: MermaidDiagram, rhs: MermaidDiagram) -> Bool { lhs === rhs }
 
@@ -199,8 +231,8 @@ public final class MermaidDiagram: Hashable, Sendable {
                 kind: kind(e.kind),
                 role: ElementRole.of(type, e.kind, e.id),
                 label: e.accessibilityLabel,
-                frame: rect(e.bounds),
-                labelFrame: e.labelBounds.map(rect),
+                bounds: MermaidBounds.of(e.bounds),
+                labelBounds: e.labelBounds.map(MermaidBounds.of),
                 order: e.accessibilityOrder,
                 sourceRange: e.sourceRange,
                 link: e.click?.link,
@@ -219,8 +251,6 @@ public final class MermaidDiagram: Hashable, Sendable {
         case .cluster: .cluster
         }
     }
-
-    private static func rect(_ box: Box) -> CGRect { CGRect(x: box.x, y: box.y, width: box.width, height: box.height) }
 }
 
 /// What a Mermaid view shows (native architecture doc, section 8).
@@ -265,83 +295,3 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
         }
     }
 }
-
-/// How a diagram sits in a view's bounds: scaled down to fit, never up past 1x, and centred.
-/// Scaling is a view transform, never a re-layout (native architecture doc, section 8, "Sizing").
-/// Internal tier (`package`): for merfolk's own modules and tests; it changes without notice.
-package struct DiagramFit: Hashable, Sendable {
-    /// View points per diagram point, at most 1.
-    package let scale: CGFloat
-    /// Left edge of the diagram in the view, in points.
-    package let offsetX: CGFloat
-    /// Top edge of the diagram in the view, in points.
-    package let offsetY: CGFloat
-
-    /// A view point in diagram points.
-    package func toDiagram(_ point: CGPoint) -> CGPoint {
-        let s = scale > 0 ? scale : 1
-        return CGPoint(x: (point.x - offsetX) / s, y: (point.y - offsetY) / s)
-    }
-
-    /// A diagram rectangle in view points.
-    package func toView(_ rect: CGRect) -> CGRect {
-        CGRect(x: rect.minX * scale + offsetX, y: rect.minY * scale + offsetY, width: rect.width * scale, height: rect.height * scale)
-    }
-
-    /// The element under view point `point` as drawn, with a diagram's pinned header and column
-    /// (``MermaidDiagram/hasStickyHeader``, ``MermaidDiagram/hasStickyColumn``) where
-    /// ``SceneRenderer/drawStickyHeader(_:in:style:dark:fit:shift:width:)`` and
-    /// ``SceneRenderer/drawStickyColumn(_:in:style:dark:fit:shift:headerShift:height:)`` draw them for
-    /// the same `visibleLeft` and `visibleTop` (view points): a tap on a pinned label hits that label's
-    /// element, and what a pinned band covers is never hit through it (the corner where the two meet
-    /// hits nothing). `tolerance` is in points on screen. Mirrors merfolk-android's `DiagramFit.hitTest`.
-    public func hitTest(_ diagram: MermaidDiagram, at point: CGPoint, tolerance: CGFloat, visibleLeft: CGFloat, visibleTop: CGFloat) -> MermaidElement? {
-        let scene = diagram.scene
-        var dy: CGFloat = 0
-        var dx: CGFloat = 0
-        if let h = scene.stickyHeader { dy = SceneRenderer.pin(h.top, h.bottom, scene.height, origin: offsetY, scale: scale, visible: visibleTop) }
-        if let c = scene.stickyColumn { dx = SceneRenderer.pin(c.left, c.right, scene.width, origin: offsetX, scale: scale, visible: visibleLeft) }
-        let p = toDiagram(point)
-        // Screen points to diagram points: divide by the zoom scale.
-        let t = Double(scale > 0 ? tolerance / scale : tolerance)
-        let px = Double(p.x)
-        let py = Double(p.y)
-        var inHeader = false
-        var inColumn = false
-        if let h = scene.stickyHeader, dy > 0 { inHeader = py >= h.top + Double(dy) && py <= h.bottom + Double(dy) }
-        if let c = scene.stickyColumn, dx > 0 { inColumn = px >= c.left + Double(dx) && px <= c.right + Double(dx) }
-        if inHeader && inColumn { return nil }
-        if inHeader, let h = scene.stickyHeader {
-            guard let hit = diagram.hitTest(x: px, y: py - Double(dy), tolerance: t) else { return nil }
-            return Double(hit.frame.minY) <= h.bottom && Double(hit.frame.maxY) >= h.top ? hit : nil
-        }
-        if inColumn, let c = scene.stickyColumn {
-            guard let hit = diagram.hitTest(x: px - Double(dx), y: py, tolerance: t) else { return nil }
-            return Double(hit.frame.minX) <= c.right && Double(hit.frame.maxX) >= c.left ? hit : nil
-        }
-        return diagram.hitTest(x: px, y: py, tolerance: t)
-    }
-
-    /// The fit of a `width` x `height` diagram into `bounds`.
-    package static func of(width: Double, height: Double, in bounds: CGSize) -> DiagramFit {
-        var zoom = 1.0
-        if width > 0.0 && Double(bounds.width) < width { zoom = Double(bounds.width) / width }
-        if height > 0.0 && Double(bounds.height) < height * zoom { zoom = Double(bounds.height) / height }
-        if zoom < 0.0 { zoom = 0.0 }
-        let offsetX = (Double(bounds.width) - width * zoom) / 2.0
-        let offsetY = (Double(bounds.height) - height * zoom) / 2.0
-        return DiagramFit(scale: CGFloat(zoom), offsetX: CGFloat(offsetX), offsetY: CGFloat(offsetY))
-    }
-
-    /// The size a diagram asks for: its natural width capped at `maxWidth` (unbounded when nil),
-    /// and the height that follows from that width.
-    package static func desiredSize(width: Double, height: Double, maxWidth: CGFloat?) -> CGSize {
-        var w = width
-        if let maxWidth, maxWidth.isFinite, Double(maxWidth) < w { w = Double(maxWidth) }
-        if w < 0 { w = 0 }
-        let zoom = width > 0.0 && w < width ? w / width : 1.0
-        let h = height * zoom
-        return CGSize(width: w, height: h < 0 ? 0 : h)
-    }
-}
-#endif

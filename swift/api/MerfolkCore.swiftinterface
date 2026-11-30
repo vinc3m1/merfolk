@@ -596,6 +596,183 @@ public struct MermaidAdaptationKind : Swift::Hashable, Swift::Sendable, Swift::R
   public static let known: [MerfolkCore::MermaidAdaptationKind]
   public typealias RawValue = Swift::String
 }
+public struct MermaidElementKind : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable, Swift::CustomStringConvertible {
+  public let rawValue: Swift::String
+  public init(rawValue: Swift::String)
+  public var description: Swift::String {
+    get
+  }
+  public static let node: MerfolkCore::MermaidElementKind
+  public static let edge: MerfolkCore::MermaidElementKind
+  public static let cluster: MerfolkCore::MermaidElementKind
+  public typealias RawValue = Swift::String
+}
+public struct MermaidBounds : Swift::Hashable, Swift::Sendable, Swift::Codable, Swift::CustomStringConvertible {
+  public let left: Swift::Double
+  public let top: Swift::Double
+  public let width: Swift::Double
+  public let height: Swift::Double
+  public init(left: Swift::Double, top: Swift::Double, width: Swift::Double, height: Swift::Double)
+  public var right: Swift::Double {
+    get
+  }
+  public var bottom: Swift::Double {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidBounds, b: MerfolkCore::MermaidBounds) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
+}
+public struct MermaidElement : Swift::Hashable, Swift::Sendable, Swift::Identifiable, Swift::CustomStringConvertible {
+  public let id: Swift::String
+  public let kind: MerfolkCore::MermaidElementKind
+  public let role: MerfolkCore::ElementRole
+  public let label: Swift::String
+  public let bounds: MerfolkCore::MermaidBounds
+  public let labelBounds: MerfolkCore::MermaidBounds?
+  public let order: Swift::Int
+  public let sourceRange: MerfolkCore::SourceRange
+  public var link: Swift::String? {
+    get
+  }
+  public var linkTarget: Swift::String? {
+    get
+  }
+  public var tooltip: Swift::String? {
+    get
+  }
+  public var callback: Swift::String? {
+    get
+  }
+  public var callbackArguments: [Swift::String] {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidElement, b: MerfolkCore::MermaidElement) -> Swift::Bool
+  public typealias ID = Swift::String
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let element: MerfolkCore::MermaidElement
+  public let x: Swift::Double
+  public let y: Swift::Double
+  public let viewBounds: MerfolkCore::MermaidBounds
+  public var id: Swift::String {
+    get
+  }
+  public var kind: MerfolkCore::MermaidElementKind {
+    get
+  }
+  public var role: MerfolkCore::ElementRole {
+    get
+  }
+  public var label: Swift::String {
+    get
+  }
+  public var sourceRange: MerfolkCore::SourceRange {
+    get
+  }
+  public var bounds: MerfolkCore::MermaidBounds {
+    get
+  }
+  public var labelBounds: MerfolkCore::MermaidBounds? {
+    get
+  }
+  public var link: Swift::String? {
+    get
+  }
+  public var linkTarget: Swift::String? {
+    get
+  }
+  public var tooltip: Swift::String? {
+    get
+  }
+  public var callback: Swift::String? {
+    get
+  }
+  public var callbackArguments: [Swift::String] {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidTapEvent, b: MerfolkCore::MermaidTapEvent) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers final public class MermaidDiagram : Swift::Hashable, Swift::Sendable {
+  final public let diagnostics: [MerfolkCore::Diagnostic]
+  final public let isPartial: Swift::Bool
+  final public let elements: [MerfolkCore::MermaidElement]
+  final public let type: MerfolkCore::DiagramType
+  final public let summary: MerfolkCore::DiagramSummary
+  final public var adaptations: [MerfolkCore::MermaidAdaptationKind] {
+    get
+  }
+  final public var hasStickyHeader: Swift::Bool {
+    get
+  }
+  final public var hasStickyColumn: Swift::Bool {
+    get
+  }
+  final public var width: Swift::Double {
+    get
+  }
+  final public var height: Swift::Double {
+    get
+  }
+  final public func hitTest(x: Swift::Double, y: Swift::Double, tolerance: Swift::Double) -> MerfolkCore::MermaidElement?
+  final public var accessibilityTitle: Swift::String? {
+    get
+  }
+  final public var accessibilityDescription: Swift::String? {
+    get
+  }
+  final public func accessibilityLabel(strings: MerfolkCore::MermaidStrings) -> Swift::String
+  public static func == (lhs: MerfolkCore::MermaidDiagram, rhs: MerfolkCore::MermaidDiagram) -> Swift::Bool
+  final public func hash(into hasher: inout Swift::Hasher)
+  @objc deinit
+  final public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  case placeholder(estimate: MerfolkCore::EstimatedSize)
+  case ready(MerfolkCore::MermaidDiagram)
+  case failed(diagnostics: [MerfolkCore::Diagnostic], lastGood: MerfolkCore::MermaidDiagram?)
+  public var diagram: MerfolkCore::MermaidDiagram? {
+    get
+  }
+  public func estimatedHeight(width: Swift::Double = .infinity) -> Swift::Double?
+  public var failure: MerfolkCore::MermaidFailure? {
+    get
+  }
+  public var message: Swift::String? {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidState, b: MerfolkCore::MermaidState) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidFailure : Swift::Error, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   public let diagnostics: [MerfolkCore::Diagnostic]
   public init(diagnostics: [MerfolkCore::Diagnostic])
@@ -624,6 +801,14 @@ public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
   public var hashValue: Swift::Int {
     get
   }
+}
+public struct MermaidStrings : Swift::Sendable {
+  public var summary: @Sendable (MerfolkCore::DiagramSummary) -> Swift::String
+  public var failure: @Sendable (MerfolkCore::MermaidFailure) -> Swift::String
+  public var zoomIn: Swift::String
+  public var zoomOut: Swift::String
+  public var scrolledAcross: @Sendable (Swift::Int) -> Swift::String
+  public init()
 }
 public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {
   case honor
@@ -706,6 +891,40 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   public var hashValue: Swift::Int {
     get
   }
+}
+public struct MermaidViewport : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let scale: Swift::Double
+  public let visibleBounds: MerfolkCore::MermaidBounds
+  public let minScale: Swift::Double
+  public let maxScale: Swift::Double
+  public let isTransformed: Swift::Bool
+  public var isAtRest: Swift::Bool {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidViewport, b: MerfolkCore::MermaidViewport) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidViewportSnapshot : Swift::Hashable, Swift::Sendable, Swift::Codable, Swift::CustomStringConvertible {
+  public var scale: Swift::Double
+  public var centerX: Swift::Double
+  public var centerY: Swift::Double
+  public init(scale: Swift::Double, centerX: Swift::Double, centerY: Swift::Double)
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidViewportSnapshot, b: MerfolkCore::MermaidViewportSnapshot) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
 }
 public struct MermaidFit : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   public let id: Swift::String

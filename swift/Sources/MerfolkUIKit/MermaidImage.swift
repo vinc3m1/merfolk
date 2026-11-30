@@ -1,5 +1,5 @@
 // Rendering without a view: a source to a MermaidDiagram, an image or a host's CGContext. Stable
-// tier. Mirrors merfolk-android's MermaidDiagram.render, renderBlocking, bitmap and draw.
+// tier. Mirrors merfolk-android's MermaidDiagrams.kt (render, renderBlocking, bitmap and draw).
 #if canImport(UIKit)
 import UIKit
 import os
@@ -321,7 +321,9 @@ enum HeadlessRender {
     static func diagram(_ result: RenderResult, _ measurer: CoreTextMeasurer) throws(MermaidFailure) -> MermaidDiagram {
         switch result {
         case .ready(let d):
-            return MermaidDiagram(d.scene, d.diagnostics, isPartial: false, stream: 0, prepared: d.prepared, type: d.type, measuredWith: measurer)
+            return MermaidDiagram(
+                d.scene, d.diagnostics, isPartial: false, stream: 0, drawing: DiagramDrawing(prepared: d.prepared, measuredWith: measurer), type: d.type
+            )
         case .failed(let diagnostics): throw MermaidFailure(diagnostics: diagnostics)
         case .empty: throw MermaidFailure(diagnostics: [])
         case .cancelled: throw MermaidFailure.cancelled

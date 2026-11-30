@@ -234,7 +234,7 @@ enum DiagramLinks {
 
 ### Taps, images and settings
 
-A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element` (its id, kind, family role such as `slice` or `message`, label, its `bounds` in the diagram, and `click` link or callback) and where it is in the view, `x`/`y` and `viewBounds` on Android (`viewBounds.toRectF()` for a `RectF`, `toRect()` in Compose), `location` and `viewFrame` on iOS, under the current zoom, ready to anchor a popup. Elements are clickable for screen readers only while there is a tap handler.
+A tap (or a screen reader's activation) gives a `MermaidTapEvent`: the `element` (its id, kind, family role such as `slice` or `message`, label, its `bounds` in the diagram, and `click` link or callback) and where it is in the view, `x`/`y` and `viewBounds`, under the current zoom, ready to anchor a popup: `viewBounds.toRectF()` for a `RectF` on Android, `toRect()` in Compose, and `event.viewFrame` (a `CGRect`) and `event.location` (a `CGPoint`) on iOS. Elements are clickable for screen readers only while there is a tap handler.
 
 To draw a diagram with no view (a share sheet, a notification, a PDF), render it, then draw it. `render` suspends (Kotlin) or is `async` (Swift) and is safe to call from the main thread: the work runs where the views render, with their caches (a diagram a view already shows, at the same width, style and text size, comes back at once) and their limits (a 2-second deadline and `MermaidConfiguration.workBudget`), and cancelling the coroutine or task stops it with nothing cached:
 

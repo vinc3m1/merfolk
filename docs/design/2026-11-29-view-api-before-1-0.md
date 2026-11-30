@@ -56,13 +56,13 @@
 | `MermaidConfiguration` | same | **stays**: it configures the platform's render pipeline and cache | — |
 | `MermaidElementKind` | same | move, unchanged | — |
 | `MermaidBounds` | (new) | move; Swift gets it | `toRectF()` (Android), `toRect()` (Compose), `cgRect` and `init(_: CGRect)` (UIKit) |
-| `MermaidElement` | same | move; its box becomes `bounds: MermaidBounds` | — |
-| `MermaidTapEvent` | same | move; `x` and `y` are `Double` | — |
+| `MermaidElement` | same | move; its box becomes `bounds: MermaidBounds` | UIKit: `frame` and `labelFrame`, the `CGRect` forms of `bounds` and `labelBounds` |
+| `MermaidTapEvent` | same | move; `x` and `y` are `Double` | UIKit: `location: CGPoint`, and `viewFrame`, `frame` and `labelFrame` as `CGRect`s, for a popover's anchor |
 | (new) | (new) | `MermaidPressEvent`, in the cores (section 3.1) | — |
 | `MermaidDiagram` | same | **the data moves**; drawing and rendering stay (section 1.3) | Kotlin: `draw`, `bitmap`, `bitmapBlocking`, `render`, `renderBlocking`, `accessibilityLabel` and `contentDescription`. Swift: `render`, `renderSync`, `draw(in:)`, `image`, `imageSync`, `size` and `accessibilityLabel`. |
 | `MermaidState` | same | move, unchanged; Kotlin gains `diagram` | — |
-| `MermaidViewport` | same | move; Swift takes Kotlin's names | — |
-| (new) | `MermaidViewportSnapshot` | move; Kotlin gets it; its fields are `Double` | Android: `toBundle()` and `fromBundle(bundle)` |
+| `MermaidViewport` | same | move; Swift takes Kotlin's names | UIKit: `visibleRect`, the `CGRect` form of `visibleBounds` |
+| (new) | `MermaidViewportSnapshot` | move; Kotlin gets it; its fields are `Double` | Android: `toBundle()` and `fromBundle(bundle)`. UIKit: `center: CGPoint` and `init(scale: CGFloat, center: CGPoint)` |
 | `MermaidView` | `MermaidUIView` | stay | — |
 | Compose `Mermaid`, `MermaidViewportState` | SwiftUI `MermaidView`, `MermaidViewportState` | stay | — |
 
@@ -302,6 +302,13 @@ public struct MermaidStrings: Sendable { /* summary, failure, zoomIn, zoomOut, s
 }
 // MerfolkUIKit
 extension MermaidBounds { public var cgRect: CGRect { get }; public init(_ rect: CGRect) }
+// The CoreGraphics forms, under the names the values had in MerfolkUIKit, so iOS call sites that
+// anchor a popover or a highlight keep compiling with the same meaning:
+extension MermaidElement { public var frame: CGRect { get }; public var labelFrame: CGRect? { get } }
+extension MermaidTapEvent { public var location: CGPoint { get }; public var viewFrame: CGRect { get }
+    public var frame: CGRect { get }; public var labelFrame: CGRect? { get } }
+extension MermaidViewport { public var visibleRect: CGRect { get } }
+extension MermaidViewportSnapshot { public var center: CGPoint { get }; public init(scale: CGFloat, center: CGPoint) }
 extension MermaidColor { public init(_ color: UIColor); public init(light: UIColor, dark: UIColor) }
 extension MermaidStyle { public func isDark(_ traits: UITraitCollection) -> Bool }
 extension MermaidOptions { public init(adaptation: MermaidAdaptation = .adaptive, now: Date, timeZone: TimeZone? = nil) }
@@ -806,3 +813,4 @@ Each step lands in this order: Kotlin commit, then Swift commit. Each commit inc
 - 2026-11-30T00:11-08:00: step 1 landed. Two changes to the plan: `MermaidStrings` moves in step 2, not step 1, because Kotlin's `roleDescription(element)` takes a `MermaidElement`, which moves then; and Swift's `MermaidOptions(adaptation:now:timeZone:)` takes `timeZone: TimeZone? = nil`, so the `Date` form, like the core's, reads the device's zone when the view renders unless given one.
 - 2026-11-30T00:55-08:00: section 3.4: building step 6 showed that the rule as written breaks `List` rows whose diagrams arrive while hidden, and that a stack offers the view only its share; step 6 is on hold for a decision.
 - 2026-11-30T00:54-08:00: section 3.4 decided: today's SwiftUI sizing stays the default; `.mermaidMaxHeight(_:)` caps the view, and the contain fit fills a finite proposal. Step 6 becomes that modifier.
+- 2026-11-30T01:04-08:00: step 2 landed (the diagram, state and geometry values in the cores). Two changes to the plan. iOS hosts anchor popovers and highlights with `CGPoint` and `CGRect`, so MerfolkUIKit gives every point and rectangle of the moved values its CoreGraphics form, under the name it had before (`event.location`, `event.viewFrame`, `event.frame`, `event.labelFrame`, `element.frame`, `element.labelFrame`, `viewport.visibleRect`, `snapshot.center`, `MermaidViewportSnapshot(scale:center:)`), beside `bounds.cgRect` and `MermaidBounds(rect)`; code that reads them compiles with the same meaning, and the shared names are the `MermaidBounds` and `Double` ones (sections 1.2 and 1.4). Kotlin's snapshot comes with its `Bundle` conversions now, as step 2's scope asked, while `MermaidView.viewportSnapshot`, `restoreViewport` and the Compose state's `snapshot` and `restore` stay in step 5. As planned, the `drawing` slot is opaque to the cores; it holds a small internal value on each platform (`DiagramDrawing`: the renderer's preparation and the measurer a headless render used), so one slot keeps both, and Swift's `MermaidDiagram` takes it at init.

@@ -843,8 +843,12 @@ public final class MermaidUIView: UIView {
     /// Tells the host of a tap at view point `point` on `element`; nil for a VoiceOver activation, at its centre.
     private func fireTap(_ element: MermaidElement, at point: CGPoint? = nil) {
         guard let onTap else { return }
-        let frame = diagramFit()?.toView(element.frame) ?? element.frame
-        onTap(MermaidTapEvent(element, location: point ?? CGPoint(x: frame.midX, y: frame.midY), viewFrame: frame))
+        let frame = MermaidBounds(diagramFit()?.toView(element.frame) ?? element.frame)
+        guard let point else {
+            onTap(.centred(element, viewBounds: frame))
+            return
+        }
+        onTap(MermaidTapEvent(element, x: Double(point.x), y: Double(point.y), viewBounds: frame))
     }
 
     // MARK: Accessibility
@@ -937,7 +941,7 @@ public final class MermaidUIView: UIView {
     /// false at the edge, so an enclosing scroll view scrolls instead.
     public override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
         guard zoom.scrollPage(direction), let v = viewport, let d = diagram else { return false }
-        let across = d.width > 0 ? Int((Double(v.visibleRect.maxX) / d.width * 100).rounded()) : 100
+        let across = d.width > 0 ? Int((v.visibleBounds.right / d.width * 100).rounded()) : 100
         UIAccessibility.post(notification: .pageScrolled, argument: MermaidConfiguration.strings.scrolledAcross(across))
         return true
     }

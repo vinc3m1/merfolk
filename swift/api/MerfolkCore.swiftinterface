@@ -933,7 +933,26 @@ public struct MermaidFit : Swift::Hashable, Swift::Sendable, Swift::CustomString
   }
   public static let width: MerfolkCore::MermaidFit
   public static let readable: MerfolkCore::MermaidFit
+  public static let contain: MerfolkCore::MermaidFit
   public static func == (a: MerfolkCore::MermaidFit, b: MerfolkCore::MermaidFit) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidZoom : Swift::Hashable, Swift::Sendable {
+  public var fit: MerfolkCore::MermaidFit
+  public var minTextSize: Swift::Double
+  public var maxScale: Swift::Double
+  public var isEnabled: Swift::Bool
+  public init(fit: MerfolkCore::MermaidFit = .readable, minTextSize: Swift::Double = MermaidZoom.defaultMinTextSize, maxScale: Swift::Double = MermaidZoom.defaultMaxScale, isEnabled: Swift::Bool = true)
+  public static let defaultMinTextSize: Swift::Double
+  public static let defaultMaxScale: Swift::Double
+  public static let containMaxScale: Swift::Double
+  public static let inline: MerfolkCore::MermaidZoom
+  public static let fixed: MerfolkCore::MermaidZoom
+  public static let viewer: MerfolkCore::MermaidZoom
+  public static func == (a: MerfolkCore::MermaidZoom, b: MerfolkCore::MermaidZoom) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
     get

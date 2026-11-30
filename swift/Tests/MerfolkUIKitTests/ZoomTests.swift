@@ -80,6 +80,84 @@ struct ZoomMathsTests {
         #expect(lv.nextStop(after: 2) == 1)
     }
 
+    /// A 100 x 50 diagram in `bounds` with the contain fit.
+    func contained(_ bounds: CGSize = CGSize(width: 390, height: 844), maximumZoom: CGFloat = 4) -> MermaidZoomLevels {
+        MermaidZoomLevels(width: 100, height: 50, in: bounds, fit: .contain, minimumTextSize: 11, fontSize: 14, maximumZoom: maximumZoom)
+    }
+
+    @Test func containRestsASmallDiagramAtTwiceItsSizeCappedByTheMaximum() {
+        let lv = contained()
+        #expect(lv.fit == 1)
+        #expect(lv.contain == 2, "390 / 100 and 844 / 50 are past the 2x cap")
+        #expect(lv.rest == 2)
+        #expect(lv.minimum == 1)
+        #expect(lv.maximum == 4)
+        // The width limits it below the cap.
+        #expect(contained(CGSize(width: 150, height: 844)).rest == 1.5)
+        // So does a smaller maximum, which is then also the most a pinch reaches.
+        #expect(contained(maximumZoom: 1.5).rest == 1.5)
+        #expect(contained(maximumZoom: 1.5).maximum == 1.5)
+        // Never below the fit: a maximum under 1 leaves it at its natural size.
+        #expect(contained(maximumZoom: 0.5).rest == 1)
+        // The other fits leave it at its natural size.
+        let readable = MermaidZoomLevels(width: 100, height: 50, in: CGSize(width: 390, height: 844), fit: .readable, minimumTextSize: 11, fontSize: 14, maximumZoom: 4)
+        #expect(readable.rest == 1)
+    }
+
+    @Test func containRestsALargeDiagramAtTheFit() {
+        let lv = MermaidZoomLevels(
+            width: 1000, height: 200, in: CGSize(width: 390, height: 844), fit: .contain, minimumTextSize: 11, fontSize: 14, maximumZoom: 4
+        )
+        #expect(close(lv.fit, 0.39))
+        #expect(close(lv.contain, 0.39))
+        #expect(close(lv.rest, 0.39), "the whole diagram, not the readable floor")
+        // Too tall for the box: the height limits it.
+        let tall = MermaidZoomLevels(width: 100, height: 1000, in: CGSize(width: 390, height: 844), fit: .contain, minimumTextSize: 11, fontSize: 14, maximumZoom: 4)
+        #expect(close(tall.rest, 0.844))
+    }
+
+    @Test func containIsNotLimitedByAnUnboundedAxis() {
+        let tall = CGSize(width: 390, height: CGFloat.infinity)
+        #expect(MermaidZoomLevels.containScale(width: 100, height: 50, in: tall, maximumZoom: 4) == 2)
+        #expect(MermaidZoomLevels.containScale(width: 100, height: 50, in: CGSize(width: CGFloat.infinity, height: 75), maximumZoom: 4) == 1.5)
+        #expect(close(MermaidZoomLevels.containScale(width: 1000, height: 200, in: tall, maximumZoom: 4), 0.39))
+        #expect(MermaidZoomLevels.containScale(width: 100, height: 50, in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity), maximumZoom: 4) == 1)
+        // A diagram with no size limits nothing either.
+        #expect(MermaidZoomLevels.containScale(width: 0, height: 0, in: CGSize(width: 390, height: 844), maximumZoom: 4) == 1)
+        // The size a view asks for: what it is offered, and on an unbounded side the contained size.
+        #expect(DiagramFit.containSize(width: 100, height: 50, maxWidth: 390, maxHeight: 844, maximumZoom: 4) == CGSize(width: 390, height: 844))
+        #expect(DiagramFit.containSize(width: 100, height: 50, maxWidth: 390, maxHeight: nil, maximumZoom: 4) == CGSize(width: 390, height: 100))
+        #expect(DiagramFit.containSize(width: 100, height: 50, maxWidth: 150, maxHeight: nil, maximumZoom: 4) == CGSize(width: 150, height: 75))
+        #expect(DiagramFit.containSize(width: 100, height: 50, maxWidth: 390, maxHeight: nil, maximumZoom: 1.5) == CGSize(width: 390, height: 75))
+        #expect(DiagramFit.containSize(width: 100, height: 50, maxWidth: nil, maxHeight: 75, maximumZoom: 4) == CGSize(width: 150, height: 75))
+        #expect(DiagramFit.containSize(width: 100, height: 50, maxWidth: nil, maxHeight: nil, maximumZoom: 4) == CGSize(width: 100, height: 50))
+        #expect(close(DiagramFit.containSize(width: 1000, height: 200, maxWidth: 390, maxHeight: nil, maximumZoom: 4).height, 78))
+        // In the box it asked for with no height bound, the view rests at the width's scale.
+        let size = DiagramFit.containSize(width: 100, height: 50, maxWidth: 390, maxHeight: nil, maximumZoom: 4)
+        #expect(contained(size).rest == 2)
+    }
+
+    @Test func doubleTapStepsThroughTheContainLevel() {
+        // A small diagram zooms in from where it rests: natural size, contain (2x), then twice that.
+        let lv = contained()
+        #expect(lv.zoomed == 4)
+        #expect(lv.stops == [1, 2, 4])
+        #expect(lv.nextStop(after: lv.rest) == 4)
+        #expect(lv.nextStop(after: 4) == 1)
+        #expect(lv.nextStop(after: 1) == 2)
+        // The close-up is at most the maximum.
+        #expect(contained(maximumZoom: 3).stops == [1, 2, 3])
+        // A large diagram: contain is the fit, so the stops are the readable fit's.
+        let large = MermaidZoomLevels(
+            width: 1000, height: 200, in: CGSize(width: 390, height: 844), fit: .contain, minimumTextSize: 11, fontSize: 14, maximumZoom: 4
+        )
+        #expect(large.stops.count == 3)
+        #expect(close(large.stops[0], 0.39) && close(large.stops[1], floor) && close(large.stops[2], floor * 2))
+        #expect(close(large.nextStop(after: large.rest), floor))
+        // Without the contain fit, contain is no stop: a small diagram steps 1, 2 as before.
+        #expect(MermaidZoomLevels(width: 100, height: 50, in: CGSize(width: 390, height: 844), fit: .readable, minimumTextSize: 11, fontSize: 14, maximumZoom: 4).stops == [1, 2])
+    }
+
     @Test func theZoomRangeAlwaysHoldsTheRestScale() {
         let lv = MermaidZoomLevels(
             width: 200, height: 100, in: CGSize(width: 390, height: 100), fit: .readable, minimumTextSize: 11, fontSize: 14, maximumZoom: 0.5
@@ -658,6 +736,89 @@ struct ZoomViewTests {
         #expect(view.accessibilityPerformEscape())
         #expect(view.viewport?.visibleBounds.left == 0)
         window.isHidden = true
+    }
+
+    /// A two-node flowchart, far smaller than a phone even at twice its size.
+    static let small = "flowchart TD\n  A[Start] -->|then| B[Ship it]\n"
+
+    @Test func containFillsAViewPinnedOnEverySideAtTwiceTheDiagramsSize() async throws {
+        let view = MermaidUIView()
+        view.fit = .contain
+        view.setSource(Self.small + "%% contain pinned\n")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        view.translatesAutoresizingMaskIntoConstraints = false
+        root.view.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: root.view.topAnchor),
+            view.bottomAnchor.constraint(equalTo: root.view.bottomAnchor),
+            view.leadingAnchor.constraint(equalTo: root.view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: root.view.trailingAnchor),
+        ])
+        window.isHidden = false
+        defer { window.isHidden = true }
+        #expect(await waitUntil { if case .ready = view.state { true } else { false } })
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.width * 2 < 390 && d.height * 2 < 844, "a small diagram: \(d.size)")
+        #expect(view.bounds.size == CGSize(width: 390, height: 844))
+        #expect(abs(view.scale - 2) < 0.001)
+        #expect(view.viewport?.maxScale == 4)
+        let s = try scroll(view)
+        #expect(!s.canScrollHorizontally && !s.canScrollVertically)
+        // Not pinned below: its intrinsic height, the diagram contained in the width.
+        let intrinsic = view.intrinsicContentSize
+        #expect(intrinsic.width == 390)
+        #expect(abs(intrinsic.height - d.height * 2) < 0.001)
+        // sizeThatFits takes a given height, and treats none (or 0) as unbounded.
+        #expect(view.sizeThatFits(CGSize(width: 390, height: 600)) == CGSize(width: 390, height: 600))
+        #expect(abs(view.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity)).height - d.height * 2) < 0.001)
+        #expect(abs(view.sizeThatFits(CGSize(width: 390, height: 0)).height - d.height * 2) < 0.001)
+        // The other fits are unchanged: the diagram's own size, at most the width.
+        view.fit = .readable
+        #expect(abs(view.intrinsicContentSize.height - d.height) < 0.001)
+        let readable = view.sizeThatFits(CGSize(width: 390, height: 600))
+        #expect(abs(readable.width - d.width) < 0.001 && abs(readable.height - d.height) < 0.001, "\(readable) for \(d.size)")
+    }
+
+    @Test func swiftUIContainFillsAFramedBox() async throws {
+        // The contain fit fills a finite proposal; a ScrollView, which proposes no height, gets the
+        // diagram contained in the width; the readable fit keeps its own height in the same frame.
+        for (fit, scrolls) in [(MermaidFit.contain, false), (.contain, true), (.readable, false)] {
+            let source = Self.small + "%% swiftui \(fit) \(scrolls)\n"
+            let framed = MermaidView(source).mermaidFit(fit).frame(width: 360, height: 600)
+            let root: AnyView = scrolls ? AnyView(ScrollView { MermaidView(source).mermaidFit(fit) }.frame(width: 360, height: 600)) : AnyView(framed)
+            let controller = UIHostingController(rootView: root)
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = controller
+            window.isHidden = false
+            defer { window.isHidden = true }
+            var view: MermaidUIView?
+            #expect(await waitUntil {
+                controller.view.layoutIfNeeded()
+                view = findMermaidViews(in: controller.view).first
+                return view?.diagram != nil
+            })
+            // A turn for SwiftUI to hear the diagram is ready and size the view again.
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            controller.view.setNeedsLayout()
+            controller.view.layoutIfNeeded()
+            let v = try #require(view)
+            let d = try #require(v.diagram)
+            #expect(d.width * 2 < 360 && d.height * 2 < 600, "a small diagram: \(d.size)")
+            #expect(v.bounds.width == 360, "\(fit) \(scrolls): \(v.bounds.size)")
+            if fit == .contain && !scrolls {
+                #expect(v.bounds.height == 600, "fills the frame: \(v.bounds.size)")
+                #expect(abs(v.scale - 2) < 0.001)
+            } else if fit == .contain {
+                #expect(abs(v.bounds.height - d.height * 2) < 0.5, "contained in the width: \(v.bounds.size)")
+                #expect(abs(v.scale - 2) < 0.001)
+            } else {
+                #expect(abs(v.bounds.height - d.height) < 0.5, "its own height: \(v.bounds.size)")
+                #expect(v.scale == 1)
+            }
+        }
     }
 
     @Test func swiftUIViewsInAListTakeTheirRestHeight() async throws {

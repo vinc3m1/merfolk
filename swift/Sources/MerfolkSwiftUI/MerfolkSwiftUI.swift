@@ -188,7 +188,8 @@ extension View {
 
     /// How Mermaid views inside this view are first scaled (``MermaidUIView/fit``): `.readable`
     /// (default) keeps labels at least `minimumTextSize` points (11 at the default text size, scaled
-    /// by Dynamic Type) and pans what does not fit; `.width` fits the width.
+    /// by Dynamic Type) and pans what does not fit; `.width` fits the width; `.contain` (a screen of its
+    /// own) fills the size it is proposed, with the diagram as large as fits, up to 2x.
     public func mermaidFit(_ fit: MermaidFit, minimumTextSize: CGFloat = 11) -> some View {
         transformEnvironment(\.mermaidZoomOptions) {
             $0.fit = fit
@@ -423,11 +424,17 @@ private struct MermaidRepresentable: UIViewRepresentable {
     /// Takes the proposed width, as Compose's `fillMaxWidth` does, with the diagram centred and
     /// scaled down to fit (or, with `.readable`, to its readable floor, panning the rest); the height
     /// follows. With no proposed width (`.fixedSize()`), the diagram's own width, laid out as authored.
+    /// With `.contain`, a finite proposed height is taken too, so the view fills a screen or a frame
+    /// (view API design, section 3.4); with none (a list, a `ScrollView`) or SwiftUI's zero probe, the
+    /// height of the diagram contained in the width.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MermaidUIView, context: Context) -> CGSize? {
         let width = proposal.width ?? .infinity
+        let fills = zoom.fit == .contain && (proposal.height.map { $0.isFinite && $0 > 0 } ?? false)
+        let height = fills ? (proposal.height ?? .infinity) : .infinity
         // The width the layout is planned for: a new width class re-plans now, so a cached diagram
         // for it is sized here. No proposal (infinity) is unbounded, as authored.
-        let fitted = uiView.sizeThatFits(CGSize(width: width, height: .infinity))
+        let fitted = uiView.sizeThatFits(CGSize(width: width, height: height))
+        if fills { return CGSize(width: width.isFinite && width > 0 ? width : fitted.width, height: height) }
         guard width.isFinite, width > 0 else { return fitted }
         return CGSize(width: width, height: fitted.height)
     }

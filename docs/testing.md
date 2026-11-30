@@ -258,7 +258,8 @@ The target was well under 100 ms a case in a release build and a few hundred in 
   `MermaidView` for one case. 7 images per platform. They cross every stage, so a core change can move
   them; that is their point. Beside them, a two-node flowchart in a phone-sized view (390 x 844) under
   the viewer preset, which the contain fit draws at twice its size (`ViewerGoldenTest` on Android,
-  `views/viewer-small_light.png`).
+  `ViewGoldenTests.aSmallDiagramFillsAPhoneScreenAtTwiceItsSize` on iOS, `views/viewer-small_light.png`
+  on each).
 
 The scenes in `conformance/render/` are frozen copies of corpus fixtures' scenes, never regenerated
 with the corpus. So **a core change shows up only in the corpus's `scene.json` diffs, and a renderer

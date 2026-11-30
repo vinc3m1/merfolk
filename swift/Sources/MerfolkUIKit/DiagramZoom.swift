@@ -8,8 +8,12 @@ import UIKit
 ///
 /// - `fit`: the whole diagram in the view's bounds (``DiagramFit/of(width:height:in:)``), at most 1.
 /// - `readable`: `fit`, raised to `minimumTextSize / fontSize` when that is bigger, at most 1.
-/// - `rest`: where the view starts and where double-tap and escape return: `fit` or `readable`.
-/// - `zoomed`: twice `readable`, the double-tap close-up, at most `maximum`.
+/// - `contain`: as large as the whole diagram fits the bounds, at most ``MermaidZoom/containMaxScale``
+///   and the host's limit, never below `fit` (``containScale(width:height:in:maximumZoom:)``).
+/// - `rest`: where the view starts and where double-tap and escape return: `fit`, `readable` or
+///   `contain`, by the fit.
+/// - `zoomed`: twice `readable` (with `.contain`, twice the larger of `readable` and `contain`), the
+///   double-tap close-up, at most `maximum`.
 /// - `minimum` / `maximum`: the pinch range. `minimum` is `fit`; `maximum` is the host's limit, but
 ///   never below `rest`.
 ///
@@ -17,10 +21,13 @@ import UIKit
 package struct MermaidZoomLevels: Hashable, Sendable {
     package let fit: CGFloat
     package let readable: CGFloat
+    package let contain: CGFloat
     package let rest: CGFloat
     package let zoomed: CGFloat
     package let minimum: CGFloat
     package let maximum: CGFloat
+    /// With `.contain`, `contain` is a double-tap stop.
+    private let containStops: Bool
 
     /// The levels for a `width` x `height` diagram in `bounds`, with labels of `fontSize` points and
     /// a readable floor of `minimumTextSize` points (both before Dynamic Type, which scales them alike).
@@ -28,12 +35,39 @@ package struct MermaidZoomLevels: Hashable, Sendable {
         let f = DiagramFit.of(width: width, height: height, in: bounds).scale
         let floor = Self.readableFloor(minimumTextSize: minimumTextSize, fontSize: fontSize)
         let r = max(f, floor)
+        let c = max(f, Self.containScale(width: width, height: height, in: bounds, maximumZoom: maximumZoom))
         fit = f
         readable = r
-        rest = mode == .readable ? r : f
+        contain = c
+        containStops = mode == .contain
+        rest = mode == .readable ? r : mode == .contain ? c : f
         maximum = max(maximumZoom, rest)
         minimum = f > 0 ? min(f, rest) : rest
-        zoomed = min(r * 2, maximum)
+        zoomed = min((containStops ? max(r, c) : r) * 2, maximum)
+    }
+
+    /// The scale `.contain` rests at: a `width` x `height` diagram as large as fits `bounds`, at most
+    /// ``MermaidZoom/containMaxScale`` and `maximumZoom`, but never below the plain fit (min(1, bounds /
+    /// size) on each axis). An infinite side is unbounded and does not limit it, nor does a side the
+    /// diagram has no size on; with neither limiting, 1. Mirrors merfolk-android's `DiagramFit.containZoom`.
+    package static func containScale(width: Double, height: Double, in bounds: CGSize, maximumZoom: CGFloat) -> CGFloat {
+        var fit = 1.0
+        var most = Double.infinity
+        if width > 0, bounds.width.isFinite {
+            let z = Double(bounds.width) / width
+            if z < most { most = z }
+            if z < fit { fit = z }
+        }
+        if height > 0, bounds.height.isFinite {
+            let z = Double(bounds.height) / height
+            if z < most { most = z }
+            if z < fit { fit = z }
+        }
+        if most == .infinity { return 1 }
+        if most > MermaidZoom.containMaxScale { most = MermaidZoom.containMaxScale }
+        if most > Double(maximumZoom) { most = Double(maximumZoom) }
+        if fit < 0 { fit = 0 }
+        return CGFloat(most < fit ? fit : most)
     }
 
     /// The smallest scale at which `fontSize` text is still `minimumTextSize`, at most 1.
@@ -42,10 +76,17 @@ package struct MermaidZoomLevels: Hashable, Sendable {
         return CGFloat(min(1.0, minimumTextSize / fontSize))
     }
 
-    /// The double-tap stops, smallest first, with near-equal ones merged: fit, readable, zoomed.
+    /// The double-tap stops, smallest first, with near-equal ones merged: fit, readable, zoomed; with
+    /// `.contain`, contain too, so a small diagram's double tap zooms in from where it rests.
     package var stops: [CGFloat] {
+        var levels = [fit, readable]
+        if containStops {
+            levels.append(contain)
+            levels.sort()
+        }
+        levels.append(zoomed)
         var result: [CGFloat] = []
-        for s in [fit, readable, zoomed] where s > 0 {
+        for s in levels where s > 0 {
             if let last = result.last, s <= last * Self.sameScale { continue }
             result.append(s)
         }
@@ -68,7 +109,7 @@ package struct MermaidZoomLevels: Hashable, Sendable {
     package static let doubleTapStep: CGFloat = 1.2
 
     /// The largest pinch zoom by default, relative to the natural size. The same on Android.
-    package static let defaultMaximumZoom: CGFloat = 4
+    package static let defaultMaximumZoom = CGFloat(MermaidZoom.defaultMaxScale)
 
     /// The factor of the VoiceOver "Zoom in" and "Zoom out" actions. The same on Android.
     package static let accessibilityZoomStep: CGFloat = 1.5
@@ -87,6 +128,18 @@ extension DiagramFit {
         var w = width * zoom
         if let maxWidth, maxWidth.isFinite, Double(maxWidth) < w { w = Double(maxWidth) }
         let h = height * zoom
+        return CGSize(width: w < 0 ? 0 : w, height: h < 0 ? 0 : h)
+    }
+
+    /// The size a view asks for with `.contain` when offered at most `maxWidth` x `maxHeight` (nil:
+    /// unbounded): the offered width and height, and on an unbounded side the diagram's size at
+    /// ``MermaidZoomLevels/containScale(width:height:in:maximumZoom:)``. Mirrors merfolk-android's
+    /// `DiagramFit.desiredSize` for the contain fit (which rounds up to whole pixels; points need not).
+    package static func containSize(width: Double, height: Double, maxWidth: CGFloat?, maxHeight: CGFloat?, maximumZoom: CGFloat) -> CGSize {
+        let bounds = CGSize(width: maxWidth ?? .infinity, height: maxHeight ?? .infinity)
+        let scale = MermaidZoomLevels.containScale(width: width, height: height, in: bounds, maximumZoom: maximumZoom)
+        let w = maxWidth ?? CGFloat(width) * scale
+        let h = maxHeight ?? CGFloat(height) * scale
         return CGSize(width: w < 0 ? 0 : w, height: h < 0 ? 0 : h)
     }
 

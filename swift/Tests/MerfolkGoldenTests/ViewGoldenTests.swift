@@ -75,6 +75,42 @@ struct ViewGoldenTests {
         expectGolden(snapshot(view), "views/swiftui_\(item.viewCase.name)_\(item.scheme).png")
     }
 
+    /// A small diagram under `MermaidZoom.viewer` in a phone-sized view (390 x 844, light): the contain
+    /// fit draws it at twice its natural size, centred. The same source and size as merfolk-android's
+    /// ViewerGoldenTest.kt; each platform has its own golden. Until the views take a `MermaidZoom`, the
+    /// preset's fields are set one by one.
+    @Test func aSmallDiagramFillsAPhoneScreenAtTwiceItsSize() async throws {
+        try GoldenGate.requireMatchingRuntime()
+        let zoom = MermaidZoom.viewer
+        let view = MermaidUIView()
+        view.fit = zoom.fit
+        view.minimumTextSize = zoom.minTextSize
+        view.maximumScale = zoom.maxScale
+        view.isZoomEnabled = zoom.isEnabled
+        view.setSource("flowchart TD\n  A[Start] -->|then| B[Ship it]\n")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = .light
+        let root = UIViewController()
+        window.rootViewController = root
+        view.translatesAutoresizingMaskIntoConstraints = false
+        root.view.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: root.view.topAnchor),
+            view.bottomAnchor.constraint(equalTo: root.view.bottomAnchor),
+            view.leadingAnchor.constraint(equalTo: root.view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: root.view.trailingAnchor),
+        ])
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try #require(await waitUntil { if case .ready = view.state { true } else { false } }, "viewer ready")
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.width * 2 < 390 && d.height * 2 < 844, "a small diagram: \(d.size)")
+        #expect(view.bounds.size == CGSize(width: 390, height: 844))
+        #expect(abs(view.scale - 2) < 0.001)
+        expectGolden(snapshot(view), "views/viewer-small_light.png")
+    }
+
     /// What `view` and its subviews draw, at 2x, without scroll indicators (they fade on a timer).
     func snapshot(_ view: UIView) -> UIImage {
         hideScrollIndicators(view)

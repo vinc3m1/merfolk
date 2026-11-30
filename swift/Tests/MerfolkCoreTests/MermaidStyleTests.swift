@@ -82,6 +82,7 @@ struct MermaidStyleTests {
     @Test func fitsAndAdaptationsAreOpenValues() {
         #expect(MermaidFit.width.id == "width")
         #expect(MermaidFit.readable.description == "readable")
+        #expect(MermaidFit.contain.id == "contain")
         #expect(MermaidFit.width != .readable)
         #expect([MermaidAdaptation.adaptive, .asAuthored, .transcript].map(\.id) == ["adaptive", "asAuthored", "transcript"])
         #expect(MermaidAdaptation.asAuthored.description == "asAuthored")
@@ -93,6 +94,19 @@ struct MermaidStyleTests {
         default: label = "other"
         }
         #expect(label == "other")
+    }
+
+    @Test func theZoomPresetsAreAndroids() {
+        #expect(MermaidZoom.inline == MermaidZoom())
+        #expect(MermaidZoom() == MermaidZoom(fit: .readable, minTextSize: 11, maxScale: 4, isEnabled: true))
+        #expect(MermaidZoom.fixed == MermaidZoom(fit: .width, isEnabled: false))
+        #expect(MermaidZoom.viewer == MermaidZoom(fit: .contain))
+        #expect(MermaidZoom.defaultMinTextSize == 11)
+        #expect(MermaidZoom.defaultMaxScale == 4)
+        #expect(MermaidZoom.containMaxScale == 2)
+        var zoom = MermaidZoom.viewer
+        zoom.maxScale = 3
+        #expect(zoom != .viewer && zoom.fit == .contain)
     }
 
     @Test func optionsHoldTheClockAsPlainValues() {

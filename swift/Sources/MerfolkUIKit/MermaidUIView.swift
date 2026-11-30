@@ -23,7 +23,9 @@ import UIKit
 ///
 /// The view's intrinsic size is the diagram's own size at the scale it rests at (``fit``): scaled
 /// down to fit the width it is given, never up, and with `.readable` (the default) never below
-/// ``minimumTextSize``; `sizeThatFits(_:)` answers the same for a proposed width. A colour-scheme
+/// ``minimumTextSize``; `sizeThatFits(_:)` answers the same for a proposed width. With `.contain` the
+/// view takes the width it is given, and its height is the diagram's at the contained scale (or, in
+/// `sizeThatFits(_:)`, the proposed height when one is given). A colour-scheme
 /// change (style or trait collection) or a host-colour change is a repaint only: colours are looked
 /// up when drawing. A Dynamic Type change measures and lays out again.
 ///
@@ -73,7 +75,8 @@ public final class MermaidUIView: UIView {
     /// How far outside an element a tap still counts, in points on screen (not in the diagram).
     public var tapTolerance: CGFloat = 12
 
-    /// How the diagram is first scaled into the view. Default `.readable`. A change is a new view
+    /// How the diagram is first scaled into the view. Default `.readable`; `.contain` fills a view of
+    /// its own, up to 2x (``MermaidZoom/containMaxScale``) and ``maximumScale``. A change is a new view
     /// transform and intrinsic size, never a re-layout.
     public var fit: MermaidFit = .readable {
         didSet {
@@ -622,6 +625,10 @@ public final class MermaidUIView: UIView {
     public override var intrinsicContentSize: CGSize {
         if let d = diagram {
             let available = bounds.width > 0 ? bounds.width : nil
+            if fit == .contain {
+                // The width it is given, and the height of the diagram contained in that width.
+                return DiagramFit.containSize(width: d.width, height: d.height, maxWidth: available, maxHeight: nil, maximumZoom: maximumScale)
+            }
             let size = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: available, minimumScale: restFloor)
             return CGSize(width: d.width, height: size.height)
         }
@@ -639,7 +646,15 @@ public final class MermaidUIView: UIView {
         resizeCellIfShown()
         let maxWidth: CGFloat? = size.width.isFinite && size.width > 0 ? size.width : nil
         if let maxWidth { planWidth(maxWidth) } else if size.width == .infinity { planWidth(.infinity) }
-        if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth, minimumScale: restFloor) }
+        if let d = diagram {
+            if fit == .contain {
+                // A height of 0 or no height (UIKit's "any", SwiftUI's probes) is unbounded.
+                let h = size.height
+                let maxHeight: CGFloat? = h.isFinite && h > 0 && h < .greatestFiniteMagnitude ? h : nil
+                return DiagramFit.containSize(width: d.width, height: d.height, maxWidth: maxWidth, maxHeight: maxHeight, maximumZoom: maximumScale)
+            }
+            return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth, minimumScale: restFloor)
+        }
         let width = maxWidth ?? 0
         switch state {
         case .placeholder(let estimate):

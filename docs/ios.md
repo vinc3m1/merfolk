@@ -67,12 +67,14 @@ struct ReplyDiagram: View {
 | Modifier | Default | |
 |---|---|---|
 | `mermaidStyle(_:)` | neo-lite, following the system's light or dark | colours, font, size, background (README, "Theming") |
-| `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest |
+| `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest; `.contain`, for a diagram on a screen of its own, fills a finite proposed size (a full-screen cover, `.frame(width:height:)`) with the diagram as large as fits, up to 2x and `maximumScale`, and in a list or `ScrollView` takes the height of the diagram contained in the width |
 | `mermaidZoom(_:maximumScale:)` | on, 4x | pinch, double tap, pan; off for thumbnails |
 | `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
 | `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `x` and `y` and the element's `viewBounds` in the view (`location` and `viewFrame` as `CGPoint` and `CGRect`) |
 | `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |
 | `onMermaidViewportChange(_:)` | | where the diagram settled after a pan or zoom |
+
+`MermaidZoom` holds these as one value, as on Android, with presets: `.inline` (the default), `.fixed` (fit width, no gestures) and `.viewer` (the contain fit, everything else at its default, for a full-screen viewer). The views take one `MermaidZoom` in a later version; until then `.viewer` is `.mermaidFit(.contain)` (UIKit: `view.fit = .contain`).
 
 Zoom from code, and the zoom kept across launches through the `Codable` `snapshot`:
 

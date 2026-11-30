@@ -29,8 +29,9 @@
 // (gaps of 24, groups padded 12, labels wrapped at the icon's width, the canvas padded 8:
 // Adaptations.compactSpacing), and if it is still too wide and has more columns than rows, the grid
 // turned across its diagonal, so a row runs down (Adaptations.turnGrid): every edge keeps the sides it
-// joins, turned with the grid (left and top, right and bottom swap). Once turned it stays turned while
-// the source streams in.
+// joins, turned with the grid (left and top, right and bottom swap). Once turned, it stays turned or
+// turns back by FlipPolicy's rule, as a flowchart does: the authored and tight layouts must fit
+// 15% under the budget to turn back, and it stays turned while the source streams in.
 
 enum ArchitectureScene {
     private static let stub = 12.0
@@ -654,7 +655,15 @@ enum ArchitectureScene {
         let budget = viewport.budget(fontSize)
         var adaptations: [String] = []
         var decision = AdaptationDecision.none
-        if policy == .adaptive && budget != Double.infinity && width(geo, s) > budget {
+        let flip = FlipPolicy.of(
+            canFlip: policy == .adaptive && ArchitectureFamily.canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior
+        )
+        if policy == .adaptive && budget != Double.infinity && !flip.keeps(width(geo, s)) {
+            // As authored, should it turn back after a turn that cannot stay.
+            let authored = s
+            let authoredRequests = requests
+            let authoredMeasured = measured
+            let authoredGeo = geo
             s = settings(model, true, false)
             requests = Self.requests(model, s, fontSize)
             guard let again = Planner.measureOnce(measurer, requests), again.count == requests.count else { throw MeasurerFailed() }
@@ -664,19 +673,26 @@ enum ArchitectureScene {
             geo = geometry(model, grid, s, sz)
             layouts += 1
             adaptations.append(Adaptations.compactSpacing)
-            let held = prior?.flipped == true && viewport.streaming
-            if held || (width(geo, s) > budget && wide(grid)) {
+            // A new turn needs a grid with more columns than rows; one already made is kept or not by the rule.
+            if flip.tries(width(geo, s)) && (wide(grid) || flip.priorFlipped) {
                 let turnedSettings = settings(model, true, true)
                 guard let turnedGrid = ArchitectureLayout.place(model, true, control) else { return nil }
                 let turned = geometry(model, turnedGrid, turnedSettings, sz)
                 layouts += 1
-                if held || width(turned, turnedSettings) < width(geo, s) {
+                if flip.narrower(width(turned, turnedSettings), width(geo, s)) {
                     s = turnedSettings
                     grid = turnedGrid
                     geo = turned
                     adaptations.append(Adaptations.turnGrid)
                     decision = AdaptationDecision.flippedDecision
                 }
+            }
+            if !decision.flipped && !flip.keeps(width(geo, s)) && flip.turnsBack(width(authoredGeo, authored)) {
+                s = authored
+                requests = authoredRequests
+                measured = authoredMeasured
+                geo = authoredGeo
+                adaptations.removeAll()
             }
         }
         if !control.charge(model.edges.count * 4 + 1) { return nil }

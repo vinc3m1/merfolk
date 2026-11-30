@@ -58,6 +58,9 @@ internal object ArchitectureFamily : DiagramFamily<ArchitectureModel> {
         return ids
     }
 
+    /** A diagram of more than one node: its grid may turn across its diagonal. */
+    override fun canFlip(model: ArchitectureModel): Boolean = model.nodes.size > 1
+
     override fun longLabels(model: ArchitectureModel, labels: LongLabels) {
         for (g in model.groups) labels.check(g.range, g.title)
         for (n in model.nodes) labels.check(n.range, n.title, n.iconText)

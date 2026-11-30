@@ -57,6 +57,9 @@ enum ArchitectureFamily: DiagramFamily {
         return ids
     }
 
+    /// A diagram of more than one node: its grid may turn across its diagonal.
+    static func canFlip(_ model: ArchitectureModel) -> Bool { model.nodes.count > 1 }
+
     static func longLabels(_ model: ArchitectureModel, _ labels: inout LongLabels) {
         for g in model.groups { labels.check(g.range, g.title) }
         for n in model.nodes { labels.check(n.range, n.title, n.iconText) }

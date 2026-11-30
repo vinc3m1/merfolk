@@ -33,8 +33,9 @@ import kotlin.math.ceil
 // (gaps of 24, groups padded 12, labels wrapped at the icon's width, the canvas padded 8:
 // Adaptations.COMPACT_SPACING), and if it is still too wide and has more columns than rows, the grid
 // turned across its diagonal, so a row runs down (Adaptations.TURN_GRID): every edge keeps the sides it
-// joins, turned with the grid (left and top, right and bottom swap). Once turned it stays turned while
-// the source streams in.
+// joins, turned with the grid (left and top, right and bottom swap). Once turned, it stays turned or
+// turns back by FlipPolicy's rule, as a flowchart does: the authored and tight layouts must fit
+// 15% under the budget to turn back, and it stays turned while the source streams in.
 
 internal object ArchitectureScene {
     private const val STUB = 12.0
@@ -652,7 +653,13 @@ internal object ArchitectureScene {
         val budget = viewport.budget(fontSize)
         val adaptations = ArrayList<String>()
         var decision = AdaptationDecision.NONE
-        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && width(geo, s) > budget) {
+        val flip = FlipPolicy.of(policy == LayoutPolicy.ADAPTIVE && ArchitectureFamily.canFlip(model), budget, viewport.streaming, prior)
+        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && !flip.keeps(width(geo, s))) {
+            // As authored, should it turn back after a turn that cannot stay.
+            val authored = s
+            val authoredRequests = requests
+            val authoredMeasured = measured
+            val authoredGeo = geo
             s = settings(model, true, false)
             requests = requests(model, s, fontSize)
             measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
@@ -661,19 +668,26 @@ internal object ArchitectureScene {
             geo = geometry(model, grid, s, sizes)
             layouts++
             adaptations.add(Adaptations.COMPACT_SPACING)
-            val held = prior?.flipped == true && viewport.streaming
-            if (held || (width(geo, s) > budget && wide(grid))) {
+            // A new turn needs a grid with more columns than rows; one already made is kept or not by the rule.
+            if (flip.tries(width(geo, s)) && (wide(grid) || flip.priorFlipped)) {
                 val turnedSettings = settings(model, true, true)
                 val turnedGrid = ArchitectureLayout.place(model, true, control) ?: return null
                 val turned = geometry(model, turnedGrid, turnedSettings, sizes)
                 layouts++
-                if (held || width(turned, turnedSettings) < width(geo, s)) {
+                if (flip.narrower(width(turned, turnedSettings), width(geo, s))) {
                     s = turnedSettings
                     grid = turnedGrid
                     geo = turned
                     adaptations.add(Adaptations.TURN_GRID)
                     decision = AdaptationDecision.FLIPPED
                 }
+            }
+            if (!decision.flipped && !flip.keeps(width(geo, s)) && flip.turnsBack(width(authoredGeo, authored))) {
+                s = authored
+                requests = authoredRequests
+                measured = authoredMeasured
+                geo = authoredGeo
+                adaptations.clear()
             }
         }
         if (!control.charge(model.edges.size.toLong() * 4 + 1)) return null

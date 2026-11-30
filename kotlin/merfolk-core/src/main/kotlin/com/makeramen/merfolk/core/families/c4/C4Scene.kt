@@ -383,7 +383,7 @@ internal object C4Scene {
     private fun maxOr(old: Double, v: Double): Double = if (old.isNaN()) v else if (v > old) v else old
 
     /** One element's measured shape: its form, size, and its label's block and parts. */
-    private class Shape(val form: Int, val width: Double, val height: Double, val labelWidth: Double, val labelHeight: Double) {
+    private class Shape(val form: Int, val width: Double, val height: Double, val labelHeight: Double) {
         var x = 0.0
         var y = 0.0
 
@@ -433,7 +433,7 @@ internal object C4Scene {
                 var bodyRadius = tw * 0.177
                 if (bodyHeight * 0.45 < bodyRadius) bodyRadius = bodyHeight * 0.45
                 val total = bodyHeight + 2.0 * r - overlap
-                val s = Shape(PERSON, tw, total, w, h)
+                val s = Shape(PERSON, tw, total, h)
                 s.headRadius = r
                 s.bodyTop = 2.0 * r - overlap
                 s.bodyHeight = bodyHeight
@@ -449,7 +449,7 @@ internal object C4Scene {
                 val rx = cw / 2.0
                 val ry = rx / (2.5 + cw / 50.0)
                 val ch = (if (0.0 > h) 0.0 else h) + padding + ry
-                val s = Shape(CYLINDER, cw, ch + 2.0 * ry, w, h)
+                val s = Shape(CYLINDER, cw, ch + 2.0 * ry, h)
                 s.rx = rx
                 s.ry = ry
                 s.labelDy = padding / 1.5
@@ -463,7 +463,7 @@ internal object C4Scene {
                 val ry = qh / 2.0
                 val rx = ry / (2.5 + qh / 50.0)
                 val qw = (if (nodeWidth > w) nodeWidth else w) + rx + lp
-                val s = Shape(QUEUE, qw + 2.0 * rx, qh, w, h)
+                val s = Shape(QUEUE, qw + 2.0 * rx, qh, h)
                 s.rx = rx
                 s.ry = ry
                 s.labelDx = -rx
@@ -473,13 +473,13 @@ internal object C4Scene {
                 var tw = w + 2.0 * FRAME + padding
                 if (width > tw) tw = width
                 val th = h + padding
-                return Shape(FRAMED, tw, th, w, h)
+                return Shape(FRAMED, tw, th, h)
             }
             else -> {
                 var tw = w + padding * 2.0
                 if (width > tw) tw = width
                 val th = h + padding * 2.0
-                return Shape(ROUNDED, tw, th, w, h)
+                return Shape(ROUNDED, tw, th, h)
             }
         }
     }

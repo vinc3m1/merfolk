@@ -395,7 +395,6 @@ enum C4Scene {
         let form: Int
         let width: Double
         let height: Double
-        let labelWidth: Double
         let labelHeight: Double
         var x = 0.0
         var y = 0.0
@@ -412,11 +411,10 @@ enum C4Scene {
         var labelDx = 0.0
         var labelDy = 0.0
 
-        init(_ form: Int, _ width: Double, _ height: Double, _ labelWidth: Double, _ labelHeight: Double) {
+        init(_ form: Int, _ width: Double, _ height: Double, _ labelHeight: Double) {
             self.form = form
             self.width = width
             self.height = height
-            self.labelWidth = labelWidth
             self.labelHeight = labelHeight
         }
     }
@@ -452,7 +450,7 @@ enum C4Scene {
             var bodyRadius = tw * 0.177
             if bodyHeight * 0.45 < bodyRadius { bodyRadius = bodyHeight * 0.45 }
             let total = bodyHeight + 2.0 * r - overlap
-            let s = Shape(person, tw, total, w, h)
+            let s = Shape(person, tw, total, h)
             s.headRadius = r
             s.bodyTop = 2.0 * r - overlap
             s.bodyHeight = bodyHeight
@@ -467,7 +465,7 @@ enum C4Scene {
             let rx = cw / 2.0
             let ry = rx / (2.5 + cw / 50.0)
             let chh = (0.0 > h ? 0.0 : h) + padding + ry
-            let s = Shape(cylinder, cw, chh + 2.0 * ry, w, h)
+            let s = Shape(cylinder, cw, chh + 2.0 * ry, h)
             s.rx = rx
             s.ry = ry
             s.labelDy = padding / 1.5
@@ -480,7 +478,7 @@ enum C4Scene {
             let ry = qh / 2.0
             let rx = ry / (2.5 + qh / 50.0)
             let qw = (nodeWidth > w ? nodeWidth : w) + rx + lp
-            let s = Shape(queue, qw + 2.0 * rx, qh, w, h)
+            let s = Shape(queue, qw + 2.0 * rx, qh, h)
             s.rx = rx
             s.ry = ry
             s.labelDx = -rx
@@ -489,12 +487,12 @@ enum C4Scene {
             var tw = w + 2.0 * frame + padding
             if width > tw { tw = width }
             let th = h + padding
-            return Shape(framed, tw, th, w, h)
+            return Shape(framed, tw, th, h)
         default:
             var tw = w + padding * 2.0
             if width > tw { tw = width }
             let th = h + padding * 2.0
-            return Shape(rounded, tw, th, w, h)
+            return Shape(rounded, tw, th, h)
         }
     }
 

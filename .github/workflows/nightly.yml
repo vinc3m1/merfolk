@@ -223,6 +223,12 @@ jobs:
           MERFOLK_INVARIANT_MESSAGES: "40"
         run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*' --console=plain
 
+      # Every conformance source streamed with and without the session's no-parse answer (docs/testing.md).
+      - name: Streaming shortcut sweep
+        env:
+          MERFOLK_STREAM_SWEEP: all
+        run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.StreamingShortcutSweepTest' --console=plain
+
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -236,7 +242,7 @@ jobs:
     name: Invariants (Swift, deep, Linux)
     runs-on: ubuntu-latest
     container: swift:6.3.3-noble
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -247,6 +253,11 @@ jobs:
           MERFOLK_INVARIANT_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
           MERFOLK_INVARIANT_MESSAGES: "40"
         run: swift test --filter 'InvariantSourcesTests|UniversalInvariantsTests|FamilyInvariantsTests'
+
+      - name: Streaming shortcut sweep
+        env:
+          MERFOLK_STREAM_SWEEP: all
+        run: swift test --filter StreamingShortcutSweepTests
 
   oracle:
     name: Mermaid oracle (re-verify every recorded verdict)

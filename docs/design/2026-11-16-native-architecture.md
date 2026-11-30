@@ -2,6 +2,7 @@
 
 - **Status**: Proposed
 - **Date**: 2026-11-16T00:58-08:00
+- **Revised**: 2026-11-30T00:46-08:00 (section 7: the session answers text without parsing only after a parse that holds no statement more text may complete)
 - **Revised**: 2026-11-28T04:00-08:00 (section 2: both cores in the same folders, one per family and seven for shared code)
 - **Revised**: 2026-11-27T23:45-08:00 (section 10: the label length limit as built, the source length check, and the bounds on work that no input may exceed)
 - **Revised**: 2026-11-27T23:25-08:00 (section 10: a Markdown label's drawn text and its accessibility label are cut, not kept whole; only the source text is)
@@ -251,6 +252,7 @@ public struct StreamingSession { public mutating func update(_ source: String, i
 
 - **Statement boundary.** A statement ends at a newline or `;` that is not inside quotes, brackets (`[ ( {`) or an edge label `|…|`.
 - **While `isComplete` is false**, everything after the last boundary is ignored. The incomplete last statement is dropped, not guessed at. If the text up to the last boundary has not changed, nothing re-renders.
+- **Parse only when a statement may complete (revised 2026-11-30).** Text appended with no separator (a line break, `;`, `}`, `{`, `#`, or a character after `end`) is answered as unchanged without parsing, but only after a parse that holds nothing. The parse says when more text on its last line may still complete a statement (`ParseResult.held`, internal): a held word (`direction`, `accTitle`), an unclosed block, a statement the next token on its line completes (block-beta's blocks, a state, a timeline's period), or a source ending on a blank line, a `{` or a `%` line, where the next line's first token decides. The session also parses again while no statement is complete, the header's line has no separator yet, or the parse has no model or an error. The first version kept its own list of characters that can complete a statement, and on 1,330 of 6,103 conformance sources it drew a statement one separator late (docs/research/2026-11-29-implicit-state-machines.md, bug 4). `StreamingShortcutSweepTest` and its Swift twin stream conformance sources with and without the shortcut and require the same steps.
 - **One render in flight.** When it finishes, the newest pending text is rendered; anything in between is skipped.
 - **Errors are held back** until `isComplete` is true. Until then the view keeps the last good render. With only the header line so far, it shows the placeholder.
 - **Ids stay stable as nodes appear.** Ids come from the source, and `#n` only counts earlier edges, so appending never renumbers.

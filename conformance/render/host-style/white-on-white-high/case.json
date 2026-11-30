@@ -1,0 +1,4 @@
+{
+  "contrast": "high",
+  "description": "A node styled white on white and a white link, drawn with high contrast: the contrast floor darkens the text to 4.5:1 on its fill and the link to 3:1 on the background. The scene is case 0 of host-style/white-on-white/styled.json."
+}

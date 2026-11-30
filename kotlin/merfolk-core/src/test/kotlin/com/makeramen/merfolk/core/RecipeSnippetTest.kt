@@ -1,7 +1,9 @@
 package com.makeramen.merfolk.core
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.fail
 
 // The part of the Markdown recipes (docs/recipes/) that calls merfolk, compiled and run here: the recipes
 // themselves need Markwon, mikepenz's renderer and the other libraries, which are not dependencies, so CI
@@ -43,5 +45,17 @@ class RecipeSnippetTest {
             "${d.code} at line ${r.startLine}, column ${r.startColumn}: ${text.substring(r.start, r.end)}"
         }
         assertEquals(listOf("MF1003 at line 5, column 9: end"), lines)
+    }
+
+    @Test
+    fun theMaterial3RecipeIsTheFileTheDemoCompiles() {
+        // docs/recipes/android-material3.md shows the function the demo app compiles, without its package line.
+        val conformance = File(System.getProperty("merfolk.conformanceDir") ?: fail("merfolk.conformanceDir is not set; run the tests through Gradle"))
+        val root = conformance.parentFile
+        val source = File(root, "kotlin/demo/src/main/kotlin/com/makeramen/merfolk/demo/MermaidMaterial3.kt").readText()
+        val doc = File(root, "docs/recipes/android-material3.md").readText()
+        val start = doc.indexOf("## The function\n\n```kotlin\n") + "## The function\n\n```kotlin\n".length
+        val block = doc.substring(start, doc.indexOf("```", start))
+        assertEquals(source.substring(source.indexOf("\n\n") + 2), block)
     }
 }

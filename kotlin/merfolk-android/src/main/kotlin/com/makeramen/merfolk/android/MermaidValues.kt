@@ -2,6 +2,7 @@
 
 package com.makeramen.merfolk.android
 
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -28,6 +29,23 @@ public fun MermaidStyle.isDark(configuration: Configuration): Boolean = when (co
     MermaidColorScheme.DARK -> true
     MermaidColorScheme.AUTOMATIC ->
         (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+}
+
+/**
+ * True when this style draws with increased contrast in [context]: [MermaidStyle.contrast]'s `HIGH`, or
+ * `AUTOMATIC` while the system asks for more contrast (Android 14's contrast level at 0.5 or more, or
+ * Android 16's high-contrast text).
+ */
+public fun MermaidStyle.isHighContrast(context: Context): Boolean = isHighContrast(SystemContrast.isHigh(context))
+
+/**
+ * A font for [name] that draws with [typeface]: registers it ([MermaidConfiguration.registerFont]) and
+ * gives `MermaidFont.Named(name)`. One name stands for one typeface: registering another for the same
+ * name empties the scene cache. From Java: `MermaidValues.of(MermaidFont.Companion, name, typeface)`.
+ */
+public fun MermaidFont.Companion.of(name: String, typeface: Typeface): MermaidFont {
+    MermaidConfiguration.registerFont(name, typeface)
+    return MermaidFont.Named(name)
 }
 
 /**

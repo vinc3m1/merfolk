@@ -2,7 +2,7 @@
 
 The inputs of the golden-image tests (docs/testing.md, "Golden images"). Two kinds of case:
 
-- **Scene cases** (`<group>/<name>/`, 74 of them): a committed `scene.json` that each platform's
+- **Scene cases** (`<group>/<name>/`, 77 of them): a committed `scene.json` that each platform's
   `SceneRenderer` draws, with no parser, measurer or layout involved. They test the renderer as a
   stage of its own.
 - **View cases** (`views/<name>/`, 4 of them): a `source.mmd` that each platform's real view draws, end
@@ -26,6 +26,7 @@ The inputs of the golden-image tests (docs/testing.md, "Golden images"). Two kin
 | `schemes` | no | `["light", "dark"]` (the default) or one of them: an image per scheme. |
 | `scale` | no | Pixels per diagram point, 2 by default; 1 for scenes 700 points wide or more, 4 for the zoomed case. |
 | `scrollX`, `scrollY` | no | Diagram points: draw what a view shows scrolled that far, with the pinned header and column drawn over it. |
+| `contrast` | no | `"standard"` (the default) or `"high"`: draw with high contrast, the contrast floor of docs/design/2026-11-30-host-styling.md, section 3. |
 
 **The scene is a frozen copy.** It is not regenerated with the corpus, so a change to the core moves
 only the corpus's own `scene.json` files and a change to the renderer moves only the golden images.
@@ -39,7 +40,10 @@ reader would misread fails there.
 The groups: three cases for each of the 21 families, chosen for the renderer features they draw
 (markers, dashes, gradients, turned text, styled spans, literal colours, clusters, every shape), and
 `edge-cases/` (right-to-left text and spans, CJK, emoji, hyphenated words, every flowchart shape, every
-sequence arrow, edge strokes, icon placeholders, a zoomed drawing, a pinned header and a pinned column).
+sequence arrow, edge strokes, icon placeholders, a zoomed drawing, a pinned header and a pinned column), and
+`host-style/` (hand-made from the host-style fixtures' `styled.json`: the contrast floor on white-on-white
+text and links, light and dark, and on a message over a black sequence `rect`; and a source's colours
+dropped by `colorsFromHost`).
 
 ## View cases
 

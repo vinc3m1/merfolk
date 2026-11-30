@@ -15,6 +15,7 @@ import android.text.TextPaint
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.core.ColorRef
+import com.makeramen.merfolk.core.ContrastFloor
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidDiagram
@@ -40,7 +41,9 @@ import kotlin.math.sqrt
  * as a one-line [StaticLayout] of the measurer's styled text, in the line's measured direction, with
  * its left edge at the line's `x`. (`drawText` would take a direction from the line's own text, so a
  * wrapped left-to-right line that starts with a Hebrew word would come out reordered.) Colours are
- * looked up in the light or dark palette on every draw, so a scheme switch is a repaint.
+ * looked up in the light or dark palette on every draw, so a scheme switch is a repaint. With high
+ * contrast the contrast floor's colours ([ContrastFloor]) replace those that fall short, computed
+ * once per scene and palette, so turning it on is a repaint too.
  *
  * Paths and text layouts are built once per scene: a view's diagrams come with them, built off the
  * main thread with the scene by the measurer that measured it (so a diagram laid out before a font
@@ -73,6 +76,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     private var paletteB: Palette? = null
     private val colorsB = HashMap<ColorRef, Int>()
 
+    // The contrast floor's colours for the last two scenes and palettes drawn with high contrast.
+    private var floorA: Floor? = null
+    private var floorB: Floor? = null
+
     /** Times [draw] ran, for tests. */
     public var drawCount: Int = 0
         private set
@@ -92,10 +99,15 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
 
     /**
      * Draws [diagram] with [style]'s colours for the light or [dark] scheme: neo-lite's, with
-     * [MermaidStyle.colors] applied. A colour change is a repaint: the scene and its paths are reused.
+     * [MermaidStyle.colors] applied, and with [high] contrast, the high-contrast colours and the
+     * contrast floor. A colour change is a repaint: the scene and its paths are reused.
      */
-    public fun draw(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean) {
-        draw(canvas, diagram, style.palette(dark, diagram))
+    @JvmOverloads
+    public fun draw(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean, high: Boolean = false) {
+        val palette = style.palette(dark, diagram, high)
+        drawCount++
+        val p = prepare(diagram)
+        lastDrawnOps = drawPrepared(canvas, p.ops, palette, p.density, if (high) floor(diagram.scene, palette, dark).ops() else null)
     }
 
     /** Draws [diagram] with [palette]'s colours. */
@@ -103,7 +115,33 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     public fun draw(canvas: Canvas, diagram: MermaidDiagram, palette: Palette) {
         drawCount++
         val p = prepare(diagram)
-        lastDrawnOps = drawPrepared(canvas, p.ops, palette, p.density)
+        lastDrawnOps = drawPrepared(canvas, p.ops, palette, p.density, null)
+    }
+
+    /** The floor's colours for [scene] in [palette], from the last two kept, else computed (lazily, per list). */
+    private fun floor(scene: Scene, palette: Palette, dark: Boolean): Floor {
+        floorB?.let { if (it.scene === scene && it.palette === palette && it.dark == dark) return it }
+        floorA?.let { if (it.scene === scene && it.palette === palette && it.dark == dark) return it }
+        val f = Floor(scene, palette, dark)
+        floorA = floorB
+        floorB = f
+        return f
+    }
+
+    /** The contrast floor's colours for one scene and palette: its main ops', pinned header's, column's and corner's. */
+    private class Floor(val scene: Scene, val palette: Palette, val dark: Boolean) {
+        private var main: List<Rgba?>? = null
+        private var header: List<Rgba?>? = null
+        private var column: List<Rgba?>? = null
+        private var corner: List<Rgba?>? = null
+
+        fun ops(): List<Rgba?> = main ?: ContrastFloor.paint(scene.ops, palette, dark).also { main = it }
+
+        fun header(): List<Rgba?> = header ?: ContrastFloor.paint(scene.stickyHeader?.ops.orEmpty(), palette, dark).also { header = it }
+
+        fun column(): List<Rgba?> = column ?: ContrastFloor.paint(scene.stickyColumn?.ops.orEmpty(), palette, dark).also { column = it }
+
+        fun corner(): List<Rgba?> = corner ?: ContrastFloor.paint(scene.stickyColumn?.corner.orEmpty(), palette, dark).also { corner = it }
     }
 
     /**
@@ -114,7 +152,17 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      * content-box pixels ([visibleTop] is 0, or more once a scrolling parent has moved part of the view
      * out of sight). Nothing for a diagram without one ([MermaidDiagram.hasStickyHeader]).
      */
-    public fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean, fit: DiagramFit, visibleTop: Float, width: Float) {
+    @JvmOverloads
+    public fun drawStickyHeader(
+        canvas: Canvas,
+        diagram: MermaidDiagram,
+        style: MermaidStyle,
+        dark: Boolean,
+        fit: DiagramFit,
+        visibleTop: Float,
+        width: Float,
+        high: Boolean = false,
+    ) {
         val sticky = diagram.scene.stickyHeader ?: return
         val dy = StickyPin.shift(sticky.top, sticky.bottom, diagram.scene.height, fit.offsetY, fit.scale, visibleTop)
         if (dy <= 0f) return
@@ -123,11 +171,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         canvas.withTranslation(fit.offsetX, fit.offsetY) {
             scale(fit.scale, fit.scale)
             translate(0f, dy)
-            drawStickyHeader(this, diagram, style.palette(dark, diagram), left, right)
+            val palette = style.palette(dark, diagram, high)
+            drawStickyHeader(this, diagram, palette, left, right, if (high) floor(diagram.scene, palette, dark).header() else null)
         }
     }
 
-    private fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, palette: Palette, left: Float, right: Float) {
+    private fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, palette: Palette, left: Float, right: Float, floor: List<Rgba?>?) {
         val sticky = diagram.scene.stickyHeader ?: return
         val p = prepare(diagram)
         val c = backgroundColor(palette)
@@ -135,7 +184,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             fill.color = c
             canvas.drawRect(left, sticky.top.toFloat(), right, sticky.bottom.toFloat(), fill)
         }
-        drawPrepared(canvas, p.sticky, palette, p.density)
+        drawPrepared(canvas, p.sticky, palette, p.density, floor)
     }
 
     /**
@@ -148,6 +197,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      * more once a scrolling parent has moved part of the view out of sight). Nothing for a diagram
      * without one ([MermaidDiagram.hasStickyColumn]).
      */
+    @JvmOverloads
     public fun drawStickyColumn(
         canvas: Canvas,
         diagram: MermaidDiagram,
@@ -157,6 +207,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         visibleLeft: Float,
         visibleTop: Float,
         height: Float,
+        high: Boolean = false,
     ) {
         val scene = diagram.scene
         val column = scene.stickyColumn ?: return
@@ -166,7 +217,8 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         val dy = if (header == null) 0f else StickyPin.shift(header.top, header.bottom, scene.height, fit.offsetY, fit.scale, visibleTop)
         val top = -fit.offsetY / fit.scale
         val bottom = (height - fit.offsetY) / fit.scale
-        val palette = style.palette(dark, diagram)
+        val palette = style.palette(dark, diagram, high)
+        val floor = if (high) floor(scene, palette, dark) else null
         val p = prepare(diagram)
         canvas.withTranslation(fit.offsetX, fit.offsetY) {
             scale(fit.scale, fit.scale)
@@ -176,27 +228,31 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     fill.color = c
                     drawRect(column.left.toFloat(), top, column.right.toFloat(), bottom, fill)
                 }
-                drawPrepared(this, p.column, palette, p.density)
+                drawPrepared(this, p.column, palette, p.density, floor?.column())
             }
-            withTranslation(dx, dy) { drawPrepared(this, p.corner, palette, p.density) }
+            withTranslation(dx, dy) { drawPrepared(this, p.corner, palette, p.density, floor?.corner()) }
         }
     }
 
-    /** Draws the ops of [ops] that reach the canvas's clip; returns how many. */
-    private fun drawPrepared(canvas: Canvas, ops: List<Prepared>, palette: Palette, density: Float): Int {
+    /**
+     * Draws the ops of [ops] that reach the canvas's clip; returns how many. [floor] is the contrast
+     * floor's colours for [ops] (two per op: a text's colour, a shape's stroke), or null for none.
+     */
+    private fun drawPrepared(canvas: Canvas, ops: List<Prepared>, palette: Palette, density: Float, floor: List<Rgba?>?): Int {
         // The clip in diagram points (rounded out to whole points, so never too small): an op wholly
         // outside it draws nothing, so it is skipped.
         if (!canvas.getClipBounds(clipInt)) return 0
         clip.set(clipInt)
         val colors = colorsFor(palette)
         var drawn = 0
-        for (op in ops) {
+        for (i in ops.indices) {
+            val op = ops[i]
             if (!RectF.intersects(op.bounds, clip)) continue
             drawn++
             when (op) {
-                is Prepared.Shape -> drawShapeOp(canvas, op, palette, colors)
+                is Prepared.Shape -> drawShapeOp(canvas, op, palette, colors, floor?.get(2 * i + 1))
                 is Prepared.Label -> {
-                    val c = color(op.text.color, palette, colors)
+                    val c = floor?.get(2 * i)?.let { argb(it) } ?: color(op.text.color, palette, colors)
                     if (alpha(c) == 0) continue
                     val paint = op.paint
                     paint.color = c
@@ -220,7 +276,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         return drawn
     }
 
-    private fun drawShapeOp(canvas: Canvas, op: Prepared.Shape, palette: Palette, colors: HashMap<ColorRef, Int>) {
+    private fun drawShapeOp(canvas: Canvas, op: Prepared.Shape, palette: Palette, colors: HashMap<ColorRef, Int>, floorStroke: Rgba?) {
         if (op.fill != null) {
             val c = color(op.fill, palette, colors)
             if (alpha(c) != 0) {
@@ -249,7 +305,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             drawShape(canvas, op, stroke)
             stroke.shader = null
         } else if (op.stroke != null) {
-            val c = color(op.stroke.color, palette, colors)
+            val c = floorStroke?.let { argb(it) } ?: color(op.stroke.color, palette, colors)
             if (alpha(c) != 0 && op.stroke.width > 0.0) {
                 stroke.color = c
                 stroke.strokeWidth = op.stroke.width.toFloat()
@@ -283,9 +339,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         drawBackground(canvas, style.palette(dark), width, height)
     }
 
-    /** As the other [drawBackground], with [style]'s `background` over [diagram]'s source `themeVariables`. */
-    public fun drawBackground(canvas: Canvas, style: MermaidStyle, diagram: MermaidDiagram, dark: Boolean, width: Float, height: Float) {
-        drawBackground(canvas, style.palette(dark, diagram), width, height)
+    /** As the other [drawBackground], with [style]'s `background` over [diagram]'s source `themeVariables`, with [high] contrast or not. */
+    @JvmOverloads
+    public fun drawBackground(canvas: Canvas, style: MermaidStyle, diagram: MermaidDiagram, dark: Boolean, width: Float, height: Float, high: Boolean = false) {
+        drawBackground(canvas, style.palette(dark, diagram, high), width, height)
     }
 
     /** As the other [drawBackground], with [palette]'s `background`. */

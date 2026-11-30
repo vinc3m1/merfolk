@@ -2,6 +2,7 @@ package com.makeramen.merfolk.android
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.icu.text.BreakIterator
@@ -60,6 +61,8 @@ import kotlin.math.ceil
  * @param fontScale the text-size setting, for the fingerprint.
  * @param locale the text locale, for line breaking and glyph choice.
  * @param spToPx turns a design size into pixels with the font scale applied.
+ * @param weightAdjustment added to every weight, capped at 1000, as `TextView` adds Bold Text's
+ *   `Configuration.fontWeightAdjustment` (API 31+; 300 when on): text is measured and drawn bold.
  *
  * Internal tier (`@MerfolkInternal`): for merfolk's own views and tests; it changes without notice.
  */
@@ -70,12 +73,20 @@ public class StaticLayoutTextMeasurer(
     public val density: Float,
     private val fontScale: Float,
     private val locale: Locale,
+    private val weightAdjustment: Int = 0,
     private val spToPx: (Float) -> Float,
 ) : TextMeasurer {
 
     override val fingerprint: String =
         "staticlayout-1;sdk=${Build.VERSION.SDK_INT};font=$fontKey;fontScale=$fontScale;density=$density;" +
-            "px14=${spToPx(14f)};locale=${locale.toLanguageTag()}"
+            "px14=${spToPx(14f)};locale=${locale.toLanguageTag()}" + (if (weightAdjustment != 0) ";weight+=$weightAdjustment" else "")
+
+    /** [weight] with [weightAdjustment] (Bold Text) added, from 1 to 1000. */
+    private fun adjusted(weight: Int): Int {
+        if (weightAdjustment == 0) return weight
+        val w = weight + weightAdjustment
+        return if (w < 1) 1 else if (w > 1000) 1000 else w
+    }
 
     /** How many times the widest-word pass has run, for the device tests. */
     internal val wordPasses: AtomicInteger = AtomicInteger()
@@ -95,8 +106,8 @@ public class StaticLayoutTextMeasurer(
     /** The typeface for [style]: the label font, or [Typeface.MONOSPACE] for code, at its weight and slant. */
     public fun typeface(style: TextStyle): Typeface {
         val base = if (style.role == FontRole.MONOSPACE) Typeface.MONOSPACE else typeface
-        if (Build.VERSION.SDK_INT >= 28) return Typeface.create(base, style.weight, style.italic)
-        return Typeface.create(base, legacyStyle(style))
+        if (Build.VERSION.SDK_INT >= 28) return Typeface.create(base, adjusted(style.weight), style.italic)
+        return Typeface.create(base, legacyStyle(TextStyle(adjusted(style.weight), style.italic, style.role)))
     }
 
     /**
@@ -393,8 +404,15 @@ public class StaticLayoutTextMeasurer(
             val configuration = resources.configuration
             val locale = configuration.locales[0]
             return StaticLayoutTextMeasurer(
-                font.typeface, font.key, metrics.density, configuration.fontScale, locale ?: Locale.getDefault(),
+                font.typeface, font.key, metrics.density, configuration.fontScale, locale ?: Locale.getDefault(), weightAdjustment(configuration),
             ) { size -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) }
+        }
+
+        /** Bold Text's weight adjustment in [configuration] (API 31+), else 0. */
+        public fun weightAdjustment(configuration: Configuration): Int {
+            if (Build.VERSION.SDK_INT < 31) return 0
+            val a = configuration.fontWeightAdjustment
+            return if (a == Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED) 0 else a
         }
 
         /** The end of [text]'s line [start]..[end] without trailing whitespace. Shared with the renderer. */

@@ -1,0 +1,6 @@
+{
+  "description": "The white-on-white node with the source's colours dropped (colorsFromHost): drawn in the theme's node colours. The scene is case 2 of host-style/white-on-white/styled.json.",
+  "schemes": [
+    "light"
+  ]
+}

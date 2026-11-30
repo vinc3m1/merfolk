@@ -11,7 +11,8 @@ import java.io.File
  * its `scene.json`. Each case is drawn once per scheme in [schemes] (`light`, `dark`) at [scale] pixels
  * per diagram point. With [scrollX] or [scrollY] (diagram points) it is drawn as a view shows it scrolled
  * that far left and up, with its pinned header and column (a sequence diagram's participants, a Gantt
- * chart's task names) drawn over it.
+ * chart's task names) drawn over it. With [high] it is drawn with high contrast: the contrast floor
+ * (docs/design/2026-11-30-host-styling.md, section 3).
  */
 public class RenderCase(
     public val name: String,
@@ -22,6 +23,7 @@ public class RenderCase(
     public val scale: Double,
     public val scrollX: Double,
     public val scrollY: Double,
+    public val high: Boolean = false,
 ) {
     override fun toString(): String = name
 }
@@ -40,12 +42,14 @@ public object RenderCases {
     private fun load(renderDir: File, dir: File): RenderCase {
         val name = dir.relativeTo(renderDir).invariantSeparatorsPath
         val o = MiniJson.parse(File(dir, "case.json").readText()) as? Map<*, *> ?: throw SceneJsonException("$name/case.json: expected an object")
-        val known = setOf("description", "from", "fromAdapt", "schemes", "scale", "scrollX", "scrollY")
+        val known = setOf("description", "from", "fromAdapt", "schemes", "scale", "scrollX", "scrollY", "contrast")
         val unknown = o.keys.filter { it !in known }
         if (unknown.isNotEmpty()) throw SceneJsonException("$name/case.json: unknown keys $unknown")
         val schemes = (o["schemes"] as? List<*>)?.map { it as? String ?: throw SceneJsonException("$name/case.json: schemes must be strings") }
             ?: listOf("light", "dark")
         if (schemes.isEmpty() || schemes.any { it != "light" && it != "dark" }) throw SceneJsonException("$name/case.json: schemes must be light and/or dark")
+        val contrast = o["contrast"] as? String ?: "standard"
+        if (contrast != "standard" && contrast != "high") throw SceneJsonException("$name/case.json: contrast must be standard or high")
         val scene = File(dir, "scene.json")
         if (!scene.isFile) throw SceneJsonException("$name: no scene.json")
         return RenderCase(
@@ -57,6 +61,7 @@ public object RenderCases {
             scale = (o["scale"] as? MiniJson.Number)?.value ?: 2.0,
             scrollX = (o["scrollX"] as? MiniJson.Number)?.value ?: 0.0,
             scrollY = (o["scrollY"] as? MiniJson.Number)?.value ?: 0.0,
+            high = contrast == "high",
         )
     }
 }

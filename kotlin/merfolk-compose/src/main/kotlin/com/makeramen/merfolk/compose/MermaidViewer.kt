@@ -91,7 +91,7 @@ public fun MermaidViewer(
     modifier: Modifier = Modifier,
     source: String? = null,
     asAuthored: Boolean = false,
-    style: MermaidStyle = MermaidStyle(),
+    style: MermaidStyle = LocalMermaidStyle.current,
     zoom: MermaidZoom = MermaidZoom.VIEWER,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     showsCopySource: Boolean = true,

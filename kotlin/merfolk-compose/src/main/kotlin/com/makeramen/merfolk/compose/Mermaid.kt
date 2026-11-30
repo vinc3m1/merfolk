@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.makeramen.merfolk.android.UnreadTokens
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -157,7 +158,7 @@ public fun Mermaid(
     modifier: Modifier = Modifier,
     isComplete: Boolean = true,
     contentId: Any? = null,
-    style: MermaidStyle = MermaidStyle(),
+    style: MermaidStyle = LocalMermaidStyle.current,
     zoom: MermaidZoom = MermaidZoom.INLINE,
     options: MermaidOptions = MermaidOptions(),
     accessibility: MermaidAccessibility = MermaidAccessibility.ELEMENTS,
@@ -202,7 +203,7 @@ public fun Mermaid(
 public fun Mermaid(
     state: MermaidState,
     modifier: Modifier = Modifier,
-    style: MermaidStyle = MermaidStyle(),
+    style: MermaidStyle = LocalMermaidStyle.current,
     zoom: MermaidZoom = MermaidZoom.INLINE,
     accessibility: MermaidAccessibility = MermaidAccessibility.ELEMENTS,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
@@ -323,7 +324,7 @@ private class ContentLineage {
 public fun rememberMermaidState(
     source: String,
     isComplete: Boolean = true,
-    style: MermaidStyle = MermaidStyle(),
+    style: MermaidStyle = LocalMermaidStyle.current,
     target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     contentId: Any? = null,
 ): MermaidState {
@@ -376,7 +377,8 @@ private fun rememberMeasurer(style: MermaidStyle): StaticLayoutTextMeasurer {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val locales = configuration.locales.toLanguageTags()
-    return remember(style.font, configuration.fontScale, configuration.densityDpi, locales) {
+    val bold = StaticLayoutTextMeasurer.weightAdjustment(configuration)
+    return remember(style.font, configuration.fontScale, configuration.densityDpi, locales, bold) {
         StaticLayoutTextMeasurer.create(context, style.font)
     }
 }
@@ -386,7 +388,7 @@ public fun MermaidColor(light: Color, dark: Color = light): MermaidColor = Merma
 
 @Composable
 internal fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
-    MermaidColorScheme.AUTOMATIC -> isSystemInDarkTheme()
+    MermaidColorScheme.AUTOMATIC -> LocalMermaidDarkTheme.current ?: isSystemInDarkTheme()
     MermaidColorScheme.LIGHT -> false
     MermaidColorScheme.DARK -> true
 }
@@ -407,6 +409,9 @@ private fun MermaidDiagramContent(
     val measurer = rememberMeasurer(style)
     val renderer = remember(measurer) { SceneRenderer(measurer) }
     val dark = isDark(style)
+    val high = rememberHighContrast(style)
+    val context = LocalContext.current
+    LaunchedEffect(style.colors) { UnreadTokens.warn(context, style) }
     val currentOnTap by rememberUpdatedState(onTap)
     val currentOnBackgroundTap by rememberUpdatedState(onBackgroundTap)
     val currentOnLongPress by rememberUpdatedState(onLongPress)
@@ -636,16 +641,16 @@ private fun MermaidDiagramContent(
                 val fit = sync().fit()
                 drawIntoCanvas { canvas ->
                     val native = canvas.nativeCanvas
-                    if (style.drawBackground) renderer.drawBackground(native, style, diagram, dark, size.width, size.height)
+                    if (style.drawBackground) renderer.drawBackground(native, style, diagram, dark, size.width, size.height, high)
                     native.withTranslation(fit.offsetX, fit.offsetY) {
                         scale(fit.scale, fit.scale)
-                        renderer.draw(this, diagram, style, dark)
+                        renderer.draw(this, diagram, style, dark, high)
                     }
                     // A sequence diagram's participant row, pinned to the top of what shows.
-                    if (diagram.hasStickyHeader) renderer.drawStickyHeader(native, diagram, style, dark, fit, visibleTop.floatValue, size.width)
+                    if (diagram.hasStickyHeader) renderer.drawStickyHeader(native, diagram, style, dark, fit, visibleTop.floatValue, size.width, high)
                     // A Gantt chart's task names on a phone, pinned to the left of what shows.
                     if (diagram.hasStickyColumn) {
-                        renderer.drawStickyColumn(native, diagram, style, dark, fit, visibleLeft.floatValue, visibleTop.floatValue, size.height)
+                        renderer.drawStickyColumn(native, diagram, style, dark, fit, visibleLeft.floatValue, visibleTop.floatValue, size.height, high)
                     }
                 }
             },

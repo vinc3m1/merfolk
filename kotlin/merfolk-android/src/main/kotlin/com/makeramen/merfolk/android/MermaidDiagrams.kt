@@ -48,8 +48,9 @@ public val MermaidDiagram.contentDescription: String
  * display density, `canvas.scale(density, density)`, for one pixel per dp at 1x), and clip it if it
  * must not draw past `width` x `height`. The background (the theme's `background` colour) is drawn
  * when [MermaidStyle.drawBackground]; [dark] picks the palette, by default the one [style] picks for
- * [context]'s night mode. Text is drawn with [context]'s font scale and density, as the diagram was
- * measured with by [render] or a view on the same display.
+ * [context]'s night mode, and [high] draws with increased contrast ([MermaidStyle.contrast]), by
+ * default when [style] asks for it or the system does. Text is drawn with [context]'s font scale and
+ * density, as the diagram was measured with by [render] or a view on the same display.
  *
  * Any thread, and synchronous: each call draws with a renderer of its own (off the main thread, with
  * paths and text layouts of its own too, so a view drawing the same diagram is never disturbed). It
@@ -62,13 +63,14 @@ public fun MermaidDiagram.draw(
     context: Context,
     style: MermaidStyle = MermaidStyle(),
     dark: Boolean = style.isDark(context.resources.configuration),
+    high: Boolean = style.isHighContrast(context),
 ) {
     val renderer = SceneRenderer(measuredWith ?: StaticLayoutTextMeasurer.create(context, style.font))
     // The preparation a view's diagram came with is drawn on the main thread (its paints' colours
     // are set as it draws): another thread prepares its own.
     renderer.ownPreparation = Looper.myLooper() != Looper.getMainLooper()
-    if (style.drawBackground) renderer.drawBackground(canvas, style, this, dark, width.toFloat(), height.toFloat())
-    renderer.draw(canvas, this, style, dark)
+    if (style.drawBackground) renderer.drawBackground(canvas, style, this, dark, width.toFloat(), height.toFloat(), high)
+    renderer.draw(canvas, this, style, dark, high)
 }
 
 /**
@@ -83,9 +85,10 @@ public suspend fun MermaidDiagram.bitmap(
     style: MermaidStyle = MermaidStyle(),
     dark: Boolean = style.isDark(context.resources.configuration),
     scale: Float = context.resources.displayMetrics.density,
+    high: Boolean = style.isHighContrast(context),
 ): Bitmap {
     require(scale > 0f && scale.isFinite()) { "scale must be a positive number, was $scale" }
-    return withContext(Dispatchers.Default) { bitmapBlocking(context, style, dark, scale) }
+    return withContext(Dispatchers.Default) { bitmapBlocking(context, style, dark, scale, high) }
 }
 
 /**
@@ -99,6 +102,7 @@ public fun MermaidDiagram.bitmapBlocking(
     style: MermaidStyle = MermaidStyle(),
     dark: Boolean = style.isDark(context.resources.configuration),
     scale: Float = context.resources.displayMetrics.density,
+    high: Boolean = style.isHighContrast(context),
 ): Bitmap {
     require(scale > 0f && scale.isFinite()) { "scale must be a positive number, was $scale" }
     val w = ceil(width * scale).toInt().coerceAtLeast(1)
@@ -106,7 +110,7 @@ public fun MermaidDiagram.bitmapBlocking(
     val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     canvas.scale(scale, scale)
-    draw(canvas, context, style, dark)
+    draw(canvas, context, style, dark, high)
     return bitmap
 }
 

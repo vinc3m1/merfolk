@@ -111,6 +111,7 @@ public class MermaidView @JvmOverloads constructor(
             val old = field
             if (old == value) return
             field = value
+            if (value.colors != old.colors) UnreadTokens.warn(context, value)
             if (value.changesLayout(old)) {
                 replaceMeasurer(StaticLayoutTextMeasurer.create(context, value.font))
                 restartRender()
@@ -762,8 +763,20 @@ public class MermaidView @JvmOverloads constructor(
         renderer = SceneRenderer(m)
     }
 
+    /** The system's increased-contrast setting, kept while attached ([SystemContrast]). */
+    private var systemHigh = false
+    private var contrastWatch: (() -> Unit)? = null
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        systemHigh = SystemContrast.isHigh(context)
+        contrastWatch = SystemContrast.watch(context) {
+            val high = SystemContrast.isHigh(context)
+            if (high != systemHigh) {
+                systemHigh = high
+                invalidate()
+            }
+        }
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + renderFailures)
         viewTreeObserver.addOnScrollChangedListener(scrollListener)
         loop.attach()
@@ -779,6 +792,8 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        contrastWatch?.invoke()
+        contrastWatch = null
         viewTreeObserver.removeOnScrollChangedListener(scrollListener)
         // Cancelling stops the core at its next check; the newest source renders on re-attach.
         loop.cancel()
@@ -794,7 +809,7 @@ public class MermaidView @JvmOverloads constructor(
         super.onConfigurationChanged(newConfig)
         val m = StaticLayoutTextMeasurer.create(context, style.font)
         if (m.fingerprint != measurer.fingerprint) {
-            // Font scale, density or locale changed: a new measurement and layout.
+            // Font scale, Bold Text, density or locale changed: a new measurement and layout.
             replaceMeasurer(m)
             restartRender()
         } else {
@@ -804,6 +819,9 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     private fun isDark(): Boolean = style.isDark(resources.configuration)
+
+    /** True when the view draws with increased contrast: the style's [MermaidStyle.contrast], or the system's setting. */
+    public val isHighContrast: Boolean get() = style.isHighContrast(systemHigh)
 
     private fun contentWidth(): Int = width - paddingLeft - paddingRight
 
@@ -860,15 +878,16 @@ public class MermaidView @JvmOverloads constructor(
         val d = diagram
         val dark = isDark()
         if (d != null) {
-            if (style.drawBackground) renderer.drawBackground(canvas, style, d, dark, width.toFloat(), height.toFloat())
+            val high = isHighContrast
+            if (style.drawBackground) renderer.drawBackground(canvas, style, d, dark, width.toFloat(), height.toFloat(), high)
             val fit = diagramFit() ?: return
             canvas.withClip(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom) {
                 withTranslation(paddingLeft + fit.offsetX, paddingTop + fit.offsetY) {
                     scale(fit.scale, fit.scale)
-                    renderer.draw(this, d, style, dark)
+                    renderer.draw(this, d, style, dark, high)
                 }
-                drawStickyHeader(this, d, fit, dark)
-                drawStickyColumn(this, d, fit, dark)
+                drawStickyHeader(this, d, fit, dark, high)
+                drawStickyColumn(this, d, fit, dark, high)
             }
         } else {
             val s = state
@@ -881,14 +900,14 @@ public class MermaidView @JvmOverloads constructor(
      * scrolled up past it: panned inside the view, or with the view scrolled partly out of a
      * scrolling parent. It moves sideways with the diagram.
      */
-    private fun drawStickyHeader(canvas: Canvas, d: MermaidDiagram, fit: DiagramFit, dark: Boolean) {
+    private fun drawStickyHeader(canvas: Canvas, d: MermaidDiagram, fit: DiagramFit, dark: Boolean, high: Boolean) {
         if (!d.hasStickyHeader) return
         // The top of what shows, in content-box pixels: past the padding, and past what a scrolling
         // parent has moved out of sight.
         var visibleTop = 0f
         if (getLocalVisibleRect(visibleRect) && visibleRect.top - paddingTop > visibleTop) visibleTop = (visibleRect.top - paddingTop).toFloat()
         canvas.withTranslation(paddingLeft.toFloat(), paddingTop.toFloat()) {
-            renderer.drawStickyHeader(this, d, style, dark, fit, visibleTop, contentWidth().toFloat())
+            renderer.drawStickyHeader(this, d, style, dark, fit, visibleTop, contentWidth().toFloat(), high)
         }
     }
 
@@ -897,7 +916,7 @@ public class MermaidView @JvmOverloads constructor(
      * scrolled sideways past them: panned inside the view, or with the view scrolled partly out of a
      * scrolling parent. They move up and down with the chart, under the pinned axis's corner.
      */
-    private fun drawStickyColumn(canvas: Canvas, d: MermaidDiagram, fit: DiagramFit, dark: Boolean) {
+    private fun drawStickyColumn(canvas: Canvas, d: MermaidDiagram, fit: DiagramFit, dark: Boolean, high: Boolean) {
         if (!d.hasStickyColumn) return
         var visibleLeft = 0f
         var visibleTop = 0f
@@ -906,7 +925,7 @@ public class MermaidView @JvmOverloads constructor(
             if (visibleRect.top - paddingTop > visibleTop) visibleTop = (visibleRect.top - paddingTop).toFloat()
         }
         canvas.withTranslation(paddingLeft.toFloat(), paddingTop.toFloat()) {
-            renderer.drawStickyColumn(this, d, style, dark, fit, visibleLeft, visibleTop, contentHeight().toFloat())
+            renderer.drawStickyColumn(this, d, style, dark, fit, visibleLeft, visibleTop, contentHeight().toFloat(), high)
         }
     }
 

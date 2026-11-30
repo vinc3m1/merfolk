@@ -6,6 +6,12 @@ public final class com/makeramen/merfolk/compose/MermaidKt {
 	public static final fun rememberMermaidState (Ljava/lang/String;ZLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidLayoutTarget;Ljava/lang/Object;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/core/MermaidState;
 }
 
+public final class com/makeramen/merfolk/compose/MermaidLocalsKt {
+	public static final fun getLocalMermaidDarkTheme ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun getLocalMermaidStyle ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun rememberMermaidFont (Ljava/lang/String;Landroidx/compose/ui/text/font/FontFamily;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/core/MermaidFont;
+}
+
 public final class com/makeramen/merfolk/compose/MermaidValuesKt {
 	public static final fun toRect (Lcom/makeramen/merfolk/core/MermaidBounds;)Landroidx/compose/ui/geometry/Rect;
 }

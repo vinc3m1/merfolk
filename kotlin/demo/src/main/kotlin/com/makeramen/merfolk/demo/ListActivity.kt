@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -45,6 +46,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.android.MermaidViewerDialog
+import com.makeramen.merfolk.compose.LocalMermaidDarkTheme
+import com.makeramen.merfolk.compose.LocalMermaidStyle
 import com.makeramen.merfolk.compose.Mermaid
 import com.makeramen.merfolk.compose.MermaidViewer
 import com.makeramen.merfolk.compose.MermaidViewportState
@@ -52,6 +55,7 @@ import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidPan
 import com.makeramen.merfolk.core.MermaidZoom
 
@@ -123,6 +127,7 @@ class ListActivity : ComponentActivity() {
         intent?.getStringExtra(EXTRA_GESTURES)?.let { id -> GESTURES.firstOrNull { it.id == id } }?.let { zoom = zoom.withGestures(it) }
         intent?.getStringExtra(EXTRA_PAN)?.let { id -> PANS.firstOrNull { it.id == id } }?.let { zoom = zoom.withPan(it) }
         presses = intent?.getStringExtra(EXTRA_PRESSES)?.let { Presses.valueOf(it) } ?: Presses.VIEWER
+        material3 = intent?.getBooleanExtra(EXTRA_MATERIAL3, false) ?: false
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -231,10 +236,16 @@ class ListActivity : ComponentActivity() {
         }
     }
 
+    /** Whether the Compose list draws in Material 3 colours ([EXTRA_MATERIAL3]). */
+    private var material3 = false
+
     private fun showLazyColumn() {
         setContent {
             val dark = isSystemInDarkTheme()
+            // One line for the whole screen: every Mermaid() below takes the app's Material 3 colours.
+            val style = if (material3) MermaidStyle.fromMaterial3(lightColorScheme(), darkColorScheme()) else MermaidStyle()
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                CompositionLocalProvider(LocalMermaidStyle provides style, LocalMermaidDarkTheme provides dark) {
                 Surface(Modifier.fillMaxSize()) {
                     val state = rememberLazyListState()
                     lazyState = state
@@ -272,6 +283,7 @@ class ListActivity : ComponentActivity() {
                     }
                     opened?.let { o -> ComposeViewer(o) }
                 }
+                }
             }
         }
     }
@@ -301,6 +313,9 @@ class ListActivity : ComponentActivity() {
         const val EXTRA_ADAPTATION = "adaptation"
         const val EXTRA_GESTURES = "gestures"
         const val EXTRA_PRESSES = "presses"
+
+        /** The Compose list draws its diagrams in the app's Material 3 colours (docs/recipes/android-material3.md). */
+        const val EXTRA_MATERIAL3 = "material3"
         const val EXTRA_PAN = "pan"
         const val RECYCLER_TAG = "recycler"
         const val LAZY_TAG = "lazy"

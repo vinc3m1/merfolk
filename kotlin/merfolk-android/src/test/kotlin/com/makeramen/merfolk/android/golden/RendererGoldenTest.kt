@@ -52,12 +52,13 @@ class RendererGoldenTest(private val case: RenderCase, private val scheme: Strin
         canvas.save()
         canvas.translate(fit.offsetX, fit.offsetY)
         canvas.scale(scale, scale)
-        renderer.draw(canvas, diagram, dark)
+        // With high contrast, the style's (no host colours: the scene's own palettes) with the floor.
+        val style = MermaidStyle()
+        if (case.high) renderer.draw(canvas, diagram, style, dark, true) else renderer.draw(canvas, diagram, dark)
         canvas.restore()
         if (case.scrollX > 0.0 || case.scrollY > 0.0) {
-            val style = MermaidStyle()
-            renderer.drawStickyHeader(canvas, diagram, style, dark, fit, 0f, width.toFloat())
-            renderer.drawStickyColumn(canvas, diagram, style, dark, fit, 0f, 0f, height.toFloat())
+            renderer.drawStickyHeader(canvas, diagram, style, dark, fit, 0f, width.toFloat(), case.high)
+            renderer.drawStickyColumn(canvas, diagram, style, dark, fit, 0f, 0f, height.toFloat(), case.high)
         }
         Goldens.check(bitmap, "renderer/${fileName(case, scheme)}")
     }

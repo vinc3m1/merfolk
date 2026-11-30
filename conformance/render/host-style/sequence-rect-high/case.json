@@ -1,0 +1,7 @@
+{
+  "contrast": "high",
+  "description": "A message over a black sequence rect and a black box, drawn with high contrast: the floor lifts the text on the rect it sits on, and the palette's participant outlines to 3:1. The scene is case 0 of host-style/sequence-rect/styled.json.",
+  "schemes": [
+    "light"
+  ]
+}

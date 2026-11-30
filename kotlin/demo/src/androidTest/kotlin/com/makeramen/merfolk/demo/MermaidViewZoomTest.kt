@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -61,15 +62,20 @@ class MermaidViewZoomTest {
         fail("timed out waiting for $what")
     }
 
-    /** The demo with only the wide left-to-right sample, as a MermaidView, ready. */
-    private fun launchWide(): MermaidView {
+    /** The demo with only the wide left-to-right sample, as a MermaidView. */
+    private fun launchDemo(): ActivityScenario<MainActivity> {
         val intent = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_VARIANT, Variant.View.name)
             .putExtra(MainActivity.EXTRA_DARK, false)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
             // As authored, so that it is wider than a phone and pans.
             .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AS_AUTHORED.id)
-        val s = ActivityScenario.launch<MainActivity>(intent).also { scenario = it }
+        return ActivityScenario.launch<MainActivity>(intent).also { scenario = it }
+    }
+
+    /** The demo with only the wide left-to-right sample, as a MermaidView, ready. */
+    private fun launchWide(): MermaidView {
+        val s = launchDemo()
         var view: MermaidView? = null
         waitFor("lr view") {
             s.onActivity { view = it.window.decorView.findViewWithTag(MainActivity.viewTag("lr")) }
@@ -288,15 +294,22 @@ class MermaidViewZoomTest {
 
     @Test
     fun theDefaultErrorMessageCanBeTurnedOff() {
-        // A view of its own, laid out as authored so the failure is known at once, with no earlier diagram to keep.
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val (drawn, blank) = onMain {
-            val v = MermaidView(context)
+        // A view of its own, with no earlier diagram to keep, in the demo's window so that it renders
+        // the source itself: its parse is in the caches only after another test drew the demo's
+        // broken sample, and a view out of a window does not render.
+        val s = launchDemo()
+        var view: MermaidView? = null
+        s.onActivity {
+            val v = MermaidView(it)
             v.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
             v.setSource("info\n  showInfo")
-            assertTrue("failed: ${v.state}", v.state is MermaidState.Failed)
-            v.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
-            v.layout(0, 0, 600, 200)
+            it.findViewById<FrameLayout>(android.R.id.content).addView(v, FrameLayout.LayoutParams(600, 200))
+            view = v
+        }
+        val v = view!!
+        waitFor("the failure") { v.state is MermaidState.Failed && v.isLaidOut }
+        val (drawn, blank) = onMain {
+            assertEquals(600 to 200, v.width to v.height)
             val withMessage = snapshot(v)
             v.showsErrorMessage = false
             withMessage to snapshot(v)

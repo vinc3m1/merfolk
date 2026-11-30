@@ -84,6 +84,9 @@ class MermaidComposeZoomTest {
 
     private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode().boundsInRoot.width
 
+    /** True when the diagram on screen has the node [label]. */
+    private fun shows(label: String): Boolean = runCatching { rule.onNodeWithContentDescription(node(label)).fetchSemanticsNode() }.isSuccess
+
     /** A node's semantics description: its label, then its role (Compose has no role description). */
     private fun node(label: String): String = "$label, node"
 
@@ -225,9 +228,10 @@ class MermaidComposeZoomTest {
         val validate = widthOf("Validate")
         pinchAbout(centreOf("Validate"))
         assertTrue(widthOf("Validate") > validate * 2f)
-        // A different chart (not a continuation) starts again from its own fit...
+        // A different chart (not a continuation) starts again from its own fit, once it is drawn (from
+        // the caches only after another test drew it)...
         rule.runOnIdle { source = Samples.all[1].source }
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Zed")).fetchSemanticsNode() }.isFailure }
+        rule.waitUntil(10_000) { !shows("Zed") && shows("Validate") }
         rule.waitForIdle()
         assertEquals(validate, widthOf("Validate"), 1f)
         // ...and the gestures drive the new transform, not the one before the reset.

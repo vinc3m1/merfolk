@@ -192,16 +192,17 @@ enum Validator {
         let sorted = found.sorted { a, b in
             a.diagnostic.range.start != b.diagnostic.range.start ? a.diagnostic.range.start < b.diagnostic.range.start : a.index < b.index
         }
+        let type = mermaidDiagramType(source, merfolk.limits)
         var out: [ValidationDiagnostic] = []
         out.reserveCapacity(sorted.count)
         var warned = false
         for f in sorted {
             let d = f.diagnostic
             if d.severity != .info { warned = true }
-            out.append(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, nil))
+            out.append(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, ValidationHints.hint(d, source, type)))
         }
         let verdict: Verdict = !drawn ? .fails : warned ? .drawsWithWarnings : .draws
-        return Validation(source, verdict, !strict.hasErrors, mermaidDiagramType(source, merfolk.limits), out)
+        return Validation(source, verdict, !strict.hasErrors, type, out)
     }
 
     /// `limit` for every `MF3xxx`; `layout` for the layout's others; `parse` for the rest.

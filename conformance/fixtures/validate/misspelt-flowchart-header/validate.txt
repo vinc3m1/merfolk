@@ -1,0 +1,6 @@
+fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+error MF1001 (parse) at line 1, column 1: Expected a 'flowchart' or 'graph' header; found 'graphs TD'
+  1 | graphs TD
+    | ^^^^^^^^^
+  hint: Did you mean 'graph'? Write the first line as 'graph TD'

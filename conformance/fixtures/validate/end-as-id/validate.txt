@@ -3,3 +3,4 @@ fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
 warning MF1003 (parse) at line 2, column 13: 'end' is a keyword and cannot be a node id
   2 |   start --> end
     |             ^^^
+  hint: 'end' is a keyword: write the id as 'End' or 'END', or give the node a label, such as endNode[end]

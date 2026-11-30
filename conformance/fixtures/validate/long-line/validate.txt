@@ -3,3 +3,4 @@ fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
 warning MF1003 (parse) at line 2, column 107: Expected ']', found '('
   2 | …t long label text long label text long label text long label text (x) more text more text more text more text more text]
     |                                                                    ^
+  hint: Put the label in double quotes: B["long label text long label text long label text long label text long label text long label text (x) more text more text more text more text more text"]

@@ -3,3 +3,4 @@ draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0
 warning MF2009 (layout) at line 3, column 5: The icon 'q"b\c	d efé😀' is not drawn: merfolk draws the node without it
   3 |     A
     |     ^
+  hint: Leave the icon out: merfolk has no icon fonts or icon packs

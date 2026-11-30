@@ -1,0 +1,6 @@
+fails: the phone draws nothing; Mermaid 12.2.0 accepts it (sequence)
+
+error MF5002 (parse) at line 1, column 1: The diagram has nothing to draw, so the phone shows an empty placeholder
+  1 | sequenceDiagram
+    | ^^^^^^^^^^^^^^^
+  hint: Add the diagram's statements after the header, such as 'Alice->>Bob: Hello'

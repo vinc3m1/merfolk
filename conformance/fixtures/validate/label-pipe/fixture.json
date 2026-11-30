@@ -1,0 +1,9 @@
+{
+  "description": "A '|' and a '(' in unquoted labels of two shapes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

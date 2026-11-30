@@ -1,0 +1,9 @@
+{
+  "description": "A header Mermaid reads as a flowchart's that is not one: did you mean.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

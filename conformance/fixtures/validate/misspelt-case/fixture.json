@@ -1,0 +1,9 @@
+{
+  "description": "A diagram type in the wrong case: did you mean, any case.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

@@ -3,3 +3,4 @@ draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0
 warning MF2009 (layout) at line 4, column 3: The icon 'logos:aws-lambda' is not drawn: merfolk draws a square with its name in its place
   4 |   service fn(logos:aws-lambda)[Fn] in api
     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  hint: Use one of the built-in icons (cloud, database, disk, internet, server), or leave the icon out

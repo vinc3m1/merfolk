@@ -3,3 +3,4 @@ fails: the phone draws nothing; Mermaid 12.2.0 rejects it (sequence)
 warning MF1003 (parse) at line 2, column 22: Expected ':' and the message; found the end of the line
   2 |   Alice->>|hello| Bob
     |                      ^
+  hint: A sequence message's text goes after a colon: Alice->>Bob: hello (|text| is flowchart syntax)

@@ -3,3 +3,4 @@ fails: the phone draws nothing; Mermaid 12.2.0 accepts it (flowchart-v2)
 error MF5002 (parse) at line 1, column 1: The diagram has nothing to draw, so the phone shows an empty placeholder
   1 | flowchart TD
     | ^^^^^^^^^^^^
+  hint: Add the diagram's statements after the header, such as 'A --> B'

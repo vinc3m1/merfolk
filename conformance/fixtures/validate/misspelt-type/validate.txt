@@ -3,3 +3,4 @@ fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detec
 error MF1001 (parse) at line 1, column 1: Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'flowchar TD'
   1 | flowchar TD
     | ^^^^^^^^^^^
+  hint: Did you mean 'flowchart'? Write the first line as 'flowchart TD'

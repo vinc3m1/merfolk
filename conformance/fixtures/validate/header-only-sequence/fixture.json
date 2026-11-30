@@ -1,0 +1,9 @@
+{
+  "description": "A sequence diagram's header alone: the hint's example is a message.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

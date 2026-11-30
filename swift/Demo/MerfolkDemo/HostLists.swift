@@ -251,7 +251,7 @@ final class HostTable: UIViewController, UITableViewDataSource {
         let row = list.row(indexPath.row)
         if hosting {
             let cell = tableView.dequeueReusableCell(withIdentifier: "hosting", for: indexPath)
-            (cell as? HostingCell)?.host.rootView = AnyView(HostRowView(row: row, key: "controller:row\(row.index)", model: model))
+            (cell as? HostingCell)?.show(HostRowView(row: row, key: "controller:row\(row.index)", model: model))
             return cell
         }
         let cell = tableView.dequeueReusableCell(withIdentifier: "diagram", for: indexPath)
@@ -314,6 +314,16 @@ final class HostTable: UIViewController, UITableViewDataSource {
         }
 
         required init?(coder: NSCoder) { nil }
+
+        /// Shows `content`, from `cellForRowAt`. The hosting view answers `intrinsicContentSize` for the
+        /// new content at once, but tells Auto Layout only at its next layout, after the table has
+        /// measured the cell: without the invalidation, a reused cell is measured at the height of the
+        /// row it showed last, and sized again once on screen, which moves the rows below it and can
+        /// leave a fling short of the list's end.
+        func show(_ content: some View) {
+            host.rootView = AnyView(content)
+            host.view.invalidateIntrinsicContentSize()
+        }
     }
 }
 

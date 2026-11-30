@@ -83,7 +83,7 @@ Taps: merfolk's single-tap recognizer always begins and cancels the touch (`Diag
 
 What a host writes, as verified:
 - **A**: `cell.contentConfiguration = UIHostingConfiguration { MermaidView(text, isComplete: done, contentID: id) }`, with `reconfigureItems` for each update.
-- **C**: `host.sizingOptions = .intrinsicContentSize`, the hosting view pinned to the content view, `selfSizingInvalidation = .enabledIncludingConstraints`, and `reconfigureRows` for updates.
+- **C**: `host.sizingOptions = .intrinsicContentSize`, the hosting view pinned to the content view, `selfSizingInvalidation = .enabledIncludingConstraints`, and `reconfigureRows` for updates; and `host.view.invalidateIntrinsicContentSize()` each time `rootView` is set (added 2026-11-30, see History).
 
 **Android** (Pixel 10 Pro emulator; real touches injected). The emulator went down partway through, so only one of the two hosts was measured:
 - **A**: Android `MermaidView` in `AndroidView` items of a `LazyColumn`, with `onReset = { it.clear() }`. Measured.
@@ -447,3 +447,4 @@ The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, record
 - 2026-11-29T04:58-08:00: written.
 - 2026-11-29T06:40-08:00: the three iOS fixes landed; the owner's decisions recorded in decision record 0010.
 - 2026-11-30T00:30-08:00: the iOS hosting checks of section 1.2 (row heights, streaming, reuse, scrolling, panning and pinching in hosts A, B and C) are now demo UI tests, `MerfolkDemoHostUITests`; table host B follows docs/ios.md's current recipe.
+- 2026-11-30T02:25-08:00: host C also needs `host.view.invalidateIntrinsicContentSize()` each time `rootView` is set. The hosting view reports the new content's size at once but tells Auto Layout only at its next layout, after the table has measured the cell, so a reused cell was measured at the previous row's height and sized again on screen; in about one run in three, the UI test's flings to the bottom then came to rest short of the last row. Now in docs/ios.md.

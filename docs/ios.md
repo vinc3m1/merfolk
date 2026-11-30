@@ -141,6 +141,8 @@ final class DiagramCell: UITableViewCell {
 }
 ```
 
+SwiftUI's `MermaidView` in UIKit cells: `UIHostingConfiguration` (iOS 16) sizes the cell by itself. With a `UIHostingController` in the cell instead (`sizingOptions = .intrinsicContentSize`, its view pinned to the content view), call `host.view.invalidateIntrinsicContentSize()` each time you set `rootView`. The hosting view tells Auto Layout of the new size only at its next layout, after the table has measured the cell, so a reused cell is otherwise measured at the height of the row it showed last and sized again once on screen, moving the rows below it.
+
 The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumScale`, `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; keep it across launches with `viewportSnapshot` and `restoreViewport(_:)`. A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
 
 ## Streaming

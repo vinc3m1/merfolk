@@ -229,22 +229,13 @@ public class MermaidView @JvmOverloads constructor(
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val maxFlingVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity
-    private var drag = DiagramViewport.Drag.UNDECIDED
-    private var activePointerId = MotionEvent.INVALID_POINTER_ID
-    private var downX = 0f
-    private var downY = 0f
-    private var lastX = 0f
-    private var lastY = 0f
-    private var lastFocusX = 0f
-    private var lastFocusY = 0f
-    private var scaledThisGesture = false
+    /** The touch gesture in progress: only a finger down starts one and only [endGesture] ends one. */
+    private var gesture: Gesture = Gesture.Idle
 
-    /** A second finger came down in this gesture: it is a pinch to the end, never the parent's. */
-    private var multiTouch = false
-    private var pinchFocusX = 0f
-    private var pinchFocusY = 0f
-    private var pinchSpan = 0f
-    private var inDoubleTap = false
+    /**
+     * The last finger down stopped a fling or a zoom animation, so its tap does not count. Kept
+     * past the gesture: the tap is confirmed after the finger lifts, once no double tap can follow.
+     */
     private var tapSuppressed = false
     private var zoomInActionId = NO_ID
     private var zoomOutActionId = NO_ID
@@ -781,11 +772,80 @@ public class MermaidView @JvmOverloads constructor(
 
     // Touch: taps, double tap, pinch, drag and fling. Every one of them only moves the transform.
 
+    /**
+     * The touch gesture in progress, from the first finger down to the last finger up, as one value:
+     * a finger down starts one ([Gesture.Pending]) and [endGesture] ends one; the rest move it from
+     * one case to the next. Taps and double taps come from the gesture detector beside it.
+     */
+    private sealed class Gesture {
+        /** No finger down (or one that went down before there was a diagram). */
+        data object Idle : Gesture()
+
+        /** One finger down, still inside the touch slop: whose drag it is is not decided yet. */
+        class Pending(val pointerId: Int, val downX: Float, val downY: Float) : Gesture()
+
+        /** One finger the view pans with, from where it last was. */
+        class Pan(var pointerId: Int, var lastX: Float, var lastY: Float, val mode: PanMode) : Gesture()
+
+        /** A one-finger drag the scrolling parent takes; the view only watches for a second finger. */
+        class Parent(val pointerId: Int) : Gesture()
+
+        /**
+         * Two or more fingers: zoom about the point between them ([focusX], [focusY]) by how their
+         * [span] changes, and pan as that point moves. A pinch to the end of the gesture, never the
+         * parent's: the finger left after it pans ([PanMode.AFTER_PINCH]), unless the pinch began in
+         * a double tap ([inDoubleTap]).
+         */
+        class Pinch(var pointerId: Int, val inDoubleTap: Boolean) : Gesture() {
+            var focusX = 0f
+            var focusY = 0f
+            var span = 0f
+        }
+
+        /**
+         * The second finger down of a double tap: a double tap zoom when it lifts or, dragged, a quick
+         * scale about ([focusX], [focusY]) through the scale detector. It never pans. [scaled] once it
+         * zoomed, or a pinch came in between ([afterPinch]): no double tap zoom then.
+         */
+        class DoubleTap(val pointerId: Int, val afterPinch: Boolean) : Gesture() {
+            var scaled = afterPinch
+            var focusX = 0f
+            var focusY = 0f
+        }
+
+        /** The finger this gesture follows, or none. */
+        val pointer: Int
+            get() = when (this) {
+                is Pending -> pointerId
+                is Pan -> pointerId
+                is Parent -> pointerId
+                is Pinch -> pointerId
+                is DoubleTap -> pointerId
+                Idle -> MotionEvent.INVALID_POINTER_ID
+            }
+    }
+
+    /** How a one-finger [Gesture.Pan] moves the diagram. */
+    private enum class PanMode {
+        /** A mostly sideways drag on a diagram wider than the view: pans both ways, stretches the side edges, flings. */
+        SIDEWAYS,
+
+        /** A mostly vertical drag the zoomed diagram can follow: pans until its edge, then hands the rest to the parent; flings. */
+        VERTICAL,
+
+        /** The finger left after a pinch: pans both ways, never hands off to the parent, no fling. */
+        AFTER_PINCH,
+    }
+
     // Taps come through the gesture detector, whose callback (tapAt) calls performClick.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val v = syncViewport() ?: return super.onTouchEvent(event)
         val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) {
+            // A new gesture: whatever was left of the last one is over.
+            gesture = Gesture.Idle
+        }
+        val v = syncViewport() ?: return super.onTouchEvent(event)
         if (action == MotionEvent.ACTION_DOWN) {
             // A finger that stops a fling or a zoom animation is not a tap, and keeps the gesture.
             tapSuppressed = !scroller.isFinished || zoomAnimator?.isRunning == true
@@ -795,15 +855,7 @@ public class MermaidView @JvmOverloads constructor(
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
             stopMotion()
-            scaledThisGesture = false
-            multiTouch = false
-            inDoubleTap = false
-            drag = DiagramViewport.Drag.UNDECIDED
-            activePointerId = event.getPointerId(0)
-            downX = event.x
-            downY = event.y
-            lastX = downX
-            lastY = downY
+            gesture = Gesture.Pending(event.getPointerId(0), event.x, event.y)
             velocityTracker?.clear()
         }
         val gesturesOn = zoom.isEnabled
@@ -813,50 +865,70 @@ public class MermaidView @JvmOverloads constructor(
             scaleDetector.onTouchEvent(event)
         }
         tapDetector.onTouchEvent(event)
-        if (!gesturesOn) return true
+        if (!gesturesOn) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = Gesture.Idle
+            return true
+        }
         when (action) {
-            MotionEvent.ACTION_POINTER_DOWN -> {
-                // From here the gesture is a pinch, whatever the fingers do: no drag to decide, so
-                // the parent never gets it, and the finger left after it keeps panning.
-                parent?.requestDisallowInterceptTouchEvent(true)
-                if (!multiTouch) stopMotion()
-                multiTouch = true
-                scaledThisGesture = true
-                trackPinch(event, -1)
+            MotionEvent.ACTION_POINTER_DOWN -> pinchDown(event)
+            MotionEvent.ACTION_MOVE -> when (val g = gesture) {
+                is Gesture.Pinch -> if (event.pointerCount >= 2) pinchMove(g, event, v)
+                is Gesture.Pending, is Gesture.Pan -> if (!scaleDetector.isInProgress) dragMove(event, v)
+                else -> {}
             }
-            MotionEvent.ACTION_MOVE -> when {
-                multiTouch && event.pointerCount >= 2 -> pinchMove(event, v)
-                !scaleDetector.isInProgress && !inDoubleTap -> dragMove(event, v)
-            }
-            MotionEvent.ACTION_POINTER_UP -> {
-                trackPinch(event, event.actionIndex)
-                val index = event.actionIndex
-                val remaining = if (index == 0) 1 else 0
-                if (remaining < event.pointerCount && event.getPointerId(index) == activePointerId) {
-                    activePointerId = event.getPointerId(remaining)
-                }
-                val active = event.findPointerIndex(activePointerId)
-                if (active >= 0 && active != index) {
-                    lastX = event.getX(active)
-                    lastY = event.getY(active)
-                }
-                // The finger left after a pinch keeps panning.
-                if (scaledThisGesture) drag = DiagramViewport.Drag.HORIZONTAL
-            }
+            MotionEvent.ACTION_POINTER_UP -> pinchUp(event)
             MotionEvent.ACTION_UP -> {
-                val owned = drag == DiagramViewport.Drag.HORIZONTAL || drag == DiagramViewport.Drag.VERTICAL
+                val g = gesture
                 val tracker = velocityTracker
-                if (owned && tracker != null && !scaledThisGesture) {
+                if (g is Gesture.Pan && g.mode != PanMode.AFTER_PINCH && tracker != null) {
                     tracker.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
-                    val vx = tracker.getXVelocity(activePointerId)
-                    val vy = tracker.getYVelocity(activePointerId)
+                    val vx = tracker.getXVelocity(g.pointerId)
+                    val vy = tracker.getYVelocity(g.pointerId)
                     if (abs(vx) > minFlingVelocity || abs(vy) > minFlingVelocity) fling(v, vx, vy)
                 }
-                endDrag()
+                endGesture()
             }
-            MotionEvent.ACTION_CANCEL -> endDrag()
+            MotionEvent.ACTION_CANCEL -> endGesture()
         }
         return true
+    }
+
+    /**
+     * A second (or later) finger down: from here the gesture is a pinch, whatever the fingers do. No
+     * drag to decide, so the parent never gets it, and the finger left after it keeps panning.
+     */
+    private fun pinchDown(event: MotionEvent) {
+        parent?.requestDisallowInterceptTouchEvent(true)
+        val g = gesture
+        val pinch = if (g is Gesture.Pinch) {
+            g
+        } else {
+            // A fling or zoom animation stops when the gesture first turns into a pinch, not when a
+            // pinch takes a finger back.
+            val pinchedBefore = (g is Gesture.Pan && g.mode == PanMode.AFTER_PINCH) || (g is Gesture.DoubleTap && g.afterPinch)
+            if (!pinchedBefore) stopMotion()
+            Gesture.Pinch(g.pointer, inDoubleTap = g is Gesture.DoubleTap).also { gesture = it }
+        }
+        trackPinch(pinch, event, -1)
+    }
+
+    /** A finger of a pinch lifts: the pinch goes on with the others, or the one left pans. */
+    private fun pinchUp(event: MotionEvent) {
+        val g = gesture as? Gesture.Pinch ?: return
+        val index = event.actionIndex
+        trackPinch(g, event, index)
+        val remaining = if (index == 0) 1 else 0
+        if (remaining < event.pointerCount && event.getPointerId(index) == g.pointerId) {
+            g.pointerId = event.getPointerId(remaining)
+        }
+        if (event.pointerCount - 1 >= 2) return
+        // One finger left: it pans from where it is (after a double tap's pinch it does nothing).
+        val active = event.findPointerIndex(g.pointerId).takeIf { it >= 0 && it != index } ?: remaining
+        gesture = if (g.inDoubleTap) {
+            Gesture.DoubleTap(event.getPointerId(active), afterPinch = true)
+        } else {
+            Gesture.Pan(event.getPointerId(active), event.getX(active), event.getY(active), PanMode.AFTER_PINCH)
+        }
     }
 
     /**
@@ -864,21 +936,21 @@ public class MermaidView @JvmOverloads constructor(
      * and pan as that point moves. From the first move, whatever the span (the platform's scale
      * detector waits for about 27 mm, so a pinch from close fingers would do nothing for a while).
      */
-    private fun pinchMove(event: MotionEvent, v: DiagramViewport) {
-        val lastX = pinchFocusX
-        val lastY = pinchFocusY
-        val lastSpan = pinchSpan
-        trackPinch(event, -1)
-        v.panBy((pinchFocusX - lastX).toDouble(), (pinchFocusY - lastY).toDouble())
+    private fun pinchMove(pinch: Gesture.Pinch, event: MotionEvent, v: DiagramViewport) {
+        val lastX = pinch.focusX
+        val lastY = pinch.focusY
+        val lastSpan = pinch.span
+        trackPinch(pinch, event, -1)
+        v.panBy((pinch.focusX - lastX).toDouble(), (pinch.focusY - lastY).toDouble())
         // Spans under the touch slop are mostly noise: no zoom from them.
-        if (lastSpan >= touchSlop && pinchSpan >= touchSlop) {
-            v.zoomBy((pinchSpan / lastSpan).toDouble(), (pinchFocusX - paddingLeft).toDouble(), (pinchFocusY - paddingTop).toDouble())
+        if (lastSpan >= touchSlop && pinch.span >= touchSlop) {
+            v.zoomBy((pinch.span / lastSpan).toDouble(), (pinch.focusX - paddingLeft).toDouble(), (pinch.focusY - paddingTop).toDouble())
         }
         invalidate()
     }
 
     /** The point between the fingers and their span, as `ScaleGestureDetector` measures them; [skip] is a lifting finger's index. */
-    private fun trackPinch(event: MotionEvent, skip: Int) {
+    private fun trackPinch(pinch: Gesture.Pinch, event: MotionEvent, skip: Int) {
         val count = event.pointerCount
         val fingers = if (skip >= 0) count - 1 else count
         if (fingers <= 0) return
@@ -900,34 +972,43 @@ public class MermaidView @JvmOverloads constructor(
         }
         val spanX = devX / fingers * 2f
         val spanY = devY / fingers * 2f
-        pinchFocusX = fx
-        pinchFocusY = fy
-        pinchSpan = sqrt(spanX * spanX + spanY * spanY)
+        pinch.focusX = fx
+        pinch.focusY = fy
+        pinch.span = sqrt(spanX * spanX + spanY * spanY)
     }
 
+    /** One finger moved: decides whose drag it is once past the touch slop, then pans if it is the view's. */
     private fun dragMove(event: MotionEvent, v: DiagramViewport) {
-        val index = event.findPointerIndex(activePointerId)
+        val g = gesture
+        val index = event.findPointerIndex(g.pointer)
         if (index < 0) return
         val x = event.getX(index)
         val y = event.getY(index)
-        if (drag == DiagramViewport.Drag.UNDECIDED) {
-            drag = v.dragOwner((x - downX).toDouble(), (y - downY).toDouble(), touchSlop.toDouble())
-            if (drag == DiagramViewport.Drag.HORIZONTAL || drag == DiagramViewport.Drag.VERTICAL) {
-                // Ours from here: the list must not take it.
-                parent?.requestDisallowInterceptTouchEvent(true)
-                lastX = x
-                lastY = y
-            } else if (drag == DiagramViewport.Drag.PARENT) {
-                // Held back on the way down; the list takes it on the next move.
-                parent?.requestDisallowInterceptTouchEvent(false)
+        if (g is Gesture.Pending) {
+            when (v.dragOwner((x - g.downX).toDouble(), (y - g.downY).toDouble(), touchSlop.toDouble())) {
+                DiagramViewport.Drag.UNDECIDED -> {}
+                DiagramViewport.Drag.HORIZONTAL -> {
+                    // Ours from here: the list must not take it.
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    gesture = Gesture.Pan(g.pointerId, x, y, PanMode.SIDEWAYS)
+                }
+                DiagramViewport.Drag.VERTICAL -> {
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    gesture = Gesture.Pan(g.pointerId, x, y, PanMode.VERTICAL)
+                }
+                DiagramViewport.Drag.PARENT -> {
+                    // Held back on the way down; the list takes it on the next move.
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                    gesture = Gesture.Parent(g.pointerId)
+                }
             }
             return
         }
-        if (drag != DiagramViewport.Drag.HORIZONTAL && drag != DiagramViewport.Drag.VERTICAL) return
-        var dx = x - lastX
-        var dy = y - lastY
-        lastX = x
-        lastY = y
+        val pan = g as? Gesture.Pan ?: return
+        var dx = x - pan.lastX
+        var dy = y - pan.lastY
+        pan.lastX = x
+        pan.lastY = y
         // A stretched edge springs back before the diagram moves the other way.
         dx = unpull(edgeLeft, dx, width, 1f - y / height.coerceAtLeast(1), true)
         dx = unpull(edgeRight, dx, width, y / height.coerceAtLeast(1), false)
@@ -943,7 +1024,7 @@ public class MermaidView @JvmOverloads constructor(
                 EdgeEffectCompat.onPullDistance(edgeRight, -restX / width, y / height.coerceAtLeast(1))
             }
         }
-        if (drag == DiagramViewport.Drag.VERTICAL && abs(restY) >= 1f && abs(used[1]) < 0.5) {
+        if (pan.mode == PanMode.VERTICAL && abs(restY) >= 1f && abs(used[1]) < 0.5) {
             // At the edge: hand the rest of the drag to a scrolling parent, or glow if there is none.
             parent?.requestDisallowInterceptTouchEvent(false)
             if (restY > 0f) {
@@ -969,9 +1050,12 @@ public class MermaidView @JvmOverloads constructor(
         return if (leading) delta - consumed else delta + consumed
     }
 
-    private fun endDrag() {
-        drag = DiagramViewport.Drag.UNDECIDED
-        activePointerId = MotionEvent.INVALID_POINTER_ID
+    /**
+     * Ends the gesture, the one place it is let go: the last finger lifted or the parent took the
+     * touch. A stretched edge springs back, and the host hears where the diagram came to rest.
+     */
+    private fun endGesture() {
+        gesture = Gesture.Idle
         var glowing = false
         for (edge in arrayOf(edgeLeft, edgeRight, edgeTop, edgeBottom)) {
             edge.onRelease()
@@ -1126,13 +1210,14 @@ public class MermaidView @JvmOverloads constructor(
 
         override fun onDoubleTap(e: MotionEvent): Boolean {
             // The second finger down: a double tap, or a double-tap-and-drag zoom. Keep it from the list.
-            inDoubleTap = true
+            gesture = Gesture.DoubleTap(gesture.pointer, afterPinch = false)
             parent?.requestDisallowInterceptTouchEvent(true)
             return true
         }
 
         override fun onDoubleTapEvent(e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_UP && !scaledThisGesture && zoom.isEnabled) {
+            val g = gesture
+            if (e.actionMasked == MotionEvent.ACTION_UP && g is Gesture.DoubleTap && !g.scaled && zoom.isEnabled) {
                 val v = syncViewport() ?: return true
                 animateZoomTo(v.doubleTapZoom(), (e.x - paddingLeft).toDouble(), (e.y - paddingTop).toDouble())
             }
@@ -1141,22 +1226,27 @@ public class MermaidView @JvmOverloads constructor(
 
         override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
             if (!zoom.isEnabled || diagram == null) return false
-            scaledThisGesture = true
             stopMotion()
             parent?.requestDisallowInterceptTouchEvent(true)
-            lastFocusX = detector.focusX
-            lastFocusY = detector.focusY
+            // A quick scale; with two fingers the pinch zooms by itself (pinchMove).
+            val g = gesture
+            if (g is Gesture.DoubleTap) {
+                g.scaled = true
+                g.focusX = detector.focusX
+                g.focusY = detector.focusY
+            }
             return true
         }
 
         override fun onScale(detector: ScaleGestureDetector): Boolean {
             // Only quick scale (double tap and drag) zooms here; pinchMove handles two fingers.
-            if (multiTouch) return true
+            val g = gesture as? Gesture.DoubleTap ?: return true
+            if (g.afterPinch) return true
             val v = syncViewport() ?: return false
-            v.panBy((detector.focusX - lastFocusX).toDouble(), (detector.focusY - lastFocusY).toDouble())
+            v.panBy((detector.focusX - g.focusX).toDouble(), (detector.focusY - g.focusY).toDouble())
             v.zoomBy(detector.scaleFactor.toDouble(), (detector.focusX - paddingLeft).toDouble(), (detector.focusY - paddingTop).toDouble())
-            lastFocusX = detector.focusX
-            lastFocusY = detector.focusY
+            g.focusX = detector.focusX
+            g.focusY = detector.focusY
             invalidate()
             return true
         }

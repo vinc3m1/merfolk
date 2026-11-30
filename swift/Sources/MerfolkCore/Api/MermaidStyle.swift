@@ -1,20 +1,27 @@
-// How a Mermaid view looks: stable tier. Mirrors merfolk-android's MermaidStyle.kt.
-// iOS only. On macOS this module is empty, so `swift test` can build the whole package.
-#if canImport(UIKit)
-import UIKit
-@_spi(Preview) import MerfolkCore
+// How a Mermaid view looks: stable tier. Platform-neutral, so every view (and a later one on another
+// platform) takes the same value; the platform parts (the trait collection, UIColor) are in the UI
+// modules. Port changes line by line to MermaidStyle.kt.
+
+/// Whether a view uses the source's `themeVariables` (frontmatter or `%%{init}%%`) above the host's colours.
+public enum MermaidSourceTheme: Hashable, Sendable {
+    /// The source's colours win over the host's, as in Mermaid (theming doc, section 4).
+    case honor
+    /// The host's colours only: the source's `themeVariables` are dropped. Element styles still apply.
+    case ignore
+}
 
 /// Which palette a view draws with.
 public enum MermaidColorScheme: Hashable, Sendable {
-    /// Follows the view's trait collection (`userInterfaceStyle`).
+    /// Follows the system's appearance (the view's trait collection on iOS).
     case automatic
     case light
     case dark
 }
 
-/// The label font.
+/// The label font: a name on every platform. On iOS a named font is the app's or the system's font of
+/// that PostScript or family name; on Android, the typeface registered for the name.
 public enum MermaidFont: Hashable, Sendable {
-    /// The system font (SF Pro).
+    /// The system font (SF Pro; Roboto on Android).
     case system
     /// A font by PostScript or family name. Equal names are assumed to measure the same.
     case named(String)
@@ -80,7 +87,8 @@ public struct MermaidToken: Hashable, Sendable, RawRepresentable {
     public static func clusterFill(slot: Int) -> MermaidToken { MermaidToken("bkgColorArray[\(slot)]") }
 }
 
-/// A colour for each scheme, stored as 8-bit sRGB `0xAARRGGBB`.
+/// A colour for each scheme, stored as 8-bit sRGB `0xAARRGGBB`. MerfolkUIKit adds initialisers from a
+/// `UIColor`, and MerfolkSwiftUI from a SwiftUI `Color`.
 public struct MermaidColor: Hashable, Sendable {
     public let light: UInt32
     public let dark: UInt32
@@ -95,35 +103,6 @@ public struct MermaidColor: Hashable, Sendable {
     public init(argb: UInt32) {
         self.init(lightARGB: argb, darkARGB: argb)
     }
-
-    /// A `UIColor` resolved for each scheme, so a dynamic colour gives its light and dark values.
-    public init(_ color: UIColor) {
-        self.init(light: color, dark: color)
-    }
-
-    public init(light: UIColor, dark: UIColor) {
-        self.init(
-            lightARGB: Self.argb(light.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))),
-            darkARGB: Self.argb(dark.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
-        )
-    }
-
-    /// 8-bit sRGB, each channel clamped to 0–1 (extended-range colours lose what is outside sRGB).
-    private static func argb(_ color: UIColor) -> UInt32 {
-        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
-              let converted = color.cgColor.converted(to: srgb, intent: .defaultIntent, options: nil),
-              let c = converted.components, c.count >= 4 else { return 0 }
-        func byte(_ v: CGFloat) -> UInt32 { UInt32((min(max(v, 0), 1) * 255).rounded()) }
-        return byte(c[3]) << 24 | byte(c[0]) << 16 | byte(c[1]) << 8 | byte(c[2])
-    }
-}
-
-/// Whether a view uses the source's `themeVariables` (frontmatter or `%%{init}%%`) above the host's colours.
-public enum MermaidSourceTheme: Hashable, Sendable {
-    /// The source's colours win over the host's, as in Mermaid (theming doc, section 4).
-    case honor
-    /// The host's colours only: the source's `themeVariables` are dropped. Element styles still apply.
-    case ignore
 }
 
 /// How a Mermaid view looks (theming doc, section 8; v1 subset).
@@ -161,24 +140,8 @@ public struct MermaidStyle: Hashable, Sendable {
         self.sourceTheme = sourceTheme
     }
 
-    /// The default: follows the system appearance.
-    public static let automatic = MermaidStyle()
-    /// Always the light palette.
-    public static let light = MermaidStyle(colorScheme: .light)
-    /// Always the dark palette.
-    public static let dark = MermaidStyle(colorScheme: .dark)
-
-    /// True when this style draws with the dark palette under `traits`.
-    public func isDark(_ traits: UITraitCollection) -> Bool {
-        switch colorScheme {
-        case .light: false
-        case .dark: true
-        case .automatic: traits.userInterfaceStyle == .dark
-        }
-    }
-
     /// True when a change from `other` to this style needs a new measurement and layout.
-    func changesLayout(from other: MermaidStyle) -> Bool {
+    package func changesLayout(from other: MermaidStyle) -> Bool {
         font != other.font || fontSize != other.fontSize
     }
 
@@ -190,12 +153,10 @@ public struct MermaidStyle: Hashable, Sendable {
         return ThemeResolver.resolve(dark, hostOverrides(dark)).palette(base)
     }
 
-    /// The colours to draw `diagram` with: neo-lite's, then `colors`, then the diagram's source
+    /// The colours to draw `scene` with: neo-lite's, then `colors`, then the scene's source
     /// `themeVariables` unless `sourceTheme` drops them. Resolves on every call; `SceneRenderer` keeps
     /// the last result.
-    package func palette(dark: Bool, diagram: MermaidDiagram?) -> Palette {
-        guard let diagram else { return palette(dark: dark) }
-        let scene = diagram.scene
+    package func palette(dark: Bool, scene: Scene) -> Palette {
         let ignore = sourceTheme != .honor && !scene.sourceTheme.isEmpty
         // With no host colours the scene's own palettes already hold the source's.
         if colors.isEmpty && !ignore { return dark ? scene.dark : scene.light }
@@ -207,9 +168,11 @@ public struct MermaidStyle: Hashable, Sendable {
     }
 
     private func hostOverrides(_ dark: Bool) -> [ThemeOverride] {
+        // parity: the keys are distinct, so the order is total and stability cannot matter
         let sorted = colors.sorted { $0.key.rawValue.utf16.lexicographicallyPrecedes($1.key.rawValue.utf16) }
         return sorted.map { entry -> ThemeOverride in
             let argb = dark ? entry.value.dark : entry.value.light
+            // parity: UInt32 channels to Int, no Double involved
             let rgba = Rgba(Int((argb >> 16) & 0xff), Int((argb >> 8) & 0xff), Int(argb & 0xff), Int((argb >> 24) & 0xff))
             return ThemeOverride(entry.key.rawValue, rgba.hex())
         }
@@ -221,5 +184,11 @@ public struct MermaidStyle: Hashable, Sendable {
         if fontSize == base.metrics.fontSize { return base }
         return Theme(metrics: ThemeMetrics(fontSize: fontSize), geometry: base.geometry, light: base.light, dark: base.dark)
     }
+
+    /// The default: follows the system appearance.
+    public static let automatic = MermaidStyle()
+    /// Always the light palette.
+    public static let light = MermaidStyle(colorScheme: .light)
+    /// Always the dark palette.
+    public static let dark = MermaidStyle(colorScheme: .dark)
 }
-#endif

@@ -1,7 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-@_spi(Preview) import MerfolkCore
+@_exported @_spi(Preview) import MerfolkCore
 import Swift
 import UIKit
 import _Concurrency
@@ -38,33 +38,9 @@ public struct MermaidViewportSnapshot : Swift::Hashable, Swift::Sendable, Swift:
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public enum MermaidFit : Swift::Hashable, Swift::Sendable {
-  case width
-  case readable
-  public static func == (a: MerfolkUIKit::MermaidFit, b: MerfolkUIKit::MermaidFit) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public struct MermaidFailure : Swift::Error, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
-  public let diagnostics: [MerfolkCore::Diagnostic]
-  public init(diagnostics: [MerfolkCore::Diagnostic])
-  public var message: Swift::String {
-    get
-  }
-  public var description: Swift::String {
-    get
-  }
-  public static func == (a: MerfolkUIKit::MermaidFailure, b: MerfolkUIKit::MermaidFailure) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
 public struct MermaidStrings : Swift::Sendable {
   public var summary: @Sendable (MerfolkCore::DiagramSummary) -> Swift::String
-  public var failure: @Sendable (MerfolkUIKit::MermaidFailure) -> Swift::String
+  public var failure: @Sendable (MerfolkCore::MermaidFailure) -> Swift::String
   public var zoomIn: Swift::String
   public var zoomOut: Swift::String
   public var scrolledAcross: @Sendable (Swift::Int) -> Swift::String
@@ -189,7 +165,7 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
   final public let elements: [MerfolkUIKit::MermaidElement]
   final public let type: MerfolkCore::DiagramType
   final public let summary: MerfolkCore::DiagramSummary
-  final public var adaptations: [MerfolkUIKit::MermaidAdaptationKind] {
+  final public var adaptations: [MerfolkCore::MermaidAdaptationKind] {
     get
   }
   final public var hasStickyHeader: Swift::Bool {
@@ -232,7 +208,7 @@ public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
   public func estimatedHeight(width: Swift::Double = .infinity) -> Swift::Double?
-  public var failure: MerfolkUIKit::MermaidFailure? {
+  public var failure: MerfolkCore::MermaidFailure? {
     get
   }
   public var message: Swift::String? {
@@ -248,28 +224,12 @@ public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomString
   }
 }
 extension MerfolkUIKit::MermaidDiagram {
-  public static func render(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkUIKit::MermaidStyle = MermaidStyle(), options: MerfolkUIKit::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) async throws(MerfolkUIKit::MermaidFailure) -> MerfolkUIKit::MermaidDiagram
+  public static func render(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkCore::MermaidStyle = MermaidStyle(), options: MerfolkCore::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) async throws(MerfolkCore::MermaidFailure) -> MerfolkUIKit::MermaidDiagram
   @available(*, noasync, message: "renderSync blocks its thread; from async code, await MermaidDiagram.render")
-  public static func renderSync(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkUIKit::MermaidStyle = MermaidStyle(), options: MerfolkUIKit::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) throws(MerfolkUIKit::MermaidFailure) -> MerfolkUIKit::MermaidDiagram
-  final public func draw(in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil)
-  final public func image(style: MerfolkUIKit::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) async -> UIKit::UIImage
-  final public func imageSync(style: MerfolkUIKit::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) -> UIKit::UIImage
-}
-extension MerfolkUIKit::MermaidFailure {
-  public var isCancelled: Swift::Bool {
-    get
-  }
-}
-public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
-  public var adaptation: MerfolkUIKit::MermaidAdaptation
-  public var now: Foundation::Date?
-  public var timeZone: Foundation::TimeZone
-  public init(adaptation: MerfolkUIKit::MermaidAdaptation = .adaptive, now: Foundation::Date? = nil, timeZone: Foundation::TimeZone = .current)
-  public static func == (a: MerfolkUIKit::MermaidOptions, b: MerfolkUIKit::MermaidOptions) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
+  public static func renderSync(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkCore::MermaidStyle = MermaidStyle(), options: MerfolkCore::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) throws(MerfolkCore::MermaidFailure) -> MerfolkUIKit::MermaidDiagram
+  final public func draw(in context: CoreGraphics::CGContext, style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil)
+  final public func image(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) async -> UIKit::UIImage
+  final public func imageSync(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) -> UIKit::UIImage
 }
 @_spi(Internal) public enum MermaidDebug {
   @_spi(Internal) public static var sceneBuilds: Swift::Int {
@@ -294,126 +254,8 @@ public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
     @_spi(Internal) get
   }
 }
-public enum MermaidAdaptation : Swift::Hashable, Swift::Sendable {
-  case adaptive
-  case asAuthored
-  case transcript
-  public static func == (a: MerfolkUIKit::MermaidAdaptation, b: MerfolkUIKit::MermaidAdaptation) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public struct MermaidAdaptationKind : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable, Swift::CustomStringConvertible {
-  public let rawValue: Swift::String
-  public init(rawValue: Swift::String)
-  public var description: Swift::String {
-    get
-  }
-  public static let compactSpacing: MerfolkUIKit::MermaidAdaptationKind
-  public static let wrapLabels: MerfolkUIKit::MermaidAdaptationKind
-  public static let narrowNodes: MerfolkUIKit::MermaidAdaptationKind
-  public static let flipDirection: MerfolkUIKit::MermaidAdaptationKind
-  public static let hideFooter: MerfolkUIKit::MermaidAdaptationKind
-  public static let legendBelow: MerfolkUIKit::MermaidAdaptationKind
-  public static let pinnedColumn: MerfolkUIKit::MermaidAdaptationKind
-  public static let stackTasks: MerfolkUIKit::MermaidAdaptationKind
-  public static let fitChart: MerfolkUIKit::MermaidAdaptationKind
-  public static let reflowColumns: MerfolkUIKit::MermaidAdaptationKind
-  public static let splitRows: MerfolkUIKit::MermaidAdaptationKind
-  public static let turnGrid: MerfolkUIKit::MermaidAdaptationKind
-  public static let stackColumns: MerfolkUIKit::MermaidAdaptationKind
-  public static let wrapRows: MerfolkUIKit::MermaidAdaptationKind
-  public static let known: [MerfolkUIKit::MermaidAdaptationKind]
-  public typealias RawValue = Swift::String
-}
-public enum MermaidColorScheme : Swift::Hashable, Swift::Sendable {
-  case automatic
-  case light
-  case dark
-  public static func == (a: MerfolkUIKit::MermaidColorScheme, b: MerfolkUIKit::MermaidColorScheme) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public enum MermaidFont : Swift::Hashable, Swift::Sendable {
-  case system
-  case named(Swift::String)
-  public var key: Swift::String {
-    get
-  }
-  public static func == (a: MerfolkUIKit::MermaidFont, b: MerfolkUIKit::MermaidFont) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public struct MermaidToken : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable {
-  public let rawValue: Swift::String
-  public init(rawValue: Swift::String)
-  public init(_ name: Swift::String)
-  public static let background: MerfolkUIKit::MermaidToken
-  public static let primaryColor: MerfolkUIKit::MermaidToken
-  public static let primaryTextColor: MerfolkUIKit::MermaidToken
-  public static let primaryBorderColor: MerfolkUIKit::MermaidToken
-  public static let secondaryColor: MerfolkUIKit::MermaidToken
-  public static let tertiaryColor: MerfolkUIKit::MermaidToken
-  public static let lineColor: MerfolkUIKit::MermaidToken
-  public static let mainBkg: MerfolkUIKit::MermaidToken
-  public static let nodeBorder: MerfolkUIKit::MermaidToken
-  public static let nodeTextColor: MerfolkUIKit::MermaidToken
-  public static let clusterBkg: MerfolkUIKit::MermaidToken
-  public static let clusterBorder: MerfolkUIKit::MermaidToken
-  public static let titleColor: MerfolkUIKit::MermaidToken
-  public static let edgeLabelBackground: MerfolkUIKit::MermaidToken
-  public static let shadowColor: MerfolkUIKit::MermaidToken
-  public static func borderColor(slot: Swift::Int) -> MerfolkUIKit::MermaidToken
-  public static func clusterFill(slot: Swift::Int) -> MerfolkUIKit::MermaidToken
-  public typealias RawValue = Swift::String
-}
-public struct MermaidColor : Swift::Hashable, Swift::Sendable {
-  public let light: Swift::UInt32
-  public let dark: Swift::UInt32
-  public init(lightARGB: Swift::UInt32, darkARGB: Swift::UInt32)
-  public init(argb: Swift::UInt32)
-  public init(_ color: UIKit::UIColor)
-  public init(light: UIKit::UIColor, dark: UIKit::UIColor)
-  public static func == (a: MerfolkUIKit::MermaidColor, b: MerfolkUIKit::MermaidColor) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {
-  case honor
-  case ignore
-  public static func == (a: MerfolkUIKit::MermaidSourceTheme, b: MerfolkUIKit::MermaidSourceTheme) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
-  public var colorScheme: MerfolkUIKit::MermaidColorScheme
-  public var font: MerfolkUIKit::MermaidFont
-  public var fontSize: Swift::Double
-  public var drawBackground: Swift::Bool
-  public var colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor]
-  public var sourceTheme: MerfolkUIKit::MermaidSourceTheme
-  public init(colorScheme: MerfolkUIKit::MermaidColorScheme = .automatic, font: MerfolkUIKit::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor] = [:], sourceTheme: MerfolkUIKit::MermaidSourceTheme = .honor)
-  public static let automatic: MerfolkUIKit::MermaidStyle
-  public static let light: MerfolkUIKit::MermaidStyle
-  public static let dark: MerfolkUIKit::MermaidStyle
-  public func isDark(_ traits: UIKit::UITraitCollection) -> Swift::Bool
-  public static func == (a: MerfolkUIKit::MermaidStyle, b: MerfolkUIKit::MermaidStyle) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
 @objc @_inheritsConvenienceInitializers @_Concurrency::MainActor final public class MermaidUIView : UIKit::UIView {
-  @_Concurrency::MainActor final public var style: MerfolkUIKit::MermaidStyle {
+  @_Concurrency::MainActor final public var style: MerfolkCore::MermaidStyle {
     get
     set
   }
@@ -423,7 +265,7 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   }
   @_Concurrency::MainActor final public var onStateChange: ((MerfolkUIKit::MermaidState) -> Swift::Void)?
   @_Concurrency::MainActor final public var tapTolerance: CoreFoundation::CGFloat
-  @_Concurrency::MainActor final public var fit: MerfolkUIKit::MermaidFit {
+  @_Concurrency::MainActor final public var fit: MerfolkCore::MermaidFit {
     get
     set
   }
@@ -431,7 +273,7 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
     get
     set
   }
-  @_Concurrency::MainActor final public var options: MerfolkUIKit::MermaidOptions {
+  @_Concurrency::MainActor final public var options: MerfolkCore::MermaidOptions {
     get
     set
   }
@@ -502,4 +344,14 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor @objc override final public func accessibilityScroll(_ direction: UIKit::UIAccessibilityScrollDirection) -> Swift::Bool
   @_Concurrency::MainActor @objc override final public func accessibilityPerformEscape() -> Swift::Bool
   @objc deinit
+}
+extension MerfolkCore::MermaidStyle {
+  public func isDark(_ traits: UIKit::UITraitCollection) -> Swift::Bool
+}
+extension MerfolkCore::MermaidColor {
+  public init(_ color: UIKit::UIColor)
+  public init(light: UIKit::UIColor, dark: UIKit::UIColor)
+}
+extension MerfolkCore::MermaidOptions {
+  public init(adaptation: MerfolkCore::MermaidAdaptation = .adaptive, now: Foundation::Date, timeZone: Foundation::TimeZone? = nil)
 }

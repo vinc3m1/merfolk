@@ -4,7 +4,8 @@
 #if canImport(UIKit)
 import Combine
 import MerfolkCore
-import MerfolkUIKit
+// Re-exported, with the MerfolkCore it re-exports: `import MerfolkSwiftUI` is the one import a host needs.
+@_exported import MerfolkUIKit
 import SwiftUI
 import UIKit
 

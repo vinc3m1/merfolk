@@ -4,19 +4,6 @@
 import CoreGraphics
 import UIKit
 
-/// How a diagram is first scaled into its view. Zoom and pan are view transforms on top of this, never
-/// a re-layout (native architecture doc, sections 8 and 9).
-public enum MermaidFit: Hashable, Sendable {
-    /// Scaled down to fit the view's width (and its height, when the host fixes one), never up past
-    /// 1x. The whole diagram is visible; text in a wide diagram can get very small.
-    case width
-    /// Like `.width`, but never below the view's `minimumTextSize`: a diagram that would need more
-    /// shrinking keeps that scale and pans sideways inside the view, and its height (the view's
-    /// intrinsic height) grows to match, so it sits in a scrolling list with no vertical scrolling
-    /// of its own. The default.
-    case readable
-}
-
 /// The zoom scales of one diagram in one view, in view points per diagram point.
 ///
 /// - `fit`: the whole diagram in the view's bounds (``DiagramFit/of(width:height:in:)``), at most 1.

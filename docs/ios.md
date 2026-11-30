@@ -12,7 +12,7 @@ iOS 16 or newer; Swift tools 6.0 (Xcode 26.6 or newer); apps in Swift 5 or Swift
 
 .target(name: "App", dependencies: [
     .product(name: "MerfolkSwiftUI", package: "merfolk"), // MermaidView (SwiftUI); brings MerfolkUIKit
-    .product(name: "MerfolkUIKit", package: "merfolk"),   // MermaidUIView, MermaidStyle, MermaidTapEvent, MermaidState
+    .product(name: "MerfolkUIKit", package: "merfolk"),   // MermaidUIView, MermaidTapEvent, MermaidState; brings MerfolkCore
 ]),
 ```
 
@@ -24,11 +24,12 @@ iOS 16 or newer; Swift tools 6.0 (Xcode 26.6 or newer); apps in Swift 5 or Swift
 
 App Store builds need nothing more: no resources, no entitlements, no network.
 
+One import is enough: `MerfolkSwiftUI` re-exports `MerfolkUIKit`, which re-exports `MerfolkCore`, where the values the views take and give back live (`MermaidStyle`, `MermaidOptions`, `MermaidFit`, `MermaidFailure` and the types they use), so the same values serve a later view on another platform. A module-qualified name is `MerfolkCore.MermaidStyle`.
+
 ## SwiftUI
 
 ```swift
 import MerfolkSwiftUI
-import MerfolkUIKit // MermaidStyle, MermaidTapEvent, MermaidState and the other shared types
 
 MermaidView("flowchart LR\n  A --> B")
 ```
@@ -68,7 +69,7 @@ struct ReplyDiagram: View {
 | `mermaidStyle(_:)` | neo-lite, following the system's light or dark | colours, font, size, background (README, "Theming") |
 | `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest |
 | `mermaidZoom(_:maximumScale:)` | on, 4x | pinch, double tap, pan; off for thumbnails |
-| `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now` (and `timeZone`): the time for a Gantt chart's today line, nil for none; merfolk never reads the clock |
+| `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
 | `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `location` and the element's `viewFrame` in the view |
 | `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |
 | `onMermaidViewportChange(_:)` | | where the diagram settled after a pan or zoom |

@@ -1,30 +1,9 @@
-// The one configuration point, the words VoiceOver hears, and why a source failed: stable tier.
-// Mirrors merfolk-android's MermaidConfiguration.kt.
+// The one configuration point and the words VoiceOver hears: stable tier. Mirrors merfolk-android's
+// MermaidConfiguration.kt.
 #if canImport(UIKit)
 import Foundation
 import os
 @_spi(Preview) import MerfolkCore
-
-/// Why a source could not be drawn: its diagnostics (the first error first). The payload of
-/// ``MermaidState/failed(diagnostics:lastGood:)`` (``MermaidState/failure``), of the SwiftUI view's
-/// `error` slot, and the error a failed ``MermaidDiagram/render(_:width:style:options:contentSizeCategory:)``
-/// throws. Mirrors merfolk-android's `MermaidFailure`.
-public struct MermaidFailure: Error, Hashable, Sendable, CustomStringConvertible {
-    public let diagnostics: [Diagnostic]
-
-    public init(diagnostics: [Diagnostic]) {
-        self.diagnostics = diagnostics
-    }
-
-    /// The first error as one line, `MF1001: … (line 1)`, for a developer; hosts that show their own
-    /// words key them by code.
-    public var message: String {
-        guard let first = diagnostics.first else { return "Could not draw the diagram" }
-        return "\(first.code): \(first.message) (line \(first.range.startLine))"
-    }
-
-    public var description: String { "MermaidFailure(\(message))" }
-}
 
 /// The words merfolk's views give VoiceOver, in English by default. Change the ones you translate or
 /// reword and set ``MermaidConfiguration/strings``. Mirrors merfolk-android's `MermaidStrings` (iOS

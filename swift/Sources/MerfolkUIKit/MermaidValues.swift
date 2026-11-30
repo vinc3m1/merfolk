@@ -1,0 +1,79 @@
+// The UIKit parts of MerfolkCore's values (MermaidStyle, MermaidColor, MermaidOptions): what needs a
+// trait collection, a UIColor, a Date or a TimeZone. Mirrors merfolk-android's MermaidValues.kt.
+#if canImport(UIKit)
+import UIKit
+@_spi(Preview) import MerfolkCore
+
+extension MermaidStyle {
+    /// True when this style draws with the dark palette under `traits`.
+    public func isDark(_ traits: UITraitCollection) -> Bool {
+        switch colorScheme {
+        case .light: false
+        case .dark: true
+        case .automatic: traits.userInterfaceStyle == .dark
+        }
+    }
+
+    /// The colours to draw `diagram` with: neo-lite's, then `colors`, then the diagram's source
+    /// `themeVariables` unless `sourceTheme` drops them. Resolves on every call; `SceneRenderer` keeps
+    /// the last result.
+    package func palette(dark: Bool, diagram: MermaidDiagram?) -> Palette {
+        guard let diagram else { return palette(dark: dark) }
+        return palette(dark: dark, scene: diagram.scene)
+    }
+}
+
+extension MermaidColor {
+    /// A `UIColor` resolved for each scheme, so a dynamic colour gives its light and dark values.
+    public init(_ color: UIColor) {
+        self.init(light: color, dark: color)
+    }
+
+    public init(light: UIColor, dark: UIColor) {
+        self.init(
+            lightARGB: Self.argb(light.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))),
+            darkARGB: Self.argb(dark.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
+        )
+    }
+
+    /// 8-bit sRGB, each channel clamped to 0–1 (extended-range colours lose what is outside sRGB).
+    private static func argb(_ color: UIColor) -> UInt32 {
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let converted = color.cgColor.converted(to: srgb, intent: .defaultIntent, options: nil),
+              let c = converted.components, c.count >= 4 else { return 0 }
+        func byte(_ v: CGFloat) -> UInt32 { UInt32((min(max(v, 0), 1) * 255).rounded()) }
+        return byte(c[3]) << 24 | byte(c[0]) << 16 | byte(c[1]) << 8 | byte(c[2])
+    }
+}
+
+extension MermaidOptions {
+    /// Options with the clock at `now`, read in `timeZone` (its identifier is kept as
+    /// ``MermaidOptions/timeZoneID``; nil, the default, for the device's zone when the view renders).
+    /// Whole milliseconds, as on Android; a date that is not a time Android's milliseconds can hold (a
+    /// NaN interval, or beyond them) is no clock.
+    public init(adaptation: MermaidAdaptation = .adaptive, now: Date, timeZone: TimeZone? = nil) {
+        self.init(adaptation: adaptation, now: Self.milliseconds(now), timeZoneID: timeZone?.identifier)
+    }
+
+    /// `date` in whole milliseconds since 1970-01-01 UTC, rounded down, or nil when it is not a time
+    /// an `Int` holds.
+    static func milliseconds(_ date: Date) -> Int? {
+        let ms = (date.timeIntervalSince1970 * 1000).rounded(.down)
+        guard ms.isFinite, ms >= -9_223_372_036_854_775_808.0, ms < 9_223_372_036_854_775_808.0 else { return nil }
+        return Int(ms)  // parity: checked above, finite and in range
+    }
+
+    /// The zone ``now`` is read in: ``timeZoneID``'s (UTC for an id the system does not know, as on
+    /// Android), else the device's now.
+    var zone: TimeZone {
+        guard let id = timeZoneID else { return .current }
+        return TimeZone(identifier: id) ?? TimeZone(secondsFromGMT: 0) ?? .current
+    }
+
+    /// The layout target for content `width` points wide, readable at `minimumTextSize`: the planner's input.
+    func target(width: Double, minimumTextSize: Double) -> MermaidLayoutTarget {
+        MermaidLayoutTarget.of(width: width, adaptation: adaptation, minimumTextSize: minimumTextSize)
+            .withClock(milliseconds: now, timeZone: zone)
+    }
+}
+#endif

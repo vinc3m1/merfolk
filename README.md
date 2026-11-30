@@ -124,8 +124,7 @@ In a `RecyclerView`, pass each message's id as the content id when you bind it, 
 ### SwiftUI
 
 ```swift
-import MerfolkSwiftUI
-import MerfolkUIKit // MermaidStyle, MermaidTapEvent and the other shared types
+import MerfolkSwiftUI // brings MerfolkUIKit and MerfolkCore: MermaidStyle, MermaidTapEvent and the other shared types
 
 MermaidView("""
 pie title Pets adopted
@@ -273,7 +272,7 @@ view.style = MermaidStyle(font: .named("Avenir Next"))
 
 `colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (the system font or a named one) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour.
 
-The style, options and zoom values hold no platform type, so they live in the cores: on Android, `import com.makeramen.merfolk.core.MermaidStyle` (and `MermaidColorScheme`, `MermaidToken`, `MermaidColor`, `MermaidFont`, `MermaidOptions`, `MermaidZoom` and the rest of that family; merfolk-android brings merfolk-core in). A font is a name on both platforms. iOS finds `.named(_:)` among the app's and the system's fonts; on Android, register the typeface once at app start and name it in the style:
+The style, options and zoom values hold no platform type, so they live in the cores: on iOS in `MerfolkCore`, which `MerfolkUIKit` and `MerfolkSwiftUI` re-export, so `import MerfolkSwiftUI` or `import MerfolkUIKit` is still the one import; on Android, `import com.makeramen.merfolk.core.MermaidStyle` (and `MermaidColorScheme`, `MermaidToken`, `MermaidColor`, `MermaidFont`, `MermaidOptions`, `MermaidZoom` and the rest of that family; merfolk-android brings merfolk-core in). A font is a name on both platforms. iOS finds `.named(_:)` among the app's and the system's fonts; on Android, register the typeface once at app start and name it in the style:
 
 ```kotlin
 MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.font.inter)!!)

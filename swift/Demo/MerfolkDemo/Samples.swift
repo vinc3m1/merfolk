@@ -500,9 +500,9 @@ enum Samples {
         ),
     ]
 
-    /// The clock the demo gives every view: 2026-11-18T12:00Z, inside both Gantt charts. merfolk never
-    /// reads the clock; an app passes `Date()`.
-    static let ganttNow = Date(timeIntervalSince1970: 1_795_003_200)
+    /// The clock the demo gives every view, in milliseconds since 1970: 2026-11-18T12:00Z, inside both
+    /// Gantt charts. merfolk never reads the clock; an app passes `MermaidOptions(now: Date())`.
+    static let ganttNow = 1_795_003_200_000
 
     /// A source with an error, for the failed state.
     static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "info\n  showInfo")

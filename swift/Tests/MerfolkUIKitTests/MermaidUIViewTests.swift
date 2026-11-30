@@ -64,7 +64,7 @@ struct MermaidUIViewTests {
 
     @Test func aGanttChartPinsItsTaskNamesWhenItPansSideways() async throws {
         let view = MermaidUIView()
-        view.options.now = Date(timeIntervalSince1970: 1_795_003_200)
+        view.options.now = 1_795_003_200_000
         view.setSource(
             "gantt\n  dateFormat YYYY-MM-DD\n  section Build\n  Parser :a1, 2026-11-02, 10d\n  Renderer :after a1, 30d\n"
                 + "  section Ship\n  Release :milestone, 2026-12-20, 0d\n%% \(UUID().uuidString)"

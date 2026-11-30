@@ -554,6 +554,167 @@ public struct Merfolk : Swift::Sendable {
   public func parse(_ source: Swift::String, mode: MerfolkCore::ParseMode = .lenient, control: MerfolkCore::Control? = nil) -> MerfolkCore::ParseResult
   public func estimatedSize(_ source: Swift::String, width: Swift::Double = .infinity) -> MerfolkCore::EstimatedSize
 }
+public struct MermaidAdaptation : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let id: Swift::String
+  public var description: Swift::String {
+    get
+  }
+  public static let adaptive: MerfolkCore::MermaidAdaptation
+  public static let asAuthored: MerfolkCore::MermaidAdaptation
+  public static let transcript: MerfolkCore::MermaidAdaptation
+  public static func == (a: MerfolkCore::MermaidAdaptation, b: MerfolkCore::MermaidAdaptation) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidAdaptationKind : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable, Swift::CustomStringConvertible {
+  public let rawValue: Swift::String
+  public init(rawValue: Swift::String)
+  public var description: Swift::String {
+    get
+  }
+  public static let compactSpacing: MerfolkCore::MermaidAdaptationKind
+  public static let wrapLabels: MerfolkCore::MermaidAdaptationKind
+  public static let narrowNodes: MerfolkCore::MermaidAdaptationKind
+  public static let flipDirection: MerfolkCore::MermaidAdaptationKind
+  public static let hideFooter: MerfolkCore::MermaidAdaptationKind
+  public static let legendBelow: MerfolkCore::MermaidAdaptationKind
+  public static let pinnedColumn: MerfolkCore::MermaidAdaptationKind
+  public static let stackTasks: MerfolkCore::MermaidAdaptationKind
+  public static let fitChart: MerfolkCore::MermaidAdaptationKind
+  public static let reflowColumns: MerfolkCore::MermaidAdaptationKind
+  public static let splitRows: MerfolkCore::MermaidAdaptationKind
+  public static let turnGrid: MerfolkCore::MermaidAdaptationKind
+  public static let stackColumns: MerfolkCore::MermaidAdaptationKind
+  public static let wrapRows: MerfolkCore::MermaidAdaptationKind
+  public static let known: [MerfolkCore::MermaidAdaptationKind]
+  public typealias RawValue = Swift::String
+}
+public struct MermaidFailure : Swift::Error, Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let diagnostics: [MerfolkCore::Diagnostic]
+  public init(diagnostics: [MerfolkCore::Diagnostic])
+  public var message: Swift::String {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public var isCancelled: Swift::Bool {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidFailure, b: MerfolkCore::MermaidFailure) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
+  public var adaptation: MerfolkCore::MermaidAdaptation
+  public var now: Swift::Int?
+  public var timeZoneID: Swift::String?
+  public init(adaptation: MerfolkCore::MermaidAdaptation = .adaptive, now: Swift::Int? = nil, timeZoneID: Swift::String? = nil)
+  public static func == (a: MerfolkCore::MermaidOptions, b: MerfolkCore::MermaidOptions) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {
+  case honor
+  case ignore
+  public static func == (a: MerfolkCore::MermaidSourceTheme, b: MerfolkCore::MermaidSourceTheme) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidColorScheme : Swift::Hashable, Swift::Sendable {
+  case automatic
+  case light
+  case dark
+  public static func == (a: MerfolkCore::MermaidColorScheme, b: MerfolkCore::MermaidColorScheme) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidFont : Swift::Hashable, Swift::Sendable {
+  case system
+  case named(Swift::String)
+  public var key: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkCore::MermaidFont, b: MerfolkCore::MermaidFont) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidToken : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable {
+  public let rawValue: Swift::String
+  public init(rawValue: Swift::String)
+  public init(_ name: Swift::String)
+  public static let background: MerfolkCore::MermaidToken
+  public static let primaryColor: MerfolkCore::MermaidToken
+  public static let primaryTextColor: MerfolkCore::MermaidToken
+  public static let primaryBorderColor: MerfolkCore::MermaidToken
+  public static let secondaryColor: MerfolkCore::MermaidToken
+  public static let tertiaryColor: MerfolkCore::MermaidToken
+  public static let lineColor: MerfolkCore::MermaidToken
+  public static let mainBkg: MerfolkCore::MermaidToken
+  public static let nodeBorder: MerfolkCore::MermaidToken
+  public static let nodeTextColor: MerfolkCore::MermaidToken
+  public static let clusterBkg: MerfolkCore::MermaidToken
+  public static let clusterBorder: MerfolkCore::MermaidToken
+  public static let titleColor: MerfolkCore::MermaidToken
+  public static let edgeLabelBackground: MerfolkCore::MermaidToken
+  public static let shadowColor: MerfolkCore::MermaidToken
+  public static func borderColor(slot: Swift::Int) -> MerfolkCore::MermaidToken
+  public static func clusterFill(slot: Swift::Int) -> MerfolkCore::MermaidToken
+  public typealias RawValue = Swift::String
+}
+public struct MermaidColor : Swift::Hashable, Swift::Sendable {
+  public let light: Swift::UInt32
+  public let dark: Swift::UInt32
+  public init(lightARGB: Swift::UInt32, darkARGB: Swift::UInt32)
+  public init(argb: Swift::UInt32)
+  public static func == (a: MerfolkCore::MermaidColor, b: MerfolkCore::MermaidColor) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
+  public var colorScheme: MerfolkCore::MermaidColorScheme
+  public var font: MerfolkCore::MermaidFont
+  public var fontSize: Swift::Double
+  public var drawBackground: Swift::Bool
+  public var colors: [MerfolkCore::MermaidToken : MerfolkCore::MermaidColor]
+  public var sourceTheme: MerfolkCore::MermaidSourceTheme
+  public init(colorScheme: MerfolkCore::MermaidColorScheme = .automatic, font: MerfolkCore::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkCore::MermaidToken : MerfolkCore::MermaidColor] = [:], sourceTheme: MerfolkCore::MermaidSourceTheme = .honor)
+  public static let automatic: MerfolkCore::MermaidStyle
+  public static let light: MerfolkCore::MermaidStyle
+  public static let dark: MerfolkCore::MermaidStyle
+  public static func == (a: MerfolkCore::MermaidStyle, b: MerfolkCore::MermaidStyle) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidFit : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let id: Swift::String
+  public var description: Swift::String {
+    get
+  }
+  public static let width: MerfolkCore::MermaidFit
+  public static let readable: MerfolkCore::MermaidFit
+  public static func == (a: MerfolkCore::MermaidFit, b: MerfolkCore::MermaidFit) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public enum ParseMode : Swift::Hashable, Swift::Sendable {
   case strict
   case lenient

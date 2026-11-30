@@ -1,6 +1,6 @@
 import Combine
 import MerfolkCore
-import MerfolkUIKit
+@_exported import MerfolkUIKit
 import Swift
 import SwiftUI
 import UIKit
@@ -8,7 +8,7 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 @_Concurrency::MainActor @preconcurrency public struct MermaidView<Placeholder, ErrorContent> : SwiftUICore::View where Placeholder : SwiftUICore::View, ErrorContent : SwiftUICore::View {
-  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failure: MerfolkUIKit::MermaidFailure) -> ErrorContent)
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failure: MerfolkCore::MermaidFailure) -> ErrorContent)
   @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
     get
   }
@@ -18,7 +18,7 @@ extension MerfolkSwiftUI::MermaidView where Placeholder == SwiftUICore::EmptyVie
   @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil)
 }
 extension SwiftUICore::View {
-  @_Concurrency::MainActor @preconcurrency public func mermaidStyle(_ style: MerfolkUIKit::MermaidStyle) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func mermaidStyle(_ style: MerfolkCore::MermaidStyle) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func onMermaidTap(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidTapEvent) -> Swift::Void) -> some SwiftUICore::View
   
@@ -26,11 +26,11 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func mermaidTapTolerance(_ tolerance: CoreFoundation::CGFloat) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func mermaidFit(_ fit: MerfolkUIKit::MermaidFit, minimumTextSize: CoreFoundation::CGFloat = 11) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func mermaidFit(_ fit: MerfolkCore::MermaidFit, minimumTextSize: CoreFoundation::CGFloat = 11) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func mermaidZoom(_ isEnabled: Swift::Bool = true, maximumScale: CoreFoundation::CGFloat = MermaidUIView.defaultMaximumScale) -> some SwiftUICore::View
   
-  @_Concurrency::MainActor @preconcurrency public func mermaidOptions(_ options: MerfolkUIKit::MermaidOptions) -> some SwiftUICore::View
+  @_Concurrency::MainActor @preconcurrency public func mermaidOptions(_ options: MerfolkCore::MermaidOptions) -> some SwiftUICore::View
   
   @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
   
@@ -58,7 +58,7 @@ extension SwiftUICore::View {
   public typealias ObjectWillChangePublisher = Combine::ObservableObjectPublisher
   @objc deinit
 }
-extension MerfolkUIKit::MermaidColor {
+extension MerfolkCore::MermaidColor {
   public init(_ color: SwiftUICore::Color)
   public init(light: SwiftUICore::Color, dark: SwiftUICore::Color)
 }

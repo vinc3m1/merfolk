@@ -125,20 +125,6 @@ extension MermaidDiagram {
     }
 }
 
-extension MermaidFailure {
-    /// True when the render was cancelled (its task was), not refused: the diagnostic is `MF3005`
-    /// (`DiagnosticCode.cancelled`). A host usually shows nothing for it.
-    public var isCancelled: Bool { diagnostics.first?.code == .cancelled }
-
-    /// The failure of a cancelled render.
-    static let cancelled = MermaidFailure(diagnostics: [
-        Diagnostic(
-            code: .cancelled, severity: .error, message: "The render was cancelled",
-            range: SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
-        )
-    ])
-}
-
 /// `MermaidDiagram.render` and `renderSync`: one complete source, with no view, on the views' render
 /// queue. The same caches as the views (a source whose parse and scene are cached, such as one on
 /// screen, is answered on the calling thread with no work), the same deadline (2 seconds of the

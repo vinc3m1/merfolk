@@ -45,7 +45,7 @@ enum StateFamily: DiagramFamily {
     /// `Merfolk.scene` for `model`: measure, lay out and build the scene, or say why not. Under
     /// `LayoutPolicy.adaptive`, a top level that runs across (LR, RL) and does not fit `viewport` at
     /// readable size is drawn down instead (TB, BT) when that is narrower, as Pele's `turnToFit` does;
-    /// after a flip (`prior`) the narrower of the two is kept.
+    /// after a flip (`prior`) it stays turned or turns back by `FlipPolicy`'s rule.
     static func scene(
         _ model: StateModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
@@ -65,13 +65,13 @@ enum StateFamily: DiagramFamily {
         var layouts = 1
         var adaptations: [String] = []
         var decision = AdaptationDecision.none
-        let across = direction == .lr || direction == .rl
-        if policy == .adaptive && budget != Double.infinity && across && (laidOut.width > budget || prior?.flipped == true) {
+        let flip = FlipPolicy.of(canFlip: policy == .adaptive && canFlip(model), budget: budget, streaming: viewport.streaming, prior: prior)
+        if flip.tries(laidOut.width) {
             let down: FlowDirection = direction == .rl ? .bt : .tb
             let turned = StateLayout.layout(model, measurer, theme, control, down)
             layouts += 1
             if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-            if let t = turned.laidOut, t.width < laidOut.width {
+            if let t = turned.laidOut, flip.narrower(t.width, laidOut.width) {
                 laidOut = t
                 direction = down
                 adaptations.append(Adaptations.flipDirection)
@@ -150,6 +150,9 @@ enum StateFamily: DiagramFamily {
             width: pad + room + across * nodeWidth + (across - 1.0) * 40.0, height: pad + room + along * nodeHeight + (along - 1.0) * 44.0
         )
     }
+
+    /// A top level that runs across (LR, RL).
+    static func canFlip(_ model: StateModel) -> Bool { model.drawnDirection == .lr || model.drawnDirection == .rl }
 
     /// `model` drawn in `direction`, for the streaming session's direction hold.
     static func withDirection(_ model: StateModel, _ direction: FlowDirection) -> StateModel {

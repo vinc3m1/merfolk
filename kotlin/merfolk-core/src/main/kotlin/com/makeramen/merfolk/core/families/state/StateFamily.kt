@@ -53,7 +53,7 @@ internal object StateFamily : DiagramFamily<StateModel> {
      * [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. Under
      * [LayoutPolicy.ADAPTIVE], a top level that runs across (LR, RL) and does not fit [viewport] at
      * readable size is drawn down instead (TB, BT) when that is narrower, as Pele's `turnToFit` does;
-     * after a flip ([prior]) the narrower of the two is kept.
+     * after a flip ([prior]) it stays turned or turns back by [FlipPolicy]'s rule.
      */
     override fun scene(
         model: StateModel,
@@ -78,14 +78,14 @@ internal object StateFamily : DiagramFamily<StateModel> {
         var layouts = 1
         val adaptations = ArrayList<String>()
         var decision = AdaptationDecision.NONE
-        val across = direction == FlowDirection.LR || direction == FlowDirection.RL
-        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && across && (laidOut.width > budget || prior?.flipped == true)) {
+        val flip = FlipPolicy.of(policy == LayoutPolicy.ADAPTIVE && canFlip(model), budget, viewport.streaming, prior)
+        if (flip.tries(laidOut.width)) {
             val down = if (direction == FlowDirection.RL) FlowDirection.BT else FlowDirection.TB
             val turned = StateLayout.layout(model, measurer, theme, control, down)
             layouts++
             if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
             val t = turned.laidOut
-            if (t != null && t.width < laidOut.width) {
+            if (t != null && flip.narrower(t.width, laidOut.width)) {
                 laidOut = t
                 direction = down
                 adaptations.add(Adaptations.FLIP_DIRECTION)
@@ -163,6 +163,9 @@ internal object StateFamily : DiagramFamily<StateModel> {
             EstimatedSize(pad + room + across * nodeWidth + (across - 1.0) * 40.0, pad + room + along * nodeHeight + (along - 1.0) * 44.0)
         }
     }
+
+    /** A top level that runs across (LR, RL). */
+    override fun canFlip(model: StateModel): Boolean = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     override fun withDirection(model: StateModel, direction: FlowDirection): StateModel = StateModel(

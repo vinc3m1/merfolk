@@ -1,6 +1,6 @@
 # The view API before 1.0: shared values in the cores, one gesture value, the viewer
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-11-29T23:26-08:00
 - **Decides how to build**: items 1 to 3 of [the decision record on the view API's shape](../decisions/0010-api-shape-before-1-0.md) (one gesture value, a full-screen viewer, the shared value types in the cores). Validation, its item 4, is a separate design.
 - **Builds on**: [the API review by use case](../research/2026-11-29-api-use-case-review.md) (sections 1.2, 2, 3, 7 and 8), [pan and zoom on iOS](2026-11-21-pan-and-zoom.md), the "Pan and zoom" rules in [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), [the views' render loop](2026-11-27-view-render-loop.md) and [the native architecture](2026-11-16-native-architecture.md), section 8.
@@ -759,3 +759,4 @@ Each step lands in this order: Kotlin commit, then Swift commit. Each commit inc
 ## History
 
 - 2026-11-29T23:26-08:00: proposed.
+- 2026-11-29T23:39-08:00: accepted; the five open questions settled on their recommendations (the owner may reopen any).

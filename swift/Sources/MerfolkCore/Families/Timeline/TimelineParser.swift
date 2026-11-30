@@ -431,8 +431,8 @@ final class TimelineParser {
         case TimelineTok.accDescrMultilineValue:
             // The input ended inside it (`TimelineTokens.endState`): its text runs to the end and the
             // lexer gave one more empty value there. A description straight after a closed one
-            // (`accDescr {a} accDescr {b}`) is read as unclosed too, though Mermaid takes both.
-            if endedInState(i + 1) || endedInState(i) || type(i + 1) == TimelineTok.accDescrMultilineValue {
+            // (`accDescr {a} accDescr {b}`) is a statement of its own, as in Mermaid.
+            if endedInState(i + 1) || endedInState(i) {
                 return unterminated(i, tokens.size - 1)
             }
             accDescr = MermaidLexing.accDescription(MermaidLexing.jsTrim(tokenText(i)))

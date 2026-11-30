@@ -1,0 +1,12 @@
+{
+  "description": "A multi-line accDescr straight after a closed one on the same line, at the end of the input: Mermaid takes both (the last one wins).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

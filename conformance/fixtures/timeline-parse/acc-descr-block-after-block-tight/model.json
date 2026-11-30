@@ -1,0 +1,99 @@
+{
+  "model": {
+    "accDescr": "Two",
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 50,
+              "endColumn": 11,
+              "endLine": 3,
+              "start": 47,
+              "startColumn": 8,
+              "startLine": 3
+            },
+            "text": "a"
+          }
+        ],
+        "range": {
+          "end": 47,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 42,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "2020 "
+      }
+    ],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 24,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 21,
+        "startColumn": 13,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 38,
+        "endColumn": 30,
+        "endLine": 2,
+        "start": 35,
+        "startColumn": 27,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 47,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 47,
+        "startColumn": 8,
+        "startLine": 3
+      }
+    }
+  ]
+}

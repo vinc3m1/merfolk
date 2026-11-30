@@ -1,0 +1,48 @@
+{
+  "model": {
+    "accDescr": "a",
+    "accTitle": "t",
+    "direction": "LR",
+    "periods": [],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 19,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 10,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 32,
+        "endColumn": 24,
+        "endLine": 2,
+        "start": 21,
+        "startColumn": 13,
+        "startLine": 2
+      }
+    }
+  ]
+}

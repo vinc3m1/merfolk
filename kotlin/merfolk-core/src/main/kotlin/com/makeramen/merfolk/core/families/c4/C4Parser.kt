@@ -30,11 +30,15 @@ internal class C4Parser(private val ctx: ParseContext) {
     private var serial = 0
     private var c4Type = ""
 
-    // One frame per open boundary, the top level first: what came last, and whether a line break followed it.
-    private var prev = IntArray(8)
-    private var sep = BooleanArray(8)
-    private var opener = IntArray(8)
-    private var top = 0
+    /** One frame per open boundary, the top level first; the database's boundary stack moves with it ([closeBoundary]). */
+    private val frames = arrayListOf(Frame(0, Place.START_TOP))
+
+    /** Where the innermost block is. */
+    private var place: Place
+        get() = frames[frames.size - 1].place
+        set(v) {
+            frames[frames.size - 1].place = v
+        }
 
     private val elementIds = ArrayList<String>()
     private val boundaryIds = ArrayList<String>()
@@ -72,9 +76,6 @@ internal class C4Parser(private val ctx: ParseContext) {
             if (ctx.stopped) return ctx.result(null)
             i = skip(i, i)
         }
-        prev[0] = START_TOP
-        sep[0] = false
-        top = 0
         while (!ctx.stopped) {
             if (!ctx.charge(1)) break
             val ty = type(i)
@@ -83,15 +84,12 @@ internal class C4Parser(private val ctx: ParseContext) {
                 break
             }
             if (ty == C4Tok.EOF) {
-                if (top > 0) {
-                    problem(i, "Expected '}' to close '${keywordAt(opener[top])}', found the end of the input")
+                if (frames.size > 1) {
+                    problem(i, "Expected '}' to close '${keywordAt(frames[frames.size - 1].opener)}', found the end of the input")
                     if (ctx.stopped) break
-                    while (top > 0) {
-                        db.close()
-                        top--
-                    }
+                    while (frames.size > 1) closeBoundary()
                 }
-                if (prev[0] == START_TOP) {
+                if (place == Place.START_TOP) {
                     problem(i, "Expected a C4 statement, found the end of the input")
                     if (ctx.stopped) break
                 }
@@ -99,8 +97,8 @@ internal class C4Parser(private val ctx: ParseContext) {
                 break
             }
             if (ty == C4Tok.NEWLINE) {
-                if ((prev[top] == OTHER || prev[top] == DIAGRAM) && !sep[top]) {
-                    sep[top] = true
+                if (place == Place.AFTER_OTHER || place == Place.AFTER_DIAGRAM) {
+                    place = if (place == Place.AFTER_OTHER) Place.AFTER_OTHER_BREAK else Place.AFTER_DIAGRAM_BREAK
                     i++
                     continue
                 }
@@ -110,20 +108,18 @@ internal class C4Parser(private val ctx: ParseContext) {
                 continue
             }
             if (ty == C4Tok.RBRACE) {
-                if (top == 0) {
+                if (frames.size == 1) {
                     problem(i, "Unexpected '}': no boundary is open")
                     if (ctx.stopped) break
                     i = skip(i, i)
                     continue
                 }
-                if (prev[top] == START_BODY) {
+                if (place == Place.START_BODY) {
                     problem(i, "A boundary needs an element, a relationship or another boundary first, found '}'")
                     if (ctx.stopped) break
                 }
-                db.close()
-                top--
-                prev[top] = DIAGRAM
-                sep[top] = false
+                closeBoundary()
+                place = Place.AFTER_DIAGRAM
                 val after = i + 1
                 span(i, after, StatementKind.END)
                 i = after
@@ -141,10 +137,10 @@ internal class C4Parser(private val ctx: ParseContext) {
                 continue
             }
             // Where the statement may stand.
-            if (prev[top] == START_BODY && other) {
+            if (place == Place.START_BODY && other) {
                 problem(i, "A boundary needs an element, a relationship or another boundary first, found ${describe(i)}")
                 if (ctx.stopped) break
-            } else if ((prev[top] == DIAGRAM || (prev[top] == OTHER && other)) && !sep[top]) {
+            } else if (place == Place.AFTER_DIAGRAM || (place == Place.AFTER_OTHER && other)) {
                 problem(i, "Expected a line break before ${describe(i)}")
                 if (ctx.stopped) break
             }
@@ -287,10 +283,7 @@ internal class C4Parser(private val ctx: ParseContext) {
         while (type(k) != C4Tok.NEWLINE && type(k) != C4Tok.EOF && type(k) != C4Tok.END) k++
         val s = start(first)
         ctx.addStatement(s, maxOf(s, breakEnd(k)), StatementKind.SKIPPED, complete(k))
-        if (prev[top] != START_TOP && prev[top] != START_BODY) {
-            prev[top] = DIAGRAM
-            sep[top] = true
-        }
+        if (place != Place.START_TOP && place != Place.START_BODY) place = Place.AFTER_DIAGRAM_BREAK
         return if (type(k) == C4Tok.NEWLINE) k + 1 else k
     }
 
@@ -322,8 +315,7 @@ internal class C4Parser(private val ctx: ParseContext) {
         }
         val kind = if (ty == C4Tok.TITLE) StatementKind.TITLE else StatementKind.ACCESSIBILITY
         span(i, k, kind)
-        prev[top] = OTHER
-        sep[top] = false
+        place = Place.AFTER_OTHER
         return k
     }
 
@@ -378,8 +370,7 @@ internal class C4Parser(private val ctx: ParseContext) {
         }
         if (!apply(kw, args, range, i, k)) return -(k + 1)
         span(i, k, statementKind(kw.action))
-        prev[top] = DIAGRAM
-        sep[top] = false
+        place = Place.AFTER_DIAGRAM
         return k
     }
 
@@ -411,7 +402,7 @@ internal class C4Parser(private val ctx: ParseContext) {
         } else {
             return fail(k0, "Expected '{' after '${kw.word}( … )', found ${describe(k0)}")
         }
-        if (ctx.overLimit(top, ctx.limits.maxSubgraphDepth, DiagnosticCode.SUBGRAPHS_TOO_DEEP, "nested boundaries", start(i), start(last))) return -(last + 1)
+        if (ctx.overLimit(frames.size - 1, ctx.limits.maxSubgraphDepth, DiagnosticCode.SUBGRAPHS_TOO_DEEP, "nested boundaries", start(i), start(last))) return -(last + 1)
         if (!apply(kw, args, range, i, k0)) return -(last + 1)
         if (type(last) == C4Tok.LBRACE) {
             // `{` with the body on its line: the statement is the keyword through the `{`.
@@ -419,18 +410,16 @@ internal class C4Parser(private val ctx: ParseContext) {
         } else {
             span(i, last, StatementKind.SUBGRAPH)
         }
-        prev[top] = DIAGRAM
-        sep[top] = false
-        top++
-        if (top == prev.size) {
-            prev = prev.copyOf(top * 2)
-            sep = sep.copyOf(top * 2)
-            opener = opener.copyOf(top * 2)
-        }
-        prev[top] = START_BODY
-        sep[top] = false
-        opener[top] = i
+        // The database opened the boundary in [apply]; its frame opens here.
+        place = Place.AFTER_DIAGRAM
+        frames.add(Frame(i, Place.START_BODY))
         return last + 1
+    }
+
+    /** The innermost boundary closes: its frame, and the database's boundary with it. */
+    private fun closeBoundary() {
+        db.close()
+        frames.removeAt(frames.size - 1)
     }
 
     /** The grammar's action for keyword [kw] with [args]; false after a limit stopped the parse. */
@@ -477,12 +466,34 @@ internal class C4Parser(private val ctx: ParseContext) {
         return id
     }
 
-    private companion object {
-        const val START_TOP = 0
-        const val START_BODY = 1
-        const val OTHER = 2
-        const val DIAGRAM = 3
+    /**
+     * What came last in a block, and whether a line break followed it: a diagram statement may
+     * follow another statement directly, any other statement needs the break.
+     */
+    private enum class Place {
+        /** Nothing yet at the top level. */
+        START_TOP,
 
+        /** A boundary's body has just opened: a diagram statement must come first. */
+        START_BODY,
+
+        /** A title or accessibility statement. */
+        AFTER_OTHER,
+
+        /** A title or accessibility statement and a line break. */
+        AFTER_OTHER_BREAK,
+
+        /** A diagram statement (an element, relationship, update or boundary). */
+        AFTER_DIAGRAM,
+
+        /** A diagram statement and a line break, or a skipped statement and its line. */
+        AFTER_DIAGRAM_BREAK,
+    }
+
+    /** A block being read: the top level, or the boundary keyword token [opener] opened. */
+    private class Frame(val opener: Int, var place: Place)
+
+    private companion object {
         val HELD_WORDS = arrayOf("acctitle", "accdescr", "title", "accdescription")
 
         /**

@@ -58,9 +58,6 @@ final class C4Db {
     var shapeInRow = 4.0
     var boundaryInRow = 2.0
 
-    /// How deep the boundary being parsed is (the parser's count, for the nesting limit).
-    private(set) var depth = 0
-
     init(_ wrap: C4Value?) {
         self.wrap = wrap
         // createGlobalBoundary: `tags` and `link` are null, which the projection leaves out.
@@ -237,16 +234,14 @@ final class C4Db {
         parent = current
         current = alias
         stack.append(parent)
-        depth += 1
     }
 
-    /// popBoundaryParseStack.
+    /// popBoundaryParseStack: the parser calls it as it closes the innermost boundary's frame, so the two stacks agree.
     func close() {
         current = parent
         _ = stack.popLast()
         parent = stack.popLast() ?? C4Value.str("")
         stack.append(parent)
-        if depth > 0 { depth -= 1 }
     }
 
     /// updateElStyle(typeC4Shape, elementName, bgColor, fontColor, borderColor, shadowing, shape, sprite, techn, legendText, legendSprite).

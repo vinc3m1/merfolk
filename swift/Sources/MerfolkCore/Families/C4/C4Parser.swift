@@ -29,11 +29,14 @@ final class C4Parser {
     private var serial = 0
     private var c4Type = ""
 
-    // One frame per open boundary, the top level first: what came last, and whether a line break followed it.
-    private var prev: [Int] = [0]
-    private var sep: [Bool] = [false]
-    private var opener: [Int] = [0]
-    private var top = 0
+    /// One frame per open boundary, the top level first; the database's boundary stack moves with it (`closeBoundary`).
+    private var frames = [Frame(opener: 0, place: .startTop)]
+
+    /// Where the innermost block is.
+    private var place: Place {
+        get { frames[frames.count - 1].place }
+        set { frames[frames.count - 1].place = newValue }
+    }
 
     private var elementIds: [String] = []
     private var boundaryIds: [String] = []
@@ -78,9 +81,6 @@ final class C4Parser {
             if ctx.stopped { return ctx.result(nil) }
             i = skip(i, i)
         }
-        prev[0] = C4Parser.startTop
-        sep[0] = false
-        top = 0
         while !ctx.stopped {
             if !ctx.charge(1) { break }
             let ty = type(i)
@@ -89,15 +89,12 @@ final class C4Parser {
                 break
             }
             if ty == C4Tok.eof {
-                if top > 0 {
-                    problem(i, "Expected '}' to close '\(keywordAt(opener[top]))', found the end of the input")
+                if frames.count > 1 {
+                    problem(i, "Expected '}' to close '\(keywordAt(frames[frames.count - 1].opener))', found the end of the input")
                     if ctx.stopped { break }
-                    while top > 0 {
-                        db.close()
-                        top -= 1
-                    }
+                    while frames.count > 1 { closeBoundary() }
                 }
-                if prev[0] == C4Parser.startTop {
+                if place == .startTop {
                     problem(i, "Expected a C4 statement, found the end of the input")
                     if ctx.stopped { break }
                 }
@@ -105,8 +102,8 @@ final class C4Parser {
                 break
             }
             if ty == C4Tok.newline {
-                if (prev[top] == C4Parser.other || prev[top] == C4Parser.diagram) && !sep[top] {
-                    sep[top] = true
+                if place == .afterOther || place == .afterDiagram {
+                    place = place == .afterOther ? .afterOtherBreak : .afterDiagramBreak
                     i += 1
                     continue
                 }
@@ -116,20 +113,18 @@ final class C4Parser {
                 continue
             }
             if ty == C4Tok.rbrace {
-                if top == 0 {
+                if frames.count == 1 {
                     problem(i, "Unexpected '}': no boundary is open")
                     if ctx.stopped { break }
                     i = skip(i, i)
                     continue
                 }
-                if prev[top] == C4Parser.startBody {
+                if place == .startBody {
                     problem(i, "A boundary needs an element, a relationship or another boundary first, found '}'")
                     if ctx.stopped { break }
                 }
-                db.close()
-                top -= 1
-                prev[top] = C4Parser.diagram
-                sep[top] = false
+                closeBoundary()
+                place = .afterDiagram
                 let after = i + 1
                 span(i, after, .end)
                 i = after
@@ -147,10 +142,10 @@ final class C4Parser {
                 continue
             }
             // Where the statement may stand.
-            if prev[top] == C4Parser.startBody && isOther {
+            if place == .startBody && isOther {
                 problem(i, "A boundary needs an element, a relationship or another boundary first, found \(describe(i))")
                 if ctx.stopped { break }
-            } else if (prev[top] == C4Parser.diagram || (prev[top] == C4Parser.other && isOther)) && !sep[top] {
+            } else if place == .afterDiagram || (place == .afterOther && isOther) {
                 problem(i, "Expected a line break before \(describe(i))")
                 if ctx.stopped { break }
             }
@@ -314,10 +309,7 @@ final class C4Parser {
         while type(k) != C4Tok.newline && type(k) != C4Tok.eof && type(k) != C4Tok.end { k += 1 }
         let s = start(first)
         ctx.addStatement(s, max(s, breakEnd(k)), .skipped, complete(k))
-        if prev[top] != C4Parser.startTop && prev[top] != C4Parser.startBody {
-            prev[top] = C4Parser.diagram
-            sep[top] = true
-        }
+        if place != .startTop && place != .startBody { place = .afterDiagramBreak }
         return type(k) == C4Tok.newline ? k + 1 : k
     }
 
@@ -347,8 +339,7 @@ final class C4Parser {
         }
         let kind: StatementKind = ty == C4Tok.title ? .title : .accessibility
         span(i, k, kind)
-        prev[top] = C4Parser.other
-        sep[top] = false
+        place = .afterOther
         return k
     }
 
@@ -397,8 +388,7 @@ final class C4Parser {
         }
         if !apply(kw, args, range, i, k) { return -(k + 1) }
         span(i, k, statementKind(kw.action))
-        prev[top] = C4Parser.diagram
-        sep[top] = false
+        place = .afterDiagram
         return k
     }
 
@@ -432,7 +422,7 @@ final class C4Parser {
         } else {
             return fail(k0, "Expected '{' after '\(kw.word)( … )', found \(describe(k0))")
         }
-        if ctx.overLimit(top, ctx.limits.maxSubgraphDepth, .subgraphsTooDeep, "nested boundaries", start(i), start(last)) { return -(last + 1) }
+        if ctx.overLimit(frames.count - 1, ctx.limits.maxSubgraphDepth, .subgraphsTooDeep, "nested boundaries", start(i), start(last)) { return -(last + 1) }
         if !apply(kw, args, range, i, k0) { return -(last + 1) }
         if type(last) == C4Tok.lbrace {
             // `{` with the body on its line: the statement is the keyword through the `{`.
@@ -440,18 +430,16 @@ final class C4Parser {
         } else {
             span(i, last, .subgraph)
         }
-        prev[top] = C4Parser.diagram
-        sep[top] = false
-        top += 1
-        if top == prev.count {
-            prev.append(0)
-            sep.append(false)
-            opener.append(0)
-        }
-        prev[top] = C4Parser.startBody
-        sep[top] = false
-        opener[top] = i
+        // The database opened the boundary in `apply`; its frame opens here.
+        place = .afterDiagram
+        frames.append(Frame(opener: i, place: .startBody))
         return last + 1
+    }
+
+    /// The innermost boundary closes: its frame, and the database's boundary with it.
+    private func closeBoundary() {
+        db.close()
+        frames.removeLast()
     }
 
     /// The grammar's action for keyword `kw` with `args`; false after a limit stopped the parse.
@@ -503,10 +491,33 @@ final class C4Parser {
         return id
     }
 
-    private static let startTop = 0
-    private static let startBody = 1
-    private static let other = 2
-    private static let diagram = 3
+    /// What came last in a block, and whether a line break followed it: a diagram statement may
+    /// follow another statement directly, any other statement needs the break.
+    private enum Place {
+        /// Nothing yet at the top level.
+        case startTop
+
+        /// A boundary's body has just opened: a diagram statement must come first.
+        case startBody
+
+        /// A title or accessibility statement.
+        case afterOther
+
+        /// A title or accessibility statement and a line break.
+        case afterOtherBreak
+
+        /// A diagram statement (an element, relationship, update or boundary).
+        case afterDiagram
+
+        /// A diagram statement and a line break, or a skipped statement and its line.
+        case afterDiagramBreak
+    }
+
+    /// A block being read: the top level, or the boundary keyword token `opener` opened.
+    private struct Frame {
+        let opener: Int
+        var place: Place
+    }
 
     private static let heldWords = ["acctitle", "accdescr", "title", "accdescription"]
 

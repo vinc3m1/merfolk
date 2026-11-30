@@ -34,7 +34,7 @@ import MerfolkSwiftUI
 MermaidView("flowchart LR\n  A --> B")
 ```
 
-`MermaidView` takes the diagram's height for the width it is offered, so put it in a `VStack`, `List` or `ScrollView` and give it the width. The modifiers apply to every `MermaidView` inside them, like other SwiftUI environment values:
+`MermaidView` takes the diagram's height for the width it is offered, so put it in a `VStack`, `List` or `ScrollView` and give it the width. To keep a tall diagram to a height, write `.mermaidMaxHeight(200)`: the view is at most 200 points tall, and the diagram pans inside it. A plain `.frame(height: 200)` does not cap the view, and a tall diagram draws past the frame: SwiftUI gives a frame's height and a stack's or list row's share in the same form, so the view cannot tell them apart, and a list row needs the diagram's whole height (`.mermaidFit(.contain)`, below, is the exception: it fills the frame). The modifiers apply to every `MermaidView` inside them, like other SwiftUI environment values:
 
 ```swift
 struct ReplyDiagram: View {
@@ -69,6 +69,7 @@ struct ReplyDiagram: View {
 | `mermaidStyle(_:)` | neo-lite, following the system's light or dark | colours, font, size, background (README, "Theming") |
 | `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest; `.contain`, for a diagram on a screen of its own, fills a finite proposed size (a full-screen cover, `.frame(width:height:)`) with the diagram as large as fits, up to 2x and `maximumScale`, and in a list or `ScrollView` takes the height of the diagram contained in the width |
 | `mermaidZoom(_:maximumScale:)` | on, 4x | pinch, double tap, pan; off for thumbnails |
+| `mermaidMaxHeight(_:)` | nil, no cap | the most the view's height may be; a taller diagram pans inside (with `.contain`, it fits whole) |
 | `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
 | `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `x` and `y` and the element's `viewBounds` in the view (`location` and `viewFrame` as `CGPoint` and `CGRect`) |
 | `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |

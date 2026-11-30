@@ -27,12 +27,15 @@ import UIKit
 /// The view takes the proposed width and the diagram's height at the scale it rests at:
 /// `.mermaidFit(.readable)` (the default) scales down to fit the width but never below a readable
 /// text size, and a wider diagram pans sideways inside the view; `.mermaidFit(.width)` always fits
-/// the width. By default the diagram is laid out for the proposed width (`.mermaidOptions`):
+/// the width. Whatever height SwiftUI proposes, the view is the diagram's height (except with
+/// `.mermaidFit(.contain)`, which fills a finite one), so a `.frame(height:)` does not cap it;
+/// `.mermaidMaxHeight(_:)` does, and a taller diagram pans inside.
+/// By default the diagram is laid out for the proposed width (`.mermaidOptions`):
 /// tighter spacing, narrower labels and a left-to-right flowchart turned to run down, only as far as
 /// needed to be readable there. Pinch and double-tap zoom (`.mermaidZoom`), as in ``MermaidUIView``; vertical drags go
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
-/// the core's estimated height in points at the view's width; `error` when the source fails and
-/// there is no earlier diagram to keep, given why (a ``MermaidFailure``).
+/// the core's estimated height in points at the view's width (capped, under `.mermaidMaxHeight`);
+/// `error` when the source fails and there is no earlier diagram to keep, given why (a ``MermaidFailure``).
 ///
 /// To read or set the zoom from code, pass a ``MermaidViewportState`` as `viewport`:
 ///
@@ -58,6 +61,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidZoomOptions) private var zoomOptions
     @Environment(\.mermaidOptions) private var options
     @Environment(\.mermaidViewportAction) private var viewportAction
+    @Environment(\.mermaidMaxHeight) private var maxHeight
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var state: MermaidState = .placeholder(estimate: .zero)
@@ -107,6 +111,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             showsErrorMessage: error == nil,
             diagramSize: state.diagram?.size,
             estimate: placeholderEstimate,
+            maxHeight: maxHeight,
             onTap: tapAction,
             onStateChange: { view in
                 // Reported from inside a view update; apply it on the next turn of the run loop, as the
@@ -132,7 +137,9 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private var placeholderOverlay: some View {
         if case .placeholder(let estimate) = state, let placeholder {
             GeometryReader { proxy in
-                placeholder(estimate.fitted(Double(proxy.size.width)).height)
+                // The height the view reserves for it: the estimate, capped as the view is.
+                let height = MermaidSizing.height(desired: CGFloat(estimate.fitted(Double(proxy.size.width)).height), maxHeight: maxHeight)
+                placeholder(Double(height))
             }
         }
     }
@@ -214,6 +221,14 @@ extension View {
         environment(\.mermaidOptions, options)
     }
 
+    /// Caps Mermaid views inside this view at `height` points; a taller diagram fits or pans inside, as
+    /// in a ``MermaidUIView`` of that height (with `.mermaidFit(.contain)`, it fits). nil (the default)
+    /// removes the cap. A `.frame(height:)` does not cap the view: SwiftUI gives a frame's height and a
+    /// stack's or list row's share in the same form.
+    public func mermaidMaxHeight(_ height: CGFloat?) -> some View {
+        environment(\.mermaidMaxHeight, height)
+    }
+
     /// Called on the main thread when a Mermaid view inside this view settles at a new zoom scale or
     /// scroll position. Delivered on the next turn of the run loop, after the view update and layout
     /// that caused it, so the action may change `@State` or published properties.
@@ -247,6 +262,10 @@ private struct MermaidOptionsKey: EnvironmentKey {
 
 private struct MermaidViewportActionKey: EnvironmentKey {
     static let defaultValue: MermaidViewportAction? = nil
+}
+
+private struct MermaidMaxHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
 }
 
 struct MermaidTapAction {
@@ -319,6 +338,11 @@ extension EnvironmentValues {
         get { self[MermaidViewportActionKey.self] }
         set { self[MermaidViewportActionKey.self] = newValue }
     }
+
+    var mermaidMaxHeight: CGFloat? {
+        get { self[MermaidMaxHeightKey.self] }
+        set { self[MermaidMaxHeightKey.self] = newValue }
+    }
 }
 
 /// Hosts a ``MermaidUIView``. SwiftUI asks `sizeThatFits` for the size; `diagramSize` changes when
@@ -337,6 +361,8 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let showsErrorMessage: Bool
     let diagramSize: CGSize?
     let estimate: EstimatedSize?
+    /// `.mermaidMaxHeight`: the most the view's height may be, or nil for no cap.
+    let maxHeight: CGFloat?
     let onTap: MermaidTapAction?
     /// A state change of the hosted view, which the closure reads when it applies it.
     let onStateChange: @MainActor (MermaidUIView) -> Void
@@ -352,6 +378,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     struct Sizing: Equatable {
         let diagramSize: CGSize?
         let estimate: EstimatedSize?
+        let maxHeight: CGFloat?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -368,7 +395,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
 
     private func update(_ view: MermaidUIView, _ coordinator: Coordinator) {
         // A state change applied while a List keeps the row hidden: the row is sized again when it shows.
-        let sizing = Sizing(diagramSize: diagramSize, estimate: estimate)
+        let sizing = Sizing(diagramSize: diagramSize, estimate: estimate, maxHeight: maxHeight)
         if coordinator.sizedBy != sizing {
             coordinator.sizedBy = sizing
             view.hostSizeChanged()
@@ -423,20 +450,35 @@ private struct MermaidRepresentable: UIViewRepresentable {
 
     /// Takes the proposed width, as Compose's `fillMaxWidth` does, with the diagram centred and
     /// scaled down to fit (or, with `.readable`, to its readable floor, panning the rest); the height
-    /// follows. With no proposed width (`.fixedSize()`), the diagram's own width, laid out as authored.
-    /// With `.contain`, a finite proposed height is taken too, so the view fills a screen or a frame
-    /// (view API design, section 3.4); with none (a list, a `ScrollView`) or SwiftUI's zero probe, the
-    /// height of the diagram contained in the width.
+    /// follows, capped by `.mermaidMaxHeight`. With no proposed width (`.fixedSize()`), the diagram's
+    /// own width, laid out as authored. With `.contain`, a finite proposed height is taken too (capped
+    /// the same way), so the view fills a screen or a frame (view API design, section 3.4); with none
+    /// (a list, a `ScrollView`) or SwiftUI's zero probe, the height of the diagram contained in the width.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MermaidUIView, context: Context) -> CGSize? {
         let width = proposal.width ?? .infinity
+        // Only the contain fit reads the proposed height. For the others a frame's height and a stack's
+        // or a List row's share come in the same form, and taking a list row's stale share kept rows
+        // short (section 3.4): they take the diagram's height, and only `.mermaidMaxHeight` caps it.
         let fills = zoom.fit == .contain && (proposal.height.map { $0.isFinite && $0 > 0 } ?? false)
-        let height = fills ? (proposal.height ?? .infinity) : .infinity
+        let box = fills ? MermaidSizing.height(desired: proposal.height ?? .infinity, maxHeight: maxHeight) : .infinity
         // The width the layout is planned for: a new width class re-plans now, so a cached diagram
         // for it is sized here. No proposal (infinity) is unbounded, as authored.
-        let fitted = uiView.sizeThatFits(CGSize(width: width, height: height))
-        if fills { return CGSize(width: width.isFinite && width > 0 ? width : fitted.width, height: height) }
-        guard width.isFinite, width > 0 else { return fitted }
-        return CGSize(width: width, height: fitted.height)
+        let fitted = uiView.sizeThatFits(CGSize(width: width, height: box))
+        if fills { return CGSize(width: width.isFinite && width > 0 ? width : fitted.width, height: box) }
+        let height = MermaidSizing.height(desired: fitted.height, maxHeight: maxHeight)
+        guard width.isFinite, width > 0 else { return CGSize(width: fitted.width, height: height) }
+        return CGSize(width: width, height: height)
+    }
+}
+
+/// How ``MermaidView`` answers SwiftUI for its height (the view API design, section 3.4).
+enum MermaidSizing {
+    /// `desired` (the diagram's height at the proposed width, the placeholder's estimate, or the height
+    /// the contain fit fills) capped by `.mermaidMaxHeight`: min(`desired`, `maxHeight`). A cap below 0
+    /// is 0; nil or NaN is none.
+    static func height(desired: CGFloat, maxHeight: CGFloat?) -> CGFloat {
+        guard let maxHeight, !maxHeight.isNaN else { return desired }
+        return min(desired, max(0, maxHeight))
     }
 }
 /// The zoom of one ``MermaidView``, for hosts that read or set it from code. Mirrors merfolk-compose's

@@ -32,6 +32,8 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func mermaidOptions(_ options: MerfolkCore::MermaidOptions) -> some SwiftUICore::View
   
+  @_Concurrency::MainActor @preconcurrency public func mermaidMaxHeight(_ height: CoreFoundation::CGFloat?) -> some SwiftUICore::View
+  
   @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkCore::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
   
 }

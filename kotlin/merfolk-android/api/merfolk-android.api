@@ -146,6 +146,24 @@ public final class com/makeramen/merfolk/android/MermaidLayoutTarget$Companion {
 	public static synthetic fun of$default (Lcom/makeramen/merfolk/android/MermaidLayoutTarget$Companion;DLcom/makeramen/merfolk/core/MermaidAdaptation;DILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 }
 
+public final class com/makeramen/merfolk/android/MermaidPrefetch {
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidPrefetch$Companion;
+	public final fun await (J)Z
+	public final fun cancel ()V
+	public static final fun start (Landroid/content/Context;Ljava/lang/String;D)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public static final fun start (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public static final fun start (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public static final fun start (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidOptions;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+}
+
+public final class com/makeramen/merfolk/android/MermaidPrefetch$Companion {
+	public final fun start (Landroid/content/Context;Ljava/lang/String;D)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public final fun start (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public final fun start (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public final fun start (Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidOptions;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+	public static synthetic fun start$default (Lcom/makeramen/merfolk/android/MermaidPrefetch$Companion;Landroid/content/Context;Ljava/lang/String;DLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidOptions;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidPrefetch;
+}
+
 public final class com/makeramen/merfolk/android/MermaidRenderLoop {
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidRenderLoop$Companion;
 	public fun <init> (Lcom/makeramen/merfolk/android/MermaidRenderLoop$Host;)V

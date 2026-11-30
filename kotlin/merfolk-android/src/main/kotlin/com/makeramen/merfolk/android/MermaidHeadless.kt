@@ -98,6 +98,15 @@ internal object HeadlessRender {
     }
 
     /**
+     * [source] for [target] laid out into the caches on this thread, as [render] would, charged to and
+     * stopped by [rc]; nothing comes back. A source already cached costs a lookup. For [MermaidPrefetch].
+     */
+    fun prefetch(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget, rc: RenderControl) {
+        if (cached(source, measurer, style, target) != null) return
+        work(source, measurer, style, target, rc)
+    }
+
+    /**
      * The answer when [source]'s parse and scene are both cached (or its parse says there is nothing
      * to draw): on the calling thread, with no parse and no layout, as a view's first frame. Null
      * when a render is needed.

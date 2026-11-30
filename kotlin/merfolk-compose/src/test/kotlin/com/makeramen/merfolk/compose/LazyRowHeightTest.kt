@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.makeramen.merfolk.android.DiagramFit
+import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidPrefetch
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidZoom
@@ -32,6 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.UUID
@@ -313,6 +316,35 @@ class LazyRowHeightTest {
         assertTrue("only the items that fit are composed: ${first.size}", first.size <= 10)
         settle(list) { emptyList() }
         assertRowsFit(list, "once drawn")
+    }
+
+    @Test
+    fun prefetchedItemsShowTheirDiagramsOnTheirFirstFrame() {
+        // MermaidPrefetch with the items' settings at the list's width (the screen's, 360 dp): each
+        // item's first state is its diagram, from the caches, with no render.
+        val sources = history(6)
+        val context = RuntimeEnvironment.getApplication()
+        val prefetches = sources.map { MermaidPrefetch.start(context, it, 360.0) }
+        assertTrue("prefetched", prefetches.all { it.await(20_000) })
+        val builds = MermaidDebug.sceneBuilds
+        val first = HashMap<Int, MermaidState>()
+        val list = LazyListState()
+        compose.setContent {
+            LazyColumn(Modifier.fillMaxSize(), state = list) {
+                items(sources.size) { i ->
+                    Mermaid(sources[i], Modifier.testTag("row$i").fillMaxWidth(), onStateChange = {
+                        states[i] = it
+                        first.putIfAbsent(i, it)
+                    })
+                }
+            }
+        }
+        compose.waitForIdle()
+        val shown = compose.runOnIdle { list.layoutInfo.visibleItemsInfo.map { it.index } }
+        assertTrue(shown.isNotEmpty())
+        for (i in shown) assertTrue("item $i's first state is its diagram: ${first[i]}", first[i] is MermaidState.Ready)
+        assertEquals("no layout", builds, MermaidDebug.sceneBuilds)
+        assertRowsFit(list, "first frame")
     }
 
     @Test

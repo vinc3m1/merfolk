@@ -38,6 +38,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-11-30T04:25-08:00 (the gesture value: pan only, no gestures and double tap off, tested on all four views; the paragraph after the list hosts)
 - **Revised**: 2026-11-30T05:00-08:00 (the render loop back on the main thread after its parse and layout whatever the composition's dispatcher: `RenderThreadTest` with the v1 rule's unconfined one)
 - **Revised**: 2026-11-30T06:38-08:00 (the full-screen viewers: their unit tests and goldens on each platform, the demos' tap-to-open tests on a device and the simulator, and the demo's hosted tests, `MerfolkDemoTests`, for presenting and dismissing on iOS)
+- **Revised**: 2026-11-30T06:56-08:00 (the Android and iOS size baselines after the full-screen viewers and the two-finger pan: where each size's growth since 2026-11-27 came from, in the size gate's table)
 
 ## Overview
 
@@ -554,12 +555,12 @@ On 2026-11-27 (the jar and AARs since they carry the licences and notices, about
 
 | Artifact | Bytes |
 |---|---|
-| `merfolk-core` jar | 2,630,343 (5,591,795 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28, the family registry and the per-family folders 2026-11-28T16:40; the file includes the licences and notices) |
-| `merfolk-android` AAR | 270,282 (592,924 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28, the async render without a view (`MermaidHeadless.kt`, `MermaidDiagram.render` and `bitmap`; 49,722 bytes of classes) 2026-11-28T16:40) |
-| `merfolk-compose` AAR | 90,750 (213,573 of classes) |
-| iOS app growth with `MerfolkCore` (Xcode 27.2) | 5,030,824 (4,838,712 before the robustness, render loop and API work of 2026-11-27 and 28) |
-| with `MerfolkUIKit` (and the core) | 5,532,800 (5,230,936) |
-| with `MerfolkSwiftUI` (and both) | 5,625,328 (5,323,672) |
+| `merfolk-core` jar | 2,759,524 (5,874,921 of classes; the label cap, the diagram types, roles and summaries added 2026-11-28, the family registry and the per-family folders 2026-11-28T16:40 (2,630,343); the view API's values up to the full-screen viewers 2026-11-30T05:58 (2,757,158); `MermaidPan` and `MermaidZoom.pan` 2026-11-30T06:19, 4,403 bytes of classes; the file includes the licences and notices) |
+| `merfolk-android` AAR | 270,282 (592,924 of classes; the views' render loop, prepared scenes and caches added 2026-11-27T22:30, the public API work (configuration, options, viewport, rendering without a view) 2026-11-28, the async render without a view (`MermaidHeadless.kt`, `MermaidDiagram.render` and `bitmap`; 49,722 bytes of classes) 2026-11-28T16:40 (270,282); the view API's gestures and presses, then the full-screen viewer (`MermaidViewerView`, `MermaidViewerDialog`, `ViewerChrome`: 53 KB of classes) 2026-11-30T05:58 (278,787); the two-finger pan 2026-11-30T06:19, 388 bytes of classes) |
+| `merfolk-compose` AAR | 143,691 (361,282 of classes; 90,750 and 213,573 on 2026-11-27; the gesture value, the presses and `Mermaid(state)`, then `MermaidViewer` (59 KB of classes, most of it `Column`, `Row` and `Box` inlined by the Compose compiler) 2026-11-30T05:58 (133,029); the two-finger pan and `Mermaid()`'s own tap detector, which drops a press past the touch slop, 2026-11-30T06:19: 27,638 bytes of classes, under 1 KB of them the two-finger pan and the rest the detector, whose three suspend lambdas and two suspend functions are 1.7 KB of bytecode and 25 KB of constant pools, debug tables and coroutine and Kotlin metadata, most of which R8 drops in an app) |
+| iOS app growth with `MerfolkCore` (Xcode 27.2) | 5,263,560 (5,030,824 on 2026-11-27, 4,838,712 before the robustness, render loop and API work of 2026-11-27 and 28; 5,260,232 with the view API's work up to the taps and long presses, 2026-11-30T05:34; the viewers' strings 952 bytes, 2026-11-30T06:16, and `MermaidPan` 2,376, 2026-11-30T06:44) |
+| with `MerfolkUIKit` (and the core) | 5,815,216 (5,532,800 on 2026-11-27, 5,230,936 before; 5,764,312 on 2026-11-30T05:34; `MermaidViewerController` and the bar's chrome 47,584 bytes, 2026-11-30T06:16; the two-finger pan nothing measurable) |
+| with `MerfolkSwiftUI` (and both) | 5,955,800 (5,625,328 on 2026-11-27, 5,323,672 before; 5,857,952 on 2026-11-30T05:34; SwiftUI's `MermaidViewer` 46,936 bytes, 2026-11-30T06:16) |
 
 Run and update:
 

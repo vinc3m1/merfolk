@@ -8,9 +8,10 @@ import UIKit
 
 /// A diagram full screen: a bar at the top with a close button on the leading side and, on the
 /// trailing side, copy source (when a `source` is given and `showsCopySource`) and the host's
-/// `share` slot, and the diagram under it, filling the rest with the ``MermaidZoom/viewer`` zoom.
-/// It is a view, not a screen: present it with `.fullScreenCover` (a sheet's swipe down would fight
-/// the diagram's vertical pan). Close calls `onClose`, or, with none, the environment's `dismiss`.
+/// `share` slot, and the diagram under it, filling the rest with the ``MermaidZoom/viewer`` zoom
+/// inside a 16-point margin. It is a view, not a screen: present it with `.fullScreenCover` (a
+/// sheet's swipe down would fight the diagram's vertical pan). Close calls `onClose`, or, with none,
+/// the environment's `dismiss`.
 ///
 /// It shows `diagram` (a row's, from the press event) as it was laid out, with no render. Its style
 /// comes from `.mermaidStyle`, as ``MermaidView``'s: apply the row's to the cover. Pass a
@@ -107,6 +108,8 @@ public struct MermaidViewer<Share: View>: View {
                 // Not a row: no height cap, and a tap on empty space does not open another viewer.
                 .mermaidMaxHeight(nil)
                 .environment(\.mermaidBackgroundTapAction, nil)
+                // A margin around the diagram: the contain fit is computed inside it.
+                .padding(ViewerChrome.diagramInset)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(barColor.ignoresSafeArea())

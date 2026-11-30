@@ -70,10 +70,18 @@ struct ViewerTests {
         #expect(viewer.mermaidView.renderCount == 0)
         #expect(viewer.mermaidView.zoom == .viewer)
         #expect(viewer.viewportSnapshot == nil, "at the initial fit")
-        // The diagram fills what the bar leaves, inside the safe area.
+        // The diagram fills what the bar leaves inside the safe area, inside a 16-point margin.
         let safe = viewer.view.safeAreaLayoutGuide.layoutFrame
-        #expect(abs(viewer.mermaidView.frame.height - (safe.height - ViewerChrome.barHeight)) < 0.5)
-        #expect(abs(viewer.mermaidView.frame.width - safe.width) < 0.5)
+        let inset = ViewerChrome.diagramInset
+        let frame = viewer.mermaidView.frame
+        #expect(abs(frame.minX - (safe.minX + inset)) < 0.5)
+        #expect(abs(frame.minY - (safe.minY + ViewerChrome.barHeight + inset)) < 0.5)
+        #expect(abs(frame.height - (safe.height - ViewerChrome.barHeight - 2 * inset)) < 0.5)
+        #expect(abs(frame.width - (safe.width - 2 * inset)) < 0.5)
+        // The contain fit is computed in that box, not enlarged to its 2x cap.
+        let rest = MermaidZoomLevels(width: d.width, height: d.height, in: frame.size, zoom: .viewer, fontSize: viewer.mermaidView.style.fontSize).rest
+        #expect(Double(rest) < MermaidZoom.containMaxScale, "fitted to the box: \(rest)")
+        #expect(close(viewer.mermaidView.scale, rest))
         window.isHidden = true
         rowWindow.isHidden = true
     }
@@ -280,8 +288,10 @@ struct ViewerTests {
         #expect(view.renderCount == 0)
         #expect(view.zoom == .viewer)
         #expect(close(view.scale, snapshot.scale))
-        // It fills what the bar leaves.
-        #expect(abs(view.bounds.height - (hosting.view.safeAreaLayoutGuide.layoutFrame.height - ViewerChrome.barHeight)) < 1)
+        // It fills what the bar leaves, inside a 16-point margin.
+        let safe = hosting.view.safeAreaLayoutGuide.layoutFrame
+        #expect(abs(view.bounds.height - (safe.height - ViewerChrome.barHeight - 2 * ViewerChrome.diagramInset)) < 1)
+        #expect(abs(view.bounds.width - (safe.width - 2 * ViewerChrome.diagramInset)) < 1)
         view.zoom(to: 3, animated: false)
         // Its state hands the viewer's zoom back.
         #expect(close(try #require(state.snapshot).scale, 3))

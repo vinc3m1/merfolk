@@ -6,7 +6,8 @@ import UIKit
 
 /// A diagram full screen: a bar at the top with a close button on the leading side and, on the
 /// trailing side, copy source (when a source is given) and share (when the host sets ``onShare``),
-/// and the diagram under it, filling the rest with the ``MermaidZoom/viewer`` zoom.
+/// and the diagram under it, filling the rest with the ``MermaidZoom/viewer`` zoom inside a 16-point
+/// margin.
 ///
 /// It shows the diagram it is given (a row's, from the press event or ``MermaidUIView/diagram``)
 /// without rendering it again. Present it full screen (it sets `modalPresentationStyle` to
@@ -149,10 +150,11 @@ public final class MermaidViewerController: UIViewController {
             bar.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             bar.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
             bar.heightAnchor.constraint(equalToConstant: ViewerChrome.barHeight),
-            mermaidView.topAnchor.constraint(equalTo: bar.bottomAnchor),
-            mermaidView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
-            mermaidView.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
-            mermaidView.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            // A margin around the diagram: the contain fit is computed inside it.
+            mermaidView.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: ViewerChrome.diagramInset),
+            mermaidView.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: ViewerChrome.diagramInset),
+            mermaidView.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -ViewerChrome.diagramInset),
+            mermaidView.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -ViewerChrome.diagramInset),
         ])
         updateButtons()
         refreshColors()
@@ -267,6 +269,9 @@ package enum ViewerChrome {
     package static let buttonSize: CGFloat = 44
     /// The space between the bar's edges and its first and last buttons.
     package static let barPadding: CGFloat = 8
+    /// The margin around the diagram, on each side, in points: the diagram view is inset by it, so the
+    /// contain fit leaves the diagram clear of the screen's edges, the bar and the bottom of the safe area.
+    package static let diagramInset: CGFloat = 16
     package static let closeSymbol = "xmark"
     package static let copySymbol = "doc.on.doc"
     package static let shareSymbol = "square.and.arrow.up"

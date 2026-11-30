@@ -86,4 +86,58 @@ struct EstimatedSizeTests {
         let crossed = "flowchart LR\n  subgraph S\n    direction TB\n    a --> b\n  end\n  x --> a\n"
         #expect(EstimatedSize(width: 8.0 + 3 * 102.0 + 2 * 36.0 + 8.0, height: 57.5).fitted(284.0) == merfolk.estimatedSize(crossed, width: 284.0))
     }
+
+    // The guess from the text alone (list defaults design, section 1). The same values in
+    // EstimatedSizeTest.kt: the two cores agree to the bit.
+
+    @Test func aTextWithNoStatementGuessesNothing() {
+        #expect(EstimatedSize.ofText("") == .zero)
+        #expect(EstimatedSize.ofText("flowchart TD\n") == .zero)
+        #expect(EstimatedSize.ofText("\n  \n%% a comment\nsequenceDiagram\n  %% only a comment\n") == .zero)
+        #expect(EstimatedSize.ofText("graph TD;") == .zero)
+    }
+
+    @Test func theTextGuessIsTheTypesBasePlusSoMuchPerStatement() {
+        // flowchart: 128 + 20 a statement; sequence: 112 + 34; pie: 352 + 11; any other word: 84 + 24.
+        #expect(EstimatedSize.ofText("flowchart TD\n  A --> B\n  B --> C\n") == EstimatedSize(width: 320.0, height: 168.0))
+        #expect(EstimatedSize.ofText("sequenceDiagram\n  A->>B: hi\n") == EstimatedSize(width: 320.0, height: 146.0))
+        #expect(EstimatedSize.ofText("pie\r\n  \"a\" : 1\r\n") == EstimatedSize(width: 320.0, height: 363.0))
+        #expect(EstimatedSize.ofText("zenuml\n  a\n") == EstimatedSize(width: 320.0, height: 108.0))
+        // The header's word without regard to ASCII case, up to the first character that is not a letter, digit or '-'.
+        #expect(EstimatedSize.ofText("SEQUENCEDIAGRAM\n  A->>B: hi\n") == EstimatedSize(width: 320.0, height: 146.0))
+        #expect(EstimatedSize.ofText("stateDiagram-v2\n  [*] --> A\n  A --> [*]\n") == EstimatedSize(width: 320.0, height: 116.0))
+        #expect(EstimatedSize.ofText("stateDiagram-v3\n  [*] --> A\n") == EstimatedSize(width: 320.0, height: 108.0))
+    }
+
+    @Test func theTextGuessSkipsFrontmatterDirectivesCommentsAndBlankLines() {
+        let source = "\n---\ntitle: Hello\nconfig:\n  theme: dark\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% a comment\n"
+            + "sequenceDiagram\n\n  A->>B: hi\n  %% a note to self\n\t B->>A: ok \n"
+        #expect(EstimatedSize.ofText(source) == EstimatedSize(width: 320.0, height: 180.0))
+        // A `---` that is not first is a statement, not frontmatter.
+        #expect(EstimatedSize.ofText("flowchart TD\n---\n  A --> B\n") == EstimatedSize(width: 320.0, height: 168.0))
+    }
+
+    @Test func eachPartAfterASemicolonIsAStatement() {
+        #expect(EstimatedSize.ofText("graph TD; A-->B; B-->C;") == EstimatedSize(width: 320.0, height: 168.0))
+        #expect(EstimatedSize.ofText("flowchart TD\n  A-->B; B-->C ;  \n") == EstimatedSize(width: 320.0, height: 168.0))
+        #expect(EstimatedSize.ofText("flowchart TD\n  A-->B;; B-->C; C-->D\n") == EstimatedSize(width: 320.0, height: 188.0))
+    }
+
+    @Test func aLongTextIsReadOnlyInPartAndItsStatementsScaled() {
+        // 16 units of header, then lines of 11: the scan of 8,192 units ends inside line 744.
+        var text = "sequenceDiagram\n"
+        for _ in 0..<2000 { text += "  A->>B: m\n" }
+        let length = text.utf16.count
+        #expect(length == 22016)
+        #expect(EstimatedSize.ofText(text) == EstimatedSize(width: 320.0, height: 112.0 + 34.0 * Double(744 * length / 8192)))
+        // Past 100,000 units the length counts as 100,000: the core rejects the source anyway.
+        for _ in 0..<10000 { text += "  A->>B: m\n" }
+        #expect(EstimatedSize.ofText(text) == EstimatedSize(width: 320.0, height: 112.0 + 34.0 * Double(744 * 100_000 / 8192)))
+        // Not ASCII, in UTF-16 units: 22 of header and comment, then lines of 12 (one Cyrillic letter each
+        // side, an emoji of 2 units). The scan's last unit is the emoji's first, in line 681.
+        var wide = "sequenceDiagram\n%% ab\n"
+        for _ in 0..<2000 { wide += "  А->>Б: \u{1F600}\n" }
+        #expect(wide.utf16.count == 24022)
+        #expect(EstimatedSize.ofText(wide) == EstimatedSize(width: 320.0, height: 112.0 + 34.0 * Double(681 * 24022 / 8192)))
+    }
 }

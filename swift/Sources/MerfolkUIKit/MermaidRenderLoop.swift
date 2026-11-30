@@ -105,18 +105,34 @@ final class MermaidRenderLoop {
     func setSource(_ source: String, isComplete: Bool, contentID: AnyHashable?) -> Bool {
         // A given diagram has no source for this one to continue: anything after it is new content.
         let newContent = givenDiagram != nil || Self.isNewContent(self.source, self.contentID, source, contentID)
-        if newContent {
-            startContent()
-        } else if !pending.isEmpty, source.utf16.elementsEqual(self.source.utf16), isComplete == self.isComplete {
+        if !newContent, !pending.isEmpty, source.utf16.elementsEqual(self.source.utf16), isComplete == self.isComplete {
             // Nothing new: SwiftUI sets the same source on every update. One that failed is not parsed
             // again; one that ran out of time is tried again on the next restart or attach.
             return false
         }
+        if newContent { dropContent() }
         self.contentID = contentID
         self.source = source
         self.isComplete = isComplete
         pending = pending.given(source, isComplete: isComplete)
+        let str = stream
+        // A source seen before is taken from the parse cache here, and its diagram shown if cached.
         submit()
+        // Not parsed yet: the placeholder's height is guessed from the text (no parse, a bounded read),
+        // so a list row has a height on its first frame and a list lays out only the rows that fit. The
+        // parse's estimate replaces it, then the diagram. New content starts from that placeholder, on
+        // this frame: nothing of the old content stays on screen. (Unless the host set other content
+        // from a state change meanwhile, which showed its own.)
+        if request == nil && stream === str {
+            let guess = EstimatedSize.ofText(self.source)
+            var isPlaceholder = false
+            var shown = false
+            if case .placeholder(let estimate) = state {
+                isPlaceholder = true
+                shown = estimate == guess
+            }
+            if !shown && (newContent || isPlaceholder) { show(.placeholder(estimate: guess)) }
+        }
         return newContent
     }
 
@@ -140,17 +156,17 @@ final class MermaidRenderLoop {
 
     /// Nothing to show, as a new view: no source, no content id, no diagram, no render in flight.
     func clear() {
-        startContent()
+        startContent(.zero)
         source = ""
         isComplete = true
         contentID = nil
     }
 
-    /// New content: a new stream, nothing of the old one on screen.
-    private func startContent() {
+    /// New content: a new stream, nothing of the old one on screen; a placeholder with `estimate`.
+    private func startContent(_ estimate: EstimatedSize) {
         dropContent()
-        if case .placeholder(let estimate) = state, estimate == .zero { return }
-        show(.placeholder(estimate: .zero))
+        if case .placeholder(let shown) = state, shown == estimate { return }
+        show(.placeholder(estimate: estimate))
     }
 
     /// Drops the current content: the render in flight, the stream and what is on screen. The host hears of

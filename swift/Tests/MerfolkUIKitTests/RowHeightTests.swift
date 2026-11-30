@@ -192,6 +192,135 @@ struct RowHeightTests {
         window.isHidden = true
     }
 
+    /// `count` chat messages' diagrams, each new to the caches: flowcharts, sequence diagrams, pie charts,
+    /// class and state diagrams of a few statements each, in turn (as Android's `RowHeightTest.history`).
+    func history(_ count: Int) -> [String] {
+        let tag = UUID().uuidString
+        return (0..<count).map { i in
+            let id = "%% \(tag) \(i)\n"
+            switch i % 5 {
+            case 0: return chain(1 + i % 4) + "\n" + id
+            case 1: return "sequenceDiagram\n  Alice->>Bob: Hello \(i)\n  Bob-->>Alice: Hi\n  Alice->>Bob: Bye\n" + id
+            case 2: return "pie title Pets \(i)\n  \"Dogs\" : 386\n  \"Cats\" : 85\n  \"Rats\" : 15\n" + id
+            case 3: return "classDiagram\n  Animal <|-- Duck\n  Animal : +int age\n  Duck : +swim()\n" + id
+            default: return "stateDiagram-v2\n  [*] --> Still\n  Still --> Moving\n  Moving --> [*]\n" + id
+            }
+        }
+    }
+
+    /// A self-sizing list cell with a Mermaid view pinned to its content view.
+    final class DiagramCell: UICollectionViewCell {
+        let diagram = MermaidUIView()
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            diagram.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview(diagram)
+            NSLayoutConstraint.activate([
+                diagram.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+                diagram.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+                diagram.topAnchor.constraint(equalTo: contentView.topAnchor),
+                diagram.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            ])
+        }
+
+        required init?(coder: NSCoder) { nil }
+    }
+
+    /// The rows of a collection view list, counting the cells it asks for.
+    final class Rows: NSObject, UICollectionViewDataSource {
+        let sources: [String]
+        private(set) var asked: Set<Int> = []
+        private(set) var views: [MermaidUIView] = []
+
+        init(_ sources: [String]) { self.sources = sources }
+
+        func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { sources.count }
+
+        func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+            let dequeued = collectionView.dequeueReusableCell(withReuseIdentifier: "diagram", for: indexPath)
+            guard let cell = dequeued as? DiagramCell else { return dequeued }
+            asked.insert(indexPath.item)
+            if !views.contains(where: { $0 === cell.diagram }) { views.append(cell.diagram) }
+            cell.diagram.setSource(sources[indexPath.item], contentID: indexPath.item)
+            return cell
+        }
+    }
+
+    /// A chat opened on 50 messages with diagrams, none seen before: the first layout is done before any
+    /// parse is, so the rows have only their placeholders' heights. With 0-tall placeholders a
+    /// self-sizing list asked for every cell (the API review by use case, section 1.3); with the height
+    /// guessed from the text, only for the cells that fit.
+    @Test func aFreshHistoryAsksACollectionViewForOnlyTheCellsThatFitOnItsFirstFrame() async throws {
+        let rows = Rows(history(50))
+        let layout = UICollectionViewCompositionalLayout.list(using: UICollectionLayoutListConfiguration(appearance: .plain))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let list = UICollectionView(frame: window.bounds, collectionViewLayout: layout)
+        list.register(DiagramCell.self, forCellWithReuseIdentifier: "diagram")
+        list.dataSource = rows
+        window.addSubview(list)
+        window.isHidden = false
+        // The first frame, on this turn of the main queue: no render has come back.
+        list.layoutIfNeeded()
+        let asked = rows.asked.count
+        let started = rows.views.reduce(0) { $0 + $1.renderCount }
+        let heights = list.visibleCells.sorted { $0.frame.minY < $1.frame.minY }.map { Int($0.frame.height) }
+        print("UICollectionView, first frame of 50 messages: \(asked) cells asked for, \(started) renders started, heights \(heights)")
+        #expect(heights.allSatisfy { $0 > 1 }, "every row has a height on the first frame: \(heights)")
+        #expect(asked <= 10, "only the cells that fit: \(asked)")
+        window.isHidden = true
+    }
+
+    /// The same in a SwiftUI `List` of `MermaidView`s: the rows it makes on its first frame.
+    @Test func aFreshHistoryMakesOnlyTheSwiftUIListRowsThatFitOnItsFirstFrame() async throws {
+        let sources = history(50)
+        let controller = UIHostingController(rootView: List(0..<50, id: \.self) { MermaidView(sources[$0], contentID: $0) }.listStyle(.plain))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        controller.view.layoutIfNeeded()
+        let views = findMermaidViews(in: controller.view)
+        let heights = views.map { Int($0.bounds.height) }.sorted()
+        print("SwiftUI List, first frame of 50 messages: \(views.count) rows made, heights \(heights)")
+        #expect(views.count <= 10, "only the rows that fit: \(views.count)")
+        window.isHidden = true
+    }
+
+    /// What the first frame of a row costs the main thread for its placeholder's height, as Android's
+    /// `TextEstimateDeviceTest`: the best of five runs of 200 calls, after a warm-up, printed. The bound is
+    /// loose; the guess reads at most 8,192 code units whatever the source.
+    @Test func theGuessFromTheTextIsCheapOnTheMainThread() {
+        func lines(_ header: String, _ line: String, _ units: Int) -> String {
+            var s = header
+            var i = 0
+            while s.utf16.count < units {
+                s += line.replacingOccurrences(of: "#", with: "\(i)")
+                i += 1
+            }
+            return s
+        }
+        let cases = [
+            ("a chat-sized flowchart (12 statements)", lines("flowchart TD\n", "  n#[Step #] --> n#b[Next #]\n", 360)),
+            ("a sequence diagram at the scan's limit (8,192 units)", lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 8_192)),
+            ("the core's longest source (50,000 units)", lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 50_000)),
+            ("the same, not ASCII (50,000 units)", lines("sequenceDiagram\n", "  Алиса->>Боб: сообщение номер #\n", 50_000)),
+        ]
+        var worst = 0.0
+        for (name, source) in cases {
+            for _ in 0..<200 { _ = EstimatedSize.ofText(source) }
+            var best = Double.greatestFiniteMagnitude
+            for _ in 0..<5 {
+                let start = DispatchTime.now().uptimeNanoseconds
+                for _ in 0..<200 { _ = EstimatedSize.ofText(source) }
+                let each = Double(DispatchTime.now().uptimeNanoseconds - start) / 200 / 1000
+                best = min(best, each)
+            }
+            print("TextEstimate: \(name): \(String(format: "%.1f", best)) µs a call (\(EstimatedSize.ofText(source)))")
+            worst = max(worst, best)
+        }
+        #expect(worst < 2_000, "the guess takes at most 2 ms a call on the main thread (worst \(worst) µs)")
+    }
+
     func isOnScreen(_ view: UIView, in window: UIWindow) -> Bool {
         var next: UIView? = view
         while let v = next {

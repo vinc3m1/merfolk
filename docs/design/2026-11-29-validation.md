@@ -1,0 +1,164 @@
+# Validation: what the phone will do with a source, in one call
+
+- **Date**: 2026-11-29T23:17-08:00
+- **Status**: accepted by the owner (item 4 of the [decision record on the view API's shape before 1.0](../decisions/0010-api-shape-before-1-0.md)); written before the code, Kotlin and Swift in the same commits
+- **Evidence**: section 5 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (what exists, what web Mermaid does, the eight model mistakes)
+
+## The problem
+
+An agent that writes Mermaid, or a server that passes a model's diagram on to a phone, wants to know before it sends it what the phone will do with it, and wants feedback a model can act on. Today it can call `Merfolk(limits).parse(source, ParseMode.STRICT)`, but:
+
+- the decision whether a source draws lives in the view modules (`RenderPipeline.quick` in `MermaidRenderer.kt` and `MermaidRendering.swift`), and some failures only show when laying out (a Gantt chart Mermaid cannot schedule, a Sankey loop, a diagram too large, the work budget);
+- diagnostics have no machine-readable form, no hint and no link to their documentation;
+- some things lenient mode leaves out say nothing (icons), and some model mistakes draw something nobody meant (a closing code fence drawn as a node);
+- there is nothing to run from a shell.
+
+## The API
+
+Both cores get the same call, ported line by line (Kotlin `api/Validation.kt`, Swift `Api/Validation.swift`). Everything below is stable tier except `DrawStep`, which is internal.
+
+| | Kotlin (`com.makeramen.merfolk.core`) | Swift (`MerfolkCore`) |
+|---|---|---|
+| The call | `Merfolk(limits).validate(source): Validation` | `Merfolk(limits:).validate(_ source:) -> Validation` |
+| The Mermaid version merfolk follows | `Merfolk.MERMAID_VERSION` (`"12.2.0"`) | `Merfolk.mermaidVersion` |
+| The result | `class Validation` | `struct Validation` |
+| The phone's verdict | `validation.verdict: Verdict` | `validation.verdict: Verdict` |
+| The values | `Verdict.DRAWS`, `DRAWS_WITH_WARNINGS`, `FAILS` | `.draws`, `.drawsWithWarnings`, `.fails` |
+| Whether the strict parse accepts it | `validation.mermaidAccepts: Boolean` | `validation.mermaidAccepts: Bool` |
+| Mermaid's diagram type id | `validation.mermaidDiagramType: String?` | `validation.mermaidDiagramType: String?` |
+| The diagnostics | `validation.diagnostics: List<ValidationDiagnostic>` | `validation.diagnostics: [ValidationDiagnostic]` |
+| One diagnostic | `code`, `severity`, `message`, `range`, `phase`, `hint: String?` | the same names |
+| The phase | `DiagnosticPhase.PARSE`, `LAYOUT`, `LIMIT` | `.parse`, `.layout`, `.limit` |
+| The source checked | `validation.source` | `validation.source` |
+| The JSON form | `validation.toJson(): String` | `validation.toJson() -> String` |
+| The plain-text form, for a model | `validation.toPromptText(): String` | `validation.toPromptText() -> String` |
+| The views' rule (internal tier) | `@MerfolkInternal enum class DrawStep { PLACEHOLDER, FAIL, LAY_OUT }`, `StreamRequest.drawStep` | `package enum DrawStep { case placeholder, fail, layOut }`, `StreamRequest.drawStep` |
+
+`validate` never throws (Swift: never traps on input), like `parse`. It uses the `Merfolk` instance's limits.
+
+`mermaidDiagramType` is what Mermaid's `detectType` returns for the source, the same id `mermaid.parse` puts in its result: `flowchart-v2` for `graph` and `flowchart`, `sequence`, `stateDiagram`, `classDiagram`, `er`, `pie`, `gantt`, … (the detector table in `DiagramFamily.kt` and `tools/oracle/families.mjs`). It is given for a source Mermaid detects but then rejects, and also for types merfolk does not draw (`info`, `treemap`). It is null when no detector matches (Mermaid's `UnknownDiagramError`) and for a source past `Limits.maxSourceLength`, which is not read.
+
+`MERMAID_VERSION` is written in both cores, and each core's tests check it against `tools/oracle/provenance.json`, the one place the version is pinned; `upgrade.mjs` already lists every line that names the old version when it changes. Generating it would need a build step in SwiftPM, which the package has none of.
+
+## What `validate` runs
+
+1. **The strict parse**, for `mermaidAccepts`: true when it has no error. On the 4,863 sources harvested from Mermaid's repository, strict mode and `mermaid.parse` 12.2.0 disagree on 6, all of them sources merfolk rejects and Mermaid accepts; no recorded source is accepted by strict mode and rejected by Mermaid. So a gate on `mermaidAccepts` never lets through a diagram web Mermaid 12.2.0 rejects, as far as the corpus shows. It also turns away the few things merfolk cannot draw, and sources over merfolk's limits.
+2. **The lenient parse**, as the views run it, charged to a `Control` with the views' default work budget of 50,000,000 units.
+3. **The views' rule** (`StreamRequest.drawStep`) on the lenient parse of the complete source. It is the code that was in `RenderPipeline.quick`, moved into the core, and both views now call it, so the views and `validate` cannot disagree:
+   - `PLACEHOLDER`: a blank source (white space only, as JavaScript's `\s`), or a model with nothing in it and no diagnostic (a header alone). The view shows its empty placeholder.
+   - `FAIL`: a complete source whose parse has an error (not a diagram, a limit), or a model with nothing in it and some diagnostic (every statement skipped). The view shows its failure.
+   - `LAY_OUT`: anything else. The view lays it out.
+4. **The layout**, for `LAY_OUT`: `Merfolk.scene` with the deterministic `TestTextMeasurer`, the `NEO_LITE` theme, the same `Control` (so the parse and the layout share the budget, as in a view's render), the adaptive policy at the 360-point width class readable at 11 points (where most phones fall, and what the views do by default), and no clock (`now` null). No scene is a failure.
+5. **The lints** below, on the lenient model and the source.
+
+The verdict:
+
+| Verdict | When |
+|---|---|
+| `FAILS` | the rule says `PLACEHOLDER` or `FAIL`, or the layout gives no scene |
+| `DRAWS_WITH_WARNINGS` | there is a scene, and some diagnostic is a warning |
+| `DRAWS` | there is a scene, and every diagnostic is information (`MF2008`) or there is none |
+
+`FAILS` means the phone draws nothing: a view shows its failure, or for a blank or header-only source its empty placeholder. A header alone (`flowchart TD`) is accepted by Mermaid, which draws an empty picture; `validate` says `FAILS` with an `MF5002` error, because the phone shows nothing.
+
+Hints never change the verdict. Warnings from the lints do (they say the phone draws something other than what was probably meant).
+
+### The diagnostics, merged
+
+- **Lenient's complete list** comes first, as the views would report it: every problem, in source order.
+- **Strict's error**, when it starts where no lenient diagnostic does, is added as a warning (the phone skips the statement; Mermaid rejects the source). Strict mode stops at its first error, which nearly always has a lenient twin at the same character (an `MF1003` of either; lenient's `MF2005` where strict says `MF1004`); the twin is kept and the strict one dropped. So `mermaidAccepts` false always comes with at least one warning or error in the list.
+- **The layout's diagnostics**: an `MF3006` or `MF3004` with no scene, or a warning with the scene (`MF2521`, `MF2681`). The views drop the second kind today; `validate` keeps it.
+- **The lints' warnings**.
+- **One mistake, one diagnostic.** A lenient diagnostic with the same code and message as the one before it, on the next line, is the same mistake repeated by the recovery and is left out. (The probe of the eight mistakes found no other cascade: lenient mode skips one statement per problem.)
+- Then sorted by where they start (stable, so equal starts keep the order above).
+
+### The phase
+
+| Phase | Which diagnostics |
+|---|---|
+| `LIMIT` | every `MF3xxx`: the source length, node, edge and subgraph limits, the label length, the work budget, cancellation, too large to lay out |
+| `LAYOUT` | the other diagnostics of the layout (`MF2521`, `MF2681`, an internal error there), and `MF2009` (not drawn) |
+| `PARSE` | everything else: the parses' diagnostics and the other lints |
+
+### New codes (conformance/diagnostics.md)
+
+- `MF2009` `NOT_DRAWN` (Swift `notDrawn`), a warning: part of the source merfolk reads and Mermaid draws, but merfolk does not. For now icons and images: a flowchart node's shape data `icon` or `img` (drawn as a box with a cross), a mindmap or kanban node's `::icon(…)` or `icon` (left out), an architecture service or group icon other than Mermaid's five built-in ones (drawn as a square with its name). One per element, over its range. In `MF2xxx` because it is a difference from Mermaid.
+- `MF5xxx` is new: **the lints**, what only `validate` reports, never `parse` or `scene`. They are about a source both Mermaid and merfolk read, which is probably not what its author meant.
+  - `MF5001` `CODE_FENCE` (Swift `codeFence`), a warning: a line that is a Markdown code fence (three or more backticks or tildes, and perhaps a word such as `mermaid`) that the lenient parse took in without a diagnostic: in a flowchart it is a node labelled ```` ``` ````. Over the line.
+  - `MF5002` `NOTHING_TO_DRAW` (Swift `nothingToDraw`), an error: the source has a header and nothing to draw, so the phone shows an empty placeholder. Over the header.
+
+The lints are not in the parse, so the views neither report nor pay for them; moving `MF2009` into the parse, where the views would see it too, is a later choice (it changes about 150 fixtures' expected diagnostics).
+
+## Hints
+
+A hint is one English sentence on a diagnostic, for a model or a person, saying how to fix the source; often with the fixed text. Each diagnostic gets at most one, from the first rule that matches, in this order:
+
+| Mistake | When | Hint |
+|---|---|---|
+| Smart quotes used as label quotes | an error or warning on a line with `“` `”` `‘` or `’` | `Use straight double quotes (") around the label; “ and ” are text to Mermaid, not quotes`, with the line's label fixed when it is `id[“…”]` |
+| A fence or prose before the header | an `MF1001` whose first line is a code fence, or that has a diagram header on a later line | `Remove the Markdown code fence lines (```mermaid and ```); the source starts with the diagram type`, or `Remove the text before line N; the source starts with the diagram type (line N: 'flowchart TD')` |
+| A misspelt diagram type | an `MF1001` whose first word is near a header merfolk draws (an edit distance of at most 2, transpositions counted once, and at most a third of the word; any case; or a prefix of four or more letters: `sequence`, `class`, `state`) | `Did you mean 'flowchart'?` |
+| `end` as an id | an `MF1003` over the text `end` | `'end' is a keyword: write the id as 'End' or 'END', or give the node a label: endNode[end]` |
+| A label with `()[]{}|` not in quotes | an `MF1003` or `MF1004` in a flowchart at one of those characters inside a node's label | `Put the label in double quotes: A["foo (bar)"]`, the line's own node with its label quoted |
+| A flowchart-style pipe label in a sequence message | an `MF1003` or `MF1004` in a sequence diagram on a message line with `|…|` after the arrow | `A sequence message's text goes after a colon: Alice->>Bob: hello (|text| is flowchart syntax)`, from the line itself |
+| `MF2009` | always | `Leave the icon out` (and for an architecture diagram, `or use one of the built-in icons: cloud, database, disk, internet, server`) |
+| `MF5001` | always | `Remove the code fence line` |
+| `MF5002` | always | `Add the diagram's statements after the header, such as 'A --> B'` (each family's own example) |
+
+Hints are English and may be improved; like messages they are the same in both languages, which the fixtures check.
+
+## The JSON form
+
+`toJson()` gives one line of JSON, no white space, keys in this order, so it is byte-identical in both languages (the fixtures compare bytes):
+
+```json
+{"verdict":"fails","mermaidAccepts":false,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","diagnostics":[{"range":{"start":{"line":1,"character":8},"end":{"line":1,"character":9}},"severity":2,"code":"MF1003","codeDescription":{"href":"https://github.com/vinc3m1/merfolk/blob/main/conformance/diagnostics.md#mf1003"},"source":"merfolk","message":"Expected ']', found '('","data":{"phase":"parse","hint":"Put the label in double quotes: A[\"foo (bar)\"]","line":2,"column":9,"endLine":2,"endColumn":10,"offset":21,"endOffset":22}}]}
+```
+
+- `verdict`: `"draws"`, `"drawsWithWarnings"` or `"fails"`. `mermaidAccepts`, `diagramType` (`null` when none), `mermaidVersion`.
+- Each diagnostic is a Language Server Protocol `Diagnostic`: `range` with 0-based `line` and UTF-16 `character` (merfolk's line and column minus one; lines end at `\n`, `\r\n` or `\r`, as in the protocol), `severity` 1 error, 2 warning, 3 information (4, a hint, is not used: hints are a field), `code`, `codeDescription.href` (the code's row in conformance/diagnostics.md on GitHub, which gets an anchor per code), `source` `"merfolk"`, `message`, and `data`: `phase` (`"parse"`, `"layout"`, `"limit"`), `hint` (`null` when none), merfolk's own 1-based `line`, `column`, `endLine`, `endColumn` for display, and the UTF-16 `offset` and `endOffset`.
+- Strings: `"` and `\` escaped, `\b \f \n \r \t`, any other character below U+0020 and U+2028, U+2029 as `\u` with four lower-case hex digits, everything else as UTF-8; a lone surrogate (Kotlin strings can hold one) as U+FFFD, as Swift holds it.
+
+No JSON library: both cores depend on the standard library only, so each has a small writer.
+
+## The plain-text form
+
+`toPromptText()` is for feeding back to a model: deterministic, ending with a line break.
+
+```
+fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF1003 (parse) at line 2, column 9: Expected ']', found '('
+  2 |   A[foo (bar)] --> B
+    |         ^
+  hint: Put the label in double quotes: A["foo (bar)"]
+```
+
+- The first line is the verdict (`draws: the phone draws it`, `draws with warnings: the phone draws it, with the warnings below`, `fails: the phone draws nothing`), then `Mermaid 12.2.0 accepts it` or `rejects it`, then the diagram type in parentheses (`no diagram type detected` when none).
+- Each diagnostic follows a blank line: severity, code, phase, where, message; the source line with its number; a caret under the range (one `^` per UTF-16 unit, on the first line of the range, at least one; tabs in the line are copied into the caret line so the caret lines up); the hint. A diagnostic over `0..0` (the work budget, an internal error, an empty source) has no source line. A line longer than 120 units is shown as a window of 120 around the range's start, with `…` where it is cut.
+
+## The command line: `merfolk check`
+
+```
+merfolk check [--json] [--strict] [file ...]
+```
+
+- Files, or standard input when there is none or the file is `-` (shown as `<stdin>`), read as UTF-8 (a file that is not UTF-8 is an error, the same in both languages).
+- Text: for each input, its name, `: ` and the plain-text form. `--json`: one line per input, the JSON form with a first key `"file"`.
+- `--strict` also fails a source Mermaid 12.2.0 rejects, for a gate in front of web clients as well as phones.
+- Exit codes, the worst over the inputs: 0 every input draws; 1 some input draws with warnings; 2 some input fails (with `--strict`, or Mermaid rejects it); 64 a usage error (`EX_USAGE`); 66 an input that cannot be read (`EX_NOINPUT`, which is not a verdict on the diagram, so it is not 2).
+- Kotlin: the Gradle module `kotlin/merfolk-cli` (package `com.makeramen.merfolk.cli`); `./gradlew :merfolk-cli:cliJar` builds `merfolk-cli/build/libs/merfolk-cli.jar`, self-contained (the core and the Kotlin standard library inside, with merfolk's licences and THIRD_PARTY_NOTICES.md in `META-INF/`), run as `java -jar merfolk-cli.jar check …`. Not published to Maven.
+- Swift: the executable target `MerfolkCLI` in `swift/CLI/`, with no product, like the bench and the fuzzer, so what apps get from the package does not change; `swift run MerfolkCLI check …`, or `swift build -c release --product MerfolkCLI`. It builds on macOS and Linux.
+- Both run the same cases in `conformance/cli/` (arguments, input, expected output and exit code), so they print the same bytes.
+
+## What validation cannot see
+
+- **The views' deadline.** A view stops a render after 2 seconds of work (`MF3012`). That depends on the device; the work budget stands in for it and is deterministic. A diagram that draws here could still time out on a slow phone, though the budget is about 90 times the most any Mermaid corpus diagram uses.
+- **Real fonts.** The test measurer is not the phone's text; a label wraps differently on a device, but that changes the picture, not whether it draws (a label is cut at 2,000 units either way).
+- **The host's settings**: limits other than the `Merfolk` instance's, another work budget, the width (the layout here is at 360 points), the clock (a Gantt chart's today line).
+- **Streaming.** A source still arriving is drawn up to its last complete statement; `validate` judges a complete source.
+- **Mermaid newer than 12.2.0**, which accepts more.
+
+## History
+
+- 2026-11-29T23:17-08:00 — Written, before the code.

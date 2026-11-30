@@ -70,6 +70,22 @@ package struct MermaidZoomLevels: Hashable, Sendable {
         return CGFloat(most < fit ? fit : most)
     }
 
+    /// The levels for a `width` x `height` diagram in `bounds` under `zoom`, with labels of `fontSize`
+    /// points.
+    package init(width: Double, height: Double, in bounds: CGSize, zoom: MermaidZoom, fontSize: Double) {
+        self.init(
+            width: width, height: height, in: bounds, fit: zoom.fit, minimumTextSize: zoom.minTextSize, fontSize: fontSize,
+            maximumZoom: CGFloat(zoom.maxScale)
+        )
+    }
+
+    /// The range a pinch, a double tap or a zoom from code stays in under `gestures`: ``minimum`` to
+    /// ``maximum`` with `.panAndZoom`; otherwise just ``rest``, so nothing zooms. As on Android
+    /// (`DiagramViewport.minZoom` and `maxZoom`).
+    package func range(for gestures: MermaidGestures) -> (minimum: CGFloat, maximum: CGFloat) {
+        gestures == .panAndZoom ? (minimum, maximum) : (rest, rest)
+    }
+
     /// The smallest scale at which `fontSize` text is still `minimumTextSize`, at most 1.
     package static func readableFloor(minimumTextSize: Double, fontSize: Double) -> CGFloat {
         guard fontSize > 0, minimumTextSize > 0 else { return 0 }

@@ -9,9 +9,10 @@ public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
     /// The part of the diagram inside the view, in diagram points.
     public let visibleBounds: MermaidBounds
     /// The smallest ``scale`` a pinch or `MermaidUIView.zoom(to:animated:)` reaches (the initial fit
-    /// when zoom is off).
+    /// unless `MermaidZoom.gestures` is `.panAndZoom`).
     public let minScale: Double
-    /// The largest: `MermaidUIView.maximumScale`, never below the initial fit.
+    /// The largest: `MermaidZoom.maxScale`, never below the initial fit (the initial fit unless the
+    /// gestures zoom).
     public let maxScale: Double
     /// True once a gesture or a call moved the diagram from its initial fit; a reset and a new source clear it.
     public let isTransformed: Bool

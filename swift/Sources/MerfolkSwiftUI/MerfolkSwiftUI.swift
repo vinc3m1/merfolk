@@ -24,15 +24,16 @@ import UIKit
 ///     .onMermaidTap { event in print(event.id) }
 /// ```
 ///
-/// The view takes the proposed width and the diagram's height at the scale it rests at:
-/// `.mermaidFit(.readable)` (the default) scales down to fit the width but never below a readable
-/// text size, and a wider diagram pans sideways inside the view; `.mermaidFit(.width)` always fits
-/// the width. Whatever height SwiftUI proposes, the view is the diagram's height (except with
-/// `.mermaidFit(.contain)`, which fills a finite one), so a `.frame(height:)` does not cap it;
+/// The view takes the proposed width and the diagram's height at the scale it rests at
+/// (`.mermaidZoom(_:)` sets the fit): the readable fit (the default) scales down to fit the width but
+/// never below a readable text size, and a wider diagram pans sideways inside the view; `.width`
+/// always fits the width. Whatever height SwiftUI proposes, the view is the diagram's height (except
+/// with `.contain`, which fills a finite one), so a `.frame(height:)` does not cap it;
 /// `.mermaidMaxHeight(_:)` does, and a taller diagram pans inside.
 /// By default the diagram is laid out for the proposed width (`.mermaidOptions`):
 /// tighter spacing, narrower labels and a left-to-right flowchart turned to run down, only as far as
-/// needed to be readable there. Pinch and double-tap zoom (`.mermaidZoom`), as in ``MermaidUIView``; vertical drags go
+/// needed to be readable there. Pinch and double-tap zoom and pan (`.mermaidZoom(_:)`'s `gestures`
+/// say which), as in ``MermaidUIView``; vertical drags go
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
 /// the core's estimated height in points at the view's width (capped, under `.mermaidMaxHeight`);
 /// `error` when the source fails and there is no earlier diagram to keep, given why (a ``MermaidFailure``).
@@ -63,7 +64,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidTapAction) private var tapAction
     @Environment(\.mermaidStateAction) private var stateAction
     @Environment(\.mermaidTapTolerance) private var tapTolerance
-    @Environment(\.mermaidZoomOptions) private var zoomOptions
+    @Environment(\.mermaidZoom) private var zoom
     @Environment(\.mermaidOptions) private var options
     @Environment(\.mermaidViewportAction) private var viewportAction
     @Environment(\.mermaidMaxHeight) private var maxHeight
@@ -111,7 +112,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             style: resolvedStyle,
             contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
             tapTolerance: tapTolerance,
-            zoom: zoomOptions,
+            zoom: zoom,
             options: options,
             viewportState: viewportState,
             onViewportChange: viewportAction,
@@ -221,24 +222,15 @@ extension View {
         environment(\.mermaidTapTolerance, tolerance)
     }
 
-    /// How Mermaid views inside this view are first scaled (``MermaidUIView/fit``): `.readable`
-    /// (default) keeps labels at least `minimumTextSize` points (11 at the default text size, scaled
-    /// by Dynamic Type) and pans what does not fit; `.width` fits the width; `.contain` (a screen of its
-    /// own) fills the size it is proposed, with the diagram as large as fits, up to 2x.
-    public func mermaidFit(_ fit: MermaidFit, minimumTextSize: CGFloat = 11) -> some View {
-        transformEnvironment(\.mermaidZoomOptions) {
-            $0.fit = fit
-            $0.minimumTextSize = minimumTextSize
-        }
-    }
-
-    /// Pinch and double-tap zoom (and the VoiceOver zoom actions) for Mermaid views inside this view,
-    /// up to `maximumScale` view points per diagram point. Default on, up to 4, as on Android.
-    public func mermaidZoom(_ isEnabled: Bool = true, maximumScale: CGFloat = MermaidUIView.defaultMaximumScale) -> some View {
-        transformEnvironment(\.mermaidZoomOptions) {
-            $0.isEnabled = isEnabled
-            $0.maximumScale = maximumScale
-        }
+    /// How Mermaid views inside this view are first scaled and which touches move them
+    /// (``MermaidUIView/zoom``): `.inline` by default (the readable fit, pan and zoom, double tap on),
+    /// `.fixed` for a picture that never moves, `.viewer` for a screen of its own, or any
+    /// ``MermaidZoom``, such as `MermaidZoom(gestures: .pan)` for a row that pans but never zooms. With
+    /// `.contain` the view fills the size it is proposed, with the diagram as large as fits, up to 2x.
+    /// An inner `.mermaidZoom` replaces an outer one whole: fields it leaves at their defaults do not
+    /// come from the outer one.
+    public func mermaidZoom(_ zoom: MermaidZoom) -> some View {
+        environment(\.mermaidZoom, zoom)
     }
 
     /// What Mermaid views inside this view are laid out for besides their width (``MermaidUIView/options``):
@@ -250,7 +242,7 @@ extension View {
     }
 
     /// Caps Mermaid views inside this view at `height` points; a taller diagram fits or pans inside, as
-    /// in a ``MermaidUIView`` of that height (with `.mermaidFit(.contain)`, it fits). nil (the default)
+    /// in a ``MermaidUIView`` of that height (with the contain fit, it fits). nil (the default)
     /// removes the cap. A `.frame(height:)` does not cap the view: SwiftUI gives a frame's height and a
     /// stack's or list row's share in the same form.
     public func mermaidMaxHeight(_ height: CGFloat?) -> some View {
@@ -265,13 +257,6 @@ extension View {
     }
 }
 
-struct MermaidZoomOptions: Hashable {
-    var fit: MermaidFit = .readable
-    var minimumTextSize: CGFloat = 11
-    var isEnabled = true
-    var maximumScale: CGFloat = MermaidUIView.defaultMaximumScale
-}
-
 struct MermaidViewportAction {
     let action: @MainActor (MermaidViewport) -> Void
 
@@ -280,8 +265,8 @@ struct MermaidViewportAction {
     }
 }
 
-private struct MermaidZoomOptionsKey: EnvironmentKey {
-    static let defaultValue = MermaidZoomOptions()
+private struct MermaidZoomKey: EnvironmentKey {
+    static let defaultValue = MermaidZoom.inline
 }
 
 private struct MermaidOptionsKey: EnvironmentKey {
@@ -352,9 +337,10 @@ extension EnvironmentValues {
         set { self[MermaidTapToleranceKey.self] = newValue }
     }
 
-    var mermaidZoomOptions: MermaidZoomOptions {
-        get { self[MermaidZoomOptionsKey.self] }
-        set { self[MermaidZoomOptionsKey.self] = newValue }
+    /// `.mermaidZoom(_:)`: one value, so an inner modifier replaces an outer one whole.
+    var mermaidZoom: MermaidZoom {
+        get { self[MermaidZoomKey.self] }
+        set { self[MermaidZoomKey.self] = newValue }
     }
 
     var mermaidOptions: MermaidOptions {
@@ -384,7 +370,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let style: MermaidStyle
     let contentSizeCategory: UIContentSizeCategory
     let tapTolerance: CGFloat
-    let zoom: MermaidZoomOptions
+    let zoom: MermaidZoom
     let options: MermaidOptions
     let viewportState: MermaidViewportState?
     let onViewportChange: MermaidViewportAction?
@@ -433,10 +419,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.contentSizeCategoryOverride = contentSizeCategory
         view.style = style
         view.tapTolerance = tapTolerance
-        view.fit = zoom.fit
-        view.minimumTextSize = zoom.minimumTextSize
-        view.isZoomEnabled = zoom.isEnabled
-        view.maximumScale = zoom.maximumScale
+        view.zoom = zoom
         view.options = options
         if let onViewportChange {
             // MermaidUIView reports on the next turn of the run loop, never inside this update.
@@ -569,7 +552,7 @@ public final class MermaidViewportState: ObservableObject {
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre of
     /// the view. Before the diagram is on screen, applied (without animation) once it is. Nothing
-    /// happens with zoom off (`.mermaidZoom(false)`), or for NaN.
+    /// happens unless the gestures zoom (`.mermaidZoom(_:)`, `.panAndZoom`), or for NaN.
     public func zoom(to scale: CGFloat, animated: Bool = false) {
         guard !scale.isNaN else { return }
         guard let view else {

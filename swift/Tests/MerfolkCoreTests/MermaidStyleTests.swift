@@ -98,15 +98,48 @@ struct MermaidStyleTests {
 
     @Test func theZoomPresetsAreAndroids() {
         #expect(MermaidZoom.inline == MermaidZoom())
-        #expect(MermaidZoom() == MermaidZoom(fit: .readable, minTextSize: 11, maxScale: 4, isEnabled: true))
-        #expect(MermaidZoom.fixed == MermaidZoom(fit: .width, isEnabled: false))
+        #expect(MermaidZoom() == MermaidZoom(fit: .readable, minTextSize: 11, gestures: .panAndZoom, doubleTap: true, maxScale: 4))
+        #expect(MermaidZoom.fixed == MermaidZoom(fit: .width, gestures: .none, doubleTap: false))
         #expect(MermaidZoom.viewer == MermaidZoom(fit: .contain))
+        #expect(MermaidZoom.viewer.gestures == .panAndZoom && MermaidZoom.viewer.doubleTap)
         #expect(MermaidZoom.defaultMinTextSize == 11)
         #expect(MermaidZoom.defaultMaxScale == 4)
         #expect(MermaidZoom.containMaxScale == 2)
         var zoom = MermaidZoom.viewer
         zoom.maxScale = 3
         #expect(zoom != .viewer && zoom.fit == .contain)
+        zoom = .inline
+        zoom.gestures = .pan
+        #expect(zoom != .inline)
+        zoom.gestures = .panAndZoom
+        zoom.doubleTap = false
+        #expect(zoom != .inline)
+    }
+
+    @Test func theGesturesAndWhatEachLetsTheViewsDo() {
+        #expect([MermaidGestures.none, .pan, .panAndZoom].map(\.id) == ["none", "pan", "panAndZoom"])
+        #expect(MermaidGestures.pan.description == "pan")
+        let inline = MermaidZoom.inline
+        var pan = inline
+        pan.gestures = .pan
+        var none = inline
+        none.gestures = .none
+        // Narrower gestures or a new fit return to the initial fit; wider ones and other fields do not.
+        #expect(pan.returnsToFit(from: inline))
+        #expect(none.returnsToFit(from: pan))
+        #expect(!inline.returnsToFit(from: none))
+        #expect(!pan.returnsToFit(from: none))
+        var width = inline
+        width.fit = .width
+        #expect(width.returnsToFit(from: inline))
+        var other = inline
+        other.doubleTap = false
+        other.maxScale = 2
+        #expect(!other.returnsToFit(from: inline))
+        #expect(inline.pans && inline.zooms && inline.doubleTapZooms)
+        #expect(!other.doubleTapZooms)
+        #expect(pan.pans && !pan.zooms && !pan.doubleTapZooms)
+        #expect(!MermaidZoom.fixed.pans && !MermaidZoom.fixed.zooms && !MermaidZoom.fixed.doubleTapZooms)
     }
 
     @Test func optionsHoldTheClockAsPlainValues() {

@@ -77,16 +77,11 @@ struct ViewGoldenTests {
 
     /// A small diagram under `MermaidZoom.viewer` in a phone-sized view (390 x 844, light): the contain
     /// fit draws it at twice its natural size, centred. The same source and size as merfolk-android's
-    /// ViewerGoldenTest.kt; each platform has its own golden. Until the views take a `MermaidZoom`, the
-    /// preset's fields are set one by one.
+    /// ViewerGoldenTest.kt; each platform has its own golden.
     @Test func aSmallDiagramFillsAPhoneScreenAtTwiceItsSize() async throws {
         try GoldenGate.requireMatchingRuntime()
-        let zoom = MermaidZoom.viewer
         let view = MermaidUIView()
-        view.fit = zoom.fit
-        view.minimumTextSize = zoom.minTextSize
-        view.maximumScale = zoom.maxScale
-        view.isZoomEnabled = zoom.isEnabled
+        view.zoom = .viewer
         view.setSource("flowchart TD\n  A[Start] -->|then| B[Ship it]\n")
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.overrideUserInterfaceStyle = .light

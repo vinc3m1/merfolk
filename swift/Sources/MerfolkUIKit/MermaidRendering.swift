@@ -133,7 +133,7 @@ package struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible 
     package static let asAuthored = MermaidLayoutTarget(.unbounded, false, 0.0)
 
     /// For a view `width` points wide (infinite when it can grow sideways), laid out per
-    /// `adaptation`, readable when body text is at least `minimumTextSize` (``MermaidUIView/minimumTextSize``).
+    /// `adaptation`, readable when body text is at least `minimumTextSize` (``MermaidZoom/minTextSize``).
     /// ``asAuthored`` when nothing could adapt: the adaptation is off, the width unbounded, or any
     /// text size is readable. A transcript is laid out for the width class, or for a phone's width when
     /// the width is unbounded.

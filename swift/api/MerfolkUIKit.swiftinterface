@@ -77,11 +77,7 @@ extension MerfolkCore::MermaidDiagram {
   }
   @_Concurrency::MainActor final public var onStateChange: ((MerfolkCore::MermaidState) -> Swift::Void)?
   @_Concurrency::MainActor final public var tapTolerance: CoreFoundation::CGFloat
-  @_Concurrency::MainActor final public var fit: MerfolkCore::MermaidFit {
-    get
-    set
-  }
-  @_Concurrency::MainActor final public var minimumTextSize: CoreFoundation::CGFloat {
+  @_Concurrency::MainActor final public var zoom: MerfolkCore::MermaidZoom {
     get
     set
   }
@@ -89,16 +85,7 @@ extension MerfolkCore::MermaidDiagram {
     get
     set
   }
-  @_Concurrency::MainActor final public var isZoomEnabled: Swift::Bool {
-    get
-    set
-  }
-  @_Concurrency::MainActor final public var maximumScale: CoreFoundation::CGFloat {
-    get
-    set
-  }
   @_Concurrency::MainActor final public var onViewportChange: ((MerfolkCore::MermaidViewport) -> Swift::Void)?
-  nonisolated public static let defaultMaximumScale: CoreFoundation::CGFloat
   @_Concurrency::MainActor final public var viewport: MerfolkCore::MermaidViewport? {
     get
   }

@@ -504,5 +504,107 @@ struct MermaidUIViewTests {
         for sub in view.subviews { if let m = findMermaidView(in: sub) { return m } }
         return nil
     }
+
+    // The gesture value (view API design, section 2.5).
+
+    /// A wide diagram, as authored, in a window, ready, under `zoom`.
+    func wideView(_ zoom: MermaidZoom, _ tag: String) async throws -> (MermaidUIView, UIWindow) {
+        let view = MermaidUIView()
+        view.options.adaptation = .asAuthored
+        view.zoom = zoom
+        view.setSource(ZoomViewTests.wide + "\n%% gestures \(tag) \(UUID().uuidString)")
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        return (view, window)
+    }
+
+    @Test func withNoGesturesTheScrollViewNeitherScrollsNorPinches() async throws {
+        // From the start: nothing moves, so every drag goes to the enclosing list.
+        let (fixed, w1) = try await wideView(MermaidZoom(gestures: .none), "none")
+        defer { w1.isHidden = true }
+        #expect(!fixed.scrollView.isScrollEnabled)
+        #expect(fixed.scrollView.pinchGestureRecognizer?.isEnabled != true)
+        #expect(!fixed.tapRecognizers.doubleTap.isEnabled)
+        // From pan and zoom: the pinch recognizer the zoom range made is turned off, not just given
+        // equal bounds, so it cannot claim a two-finger touch.
+        let (view, w2) = try await wideView(.inline, "inline")
+        defer { w2.isHidden = true }
+        let pinch = try #require(view.scrollView.pinchGestureRecognizer)
+        #expect(pinch.isEnabled && view.scrollView.isScrollEnabled)
+        view.zoom.gestures = .none
+        #expect(!view.scrollView.isScrollEnabled)
+        #expect(view.scrollView.pinchGestureRecognizer.map { !$0.isEnabled } ?? true)
+        #expect(!pinch.isEnabled)
+        // A new layout keeps them off.
+        view.setNeedsLayout()
+        w2.layoutIfNeeded()
+        #expect(!view.scrollView.isScrollEnabled && !pinch.isEnabled)
+        // Pan only: it scrolls, and still does not pinch.
+        view.zoom.gestures = .pan
+        #expect(view.scrollView.isScrollEnabled && !pinch.isEnabled)
+        #expect(view.scrollView.pinchGestureRecognizer.map { !$0.isEnabled } ?? true)
+        // Pan and zoom again: the scroll view's pinch recognizer (UIKit may make a new one once the
+        // zoom bounds differ again) is on.
+        view.zoom = .inline
+        #expect(view.scrollView.isScrollEnabled)
+        #expect(view.scrollView.pinchGestureRecognizer?.isEnabled == true)
+    }
+
+    @Test func withDoubleTapOffTheTapDoesNotWaitForTheDoubleTap() async throws {
+        let (view, window) = try await wideView(.inline, "double tap")
+        defer { window.isHidden = true }
+        let (tap, doubleTap) = view.tapRecognizers
+        let delegate = try #require(tap.delegate)
+        #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: doubleTap) == true, "double tap on: the tap waits")
+        #expect(doubleTap.isEnabled)
+        view.zoom.doubleTap = false
+        #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: doubleTap) == false, "off: the tap fires at once")
+        #expect(!doubleTap.isEnabled)
+        #expect(delegate.gestureRecognizerShouldBegin?(doubleTap) == false)
+        // Pan only has no double tap either, whatever `doubleTap` says.
+        view.zoom = MermaidZoom(gestures: .pan)
+        #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: doubleTap) == false)
+        #expect(!doubleTap.isEnabled)
+        // A double tap off is no narrowing: a zoom stays.
+        view.zoom = .inline
+        view.zoom(to: 2, animated: false)
+        view.zoom.doubleTap = false
+        #expect(view.isTransformed && abs(view.scale - 2) < 0.001)
+    }
+
+    @Test func anInnerMermaidZoomReplacesAnOuterOneWhole() async throws {
+        // The outer modifier sets a fit and a largest zoom; the inner one sets only the gestures, so
+        // the fit and the largest zoom are the inner value's defaults, not the outer one's.
+        var outer = MermaidZoom(fit: .width, maxScale: 2)
+        outer.doubleTap = false
+        let root = VStack {
+            MermaidView(TestSupport.samples[0].source + "\n%% inner zoom")
+                .mermaidZoom(MermaidZoom(gestures: .pan))
+            MermaidView(TestSupport.samples[0].source + "\n%% outer zoom")
+        }
+        .mermaidZoom(outer)
+        .frame(width: 390)
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var views: [MermaidUIView] = []
+        #expect(await waitUntil {
+            controller.view.layoutIfNeeded()
+            views = findMermaidViews(in: controller.view)
+            return views.count == 2
+        })
+        let inner = try #require(views.first { $0.source.hasSuffix("inner zoom") })
+        let other = try #require(views.first { $0.source.hasSuffix("outer zoom") })
+        #expect(inner.zoom == MermaidZoom(gestures: .pan), "the inner value, whole: \(inner.zoom)")
+        #expect(other.zoom == outer)
+    }
+
+    func findMermaidViews(in view: UIView) -> [MermaidUIView] {
+        if let m = view as? MermaidUIView { return [m] }
+        return view.subviews.flatMap { findMermaidViews(in: $0) }
+    }
 }
 #endif

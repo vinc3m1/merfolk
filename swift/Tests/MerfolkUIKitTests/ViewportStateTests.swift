@@ -100,10 +100,17 @@ struct ViewportStateTests {
         #expect(close(view.scale, Self.floor))
         #expect(!view.isTransformed)
         #expect(view.viewportSnapshot == nil)
-        // Zoom off: a snapshot does nothing.
-        view.isZoomEnabled = false
+        // No gestures, so no touch moves it: a snapshot does nothing.
+        view.zoom.gestures = .none
         view.restoreViewport(MermaidViewportSnapshot(scale: 2, centerX: 0, centerY: 0))
         #expect(close(view.scale, Self.floor))
+        #expect(!view.isTransformed)
+        // Pan only: the centre comes back, at the rest scale.
+        view.zoom.gestures = .pan
+        view.restoreViewport(MermaidViewportSnapshot(scale: 2, centerX: 1000, centerY: 0))
+        #expect(close(view.scale, Self.floor))
+        #expect(view.isTransformed)
+        #expect((view.viewport?.visibleBounds.left ?? 0) > 0)
         #expect(view.renderCount == renders, "no re-layout")
         window.isHidden = true
     }

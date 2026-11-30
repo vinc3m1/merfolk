@@ -220,7 +220,7 @@ struct MaxHeightTests {
     /// height (a `ScrollView`) it is capped as the other fits are; either way the diagram fits whole.
     @Test(arguments: ["frame", "scroll"])
     func theContainFitFillsOnlyUpToTheCap(_ container: String) async throws {
-        let diagram = MermaidView(chain(8, "contain \(container)")).mermaidFit(.contain)
+        let diagram = MermaidView(chain(8, "contain \(container)")).mermaidZoom(.viewer)
         let root: AnyView =
             container == "scroll"
             ? AnyView(ScrollView { diagram.mermaidMaxHeight(200) })

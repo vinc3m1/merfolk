@@ -44,7 +44,7 @@ struct MermaidValuesTests {
         let strings: MerfolkCore.MermaidStrings = MermaidConfiguration.strings
         #expect(style.colorScheme == .dark)
         #expect(options.adaptation == .asAuthored)
-        #expect(fit == MermaidUIView().fit)
+        #expect(fit == MermaidUIView().zoom.fit)
         #expect(bounds.right == 4)
         #expect(strings.zoomIn == "Zoom in")
     }

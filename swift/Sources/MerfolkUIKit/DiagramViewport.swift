@@ -144,6 +144,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// the initial fit; after it, the zoom (clamped to the new range) and the scroll position (clamped).
     func update() {
         scrollView.frame = owner.bounds
+        applyGestures()
         let bounds = owner.bounds.size
         guard let d = owner.diagram, d.width > 0, d.height > 0 else {
             // Nothing to show. With no zoomed view the scroll view has no zoom to keep, so the zoomed
@@ -170,15 +171,12 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             levels = nil
             return
         }
-        let zoomEnabled = owner.isZoomEnabled
-        let lv = MermaidZoomLevels(
-            width: d.width, height: d.height, in: bounds, fit: owner.fit, minimumTextSize: Double(owner.minimumTextSize),
-            fontSize: owner.style.fontSize, maximumZoom: owner.maximumScale
-        )
-        let minZ = zoomEnabled ? lv.minimum : lv.rest
-        let maxZ = zoomEnabled ? lv.maximum : lv.rest
+        let zoom = owner.zoom
+        let lv = MermaidZoomLevels(width: d.width, height: d.height, in: bounds, zoom: zoom, fontSize: owner.style.fontSize)
+        // Without zoom gestures the range is just the rest scale, so nothing zooms.
+        let (minZ, maxZ) = lv.range(for: zoom.gestures)
         let current = scrollView.zoomScale
-        let target = isUserTransformed && zoomEnabled ? min(max(current, minZ), maxZ) : lv.rest
+        let target = isUserTransformed && zoom.zooms ? min(max(current, minZ), maxZ) : lv.rest
         let size = d.size
         let isNew = shown !== d
         let firstShow = shown == nil
@@ -201,13 +199,30 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         centre()
         scrollView.contentOffset = isUserTransformed ? clamped(scrollView.contentOffset) : initialOffset
         configuring = false
-        if let r = restored, zoomEnabled { place(r) }
+        // The zoom range may have made the scroll view's pinch recognizer: set it for the gestures.
+        applyGestures()
+        if let r = restored, zoom.pans { place(r) }
         applyPending()
         updateBacking()
         if firstShow && owner.window != nil && (scrollView.canScrollHorizontally || scrollView.canScrollVertically) {
             scrollView.flashScrollIndicators()
         }
         settle()
+    }
+
+    /// The recognizers for the owner's gestures (``MermaidZoom/gestures``, ``MermaidZoom/doubleTap``):
+    /// - Pan unless `.none`. With scrolling off the scroll view's pan never begins, so a drag goes to
+    ///   the enclosing list; VoiceOver's scrolling and focus still move the content offset.
+    /// - Pinch only with `.panAndZoom`. Equal zoom bounds stop the zoom, but the recognizer could still
+    ///   begin and claim a two-finger touch, so it is turned off as well. The scroll view makes it
+    ///   only once its zoom bounds differ, so this runs again after every change of them.
+    /// - Double tap only when it zooms; otherwise the single tap does not wait for it (see
+    ///   ``gestureRecognizer(_:shouldRequireFailureOf:)``).
+    private func applyGestures() {
+        let zoom = owner.zoom
+        if scrollView.isScrollEnabled != zoom.pans { scrollView.isScrollEnabled = zoom.pans }
+        if let pinch = scrollView.pinchGestureRecognizer, pinch.isEnabled != zoom.zooms { pinch.isEnabled = zoom.zooms }
+        if doubleTap.isEnabled != zoom.doubleTapZooms { doubleTap.isEnabled = zoom.doubleTapZooms }
     }
 
     /// Centres the zoomed view on each axis where it is smaller than the view.
@@ -321,12 +336,13 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         case restore(MermaidViewportSnapshot)
     }
 
-    /// Applies ``pending`` now that the views are set up. With zoom off the initial fit is fixed, so it
-    /// is dropped. As on Android, a snapshot that lands on the initial fit leaves the view untransformed.
+    /// Applies ``pending`` now that the views are set up. With gestures `.none` no touch moves the
+    /// diagram, so it is dropped; without zoom the scale is clamped to the rest scale. As on Android, a
+    /// snapshot that lands on the initial fit leaves the view untransformed.
     private func applyPending() {
         guard let p = pending, levels != nil else { return }
         pending = nil
-        guard owner.isZoomEnabled else { return }
+        guard owner.zoom.pans else { return }
         switch p {
         case .zoom(let scale):
             setZoom(scale, animated: false)
@@ -384,9 +400,10 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     var viewport: MermaidViewport? {
         guard let d = shown, let lv = levels else { return nil }
         let visible = owner.convert(owner.bounds, to: contentView).intersection(CGRect(origin: .zero, size: d.size))
+        let range = lv.range(for: owner.zoom.gestures)
         return MermaidViewport(
-            scale: Double(scrollView.zoomScale), visibleBounds: MermaidBounds(visible.isNull ? .zero : visible), minScale: Double(lv.minimum),
-            maxScale: Double(lv.maximum), restScale: Double(lv.rest), isTransformed: isUserTransformed
+            scale: Double(scrollView.zoomScale), visibleBounds: MermaidBounds(visible.isNull ? .zero : visible), minScale: Double(range.minimum),
+            maxScale: Double(range.maximum), restScale: Double(lv.rest), isTransformed: isUserTransformed
         )
     }
 
@@ -497,7 +514,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// Fit, readable, zoomed, then back to fit; the tapped point stays under the finger.
     @objc private func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
         guard liveOwner != nil else { return }
-        guard recognizer.state == .ended, owner.isZoomEnabled, let lv = levels else { return }
+        guard recognizer.state == .ended, owner.zoom.doubleTapZooms, let lv = levels else { return }
         let next = lv.nextStop(after: scrollView.zoomScale)
         userMoved()
         let at = recognizer.location(in: owner)
@@ -507,12 +524,12 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
         guard liveOwner != nil else { return false }
         // A single tap waits for a possible second one only when double-tap zooms, as in Photos.
-        return recognizer === tap && other === doubleTap && owner.isZoomEnabled
+        return recognizer === tap && other === doubleTap && owner.zoom.doubleTapZooms
     }
 
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
         guard liveOwner != nil else { return false }
-        if recognizer === doubleTap { return owner.isZoomEnabled && levels != nil }
+        if recognizer === doubleTap { return owner.zoom.doubleTapZooms && levels != nil }
         return true
     }
 

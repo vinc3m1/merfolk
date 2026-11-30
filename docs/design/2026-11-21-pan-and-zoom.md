@@ -8,18 +8,26 @@
 - **Revised**: 2026-11-30T00:03-08:00 (Android View: content that changes or goes while a finger is down ends that gesture, so a stretched edge springs back and the next diagram does not jump; the rule is "New content under a finger" in the Android README's Gestures. The iOS views are unchanged: their gestures are UIKit's and SwiftUI's own)
 - **Revised**: 2026-11-30T01:00-08:00 (the values a view gives back have Android's names and live in `MerfolkCore`: `MermaidViewport`'s `visibleRect`, `minimumScale` and `maximumScale` are `visibleBounds`, `minScale` and `maxScale`, `Double`s; `MermaidViewportSnapshot`'s `center` is `centerX` and `centerY`, and its `Codable` keys are `scale`, `centerX`, `centerY`; see the view API design)
 - **Revised**: 2026-11-30T04:06-08:00 (the snapshot API is no longer provisional: Android's `MermaidView` and Compose state take and give the same snapshot, with the same rules; see step 5 of the view API design)
+- **Revised**: 2026-11-30T04:15-08:00 (one gesture value: `MermaidUIView.fit`, `minimumTextSize`, `isZoomEnabled` and `maximumScale` are `MermaidUIView.zoom`, a `MermaidZoom`, and SwiftUI's two modifiers are `.mermaidZoom(_:)`; new `gestures` (`.pan` keeps the pan with no zoom, `.none` turns scrolling off) and `doubleTap`; see the view API design, section 2)
 - **Builds on**: [native architecture](2026-11-16-native-architecture.md), section 8 (host view API, "Sizing") and section 9 (zoom is a view transform, never a re-layout)
 
 **The rules are in one place:** the "Pan and zoom" section of [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.
 
 ## Names on iOS
 
-| Android (`MermaidZoom`) | iOS (`MermaidUIView`) | SwiftUI | Default |
-|---|---|---|---|
-| `fit` | `fit: MermaidFit` (`.readable`, `.width`) | `.mermaidFit(_:minimumTextSize:)` | readable |
-| `minTextSize` (sp) | `minimumTextSize` (pt) | same modifier | 11 |
-| `maxZoom` | `maximumZoom` | `.mermaidZoom(_:maximumScale:)` | 4 |
-| `gestures` | `isZoomEnabled` | `.mermaidZoom(false)` | on |
+Both platforms take one `MermaidZoom` (in merfolk-core and `MerfolkCore`): `MermaidView.zoom` and Compose's `zoom` on Android, `MermaidUIView.zoom` and SwiftUI's `.mermaidZoom(_:)` on iOS, where an inner modifier replaces an outer one whole.
+
+| Field (Android) | iOS (`MermaidUIView.zoom`, `.mermaidZoom(_:)`) | Default |
+|---|---|---|
+| `fit` (`READABLE`, `WIDTH`, `CONTAIN`) | `fit` (`.readable`, `.width`, `.contain`) | readable |
+| `minTextSize` (sp) | `minTextSize` (pt) | 11 |
+| `gestures` (`PAN_AND_ZOOM`, `PAN`, `NONE`) | `gestures` (`.panAndZoom`, `.pan`, `.none`) | pan and zoom |
+| `doubleTap` | `doubleTap` | on |
+| `maxScale` | `maxScale` | 4 |
+
+Before the gesture value, iOS had `MermaidUIView.fit`, `minimumTextSize`, `isZoomEnabled` (now `zoom.gestures = .pan`) and `maximumScale` (`MermaidUIView.defaultMaximumScale` is `MermaidZoom.defaultMaxScale`), and SwiftUI `.mermaidFit(_:minimumTextSize:)` and `.mermaidZoom(_:maximumScale:)`.
+
+How iOS builds the gestures: `.pan` and `.none` give the scroll view equal zoom bounds (the rest scale) and turn its pinch recognizer off, since equal bounds alone could leave it able to claim a two-finger touch; `.none` also turns `isScrollEnabled` off, which sends every drag to the enclosing list, while VoiceOver's scrolling and focus still move the content offset. With no double-tap zoom the double-tap recognizer is off and the single tap no longer requires it to fail, so taps fire at once.
 
 What the views give back has the same names on both platforms (`MermaidViewport` and `MermaidViewportSnapshot` in `MerfolkCore`, merfolk-core on Android):
 
@@ -53,7 +61,7 @@ Button("Reset zoom") { viewport.resetZoom(animated: true) }.disabled(!viewport.i
 - **Opening position.** The initial fit centres on the first node in reading order, clamped, so a right-to-left chart opens at its right edge. This does not depend on the system language.
 - `scrollsToTop` is off, so a status-bar tap still scrolls the enclosing list.
 - **Drawing.** The zoomed view is drawn at the zoom scale times the screen scale once a gesture ends, within a budget of 2048 x 2048 pixels (16 MB). Past that it is drawn coarser, and a second view draws just the visible part at full resolution once the view settles. During a pinch the existing bitmap is stretched until the gesture ends.
-- **Accessibility.** One element per diagram element. Its frame is worked out when asked, so it follows zoom and scroll. VoiceOver focus on an element off screen scrolls it into view. A three-finger swipe pans by 80% of the view and returns false at the edge so the list scrolls. Every element has the **Zoom in** and **Zoom out** actions (VoiceOver rotor, "Actions"), by 1.5 about the centre; the focused element is then scrolled back into view.
+- **Accessibility.** One element per diagram element. Its frame is worked out when asked, so it follows zoom and scroll. VoiceOver focus on an element off screen scrolls it into view. A three-finger swipe pans by 80% of the view and returns false at the edge so the list scrolls; both pan whatever the gestures. With `.panAndZoom`, every element has the **Zoom in** and **Zoom out** actions (VoiceOver rotor, "Actions"), by 1.5 about the centre; the focused element is then scrolled back into view.
 
 ## Where iOS differs on purpose
 

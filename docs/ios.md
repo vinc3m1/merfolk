@@ -34,7 +34,7 @@ import MerfolkSwiftUI
 MermaidView("flowchart LR\n  A --> B")
 ```
 
-`MermaidView` takes the diagram's height for the width it is offered, so put it in a `VStack`, `List` or `ScrollView` and give it the width. To keep a tall diagram to a height, write `.mermaidMaxHeight(200)`: the view is at most 200 points tall, and the diagram pans inside it. A plain `.frame(height: 200)` does not cap the view, and a tall diagram draws past the frame: SwiftUI gives a frame's height and a stack's or list row's share in the same form, so the view cannot tell them apart, and a list row needs the diagram's whole height (`.mermaidFit(.contain)`, below, is the exception: it fills the frame). The modifiers apply to every `MermaidView` inside them, like other SwiftUI environment values:
+`MermaidView` takes the diagram's height for the width it is offered, so put it in a `VStack`, `List` or `ScrollView` and give it the width. To keep a tall diagram to a height, write `.mermaidMaxHeight(200)`: the view is at most 200 points tall, and the diagram pans inside it. A plain `.frame(height: 200)` does not cap the view, and a tall diagram draws past the frame: SwiftUI gives a frame's height and a stack's or list row's share in the same form, so the view cannot tell them apart, and a list row needs the diagram's whole height (the contain fit, `.mermaidZoom(.viewer)` below, is the exception: it fills the frame). The modifiers apply to every `MermaidView` inside them, like other SwiftUI environment values:
 
 ```swift
 struct ReplyDiagram: View {
@@ -52,8 +52,7 @@ struct ReplyDiagram: View {
                 .foregroundStyle(.secondary)
         }
         .mermaidStyle(MermaidStyle(fontSize: 15))
-        .mermaidFit(.readable, minimumTextSize: 12)
-        .mermaidZoom(true, maximumScale: 3)
+        .mermaidZoom(MermaidZoom(minTextSize: 12, maxScale: 3))
         .mermaidOptions(MermaidOptions(adaptation: .adaptive))
         .onMermaidStateChange { state in
             if case .ready(let diagram) = state, diagram.isPartial == false {
@@ -67,15 +66,24 @@ struct ReplyDiagram: View {
 | Modifier | Default | |
 |---|---|---|
 | `mermaidStyle(_:)` | neo-lite, following the system's light or dark | colours, font, size, background (README, "Theming") |
-| `mermaidFit(_:minimumTextSize:)` | `.readable`, 11 pt | `.width` fits the whole diagram to the width however small; `.readable` stops at the minimum text size and pans the rest; `.contain`, for a diagram on a screen of its own, fills a finite proposed size (a full-screen cover, `.frame(width:height:)`) with the diagram as large as fits, up to 2x and `maximumScale`, and in a list or `ScrollView` takes the height of the diagram contained in the width |
-| `mermaidZoom(_:maximumScale:)` | on, 4x | pinch, double tap, pan; off for thumbnails |
+| `mermaidZoom(_:)` | `.inline` | one `MermaidZoom`: the fit, the readable text size, which gestures move the diagram, the double tap and the largest zoom (below); an inner `.mermaidZoom` replaces an outer one whole |
 | `mermaidMaxHeight(_:)` | nil, no cap | the most the view's height may be; a taller diagram pans inside (with `.contain`, it fits whole) |
 | `mermaidOptions(_:)` | `MermaidOptions()` | `adaptation`: `.adaptive`; `.asAuthored` lays the diagram out as written, `.transcript` lists a sequence diagram's messages. `now`: the time for a Gantt chart's today line, in milliseconds since 1970 (`MermaidOptions(now: Date())` takes a `Date`), nil for none; merfolk never reads the clock. `timeZoneID`: the IANA zone it is read in, nil for the device's when the view renders; an unknown id is UTC |
 | `onMermaidTap(_:)` | | a tapped element (id, kind, role, label, and a `click` link or callback as data), the tap's `x` and `y` and the element's `viewBounds` in the view (`location` and `viewFrame` as `CGPoint` and `CGRect`) |
 | `onMermaidStateChange(_:)` | | placeholder, ready, or failed with diagnostics and the last good diagram |
 | `onMermaidViewportChange(_:)` | | where the diagram settled after a pan or zoom |
 
-`MermaidZoom` holds these as one value, as on Android, with presets: `.inline` (the default), `.fixed` (fit width, no gestures) and `.viewer` (the contain fit, everything else at its default, for a full-screen viewer). The views take one `MermaidZoom` in a later version; until then `.viewer` is `.mermaidFit(.contain)` (UIKit: `view.fit = .contain`).
+`MermaidZoom` is the same value as on Android, with presets: `.inline` (the default: the readable fit, pan and zoom, double tap on), `.fixed` (fit width, no gestures, no double tap: a picture, and the list always scrolls) and `.viewer` (the contain fit with pan and zoom, for a full-screen viewer). Its fields:
+
+| Field | Default | |
+|---|---|---|
+| `fit` | `.readable` | `.width` fits the whole diagram to the width however small; `.readable` stops at `minTextSize` and pans the rest; `.contain`, for a diagram on a screen of its own, fills a finite proposed size (a full-screen cover, `.frame(width:height:)`) with the diagram as large as fits, up to 2x and `maxScale`, and in a list or `ScrollView` takes the height of the diagram contained in the width |
+| `minTextSize` | 11 pt | the smallest label size the readable fit rests at, scaled by Dynamic Type with the labels |
+| `gestures` | `.panAndZoom` | `.panAndZoom`: pinch, double tap, pan and the VoiceOver zoom actions. `.pan`: a diagram larger than the view pans, and nothing zooms (a list row that should not zoom but must not cut a wide chart off). `.none`: no touch moves the diagram, and every drag goes to the list |
+| `doubleTap` | true | with `.panAndZoom`, a double tap zooms and a single tap waits for it to fail; false (or other gestures), and taps fire at once |
+| `maxScale` | 4 | the largest pinch, double-tap or code zoom, relative to the natural size |
+
+Whatever the gestures, VoiceOver's three-finger scroll and its focus pan a diagram larger than the view. A new fit, or narrower gestures (`.panAndZoom` to `.pan` or `.none`, `.pan` to `.none`), returns to the initial fit. Write `.mermaidZoom(.fixed)` for a thumbnail, `.mermaidZoom(MermaidZoom(gestures: .pan))` for a row that pans but never zooms, and `.mermaidZoom(.viewer)` for a full-screen cover.
 
 Zoom from code, and the zoom kept across launches through the `Codable` `snapshot`:
 
@@ -166,7 +174,7 @@ final class DiagramCell: UITableViewCell {
 
 SwiftUI's `MermaidView` in UIKit cells: `UIHostingConfiguration` (iOS 16) sizes the cell by itself. With a `UIHostingController` in the cell instead (`sizingOptions = .intrinsicContentSize`, its view pinned to the content view), call `host.view.invalidateIntrinsicContentSize()` each time you set `rootView`. The hosting view tells Auto Layout of the new size only at its next layout, after the table has measured the cell, so a reused cell is otherwise measured at the height of the row it showed last and sized again once on screen, moving the rows below it.
 
-The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumScale`, `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
+The properties match the SwiftUI modifiers: `style`, `zoom` (a `MermaidZoom`: `view.zoom = .fixed`, `view.zoom.gestures = .pan`, `view.zoom.maxScale = 3`), `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
 
 ## Streaming
 

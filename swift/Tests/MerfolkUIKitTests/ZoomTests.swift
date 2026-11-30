@@ -262,7 +262,7 @@ struct ZoomViewTests {
     func ready(_ source: String, fit: MermaidFit = .readable) async throws -> (MermaidUIView, UIWindow) {
         let view = MermaidUIView()
         view.options.adaptation = .asAuthored
-        view.fit = fit
+        view.zoom.fit = fit
         view.setSource(source)
         let window = host(view)
         #expect(await waitUntil {
@@ -511,7 +511,7 @@ struct ZoomViewTests {
         // MermaidDebug counts the whole process and other tests run in parallel: count this view's renders.
         let renders = view.renderCount
         let diagram = view.diagram
-        view.fit = .readable
+        view.zoom.fit = .readable
         window.layoutIfNeeded()
         #expect(abs(view.scale - 11.0 / 14.0) < 0.001)
         #expect(abs(view.bounds.height - d.height * 11.0 / 14.0) < 0.5)
@@ -693,8 +693,8 @@ struct ZoomViewTests {
         #expect(abs(view.scale - (view.viewport?.minScale ?? 0)) < 0.001, "clamped to the whole diagram")
         #expect(!zoomOut(actions[1]), "at the end of the range: false")
         #expect(view.renderCount == renders, "no re-layout")
-        view.isZoomEnabled = false
-        #expect(child.accessibilityCustomActions == nil, "no zoom actions with zoom off")
+        view.zoom.gestures = .pan
+        #expect(child.accessibilityCustomActions == nil, "no zoom actions without zoom")
         window.isHidden = true
     }
 
@@ -704,7 +704,7 @@ struct ZoomViewTests {
         view.onViewportChange = { viewports.append($0) }
         view.zoom(to: 1.2, animated: false)
         view.zoom(to: 1.6, animated: false)
-        view.maximumScale = 2.5
+        view.zoom.maxScale = 2.5
         view.zoom(to: 2, animated: false)
         #expect(viewports.isEmpty, "never called from inside the change")
         #expect(await waitUntil { !viewports.isEmpty })
@@ -716,14 +716,65 @@ struct ZoomViewTests {
 
     @Test func zoomCanBeTurnedOff() async throws {
         let (view, window) = try await ready(Self.wide)
-        #expect(view.maximumScale == 4, "the default, as on Android")
+        #expect(view.zoom.maxScale == 4, "the default, as on Android")
+        #expect(view.zoom == .inline)
         view.zoom(to: 2, animated: false)
-        view.isZoomEnabled = false
-        #expect(abs(view.scale - 11.0 / 14.0) < 0.001, "turning zoom off returns to the initial fit")
+        view.zoom.gestures = .pan
+        #expect(abs(view.scale - 11.0 / 14.0) < 0.001, "narrowing the gestures returns to the initial fit")
+        #expect(!view.isTransformed)
         view.zoom(to: 3, animated: false)
         #expect(abs(view.scale - 11.0 / 14.0) < 0.001)
         // Still pans sideways.
         #expect(try scroll(view).canScrollHorizontally)
+        window.isHidden = true
+    }
+
+    @Test func theRangeFollowsTheGestures() {
+        // Pure levels: with pan and zoom the pinch range, otherwise just the rest scale.
+        let lv = MermaidZoomLevels(width: 1000, height: 200, in: CGSize(width: 390, height: 2000), zoom: .inline, fontSize: 14)
+        let both = lv.range(for: .panAndZoom)
+        #expect(both.minimum == lv.minimum && both.maximum == lv.maximum)
+        #expect(lv.minimum < lv.rest && lv.maximum == 4)
+        for gestures in [MermaidGestures.pan, .none] {
+            let r = lv.range(for: gestures)
+            #expect(r.minimum == lv.rest && r.maximum == lv.rest, "\(gestures)")
+        }
+        let viewer = MermaidZoomLevels(width: 100, height: 50, in: CGSize(width: 390, height: 844), zoom: .viewer, fontSize: 14)
+        let pan = viewer.range(for: .pan)
+        #expect(viewer.rest == 2 && pan.minimum == 2 && pan.maximum == 2)
+    }
+
+    @Test func eachGesturesSetsTheRecognizersAndTheRange() async throws {
+        let (view, window) = try await ready(Self.wide)
+        let rest = view.scale
+        let s = try scroll(view)
+        #expect(s.isScrollEnabled)
+        #expect(s.pinchGestureRecognizer?.isEnabled == true, "pan and zoom: a pinch")
+        // Pan only: the scroll view pans, the pinch is off, the range is the rest scale.
+        view.zoom.gestures = .pan
+        window.layoutIfNeeded()
+        #expect(s.isScrollEnabled)
+        #expect(s.pinchGestureRecognizer?.isEnabled != true, "no pinch with pan only")
+        #expect(view.viewport?.minScale == Double(rest) && view.viewport?.maxScale == Double(rest))
+        // VoiceOver pans, and narrowing to none returns to the initial fit.
+        #expect(view.accessibilityScroll(.left))
+        #expect(view.isTransformed)
+        view.zoom.gestures = .none
+        window.layoutIfNeeded()
+        #expect(!view.isTransformed, "narrowing the gestures returns to the initial fit")
+        #expect(view.viewport?.visibleBounds.left == 0)
+        #expect(!s.isScrollEnabled, "no touch moves it: drags go to the list")
+        #expect(s.pinchGestureRecognizer?.isEnabled != true)
+        // Whatever the gestures, VoiceOver reaches all of it.
+        #expect(view.accessibilityScroll(.left))
+        #expect((view.viewport?.visibleBounds.left ?? 0) > 0)
+        // Widening keeps where it is, and turns the recognizers back on.
+        view.zoom.gestures = .panAndZoom
+        window.layoutIfNeeded()
+        #expect(view.isTransformed && (view.viewport?.visibleBounds.left ?? 0) > 0)
+        #expect(s.isScrollEnabled && s.pinchGestureRecognizer?.isEnabled == true)
+        view.zoom(to: 2, animated: false)
+        #expect(abs(view.scale - 2) < 0.001)
         window.isHidden = true
     }
 
@@ -743,7 +794,7 @@ struct ZoomViewTests {
 
     @Test func containFillsAViewPinnedOnEverySideAtTwiceTheDiagramsSize() async throws {
         let view = MermaidUIView()
-        view.fit = .contain
+        view.zoom.fit = .contain
         view.setSource(Self.small + "%% contain pinned\n")
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let root = UIViewController()
@@ -776,7 +827,7 @@ struct ZoomViewTests {
         #expect(abs(view.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity)).height - d.height * 2) < 0.001)
         #expect(abs(view.sizeThatFits(CGSize(width: 390, height: 0)).height - d.height * 2) < 0.001)
         // The other fits are unchanged: the diagram's own size, at most the width.
-        view.fit = .readable
+        view.zoom.fit = .readable
         #expect(abs(view.intrinsicContentSize.height - d.height) < 0.001)
         let readable = view.sizeThatFits(CGSize(width: 390, height: 600))
         #expect(abs(readable.width - d.width) < 0.001 && abs(readable.height - d.height) < 0.001, "\(readable) for \(d.size)")
@@ -787,8 +838,8 @@ struct ZoomViewTests {
         // diagram contained in the width; the readable fit keeps its own height in the same frame.
         for (fit, scrolls) in [(MermaidFit.contain, false), (.contain, true), (.readable, false)] {
             let source = Self.small + "%% swiftui \(fit) \(scrolls)\n"
-            let framed = MermaidView(source).mermaidFit(fit).frame(width: 360, height: 600)
-            let root: AnyView = scrolls ? AnyView(ScrollView { MermaidView(source).mermaidFit(fit) }.frame(width: 360, height: 600)) : AnyView(framed)
+            let framed = MermaidView(source).mermaidZoom(MermaidZoom(fit: fit)).frame(width: 360, height: 600)
+            let root: AnyView = scrolls ? AnyView(ScrollView { MermaidView(source).mermaidZoom(MermaidZoom(fit: fit)) }.frame(width: 360, height: 600)) : AnyView(framed)
             let controller = UIHostingController(rootView: root)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
             window.rootViewController = controller
@@ -826,7 +877,7 @@ struct ZoomViewTests {
         let root = List(Array(sources.enumerated()), id: \.offset) { item in
             MermaidView(item.element)
         }
-        .mermaidFit(.readable)
+        .mermaidZoom(.inline)
         let controller = UIHostingController(rootView: root)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
@@ -857,7 +908,7 @@ struct ZoomViewTests {
             let d = try #require(view.diagram)
             let expected = view.sizeThatFits(CGSize(width: view.bounds.width, height: .infinity))
             #expect(abs(view.bounds.height - expected.height) < 1, "row height \(view.bounds.height) vs \(expected.height)")
-            #expect(view.fit == .readable)
+            #expect(view.zoom.fit == .readable)
             if d.width * 11.0 / 14.0 > view.bounds.width {
                 #expect(try scroll(view).canScrollHorizontally)
                 #expect(try !scroll(view).canScrollVertically)

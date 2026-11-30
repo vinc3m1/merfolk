@@ -940,12 +940,27 @@ public struct MermaidFit : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
 }
+public struct MermaidGestures : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let id: Swift::String
+  public var description: Swift::String {
+    get
+  }
+  public static let none: MerfolkCore::MermaidGestures
+  public static let pan: MerfolkCore::MermaidGestures
+  public static let panAndZoom: MerfolkCore::MermaidGestures
+  public static func == (a: MerfolkCore::MermaidGestures, b: MerfolkCore::MermaidGestures) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidZoom : Swift::Hashable, Swift::Sendable {
   public var fit: MerfolkCore::MermaidFit
   public var minTextSize: Swift::Double
+  public var gestures: MerfolkCore::MermaidGestures
+  public var doubleTap: Swift::Bool
   public var maxScale: Swift::Double
-  public var isEnabled: Swift::Bool
-  public init(fit: MerfolkCore::MermaidFit = .readable, minTextSize: Swift::Double = MermaidZoom.defaultMinTextSize, maxScale: Swift::Double = MermaidZoom.defaultMaxScale, isEnabled: Swift::Bool = true)
+  public init(fit: MerfolkCore::MermaidFit = .readable, minTextSize: Swift::Double = MermaidZoom.defaultMinTextSize, gestures: MerfolkCore::MermaidGestures = .panAndZoom, doubleTap: Swift::Bool = true, maxScale: Swift::Double = MermaidZoom.defaultMaxScale)
   public static let defaultMinTextSize: Swift::Double
   public static let defaultMaxScale: Swift::Double
   public static let containMaxScale: Swift::Double

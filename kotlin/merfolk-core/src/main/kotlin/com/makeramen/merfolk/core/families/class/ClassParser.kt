@@ -83,7 +83,6 @@ internal class ClassParser(private val ctx: ParseContext) {
     private val noteIndex = HashMap<String, Int>() // lookup only, never iterated
     private val namespaces = ArrayList<NamespaceEntry>()
     private val namespaceIndex = HashMap<String, Int>() // lookup only, never iterated
-    private val namespaceStack = ArrayList<String>()
     private val interfaces = ArrayList<ClassInterfaceModel>()
     private val styleClasses = ArrayList<StyleClass>()
     private val styleClassIndex = HashMap<String, Int>() // lookup only, never iterated
@@ -214,14 +213,29 @@ internal class ClassParser(private val ctx: ParseContext) {
 
     // ---- The parse ----
 
-    /** A block being read: the top level, or a namespace body (with the classes and notes it gives). */
-    private class Frame(val namespace: String?, val start: Int, val conditions: IntArray) {
+    /** Where a block is between its statements. */
+    private enum class Phase {
+        /** A namespace body has just opened: a line break may come first, then an item must. */
+        OPENING,
+
+        /** An item must come. */
+        EXPECT_ITEM,
+
+        /** After an item: a line break, or the block's end. The statement span, if one is open, ends here. */
+        AFTER_ITEM,
+
+        /** After a line break: an item, or the block's end. */
+        AFTER_SEPARATOR,
+    }
+
+    /**
+     * A block being read: the top level ([namespace] null), or a namespace body, which owns its
+     * qualified id (the prefix of the namespaces nested in it, so the frames are ClassDB's namespace
+     * stack), the lexer's conditions it opened in, and the classes and notes it gives.
+     */
+    private class Frame(val namespace: String?, val start: Int, val conditions: IntArray, var phase: Phase) {
         val classNames = ArrayList<String>()
         val noteIds = ArrayList<String>()
-
-        // 0: an item must come; 1: after an item; 2: after a NEWLINE.
-        var phase = 0
-        var openingNewline = true
     }
 
     /** The top level's condition stack, for recovery outside any namespace. */
@@ -317,9 +331,8 @@ internal class ClassParser(private val ctx: ParseContext) {
             }
         }
         val frames = ArrayList<Frame>()
-        frames.add(Frame(null, 0, topConditions))
-        // After a bad header line, a line break is due.
-        if (pendingStart >= 0) frames[0].phase = 1
+        // After a bad header line (its span still open), a line break is due.
+        frames.add(Frame(null, 0, topConditions, if (pendingStart >= 0) Phase.AFTER_ITEM else Phase.EXPECT_ITEM))
         while (true) {
             if (!ctx.charge(1)) throw ClassStop()
             val frame = frames[frames.size - 1]
@@ -335,11 +348,11 @@ internal class ClassParser(private val ctx: ParseContext) {
             }
             // The end of the input inside a namespace: in lenient mode the namespace closes there.
             val cutOff = !top && (t.type == ClassTok.EOF || t.type == ClassTok.END || t.type == ClassTok.EOF_IN_STRUCT)
-            if (frame.phase == 1) {
+            if (frame.phase == Phase.AFTER_ITEM) {
                 closePending(t)
                 if (t.type == ClassTok.NEWLINE) {
                     take()
-                    frame.phase = 2
+                    frame.phase = Phase.AFTER_SEPARATOR
                     continue
                 }
                 if (ends) {
@@ -358,14 +371,14 @@ internal class ClassParser(private val ctx: ParseContext) {
                     continue
                 }
             }
-            if (frame.phase == 2 && ends) {
+            if (frame.phase == Phase.AFTER_SEPARATOR && ends) {
                 if (top) return
                 closeNamespace(frames)
                 continue
             }
-            if (!top && frame.phase == 0 && frame.openingNewline && t.type == ClassTok.NEWLINE) {
+            if (frame.phase == Phase.OPENING && t.type == ClassTok.NEWLINE) {
                 // `namespace X {` and a line break: part of the opening.
-                frame.openingNewline = false
+                frame.phase = Phase.EXPECT_ITEM
                 take()
                 continue
             }
@@ -380,7 +393,6 @@ internal class ClassParser(private val ctx: ParseContext) {
                 closeNamespace(frames)
                 continue
             }
-            frame.openingNewline = false
             try {
                 item(frames, frame)
             } catch (e: ClassFail) {
@@ -410,7 +422,7 @@ internal class ClassParser(private val ctx: ParseContext) {
     private fun item(frames: ArrayList<Frame>, frame: Frame) {
         val t = peek()
         val top = frame.namespace == null
-        frame.phase = 1
+        frame.phase = Phase.AFTER_ITEM
         if (!top && t.type != ClassTok.CLASS && t.type != ClassTok.NOTE && t.type != ClassTok.NOTE_FOR && t.type != ClassTok.NAMESPACE) {
             openPending(t.start, StatementKind.SKIPPED)
             unexpected(t, "a class, a note or a namespace")
@@ -791,7 +803,7 @@ internal class ClassParser(private val ctx: ParseContext) {
         }
     }
 
-    /** `namespace X {`: the namespace opens and a frame for its body starts. */
+    /** `namespace X {` in [frame]: the namespace opens and a frame for its body starts. */
     private fun openNamespace(frames: ArrayList<Frame>, frame: Frame) {
         val t = take()
         val name = namespaceName()
@@ -807,8 +819,8 @@ internal class ClassParser(private val ctx: ParseContext) {
             throw ClassStop()
         }
         take()
-        val id = addNamespace(name.text, label, t.start, open.end)
-        frames.add(Frame(id, t.start, lexer.conditions()))
+        val id = addNamespace(frame.namespace, name.text, label, t.start, open.end)
+        frames.add(Frame(id, t.start, lexer.conditions(), Phase.OPENING))
         // The opening's span ends at its `{`, or the line break after it.
         val next = peek()
         if (next.type == ClassTok.NEWLINE) {
@@ -842,8 +854,7 @@ internal class ClassParser(private val ctx: ParseContext) {
     private fun finishNamespace(frames: ArrayList<Frame>) {
         val frame = frames.removeAt(frames.size - 1)
         addClassesToNamespace(frame.namespace ?: "", frame.classNames, frame.noteIds)
-        popNamespace()
-        frames[frames.size - 1].phase = 1
+        frames[frames.size - 1].phase = Phase.AFTER_ITEM
     }
 
     // ---- ClassDB ----
@@ -1055,8 +1066,11 @@ internal class ClassParser(private val ctx: ParseContext) {
         }
     }
 
-    private fun addNamespace(id: String, label: String?, start: Int, end: Int): String {
-        val prefix = if (namespaceStack.isEmpty()) null else namespaceStack[namespaceStack.size - 1]
+    /**
+     * `addNamespace`, inside [prefix] (the enclosing namespace's id, null at the top level): the
+     * parser's frames are ClassDB's namespace stack, so the two cannot disagree.
+     */
+    private fun addNamespace(prefix: String?, id: String, label: String?, start: Int, end: Int): String {
         val qualified = if (prefix != null && prefix.isNotEmpty()) "$prefix.$id" else id
         // A dotted name nests too: `a.b.c` is three deep, under its enclosing namespaces' prefix.
         val parts = splitDots(qualified)
@@ -1067,7 +1081,6 @@ internal class ClassParser(private val ctx: ParseContext) {
             )
             throw ClassStop()
         }
-        namespaceStack.add(qualified)
         val existing = namespaceIndex[qualified]
         if (existing != null) {
             val ns = namespaces[existing]
@@ -1112,10 +1125,6 @@ internal class ClassParser(private val ctx: ParseContext) {
         }
         out.add(s.substring(from))
         return out
-    }
-
-    private fun popNamespace() {
-        if (namespaceStack.isNotEmpty()) namespaceStack.removeAt(namespaceStack.size - 1)
     }
 
     private fun addClassesToNamespace(id: String, classNames: List<String>, noteIds: List<String>) {

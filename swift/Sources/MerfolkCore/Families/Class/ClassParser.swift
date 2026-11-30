@@ -129,7 +129,6 @@ final class ClassParser {
     private var noteIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var namespaces: [NamespaceEntry] = []
     private var namespaceIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
-    private var namespaceStack: [String] = []
     private var interfaces: [ClassInterfaceModel] = []
     private var styleClasses: [StyleClass] = []
     private var styleClassIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
@@ -290,22 +289,37 @@ final class ClassParser {
 
     // ---- The parse ----
 
-    /// A block being read: the top level, or a namespace body (with the classes and notes it gives).
+    /// Where a block is between its statements.
+    private enum Phase {
+        /// A namespace body has just opened: a line break may come first, then an item must.
+        case opening
+
+        /// An item must come.
+        case expectItem
+
+        /// After an item: a line break, or the block's end. The statement span, if one is open, ends here.
+        case afterItem
+
+        /// After a line break: an item, or the block's end.
+        case afterSeparator
+    }
+
+    /// A block being read: the top level (`namespace` nil), or a namespace body, which owns its
+    /// qualified id (the prefix of the namespaces nested in it, so the frames are ClassDB's namespace
+    /// stack), the lexer's conditions it opened in, and the classes and notes it gives.
     private final class Frame {
         let namespace: String?
         let start: Int
         let conditions: [Int]
+        var phase: Phase
         var classNames: [String] = []
         var noteIds: [String] = []
 
-        // 0: an item must come; 1: after an item; 2: after a NEWLINE.
-        var phase = 0
-        var openingNewline = true
-
-        init(_ namespace: String?, _ start: Int, _ conditions: [Int]) {
+        init(_ namespace: String?, _ start: Int, _ conditions: [Int], _ phase: Phase) {
             self.namespace = namespace
             self.start = start
             self.conditions = conditions
+            self.phase = phase
         }
     }
 
@@ -397,9 +411,8 @@ final class ClassParser {
                 _ = try take()
             }
         }
-        var frames: [Frame] = [Frame(nil, 0, topConditions)]
-        // After a bad header line, a line break is due.
-        if pendingStart >= 0 { frames[0].phase = 1 }
+        // After a bad header line (its span still open), a line break is due.
+        var frames: [Frame] = [Frame(nil, 0, topConditions, pendingStart >= 0 ? .afterItem : .expectItem)]
         while true {
             if !ctx.charge(1) { throw .stop }
             let frame = frames[frames.count - 1]
@@ -416,11 +429,11 @@ final class ClassParser {
             }
             // The end of the input inside a namespace: in lenient mode the namespace closes there.
             let cutOff = !top && (t.type == .eof || t.type == .end || t.type == .eofInStruct)
-            if frame.phase == 1 {
+            if frame.phase == .afterItem {
                 closePending(t)
                 if t.type == .newline {
                     _ = try take()
-                    frame.phase = 2
+                    frame.phase = .afterSeparator
                     continue
                 }
                 if ends {
@@ -440,14 +453,14 @@ final class ClassParser {
                     continue
                 }
             }
-            if frame.phase == 2 && ends {
+            if frame.phase == .afterSeparator && ends {
                 if top { return }
                 try closeNamespace(&frames)
                 continue
             }
-            if !top && frame.phase == 0 && frame.openingNewline && t.type == .newline {
+            if frame.phase == .opening && t.type == .newline {
                 // `namespace X {` and a line break: part of the opening.
-                frame.openingNewline = false
+                frame.phase = .expectItem
                 _ = try take()
                 continue
             }
@@ -462,7 +475,6 @@ final class ClassParser {
                 try closeNamespace(&frames)
                 continue
             }
-            frame.openingNewline = false
             do {
                 try item(&frames, frame)
             } catch {
@@ -491,7 +503,7 @@ final class ClassParser {
     private func item(_ frames: inout [Frame], _ frame: Frame) throws(ClassParseError) {
         let t = peek()
         let top = frame.namespace == nil
-        frame.phase = 1
+        frame.phase = .afterItem
         if !top && t.type != .class_ && t.type != .note && t.type != .noteFor && t.type != .namespace {
             openPending(t.start, .skipped)
             try unexpected(t, "a class, a note or a namespace")
@@ -853,7 +865,7 @@ final class ClassParser {
         }
     }
 
-    /// `namespace X {`: the namespace opens and a frame for its body starts.
+    /// `namespace X {` in `frame`: the namespace opens and a frame for its body starts.
     private func openNamespace(_ frames: inout [Frame], _ frame: Frame) throws(ClassParseError) {
         let t = try take()
         let name = try namespaceName()
@@ -869,8 +881,8 @@ final class ClassParser {
             throw .stop
         }
         _ = try take()
-        let id = try addNamespace(name.text, label, t.start, open.end)
-        frames.append(Frame(id, t.start, lexer.conditions()))
+        let id = try addNamespace(frame.namespace, name.text, label, t.start, open.end)
+        frames.append(Frame(id, t.start, lexer.conditions(), .opening))
         // The opening's span ends at its `{`, or the line break after it.
         let next = peek()
         if next.type == .newline {
@@ -901,8 +913,7 @@ final class ClassParser {
     private func finishNamespace(_ frames: inout [Frame]) {
         let frame = frames.removeLast()
         addClassesToNamespace(frame.namespace ?? "", frame.classNames, frame.noteIds)
-        popNamespace()
-        frames[frames.count - 1].phase = 1
+        frames[frames.count - 1].phase = .afterItem
     }
 
     // ---- ClassDB ----
@@ -1123,8 +1134,9 @@ final class ClassParser {
         }
     }
 
-    private func addNamespace(_ id: String, _ label: String?, _ start: Int, _ end: Int) throws(ClassParseError) -> String {
-        let prefix = namespaceStack.last
+    /// `addNamespace`, inside `prefix` (the enclosing namespace's id, nil at the top level): the
+    /// parser's frames are ClassDB's namespace stack, so the two cannot disagree.
+    private func addNamespace(_ prefix: String?, _ id: String, _ label: String?, _ start: Int, _ end: Int) throws(ClassParseError) -> String {
         let qualified = prefix.map { !$0.isEmpty ? $0 + "." + id : id } ?? id
         // A dotted name nests too: `a.b.c` is three deep, under its enclosing namespaces' prefix.
         let parts = split(qualified, ".")
@@ -1135,7 +1147,6 @@ final class ClassParser {
             )
             throw .stop
         }
-        namespaceStack.append(qualified)
         if let existing = namespaceIndex[Array(qualified.utf16)] {
             let ns = namespaces[existing]
             ns.explicit = true
@@ -1162,10 +1173,6 @@ final class ClassParser {
             parentId = ancestor
         }
         return qualified
-    }
-
-    private func popNamespace() {
-        if !namespaceStack.isEmpty { namespaceStack.removeLast() }
     }
 
     private func addClassesToNamespace(_ id: String, _ classNames: [String], _ noteIds: [String]) {

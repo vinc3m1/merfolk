@@ -86,6 +86,7 @@ internal class PieParser(private val ctx: ParseContext) {
                 }
             }
         }
+        ctx.holdFrom(heldFrom)
         if (ctx.rejected) return ctx.result(null)
         return ctx.result(model(reader, section))
     }

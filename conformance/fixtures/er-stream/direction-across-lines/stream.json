@@ -510,7 +510,23 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 133,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "node:A",
+      "node:B",
+      "node:C",
+      "node:E",
+      "node:F",
+      "node:direction",
+      "edge:A--B#0"
+    ],
+    "isFinal": false,
+    "statements": 8,
+    "step": "render"
   },
   {
     "cut": 140,

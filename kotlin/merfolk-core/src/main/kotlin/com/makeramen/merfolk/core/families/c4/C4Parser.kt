@@ -43,7 +43,7 @@ internal class C4Parser(private val ctx: ParseContext) {
     private val elementIds = ArrayList<String>()
     private val boundaryIds = ArrayList<String>()
     private val usedIds = HashSet<String>() // lookup only, never iterated
-    private val heldFrom: Int = heldStart(ctx.text, ctx.virtualNewline)
+    private val heldFrom: Int = ctx.holdFrom(heldStart(ctx.text, ctx.virtualNewline))
 
     fun parse(): ParseResult {
         val section = C4ConfigSection()

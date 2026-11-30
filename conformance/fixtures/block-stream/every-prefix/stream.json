@@ -129,9 +129,6 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
-  },
-  {
     "cut": 31,
     "diagnostics": [],
     "direction": null,
@@ -143,24 +140,6 @@
     "isFinal": false,
     "statements": 3,
     "step": "render"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
   },
   {
     "step": "unchanged"
@@ -247,6 +226,48 @@
   },
   {
     "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 55,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 43,
+        "start": 36
+      }
+    ],
+    "ids": [
+      "block:a",
+      "block:b",
+      "block:g",
+      "block:c",
+      "block:d",
+      "edge:1-c-d"
+    ],
+    "isFinal": false,
+    "statements": 6,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -348,7 +369,23 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 79,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "block:a",
+      "block:b",
+      "block:g",
+      "block:c",
+      "block:d",
+      "edge:1-c-d",
+      "edge:1-a-g"
+    ],
+    "isFinal": false,
+    "statements": 9,
+    "step": "render"
   },
   {
     "step": "unchanged"

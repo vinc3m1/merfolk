@@ -63,8 +63,9 @@ public class StreamRequest internal constructor(
  *   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
  *   not guessed at, and so are its diagnostics.
  * - **Nothing changed.** If the cut text equals the last request's, the step is [StreamStep.Unchanged].
- *   Text appended with no `\n`, `\r`, `;` or `}`, and no character that could end an `end`, cannot
- *   complete a statement in any family, so it is answered without parsing.
+ *   Text appended with no separator ([mayComplete]) is answered without parsing when the last parse
+ *   was not held ([isHeld]): then no statement can complete before the next separator, so the parse
+ *   would give the same answer.
  * - **Subgraphs.** A `subgraph` line and the statements inside are drawn as they complete; the cluster
  *   is drawn once its `end` is complete (until then the cut text has an unclosed subgraph, whose
  *   warning is held back). Made-up `subGraph<n>` ids are numbered in closing order, which a stream
@@ -96,6 +97,13 @@ public class StreamingSession @JvmOverloads constructor(
     private var lastFinal = true
     private var heldDirection: FlowDirection? = null
 
+    /**
+     * True when [lastSource] was parsed, or answered without parsing from a text that was, and that
+     * parse was not held ([isHeld]) and drew nothing past [current]'s text: then text appended without
+     * a separator gets [StreamStep.Unchanged] without parsing.
+     */
+    private var settled = false
+
     /** The last request returned, or null before the first. */
     public var current: StreamRequest? = null
         private set
@@ -120,6 +128,7 @@ public class StreamingSession @JvmOverloads constructor(
         lastFinal = true
         heldDirection = null
         current = null
+        settled = false
     }
 
     private fun step(source: String, isComplete: Boolean): StreamStep {
@@ -133,11 +142,12 @@ public class StreamingSession @JvmOverloads constructor(
         lastFinal = isComplete
         if (newStream) heldDirection = null
 
-        if (!isComplete && !newStream && fastPath && previous != null && source.length > previous.length &&
+        if (!isComplete && !newStream && fastPath && settled && previous != null && source.length > previous.length &&
             !previous.endsWith('\r') && source.startsWith(previous) && !mayComplete(source, previous.length)
         ) {
             return StreamStep.Unchanged
         }
+        settled = false
 
         if (isComplete) {
             val full = parse(source)
@@ -150,12 +160,21 @@ public class StreamingSession @JvmOverloads constructor(
         val visible = if (source.endsWith('\r')) source.substring(0, source.length - 1) else source
         val full = parse(visible)
         val cut = cutEnd(full.statements)
+        // Whether text appended without a separator may be answered without parsing, once the
+        // request for this text is what [current] shows (or more, for a swallowed boundary).
+        val settles = !source.endsWith('\r') && !isHeld(full, visible, cut)
         val text = if (cut == source.length) source else source.substring(0, cut)
         val cur = current
         if (!newStream && cur != null && !cur.isComplete) {
-            if (text == cur.source) return StreamStep.Unchanged
+            if (text == cur.source) {
+                settled = settles
+                return StreamStep.Unchanged
+            }
             // A boundary was swallowed (or the source outgrew a limit): hold rather than draw less.
-            if (text.length < cur.source.length && source.startsWith(cur.source)) return StreamStep.Unchanged
+            if (text.length < cur.source.length && source.startsWith(cur.source)) {
+                settled = settles
+                return StreamStep.Unchanged
+            }
         }
         if (cut == 0) {
             return emit(StreamRequest("", false, ParseResult(null, emptyList(), emptyList()), null, emptyList(), emptyList(), false))
@@ -163,6 +182,7 @@ public class StreamingSession @JvmOverloads constructor(
 
         val parsed = if (cut == visible.length) full else parse(text)
         val model = parsed.model ?: return StreamStep.Unchanged
+        settled = settles
         var shown: DiagramModel = model
         var held = false
         val direction = model.direction
@@ -188,6 +208,7 @@ public class StreamingSession @JvmOverloads constructor(
         val newStream = lastFinal
         lastSource = null
         lastFinal = false
+        settled = false
         if (newStream) heldDirection = null
         val cur = current
         if (!newStream && cur != null && !cur.isComplete && source.startsWith(cur.source)) return StreamStep.Unchanged
@@ -218,19 +239,41 @@ public class StreamingSession @JvmOverloads constructor(
         }
 
         /**
-         * True if a statement may have completed at or after [from]: [source] has a `\n`, `\r`, `;` or
-         * `}` there (a `}` closes a class body, a composite state or an entity's attributes), or a
-         * character that is not a word character right after `end` (an `end` statement, in flowcharts
-         * and sequence diagrams, needs no separator: it is complete once the character after it is in
-         * the source).
+         * True if [source] has a separator at or after [from]: a statement separator
+         * ([CharClasses.isStatementSeparator]: a line break, `;`, or a `}`, which closes a class body,
+         * a composite state or an entity's attributes); a `{` (the block it opens is complete once the
+         * next token arrives); a `#` (it ends a sequence diagram's line text); or a character that is
+         * not a word character right after `end` (an `end` statement, in flowcharts, sequence diagrams
+         * and block diagrams, needs no separator: it is complete once the character after it is in the
+         * source).
          */
         fun mayComplete(source: String, from: Int): Boolean {
             for (i in from until source.length) {
                 val c = source[i]
-                if (c == '\n' || c == '\r' || c == ';' || c == '}') return true
+                if (CharClasses.isStatementSeparator(c) || c == '{' || c == '#') return true
                 if (i >= 3 && !CharClasses.isWord(c) && source[i - 3] == 'e' && source[i - 2] == 'n' && source[i - 1] == 'd') return true
             }
             return false
+        }
+
+        /**
+         * True when text appended to [text] without a separator ([mayComplete]) may still complete a
+         * statement, so the session parses again. [parse] is [text]'s parse, cut at [cut]. Held: the
+         * parse says so ([ParseResult.held]: a held word, a statement that waits for the next token, a
+         * blank last line); no statement is complete yet, or [text] has no separator after the
+         * header's start (a header waits for its next token: `graph TD A`, `pie showData t`,
+         * `gitGraph: commit`); or the parse has no model or an error (a limit, a family not detected
+         * yet, a parse a [Control] stopped).
+         */
+        fun isHeld(parse: ParseResult, text: String, cut: Int): Boolean {
+            if (parse.held || cut == 0 || parse.model == null || parse.hasErrors) return true
+            val first = parse.statements.firstOrNull() ?: return true
+            var i = text.length - 1
+            while (i >= first.range.start) {
+                if (CharClasses.isStatementSeparator(text[i])) return false
+                i--
+            }
+            return true
         }
     }
 }

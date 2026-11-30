@@ -76,7 +76,7 @@ internal object Families {
         val model = result.model ?: return result
         val long = longLabels(model)
         if (long.isEmpty()) return result
-        return ParseResult(model, result.diagnostics + long, result.statements)
+        return ParseResult(model, result.diagnostics + long, result.statements, result.held)
     }
 
     private fun parseFamily(source: String, mode: ParseMode, limits: Limits, control: Control): ParseResult {

@@ -96,6 +96,8 @@ tasks.test {
     // The invariant tests' source count and seed offset (docs/testing.md): a run with others is not up to date.
     inputs.property("invariantCount", providers.environmentVariable("MERFOLK_INVARIANT_COUNT").orElse(""))
     inputs.property("invariantOffset", providers.environmentVariable("MERFOLK_INVARIANT_OFFSET").orElse(""))
+    // MERFOLK_STREAM_SWEEP=all streams every conformance source in StreamingShortcutSweepTest, not every 32nd.
+    inputs.property("streamSweep", providers.environmentVariable("MERFOLK_STREAM_SWEEP").orElse(""))
     systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
     systemProperty("merfolk.families", families)
     // -Pconformance.only=pie-,mermaid-pie/ runs only the fixtures whose names start with these prefixes.

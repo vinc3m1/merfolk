@@ -20,6 +20,14 @@ internal object CharClasses {
 
     fun isDigit(c: Char): Boolean = c in '0'..'9'
 
+    /**
+     * What ends a statement in some family: a line break (`\n`, `\r`, or JavaScript's `\u2028` and
+     * `\u2029`), `;` or `}`. Text without one only completes a statement a parse holds
+     * ([ParseResult.held]).
+     */
+    fun isStatementSeparator(c: Char): Boolean =
+        c == '\n' || c == '\r' || c == ';' || c == '}' || c == '\u2028' || c == '\u2029'
+
     /** A line terminator for JavaScript's `.`, which matches anything else. */
     fun isDotLineEnd(c: Char): Boolean = c == '\n' || c == '\r' || c == ' ' || c == ' '
 

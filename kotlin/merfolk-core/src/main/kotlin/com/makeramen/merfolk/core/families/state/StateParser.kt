@@ -60,10 +60,13 @@ internal class StateParser(private val ctx: ParseContext) {
     // `.*direction\s+(TB|BT|RL|LR)`, `accTitle\s*":"` and `accDescr\s*[:{]` match across line breaks, so
     // `direction L` is two states until an `R` makes it a direction). The statements ending on it, from
     // [heldStart] to [heldEnd], stay incomplete; [heldEnd] is -1 for none.
-    private val heldEnd: Int = MermaidLexing.heldWordEnd(text, ctx.virtualNewline)
+    private val heldEnd: Int = ctx.heldWordEnd()
     private val heldStart: Int
 
     init {
+        // A statement is complete once the next token on its line is in the source (`A --> B` then
+        // ` C`, `[*]` then ` -`), so any later character may complete one: every parse is held.
+        ctx.held = true
         var h = heldEnd - 1
         while (h >= 0 && text[h] != '\n') h--
         heldStart = h + 1

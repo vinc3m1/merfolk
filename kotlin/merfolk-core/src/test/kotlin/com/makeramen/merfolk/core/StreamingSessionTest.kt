@@ -115,6 +115,60 @@ class StreamingSessionTest {
         }
     }
 
+    /**
+     * Statements that a later character completes with no separator: held words, a header that needs
+     * its next token, a trailing newline or indent the next line's first token decides, blocks a space
+     * ends, a `{` the next token completes. The last update of each renders, with or without the
+     * no-parse answer.
+     */
+    @Test
+    fun heldStatementsAreParsedAgain() {
+        val cases = listOf(
+            listOf("block-beta\n  a", "block-beta\n  a ", "block-beta\n  a b"),
+            listOf("stateDiagram-v2\nA\ndirection L\n", "stateDiagram-v2\nA\ndirection L\nx"),
+            listOf("stateDiagram-v2\n    [*]", "stateDiagram-v2\n    [*] ", "stateDiagram-v2\n    [*] -"),
+            listOf("erDiagram\nA\ndirection\n", "erDiagram\nA\ndirection\nx"),
+            listOf("erDiagram\nA\nF direction\n    t", "erDiagram\nA\nF direction\n    tx"),
+            listOf("stateDiagram-v2\nA\naccTitle\n", "stateDiagram-v2\nA\naccTitle\nx"),
+            listOf("graph TD", "graph TD ", "graph TD A"),
+            listOf("architecture-beta", "architecture-beta ", "architecture-beta s"),
+            listOf("gitGraph:", "gitGraph: ", "gitGraph: commit"),
+            listOf("pie showDat", "pie showData", "pie showData ", "pie showData t"),
+            listOf("packet-beta", "packet-beta0"),
+            listOf("classDiagram\n", "classDiagram\n "),
+            listOf("classDiagram\n%", "classDiagram\n%%", "classDiagram\n%% "),
+            listOf("classDiagram\nnamespace y", "classDiagram\nnamespace y{c"),
+            listOf("mindmap\n", "mindmap\nr"),
+            listOf("kanban\n  ", "kanban\n  T"),
+            listOf("timeline\n  2020", "timeline\n  2020 ", "timeline\n  2020 :"),
+            listOf("sequenceDiagram\nA->>B: hi\n<", "sequenceDiagram\nA->>B: hi\n</"),
+            listOf("sequenceDiagram\nalt a\nA->>B: hi\nelse ,<>:-", "sequenceDiagram\nalt a\nA->>B: hi\nelse ,<>:-#"),
+        )
+        for (updates in cases) {
+            val fast = StreamingSession()
+            val slow = StreamingSession()
+            slow.fastPath = false
+            var last: StreamStep? = null
+            for (text in updates) {
+                val a = fast.update(text, false)
+                val b = slow.update(text, false)
+                assertEquals(StreamingShortcutSweepTest.describe(b), StreamingShortcutSweepTest.describe(a), "$updates at '$text'")
+                last = a
+            }
+            assertTrue(last is StreamStep.Render, "$updates: the last update renders")
+        }
+    }
+
+    @Test
+    fun aSessionWithTheNoParseAnswerStreamsLikeOneWithout() {
+        for (source in samples + "flowchart TD\nA\n--> B\n" + "stateDiagram-v2\n[*] --> A\nA --> B\n") {
+            for (chunked in booleanArrayOf(false, true)) {
+                val updates = StreamingShortcutSweepTest.updates(source, chunked, source.length)
+                assertNull(StreamingShortcutSweepTest.firstDifference(source, updates), source)
+            }
+        }
+    }
+
     @Test
     fun whileStreamingIdsOnlyGrowAndNothingIsShownOrFailedEarly() {
         for (source in samples) {

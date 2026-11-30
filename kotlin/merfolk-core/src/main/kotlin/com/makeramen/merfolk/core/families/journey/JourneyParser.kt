@@ -250,7 +250,7 @@ internal class JourneyParser(private val ctx: ParseContext) {
         var k = ctx.virtualNewline - 1
         while (k >= 0 && ctx.text[k] != '\n') k--
         lastNewline = k
-        heldFrom = heldStart(ctx.text, ctx.virtualNewline)
+        heldFrom = ctx.holdFrom(heldStart(ctx.text, ctx.virtualNewline))
     }
 
     fun parse(): ParseResult {

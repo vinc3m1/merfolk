@@ -111,6 +111,13 @@ internal open class ParseContext(
     override val isStopped: Boolean
         get() = stopped
 
+    /**
+     * More text on the last line, with no separator, may complete a statement ([ParseResult.held]):
+     * set by [heldWordEnd], [holdFrom], [holdIfLast] and by the families whose statements a later
+     * token on the same line completes. [result] adds the cases of [endsHeld].
+     */
+    var held = false
+
     /** [text] indices `[start, end)` as an original source range. */
     fun range(start: Int, end: Int): SourceRange = src.range(start, end)
 
@@ -175,11 +182,38 @@ internal open class ParseContext(
         statements.add(StatementSpan(range(start, end), kind, complete))
     }
 
+    /**
+     * [MermaidLexing.heldWordEnd] at the end of [text]; when there is one, the parse is [held] (the
+     * next character decides what the word joins).
+     */
+    fun heldWordEnd(): Int {
+        val end = MermaidLexing.heldWordEnd(text, virtualNewline)
+        if (end >= 0) held = true
+        return end
+    }
+
+    /**
+     * Marks the parse [held] when only white space follows [end] before the end of the input: for a
+     * statement complete without a separator, which the next token on the line may follow as another.
+     */
+    fun holdIfLast(end: Int) {
+        var i = end
+        while (i < virtualNewline && CharClasses.isJsSpace(text[i])) i++
+        if (i >= virtualNewline) held = true
+    }
+
+    /** Marks the parse [held] when [from] (a family's held word or unclosed block start) is not -1. Returns [from]. */
+    fun holdFrom(from: Int): Int {
+        if (from >= 0) held = true
+        return from
+    }
+
     /** Reads the frontmatter and directives for [section] ([SourceConfig.read]); null when there are none. */
     fun readConfig(section: ConfigSection): ConfigReader? = SourceConfig.read(source, src, section, this)
 
     /** The result: [model] unless the parse was rejected. */
-    fun result(model: DiagramModel?): ParseResult = ParseResult(if (rejected) null else model, diagnostics, statements)
+    fun result(model: DiagramModel?): ParseResult =
+        ParseResult(if (rejected) null else model, diagnostics, statements, held || endsHeld(source))
 
     /**
      * `MF1001` for a family merfolk does not draw yet, naming it, over the first line: an error in
@@ -207,6 +241,34 @@ internal open class ParseContext(
     }
 
     internal companion object {
+        /**
+         * Whether [source] ends where the next token may complete a statement before it, for every
+         * family but flowcharts (whose statements are complete once their separator is in the
+         * source): after its last statement separator ([CharClasses.isStatementSeparator]) there is
+         * only white space (a statement may wait for the next line's first token: a class diagram's
+         * header, a sequence diagram's `autonumber`, a character no rule reads, which is a statement
+         * of its own); the last character that is not white space is `{` (the block it opens is
+         * complete once the next token arrives: C4's boundaries, a class diagram's `namespace x{`); or
+         * the last line starts with `%` (a comment or directive whose end some families read ahead for:
+         * `%%` then a space in a class diagram).
+         */
+        fun endsHeld(source: String): Boolean {
+            var i = source.length - 1
+            var blank = true
+            var lineStart = ' '
+            while (i >= 0) {
+                val c = source[i]
+                if (CharClasses.isStatementSeparator(c)) break
+                if (!CharClasses.isJsSpace(c)) {
+                    if (blank && c == '{') return true
+                    blank = false
+                    lineStart = c
+                }
+                i--
+            }
+            return blank || lineStart == '%'
+        }
+
         /**
          * `MF3001` when [source] is longer than [limits] allow, with no model: checked before anything
          * else, for every family. Null when it fits.

@@ -64,7 +64,7 @@ internal class RequirementParser(private val ctx: ParseContext) {
     private var endReported = false
 
     init {
-        val held = MermaidLexing.heldWordEnd(ctx.text, ctx.virtualNewline)
+        val held = ctx.heldWordEnd()
         heldEnd = held
         var h = held - 1
         while (h >= 0 && ctx.text[h] != '\n') h--

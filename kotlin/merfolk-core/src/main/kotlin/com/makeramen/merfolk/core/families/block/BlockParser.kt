@@ -103,6 +103,9 @@ internal class BlockParser(private val ctx: ParseContext) {
     private var blockCount = 0
 
     init {
+        // Blocks on one line are separated by spaces (`a b`), so any later character may complete
+        // one: every parse is held.
+        ctx.held = true
         var k = t.length - 1
         while (k >= 0 && t[k] != '\n') k--
         virtualNewline = if (k >= 0) k else t.length

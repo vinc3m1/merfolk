@@ -238,6 +238,9 @@ internal class TimelineParser(private val ctx: ParseContext) {
     private var nodeCount = 0
 
     fun parse(): ParseResult {
+        // A period or event is complete once anything follows it on its line (`2020` then ` :`), so
+        // any later character may complete one: every parse is held.
+        ctx.held = true
         val section = TimelineConfigSection()
         val reader = ctx.readConfig(section)
         if (ctx.stopped) return ctx.result(null)

@@ -82,7 +82,7 @@ internal class ErParser(private val ctx: ParseContext) {
         var k = ctx.virtualNewline - 1
         while (k >= 0 && text[k] != '\n') k--
         lastNewline = k
-        val held = MermaidLexing.heldWordEnd(text, ctx.virtualNewline)
+        val held = ctx.heldWordEnd()
         heldEnd = held
         var h = held - 1
         while (h >= 0 && text[h] != '\n') h--

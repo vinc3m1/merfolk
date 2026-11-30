@@ -248,30 +248,6 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
     "cut": 52,
     "diagnostics": [],
     "direction": "TB",
@@ -285,6 +261,30 @@
     "isFinal": false,
     "statements": 5,
     "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
   },
   {
     "step": "unchanged"

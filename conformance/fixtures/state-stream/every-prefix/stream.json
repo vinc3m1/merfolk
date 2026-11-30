@@ -71,7 +71,15 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 16,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -83,7 +91,17 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 23,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root_start"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -228,7 +246,27 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 61,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 61,
+        "start": 37
+      }
+    ],
+    "ids": [
+      "node:root_start",
+      "node:Idle",
+      "node:Busy_start",
+      "edge:root_start->Idle#0",
+      "cluster:Busy"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -334,7 +372,29 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 89,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 89,
+        "start": 37
+      }
+    ],
+    "ids": [
+      "node:root_start",
+      "node:Idle",
+      "node:Busy_start",
+      "node:Working",
+      "edge:root_start->Idle#0",
+      "edge:Busy_start->Working#0",
+      "cluster:Busy"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -361,7 +421,31 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 98,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 98,
+        "start": 37
+      }
+    ],
+    "ids": [
+      "node:root_start",
+      "node:Idle",
+      "node:Busy_start",
+      "node:Working",
+      "node:Done",
+      "edge:root_start->Idle#0",
+      "edge:Busy_start->Working#0",
+      "edge:Working->Done#0",
+      "cluster:Busy"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -505,7 +589,32 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 130,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 130,
+        "start": 37
+      }
+    ],
+    "ids": [
+      "node:root_start",
+      "node:Idle",
+      "node:Busy_start",
+      "node:Working",
+      "node:Done",
+      "node:Busy/region-2_start",
+      "edge:root_start->Idle#0",
+      "edge:Busy_start->Working#0",
+      "edge:Working->Done#0",
+      "cluster:Busy"
+    ],
+    "isFinal": false,
+    "statements": 7,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -634,7 +743,28 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 157,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:Idle",
+      "node:Busy_start",
+      "node:Working",
+      "node:Done",
+      "node:Busy/region-2_start",
+      "node:Logging",
+      "edge:root_start->Idle#0",
+      "edge:Busy_start->Working#0",
+      "edge:Working->Done#0",
+      "edge:Busy/region-2_start->Logging#0",
+      "cluster:Busy"
+    ],
+    "isFinal": false,
+    "statements": 9,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -899,7 +1029,31 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 230,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:Idle",
+      "node:Busy_start",
+      "node:Working",
+      "node:Done",
+      "node:Busy/region-2_start",
+      "node:Logging",
+      "node:Idle----note-5",
+      "edge:root_start->Idle#0",
+      "edge:Busy_start->Working#0",
+      "edge:Working->Done#0",
+      "edge:Busy/region-2_start->Logging#0",
+      "edge:Idle->Busy#0",
+      "edge:Idle->Idle----note-5#0",
+      "cluster:Busy"
+    ],
+    "isFinal": false,
+    "statements": 11,
+    "step": "render"
   },
   {
     "step": "unchanged"

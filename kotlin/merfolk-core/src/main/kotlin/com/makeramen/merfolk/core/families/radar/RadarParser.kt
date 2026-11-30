@@ -112,6 +112,7 @@ internal class RadarParser(private val ctx: ParseContext) {
                 }
             }
         }
+        ctx.holdFrom(heldFrom)
         if (ctx.rejected) return ctx.result(null)
         val curves = curves() ?: return ctx.result(null)
         if (ctx.rejected) return ctx.result(null)

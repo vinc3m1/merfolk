@@ -65,6 +65,7 @@ internal class PacketParser(private val ctx: ParseContext) {
                 }
             }
         }
+        ctx.holdFrom(t.heldFrom)
         if (ctx.rejected) return ctx.result(null)
         val model = populate(reader, section) ?: return ctx.result(null)
         return ctx.result(model)

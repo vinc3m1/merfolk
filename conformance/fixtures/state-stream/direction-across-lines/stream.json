@@ -71,7 +71,15 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 16,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -83,7 +91,17 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 23,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root_start"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -194,7 +212,19 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 52,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:A",
+      "edge:root_start->A#0"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -280,7 +310,22 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 73,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:A",
+      "node:B",
+      "node:direction",
+      "edge:root_start->A#0",
+      "edge:A->B#0"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
     "cut": 79,
@@ -444,7 +489,23 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 120,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:A",
+      "node:B",
+      "node:direction",
+      "node:C",
+      "edge:root_start->A#0",
+      "edge:A->B#0"
+    ],
+    "isFinal": false,
+    "statements": 8,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -497,7 +558,25 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 132,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:A",
+      "node:B",
+      "node:direction",
+      "node:C",
+      "node:D",
+      "edge:root_start->A#0",
+      "edge:A->B#0",
+      "edge:B->C#0"
+    ],
+    "isFinal": false,
+    "statements": 9,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -542,7 +621,25 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 143,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "node:root_start",
+      "node:A",
+      "node:B",
+      "node:direction",
+      "node:C",
+      "node:D",
+      "edge:root_start->A#0",
+      "edge:A->B#0",
+      "edge:B->C#0"
+    ],
+    "isFinal": false,
+    "statements": 10,
+    "step": "render"
   },
   {
     "cut": 150,

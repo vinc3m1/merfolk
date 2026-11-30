@@ -100,21 +100,6 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
     "cut": 25,
     "diagnostics": [],
     "direction": "TB",
@@ -132,6 +117,21 @@
     "isFinal": false,
     "statements": 2,
     "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
   },
   {
     "cut": 32,

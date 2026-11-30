@@ -200,6 +200,14 @@ public class ParseResult internal constructor(
     /** Every problem found, in source order. */
     public val diagnostics: List<Diagnostic>,
     statements: List<StatementSpan>,
+    /**
+     * True when more text on the source's last line, with no separator (no line break, `;` or `}`),
+     * may complete a statement: a held word, an unclosed block, a statement the next token on its
+     * line completes (block-beta's blocks, a state, a timeline's period), or a source that ends on a
+     * blank line or a `{` (ParseContext.endsHeld). The streaming session then parses the next update
+     * ([StreamingSession.isHeld]).
+     */
+    internal val held: Boolean = false,
 ) {
     /** The parsed diagram. Null when there is nothing to draw: strict mode found an error, or the source is not a flowchart. */
     @MerfolkPreview

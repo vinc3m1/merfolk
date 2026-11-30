@@ -170,6 +170,8 @@ internal class SequenceParser(private val ctx: ParseContext) {
                         take()
                         ctx.warning(SKIPPED_TEXT, "Mermaid skips '${ctx.quote(raw(t))}' here", t.start, t.end)
                         ctx.addStatement(t.start, t.end, StatementKind.SKIPPED, t.end <= ctx.virtualNewline)
+                        // Complete with no separator: the next character may be one more.
+                        ctx.holdIfLast(t.end)
                     }
                 }
                 SeqTok.END -> end(t)

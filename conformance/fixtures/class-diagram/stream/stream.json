@@ -64,16 +64,72 @@
     "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 14,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1003",
+        "end": 14,
+        "start": 14
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 15,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1003",
+        "end": 15,
+        "start": 15
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 16,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1003",
+        "end": 16,
+        "start": 16
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 17,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1003",
+        "end": 17,
+        "start": 17
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -140,28 +196,156 @@
     "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 34,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 34,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 35,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 35,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 36,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 36,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 37,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 37,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 38,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 38,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 39,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 39,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 40,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 40,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 41,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 41,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -313,28 +497,164 @@
     "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 86,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 86,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 87,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 87,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 88,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 88,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 89,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 89,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 90,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 90,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 91,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 91,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 92,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 92,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 93,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 93,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -385,16 +705,88 @@
     "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 104,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 104,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 105,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 105,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 106,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 106,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 107,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 107,
+        "start": 17
+      }
+    ],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -415,16 +807,64 @@
     "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 110,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 111,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 112,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 113,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -509,16 +949,68 @@
     "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 137,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "edge:Animal->Cat#0",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 6,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 138,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "edge:Animal->Cat#0",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 6,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 139,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "edge:Animal->Cat#0",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 6,
+    "step": "render"
   },
   {
-    "step": "unchanged"
+    "cut": 140,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:Animal",
+      "class:Cat",
+      "edge:Animal->Cat#0",
+      "cluster:Zoo"
+    ],
+    "isFinal": false,
+    "statements": 6,
+    "step": "render"
   },
   {
     "step": "unchanged"

@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.Parcelable
+import android.os.SystemClock
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -117,9 +118,12 @@ public class MermaidView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             val replan = field.minTextSize != value.minTextSize && options.adaptation == MermaidAdaptation.ADAPTIVE
+            // Back at the initial fit, or gestures turned on or off: a finger down does nothing more.
+            val reset = field.fit != value.fit || field.isEnabled != value.isEnabled
             field = value
             if (replan) submit()
             stopMotion()
+            if (reset) loseGesture()
             tapDetector.setOnDoubleTapListener(if (value.isEnabled) gestures else null)
             updateZoomActions()
             requestLayout()
@@ -188,6 +192,8 @@ public class MermaidView @JvmOverloads constructor(
                 // A fresh view's first source is not new content for a zoom restored before it.
                 if (loop.source.isEmpty() && loop.contentId == null) return
                 pendingRestore = null
+                // A finger still down was on the last content: the rest of its gesture does nothing.
+                loseGesture()
                 resetZoom()
             }
         },
@@ -522,7 +528,10 @@ public class MermaidView @JvmOverloads constructor(
             is MermaidState.Failed -> MermaidConfiguration.strings.failure(newState.failure)
             is MermaidState.Placeholder -> null
         }
-        if (d == null) stopMotion()
+        if (d == null) {
+            stopMotion()
+            loseGesture()
+        }
         if (d != null && d !== oldDiagram) post { diagramPlaced() }
         if (sizeChanged && !measuring) requestLayout()
         invalidate()
@@ -813,6 +822,9 @@ public class MermaidView @JvmOverloads constructor(
             var focusY = 0f
         }
 
+        /** The content changed or went under the finger: what is left of the gesture does nothing. */
+        data object Lost : Gesture()
+
         /** The finger this gesture follows, or none. */
         val pointer: Int
             get() = when (this) {
@@ -821,7 +833,7 @@ public class MermaidView @JvmOverloads constructor(
                 is Parent -> pointerId
                 is Pinch -> pointerId
                 is DoubleTap -> pointerId
-                Idle -> MotionEvent.INVALID_POINTER_ID
+                Idle, Lost -> MotionEvent.INVALID_POINTER_ID
             }
     }
 
@@ -844,6 +856,9 @@ public class MermaidView @JvmOverloads constructor(
         if (action == MotionEvent.ACTION_DOWN) {
             // A new gesture: whatever was left of the last one is over.
             gesture = Gesture.Idle
+        } else if (gesture === Gesture.Lost) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = Gesture.Idle
+            return true
         }
         val v = syncViewport() ?: return super.onTouchEvent(event)
         if (action == MotionEvent.ACTION_DOWN) {
@@ -1051,11 +1066,12 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     /**
-     * Ends the gesture, the one place it is let go: the last finger lifted or the parent took the
-     * touch. A stretched edge springs back, and the host hears where the diagram came to rest.
+     * Ends the gesture, the one place it is let go: [next] is [Gesture.Idle] when the last finger
+     * lifts (or the parent takes the touch), [Gesture.Lost] when the content changed under it. A
+     * stretched edge springs back, and the host hears where the diagram came to rest.
      */
-    private fun endGesture() {
-        gesture = Gesture.Idle
+    private fun endGesture(next: Gesture = Gesture.Idle) {
+        gesture = next
         var glowing = false
         for (edge in arrayOf(edgeLeft, edgeRight, edgeTop, edgeBottom)) {
             edge.onRelease()
@@ -1064,6 +1080,22 @@ public class MermaidView @JvmOverloads constructor(
         if (glowing) postInvalidateOnAnimation()
         accessibility.invalidateRoot()
         settle()
+    }
+
+    /**
+     * New content, or none, with a finger down: what is left of the gesture does nothing (it was on
+     * another diagram), the detectors forget it so no tap or zoom comes of it, and a stretched edge
+     * springs back. The next finger down starts afresh.
+     */
+    private fun loseGesture() {
+        if (gesture === Gesture.Idle || gesture === Gesture.Lost) return
+        val now = SystemClock.uptimeMillis()
+        val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        scaleDetector.onTouchEvent(cancel)
+        tapDetector.onTouchEvent(cancel)
+        cancel.recycle()
+        velocityTracker?.clear()
+        endGesture(Gesture.Lost)
     }
 
     private fun fling(v: DiagramViewport, vx: Float, vy: Float) {

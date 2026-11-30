@@ -202,6 +202,14 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   (`tapToleranceDp`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap
   fires once the double-tap timeout (300 ms) has passed; with gestures off, at once. A finger that
   stops a fling is not a tap.
+- **New content under a finger** (the View): when the content changes while a finger is down (a
+  new content id, a source that does not continue the last, `clear()`, or the diagram gone to a
+  placeholder or an error), a new fit, or gestures turned on or off, the rest of that gesture does
+  nothing: no pan, zoom, fling or tap, on the old diagram or the new one. A stretched edge springs
+  back, and the new diagram stays at its initial fit until the next finger down. A stream of the
+  same content that grows keeps the gesture. In the View the gesture is one value (`Gesture` in
+  `MermaidView`: idle, pending inside the touch slop, pan, the parent's, pinch, double tap, lost)
+  with one place that ends it.
 
 ### Accessibility
 

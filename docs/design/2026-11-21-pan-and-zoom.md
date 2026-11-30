@@ -5,6 +5,7 @@
 - **Revised**: 2026-11-21T20:14-08:00 (owner decisions: the largest zoom is 4, a zoomed diagram pans vertically, a chart opens on its first node; integrated with Android's pan and zoom)
 - **Revised**: 2026-11-21T21:39-08:00 (zoom from code: SwiftUI's `MermaidViewportState`, UIKit snapshots; the shared rules are in "Zoom from code" in the Android README)
 - **Revised**: 2026-11-21T22:04-08:00 (review fixes: a snapshot with a NaN or non-positive scale or a non-finite centre is dropped; a new fit and turning zoom off now clear the transform on Android too; the snapshot API is provisional until Android has its counterparts, see "Known gap" in the Android README)
+- **Revised**: 2026-11-30T00:03-08:00 (Android View: content that changes or goes while a finger is down ends that gesture, so a stretched edge springs back and the next diagram does not jump; the rule is "New content under a finger" in the Android README's Gestures. The iOS views are unchanged: their gestures are UIKit's and SwiftUI's own)
 - **Builds on**: [native architecture](2026-11-16-native-architecture.md), section 8 (host view API, "Sizing") and section 9 (zoom is a view transform, never a re-layout)
 
 **The rules are in one place:** the "Pan and zoom" section of [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.

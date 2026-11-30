@@ -195,10 +195,10 @@ final class GanttParser {
         return max(e, s)
     }
 
-    /// Whether token `k` is the end, or a token jison's lexer gave once the input was used up in a state
-    /// other than INITIAL (an empty link, callback or description): Mermaid's grammar then never sees
-    /// its EOF.
-    private func endedInState(_ k: Int) -> Bool { type(k) == GanttTok.end || (type(k) != GanttTok.eof && start(k) >= text.count) }
+    /// Whether token `k` is the end, or the last token when the lexer used the input up in a state other
+    /// than INITIAL (`GanttTokens.endState`: the empty link, callback or description jison gave there):
+    /// Mermaid's grammar then never sees its EOF.
+    private func endedInState(_ k: Int) -> Bool { type(k) == GanttTok.end || (k == tokens.count - 1 && tokens.endState != GanttLexer.initial) }
 
     /// The input ended in a lexer state other than INITIAL (`endedInState` at `i`): what it was in is not closed.
     private func unterminated(_ i: Int) {

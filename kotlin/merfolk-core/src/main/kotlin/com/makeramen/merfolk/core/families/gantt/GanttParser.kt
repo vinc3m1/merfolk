@@ -169,11 +169,11 @@ internal class GanttParser(private val ctx: ParseContext) {
     }
 
     /**
-     * Whether token [k] is the end, or a token jison's lexer gave once the input was used up in a state
-     * other than INITIAL (an empty link, callback or description): Mermaid's grammar then never sees
-     * its EOF.
+     * Whether token [k] is the end, or the last token when the lexer used the input up in a state other
+     * than INITIAL ([GanttTokens.endState]: the empty link, callback or description jison gave there):
+     * Mermaid's grammar then never sees its EOF.
      */
-    private fun endedInState(k: Int): Boolean = type(k) == GanttTok.END || (type(k) != GanttTok.EOF && start(k) >= text.length)
+    private fun endedInState(k: Int): Boolean = type(k) == GanttTok.END || (k == tokens.size - 1 && tokens.endState != GanttLexer.INITIAL)
 
     /** The input ended in a lexer state other than INITIAL ([endedInState] at [i]): what it was in is not closed. */
     private fun unterminated(i: Int) {

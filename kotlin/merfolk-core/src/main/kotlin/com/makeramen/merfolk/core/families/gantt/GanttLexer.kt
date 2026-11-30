@@ -54,8 +54,11 @@ internal object GanttTok {
 /**
  * The tokens of one source: parallel arrays of type, start, end and value (a weekday's or weekend's
  * index; for a `click` id and a multi-line description, where its `click` or `accDescr` starts).
+ * [endState] is the lexer's state when the input was used up: [GanttLexer.INITIAL] unless the input
+ * ended inside a link, a callback, a click or a description (the last token is then the one jison
+ * gave there, and no EOF follows), or [GanttLexer.OPEN_DIRECTIVE] when the lexer stopped at `%%{`.
  */
-internal class GanttTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val values: IntArray, val size: Int)
+internal class GanttTokens(val types: IntArray, val starts: IntArray, val ends: IntArray, val values: IntArray, val size: Int, val endState: Int)
 
 internal class GanttLexer(private val text: String) {
     private val view = MermaidLexing.encodedView(text)
@@ -66,6 +69,9 @@ internal class GanttLexer(private val text: String) {
 
     // Where the last `accDescr {` or `click` started: the value of the tokens its state gives.
     private var opener = 0
+
+    // The state when the input was used up (or OPEN_DIRECTIVE).
+    private var endState = INITIAL
 
     private var types = IntArray(64)
     private var starts = IntArray(64)
@@ -178,6 +184,7 @@ internal class GanttLexer(private val text: String) {
                 // jison: the input is used up; the rules are tried once more on it, then $end.
                 if (done) break
                 done = true
+                endState = state()
                 when (state()) {
                     INITIAL -> emit(GanttTok.EOF, n, n)
                     ACC_TITLE -> { pop(); emit(GanttTok.ACC_TITLE_VALUE, n, n) }
@@ -268,8 +275,11 @@ internal class GanttLexer(private val text: String) {
     }
 
     private fun finish(failed: Boolean): GanttTokens {
-        if (failed) emit(GanttTok.INVALID, n, n)
-        return GanttTokens(types, starts, ends, values, size)
+        if (failed) {
+            emit(GanttTok.INVALID, n, n)
+            endState = OPEN_DIRECTIVE
+        }
+        return GanttTokens(types, starts, ends, values, size, endState)
     }
 
     /** The INITIAL rules at [p], in Mermaid's order: the position after the match, or -1 for `%%{` (no lexer state for it). */
@@ -411,7 +421,7 @@ internal class GanttLexer(private val text: String) {
         return e
     }
 
-    private companion object {
+    companion object {
         const val INITIAL = 0
         const val ACC_TITLE = 1
         const val ACC_DESCR = 2
@@ -420,5 +430,8 @@ internal class GanttLexer(private val text: String) {
         const val CALLBACK_NAME = 5
         const val CALLBACK_ARGS = 6
         const val CLICK = 7
+
+        /** jison's `open_directive`, which `%%{` begins and the grammar never defines: the lexer stops there. */
+        const val OPEN_DIRECTIVE = 8
     }
 }

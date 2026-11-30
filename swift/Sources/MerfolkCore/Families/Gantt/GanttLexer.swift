@@ -51,11 +51,15 @@ enum GanttTok {
 
 /// The tokens of one source: parallel arrays of type, start, end and value (a weekday's or weekend's
 /// index; for a `click` id and a multi-line description, where its `click` or `accDescr` starts).
+/// `endState` is the lexer's state when the input was used up: `GanttLexer.initial` unless the input
+/// ended inside a link, a callback, a click or a description (the last token is then the one jison
+/// gave there, and no EOF follows), or `GanttLexer.openDirective` when the lexer stopped at `%%{`.
 struct GanttTokens {
     var types: [Int] = []
     var starts: [Int] = []
     var ends: [Int] = []
     var values: [Int] = []
+    var endState = GanttLexer.initial
 
     var count: Int { types.count }
 }
@@ -77,7 +81,7 @@ struct GanttLexer {
         n = text.count
     }
 
-    private static let initial = 0
+    static let initial = 0
     private static let accTitleState = 1
     private static let accDescrState = 2
     private static let accDescrMultiline = 3
@@ -85,6 +89,9 @@ struct GanttLexer {
     private static let callbackNameState = 5
     private static let callbackArgsState = 6
     private static let clickState = 7
+
+    /// jison's `open_directive`, which `%%{` begins and the grammar never defines: the lexer stops there.
+    static let openDirective = 8
 
     private var state: Int { stack.last ?? GanttLexer.initial }
 
@@ -185,6 +192,7 @@ struct GanttLexer {
                 // jison: the input is used up; the rules are tried once more on it, then $end.
                 if done { break }
                 done = true
+                tokens.endState = state
                 switch state {
                 case GanttLexer.initial: emit(GanttTok.eof, n, n)
                 case GanttLexer.accTitleState:
@@ -273,7 +281,10 @@ struct GanttLexer {
     }
 
     private mutating func finish(_ failed: Bool) -> GanttTokens {
-        if failed { emit(GanttTok.invalid, n, n) }
+        if failed {
+            emit(GanttTok.invalid, n, n)
+            tokens.endState = GanttLexer.openDirective
+        }
         return tokens
     }
 

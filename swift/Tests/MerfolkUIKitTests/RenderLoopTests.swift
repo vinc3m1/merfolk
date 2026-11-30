@@ -209,8 +209,7 @@ struct RenderLoopTests {
     }
 
     /// Draws `source` in `view` (in a window as wide as the test's), so its parse and scene are in the
-    /// caches. Other suites render meanwhile and may empty them (a memory warning), so a test draws it
-    /// again just before it needs it, with no wait in between.
+    /// view's caches.
     func draw(_ source: String, in view: MermaidUIView) async {
         view.setSource("")
         view.setSource(source)
@@ -259,43 +258,41 @@ struct RenderLoopTests {
     }
 
     @Test func aDiagramFromTheCachesClearsALayoutThatRanOutOfTime() async throws {
+        // Both views on caches of the test's own, which the other suites can neither evict nor clear.
+        let caches = TestSupport.ownCaches()
         let cached = unique(other)
         let first = MermaidUIView()
+        first.renderCaches = caches
         let firstWindow = host(first)
         defer { firstWindow.isHidden = true }
-        // Tried up to three times, in case other suites empty the caches just then.
-        for attempt in 1...3 {
-            let view = MermaidUIView()
-            let window = host(view)
-            defer { window.isHidden = true }
-            let slow = OSAllocatedUnfairLock(initialState: false)
-            slowLayout(view, slow)
-            view.onStateChange = { state in
-                if case .placeholder = state { slow.withLock { $0 = true } }
-            }
-            view.setSource(unique(goodA), contentID: "doc")
-            #expect(await timedOut(view))
-            view.onStateChange = nil
-            slow.withLock { $0 = false }
-            // The same document, now a source seen before: drawn from the caches, no render.
-            await draw(cached, in: first)
-            let renders = view.renderCount
-            view.setSource(cached, contentID: "doc")
-            guard isReady(view), view.renderCount == renders else {
-                if attempt == 3 { Issue.record("never from the caches: \(view.state)") }
-                continue
-            }
-            let shown = try #require(view.diagram)
-            let seen = Seen()
-            view.onStateChange = { state in seen.states.append(state) }
-            // Back in a window: what is on screen is the cached diagram, not a layout out of time.
-            try reattach(view)
-            await settle()
-            #expect(seen.states.isEmpty, "laid out again: \(seen.states)")
-            #expect(view.diagram === shown)
-            #expect(view.renderCount == renders)
-            return
+        let view = MermaidUIView()
+        view.renderCaches = caches
+        let window = host(view)
+        defer { window.isHidden = true }
+        let slow = OSAllocatedUnfairLock(initialState: false)
+        slowLayout(view, slow)
+        view.onStateChange = { state in
+            if case .placeholder = state { slow.withLock { $0 = true } }
         }
+        view.setSource(unique(goodA), contentID: "doc")
+        #expect(await timedOut(view))
+        view.onStateChange = nil
+        slow.withLock { $0 = false }
+        // The same document, now a source seen before: drawn from the caches, no render.
+        await draw(cached, in: first)
+        let renders = view.renderCount
+        view.setSource(cached, contentID: "doc")
+        #expect(isReady(view), "not from the caches: \(view.state)")
+        #expect(view.renderCount == renders)
+        let shown = try #require(view.diagram)
+        let seen = Seen()
+        view.onStateChange = { state in seen.states.append(state) }
+        // Back in a window: what is on screen is the cached diagram, not a layout out of time.
+        try reattach(view)
+        await settle()
+        #expect(seen.states.isEmpty, "laid out again: \(seen.states)")
+        #expect(view.diagram === shown)
+        #expect(view.renderCount == renders)
     }
 
     typealias Pending = MermaidRenderLoop.Pending

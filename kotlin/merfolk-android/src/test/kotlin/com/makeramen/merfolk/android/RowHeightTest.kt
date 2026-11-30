@@ -290,6 +290,47 @@ class RowHeightTest {
     }
 
     /**
+     * [count] chat messages' diagrams, each new to the caches: flowcharts, sequence diagrams, pie
+     * charts, class and state diagrams of a few statements each, in turn.
+     */
+    private fun history(count: Int): List<String> = List(count) { i ->
+        val id = "%% ${UUID.randomUUID()}\n"
+        when (i % 5) {
+            0 -> chain(2 + i % 4)
+            1 -> "sequenceDiagram\n  Alice->>Bob: Hello $i\n  Bob-->>Alice: Hi\n  Alice->>Bob: Bye\n$id"
+            2 -> "pie title Pets $i\n  \"Dogs\" : 386\n  \"Cats\" : 85\n  \"Rats\" : 15\n$id"
+            3 -> "classDiagram\n  Animal <|-- Duck\n  Animal : +int age\n  Duck : +swim()\n$id"
+            else -> "stateDiagram-v2\n  [*] --> Still\n  Still --> Moving\n  Moving --> [*]\n$id"
+        }
+    }
+
+    @Test
+    fun aFreshHistoryBindsOnlyTheRowsThatFitOnItsFirstFrame() {
+        // A chat opened on 50 messages with diagrams, none of them seen before: the first frame is
+        // laid out before any parse is done, so the rows have only their placeholders' heights. With
+        // 0-tall placeholders the list bound all 50 and started 50 renders (the API review by use
+        // case, section 1.3); with the height guessed from the text, only the rows that fit.
+        val rows = Rows(history(50).toMutableList())
+        val rv = RecyclerView(activity)
+        rv.layoutManager = LinearLayoutManager(activity)
+        rv.adapter = rows
+        root.addView(rv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // The first frame, on this turn of the main thread: no render has come back yet.
+        rv.measure(View.MeasureSpec.makeMeasureSpec(root.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(root.height, View.MeasureSpec.EXACTLY))
+        rv.layout(0, 0, root.width, root.height)
+        val bound = rows.binds.size
+        val started = rows.views.values.sumOf { it.renderCount }
+        val heights = shown(rv).map { (it.height / it.resources.displayMetrics.density).toInt() }
+        println("RecyclerView, first frame of 50 messages: $bound rows bound, $started renders started, placeholder heights (dp) $heights")
+        assertTrue("every row has a height on the first frame: $heights", heights.all { it > 0 })
+        assertTrue("only the rows that fit are bound: $bound", bound <= 10)
+        assertEquals("a render for each row bound, and only those", bound, started)
+        // The diagrams then arrive, and the rows on screen fit them.
+        settle(rv)
+        assertRowsFit(rv, "once drawn")
+    }
+
+    /**
      * A parent that never keeps a layout request of its own and measures a child again only when a
      * request reaches it, as Compose's AndroidViewsHandler does for the AndroidViews of a composition.
      */

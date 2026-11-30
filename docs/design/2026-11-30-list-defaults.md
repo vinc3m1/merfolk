@@ -38,7 +38,7 @@ It reads the source as UTF-16 code units, line by line (a line ends at `\n`; a `
 - **The height** is `base + perStatement × statements` points for the type, from the table below. **No statement, no height**: a header alone is `ZERO`, as the parse makes it (nothing to draw yet).
 - **The width** is 320 points, so the views, which fit an estimate to their width (scaled down, never up), keep the height in any phone row and scale it down only in a narrower one.
 
-The table was fitted to the Mermaid corpus the conformance tests carry (the 4,931 `mermaid-*` sources that lay out): for each type, the base and slope that make the guess closest, in ratio, to the height the diagram is drawn at in a 360-point row with the default readable fit (laid out adaptively for that width with the test measurer, scaled down to the width but never below the readable floor).
+The table was fitted to the Mermaid corpus the conformance tests carry (the 4,931 `mermaid-*` sources that lay out), each value rounded to a whole point: for each type, the base and slope that make the guess closest, in ratio, to the height the diagram is drawn at in a 360-point row with the default readable fit (laid out adaptively for that width with the test measurer, scaled down to the width but never below the readable floor).
 
 | Type | base | per statement | Type | base | per statement |
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@ How good it is, on the same corpus, against the drawn height:
 
 | | within 2× | median error |
 |---|---|---|
-| the text guess | 85% | 21% |
+| the text guess | 84% | 24% |
 | the parse's estimate (`EstimatedSize.of(model, …)`, what the placeholder shows today once the parse is done) | 84% | 6% |
 | today's first frame | 0% | 100% (0 points tall) |
 

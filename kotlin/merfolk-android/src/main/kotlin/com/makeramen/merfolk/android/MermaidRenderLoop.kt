@@ -115,18 +115,30 @@ public class MermaidRenderLoop(private val host: Host) {
     public fun setSource(source: String, isComplete: Boolean, contentId: Any?): Boolean {
         // A given diagram has no source for this one to continue: anything after it is new content.
         val newContent = applied is Applied.Given || isNewContent(this.source, this.contentId, source, contentId)
-        if (newContent) {
-            startContent()
-        } else if (pending !is Pending.Empty && source == this.source && isComplete == this.isComplete) {
+        if (!newContent && pending !is Pending.Empty && source == this.source && isComplete == this.isComplete) {
             // Nothing new: a host that sets the same source on every bind. One that failed is not
             // parsed again; one that ran out of time is tried again on the next restart or attach.
             return false
         }
+        if (newContent) dropContent()
         this.contentId = contentId
         this.source = source
         this.isComplete = isComplete
         pending = pending.given(source, isComplete)
+        val str = stream
+        // A source seen before is taken from the parse cache here, and its diagram shown if cached.
         submit()
+        // Not parsed yet: the placeholder's height is guessed from the text (no parse, a bounded
+        // read), so a list row has a height on its first frame and a list lays out only the rows that
+        // fit. The parse's estimate replaces it, then the diagram. New content starts from that
+        // placeholder, on this frame: nothing of the old content stays on screen. (Unless the host
+        // set other content from a state change meanwhile, which showed its own.)
+        if (request == null && stream === str) {
+            val guess = EstimatedSize.ofText(this.source)
+            val s = state
+            val shown = s is MermaidState.Placeholder && s.estimate == guess
+            if (!shown && (newContent || s is MermaidState.Placeholder)) show(MermaidState.Placeholder(guess))
+        }
         return newContent
     }
 
@@ -151,17 +163,17 @@ public class MermaidRenderLoop(private val host: Host) {
 
     /** Nothing to show, as a new view: no source, no content id, no diagram, no render in flight. */
     public fun clear() {
-        startContent()
+        startContent(EstimatedSize.ZERO)
         source = ""
         isComplete = true
         contentId = null
     }
 
-    /** New content: a new stream, nothing of the old one on screen. */
-    private fun startContent() {
+    /** New content: a new stream, nothing of the old one on screen; a placeholder with [estimate]. */
+    private fun startContent(estimate: EstimatedSize) {
         dropContent()
         val s = state
-        if (s !is MermaidState.Placeholder || s.estimate != EstimatedSize.ZERO) show(MermaidState.Placeholder())
+        if (s !is MermaidState.Placeholder || s.estimate != estimate) show(MermaidState.Placeholder(estimate))
     }
 
     /**

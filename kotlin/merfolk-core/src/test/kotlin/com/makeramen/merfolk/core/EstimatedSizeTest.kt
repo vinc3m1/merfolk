@@ -95,4 +95,63 @@ class EstimatedSizeTest {
         val crossed = "flowchart LR\n  subgraph S\n    direction TB\n    a --> b\n  end\n  x --> a\n"
         assertEquals(EstimatedSize(8.0 + 3 * 102.0 + 2 * 36.0 + 8.0, 57.5).fitted(284.0), merfolk.estimatedSize(crossed, 284.0))
     }
+
+    // The guess from the text alone (list defaults design, section 1). The same values in
+    // EstimatedSizeTests.swift: the two cores agree to the bit.
+
+    @Test
+    fun aTextWithNoStatementGuessesNothing() {
+        assertEquals(EstimatedSize.ZERO, EstimatedSize.ofText(""))
+        assertEquals(EstimatedSize.ZERO, EstimatedSize.ofText("flowchart TD\n"))
+        assertEquals(EstimatedSize.ZERO, EstimatedSize.ofText("\n  \n%% a comment\nsequenceDiagram\n  %% only a comment\n"))
+        assertEquals(EstimatedSize.ZERO, EstimatedSize.ofText("graph TD;"))
+    }
+
+    @Test
+    fun theTextGuessIsTheTypesBasePlusSoMuchPerStatement() {
+        // flowchart: 128 + 20 a statement; sequence: 112 + 34; pie: 352 + 11; any other word: 84 + 24.
+        assertEquals(EstimatedSize(320.0, 168.0), EstimatedSize.ofText("flowchart TD\n  A --> B\n  B --> C\n"))
+        assertEquals(EstimatedSize(320.0, 146.0), EstimatedSize.ofText("sequenceDiagram\n  A->>B: hi\n"))
+        assertEquals(EstimatedSize(320.0, 363.0), EstimatedSize.ofText("pie\r\n  \"a\" : 1\r\n"))
+        assertEquals(EstimatedSize(320.0, 108.0), EstimatedSize.ofText("zenuml\n  a\n"))
+        // The header's word without regard to ASCII case, up to the first character that is not a letter, digit or '-'.
+        assertEquals(EstimatedSize(320.0, 146.0), EstimatedSize.ofText("SEQUENCEDIAGRAM\n  A->>B: hi\n"))
+        assertEquals(EstimatedSize(320.0, 116.0), EstimatedSize.ofText("stateDiagram-v2\n  [*] --> A\n  A --> [*]\n"))
+        assertEquals(EstimatedSize(320.0, 108.0), EstimatedSize.ofText("stateDiagram-v3\n  [*] --> A\n"))
+    }
+
+    @Test
+    fun theTextGuessSkipsFrontmatterDirectivesCommentsAndBlankLines() {
+        val source = "\n---\ntitle: Hello\nconfig:\n  theme: dark\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% a comment\n" +
+            "sequenceDiagram\n\n  A->>B: hi\n  %% a note to self\n\t B->>A: ok \n"
+        assertEquals(EstimatedSize(320.0, 180.0), EstimatedSize.ofText(source))
+        // A `---` that is not first is a statement, not frontmatter.
+        assertEquals(EstimatedSize(320.0, 168.0), EstimatedSize.ofText("flowchart TD\n---\n  A --> B\n"))
+    }
+
+    @Test
+    fun eachPartAfterASemicolonIsAStatement() {
+        assertEquals(EstimatedSize(320.0, 168.0), EstimatedSize.ofText("graph TD; A-->B; B-->C;"))
+        assertEquals(EstimatedSize(320.0, 168.0), EstimatedSize.ofText("flowchart TD\n  A-->B; B-->C ;  \n"))
+        assertEquals(EstimatedSize(320.0, 188.0), EstimatedSize.ofText("flowchart TD\n  A-->B;; B-->C; C-->D\n"))
+    }
+
+    @Test
+    fun aLongTextIsReadOnlyInPartAndItsStatementsScaled() {
+        // 16 units of header, then lines of 11: the scan of 8,192 units ends inside line 744.
+        val text = StringBuilder("sequenceDiagram\n")
+        repeat(2000) { text.append("  A->>B: m\n") }
+        val length = text.length.toLong()
+        assertEquals(22016L, length)
+        assertEquals(EstimatedSize(320.0, 112.0 + 34.0 * (744L * length / 8192L)), EstimatedSize.ofText(text.toString()))
+        // Past 100,000 units the length counts as 100,000: the core rejects the source anyway.
+        repeat(10000) { text.append("  A->>B: m\n") }
+        assertEquals(EstimatedSize(320.0, 112.0 + 34.0 * (744L * 100_000L / 8192L)), EstimatedSize.ofText(text.toString()))
+        // Not ASCII, in UTF-16 units: 22 of header and comment, then lines of 12 (one Cyrillic letter each
+        // side, an emoji of 2 units). The scan's last unit is the emoji's first, in line 681.
+        val wide = StringBuilder("sequenceDiagram\n%% ab\n")
+        repeat(2000) { wide.append("  А->>Б: 😀\n") }
+        assertEquals(24022, wide.length)
+        assertEquals(EstimatedSize(320.0, 112.0 + 34.0 * (681L * 24022L / 8192L)), EstimatedSize.ofText(wide.toString()))
+    }
 }

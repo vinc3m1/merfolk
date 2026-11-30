@@ -6,10 +6,8 @@ package com.makeramen.merfolk.compose
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListPrefetchScope
@@ -24,8 +22,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
@@ -126,10 +122,10 @@ class LazyRowHeightTest {
     private val arrivedOffScreen = HashMap<Int, Int?>()
 
     /**
-     * A LazyColumn of [sources]. The placeholder is at least [minPlaceholder] tall (a host's choice),
-     * so the first frame composes only the rows that fit, not every row at no height.
+     * A LazyColumn of [sources], with the default placeholder: its height is guessed from the text
+     * until the parse, so the first frame composes only the rows that fit, not every row at no height.
      */
-    private fun show(sources: List<String>, strategy: LazyListPrefetchStrategy?, minPlaceholder: Dp = 160.dp): LazyListState {
+    private fun show(sources: List<String>, strategy: LazyListPrefetchStrategy?): LazyListState {
         val list = if (strategy != null) LazyListState(0, 0, strategy) else LazyListState()
         compose.setContent {
             LazyColumn(Modifier.fillMaxSize(), state = list) {
@@ -150,7 +146,6 @@ class LazyRowHeightTest {
                                 arrivedOffScreen[i] = measured[i]?.lastOrNull()
                             }
                         },
-                        placeholder = { Spacer(Modifier.fillMaxWidth().height(maxOf(it, minPlaceholder))) },
                     )
                 }
             }
@@ -265,6 +260,59 @@ class LazyRowHeightTest {
             assertRowsFit(list, "up at $moved")
         }
         assertTrue("some diagrams arrived off screen", arrivedOffScreen.isNotEmpty())
+    }
+
+    /**
+     * [count] chat messages' diagrams, each new to the caches: flowcharts, sequence diagrams, pie
+     * charts, class and state diagrams of a few statements each, in turn.
+     */
+    private fun history(count: Int): List<String> = List(count) { i ->
+        val id = "%% ${UUID.randomUUID()}\n"
+        when (i % 5) {
+            0 -> chain(2 + i % 4)
+            1 -> "sequenceDiagram\n  Alice->>Bob: Hello $i\n  Bob-->>Alice: Hi\n  Alice->>Bob: Bye\n$id"
+            2 -> "pie title Pets $i\n  \"Dogs\" : 386\n  \"Cats\" : 85\n  \"Rats\" : 15\n$id"
+            3 -> "classDiagram\n  Animal <|-- Duck\n  Animal : +int age\n  Duck : +swim()\n$id"
+            else -> "stateDiagram-v2\n  [*] --> Still\n  Still --> Moving\n  Moving --> [*]\n$id"
+        }
+    }
+
+    @Test
+    fun aFreshHistoryComposesOnlyTheItemsThatFitOnItsFirstFrame() {
+        // A chat opened on 50 messages with diagrams, none of them seen before, with the default
+        // placeholder: the first frame is measured before any parse is done. With 0-tall placeholders
+        // the list composed all 50 items and started 50 renders (the API review by use case, section
+        // 1.3); with the height guessed from the text, only the items that fit.
+        val sources = history(50)
+        val composed = HashSet<Int>()
+        var firstFrame: Set<Int>? = null
+        var heights: List<Int> = emptyList()
+        val list = LazyListState()
+        compose.setContent {
+            LazyColumn(
+                Modifier.fillMaxSize().layout { m, c ->
+                    // The items are composed and measured inside this measure: what it leaves is the first frame's.
+                    val p = m.measure(c)
+                    if (firstFrame == null) {
+                        firstFrame = composed.toSet()
+                        heights = list.layoutInfo.visibleItemsInfo.map { (it.size / density).toInt() }
+                    }
+                    layout(p.width, p.height) { p.place(0, 0) }
+                },
+                state = list,
+            ) {
+                items(sources.size) { i ->
+                    composed.add(i)
+                    Mermaid(sources[i], Modifier.testTag("row$i").fillMaxWidth(), onStateChange = { states[i] = it })
+                }
+            }
+        }
+        compose.waitForIdle()
+        val first = firstFrame!!
+        println("LazyColumn, first frame of 50 messages: ${first.size} items composed, item heights (dp) $heights")
+        assertTrue("only the items that fit are composed: ${first.size}", first.size <= 10)
+        settle(list) { emptyList() }
+        assertRowsFit(list, "once drawn")
     }
 
     @Test

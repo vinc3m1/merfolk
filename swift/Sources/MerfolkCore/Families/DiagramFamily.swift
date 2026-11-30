@@ -87,6 +87,10 @@ protocol DiagramFamily: SendableMetatype {
     /// the default, the model as it is.
     static func withDirection(_ model: Model, _ direction: FlowDirection) -> Model
 
+    /// Whether the scene may turn `model` to fit a narrow width (`FlipPolicy`), so it reads the prior
+    /// decision: none for most families.
+    static func canFlip(_ model: Model) -> Bool
+
     /// Each of `model`'s drawn texts, for `Families.longLabels`: one `LongLabels.check` per element, over
     /// its range, in model order, then one over no range for the diagram-level texts (titles, axes,
     /// sections).
@@ -110,6 +114,8 @@ extension DiagramFamily {
     static var hasTranscript: Bool { false }
 
     static func withDirection(_ model: Model, _ direction: FlowDirection) -> Model { model }
+
+    static func canFlip(_ model: Model) -> Bool { false }
 
     static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] { [] }
 
@@ -136,6 +142,11 @@ extension DiagramFamily {
     static func withDirectionOf(_ model: DiagramModel, _ direction: FlowDirection) -> DiagramModel? {
         guard let m = self.model(model) else { return nil }
         return wrap(withDirection(m, direction))
+    }
+
+    static func canFlipOf(_ model: DiagramModel) -> Bool? {
+        guard let m = self.model(model) else { return nil }
+        return canFlip(m)
     }
 
     static func longLabelsOf(_ model: DiagramModel, _ labels: inout LongLabels) -> Bool {

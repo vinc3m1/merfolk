@@ -159,6 +159,15 @@ internal object Families {
         return model
     }
 
+    /** Whether [model]'s family may turn it to fit a narrow width ([FlipPolicy.canFlip]). */
+    fun canFlip(model: DiagramModel): Boolean {
+        for (f in ALL) {
+            val can = f.canFlipOf(model)
+            if (can != null) return can
+        }
+        return false
+    }
+
     /** Whether [family] parses its diagrams yet ([DiagramFamily.supported]). */
     fun isSupported(family: DiagramFamily<*>): Boolean = family.supported
 

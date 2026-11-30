@@ -106,6 +106,12 @@ internal interface DiagramFamily<M : DiagramModel> {
     fun withDirection(model: M, direction: FlowDirection): M = model
 
     /**
+     * Whether the scene may turn [model] to fit a narrow width ([FlipPolicy]), so it reads the prior
+     * decision: none for most families.
+     */
+    fun canFlip(model: M): Boolean = false
+
+    /**
      * Each of [model]'s drawn texts, for [Families.longLabels]: one [LongLabels.check] per element, over
      * its range, in model order, then one over no range for the diagram-level texts (titles, axes,
      * sections).
@@ -150,6 +156,11 @@ internal interface DiagramFamily<M : DiagramModel> {
     fun withDirectionOf(model: DiagramModel, direction: FlowDirection): DiagramModel? {
         val m = model(model) ?: return null
         return withDirection(m, direction)
+    }
+
+    fun canFlipOf(model: DiagramModel): Boolean? {
+        val m = model(model) ?: return null
+        return canFlip(m)
     }
 
     fun longLabelsOf(model: DiagramModel, labels: LongLabels): Boolean {

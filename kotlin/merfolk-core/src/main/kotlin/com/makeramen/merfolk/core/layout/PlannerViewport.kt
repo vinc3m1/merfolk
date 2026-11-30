@@ -137,12 +137,16 @@ public class Viewport(
 
 /**
  * The planner's choice that the view keeps and passes back as the prior decision next time
- * (hysteresis: layout strategy doc, section 4.2). Only the direction flip needs it: once flipped, a
- * diagram turns back only when it fits with room to spare, and never while streaming.
+ * (hysteresis: layout strategy doc, section 4.2). Only the flip needs it: once turned, a diagram
+ * turns back only when it fits with room to spare, and never while streaming ([FlipPolicy], the
+ * rule every family that turns follows).
  */
 @MerfolkInternal
 public class AdaptationDecision(
-    /** A top-level left-to-right or right-to-left flowchart was turned to run down. */
+    /**
+     * The diagram was turned to fit: drawn down instead of across (a mindmap as an outline), or an
+     * architecture diagram's grid turned across its diagonal ([FlipPolicy.canFlip]).
+     */
     public val flipped: Boolean,
 ) {
     override fun equals(other: Any?): Boolean = other is AdaptationDecision && flipped == other.flipped

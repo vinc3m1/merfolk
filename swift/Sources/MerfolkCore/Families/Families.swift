@@ -144,6 +144,14 @@ enum Families {
         return model
     }
 
+    /// Whether `model`'s family may turn it to fit a narrow width (`FlipPolicy.canFlip`).
+    static func canFlip(_ model: DiagramModel) -> Bool {
+        for f in all {
+            if let can = f.canFlipOf(model) { return can }
+        }
+        return false
+    }
+
     /// Whether `family` parses its diagrams yet (`DiagramFamily.supported`).
     static func isSupported(_ family: any DiagramFamily.Type) -> Bool { family.supported }
 

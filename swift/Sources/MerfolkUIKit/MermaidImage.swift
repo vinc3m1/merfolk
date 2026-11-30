@@ -65,22 +65,25 @@ extension MermaidDiagram {
     /// Scale the context first for more pixels per point, and clip it if it must not draw past
     /// ``size``. The background (the theme's `background` colour) is drawn when
     /// ``MermaidStyle/drawBackground``; `dark` picks the palette, by default the one `style` picks for
-    /// the current trait collection (`UITraitCollection.current`: pass `dark` off the main thread).
+    /// the current trait collection (`UITraitCollection.current`: pass `dark` off the main thread), and
+    /// `high` draws with increased contrast (``MermaidStyle/contrast``), by default when `style` asks for
+    /// it or the trait collection does.
     /// Text is drawn as ``render(_:width:style:options:contentSizeCategory:)`` measured it (a view's
     /// diagram, with the default text size).
     ///
     /// Any thread, and synchronous: each call draws with a renderer of its own. It costs about what a
     /// view's first frame of the diagram costs: fine on the main thread into a host's context; for a
     /// large diagram drawn offscreen, prefer ``image(style:dark:scale:)``.
-    public func draw(in context: CGContext, style: MermaidStyle = MermaidStyle(), dark: Bool? = nil) {
+    public func draw(in context: CGContext, style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, high: Bool? = nil) {
         let isDark = dark ?? style.isDark(UITraitCollection.current)
+        let isHigh = high ?? style.isHighContrast(UITraitCollection.current)
         // Off the main thread, CoreText lines of its own: the diagram's may be on screen in a view,
         // drawn on the main thread meanwhile, and CoreText's lines are for one thread at a time.
         let renderer = SceneRenderer(measurer: measuredWith ?? CoreTextMeasurer(font: style.font), usesDiagramPreparation: Thread.isMainThread)
         if style.drawBackground {
-            renderer.drawBackground(style, self, in: context, dark: isDark, rect: CGRect(origin: .zero, size: size))
+            renderer.drawBackground(style, self, in: context, dark: isDark, rect: CGRect(origin: .zero, size: size), high: isHigh)
         }
-        renderer.draw(self, in: context, style: style, dark: isDark)
+        renderer.draw(self, in: context, style: style, dark: isDark, high: isHigh)
     }
 
     /// The whole diagram as an image at its natural size, ``size`` points rounded up, `scale` pixels per
@@ -89,12 +92,18 @@ extension MermaidDiagram {
     /// thread of the cooperative pool, nor the render queue). `dark` nil, the default, takes the main
     /// thread's trait collection, read on the main actor. Mind the memory a tall diagram takes (4 bytes
     /// a pixel). Drawing is not interrupted: a task cancelled meanwhile still gets the image.
-    public func image(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0) async -> UIImage {
+    public func image(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0, high: Bool? = nil) async -> UIImage {
         let isDark: Bool
         if let dark {
             isDark = dark
         } else {
             isDark = await MainActor.run { style.isDark(UITraitCollection.current) }
+        }
+        let isHigh: Bool
+        if let high {
+            isHigh = high
+        } else {
+            isHigh = await MainActor.run { style.isHighContrast(UITraitCollection.current) }
         }
         let pixels: CGFloat
         if scale > 0 {
@@ -104,7 +113,7 @@ extension MermaidDiagram {
         }
         return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage, Never>) in
             HeadlessRender.imageQueue.async {
-                continuation.resume(returning: self.imageSync(style: style, dark: isDark, scale: pixels))
+                continuation.resume(returning: self.imageSync(style: style, dark: isDark, scale: pixels, high: isHigh))
             }
         }
     }
@@ -112,7 +121,7 @@ extension MermaidDiagram {
     /// ``image(style:dark:scale:)`` on this thread: any thread, blocking it while it draws, so for a
     /// large diagram call it off the main thread, or await ``image(style:dark:scale:)``. `dark` nil
     /// takes `UITraitCollection.current`: pass it off the main thread.
-    public func imageSync(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0) -> UIImage {
+    public func imageSync(style: MermaidStyle = MermaidStyle(), dark: Bool? = nil, scale: CGFloat = 0, high: Bool? = nil) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         if scale > 0 { format.scale = scale }
         format.opaque = false
@@ -120,7 +129,7 @@ extension MermaidDiagram {
         format.preferredRange = .standard
         let canvas = CGSize(width: max(1, size.width.rounded(.up)), height: max(1, size.height.rounded(.up)))
         return UIGraphicsImageRenderer(size: canvas, format: format).image { ctx in
-            self.draw(in: ctx.cgContext, style: style, dark: dark)
+            self.draw(in: ctx.cgContext, style: style, dark: dark, high: high)
         }
     }
 }

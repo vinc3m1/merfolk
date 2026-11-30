@@ -7,7 +7,8 @@ import Foundation
 /// its `scene.json`. Each case is drawn once per scheme in `schemes` (`light`, `dark`) at `scale` pixels
 /// per diagram point. With `scrollX` or `scrollY` (diagram points) it is drawn as a view shows it scrolled
 /// that far left and up, with its pinned header and column (a sequence diagram's participants, a Gantt
-/// chart's task names) drawn over it.
+/// chart's task names) drawn over it. With `high` it is drawn with high contrast: the contrast floor
+/// (docs/design/2026-11-30-host-styling.md, section 3).
 package struct RenderCase: Sendable {
     package let name: String
     package let description: String
@@ -17,6 +18,7 @@ package struct RenderCase: Sendable {
     package let scale: Double
     package let scrollX: Double
     package let scrollY: Double
+    package let high: Bool
 }
 
 package enum RenderCases {
@@ -48,7 +50,7 @@ package enum RenderCases {
         guard case .object(let pairs) = try MiniJson.parse(text) else { throw SceneJsonError("\(name)/case.json: expected an object") }
         var o: [String: MiniJson.Value] = [:]
         for (k, v) in pairs { o[k] = v }
-        let known: Set<String> = ["description", "from", "fromAdapt", "schemes", "scale", "scrollX", "scrollY"]
+        let known: Set<String> = ["description", "from", "fromAdapt", "schemes", "scale", "scrollX", "scrollY", "contrast"]
         let unknown = pairs.map(\.key).filter { !known.contains($0) }
         if !unknown.isEmpty { throw SceneJsonError("\(name)/case.json: unknown keys \(unknown)") }
         var schemes = ["light", "dark"]
@@ -62,6 +64,9 @@ package enum RenderCases {
             throw SceneJsonError("\(name)/case.json: schemes must be light and/or dark")
         }
         guard case .string(let description) = o["description"] else { throw SceneJsonError("\(name)/case.json: description is required") }
+        var contrast = "standard"
+        if case .string(let c) = o["contrast"] { contrast = c }
+        if contrast != "standard" && contrast != "high" { throw SceneJsonError("\(name)/case.json: contrast must be standard or high") }
         let scene = dir.appendingPathComponent("scene.json")
         guard FileManager.default.fileExists(atPath: scene.path) else { throw SceneJsonError("\(name): no scene.json") }
         func number(_ key: String, _ fallback: Double) -> Double {
@@ -72,7 +77,7 @@ package enum RenderCases {
         if case .string(let f) = o["from"] { from = f }
         return RenderCase(
             name: name, description: description, from: from, scene: scene, schemes: schemes,
-            scale: number("scale", 2), scrollX: number("scrollX", 0), scrollY: number("scrollY", 0)
+            scale: number("scale", 2), scrollX: number("scrollX", 0), scrollY: number("scrollY", 0), high: contrast == "high"
         )
     }
 }

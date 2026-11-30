@@ -39,9 +39,9 @@ extension MerfolkCore::MermaidDiagram {
   public static func render(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkCore::MermaidStyle = MermaidStyle(), options: MerfolkCore::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) async throws(MerfolkCore::MermaidFailure) -> MerfolkCore::MermaidDiagram
   @available(*, noasync, message: "renderSync blocks its thread; from async code, await MermaidDiagram.render")
   public static func renderSync(_ source: Swift::String, width: Swift::Double = .infinity, style: MerfolkCore::MermaidStyle = MermaidStyle(), options: MerfolkCore::MermaidOptions = MermaidOptions(), contentSizeCategory: UIKit::UIContentSizeCategory = .large) throws(MerfolkCore::MermaidFailure) -> MerfolkCore::MermaidDiagram
-  final public func draw(in context: CoreGraphics::CGContext, style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil)
-  final public func image(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) async -> UIKit::UIImage
-  final public func imageSync(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0) -> UIKit::UIImage
+  final public func draw(in context: CoreGraphics::CGContext, style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, high: Swift::Bool? = nil)
+  final public func image(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0, high: Swift::Bool? = nil) async -> UIKit::UIImage
+  final public func imageSync(style: MerfolkCore::MermaidStyle = MermaidStyle(), dark: Swift::Bool? = nil, scale: CoreFoundation::CGFloat = 0, high: Swift::Bool? = nil) -> UIKit::UIImage
 }
 @_hasMissingDesignatedInitializers final public class MermaidPrefetch : Swift::Sendable {
   final public func cancel()
@@ -148,6 +148,9 @@ extension MerfolkCore::MermaidDiagram {
   @_Concurrency::MainActor final public var isDark: Swift::Bool {
     get
   }
+  @_Concurrency::MainActor final public var isHighContrast: Swift::Bool {
+    get
+  }
   @_Concurrency::MainActor @objc override final public func didMoveToWindow()
   @_Concurrency::MainActor @objc override final public var intrinsicContentSize: CoreFoundation::CGSize {
     @objc get
@@ -174,10 +177,18 @@ extension MerfolkCore::MermaidDiagram {
 }
 extension MerfolkCore::MermaidStyle {
   public func isDark(_ traits: UIKit::UITraitCollection) -> Swift::Bool
+  public func isHighContrast(_ traits: UIKit::UITraitCollection) -> Swift::Bool
+  public static var system: MerfolkCore::MermaidStyle {
+    get
+  }
+  public static func system(accent: UIKit::UIColor, base: MerfolkCore::MermaidStyle = MermaidStyle()) -> MerfolkCore::MermaidStyle
 }
 extension MerfolkCore::MermaidColor {
   public init(_ color: UIKit::UIColor)
   public init(light: UIKit::UIColor, dark: UIKit::UIColor)
+}
+extension MerfolkCore::MermaidFont {
+  public init(_ font: UIKit::UIFont)
 }
 extension MerfolkCore::MermaidOptions {
   public init(adaptation: MerfolkCore::MermaidAdaptation = .adaptive, now: Foundation::Date, timeZone: Foundation::TimeZone? = nil)

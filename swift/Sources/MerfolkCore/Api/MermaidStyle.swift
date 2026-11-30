@@ -105,8 +105,8 @@ public struct MermaidToken: Hashable, Sendable, RawRepresentable {
 
     /// Behind the diagram (drawn when `drawBackground`); seeds `lineColor`.
     public static let background = MermaidToken("background")
-    /// Mermaid's main seed: secondary and tertiary colours derive from it, and through them pie slices,
-    /// mindmap and timeline sections. Not flowchart nodes: set `.mainBkg` for those.
+    /// Mermaid's main seed: `.secondaryColor`, `.tertiaryColor` and `.primaryBorderColor` derive from it.
+    /// Not flowchart nodes: Mermaid's default theme sets `.mainBkg` itself, so set that.
     public static let primaryColor = MermaidToken("primaryColor")
     public static let primaryTextColor = MermaidToken("primaryTextColor")
     public static let primaryBorderColor = MermaidToken("primaryBorderColor")

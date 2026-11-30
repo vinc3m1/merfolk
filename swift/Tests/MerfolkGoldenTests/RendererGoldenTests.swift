@@ -77,15 +77,21 @@ struct RendererGoldenTests {
             let fit = DiagramFit(scale: 1, offsetX: -CGFloat(c.scrollX), offsetY: -CGFloat(c.scrollY))
             cg.saveGState()
             cg.translateBy(x: fit.offsetX, y: fit.offsetY)
-            renderer.draw(diagram, in: cg, dark: dark)
+            // With high contrast, the style's (no host colours: the scene's own palettes) with the floor.
+            let style = MermaidStyle()
+            if c.high {
+                renderer.draw(diagram, in: cg, style: style, dark: dark, high: true)
+            } else {
+                renderer.draw(diagram, in: cg, dark: dark)
+            }
             cg.restoreGState()
             if c.scrollX > 0 || c.scrollY > 0 {
-                let style = MermaidStyle()
                 let headerShift = renderer.stickyShift(diagram, fit: fit, visibleTop: 0)
-                renderer.drawStickyHeader(diagram, in: cg, style: style, dark: dark, fit: fit, shift: headerShift, width: size.width)
+                renderer.drawStickyHeader(diagram, in: cg, style: style, dark: dark, fit: fit, shift: headerShift, width: size.width, high: c.high)
                 let columnShift = renderer.stickyColumnShift(diagram, fit: fit, visibleLeft: 0)
                 renderer.drawStickyColumn(
-                    diagram, in: cg, style: style, dark: dark, fit: fit, shift: columnShift, headerShift: headerShift, height: size.height
+                    diagram, in: cg, style: style, dark: dark, fit: fit, shift: columnShift, headerShift: headerShift, height: size.height,
+                    high: c.high
                 )
             }
         }

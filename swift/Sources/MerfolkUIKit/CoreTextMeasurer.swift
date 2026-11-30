@@ -38,31 +38,41 @@ package struct CoreTextMeasurer: Hashable, Sendable {
     package let locale: Locale
     /// Points per design point: the Dynamic Type scale (1 at the default `.large` size).
     package let fontScale: Double
+    /// Bold Text (`legibilityWeight == .bold`): every weight is drawn a step heavier.
+    package let boldText: Bool
     package let fingerprint: String
 
     /// A measurer for `contentSizeCategory` (`.unspecified` counts as the default, `.large`).
-    package init(font: MermaidFont = .system, contentSizeCategory: UIContentSizeCategory = .large, locale: Locale = .current) {
+    package init(font: MermaidFont = .system, contentSizeCategory: UIContentSizeCategory = .large, locale: Locale = .current, boldText: Bool = false) {
         let category = contentSizeCategory == .unspecified ? UIContentSizeCategory.large : contentSizeCategory
         let traits = UITraitCollection(preferredContentSizeCategory: category)
         let scale = Double(UIFontMetrics(forTextStyle: .body).scaledValue(for: 1000.0, compatibleWith: traits)) / 1000.0
-        self.init(font: font, contentSizeCategory: category, locale: locale, fontScale: scale)
+        self.init(font: font, contentSizeCategory: category, locale: locale, fontScale: scale, boldText: boldText)
     }
 
     /// A measurer with an explicit scale, for tests.
-    package init(font: MermaidFont, contentSizeCategory: UIContentSizeCategory, locale: Locale, fontScale: Double) {
+    package init(font: MermaidFont, contentSizeCategory: UIContentSizeCategory, locale: Locale, fontScale: Double, boldText: Bool = false) {
         self.font = font
         self.contentSizeCategory = contentSizeCategory
         self.locale = locale
         self.fontScale = fontScale
+        self.boldText = boldText
         let os = ProcessInfo.processInfo.operatingSystemVersion
         self.fingerprint =
             "coretext-1;ios=\(os.majorVersion).\(os.minorVersion).\(os.patchVersion);font=\(font.key);"
-            + "category=\(contentSizeCategory.rawValue);scale=\(fontScale);locale=\(locale.identifier)"
+            + "category=\(contentSizeCategory.rawValue);scale=\(fontScale);locale=\(locale.identifier)" + (boldText ? ";bold" : "")
     }
 
-    /// A measurer for `traits`' text-size setting and the current locale.
+    /// A measurer for `traits`' text-size and Bold Text settings and the current locale.
     package static func make(for traits: UITraitCollection, font: MermaidFont = .system) -> CoreTextMeasurer {
-        CoreTextMeasurer(font: font, contentSizeCategory: traits.preferredContentSizeCategory, locale: .current)
+        CoreTextMeasurer(font: font, contentSizeCategory: traits.preferredContentSizeCategory, locale: .current, boldText: traits.legibilityWeight == .bold)
+    }
+
+    /// `weight` as drawn: with Bold Text, regular and medium as semibold, and semibold and above one step
+    /// heavier (at most 900), as UIKit's own text responds to it.
+    package func drawnWeight(_ weight: Int) -> Int {
+        guard boldText else { return weight }
+        return weight < 600 ? 600 : min(weight + 100, 900)
     }
 
     /// The font for text of design `size` and `weight`, at its scaled point size. Measuring and
@@ -71,7 +81,8 @@ package struct CoreTextMeasurer: Hashable, Sendable {
 
     /// The font for a style run of design `size`: the label font at the style's weight, or the
     /// monospaced system font for code; slanted when italic.
-    package func ctFont(size: Double, style: TextStyle) -> CTFont {
+    package func ctFont(size: Double, style requested: TextStyle) -> CTFont {
+        let style = boldText ? TextStyle(weight: drawnWeight(requested.weight), italic: requested.italic, role: requested.role) : requested
         let pointSize = CGFloat(size * fontScale)
         var result: CTFont
         if style.role == .monospace {

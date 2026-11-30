@@ -51,6 +51,9 @@ public final class MermaidUIView: UIView {
     public var style = MermaidStyle() {
         didSet {
             guard style != oldValue else { return }
+            #if DEBUG
+            if style.colors != oldValue.colors { UnreadTokens.warn(style) }
+            #endif
             if style.changesLayout(from: oldValue) {
                 replaceMeasurer(makeMeasurer())
                 restartRender()
@@ -329,8 +332,12 @@ public final class MermaidUIView: UIView {
                 // The scene holds both palettes: a repaint, no new layout.
                 view.repaint()
             }
-            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: MermaidUIView, _: UITraitCollection) in
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (view: MermaidUIView, _: UITraitCollection) in
                 view.refreshMeasurer()
+            }
+            registerForTraitChanges([UITraitAccessibilityContrast.self]) { (view: MermaidUIView, _: UITraitCollection) in
+                // Increase Contrast: the high-contrast colours and the contrast floor, a repaint.
+                view.repaint()
             }
         }
     }
@@ -347,11 +354,15 @@ public final class MermaidUIView: UIView {
     /// The iOS 16 trait rule: a new text size measures and renders again, a new appearance repaints.
     /// Its own function so that tests on later runtimes, where the registrations above take over, run it.
     func traitsChanged(from previous: UITraitCollection?) {
-        if previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+        if previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+            || previous?.legibilityWeight != traitCollection.legibilityWeight
+        {
             traitRefreshes += 1
             refreshMeasurer()
         }
-        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle {
+        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle
+            || previous?.accessibilityContrast != traitCollection.accessibilityContrast
+        {
             traitRepaints += 1
             repaint()
         }
@@ -454,6 +465,10 @@ public final class MermaidUIView: UIView {
     /// True when the view draws with the dark palette now.
     public var isDark: Bool { style.isDark(traitCollection) }
 
+    /// True when the view draws with increased contrast: the style's ``MermaidStyle/contrast``, or the
+    /// system's Increase Contrast setting (`traitCollection.accessibilityContrast`).
+    public var isHighContrast: Bool { style.isHighContrast(traitCollection) }
+
     // MARK: Rendering
 
     /// What the view's width asks of the layout, or nil while an adaptive layout waits for a width.
@@ -539,7 +554,7 @@ public final class MermaidUIView: UIView {
     private func makeMeasurer() -> CoreTextMeasurer {
         var category = contentSizeCategoryOverride ?? traitCollection.preferredContentSizeCategory
         if category == .unspecified { category = UITraitCollection.current.preferredContentSizeCategory }
-        return CoreTextMeasurer(font: style.font, contentSizeCategory: category, locale: .current)
+        return CoreTextMeasurer(font: style.font, contentSizeCategory: category, locale: .current, boldText: traitCollection.legibilityWeight == .bold)
     }
 
     private func replaceMeasurer(_ m: CoreTextMeasurer) {
@@ -662,11 +677,12 @@ public final class MermaidUIView: UIView {
         guard let d = diagram, let fit = diagramFit() else { return }
         context.translateBy(x: -stickyView.frame.minX, y: -stickyView.frame.minY)
         if stickyShift > 0 {
-            renderer.drawStickyHeader(d, in: context, style: style, dark: isDark, fit: fit, shift: stickyShift, width: bounds.width)
+            renderer.drawStickyHeader(d, in: context, style: style, dark: isDark, fit: fit, shift: stickyShift, width: bounds.width, high: isHighContrast)
         }
         if stickyColumnShift > 0 {
             renderer.drawStickyColumn(
-                d, in: context, style: style, dark: isDark, fit: fit, shift: stickyColumnShift, headerShift: stickyShift, height: bounds.height
+                d, in: context, style: style, dark: isDark, fit: fit, shift: stickyColumnShift, headerShift: stickyShift, height: bounds.height,
+                high: isHighContrast
             )
         }
     }
@@ -800,7 +816,7 @@ public final class MermaidUIView: UIView {
         let dark = isDark
         let color: CGColor?
         if let diagram {
-            color = renderer.palette(style, dark: dark, diagram: diagram).color(Tokens.background).map { SceneRenderer.cgColor($0) }
+            color = renderer.palette(style, dark: dark, diagram: diagram, high: isHighContrast).color(Tokens.background).map { SceneRenderer.cgColor($0) }
         } else if case .failed = state, showsErrorMessage {
             color = renderer.palette(style, dark: dark).color(Tokens.background).map { SceneRenderer.cgColor($0) }
         } else {
@@ -827,7 +843,7 @@ public final class MermaidUIView: UIView {
 
     /// Draws `diagram` in diagram points into `context`, for the inner scroll view's views.
     func drawDiagram(_ diagram: MermaidDiagram, in context: CGContext) {
-        renderer.draw(diagram, in: context, style: style, dark: isDark)
+        renderer.draw(diagram, in: context, style: style, dark: isDark, high: isHighContrast)
     }
 
     /// Paints everything again: a colour change.

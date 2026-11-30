@@ -36,15 +36,16 @@ package final class SceneRenderer {
     private var colorsA: [ColorRef: CGColor] = [:]
     private var paletteB: Palette?
     private var colorsB: [ColorRef: CGColor] = [:]
-    // The last style colours resolved, and their palettes.
+    // The last style colours resolved, and their palettes: light, dark, light and dark with high contrast.
     private var resolvedColors: [MermaidToken: MermaidColor] = [:]
-    private var resolvedLight = Theme.neoLite.light
-    private var resolvedDark = Theme.neoLite.dark
+    private var resolved: [Palette?] = [Theme.neoLite.light, Theme.neoLite.dark, nil, nil]
     // The same for the last diagram drawn (weak: the renderer outlives diagrams).
     private weak var sourceDiagram: MermaidDiagram?
     private var sourceColors: [MermaidToken: MermaidColor] = [:]
-    private var sourceLight = Theme.neoLite.light
-    private var sourceDark = Theme.neoLite.dark
+    private var sourcePalettes: [Palette?] = [nil, nil, nil, nil]
+    // The contrast floor's colours for the last two diagrams and palettes drawn with high contrast.
+    private var floorA: Floor?
+    private var floorB: Floor?
 
     /// Times a `draw` method ran, for tests.
     package private(set) var drawCount = 0
@@ -73,32 +74,43 @@ package final class SceneRenderer {
     }
 
     /// Draws `diagram` with `style`'s colours for the light or `dark` scheme: neo-lite's, with
-    /// `MermaidStyle.colors` applied. A colour change is a repaint: the scene and its paths are reused.
-    package func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
-        draw(diagram, in: context, palette: palette(style, dark: dark, diagram: diagram))
+    /// `MermaidStyle.colors` applied, and with `high` contrast, the high-contrast colours and the
+    /// contrast floor (``ContrastFloor``). A colour change is a repaint: the scene and its paths are reused.
+    package func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, high: Bool = false) {
+        let palette = palette(style, dark: dark, diagram: diagram, high: high)
+        drawCount += 1
+        MermaidDebug.counters.withLock { $0.draws += 1 }
+        let p = prepare(diagram)
+        lastDrawnOps = drawPrepared(p.ops, in: context, palette: palette, floor: high ? floor(diagram, palette, dark).ops : nil)
     }
 
     /// `style`'s palette, resolved again only when its colours change.
-    package func palette(_ style: MermaidStyle, dark: Bool) -> Palette {
+    package func palette(_ style: MermaidStyle, dark: Bool, high: Bool = false) -> Palette {
         if style.colors != resolvedColors {
             resolvedColors = style.colors
-            resolvedLight = style.palette(dark: false)
-            resolvedDark = style.palette(dark: true)
+            resolved = [nil, nil, nil, nil]
         }
-        return dark ? resolvedDark : resolvedLight
+        let k = (dark ? 1 : 0) + (high ? 2 : 0)
+        if let p = resolved[k] { return p }
+        let p = style.palette(dark: dark, high: high)
+        resolved[k] = p
+        return p
     }
 
     /// `style`'s palette over `diagram`'s own palette (its family's tokens) and source `themeVariables`
     /// (those its `sourceStyles` kept), resolved again only when the colours or the diagram change.
-    package func palette(_ style: MermaidStyle, dark: Bool, diagram: MermaidDiagram?) -> Palette {
-        guard let diagram else { return palette(style, dark: dark) }
+    package func palette(_ style: MermaidStyle, dark: Bool, diagram: MermaidDiagram?, high: Bool = false) -> Palette {
+        guard let diagram else { return palette(style, dark: dark, high: high) }
         if sourceDiagram !== diagram || style.colors != sourceColors {
             sourceDiagram = diagram
             sourceColors = style.colors
-            sourceLight = style.palette(dark: false, diagram: diagram)
-            sourceDark = style.palette(dark: true, diagram: diagram)
+            sourcePalettes = [nil, nil, nil, nil]
         }
-        return dark ? sourceDark : sourceLight
+        let k = (dark ? 1 : 0) + (high ? 2 : 0)
+        if let p = sourcePalettes[k] { return p }
+        let p = style.palette(dark: dark, high: high, scene: diagram.scene)
+        sourcePalettes[k] = p
+        return p
     }
 
     /// Draws `diagram` with `palette`'s colours.
@@ -106,7 +118,36 @@ package final class SceneRenderer {
         drawCount += 1
         MermaidDebug.counters.withLock { $0.draws += 1 }
         let p = prepare(diagram)
-        lastDrawnOps = drawPrepared(p.ops, in: context, palette: palette)
+        lastDrawnOps = drawPrepared(p.ops, in: context, palette: palette, floor: nil)
+    }
+
+    /// The floor's colours for `diagram` in `palette`, from the last two kept, else computed (lazily, per list).
+    private func floor(_ diagram: MermaidDiagram, _ palette: Palette, _ dark: Bool) -> Floor {
+        if let f = floorB, f.diagram === diagram, f.dark == dark, f.palette == palette { return f }
+        if let f = floorA, f.diagram === diagram, f.dark == dark, f.palette == palette { return f }
+        let f = Floor(diagram, palette, dark)
+        floorA = floorB
+        floorB = f
+        return f
+    }
+
+    /// The contrast floor's colours for one diagram and palette: its main ops', pinned header's, column's and corner's.
+    private final class Floor {
+        weak var diagram: MermaidDiagram?
+        let palette: Palette
+        let dark: Bool
+        private let scene: Scene
+        private(set) lazy var ops: [Rgba?] = ContrastFloor.paint(scene.ops, palette, dark: dark)
+        private(set) lazy var header: [Rgba?] = ContrastFloor.paint(scene.stickyHeader?.ops ?? [], palette, dark: dark)
+        private(set) lazy var column: [Rgba?] = ContrastFloor.paint(scene.stickyColumn?.ops ?? [], palette, dark: dark)
+        private(set) lazy var corner: [Rgba?] = ContrastFloor.paint(scene.stickyColumn?.corner ?? [], palette, dark: dark)
+
+        init(_ diagram: MermaidDiagram, _ palette: Palette, _ dark: Bool) {
+            self.diagram = diagram
+            self.palette = palette
+            self.dark = dark
+            self.scene = diagram.scene
+        }
     }
 
     /// How far down, in diagram points, `diagram`'s pinned header (a sequence diagram's participant row,
@@ -146,10 +187,11 @@ package final class SceneRenderer {
     /// so draw it after ``drawStickyHeader(_:in:style:dark:fit:shift:width:)``. `context` is in the view's points.
     package func drawStickyColumn(
         _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat,
-        headerShift: CGFloat, height: CGFloat
+        headerShift: CGFloat, height: CGFloat, high: Bool = false
     ) {
         guard let column = diagram.scene.stickyColumn, shift > 0, fit.scale > 0 else { return }
-        let palette = self.palette(style, dark: dark, diagram: diagram)
+        let palette = self.palette(style, dark: dark, diagram: diagram, high: high)
+        let floor = high ? floor(diagram, palette, dark) : nil
         let p = prepare(diagram)
         context.saveGState()
         defer { context.restoreGState() }
@@ -162,19 +204,20 @@ package final class SceneRenderer {
             context.setFillColor(Self.cgColor(c))
             context.fill(CGRect(x: CGFloat(column.left), y: top, width: CGFloat(column.right - column.left), height: bottom - top))
         }
-        drawPrepared(p.column, in: context, palette: palette)
+        drawPrepared(p.column, in: context, palette: palette, floor: floor?.column)
         context.translateBy(x: 0, y: headerShift)
-        drawPrepared(p.corner, in: context, palette: palette)
+        drawPrepared(p.corner, in: context, palette: palette, floor: floor?.corner)
     }
 
     /// Draws `diagram`'s pinned header `shift` diagram points below its own place (``stickyShift(_:fit:visibleTop:)``),
     /// over a band of the background colour as wide as the view (`width` points), moving sideways with
     /// the diagram placed by `fit`. `context` is in the view's points.
     package func drawStickyHeader(
-        _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat, width: CGFloat
+        _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat, width: CGFloat,
+        high: Bool = false
     ) {
         guard let sticky = diagram.scene.stickyHeader, shift > 0, fit.scale > 0 else { return }
-        let palette = self.palette(style, dark: dark, diagram: diagram)
+        let palette = self.palette(style, dark: dark, diagram: diagram, high: high)
         let ops = prepare(diagram).sticky
         context.saveGState()
         defer { context.restoreGState() }
@@ -187,12 +230,13 @@ package final class SceneRenderer {
             context.setFillColor(Self.cgColor(c))
             context.fill(CGRect(x: left, y: CGFloat(sticky.top), width: right - left, height: CGFloat(sticky.bottom - sticky.top)))
         }
-        drawPrepared(ops, in: context, palette: palette)
+        drawPrepared(ops, in: context, palette: palette, floor: high ? floor(diagram, palette, dark).header : nil)
     }
 
-    /// Draws the ops of `ops` that reach the context's clip; returns how many.
+    /// Draws the ops of `ops` that reach the context's clip; returns how many. `floor` is the contrast
+    /// floor's colours for `ops` (two per op: a text's colour, a shape's stroke), or nil for none.
     @discardableResult
-    private func drawPrepared(_ ops: [PreparedScene.Op], in context: CGContext, palette: Palette) -> Int {
+    private func drawPrepared(_ ops: [PreparedScene.Op], in context: CGContext, palette: Palette, floor: [Rgba?]?) -> Int {
         let slotB = useSlotB(palette)
         context.saveGState()
         defer { context.restoreGState() }
@@ -202,7 +246,7 @@ package final class SceneRenderer {
         // The clip in diagram points: an op wholly outside it draws nothing, so it is skipped.
         let clip = context.boundingBoxOfClipPath
         var drawn = 0
-        for op in ops {
+        for (i, op) in ops.enumerated() {
             guard op.bounds.intersects(clip) else { continue }
             drawn += 1
             switch op.kind {
@@ -229,7 +273,9 @@ package final class SceneRenderer {
                         options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
                     )
                     context.restoreGState()
-                } else if let stroke = shape.stroke, stroke.width > 0, let color = color(stroke.color, palette, slotB), color.alpha > 0 {
+                } else if let stroke = shape.stroke, stroke.width > 0,
+                    let color = floor?[2 * i + 1].map(Self.cgColor) ?? color(stroke.color, palette, slotB), color.alpha > 0
+                {
                     context.setStrokeColor(color)
                     context.setLineWidth(CGFloat(stroke.width))
                     context.setLineDash(phase: 0, lengths: shape.dash)
@@ -237,7 +283,7 @@ package final class SceneRenderer {
                     context.strokePath()
                 }
             case .text(let label):
-                guard let color = color(label.color, palette, slotB), color.alpha > 0 else { continue }
+                guard let color = floor?[2 * i].map(Self.cgColor) ?? color(label.color, palette, slotB), color.alpha > 0 else { continue }
                 context.setFillColor(color)
                 if let turn = label.rotation {
                     context.saveGState()
@@ -278,9 +324,9 @@ package final class SceneRenderer {
         fillBackground(backgroundColor(style, dark: dark), context, rect)
     }
 
-    /// Fills `rect` with `style`'s background colour over `diagram`'s source `themeVariables`.
-    package func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
-        let color = palette(style, dark: dark, diagram: diagram).color(Tokens.background).map { Self.cgColor($0) }
+    /// Fills `rect` with `style`'s background colour over `diagram`'s source `themeVariables`, with `high` contrast or not.
+    package func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect, high: Bool = false) {
+        let color = palette(style, dark: dark, diagram: diagram, high: high).color(Tokens.background).map { Self.cgColor($0) }
         fillBackground(color, context, rect)
     }
 

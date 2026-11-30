@@ -184,6 +184,13 @@ public final class MermaidUIView: UIView {
         set { loop.limits = newValue }
     }
 
+    /// The parse and scene caches this view renders with, for tests (``MermaidRenderLoop/caches``): set
+    /// before the first source.
+    var renderCaches: RenderCaches {
+        get { loop.caches }
+        set { loop.caches = newValue }
+    }
+
     /// Holds a render where it waits for the main actor, for tests (``MermaidRenderLoop/heldAtHop``).
     var renderHeldAtHop: (@MainActor (RenderHop) async -> Void)? {
         get { loop.heldAtHop }

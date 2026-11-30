@@ -185,7 +185,7 @@ package final class MermaidStream: @unchecked Sendable {
     // of its own so that reading ``current`` never waits for a parse.
     /// Held by every update; the main thread only ever tries it (`take`).
     private let lock = NSLock()
-    private let parses = StreamParses()
+    private let parses: StreamParses
     private let session: StreamingSession
     private var sequence = 0
     private var lastComplete = true
@@ -209,8 +209,15 @@ package final class MermaidStream: @unchecked Sendable {
         return parses.misses
     }
 
-    package init() {
-        let box = parses
+    package convenience init() {
+        self.init(shared: RenderPipeline.parses)
+    }
+
+    /// `shared`: the cache complete sources' parses are looked up and kept in, the process's own but in
+    /// tests (``RenderCaches``).
+    init(shared: ParseCache) {
+        let box = StreamParses(shared: shared)
+        parses = box
         session = StreamingSession(merfolk: RenderPipeline.merfolk, parse: { source in box.parse(source) })
         lineage = Self.lineages.withLock { n in
             n += 1
@@ -293,6 +300,8 @@ package final class MermaidStream: @unchecked Sendable {
     /// process-wide cache.
     private final class StreamParses: @unchecked Sendable {
         // @unchecked: only read and written under the owning stream's lock.
+        /// Where complete sources' parses are shared.
+        let shared: ParseCache
         var control: Control?
         var parsingComplete = false
         private var recent: [(source: SourceKey, result: ParseResult)] = []
@@ -300,14 +309,18 @@ package final class MermaidStream: @unchecked Sendable {
         /// Parses a stream keeps: an update's streamed text and its cut.
         static let kept = 2
 
+        init(shared: ParseCache) {
+            self.shared = shared
+        }
+
         func parse(_ source: String) -> ParseResult {
             let key = SourceKey(source: source)
             if let mine = recent.first(where: { $0.source == key })?.result {
-                if parsingComplete { RenderPipeline.share(source, mine) }
+                if parsingComplete { RenderPipeline.share(source, mine, in: shared) }
                 return mine
             }
             misses += 1
-            let result = RenderPipeline.parse(source, control, share: parsingComplete)
+            let result = RenderPipeline.parse(source, control, share: parsingComplete, in: shared)
             if control?.stopReason == nil { remember(source, result) }
             return result
         }
@@ -636,24 +649,24 @@ enum RenderPipeline {
 
     /// The lenient parse of `source`, from the cache or charged to `control`. Kept in the cache when
     /// `share` (a complete source) and `control` did not cut it short.
-    static func parse(_ source: String, _ control: Control?, share: Bool = true) -> ParseResult {
+    static func parse(_ source: String, _ control: Control?, share: Bool = true, in cache: ParseCache = parses) -> ParseResult {
         let key = SourceKey(source: source)
-        if let hit = parses[key] { return hit }
+        if let hit = cache[key] { return hit }
         MermaidDebug.counters.withLock { $0.parses += 1 }
         let result = merfolk.parse(source, control: control)
-        if share && control?.stopReason == nil { parses[key] = result }
+        if share && control?.stopReason == nil { cache[key] = result }
         return result
     }
 
     /// Keeps a complete `source`'s `result`, parsed earlier by its stream, in the process-wide cache.
-    static func share(_ source: String, _ result: ParseResult) {
+    static func share(_ source: String, _ result: ParseResult, in cache: ParseCache = parses) {
         let key = SourceKey(source: source)
-        if !parses.contains(key) { parses[key] = result }
+        if !cache.contains(key) { cache[key] = result }
     }
 
     /// `source`'s parse when it is cached: a stream can take it on the main thread with no parse
     /// (`MermaidStream.take`).
-    static func cachedParse(_ source: String) -> ParseResult? { parses[SourceKey(source: source)] }
+    static func cachedParse(_ source: String, in cache: ParseCache = parses) -> ParseResult? { cache[SourceKey(source: source)] }
 
     /// True when `source`'s parse is cached.
     static func hasParse(_ source: String) -> Bool { parses.contains(SourceKey(source: source)) }
@@ -727,6 +740,16 @@ enum RenderPipeline {
         return render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), control, cache: cache)
     }
 
+}
+
+/// The parse and scene caches a view renders with: the process's own (``shared``), or in a test a pair
+/// of its own, which the other suites, rendering meanwhile, can neither evict nor clear.
+struct RenderCaches: Sendable {
+    let parses: ParseCache
+    let scenes: SceneCache
+
+    /// The process-wide caches every view shares.
+    static let shared = RenderCaches(parses: RenderPipeline.parses, scenes: RenderPipeline.cache)
 }
 
 /// A small thread-safe LRU, by count and by weight: at most `capacity` scenes and `maxWeight` units of
@@ -956,8 +979,15 @@ package enum MermaidRendering {
     package static func peek(
         _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget = .asAuthored
     ) -> MermaidState? {
+        peek(request, measurer: measurer, style: style, current: current, target: target, cache: RenderPipeline.cache)
+    }
+
+    /// As ``peek(_:measurer:style:current:target:)``, from `cache` (a view's ``RenderCaches``).
+    static func peek(
+        _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget, cache: SceneCache
+    ) -> MermaidState? {
         let key = key(request.core, measurer, style, target, prior(request, current))
-        guard let result = RenderPipeline.quick(request.core, key, stream: request.stream, lineage: request.lineage) else { return nil }
+        guard let result = RenderPipeline.quick(request.core, key, cache: cache, stream: request.stream, lineage: request.lineage) else { return nil }
         return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
     }
 
@@ -993,13 +1023,14 @@ package enum MermaidRendering {
     /// `limits`. Cancelled by the caller: throws. Past the deadline: a failure with `MF3012`.
     static func renderResult(
         _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget = .asAuthored,
-        _ prior: AdaptationDecision? = nil, stream: Int = 0, lineage: Int = 0, limits: RenderLimits = .standard, rc: RenderControl? = nil
+        _ prior: AdaptationDecision? = nil, stream: Int = 0, lineage: Int = 0, limits: RenderLimits = .standard, rc: RenderControl? = nil,
+        cache: SceneCache = RenderPipeline.cache
     ) async throws(CancellationError) -> RenderResult {
         let key = key(request, measurer, style, target, prior)
         let theme = style.theme()
         let control = rc ?? RenderControl(limits)
         let result = await RenderQueue.run(control) { () -> RenderResult in
-            RenderPipeline.render(request, key, measurer, theme, control.control, stream: stream, lineage: lineage)
+            RenderPipeline.render(request, key, measurer, theme, control.control, cache: cache, stream: stream, lineage: lineage)
         }
         if Task.isCancelled { throw CancellationError() }
         if case .cancelled = result {
@@ -1027,10 +1058,10 @@ package enum MermaidRendering {
     /// the view's `rc` (which also timed the parse). Cancelled by the caller: throws.
     static func renderState(
         _ request: MermaidRequest, _ measurer: CoreTextMeasurer, _ style: MermaidStyle, _ current: MermaidState, _ target: MermaidLayoutTarget,
-        _ rc: RenderControl
+        _ rc: RenderControl, cache: SceneCache = RenderPipeline.cache
     ) async throws(CancellationError) -> MermaidState {
         let result = try await renderResult(
-            request.core, measurer, style, target, prior(request, current), stream: request.stream, lineage: request.lineage, rc: rc
+            request.core, measurer, style, target, prior(request, current), stream: request.stream, lineage: request.lineage, rc: rc, cache: cache
         )
         return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
     }

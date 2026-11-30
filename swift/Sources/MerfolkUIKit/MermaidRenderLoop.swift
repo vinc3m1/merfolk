@@ -59,6 +59,11 @@ final class MermaidRenderLoop {
     /// The render's deadline and work budget: ``RenderLimits/standard`` (the host's
     /// ``MermaidConfiguration/workBudget``, read at each render) unless a test sets its own.
     var limits: RenderLimits?
+    /// The parse and scene caches: the process's own unless a test gives the loop a pair of its own,
+    /// which suites running meanwhile cannot evict. Setting them clears the loop, as a new view.
+    var caches = RenderCaches.shared {
+        didSet { clear() }
+    }
 
     /// The current content's stream: a new one for each new content (``startContent()``).
     private var stream = MermaidStream()
@@ -116,7 +121,7 @@ final class MermaidRenderLoop {
     private func startContent() {
         running?.task.cancel()
         running = nil
-        stream = MermaidStream()
+        stream = MermaidStream(shared: caches.parses)
         pending = .empty
         request = nil
         applied = .none
@@ -132,7 +137,7 @@ final class MermaidRenderLoop {
         // A complete source whose parse is cached: the stream takes it here, with that parse and no wait
         // (unless a cancelled render still holds the stream), so a diagram seen before draws on this
         // frame. Anything else is the render's, off the main thread.
-        if let u = pending.waiting, u.isComplete, let parsed = RenderPipeline.cachedParse(u.source),
+        if let u = pending.waiting, u.isComplete, let parsed = RenderPipeline.cachedParse(u.source, in: caches.parses),
             let step = stream.take(u.source, parsed: parsed, afterComplete: u.afterComplete)
         {
             pending = .taken
@@ -189,7 +194,7 @@ final class MermaidRenderLoop {
             return false
         }
         if case .result(let sequence, let shownTarget, _) = applied, req.sequence <= sequence, target == shownTarget { return false }
-        if let known = MermaidRendering.peek(req, measurer: host.renderMeasurer, style: host.renderStyle, current: state, target: target) {
+        if let known = MermaidRendering.peek(req, measurer: host.renderMeasurer, style: host.renderStyle, current: state, target: target, cache: caches.scenes) {
             apply(req, target, known, timedOut: false)
             return false
         }
@@ -247,7 +252,7 @@ final class MermaidRenderLoop {
             if showKnown(), isCurrent(id, str), let req = request, let m = host?.renderMeasurer, let st = host?.renderStyle,
                 let target = host?.renderTarget
             {
-                let next = try await MermaidRendering.renderState(req, m, st, state, target, rc)
+                let next = try await MermaidRendering.renderState(req, m, st, state, target, rc, cache: caches.scenes)
                 await heldAtHop?(.layout)
                 guard isCurrent(id, str), let now = host else { return }
                 // A render for a width class the view has left is dropped; the newest one follows.

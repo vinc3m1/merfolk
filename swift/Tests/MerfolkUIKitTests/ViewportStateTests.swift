@@ -1,5 +1,6 @@
 // Zoom from code: MermaidUIView's snapshot and early zoom, and the SwiftUI MermaidViewportState
-// (reset, programmatic zoom, restoration, zero re-layouts). Runs on the iOS Simulator. As authored:
+// (reset, programmatic zoom, restoration, zero re-layouts), handed to a view given the row's diagram.
+// Mirrors merfolk-android's ViewportSnapshotTest.kt. Runs on the iOS Simulator. As authored:
 // these tests need the wide sample wider than the view, at its readable fit.
 #if canImport(UIKit)
 import Foundation
@@ -234,6 +235,114 @@ struct ViewportStateTests {
         #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
         #expect(await support.waitUntil { second.isTransformed })
         window2.isHidden = true
+    }
+
+    @Test func aSnapshotGivesAViewShowingTheRowsDiagramTheSameScaleAndCentre() async throws {
+        let (row, window) = try await support.ready(Self.wide)
+        row.zoom(to: 2.5, animated: false)
+        row.scrollView.setContentOffset(CGPoint(x: row.scrollView.contentOffset.x + 300, y: row.scrollView.contentOffset.y + 40), animated: false)
+        let snapshot = try #require(row.viewportSnapshot)
+        let centre = try self.centre(row)
+        let d = try #require(row.diagram)
+        window.isHidden = true
+        // A viewer: a fresh view, the snapshot before the diagram (it waits), then the row's diagram.
+        let viewer = MermaidUIView()
+        viewer.restoreViewport(snapshot)
+        #expect(viewer.viewportSnapshot == snapshot, "waiting for a diagram")
+        viewer.setDiagram(d)
+        let window2 = support.host(viewer)
+        defer { window2.isHidden = true }
+        window2.layoutIfNeeded()
+        #expect(close(viewer.scale, 2.5))
+        #expect(viewer.isTransformed)
+        let restored = try self.centre(viewer)
+        #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
+        #expect(viewer.renderCount == 0)
+        // Handed back: the row takes the viewer's zoom, at once.
+        let back = try #require(viewer.viewportSnapshot)
+        row.resetZoom(animated: false)
+        row.restoreViewport(back)
+        #expect(close(row.scale, 2.5))
+    }
+
+    @Test func anotherGivenDiagramOrContentIDStartsAtTheInitialFit() async throws {
+        let (first, window) = try await support.ready(Self.wide)
+        let d = try #require(first.diagram)
+        first.setSource(Self.wide, contentID: "another render")
+        #expect(await support.waitUntil { first.diagram != nil && first.diagram !== d })
+        let e = try #require(first.diagram)
+        window.isHidden = true
+        let viewer = MermaidUIView()
+        viewer.setDiagram(d, contentID: "m1")
+        let window2 = support.host(viewer)
+        defer { window2.isHidden = true }
+        window2.layoutIfNeeded()
+        viewer.zoom(to: 2, animated: false)
+        #expect(viewer.isTransformed)
+        // The same diagram and id: the zoom stays.
+        viewer.setDiagram(d, contentID: "m1")
+        #expect(viewer.isTransformed)
+        // A new id: back to the initial fit.
+        viewer.setDiagram(d, contentID: "m2")
+        #expect(!viewer.isTransformed)
+        window2.layoutIfNeeded()
+        viewer.zoom(to: 2, animated: false)
+        #expect(viewer.isTransformed)
+        // Another diagram object with the same id: back to the initial fit too.
+        viewer.setDiagram(e, contentID: "m2")
+        #expect(!viewer.isTransformed)
+        // A restore waiting on a view that shows a source is dropped by a given diagram.
+        let other = MermaidUIView()
+        other.options.adaptation = .asAuthored
+        other.setSource(Self.wide + "\n%% waits")
+        other.restoreViewport(MermaidViewportSnapshot(scale: 2, centerX: 100, centerY: 50))
+        other.setDiagram(d)
+        #expect(other.viewportSnapshot == nil)
+        #expect(viewer.renderCount == 0)
+    }
+
+    struct DiagramHost: View {
+        let diagram: MermaidDiagram
+        @ObservedObject var viewport: MermaidViewportState
+
+        var body: some View {
+            VStack {
+                MermaidView(diagram: diagram, viewport: viewport)
+                Spacer()
+            }
+        }
+    }
+
+    @Test func theSwiftUIViewOfAGivenDiagramStartsFromASnapshot() async throws {
+        let first = MermaidViewportState()
+        let (view, window) = try await hosted(first)
+        first.zoom(to: 3)
+        view.scrollView.setContentOffset(CGPoint(x: view.scrollView.contentOffset.x + 500, y: view.scrollView.contentOffset.y), animated: false)
+        let saved = try #require(first.snapshot)
+        let centre = try self.centre(view)
+        let d = try #require(view.diagram)
+        window.isHidden = true
+
+        // A viewer of the row's diagram, from the row's snapshot.
+        let second = MermaidViewportState(restoring: saved)
+        let controller = UIHostingController(rootView: DiagramHost(diagram: d, viewport: second))
+        let window2 = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window2.rootViewController = controller
+        window2.isHidden = false
+        defer { window2.isHidden = true }
+        var found: MermaidUIView?
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            found = ZoomViewTests().findMermaidViews(in: controller.view).first
+            return found.map { close($0.scale, 3) } ?? false
+        })
+        let view2 = try #require(found)
+        #expect(view2.diagram === d)
+        #expect(view2.renderCount == 0)
+        let restored = try self.centre(view2)
+        #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
+        #expect(await support.waitUntil { second.isTransformed })
+        #expect(second.snapshot.map { close(CGFloat($0.scale), 3) } == true)
     }
 
     @Test func theSwiftUIStateDropsANonFiniteSnapshot() {

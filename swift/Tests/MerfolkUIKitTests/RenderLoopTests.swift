@@ -1,7 +1,8 @@
 // The render loop's states on the iOS Simulator: a render the loop dropped while it hopped back to the
-// main actor changes nothing (a cell reused then, after the parse or the layout); a source whose parse
-// ran out of time is tried again only on a restart or attach, and never once a newer source has come; a
-// layout out of time is marked on its own content only, and a diagram from the caches clears the mark.
+// main actor changes nothing (a cell reused then, or given a diagram, after the parse or the layout); a
+// source whose parse ran out of time is tried again only on a restart or attach, and never once a newer
+// source has come; a layout out of time is marked on its own content only, and a diagram from the caches
+// clears the mark.
 // Mirrors merfolk-android's MermaidRenderLoopTest.kt.
 #if canImport(UIKit)
 import Foundation
@@ -136,6 +137,38 @@ struct RenderLoopTests {
         #expect(view.renderCount == renders)
         await settle()
         #expect(ids(view.diagram).contains("node:P"))
+    }
+
+    @Test(arguments: [RenderHop.parse, RenderHop.layout])
+    func aRenderInFlightForAnOlderSourceNeverReplacesAGivenDiagram(hop: RenderHop) async throws {
+        // The diagram to give: another view's.
+        let row = MermaidUIView()
+        let rowWindow = host(row)
+        row.setSource(unique(goodA))
+        #expect(await waitUntil { isReady(row) })
+        rowWindow.isHidden = true
+        let d = try #require(row.diagram)
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        let seen = Seen()
+        // The older source's parse, or its layout, is done and on its way back to the main actor, which
+        // runs other work first: the host gives the view a diagram.
+        view.renderHeldAtHop = { [weak view] at in
+            guard at == hop, !seen.switched, let view else { return }
+            seen.switched = true
+            view.setDiagram(d)
+        }
+        view.onStateChange = { state in if seen.switched { seen.states.append(state) } }
+        view.setSource(unique(other))
+        #expect(await waitUntil { seen.switched })
+        await settle()
+        view.renderHeldAtHop = nil
+        // The given diagram stays, and nothing else was shown.
+        #expect(view.diagram === d, "\(view.state)")
+        #expect(isReady(view))
+        #expect(seen.states.count == 1, "\(seen.states)")
+        #expect(view.renderCount == 1)
     }
 
     @Test(arguments: ["reattach", "restart"])

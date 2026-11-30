@@ -2,8 +2,9 @@
 // or taps the previous diagram; an edit keeps its last good one), the parse off the main thread with a
 // cached first frame, the deadline, taps on pinned labels, culling, the bounded error message, no
 // full-size backing stores for a very tall diagram, Dynamic Type through a trait override (and the iOS 16
-// trait rule), a layout out of time laid out again, the host's background colour, and taps on a Gantt
-// chart's pinned column. Mirrors
+// trait rule), a layout out of time laid out again, the host's background colour, taps on a Gantt
+// chart's pinned column, and a given diagram (setDiagram and the SwiftUI MermaidView(diagram:): ready at
+// once with no render and the row's pixels, replaced by a later source). Mirrors
 // merfolk-android's MermaidViewContentTest.kt and merfolk-compose's MermaidContentTest.kt.
 #if canImport(UIKit)
 import Foundation
@@ -440,6 +441,96 @@ struct ContentIdentityTests {
             #expect(await waitUntil { isFailed(view) })
             #expect(view.backgroundColor == .systemTeal)
         }
+    }
+
+    /// What `view` draws now, as an image of its size at 2x.
+    func image(_ view: UIView) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        format.opaque = true
+        return UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(view.bounds)
+            view.layer.render(in: ctx.cgContext)
+        }
+    }
+
+    @Test func aGivenDiagramIsReadyOnTheSameTurnAndALaterSourceReplacesIt() async throws {
+        let row = MermaidUIView()
+        let window = host(row)
+        row.setSource(unique(goodA))
+        #expect(await waitUntil { isReady(row) })
+        window.layoutIfNeeded()
+        row.displayNow()
+        let d = try #require(row.diagram)
+        let drawn = image(row)
+        window.isHidden = true
+        // A second view (a viewer) given the row's diagram: ready at once, with no render.
+        let viewer = MermaidUIView()
+        var states: [MermaidState] = []
+        viewer.onStateChange = { states.append($0) }
+        viewer.setDiagram(d)
+        #expect(isReady(viewer))
+        #expect(viewer.diagram === d)
+        #expect(viewer.source == "")
+        #expect(viewer.isComplete)
+        #expect(viewer.renderCount == 0)
+        #expect(states.count == 1, "no placeholder first: \(states)")
+        let window2 = host(viewer)
+        defer { window2.isHidden = true }
+        window2.layoutIfNeeded()
+        viewer.displayNow()
+        #expect(viewer.renderCount == 0)
+        #expect(viewer.bounds.size == row.bounds.size)
+        #expect(viewer.accessibilityLabel == row.accessibilityLabel)
+        // Drawn from the diagram's own CoreText lines: exactly what the row drew.
+        #expect(image(viewer).pngData() == drawn.pngData(), "the same pixels as the row")
+        // The same diagram again is nothing new; a restart (a new text size) renders nothing.
+        viewer.setDiagram(d)
+        viewer.contentSizeCategoryOverride = .extraExtraLarge
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        #expect(states.count == 1)
+        #expect(viewer.diagram === d)
+        #expect(viewer.renderCount == 0)
+        // A later source replaces it: new content, from a placeholder on that turn.
+        viewer.contentSizeCategoryOverride = nil
+        viewer.setSource(unique("flowchart LR\n  P[Pear] --> Q[Quince]"))
+        if case .placeholder = viewer.state {} else { Issue.record("not a placeholder: \(viewer.state)") }
+        #expect(await waitUntil { isReady(viewer) })
+        #expect(viewer.diagram?.elements.contains { $0.id == "node:P" } == true)
+        #expect(viewer.renderCount == 1)
+        // clear() replaces one too.
+        viewer.setDiagram(d, contentID: "message-1")
+        #expect(viewer.diagram === d)
+        #expect(viewer.contentID == AnyHashable("message-1"))
+        viewer.clear()
+        if case .placeholder = viewer.state {} else { Issue.record("not a placeholder: \(viewer.state)") }
+        #expect(viewer.contentID == nil)
+    }
+
+    @Test func theSwiftUIViewShowsAGivenDiagramOnItsFirstFrame() async throws {
+        let row = MermaidUIView()
+        let window = host(row)
+        row.setSource(unique(goodA))
+        #expect(await waitUntil { isReady(row) })
+        window.isHidden = true
+        let d = try #require(row.diagram)
+        let controller = UIHostingController(rootView: VStack(spacing: 0) {
+            MermaidView(diagram: d)
+            Spacer()
+        })
+        let window2 = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window2.rootViewController = controller
+        window2.isHidden = false
+        defer { window2.isHidden = true }
+        // One layout pass, no waiting: the diagram is there and the view is its height.
+        controller.view.layoutIfNeeded()
+        let view = try #require(ZoomViewTests().findMermaidViews(in: controller.view).first)
+        #expect(view.diagram === d)
+        #expect(isReady(view))
+        #expect(view.renderCount == 0)
+        #expect(abs(view.bounds.height - view.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity)).height) < 1, "\(view.bounds)")
+        #expect(view.bounds.height > 0)
     }
 
     @Test func aTapOnTheGanttPinnedColumnHitsTheTaskAndTheCornerHitsNothing() async throws {

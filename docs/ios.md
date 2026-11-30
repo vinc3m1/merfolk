@@ -94,6 +94,29 @@ struct ZoomableDiagram: View {
 }
 ```
 
+A diagram you already have (a row's, in a full-screen viewer; one from `MermaidDiagram.render`) is shown with no render by `MermaidView(diagram:contentID:viewport:)`: ready on its first frame, with no placeholder, drawn as it was laid out (the style's colours and background apply; its font, size, the proposed width and the adaptation do not, so give it the style it was rendered with) and from its own CoreText lines, so it draws exactly what the row drew. The row's zoom goes with it through a snapshot, and comes back when the viewer closes:
+
+```swift
+// The row: MermaidView(message.text, contentID: message.id, viewport: row), its diagram from
+// .onMermaidStateChange { shown = $0.diagram }. The viewer, in a full-screen cover:
+struct DiagramViewer: View {
+    let diagram: MermaidDiagram
+    let row: MermaidViewportState
+    @StateObject private var viewport: MermaidViewportState
+
+    init(diagram: MermaidDiagram, row: MermaidViewportState) {
+        self.diagram = diagram
+        self.row = row
+        _viewport = StateObject(wrappedValue: MermaidViewportState(restoring: row.snapshot))
+    }
+
+    var body: some View {
+        MermaidView(diagram: diagram, viewport: viewport)
+            .onDisappear { if let s = viewport.snapshot { row.restore(s) } else { row.resetZoom() } }
+    }
+}
+```
+
 ## UIKit
 
 ```swift
@@ -143,7 +166,7 @@ final class DiagramCell: UITableViewCell {
 
 SwiftUI's `MermaidView` in UIKit cells: `UIHostingConfiguration` (iOS 16) sizes the cell by itself. With a `UIHostingController` in the cell instead (`sizingOptions = .intrinsicContentSize`, its view pinned to the content view), call `host.view.invalidateIntrinsicContentSize()` each time you set `rootView`. The hosting view tells Auto Layout of the new size only at its next layout, after the table has measured the cell, so a reused cell is otherwise measured at the height of the row it showed last and sized again once on screen, moving the rows below it.
 
-The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumScale`, `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; keep it across launches with `viewportSnapshot` and `restoreViewport(_:)`. A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
+The properties match the SwiftUI modifiers: `style`, `fit`, `minimumTextSize`, `isZoomEnabled`, `maximumScale`, `options`, `tapTolerance`, `showsErrorMessage`; and `state`, `diagram`, `viewport`, `scale`, `isTransformed` and `contentID` to read. `clear()` empties the view, as a new one. `setDiagram(_:contentID:)` shows a diagram you already have, ready at once with no render; `source` is then "" and a later `setSource` or `clear()` replaces it, and another diagram object or a new id is new content. Zoom from code with `zoom(to:animated:)` and `resetZoom(animated:)`; hand the zoom to another view, or keep it across launches, with `viewportSnapshot` and `restoreViewport(_:)` (a restore waits for a diagram, so on a fresh viewer restore before or after `setDiagram`; on a view already showing other content, after it). A `MermaidViewport` has Android's names: `scale`, `visibleBounds` (`visibleRect` as a `CGRect`), `minScale`, `maxScale`, `isTransformed` and `isAtRest`, all `Double`s and `MermaidBounds` but the flags; the view's own `scale` stays a `CGFloat`, as `UIScrollView`'s does. A `MermaidViewportSnapshot` is its `scale`, `centerX` and `centerY`.
 
 ## Streaming
 

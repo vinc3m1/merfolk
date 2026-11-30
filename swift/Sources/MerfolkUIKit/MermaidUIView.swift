@@ -168,15 +168,19 @@ public final class MermaidUIView: UIView {
     /// What the view shows now.
     public var state: MermaidState { loop.state }
 
-    /// The source passed to ``setSource(_:isComplete:contentID:)``.
+    /// The source passed to ``setSource(_:isComplete:contentID:)``; "" after ``setDiagram(_:contentID:)``.
     public var source: String { loop.source }
 
     /// False while the source is still streaming in.
     public var isComplete: Bool { loop.isComplete }
 
-    /// The content id passed to ``setSource(_:isComplete:contentID:)``, or nil when the source's own
-    /// lineage tells content apart.
+    /// The content id passed to ``setSource(_:isComplete:contentID:)`` or ``setDiagram(_:contentID:)``,
+    /// or nil when the source's own lineage tells content apart.
     public var contentID: AnyHashable? { loop.contentID }
+
+    /// The diagram passed to ``setDiagram(_:contentID:)`` while it is shown, else nil. For the SwiftUI
+    /// view's viewport state.
+    package var givenDiagram: MermaidDiagram? { loop.givenDiagram }
 
     /// Background renders started by this view (a source shown from the caches starts none). For tests.
     package var renderCount: Int { loop.renderCount }
@@ -336,6 +340,25 @@ public final class MermaidUIView: UIView {
         loop.setSource(source, isComplete: isComplete, contentID: contentID)
     }
 
+    /// Shows `diagram`, one the host already has (another view's, a headless `MermaidDiagram.render`'s),
+    /// as it was laid out: ``state`` is `.ready` at once, with no parse, no render and no placeholder.
+    /// Afterwards ``source`` is "" and ``isComplete`` true, and a later
+    /// ``setSource(_:isComplete:contentID:)`` or ``clear()`` replaces it.
+    ///
+    /// A different diagram object, or a new `contentID`, is new content: the render in flight is dropped
+    /// and the zoom goes back to the initial fit, unless a ``restoreViewport(_:)`` is waiting (a fresh
+    /// view's first content keeps it; call it after this one otherwise). The same diagram with the same
+    /// id again changes nothing.
+    ///
+    /// Drawn as laid out: the ``style``'s colour scheme, colours and background apply, but its font and
+    /// font size, the view's width and ``options``' adaptation do not, as they would need a new layout;
+    /// pass the style the diagram was rendered with, since the readable fit reads its font size. Its text
+    /// is drawn from the diagram's own CoreText lines, so a second view draws exactly what the first one
+    /// did.
+    public func setDiagram(_ diagram: MermaidDiagram, contentID: AnyHashable? = nil) {
+        loop.setDiagram(diagram, contentID: contentID)
+    }
+
     /// Shows nothing, as a new view: forgets the source, the content id, the diagram and the render in
     /// flight, and returns to the initial fit. For a cell's `prepareForReuse()`.
     public func clear() {
@@ -367,14 +390,17 @@ public final class MermaidUIView: UIView {
     /// a new source and a new ``fit`` clear it.
     public var isTransformed: Bool { zoom.isUserTransformed }
 
-    /// The zoom to keep when this view goes away (a scene saved, a screen left): the scale and the
-    /// diagram point at the centre of the view. Nil at the initial fit and before a diagram is on screen.
+    /// The zoom to keep when this view goes away (a scene saved, a screen left, a message shown in a
+    /// viewer): the scale and the diagram point at the centre of the view. Nil at the initial fit and
+    /// before a diagram is on screen, unless a ``restoreViewport(_:)`` is waiting for one (then that).
+    /// Pass it to ``restoreViewport(_:)`` on this view or another; it is `Codable`, to keep.
     public var viewportSnapshot: MermaidViewportSnapshot? { zoom.snapshot }
 
     /// Puts a ``viewportSnapshot`` back, clamped to this view's zoom range and edges: now if a diagram
-    /// is on screen, else once one is (a new source that does not continue the last drops it).
-    /// Nothing happens with ``isZoomEnabled`` off, or for a snapshot whose scale is not above 0 or
-    /// whose centre is not finite. No re-layout either way.
+    /// is on screen, else once one is (new content drops it, but a fresh view's first content does not).
+    /// Until the next gesture or call, a new size puts it back again. Nothing happens with
+    /// ``isZoomEnabled`` off, or for a snapshot whose scale is not above 0 or whose centre is not
+    /// finite. No re-layout either way.
     public func restoreViewport(_ snapshot: MermaidViewportSnapshot) {
         zoom.restore(snapshot)
     }
@@ -1118,8 +1144,8 @@ extension MermaidUIView: MermaidRenderLoopHost {
 
     func renderContentChanged() {
         // A new diagram starts at rest, and a zoom waiting for one is dropped; a fresh view's first
-        // source is not new content for a zoom set before it.
-        if loop.source.isEmpty && loop.contentID == nil { return }
+        // content is not new content for a zoom set before it.
+        if loop.source.isEmpty && loop.contentID == nil && loop.givenDiagram == nil { return }
         zoom.forgetTransform(dropPending: true)
     }
 }

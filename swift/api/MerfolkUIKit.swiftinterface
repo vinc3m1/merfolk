@@ -129,6 +129,7 @@ extension MerfolkCore::MermaidDiagram {
   @available(iOS, introduced: 16.0, deprecated: 17.0, message: "iOS 17 registers for the traits instead")
   @_Concurrency::MainActor @objc override final public func traitCollectionDidChange(_ previous: UIKit::UITraitCollection?)
   @_Concurrency::MainActor final public func setSource(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil)
+  @_Concurrency::MainActor final public func setDiagram(_ diagram: MerfolkCore::MermaidDiagram, contentID: Swift::AnyHashable? = nil)
   @_Concurrency::MainActor final public func clear()
   @_Concurrency::MainActor final public func zoom(to scale: CoreFoundation::CGFloat, animated: Swift::Bool)
   @_Concurrency::MainActor final public var isTransformed: Swift::Bool {

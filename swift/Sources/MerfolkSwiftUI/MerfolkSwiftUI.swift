@@ -46,8 +46,13 @@ import UIKit
 /// Button("Reset zoom") { viewport.resetZoom(animated: true) }
 ///     .disabled(!viewport.isTransformed)
 /// ```
+///
+/// To show a diagram you already have (a row's, in a full-screen viewer) with no render, use
+/// ``init(diagram:contentID:viewport:)``.
 public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let source: String
+    /// The diagram given by ``init(diagram:contentID:viewport:)``, shown instead of rendering `source`.
+    private let diagram: MermaidDiagram?
     private let isComplete: Bool
     private let contentID: AnyHashable?
     private let placeholder: ((Double) -> Placeholder)?
@@ -80,6 +85,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
         @ViewBuilder error: @escaping (_ failure: MermaidFailure) -> ErrorContent
     ) {
         self.source = source
+        self.diagram = nil
         self.isComplete = isComplete
         self.contentID = contentID
         self.viewportState = viewport
@@ -99,6 +105,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private var representable: some View {
         MermaidRepresentable(
             source: source,
+            diagram: diagram,
             isComplete: isComplete,
             contentID: contentID,
             style: resolvedStyle,
@@ -163,11 +170,32 @@ extension MermaidView where Placeholder == EmptyView, ErrorContent == EmptyView 
     /// keeps its own. `contentID` as for ``init(_:isComplete:contentID:viewport:placeholder:error:)``.
     public init(_ source: String, isComplete: Bool = true, contentID: AnyHashable? = nil, viewport: MermaidViewportState? = nil) {
         self.source = source
+        self.diagram = nil
         self.isComplete = isComplete
         self.contentID = contentID
         self.viewportState = viewport
         self.placeholder = nil
         self.error = nil
+    }
+
+    /// A diagram you already have (another view's, a headless `MermaidDiagram.render`'s), shown as it was
+    /// laid out (``MermaidUIView/setDiagram(_:contentID:)``): ready on its first frame, with no parse, no
+    /// render and no placeholder. The style's colour scheme, colours and background apply, but its font
+    /// and font size, the proposed width and the adaptation do not, as they would need a new layout; give
+    /// it the style the diagram was rendered with, since the readable fit reads its font size. Its text is
+    /// drawn from the diagram's own CoreText lines, so it draws exactly what the first view did. Another
+    /// diagram object, or a new `contentID`, is new content: the zoom goes back to the initial fit, unless
+    /// `viewport` has a restore waiting for it (`MermaidViewportState(restoring:)`).
+    public init(diagram: MermaidDiagram, contentID: AnyHashable? = nil, viewport: MermaidViewportState? = nil) {
+        self.source = ""
+        self.diagram = diagram
+        self.isComplete = true
+        self.contentID = contentID
+        self.viewportState = viewport
+        self.placeholder = nil
+        self.error = nil
+        // Ready on the first frame: SwiftUI sizes the view by its diagram before the view reports it.
+        _state = State(initialValue: .ready(diagram))
     }
 }
 
@@ -349,6 +377,8 @@ extension EnvironmentValues {
 /// a new diagram arrives and `estimate` when the placeholder's guess does, so SwiftUI asks again.
 private struct MermaidRepresentable: UIViewRepresentable {
     let source: String
+    /// A given diagram, shown instead of rendering `source`.
+    let diagram: MermaidDiagram?
     let isComplete: Bool
     let contentID: AnyHashable?
     let style: MermaidStyle
@@ -432,8 +462,12 @@ private struct MermaidRepresentable: UIViewRepresentable {
             coordinator.viewportState?.detach(view)
             coordinator.viewportState = viewportState
         }
-        view.setSource(source, isComplete: isComplete, contentID: contentID)
-        // After the source, so a waiting zoom or snapshot is not dropped as belonging to an older one.
+        if let diagram {
+            view.setDiagram(diagram, contentID: contentID)
+        } else {
+            view.setSource(source, isComplete: isComplete, contentID: contentID)
+        }
+        // After the content, so a waiting zoom or snapshot is not dropped as belonging to an older one.
         viewportState?.attach(view)
     }
 
@@ -503,7 +537,8 @@ public final class MermaidViewportState: ObservableObject {
     /// and a source that does not continue the last clear it.
     public var isTransformed: Bool { viewport?.isTransformed ?? false }
 
-    /// The scale and the diagram point at the centre of the view, to save; nil at the initial fit.
+    /// The scale and the diagram point at the centre of the view, to save or to hand to another view's
+    /// state (a row's zoom to a full-screen viewer, and back); nil at the initial fit.
     public var snapshot: MermaidViewportSnapshot? {
         if let view { return view.viewportSnapshot }
         return pendingRestore
@@ -512,10 +547,11 @@ public final class MermaidViewportState: ObservableObject {
     private weak var view: MermaidUIView?
     private var pendingRestore: MermaidViewportSnapshot?
     private var pendingZoom: CGFloat?
-    /// The source and content id of the view last detached: a new view (a list row made again) gets
-    /// the zoom back only for the same content, as new content resets the zoom.
+    /// The source, content id and given diagram of the view last detached: a new view (a list row made
+    /// again) gets the zoom back only for the same content, as new content resets the zoom.
     private var detachedSource: String?
     private var detachedContentID: AnyHashable?
+    private var detachedDiagram: MermaidDiagram?
 
     /// A state at the initial fit, or one that puts `snapshot` back once the diagram is on screen.
     /// A snapshot whose scale is not above 0 or whose centre is not finite is dropped.
@@ -565,7 +601,11 @@ public final class MermaidViewportState: ObservableObject {
             // Delivered on a later turn of the run loop than the view update, so it may publish.
             self?.viewport = viewport
         }
-        if let old = detachedSource, MermaidUIView.isNewContent(old, detachedContentID, view.source, view.contentID) { pendingRestore = nil }
+        if let old = detachedSource,
+            detachedDiagram !== view.givenDiagram || MermaidUIView.isNewContent(old, detachedContentID, view.source, view.contentID)
+        {
+            pendingRestore = nil
+        }
         if let snapshot = pendingRestore { view.restoreViewport(snapshot) }
         if let scale = pendingZoom { view.zoom(to: scale, animated: false) }
         pendingRestore = nil
@@ -582,6 +622,7 @@ public final class MermaidViewportState: ObservableObject {
             pendingRestore = snapshot
             detachedSource = view.source
             detachedContentID = view.contentID
+            detachedDiagram = view.givenDiagram
         }
     }
 }

@@ -16,6 +16,7 @@ import _SwiftConcurrencyShims
 }
 extension MerfolkSwiftUI::MermaidView where Placeholder == SwiftUICore::EmptyView, ErrorContent == SwiftUICore::EmptyView {
   @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil)
+  @_Concurrency::MainActor @preconcurrency public init(diagram: MerfolkCore::MermaidDiagram, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil)
 }
 extension SwiftUICore::View {
   @_Concurrency::MainActor @preconcurrency public func mermaidStyle(_ style: MerfolkCore::MermaidStyle) -> some SwiftUICore::View

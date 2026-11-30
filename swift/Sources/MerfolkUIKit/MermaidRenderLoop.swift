@@ -17,7 +17,9 @@ protocol MermaidRenderLoopHost: AnyObject {
     var canRender: Bool { get }
     /// ``MermaidRenderLoop/state`` changed from `old`.
     func renderStateChanged(from old: MermaidState)
-    /// New content started: the view goes back to its initial fit.
+    /// New content starts: the view goes back to its initial fit. Called before the loop forgets the old
+    /// content, so ``MermaidRenderLoop/source``, ``MermaidRenderLoop/contentID`` and
+    /// ``MermaidRenderLoop/givenDiagram`` are still the old content's.
     func renderContentChanged()
 }
 
@@ -36,11 +38,14 @@ protocol MermaidRenderLoopHost: AnyObject {
 /// - New content (a new content id, or with none a source that does not continue the last) starts a new
 ///   ``MermaidStream``: the render in flight is dropped and the state is a placeholder at once, so nothing
 ///   of the previous content is shown, read out or tapped, even if the new source fails.
+/// - ``setDiagram(_:contentID:)`` shows a diagram the host already has: new content, ready at once, with
+///   no source to parse and nothing to lay out. A later ``setSource(_:isComplete:contentID:)`` or
+///   ``clear()`` is new content again.
 ///
 /// Its state is two types: ``Pending``, the sources the stream has not finished with (none given,
 /// taken, waiting, parsing, out of time), and `Applied`, what is on screen as far as the layout goes
-/// (nothing, a request's result for a width class, or a parse failure). A render goes on after each
-/// wait only while it is still the loop's.
+/// (nothing, a request's result for a width class, a parse failure, or a given diagram). A render goes
+/// on after each wait only while it is still the loop's.
 @MainActor
 final class MermaidRenderLoop {
     /// Weak: a render in flight holds the loop, and must not keep a view that has gone.
@@ -52,8 +57,13 @@ final class MermaidRenderLoop {
     private(set) var source = ""
     /// False while the source is still streaming in.
     private(set) var isComplete = true
-    /// The content id passed to ``setSource(_:isComplete:contentID:)``.
+    /// The content id passed to ``setSource(_:isComplete:contentID:)`` or ``setDiagram(_:contentID:)``.
     private(set) var contentID: AnyHashable?
+    /// The diagram passed to ``setDiagram(_:contentID:)`` while it is shown, else nil.
+    var givenDiagram: MermaidDiagram? {
+        if case .given(let diagram) = applied { return diagram }
+        return nil
+    }
     /// Background renders started (a source shown from the caches starts none). For tests.
     private(set) var renderCount = 0
     /// The render's deadline and work budget: ``RenderLimits/standard`` (the host's
@@ -93,7 +103,8 @@ final class MermaidRenderLoop {
     /// Shows `source` (see ``MermaidUIView/setSource(_:isComplete:contentID:)``). True when it is new content.
     @discardableResult
     func setSource(_ source: String, isComplete: Bool, contentID: AnyHashable?) -> Bool {
-        let newContent = Self.isNewContent(self.source, self.contentID, source, contentID)
+        // A given diagram has no source for this one to continue: anything after it is new content.
+        let newContent = givenDiagram != nil || Self.isNewContent(self.source, self.contentID, source, contentID)
         if newContent {
             startContent()
         } else if !pending.isEmpty, source.utf16.elementsEqual(self.source.utf16), isComplete == self.isComplete {
@@ -109,6 +120,24 @@ final class MermaidRenderLoop {
         return newContent
     }
 
+    /// Shows `diagram` as it was laid out (see ``MermaidUIView/setDiagram(_:contentID:)``): ready at once,
+    /// with no parse, no render and no placeholder; ``source`` is "" and ``isComplete`` true. It is new
+    /// content unless this same diagram object, given with an equal `contentID`, is already shown: the
+    /// render in flight is dropped, and none starts until a ``setSource(_:isComplete:contentID:)``. True
+    /// when it is new content.
+    @discardableResult
+    func setDiagram(_ diagram: MermaidDiagram, contentID: AnyHashable?) -> Bool {
+        if let shown = givenDiagram, shown === diagram, contentID == self.contentID { return false }
+        dropContent()
+        // Recorded before the host hears of it, since it may set other content from there.
+        applied = .given(diagram)
+        self.contentID = contentID
+        source = ""
+        isComplete = true
+        show(.ready(diagram))
+        return true
+    }
+
     /// Nothing to show, as a new view: no source, no content id, no diagram, no render in flight.
     func clear() {
         startContent()
@@ -119,15 +148,21 @@ final class MermaidRenderLoop {
 
     /// New content: a new stream, nothing of the old one on screen.
     private func startContent() {
+        dropContent()
+        if case .placeholder(let estimate) = state, estimate == .zero { return }
+        show(.placeholder(estimate: .zero))
+    }
+
+    /// Drops the current content: the render in flight, the stream and what is on screen. The host hears of
+    /// it first, while ``source``, ``contentID`` and ``givenDiagram`` are still the old content's.
+    private func dropContent() {
         running?.task.cancel()
         running = nil
+        host?.renderContentChanged()
         stream = MermaidStream(shared: caches.parses)
         pending = .empty
         request = nil
         applied = .none
-        host?.renderContentChanged()
-        if case .placeholder(let estimate) = state, estimate == .zero { return }
-        show(.placeholder(estimate: .zero))
     }
 
     /// Shows the newest source for the current width class: at once when nothing needs parsing or laying
@@ -364,6 +399,9 @@ final class MermaidRenderLoop {
         /// The newest source's parse failed (out of time), and its failure is on screen: nothing is laid
         /// out until a newer request.
         case parseFailure
+        /// The diagram given by ``MermaidRenderLoop/setDiagram(_:contentID:)`` is on screen: no source, no
+        /// request, nothing to lay out.
+        case given(MermaidDiagram)
     }
 }
 

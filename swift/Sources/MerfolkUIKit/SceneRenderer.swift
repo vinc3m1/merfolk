@@ -331,8 +331,9 @@ package final class SceneRenderer {
         }
         if let current = prepared, preparedFor === diagram { return current }
         prepareCount += 1
-        // A copy of the diagram's own preparation, when it has one: made by the measurer that made it.
-        let p = PreparedScene(diagram.scene, measurer: diagram.prepared?.measurer ?? measurer)
+        // A copy of the diagram's own preparation, when it has one: made by the measurer that made it, or
+        // by the one a headless render says measured it.
+        let p = PreparedScene(diagram.scene, measurer: diagram.prepared?.measurer ?? diagram.measuredWith ?? measurer)
         prepared = p
         preparedFor = diagram
         return p

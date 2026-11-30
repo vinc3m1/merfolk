@@ -187,32 +187,28 @@ struct ContentIdentityTests {
     }
 
     @Test func theParseRunsOffTheMainThreadAndASourceSeenBeforeDrawsOnItsFirstFrame() async throws {
+        // Both views on caches of the test's own: in the shared ones, other suites' parses and
+        // ParseCacheTests' clears can drop this source's parse at any moment, even between the first
+        // view's parse and its diagram on screen.
+        let caches = TestSupport.ownCaches()
         let source = unique(goodA)
         let first = MermaidUIView()
+        first.renderCaches = caches
         let window = host(first)
         defer { window.isHidden = true }
         first.setSource(source)
         // setSource returned without parsing: the render parses, on the render queue.
-        #expect(!RenderPipeline.hasParse(source))
+        #expect(!caches.parses.contains(SourceKey(source: source)))
         if case .placeholder = first.state {} else { Issue.record("not a placeholder: \(first.state)") }
         #expect(await waitUntil { isReady(first) })
         #expect(first.renderCount == 1)
-        // A second cell with the same source: from the parse and scene caches, no render at all. Other
-        // tests render in parallel and can evict both caches meanwhile, so the first view draws it again
-        // (from the caches, or once more) just before: no await between that and the second cell.
-        var attempts = 0
-        var second = MermaidUIView()
-        while attempts < 3 {
-            attempts += 1
-            first.setSource("")
-            first.setSource(source)
-            #expect(await waitUntil { isReady(first) })
-            let builds = MermaidDebug.sceneBuilds
-            second = MermaidUIView()
-            second.setSource(source)
-            _ = second.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity))
-            if isReady(second) || MermaidDebug.sceneBuilds != builds { break }
-        }
+        #expect(caches.parses.contains(SourceKey(source: source)))
+        #expect(!RenderPipeline.hasParse(source), "the shared parse cache is not the view's")
+        // A second cell with the same source: from the parse and scene caches, no render at all.
+        let second = MermaidUIView()
+        second.renderCaches = caches
+        second.setSource(source)
+        _ = second.sizeThatFits(CGSize(width: 390, height: CGFloat.infinity))
         #expect(isReady(second), "ready when sized: \(second.state)")
         #expect(second.renderCount == 0)
         #expect(second.diagram?.elements.map(\.id) == first.diagram?.elements.map(\.id))

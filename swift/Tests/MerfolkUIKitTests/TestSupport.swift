@@ -17,6 +17,14 @@ enum TestSupport {
 
     static let measurer = CoreTextMeasurer(font: .system, contentSizeCategory: .large, locale: Locale(identifier: "en_US"))
 
+    /// Parse and scene caches of a test's own, as large as the shared ones, for views whose test reads a
+    /// diagram back from the caches (`MermaidUIView.renderCaches`): the other suites render meanwhile,
+    /// and their parses and scenes push a test's out of the shared caches, which ParseCacheTests also
+    /// empties, at any moment.
+    static func ownCaches() -> RenderCaches {
+        RenderCaches(parses: ParseCache(capacity: 64, maxUnits: ParseCache.maxUnits), scenes: SceneCache(capacity: 64))
+    }
+
     /// Renders a complete `source` synchronously with `measurer`; nil unless it is ready.
     static func diagram(_ source: String, _ m: any TextMeasurer = measurer) -> MermaidDiagram? {
         if case .ready(let d) = render(source, m) { return d }

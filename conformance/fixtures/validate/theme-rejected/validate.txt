@@ -1,0 +1,5 @@
+draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+error MF4001 (parse) at line 1, column 46: Mermaid computes with theme colour primaryColor, and its colour library cannot read the value; it is ignored
+  1 | %%{init: {"themeVariables": {"primaryColor": "rgb(255 0 0 / 50%)"}}}%%
+    |                                              ^^^^^^^^^^^^^^^^^^^^

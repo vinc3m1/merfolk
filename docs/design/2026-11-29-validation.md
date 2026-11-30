@@ -3,6 +3,7 @@
 - **Date**: 2026-11-29T23:17-08:00
 - **Status**: implemented in both cores, both command lines and both view modules' rule (accepted by the owner as item 4 of the [decision record on the view API's shape before 1.0](../decisions/0010-api-shape-before-1-0.md)); written before the code
 - **Revised**: 2026-11-30T00:30-08:00 (as built: no cascade rule, since lenient mode makes none; the hints' exact words; the Swift command line's targets; exit status 66 for an input that is not UTF-8 too; conformance/cli/)
+- **Revised**: 2026-11-30T00:34-08:00 (severity says what Mermaid thinks: an `MF1xxx`, `MF2005` or strict mode's error is an error in `validate`, though lenient mode reports a warning; the verdict line names the errors)
 - **Evidence**: section 5 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (what exists, what web Mermaid does, the eight model mistakes)
 
 ## The problem
@@ -57,7 +58,7 @@ The verdict:
 | Verdict | When |
 |---|---|
 | `FAILS` | the rule says `PLACEHOLDER` or `FAIL`, or the layout gives no scene |
-| `DRAWS_WITH_WARNINGS` | there is a scene, and some diagnostic is a warning |
+| `DRAWS_WITH_WARNINGS` | there is a scene, and some diagnostic is a warning or an error (a statement Mermaid rejects, which the phone skips or patches) |
 | `DRAWS` | there is a scene, and every diagnostic is information (`MF2008`) or there is none |
 
 `FAILS` means the phone draws nothing: a view shows its failure, or for a blank or header-only source its empty placeholder. A header alone (`flowchart TD`) is accepted by Mermaid, which draws an empty picture; `validate` says `FAILS` with an `MF5002` error, because the phone shows nothing.
@@ -67,11 +68,23 @@ Hints never change the verdict. Warnings from the lints do (they say the phone d
 ### The diagnostics, merged
 
 - **Lenient's complete list** comes first, as the views would report it: every problem, in source order.
-- **Strict's error**, when it starts where no lenient diagnostic does, is added as a warning (the phone skips the statement; Mermaid rejects the source). Strict mode stops at its first error, which nearly always has a lenient twin at the same character (an `MF1003` of either; lenient's `MF2005` where strict says `MF1004`); the twin is kept and the strict one dropped. So `mermaidAccepts` false always comes with at least one warning or error in the list.
+- **Strict's error**, when it starts where no lenient diagnostic does, is added (the phone skips the statement; Mermaid rejects the source): an error, or a warning for an `MF2xxx` (`MF2001` to `MF2004`, what merfolk does not support yet), as below. Strict mode stops at its first error, which nearly always has a lenient twin at the same character (an `MF1003` of either; lenient's `MF2005` where strict says `MF1004`); the twin is kept and the strict one dropped. So `mermaidAccepts` false always comes with at least one warning or error in the list.
 - **The layout's diagnostics**: an `MF3006` or `MF3004` with no scene, or a warning with the scene (`MF2521`, `MF2681`). The views drop the second kind today; `validate` keeps it.
 - **The lints' warnings**.
 - **One mistake, one diagnostic.** Lenient mode skips one statement per problem, and a probe of the eight mistakes and a dozen more (unclosed strings, labels, blocks, class bodies, stray `end`, `else` outside `alt`) found no cascade to collapse. The same mistake on several lines (`A -> B` three times) stays several diagnostics, each with its own place to fix; the only twins are strict mode's and lenient mode's at the same character, merged above.
 - Then sorted by where they start (stable, so equal starts keep the order above).
+
+### Severity
+
+A diagnostic's severity says what Mermaid thinks of the source, not what lenient mode did with the statement: an agent loop or an editor reading the JSON treats a warning as optional, and a statement Mermaid rejects is not. Lenient mode reports such a statement as a warning, because the phone skips it (or patches it) and draws the rest; `validate` reports it as an error, and the verdict stays the phone's.
+
+| Severity | Which diagnostics |
+|---|---|
+| error | every `MF1xxx` (the codes for what Mermaid's parse or database rejects), `MF2005` (text Mermaid's lexer rejects, which lenient mode keeps), and a warning that is strict mode's error too, the same code at the same start (an `MF4001` on a theme value Mermaid's theme derivation throws on). Errors stay errors: `MF1001`, the `MF3xxx` limits, `MF5002`, `MF9001` |
+| warning | what merfolk leaves out, changes or does not support and Mermaid accepts: every other `MF2xxx`, `MF2001` to `MF2004` too, though strict mode stops there (merfolk cannot read the statement; Mermaid usually accepts it); `MF2009`; the layout's `MF2521` and `MF2681`; `MF3011`; `MF4002` and the other `MF4001`; `MF5001` |
+| information | stays information (`MF2008`, `MF2102`) |
+
+Strict mode stops at its first error, so only the first theme value Mermaid throws on is known to be one; any other `MF4001` stays a warning. The verdicts and `mermaidAccepts` do not change: `DRAWS_WITH_WARNINGS` and `FAILS` are about the phone, and an error that the phone skips past still draws.
 
 ### The phase
 
@@ -113,7 +126,7 @@ Hints are English and may be improved; like messages they are the same in both l
 `toJson()` gives one line of JSON, no white space, keys in this order, so it is byte-identical in both languages (the fixtures compare bytes):
 
 ```json
-{"verdict":"fails","mermaidAccepts":false,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","diagnostics":[{"range":{"start":{"line":1,"character":8},"end":{"line":1,"character":9}},"severity":2,"code":"MF1003","codeDescription":{"href":"https://github.com/vinc3m1/merfolk/blob/main/conformance/diagnostics.md#mf1003"},"source":"merfolk","message":"Expected ']', found '('","data":{"phase":"parse","hint":"Put the label in double quotes: A[\"foo (bar)\"]","line":2,"column":9,"endLine":2,"endColumn":10,"offset":21,"endOffset":22}}]}
+{"verdict":"fails","mermaidAccepts":false,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","diagnostics":[{"range":{"start":{"line":1,"character":8},"end":{"line":1,"character":9}},"severity":1,"code":"MF1003","codeDescription":{"href":"https://github.com/vinc3m1/merfolk/blob/main/conformance/diagnostics.md#mf1003"},"source":"merfolk","message":"Expected ']', found '('","data":{"phase":"parse","hint":"Put the label in double quotes: A[\"foo (bar)\"]","line":2,"column":9,"endLine":2,"endColumn":10,"offset":21,"endOffset":22}}]}
 ```
 
 - `verdict`: `"draws"`, `"drawsWithWarnings"` or `"fails"`. `mermaidAccepts`, `diagramType` (`null` when none), `mermaidVersion`.
@@ -129,13 +142,13 @@ No JSON library: both cores depend on the standard library only, so each has a s
 ```
 fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
 
-warning MF1003 (parse) at line 2, column 9: Expected ']', found '('
+error MF1003 (parse) at line 2, column 9: Expected ']', found '('
   2 |   A[foo (bar)] --> B
     |         ^
   hint: Put the label in double quotes: A["foo (bar)"]
 ```
 
-- The first line is the verdict (`draws: the phone draws it`, `draws with warnings: the phone draws it, with the warnings below`, `fails: the phone draws nothing`), then `Mermaid 12.2.0 accepts it` or `rejects it`, then the diagram type in parentheses (`no diagram type detected` when none).
+- The first line is the verdict (`draws: the phone draws it`, `draws with warnings: the phone draws it, with the warnings below`, or `errors below` or `errors and warnings below` as the list holds, `fails: the phone draws nothing`), then `Mermaid 12.2.0 accepts it` or `rejects it`, then the diagram type in parentheses (`no diagram type detected` when none).
 - Each diagnostic follows a blank line: severity, code, phase, where, message; the source line with its number; a caret under the range (one `^` per UTF-16 unit, on the first line of the range, at least one; tabs in the line are copied into the caret line so the caret lines up); the hint. A diagnostic over `0..0` (the work budget, an internal error, an empty source) has no source line. A line longer than 120 units is shown as a window of 120 around the range's start, with `…` where it is cut.
 
 ## The command line: `merfolk check`
@@ -164,3 +177,4 @@ merfolk check [--json] [--strict] [file ...]
 
 - 2026-11-29T23:17-08:00 — Written, before the code.
 - 2026-11-30T00:30-08:00 — Revised as built: no cascade rule (lenient mode makes no cascades), the hints' exact words, the Swift command line's two targets, exit status 66 for an input that is not UTF-8 too, and conformance/cli/.
+- 2026-11-30T00:34-08:00 — Severity says what Mermaid thinks, not what lenient mode did. A source Mermaid rejects came back `fails` or `drawsWithWarnings` with `mermaidAccepts` false, but the `MF1xxx` that made Mermaid reject it was a warning (lenient mode's view: the statement is skipped), so an agent loop or an editor reading the JSON took it as optional. Now every `MF1xxx`, `MF2005` and strict mode's own error is an error; what merfolk does not support or draw and Mermaid accepts (`MF2xxx`, `MF2009`, the layout's warnings) stays a warning, and information stays information. Verdicts, `mermaidAccepts` and the command line's exit statuses are unchanged; the text form's verdict line says `with the errors below` (or `errors and warnings`) when the list holds errors. The `validate` fixtures changed in severity only.

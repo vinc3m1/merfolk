@@ -7,7 +7,8 @@ public enum Verdict: Hashable, Sendable {
     /// The phone draws it, and every diagnostic is information (or there is none).
     case draws
 
-    /// The phone draws it, and some warning says what is left out or changed, or probably not meant.
+    /// The phone draws it, and some warning or error says what is left out or changed (an error: Mermaid
+    /// rejects the source), or probably not meant.
     case drawsWithWarnings
 
     /// The phone draws nothing: a view shows its failure, or for a blank or header-only source its empty
@@ -31,7 +32,11 @@ public enum DiagnosticPhase: Hashable, Sendable {
 /// `range`, with the `phase` it came from and a `hint` on how to fix the source, for the common mistakes.
 public struct ValidationDiagnostic: Hashable, Sendable, CustomStringConvertible {
     public let code: DiagnosticCode
-    /// The severity as the phone sees it: strict mode's error for a statement lenient mode skips is a warning.
+    /// What Mermaid thinks: an error where Mermaid ``Merfolk/mermaidVersion`` rejects the source (every
+    /// `MF1xxx`, `MF2005`, strict mode's error), even where the phone skips the statement and draws the
+    /// rest; a warning for what merfolk leaves out or changes and Mermaid accepts (`MF2xxx`, the layout's
+    /// warnings, the lints); information for a note. Errors that stop the phone (a limit, `MF5002`) are
+    /// errors too.
     public let severity: Severity
     /// The diagnostic's English sentence (``Diagnostic/message``).
     public let message: String
@@ -158,12 +163,17 @@ enum Validator {
         var found: [Found] = []
         // Lenient's complete list, as the views would report it.
         for d in lenient.diagnostics { found.append(Found(diagnostic: d, phase: phaseOf(d.code, false), index: found.count)) }
-        // Strict mode's error where lenient mode says nothing: the phone skips the statement, so a warning.
+        // Strict mode's error (it stops at its first), added where lenient mode says nothing: Mermaid rejects
+        // the source there, so an error, or an `MF2xxx` merfolk does not support yet, so a warning.
+        var strictErrors: [Diagnostic] = []
         for d in strict.diagnostics {
-            if d.severity != .error || startsAtAny(lenient.diagnostics, d.range.start) { continue }
+            if d.severity != .error { continue }
+            strictErrors.append(d)
+            if startsAtAny(lenient.diagnostics, d.range.start) { continue }
+            let severity: Severity = d.code.code.utf16HasPrefix("MF2") ? .warning : .error
             found.append(
                 Found(
-                    diagnostic: Diagnostic(code: d.code, severity: .warning, message: d.message, range: d.range), phase: phaseOf(d.code, false),
+                    diagnostic: Diagnostic(code: d.code, severity: severity, message: d.message, range: d.range), phase: phaseOf(d.code, false),
                     index: found.count
                 )
             )
@@ -200,7 +210,7 @@ enum Validator {
         for f in sorted {
             let d = f.diagnostic
             if d.severity != .info { warned = true }
-            out.append(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, ValidationHints.hint(d, units, type)))
+            out.append(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, ValidationHints.hint(d, units, type)))
         }
         let verdict: Verdict = !drawn ? .fails : warned ? .drawsWithWarnings : .draws
         return Validation(source, verdict, !strict.hasErrors, type, out)
@@ -211,6 +221,23 @@ enum Validator {
         if code.code.utf16HasPrefix("MF3") { return .limit }
         if fromLayout { return .layout }
         return .parse
+    }
+
+    /// `d`'s severity in ``Validation/diagnostics``, which says what Mermaid thinks of the source, not what
+    /// lenient mode did with the statement. A warning is an error where Mermaid rejects the source: every
+    /// `MF1xxx` (what Mermaid's parse or database rejects; lenient mode skips or patches the statement), an
+    /// `MF2005` (text Mermaid's lexer rejects, which lenient mode keeps), and strict mode's error itself,
+    /// the same code at the same start in `strictErrors` (an `MF4001` on a theme value Mermaid's theme
+    /// derivation throws on). Every other `MF2xxx` stays a warning, even where strict mode stops (`MF2001`
+    /// to `MF2004`: merfolk does not support it yet, and Mermaid accepts it), and so does every other
+    /// warning. Errors and information stay as they are.
+    private static func severityOf(_ d: Diagnostic, _ strictErrors: [Diagnostic]) -> Severity {
+        if d.severity != .warning { return d.severity }
+        let code = d.code.code
+        if code.utf16HasPrefix("MF1") || d.code == .rejectedByMermaid { return .error }
+        if code.utf16HasPrefix("MF2") { return .warning }
+        for s in strictErrors where s.code == d.code && s.range.start == d.range.start { return .error }
+        return .warning
     }
 
     private static func startsAtAny(_ diagnostics: [Diagnostic], _ start: Int) -> Bool {

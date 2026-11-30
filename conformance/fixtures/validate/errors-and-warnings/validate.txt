@@ -1,0 +1,11 @@
+draws with warnings: the phone draws it, with the errors and warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+
+warning MF2009 (layout) at line 2, column 3: The icon 'fa:user' is not drawn: merfolk draws a box with a cross in its place
+  2 |   A@{ icon: "fa:user", label: "User" } --> B
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  hint: Leave the icon out: merfolk has no icon fonts or icon packs
+
+error MF1003 (parse) at line 3, column 9: Expected ']', found '('
+  3 |   C[foo (bar)]
+    |         ^
+  hint: Put the label in double quotes: C["foo (bar)"]

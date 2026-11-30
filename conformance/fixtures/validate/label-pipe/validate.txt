@@ -1,11 +1,11 @@
 fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
 
-warning MF1003 (parse) at line 2, column 6: Expected ']', found '|'
+error MF1003 (parse) at line 2, column 6: Expected ']', found '|'
   2 |   C[a|b] --> D
     |      ^
   hint: Put the label in double quotes: C["a|b"]
 
-warning MF1003 (parse) at line 3, column 7: Expected ')', found '('
+error MF1003 (parse) at line 3, column 7: Expected ')', found '('
   3 |   E(x (y)) --> D
     |       ^
   hint: Put the label in double quotes: E("x (y)")

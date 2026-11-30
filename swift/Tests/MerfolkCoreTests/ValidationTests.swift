@@ -15,18 +15,20 @@ struct ValidationTests {
         #expect(!parens.mermaidAccepts)
         #expect(parens.mermaidDiagramType == "flowchart-v2")
         #expect(codes(parens) == ["MF1003"])
-        #expect(parens.diagnostics.first?.severity == .warning)
+        // Mermaid rejects it: an error, though lenient mode reports a warning and skips the statement.
+        #expect(parens.diagnostics.first?.severity == .error)
         #expect(parens.diagnostics.first?.phase == .parse)
 
         let end = Merfolk().validate("flowchart TD\n  start --> end\n")
         #expect(end.verdict == .fails)
         #expect(codes(end) == ["MF1003"])
 
-        // The subgraph is drawn without its end, with a warning.
+        // The subgraph is drawn without its end; Mermaid rejects it, so an error, and the verdict is unchanged.
         let subgraph = Merfolk().validate("flowchart TD\n  subgraph S\n    A --> B\n")
         #expect(subgraph.verdict == .drawsWithWarnings)
         #expect(!subgraph.mermaidAccepts)
         #expect(codes(subgraph) == ["MF1005"])
+        #expect(subgraph.diagnostics.first?.severity == .error)
 
         let colon = Merfolk().validate("sequenceDiagram\n  Alice->>Bob hello\n")
         #expect(colon.verdict == .fails)
@@ -116,6 +118,36 @@ struct ValidationTests {
         #expect(!v.mermaidAccepts)
         #expect(v.verdict == .drawsWithWarnings)
         #expect(codes(v) == ["MF2005"])
+        #expect(v.diagnostics.first?.severity == .error)
+    }
+
+    /// Severity says what Mermaid thinks, not what lenient mode did; the verdict is the phone's.
+    @Test func severityIsMermaids() {
+        // Mermaid's theme derivation throws on the value: strict mode's error, lenient mode's warning.
+        let theme = Merfolk().validate("%%{init: {\"themeVariables\": {\"primaryColor\": \"rgb(255 0 0 / 50%)\"}}}%%\nflowchart TD\n  A --> B\n")
+        #expect(theme.verdict == .drawsWithWarnings)
+        #expect(!theme.mermaidAccepts)
+        #expect(codes(theme) == ["MF4001"])
+        #expect(theme.diagnostics.first?.severity == .error)
+
+        // A colour Mermaid accepts (it empties the value) and merfolk cannot use stays a warning.
+        let colour = Merfolk().validate("---\nconfig:\n  themeVariables:\n    lineColor: \"rgb(255 0 0 / 50%)\"\n---\nflowchart TD\n  A --> B\n")
+        #expect(colour.mermaidAccepts)
+        #expect(codes(colour) == ["MF4001"])
+        #expect(colour.diagnostics.first?.severity == .warning)
+
+        // Not supported by merfolk: a warning, though strict mode stops there.
+        let unsupported = Merfolk().validate("flowchart TB\n  K@{ label: \"x\" }@{ shape: card }\n")
+        #expect(!unsupported.mermaidAccepts)
+        #expect(codes(unsupported) == ["MF2004"])
+        #expect(unsupported.diagnostics.first?.severity == .warning)
+
+        // A statement skipped after the first: Mermaid rejects each, so each is an error.
+        let two = Merfolk().validate("flowchart TD\n  A --> B\n  C[foo (bar)]\n  D[x (y)]\n")
+        #expect(two.verdict == .drawsWithWarnings)
+        #expect(codes(two) == ["MF1003", "MF1003"])
+        for d in two.diagnostics { #expect(d.severity == .error) }
+        #expect(two.toPromptText().hasPrefix("draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it"))
     }
 
     @Test func phases() throws {

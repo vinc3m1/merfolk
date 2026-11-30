@@ -1,6 +1,6 @@
 fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
 
-warning MF1003 (parse) at line 2, column 10: Expected ']', found '('
+error MF1003 (parse) at line 2, column 10: Expected ']', found '('
   2 |   A[“foo (bar)”] --> B
     |          ^
   hint: Use straight double quotes (") around the label; “ and ” are text to Mermaid, not quotes: A["foo (bar)"] --> B

@@ -1,0 +1,9 @@
+{
+  "description": "A drawing with an error (a statement Mermaid rejects, skipped) and a warning (an icon merfolk does not draw): the verdict line names both.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

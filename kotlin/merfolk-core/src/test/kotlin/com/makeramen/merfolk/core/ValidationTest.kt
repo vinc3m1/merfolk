@@ -20,18 +20,20 @@ class ValidationTest {
         assertFalse(parens.mermaidAccepts)
         assertEquals("flowchart-v2", parens.mermaidDiagramType)
         assertEquals(listOf("MF1003"), codes(parens))
-        assertEquals(Severity.WARNING, parens.diagnostics[0].severity)
+        // Mermaid rejects it: an error, though lenient mode reports a warning and skips the statement.
+        assertEquals(Severity.ERROR, parens.diagnostics[0].severity)
         assertEquals(DiagnosticPhase.PARSE, parens.diagnostics[0].phase)
 
         val end = Merfolk().validate("flowchart TD\n  start --> end\n")
         assertEquals(Verdict.FAILS, end.verdict)
         assertEquals(listOf("MF1003"), codes(end))
 
-        // The subgraph is drawn without its end, with a warning.
+        // The subgraph is drawn without its end; Mermaid rejects it, so an error, and the verdict is unchanged.
         val subgraph = Merfolk().validate("flowchart TD\n  subgraph S\n    A --> B\n")
         assertEquals(Verdict.DRAWS_WITH_WARNINGS, subgraph.verdict)
         assertFalse(subgraph.mermaidAccepts)
         assertEquals(listOf("MF1005"), codes(subgraph))
+        assertEquals(Severity.ERROR, subgraph.diagnostics[0].severity)
 
         val colon = Merfolk().validate("sequenceDiagram\n  Alice->>Bob hello\n")
         assertEquals(Verdict.FAILS, colon.verdict)
@@ -125,6 +127,37 @@ class ValidationTest {
         assertFalse(v.mermaidAccepts)
         assertEquals(Verdict.DRAWS_WITH_WARNINGS, v.verdict)
         assertEquals(listOf("MF2005"), codes(v))
+        assertEquals(Severity.ERROR, v.diagnostics[0].severity)
+    }
+
+    /** Severity says what Mermaid thinks, not what lenient mode did; the verdict is the phone's. */
+    @Test
+    fun severityIsMermaids() {
+        // Mermaid's theme derivation throws on the value: strict mode's error, lenient mode's warning.
+        val theme = Merfolk().validate("%%{init: {\"themeVariables\": {\"primaryColor\": \"rgb(255 0 0 / 50%)\"}}}%%\nflowchart TD\n  A --> B\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, theme.verdict)
+        assertFalse(theme.mermaidAccepts)
+        assertEquals(listOf("MF4001"), codes(theme))
+        assertEquals(Severity.ERROR, theme.diagnostics[0].severity)
+
+        // A colour Mermaid accepts (it empties the value) and merfolk cannot use stays a warning.
+        val colour = Merfolk().validate("---\nconfig:\n  themeVariables:\n    lineColor: \"rgb(255 0 0 / 50%)\"\n---\nflowchart TD\n  A --> B\n")
+        assertTrue(colour.mermaidAccepts)
+        assertEquals(listOf("MF4001"), codes(colour))
+        assertEquals(Severity.WARNING, colour.diagnostics[0].severity)
+
+        // Not supported by merfolk: a warning, though strict mode stops there.
+        val unsupported = Merfolk().validate("flowchart TB\n  K@{ label: \"x\" }@{ shape: card }\n")
+        assertFalse(unsupported.mermaidAccepts)
+        assertEquals(listOf("MF2004"), codes(unsupported))
+        assertEquals(Severity.WARNING, unsupported.diagnostics[0].severity)
+
+        // A statement skipped after the first: Mermaid rejects each, so each is an error.
+        val two = Merfolk().validate("flowchart TD\n  A --> B\n  C[foo (bar)]\n  D[x (y)]\n")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, two.verdict)
+        assertEquals(listOf("MF1003", "MF1003"), codes(two))
+        for (d in two.diagnostics) assertEquals(Severity.ERROR, d.severity)
+        assertTrue(two.toPromptText().startsWith("draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it"))
     }
 
     @Test

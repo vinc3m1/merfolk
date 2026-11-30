@@ -1,0 +1,9 @@
+{
+  "description": "A theme value Mermaid's theme derivation throws on: lenient mode's MF4001 warning is strict mode's error, so an error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

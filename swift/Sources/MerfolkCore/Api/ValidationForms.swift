@@ -78,17 +78,29 @@ enum ValidationForms {
         return utf16String(out)
     }
 
-    /// `fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)`.
+    /// `fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)`. A drawing with
+    /// warnings names what the list holds: the warnings, the errors, or the errors and warnings below.
     private static func verdictLine(_ v: Validation) -> String {
         let phone: String
         switch v.verdict {
         case .draws: phone = "draws: the phone draws it"
-        case .drawsWithWarnings: phone = "draws with warnings: the phone draws it, with the warnings below"
+        case .drawsWithWarnings: phone = "draws with warnings: the phone draws it, with the " + listed(v) + " below"
         case .fails: phone = "fails: the phone draws nothing"
         }
         let mermaid = "Mermaid " + Merfolk.mermaidVersion + (v.mermaidAccepts ? " accepts it" : " rejects it")
         let type = v.mermaidDiagramType ?? "no diagram type detected"
         return "\(phone); \(mermaid) (\(type))"
+    }
+
+    /// `errors and warnings`, `errors` or `warnings`: what `v`'s diagnostics are, information aside.
+    private static func listed(_ v: Validation) -> String {
+        var errors = false
+        var warnings = false
+        for d in v.diagnostics {
+            if d.severity == .error { errors = true }
+            if d.severity == .warning { warnings = true }
+        }
+        return errors && warnings ? "errors and warnings" : errors ? "errors" : "warnings"
     }
 
     /// The source line `range` starts on, numbered, and a caret line under the range: one `^` per UTF-16

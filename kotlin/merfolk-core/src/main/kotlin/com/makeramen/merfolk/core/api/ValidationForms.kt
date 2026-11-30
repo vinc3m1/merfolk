@@ -76,16 +76,30 @@ internal object ValidationForms {
         return wellFormed(out.toString())
     }
 
-    /** `fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)`. */
+    /**
+     * `fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)`. A drawing with
+     * warnings names what the list holds: the warnings, the errors, or the errors and warnings below.
+     */
     private fun verdictLine(v: Validation): String {
         val phone = when (v.verdict) {
             Verdict.DRAWS -> "draws: the phone draws it"
-            Verdict.DRAWS_WITH_WARNINGS -> "draws with warnings: the phone draws it, with the warnings below"
+            Verdict.DRAWS_WITH_WARNINGS -> "draws with warnings: the phone draws it, with the " + listed(v) + " below"
             Verdict.FAILS -> "fails: the phone draws nothing"
         }
         val mermaid = "Mermaid " + Merfolk.MERMAID_VERSION + if (v.mermaidAccepts) " accepts it" else " rejects it"
         val type = v.mermaidDiagramType ?: "no diagram type detected"
         return "$phone; $mermaid ($type)"
+    }
+
+    /** `errors and warnings`, `errors` or `warnings`: what [v]'s diagnostics are, information aside. */
+    private fun listed(v: Validation): String {
+        var errors = false
+        var warnings = false
+        for (d in v.diagnostics) {
+            if (d.severity == Severity.ERROR) errors = true
+            if (d.severity == Severity.WARNING) warnings = true
+        }
+        return if (errors && warnings) "errors and warnings" else if (errors) "errors" else "warnings"
     }
 
     /**

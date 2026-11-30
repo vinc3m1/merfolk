@@ -1,0 +1,10 @@
+{
+  "description": "An edge merfolk does not support yet (MF2003) and Mermaid accepts: a warning, though strict mode stops there and mermaidAccepts is false.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk does not support this edge form yet",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

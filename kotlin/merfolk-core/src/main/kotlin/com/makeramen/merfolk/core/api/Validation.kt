@@ -9,7 +9,10 @@ public enum class Verdict {
     /** The phone draws it, and every diagnostic is information (or there is none). */
     DRAWS,
 
-    /** The phone draws it, and some warning says what is left out or changed, or probably not meant. */
+    /**
+     * The phone draws it, and some warning or error says what is left out or changed (an error: Mermaid
+     * rejects the source), or probably not meant.
+     */
     DRAWS_WITH_WARNINGS,
 
     /**
@@ -37,7 +40,13 @@ public enum class DiagnosticPhase {
  */
 public class ValidationDiagnostic internal constructor(
     public val code: DiagnosticCode,
-    /** The severity as the phone sees it: strict mode's error for a statement lenient mode skips is a warning. */
+    /**
+     * What Mermaid thinks: an error where Mermaid [Merfolk.MERMAID_VERSION] rejects the source (every
+     * `MF1xxx`, `MF2005`, strict mode's error), even where the phone skips the statement and draws the
+     * rest; a warning for what merfolk leaves out or changes and Mermaid accepts (`MF2xxx`, the layout's
+     * warnings, the lints); information for a note. Errors that stop the phone (a limit, `MF5002`) are
+     * errors too.
+     */
     public val severity: Severity,
     /** The diagnostic's English sentence ([Diagnostic.message]). */
     public val message: String,
@@ -168,10 +177,15 @@ internal object Validator {
         val found = ArrayList<Found>()
         // Lenient's complete list, as the views would report it.
         for (d in lenient.diagnostics) found.add(Found(d, phaseOf(d.code, false), found.size))
-        // Strict mode's error where lenient mode says nothing: the phone skips the statement, so a warning.
+        // Strict mode's error (it stops at its first), added where lenient mode says nothing: Mermaid rejects
+        // the source there, so an error, or an `MF2xxx` merfolk does not support yet, so a warning.
+        val strictErrors = ArrayList<Diagnostic>()
         for (d in strict.diagnostics) {
-            if (d.severity != Severity.ERROR || startsAtAny(lenient.diagnostics, d.range.start)) continue
-            found.add(Found(Diagnostic(d.code, Severity.WARNING, d.message, d.range), phaseOf(d.code, false), found.size))
+            if (d.severity != Severity.ERROR) continue
+            strictErrors.add(d)
+            if (startsAtAny(lenient.diagnostics, d.range.start)) continue
+            val severity = if (d.code.code.startsWith("MF2")) Severity.WARNING else Severity.ERROR
+            found.add(Found(Diagnostic(d.code, severity, d.message, d.range), phaseOf(d.code, false), found.size))
         }
         val request = StreamRequest(source, true, lenient, lenient.model, lenient.diagnostics, emptyList(), false)
         var drawn = false
@@ -197,7 +211,7 @@ internal object Validator {
         for (f in sorted) {
             val d = f.diagnostic
             if (d.severity != Severity.INFO) warned = true
-            out.add(ValidationDiagnostic(d.code, d.severity, d.message, d.range, f.phase, ValidationHints.hint(d, source, type)))
+            out.add(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, ValidationHints.hint(d, source, type)))
         }
         val verdict = when {
             !drawn -> Verdict.FAILS
@@ -212,6 +226,27 @@ internal object Validator {
         code.code.startsWith("MF3") -> DiagnosticPhase.LIMIT
         fromLayout -> DiagnosticPhase.LAYOUT
         else -> DiagnosticPhase.PARSE
+    }
+
+    /**
+     * [d]'s severity in [Validation.diagnostics], which says what Mermaid thinks of the source, not what
+     * lenient mode did with the statement. A warning is an error where Mermaid rejects the source: every
+     * `MF1xxx` (what Mermaid's parse or database rejects; lenient mode skips or patches the statement), an
+     * `MF2005` (text Mermaid's lexer rejects, which lenient mode keeps), and strict mode's error itself,
+     * the same code at the same start in [strictErrors] (an `MF4001` on a theme value Mermaid's theme
+     * derivation throws on). Every other `MF2xxx` stays a warning, even where strict mode stops (`MF2001`
+     * to `MF2004`: merfolk does not support it yet, and Mermaid accepts it), and so does every other
+     * warning. Errors and information stay as they are.
+     */
+    private fun severityOf(d: Diagnostic, strictErrors: List<Diagnostic>): Severity {
+        if (d.severity != Severity.WARNING) return d.severity
+        val code = d.code.code
+        if (code.startsWith("MF1") || d.code == DiagnosticCode.REJECTED_BY_MERMAID) return Severity.ERROR
+        if (code.startsWith("MF2")) return Severity.WARNING
+        for (s in strictErrors) {
+            if (s.code == d.code && s.range.start == d.range.start) return Severity.ERROR
+        }
+        return Severity.WARNING
     }
 
     private fun startsAtAny(diagnostics: List<Diagnostic>, start: Int): Boolean {

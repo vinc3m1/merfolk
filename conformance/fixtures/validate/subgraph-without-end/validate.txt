@@ -1,5 +1,5 @@
-draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 rejects it (flowchart-v2)
+draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it (flowchart-v2)
 
-warning MF1005 (parse) at line 2, column 3: Subgraph 'S' is not closed with 'end' before the end of the input
+error MF1005 (parse) at line 2, column 3: Subgraph 'S' is not closed with 'end' before the end of the input
   2 |   subgraph S
     |   ^^^^^^^^^^

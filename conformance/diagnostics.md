@@ -47,6 +47,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-27T23:41-08:00 (`MF3012` for a render a view stopped at its deadline, written `MF3011` on its branch before the label cap took that number; the views' render deadline and work budget; Kotlin and Swift together)
 - **Revised**: 2026-11-28T03:15-08:00 (each family's block is reserved in its registry entry, `DiagramFamily.codeBlock`, and the registry tests check the table of families against the registry; no code changed)
 - **Revised**: 2026-11-29T23:40-08:00 (validation: `MF2009` for an icon or image merfolk does not draw, and the new `MF5xxx` thousand for what only `Merfolk.validate` reports, `MF5001` for a Markdown code fence read as part of the diagram and `MF5002` for a diagram with nothing to draw; none of them comes from the parse or the scene; Kotlin and Swift together)
+- **Revised**: 2026-11-30T00:34-08:00 (`Merfolk.validate`'s severities say what Mermaid thinks, not what lenient mode did: every `MF1xxx`, `MF2005` and strict mode's error are errors there; the parse's severities are unchanged; Kotlin and Swift together)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -69,6 +70,8 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 | `MF9001` | error, no model | error, no model |
 
 Strict mode reports only the first error, as Mermaid stops at the first. Lenient mode reports every problem.
+
+`Merfolk.validate` reports lenient mode's list, but its severities say what Mermaid 12.2.0 thinks of the source, not what lenient mode did with the statement ([the validation design](../docs/design/2026-11-29-validation.md), "Severity"): a warning is an error there when Mermaid rejects the source because of it, that is every `MF1xxx`, an `MF2005`, and the warning that is strict mode's error too (the same code at the same start: an `MF4001` on a theme value Mermaid's theme derivation throws on). Every other `MF2xxx` stays a warning, `MF2001` to `MF2004` too (strict mode stops there because merfolk cannot read the statement, but Mermaid usually accepts it), as do `MF3011`, `MF4002`, the other `MF4001`, `MF2009`, `MF5001` and the layout's warnings; errors stay errors and information stays information.
 
 ## Codes
 

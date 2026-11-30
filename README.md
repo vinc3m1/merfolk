@@ -313,7 +313,7 @@ val v = Merfolk().validate(source)   // never throws
 v.verdict              // DRAWS, DRAWS_WITH_WARNINGS or FAILS: what the views would show
 v.mermaidAccepts       // the strict parse: on Mermaid's own corpus, never true where Mermaid 12.2.0 rejects it
 v.mermaidDiagramType   // Mermaid's id, as mermaid.parse gives it: "flowchart-v2", "sequence", …
-v.diagnostics          // each with its code, severity, range, phase (parse, layout, limit) and a fix hint
+v.diagnostics          // each with its code, severity (an error where Mermaid rejects it), range, phase and a fix hint
 v.toJson()             // one line of JSON, diagnostics shaped like the Language Server Protocol's
 v.toPromptText()       // the same as plain text, for a model to read
 ```
@@ -329,7 +329,7 @@ if v.verdict == .fails || !v.mermaidAccepts { reply(v.toPromptText()) }
   ```
   fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
 
-  warning MF1003 (parse) at line 2, column 9: Expected ']', found '('
+  error MF1003 (parse) at line 2, column 9: Expected ']', found '('
     2 |   A[foo (bar)] --> B
       |         ^
     hint: Put the label in double quotes: A["foo (bar)"]

@@ -372,7 +372,7 @@ private fun rememberMeasurer(style: MermaidStyle): StaticLayoutTextMeasurer {
 public fun MermaidColor(light: Color, dark: Color = light): MermaidColor = MermaidColor(light.toArgb(), dark.toArgb())
 
 @Composable
-private fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
+internal fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
     MermaidColorScheme.AUTOMATIC -> isSystemInDarkTheme()
     MermaidColorScheme.LIGHT -> false
     MermaidColorScheme.DARK -> true

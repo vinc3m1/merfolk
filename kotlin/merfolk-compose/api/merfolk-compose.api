@@ -10,6 +10,10 @@ public final class com/makeramen/merfolk/compose/MermaidValuesKt {
 	public static final fun toRect (Lcom/makeramen/merfolk/core/MermaidBounds;)Landroidx/compose/ui/geometry/Rect;
 }
 
+public final class com/makeramen/merfolk/compose/MermaidViewerKt {
+	public static final fun MermaidViewer (Lcom/makeramen/merfolk/core/MermaidDiagram;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/compose/MermaidViewportState;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+}
+
 public final class com/makeramen/merfolk/compose/MermaidViewportState {
 	public static final field $stable I
 	public static final field Companion Lcom/makeramen/merfolk/compose/MermaidViewportState$Companion;

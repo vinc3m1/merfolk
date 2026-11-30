@@ -8,7 +8,10 @@ import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.makeramen.merfolk.android.renderBlocking
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.compose.MermaidViewer
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.scenejson.ViewCases
 import org.junit.Assert.assertEquals
@@ -16,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -25,7 +29,9 @@ import java.io.File
  * from conformance/render/views/ in a 360 dp wide composable at 2x density, light and night, compared
  * with its golden once the render is ready. The same case as merfolk-android's ViewGoldenTest and
  * swift/Tests/MerfolkGoldenTests/ViewGoldenTests.swift; the comparison is the one in merfolk-android's
- * golden/Goldens.kt.
+ * golden/Goldens.kt. Then the full-screen viewer, `MermaidViewer`, around a two-step flowchart on a
+ * 390 x 844 dp screen, light and dark (the same diagram as merfolk-android's ViewerGoldenTest), with
+ * its close and copy-source buttons.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -52,6 +58,23 @@ class ComposeGoldenTest {
         compose.waitUntil(timeoutMillis = 20_000) { ready }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(property("merfolk.goldenDir"), "views/compose_${case.name}_$scheme.png"), options())
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-notnight-xhdpi")
+    fun viewerLight() = viewer("light")
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-night-xhdpi")
+    fun viewerDark() = viewer("dark")
+
+    private fun viewer(scheme: String) {
+        val source = "flowchart TD\n  A[Start] -->|then| B[Ship it]\n"
+        // The row's diagram, laid out for a 390 dp row.
+        val d = MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), source, widthDp = 390.0)
+        compose.setContent { MermaidViewer(d, onClose = {}, source = source) }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage(File(property("merfolk.goldenDir"), "views/compose_viewer_$scheme.png"), options())
     }
 
     private fun property(name: String): String = System.getProperty(name) ?: error("$name is not set: run the golden tests through Gradle")

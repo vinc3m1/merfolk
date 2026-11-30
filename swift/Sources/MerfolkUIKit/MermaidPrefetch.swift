@@ -63,7 +63,10 @@ public final class MermaidPrefetch: Sendable {
         caches: RenderCaches, pool: RenderPool
     ) -> MermaidPrefetch {
         let category = contentSizeCategory == .unspecified ? UIContentSizeCategory.large : contentSizeCategory
-        let measurer = CoreTextMeasurer(font: style.font, contentSizeCategory: category, locale: .current)
+        // Bold Text as a view's trait collection has it (the system setting, read on the main thread,
+        // where lists prefetch), so the view finds this layout.
+        let bold = Thread.isMainThread && MainActor.assumeIsolated { UIAccessibility.isBoldTextEnabled }
+        let measurer = CoreTextMeasurer(font: style.font, contentSizeCategory: category, locale: .current, boldText: bold)
         let target = options.target(width: width, minimumTextSize: zoom.minTextSize)
         let prefetch = MermaidPrefetch()
         pool.async(priority: .prefetch) { prefetch.run(source, measurer, style, target, caches) }

@@ -8,8 +8,15 @@
   - items 1 to 6 of section 2: the render loops' pending and applied types, the parse's "held" flag behind the streaming shortcut, `FlipPolicy` (every family follows the flowchart's rule), the Class parser's `Phase`, the Android `Gesture`, the C4 parser's frames;
   - the dead state in section 3, apart from `openDepth` and Sequence's `blockDepth`, which are kept because computing them each time is quadratic on hostile input.
 
-  Still open: the Android palette cache read from two threads, the Compose same-frame gesture difference, and section 2 items 7 to 9.
   Fixed 2026-11-30T11:48-08:00: iOS deferred restore and zoom, with Compose's state, which had the same one-slot flaw. One rule on all four views and in both states (a restore replaces what waits; a waiting restore takes a later zoom's scale), the SwiftUI state carries a zoom still waiting in a view that goes, and `lastReported` is reset for new content and a nil viewport is published (see the pan and zoom design's revision of that time).
+- **Status** (2026-11-30T14:00-08:00): everything in this inventory is fixed on main. Since the status above:
+  - the palette cache is one reference in the Kotlin core (iOS has no such cache);
+  - Compose and iOS end a gesture under new content as the Android View does (iOS's UIKit pan also carried on);
+  - section 2 item 7: the fit ladder and the class layout return result types, and the rungs are an enum;
+  - section 2 item 8: `PositionedEdge` is a route or a loop, the XY chart's axes are one value each, and the Langium matchers return a `TerminalMatch`, with Pie and Radar on the shared terminals;
+  - section 2 item 9: the Gantt, Journey, Timeline, Quadrant and XY chart lexers report their end state.
+
+  Two bugs turned up along the way, both fixed: an `accDescr {` with no `}` yet now holds back what follows it in Pie and Radar too, as in Packet and Architecture; and Timeline accepts a description block straight after a closed one on the same line, as Mermaid 12.2.0 does.
 - **What counts**: behaviour whose states and transitions exist but are not modelled by one named type. That means several booleans, nullables or counters that together encode a mode; Int "phase" constants; call-order rules; latches; out-parameters held in fields. Lexer condition stacks ported from jison are listed as already explicit.
 
 ## Verdict

@@ -366,17 +366,51 @@ MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.fo
 Mermaid(source, style = MermaidStyle(font = MermaidFont.Named("Inter")))
 ```
 
-Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed a port of Mermaid's own theme derivation, so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning.
+Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark (and, optionally, for each with increased contrast). They seed a port of Mermaid's own theme derivation, so a derived colour follows the ones it comes from as it would in Mermaid; changing them only repaints. To recolour flowchart nodes, set `mainBkg` and `nodeBorder`: setting `primaryColor` alone does not, in Mermaid either, because Mermaid's default theme sets those two itself (`primaryColor` still seeds the colours Mermaid derives from it, such as `secondaryColor`, `tertiaryColor` and `primaryBorderColor`). A value that is not a colour is dropped with an `MF4001` warning, and a debug build logs a token no diagram family reads (a misspelt name, or one such as `git0` that the default theme does not use).
 
 ```kotlin
-MermaidStyle(colors = mapOf(MermaidToken.PRIMARY_COLOR to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
+val brand = MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())
+val outline = MermaidColor(light = 0xFF1565C0.toInt(), dark = 0xFF90CAF9.toInt())
+MermaidStyle(colors = mapOf(MermaidToken.MAIN_BKG to brand, MermaidToken.NODE_BORDER to outline))
 ```
 
 ```swift
-MermaidStyle(colors: [.primaryColor: MermaidColor(light: .systemBlue, dark: .systemIndigo)])
+MermaidStyle(colors: [.mainBkg: MermaidColor(light: .systemBlue.withAlphaComponent(0.12), dark: .systemIndigo), .nodeBorder: MermaidColor(.systemBlue)])
 ```
 
-A diagram's own `themeVariables`, `classDef` and `style` statements draw over the theme.
+Which token paints what, by family (Kotlin constant, Swift `.camelCase` of it; any other `themeVariables` name works as `MermaidToken("name")`):
+
+| Family | Tokens |
+|---|---|
+| Every family | `BACKGROUND` (behind the diagram), `LINE_COLOR` (edges, arrows), `TEXT_COLOR` (text outside shapes), `TITLE_COLOR`, `SHADOW_COLOR` (transparent turns the shadow off) |
+| Flowchart, state, class, ER, block, requirement | `MAIN_BKG` (node fill), `NODE_BORDER`, `NODE_TEXT_COLOR`, `EDGE_LABEL_BACKGROUND`; subgraphs `clusterFill(slot)` (light) and `CLUSTER_BKG` (dark), outlines `borderColor(slot)` |
+| Sequence | `ACTOR_BKG` (dark; light participants take `clusterFill(slot)`), `ACTOR_BORDER`, `ACTOR_TEXT_COLOR`, `ACTOR_LINE_COLOR`, `SIGNAL_COLOR`, `SIGNAL_TEXT_COLOR`, `NOTE_BKG_COLOR`, `NOTE_BORDER_COLOR`, `NOTE_TEXT_COLOR`, `LABEL_BOX_BKG_COLOR`, `LOOP_TEXT_COLOR`, `SEQUENCE_NUMBER_COLOR` |
+| Pie | `pie(1)` to `pie(12)` (the slices), `PIE_STROKE_COLOR`, `PIE_OUTER_STROKE_COLOR`, `PIE_TITLE_TEXT_COLOR`, `PIE_SECTION_TEXT_COLOR`, `PIE_LEGEND_TEXT_COLOR` |
+| Gantt | `TASK_BKG_COLOR`, `TASK_BORDER_COLOR`, `TASK_TEXT_COLOR`, `ACTIVE_TASK_BKG_COLOR`, `DONE_TASK_BKG_COLOR`, `CRIT_BKG_COLOR`, `CRIT_BORDER_COLOR`, `SECTION_BKG_COLOR`, `TODAY_LINE_COLOR` |
+| Git graph | `gitBranch(slot)` (the same token as `borderColor(slot)`: Mermaid's default theme colours branches from that palette, so the classic `git0` to `git7` change nothing) |
+| Mindmap, timeline, others | Mermaid's own names (`cScale0`…, `quadrant1Fill`…, `xyChart.titleColor`…), as `MermaidToken("name")` |
+
+**One-line palettes.** iOS: `.mermaidStyle(.system)` (or `MermaidStyle.system(accent: brandColor)`) draws with UIKit's semantic colours, light, dark and with Increase Contrast. Compose: copy the [Material 3 recipe](docs/recipes/android-material3.md), then `CompositionLocalProvider(LocalMermaidStyle provides MermaidStyle.fromMaterial3(lightScheme, darkScheme))` styles every diagram on the screen; `LocalMermaidDarkTheme provides darkTheme` makes the automatic scheme follow an app's own dark setting. Fonts: `MermaidFont(uiFont)` on iOS, `rememberMermaidFont("Inter", fontFamily)` in Compose, `MermaidFont.of("Inter", typeface)` with Android Views.
+
+**What a diagram's source may change.** A diagram's own `themeVariables`, `classDef`, `style` and `linkStyle` draw over the theme, as in Mermaid. For text a model wrote, `sourceStyles` limits that (a layout input; [design](docs/design/2026-11-30-host-styling.md)):
+
+| `sourceStyles` | The source's `themeVariables` | Its element styles' colours (`fill`, `stroke`, `color`; C4, quadrant, sequence `rect` colours) | Its other styles (`font-size`, `font-weight`, dashes, widths) |
+|---|---|---|---|
+| `ALL` (default) | yes | yes | yes |
+| `THEME_FROM_HOST` | sizes only, no colours | yes | yes |
+| `COLORS_FROM_HOST` | sizes only, no colours | no | yes |
+| `NONE` | no | no | no |
+
+Two floors keep a hostile or careless source readable. `minFontSize` (0, off) is the smallest text size a source may set: with `minFontSize = 11.0`, `style A font-size:1px` draws at 11 points. `contrast` (`AUTOMATIC`, `STANDARD`, `HIGH`) turns on the contrast floor: text is drawn at least 4.5:1 against what is behind it, and outlines and lines at least 3:1, a colour that falls short moved toward black or white, so `style A fill:#fff,color:#fff` draws grey text on white. `AUTOMATIC`, the default, turns it on with the system's Increase Contrast (iOS) or high-contrast setting (Android 14 and later), with the high-contrast variants of your colours. A repaint.
+
+```kotlin
+// A chat app showing a model's diagrams: its own colours, readable text.
+MermaidStyle(sourceStyles = MermaidSourceStyles.COLORS_FROM_HOST, contrast = MermaidContrast.HIGH, minFontSize = 11.0)
+```
+
+```swift
+MermaidStyle(sourceStyles: .colorsFromHost, contrast: .high, minFontSize: 11)
+```
 
 ## Accessibility
 

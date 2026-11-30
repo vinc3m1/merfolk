@@ -282,9 +282,22 @@ MermaidView(message.text, contentID: message.id, viewport: row)
 
 In a `List`, keep one `MermaidViewportState` per message in your model (the demo's `DemoModel.rowViewport(_:)`) and the open viewer in the model too. A viewer of your own is a `MermaidView(diagram:viewport:)` under `.mermaidZoom(.viewer)` with chrome of yours.
 
-## Light, dark and Dynamic Type
+## Light, dark, contrast and Dynamic Type
 
-With `colorScheme: .automatic` (the default) a view follows its trait collection, and a change of appearance only repaints. `fontSize` scales with the user's preferred content size category, which changes the layout. Host colours take a light and a dark value each (`MermaidColor(light:dark:)`).
+With `colorScheme: .automatic` (the default) a view follows its trait collection, and a change of appearance only repaints. `fontSize` scales with the user's preferred content size category, which changes the layout. Host colours take a light and a dark value each (`MermaidColor(light:dark:)`); a `UIColor` or SwiftUI `Color` is resolved light, dark and for Increase Contrast, so a system colour brings its own high-contrast values.
+
+- **The system's colours in one line**: `.mermaidStyle(.system)` (SwiftUI) or `view.style = .system` (UIKit) draws with UIKit's semantic colours: nodes on `secondarySystemBackground` with `systemBlue` outlines and `label` text, edges in `secondaryLabel`, on `systemBackground`. `MermaidStyle.system(accent: .systemPink, base: style)` takes your accent for the outlines and keeps the rest of `style`. The view's `tintColor` cannot be read from outside its hierarchy, so pass the colour itself.
+- **Increase Contrast** (`traitCollection.accessibilityContrast == .high`, SwiftUI's `colorSchemeContrast == .increased`): with `contrast: .automatic` (the default) the view draws the high-contrast colours and the contrast floor (text at least 4.5:1 against what is behind it, outlines and lines at least 3:1, a colour that falls short moved toward black or white). A repaint. `contrast: .high` draws that way always (for diagrams from a source you do not trust), `.standard` never. `view.isHighContrast` says which; `diagram.draw(in:style:dark:high:)` and `image(style:dark:scale:high:)` take it too.
+- **Bold Text** (`legibilityWeight == .bold`): labels are measured and drawn a weight heavier (regular as semibold, semibold as bold), a new layout, as a new text size is.
+- **Fonts**: `MermaidFont(uiFont)` is `.system` for the system font and `.named(uiFont.fontName)` for any other; the size stays the style's `fontSize`.
+- **A source you do not trust**: `sourceStyles` limits what a diagram's own `themeVariables`, `classDef` and `style` may change (`.all`, the default, `.themeFromHost`, `.colorsFromHost`, `.none`), and `minFontSize` is the smallest text size a source may set. Both change the layout. See the README's "Theming".
+
+```swift
+MermaidView(message.text, isComplete: message.isDone, contentID: message.id)
+    .mermaidStyle(MermaidStyle.system(accent: .systemTeal, base: MermaidStyle(sourceStyles: .colorsFromHost, minFontSize: 11)))
+```
+
+In a debug build, a colour token no diagram family reads (`MermaidToken("git0")`, a misspelt name) is logged once (subsystem `com.makeramen.merfolk`, category `style`).
 
 ## Accessibility
 

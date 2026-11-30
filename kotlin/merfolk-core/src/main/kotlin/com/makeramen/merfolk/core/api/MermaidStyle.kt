@@ -136,8 +136,8 @@ public class MermaidToken(public val name: String) {
         public val BACKGROUND: MermaidToken = MermaidToken("background")
 
         /**
-         * Mermaid's main seed: secondary and tertiary colours derive from it, and through them pie
-         * slices, mindmap and timeline sections. Not flowchart nodes: set [MAIN_BKG] for those.
+         * Mermaid's main seed: [SECONDARY_COLOR], [TERTIARY_COLOR] and [PRIMARY_BORDER_COLOR] derive
+         * from it. Not flowchart nodes: Mermaid's default theme sets [MAIN_BKG] itself, so set that.
          */
         @JvmField
         public val PRIMARY_COLOR: MermaidToken = MermaidToken("primaryColor")

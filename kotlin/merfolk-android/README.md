@@ -20,7 +20,7 @@ views' test counters. iOS keeps the same split with `package` access and `@_spi`
 
 The values a view takes and gives back that hold no Android type are in merfolk-core, package
 `com.makeramen.merfolk.core`, so a later view on another platform takes the same ones:
-`MermaidStyle` (with `MermaidColorScheme`, `MermaidSourceTheme`, `MermaidToken`, `MermaidColor`,
+`MermaidStyle` (with `MermaidColorScheme`, `MermaidSourceStyles`, `MermaidContrast`, `MermaidToken`, `MermaidColor`,
 `MermaidFont` and the presets `MermaidStyle.AUTOMATIC`, `LIGHT` and `DARK`), `MermaidOptions` (with
 `MermaidAdaptation` and `MermaidAdaptationKind`), `MermaidZoom` (with `MermaidFit`), `MermaidFailure`,
 `MermaidRenderException`, `MermaidState`, `MermaidDiagram`'s data (its elements, hit testing, summary
@@ -58,6 +58,35 @@ One name stands for one typeface, which is what lets the name key the scene cach
 registered draws with the system family of that name (`serif`, `sans-serif-condensed`), or the
 default font when there is none. Registering another typeface for a name empties the scene cache;
 register before the first view renders with it.
+
+## Colours, contrast and fonts
+
+What the README's "Theming" says, with the Android parts ([design](../../docs/design/2026-11-30-host-styling.md)):
+
+- **A style for a whole Compose screen**: `CompositionLocalProvider(LocalMermaidStyle provides style)`;
+  `Mermaid()` and `MermaidViewer()` take it when given no `style`. `LocalMermaidDarkTheme provides
+  darkTheme` makes `MermaidColorScheme.AUTOMATIC` follow an app's own dark setting instead of
+  `isSystemInDarkTheme()` (null, the default, follows the system). Views read night mode from their
+  configuration, which `AppCompatDelegate.setDefaultNightMode` already sets.
+- **Material 3**: merfolk-compose has no Material dependency. Copy the recipe
+  [`MermaidStyle.fromMaterial3(light, dark)`](../../docs/recipes/android-material3.md) and provide
+  its result once: `LocalMermaidStyle provides MermaidStyle.fromMaterial3(lightScheme, darkScheme)`.
+- **Fonts**: `MermaidFont.of("Inter", typeface)` registers the typeface and names it (Java:
+  `MermaidValues.of(MermaidFont.Companion, "Inter", typeface)`); in Compose,
+  `rememberMermaidFont("Inter", interFontFamily)` resolves a `FontFamily` with the composition's font
+  resolver and registers it, again when a downloadable font loads.
+- **Increased contrast**: with `MermaidContrast.AUTOMATIC` (the default) the views follow the
+  system: `UiModeManager.getContrast()` at 0.5 or more (Android 14+, Settings > Accessibility >
+  Color and motion > Contrast) or high-contrast text (Android 16+), each watched with its listener
+  while the view is attached. They then draw the high-contrast variants of the style's colours with
+  the contrast floor: a repaint. `HIGH` always does, `STANDARD` never. `MermaidView.isHighContrast`
+  and `style.isHighContrast(context)` say which; `diagram.draw` and `bitmap` take `high`.
+- **Bold Text** (`Configuration.fontWeightAdjustment`, Android 12+): the measurer adds it to every
+  weight, as `TextView` does, so labels are measured and drawn bold; the views lay out again when it
+  changes, as for the font scale.
+- **Untrusted sources**: `sourceStyles` and `minFontSize`, as the README's "Theming" says. Both change
+  the layout; `contrast` and colours only repaint.
+- In a debuggable app, a colour token no diagram family reads is logged once, with the tag `Merfolk`.
 
 ## Laid out for the width
 

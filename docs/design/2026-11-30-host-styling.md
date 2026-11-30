@@ -26,7 +26,7 @@ A chat app draws diagrams a language model wrote. Today:
 | High-contrast colours | `MermaidColor(light, dark, lightHighContrast, darkHighContrast)` | `MermaidColor(lightARGB:darkARGB:lightHighContrastARGB:darkHighContrastARGB:)`; `UIColor` initialisers resolve all four | paint |
 | Per-family tokens | `MermaidToken.pie(n)`, `ACTOR_BKG`, `NOTE_BKG_COLOR`, `TASK_BKG_COLOR`, `gitBranch(slot)`, … | `.pie(_:)`, `.actorBkg`, `.noteBkgColor`, `.taskBkgColor`, `.gitBranch(_:)`, … | — |
 | Unknown token warning | a log line in debuggable apps (`Log.w`, tag `Merfolk`) | a log line in debug builds (`os.Logger`, subsystem `merfolk`) | — |
-| iOS system palette | — | `MermaidStyle.system`, `MermaidStyle.system(accent:)` (MerfolkUIKit) | — |
+| iOS system palette | — | `MermaidStyle.system`, `MermaidStyle.system(accent:base:)` (MerfolkUIKit) | — |
 | Material 3 palette | a recipe, `MermaidStyle.Companion.fromMaterial3(light, dark)`, in `docs/recipes/android-material3.md`, compiled by the demo | — | — |
 | One style for a screen | `LocalMermaidStyle`, `LocalMermaidDarkTheme` (merfolk-compose) | `.mermaidStyle(_:)` (exists) | — |
 | Fonts | `MermaidFont.of(name, typeface)` (merfolk-android), `rememberMermaidFont(name, fontFamily)` (merfolk-compose) | `MermaidFont(_ font: UIFont)` (MerfolkUIKit) | layout |
@@ -127,7 +127,7 @@ The theming doc's section 6 planned a strong-border palette for Increase Contras
 | `lineColor`, `signalColor`, `actorLineColor` | `secondaryLabel` |
 | `noteBkgColor`, `noteBorderColor`, `noteTextColor` | `tertiarySystemBackground`, `separator`, `label` |
 
-The 12 palette border slots (subgraph outlines, git branches) keep Mermaid's hues, which already measure as intended on both backgrounds. A view's `tintColor` is known only inside its hierarchy, and `MermaidColor` resolves a colour once, under bare trait collections, so the accent is a parameter: `.system` uses `systemBlue`, and `system(accent:)` takes the app's own colour (a dynamic one is resolved for all four variants).
+The 12 palette border slots (subgraph outlines, git branches) keep Mermaid's hues, which already measure as intended on both backgrounds. A view's `tintColor` is known only inside its hierarchy, and `MermaidColor` resolves a colour once, under bare trait collections, so the accent is a parameter: `.system` uses `systemBlue`, and `system(accent:base:)` takes the app's own colour (a dynamic one is resolved for all four variants) and the rest of the style from `base`.
 
 **Android: Material 3 as a recipe, not an artifact.** merfolk-compose must not depend on Material, so the choice is a separate `merfolk-compose-material3` artifact or a function the host pastes.
 
@@ -176,3 +176,4 @@ Views compare styles with one function, `MermaidStyle.changesLayout(from)` (Kotl
 ## History
 
 - 2026-11-30T07:35-08:00: written, before the code.
+- 2026-11-30T08:32-08:00: built as written, with three changes found while building. Strokes are measured against what is behind them, not the background alone (a message arrow over a black sequence `rect` stayed dark on black), and a translucent fill counts as painted over its own backdrop (a node's shadow had read as the backdrop of its outline). The font floor also covers `themeVariables.fontSize`, which a radar chart's title reads. A sequence `rect` with its colour dropped takes `rectBkgColor`. The renderer goldens gained three `host-style` cases, drawn with `"contrast": "high"`.

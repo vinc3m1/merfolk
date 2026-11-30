@@ -419,7 +419,7 @@ For streaming, a text that is not yet complete stays "incomplete", not an error,
 
 ## 8. Plan, ranked
 
-**Where it stands (2026-11-30T08:06-08:00).**
+**Where it stands (2026-11-30T08:32-08:00).**
 
 Built and on main: plan items 1 to 5 and 10, as designed in [the view API before 1.0](../design/2026-11-29-view-api-before-1-0.md) and [validation](../design/2026-11-29-validation.md).
 - **Validation**:
@@ -452,7 +452,16 @@ Built and on main: plan items 1 to 5 and 10, as designed in [the view API before
   - `MermaidAccessibility.SUMMARY` makes a diagram one screen-reader stop, and UIKit no longer resets `isAccessibilityElement` on every state change (`2e9b4a382`, `4a4018ffa`);
   - `MermaidPrefetch` lays a row's diagram out ahead under the view's own key, below the visible renders (`7e7f8adaf`, `844dc2841`).
 
-Not started: items 7 (styling), and 8's `repair()`, the prompt guide and publishing to Maven Central. The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions and of the summary mode, are still to do.
+- **Styling** (item 7), added 2026-11-30T08:32-08:00, as [its design](../design/2026-11-30-host-styling.md) says, each part Kotlin then Swift:
+  - what a source may change, `MermaidSourceStyles` (`ALL`, `THEME_FROM_HOST`, `COLORS_FROM_HOST`, `NONE`), replacing `MermaidSourceTheme`, and the text floor `minFontSize`, both applied when the scene is built (`6953786bb`, `e9d503520`);
+  - the contrast floor, `MermaidContrast` and `ContrastFloor`: text 4.5:1 and strokes 3:1 against what is behind them, the same arithmetic in both cores, with high-contrast `MermaidColor` variants (`6953786bb`, `e9d503520`, `4d0af6dbd`); ten `host-style` fixtures pin the scene under each policy and the floor's colours, which both regenerators write byte for byte;
+  - the `primaryColor` trap: the README's example sets `mainBkg` and `nodeBorder`, named tokens for pie, sequence, Gantt and git, a table of which token paints what, and a debug-build log line for a token no family reads (`ThemeTokens`);
+  - one-line palettes: iOS `MermaidStyle.system` and `system(accent:base:)`; Android's Material 3 palette is a recipe the demo compiles, not an artifact; Compose's `LocalMermaidStyle` and `LocalMermaidDarkTheme`; `rememberMermaidFont`, `MermaidFont.of(name, typeface)`, `MermaidFont(UIFont)` (`5d6d122e6`, `7f794c003`);
+  - Increase Contrast turns the floor on, and Bold Text is measured and drawn bold, on all four views (`5d6d122e6`, `7f794c003`, `e30d875a3` for the prefetch).
+
+  The white-on-white node, under the four policies: `ALL` and `THEME_FROM_HOST` keep the white text, which the floor draws `#737373` (4.7:1) on its white fill; `COLORS_FROM_HOST` and `NONE` draw it in the theme's node colours. `font-size:1px` draws at 1 point with `ALL`, at 11 with `minFontSize` 11, and at the base 14 with `NONE`. A source `primaryTextColor` and `nodeTextColor` equal to the background are kept only by `ALL`, where the floor lifts the labels. The Android AARs grew past the size gate's 5% with list defaults and this work together; the baseline was updated with a per-class account (`168fafccc`).
+
+Not started: item 8's `repair()`, the prompt guide and publishing to Maven Central. Not checked by hand: Increase Contrast and Bold Text on a device or simulator setting (the tests set the traits and the configuration), and Android's contrast listeners on an Android 14 or 16 device. The manual iPhone and iPad check of two-finger pan, and TalkBack and VoiceOver runs of the new actions and of the summary mode, are still to do.
 
 **Bugs found by this review, fixed now (not API changes)**
 
@@ -504,3 +513,4 @@ The owner chose the recommended answer to questions 1 to 4 on 2026-11-29, record
 - 2026-11-30T04:20-08:00: the Android hosting checks of section 1.2 are demo tests for both hosts, `AndroidViewInLazyColumnTest` (A) and `ComposeViewInRecyclerViewTest` (B), measured on the Pixel 10 Pro emulator. A's wrong row heights: the cause confirmed (the request stopped at an AndroidView measured but not laid out) and fixed in `MermaidView`, 0 of 253 row checks wrong. B: everything passes but the predicted one, a zoomed vertical drag scrolled the `RecyclerView`; fixed in `Mermaid()`. What a host writes for each is in kotlin/merfolk-android/README.md.
 - 2026-11-30T06:51-08:00: section 8 says where the plan stands: items 1 to 5 and 10 built, with the bugs found while building; items 6, 7, 9 and part of 8 not started.
 - 2026-11-30T08:06-08:00: item 9, list defaults, built: a placeholder height from the first frame, a summary-only screen-reader mode, and prefetch below the visible renders, with the first-frame counts in section 8.
+- 2026-11-30T08:32-08:00: item 7, styling, built: the source policy and the text and contrast floors in both cores, the `primaryColor` fix and named tokens, the iOS system palette and the Material 3 recipe, Compose's style and dark-theme locals, font helpers, and Increase Contrast and Bold Text on all four views (section 8).

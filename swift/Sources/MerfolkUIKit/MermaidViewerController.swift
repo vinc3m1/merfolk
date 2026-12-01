@@ -217,8 +217,13 @@ public final class MermaidViewerController: UIViewController {
     public override func didMove(toParent parent: UIViewController?) {
         super.didMove(toParent: parent)
         // Taken out of its container while hidden (a pop past it, the stack replaced): it never
-        // appears again, so it never disappears again either.
-        if parent == nil && viewIfLoaded?.window == nil { closed() }
+        // appears again, so it never disappears again either. Unless the host puts it in another
+        // container, or presents it, in the same turn: moved, not gone, so that is looked at after it.
+        guard parent == nil, isOpen, viewIfLoaded?.window == nil else { return }
+        DispatchQueue.main.async { [self] in
+            guard self.parent == nil, presentingViewController == nil, viewIfLoaded?.window == nil else { return }
+            closed()
+        }
     }
 
     /// True while the viewer, or a container it is in, is being dismissed or taken out of its parent.

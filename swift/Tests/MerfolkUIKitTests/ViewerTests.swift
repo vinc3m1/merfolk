@@ -393,6 +393,42 @@ struct ViewerTests {
         #expect(!viewer.authoredLayout.isRendering)
     }
 
+    /// A hidden viewer taken out of its stack and put in another in the same turn was moved, not
+    /// closed: `onClose` waits for it to go (it ran at the move). Taken out and left out, it went.
+    @Test func aHiddenViewerMovedToAnotherStackIsNotClosed() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        defer { rowWindow.isHidden = true }
+        let viewer = MermaidViewerController(diagram: try #require(row.diagram))
+        var closed = 0
+        viewer.onClose = { _ in closed += 1 }
+        let root = UIViewController()
+        let cover = UIViewController()
+        let nav = UINavigationController(rootViewController: root)
+        let window = host(nav)
+        defer { window.isHidden = true }
+        nav.pushViewController(viewer, animated: false)
+        window.layoutIfNeeded()
+        #expect(viewer.view.window != nil)
+        nav.pushViewController(cover, animated: false)
+        window.layoutIfNeeded()
+        try #require(viewer.view.window == nil, "hidden under another screen")
+        // Out of the first stack and into a second, in one turn.
+        nav.setViewControllers([root, cover], animated: false)
+        let other = UINavigationController(rootViewController: UIViewController())
+        let otherWindow = host(other)
+        defer { otherWindow.isHidden = true }
+        other.pushViewController(viewer, animated: false)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        #expect(closed == 0, "moved, not closed")
+        // Out of that one too, hidden, and left out: gone.
+        other.pushViewController(UIViewController(), animated: false)
+        otherWindow.layoutIfNeeded()
+        try #require(viewer.view.window == nil)
+        other.setViewControllers(Array(other.viewControllers.filter { $0 !== viewer }), animated: false)
+        #expect(closed == 0, "not before the turn ends")
+        #expect(await support.waitUntil { closed == 1 })
+    }
+
     @Test func theBarsButtonsAreLabelledButtons() async throws {
         let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
         let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: "flowchart TD\n  A --> B")

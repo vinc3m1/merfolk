@@ -48,6 +48,16 @@ extension String {
     /// Kotlin's `startsWith`.
     func utf16HasPrefix(_ prefix: String) -> Bool { utf16.starts(with: prefix.utf16) }
 
+    /// Kotlin's `==`: the same UTF-16 units. At once for two copies of one string (they share its
+    /// storage), as Kotlin's is for one object, so comparing a text with a copy of itself on every
+    /// element does not read it each time.
+    func utf16Equal(_ other: String) -> Bool {
+        let shared = utf8.withContiguousStorageIfAvailable { a in
+            other.utf8.withContiguousStorageIfAvailable { b in a.baseAddress == b.baseAddress && a.count == b.count } ?? false
+        } ?? false
+        return shared || utf16.elementsEqual(other.utf16)
+    }
+
     /// Kotlin's `endsWith`.
     func utf16HasSuffix(_ suffix: String) -> Bool {
         let u = utf16

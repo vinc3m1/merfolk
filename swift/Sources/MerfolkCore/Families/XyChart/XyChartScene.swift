@@ -227,6 +227,9 @@ enum XyChartScene {
         let rotation: Double
 
         private var bandMap: [[UInt16]: Double] = [:]
+
+        /// Where each category is, by its index (`scaleDatum`, `tickPosition`).
+        private var bandAt: [Double] = []
         private var d0: Double
         private var d1: Double
         private var tickCache: [Double]?
@@ -264,6 +267,7 @@ enum XyChartScene {
         func recalculateScale() {
             if band {
                 bandMap = XyChartScale.band(categories, start(), end())
+                bandAt = categories.map { bandMap[Array($0.utf16)] ?? start() }
             } else if position == XyChartScene.left {
                 // The y-axis at the left runs up: d3's domain reversed.
                 d0 = domainMax
@@ -293,7 +297,7 @@ enum XyChartScene {
 
         /// Where tick `k` is along the axis.
         func tickPosition(_ k: Int) -> Double {
-            if band { return k < categories.count ? scaleCategory(categories[k]) : start() }
+            if band { return k < categories.count ? (k < bandAt.count ? bandAt[k] : scaleCategory(categories[k])) : start() }
             let t = tickNumbers()
             return k < t.count ? scaleNumber(t[k]) ?? Double.nan : Double.nan
         }
@@ -304,6 +308,13 @@ enum XyChartScene {
 
         /// getScaleValue of a datum's x: a band axis's category, a linear axis's number written as text.
         func scaleX(_ value: String) -> Double? { band ? scaleCategory(value) : scaleNumber(JsNumber.parse(value)) }
+
+        /// `scaleX` of a plot's datum `c`, whose x is `value`: on a band axis the parser gives datum `c`
+        /// the `c`th category's text, so it is found by the index, not looked up by a text that may be as
+        /// long as the source on every plot's datum.
+        func scaleDatum(_ c: Int, _ value: String) -> Double? {
+            band && c < bandAt.count && value.utf16Equal(categories[c]) ? bandAt[c] : scaleX(value)
+        }
 
         func tickDistance() -> Double { abs(start() - end()) / Double(tickCount()) }
 
@@ -710,7 +721,7 @@ enum XyChartScene {
                 var labelled: [Box] = []
                 var labels: [String] = []
                 for (i, d) in plot.data.enumerated() {
-                    let px = finite(l.xAxis.scaleX(d.x))
+                    let px = finite(l.xAxis.scaleDatum(i, d.x))
                     let py = finite(d.value.flatMap { l.yAxis.scaleNumber($0) })
                     var box: Box?
                     if let px, let py {
@@ -736,17 +747,20 @@ enum XyChartScene {
                         bounds = Box(px ?? l.plotX, l.plotY + l.plotH, 0.0, 0.0)
                     }
                     let value = d.value.map { JsNumber.string($0) } ?? "no value"
-                    let spoken = (plot.title.isEmpty ? "" : plot.title + ", ") + d.x + ": " + value
+                    // Cut as a label is: the plot's title and a category are on every bar's.
+                    let spoken = CutText()
+                    if !plot.title.isEmpty { spoken.add(plot.title).add(", ") }
+                    spoken.add(d.x).add(": ").add(value)
                     plotElements.append(
-                        SceneElement(id, .node, bounds, .roundedRect(HitShape.RoundedRect(bounds, 0.0)), nil, spoken, order, nil, plot.range)
+                        SceneElement(id, .node, bounds, .roundedRect(HitShape.RoundedRect(bounds, 0.0)), nil, spoken.text(), order, nil, plot.range)
                     )
                     order += 1
                 }
                 if !labelled.isEmpty { try drawDataLabels(labelled, labels, cfg, texts, &ops) }
             } else {
                 var pts: [Point] = []
-                for d in plot.data {
-                    guard let px = finite(l.xAxis.scaleX(d.x)) else { break }
+                for (i, d) in plot.data.enumerated() {
+                    guard let px = finite(l.xAxis.scaleDatum(i, d.x)) else { break }
                     guard let py = finite(d.value.flatMap({ l.yAxis.scaleNumber($0) })) else { break }
                     pts.append(cfg.horizontal ? Point(py, px) : Point(px, py))
                 }
@@ -773,10 +787,14 @@ enum XyChartScene {
                 ops.append(.group(DrawOp.Group(plot.elementId, group)))
                 let bounds = Boxes.boundsOf(pts)
                 let hit: HitShape = pts.count >= 2 ? .polyline(HitShape.Polyline(pts, lineWidth / 2.0)) : .roundedRect(HitShape.RoundedRect(bounds, 0.0))
-                var parts: [String] = []
-                for d in plot.data { parts.append(d.x + " " + (d.value.map { JsNumber.string($0) } ?? "no value")) }
-                let spoken = (plot.title.isEmpty ? "Line" : plot.title) + ": " + parts.joined(separator: ", ")
-                plotElements.append(SceneElement(plot.elementId, .edge, bounds, hit, nil, spoken, order, nil, plot.range))
+                // Cut as a label is: every line's names every category.
+                let spoken = CutText().add(plot.title.isEmpty ? "Line" : plot.title).add(": ")
+                for (j, d) in plot.data.enumerated() {
+                    if spoken.isFull { break }
+                    if j > 0 { spoken.add(", ") }
+                    spoken.add(d.x).add(" ").add(d.value.map { JsNumber.string($0) } ?? "no value")
+                }
+                plotElements.append(SceneElement(plot.elementId, .edge, bounds, hit, nil, spoken.text(), order, nil, plot.range))
                 order += 1
             }
         }

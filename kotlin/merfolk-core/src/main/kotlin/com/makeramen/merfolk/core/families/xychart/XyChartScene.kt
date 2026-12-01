@@ -189,6 +189,9 @@ internal object XyChartScene {
         val rotation: Double = if (cfg.labelRotation >= -90.0 && cfg.labelRotation <= 90.0) cfg.labelRotation else 0.0
 
         private var bandMap: HashMap<String, Double> = HashMap()
+
+        /** Where each category is, by its index ([scaleDatum], [tickPosition]). */
+        private var bandAt = DoubleArray(0)
         private var d0 = domainMin
         private var d1 = domainMax
         private var tickCache: List<Double>? = null
@@ -213,6 +216,7 @@ internal object XyChartScene {
         fun recalculateScale() {
             if (band) {
                 bandMap = XyChartScale.band(categories, start(), end())
+                bandAt = DoubleArray(categories.size) { bandMap[categories[it]] ?: start() }
             } else if (position == LEFT) {
                 // The y-axis at the left runs up: d3's domain reversed.
                 d0 = domainMax
@@ -244,7 +248,8 @@ internal object XyChartScene {
         fun tickCount(): Int = if (band) categories.size else tickNumbers().size
 
         /** Where tick [k] is along the axis. */
-        fun tickPosition(k: Int): Double = if (band) scaleCategory(categories[k]) else scaleNumber(tickNumbers()[k]) ?: Double.NaN
+        fun tickPosition(k: Int): Double =
+            if (band) (if (k < bandAt.size) bandAt[k] else scaleCategory(categories[k])) else scaleNumber(tickNumbers()[k]) ?: Double.NaN
 
         fun scaleCategory(value: String): Double = bandMap[value] ?: start()
 
@@ -252,6 +257,13 @@ internal object XyChartScene {
 
         /** getScaleValue of a datum's x: a band axis's category, a linear axis's number written as text. */
         fun scaleX(value: String): Double? = if (band) scaleCategory(value) else scaleNumber(JsNumber.parse(value))
+
+        /**
+         * [scaleX] of a plot's datum [c], whose x is [value]: on a band axis the parser gives datum [c]
+         * the [c]th category's text, so it is found by the index, not looked up by a text that may be as
+         * long as the source on every plot's datum.
+         */
+        fun scaleDatum(c: Int, value: String): Double? = if (band && c < bandAt.size && value == categories[c]) bandAt[c] else scaleX(value)
 
         fun tickDistance(): Double = abs(start() - end()) / tickCount().toDouble()
 
@@ -659,7 +671,7 @@ internal object XyChartScene {
                 val labelled = ArrayList<Box>()
                 val labels = ArrayList<String>()
                 for ((i, d) in plot.data.withIndex()) {
-                    val px = finite(l.xAxis.scaleX(d.x))
+                    val px = finite(l.xAxis.scaleDatum(i, d.x))
                     val py = finite(if (d.value == null) null else l.yAxis.scaleNumber(d.value))
                     var box: Box? = null
                     if (px != null && py != null) {
@@ -690,14 +702,17 @@ internal object XyChartScene {
                         Box(px ?: l.plotX, l.plotY + l.plotH, 0.0, 0.0)
                     }
                     val value = d.value?.let { JsNumber.string(it) } ?: "no value"
-                    val spoken = (if (plot.title.isEmpty()) "" else plot.title + ", ") + d.x + ": " + value
-                    plotElements.add(SceneElement(id, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken, order++, null, plot.range))
+                    // Cut as a label is: the plot's title and a category are on every bar's.
+                    val spoken = CutText()
+                    if (plot.title.isNotEmpty()) spoken.add(plot.title).add(", ")
+                    spoken.add(d.x).add(": ").add(value)
+                    plotElements.add(SceneElement(id, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken.text(), order++, null, plot.range))
                 }
                 if (labelled.isNotEmpty()) drawDataLabels(labelled, labels, cfg, texts, ops)
             } else {
                 val pts = ArrayList<Point>()
-                for (d in plot.data) {
-                    val px = finite(l.xAxis.scaleX(d.x)) ?: break
+                for ((i, d) in plot.data.withIndex()) {
+                    val px = finite(l.xAxis.scaleDatum(i, d.x)) ?: break
                     val py = finite(if (d.value == null) null else l.yAxis.scaleNumber(d.value)) ?: break
                     pts.add(if (cfg.horizontal) Point(py, px) else Point(px, py))
                 }
@@ -725,10 +740,14 @@ internal object XyChartScene {
                 ops.add(DrawOp.Group(plot.elementId, group))
                 val bounds = Boxes.boundsOf(pts)
                 val hit: HitShape = if (pts.size >= 2) HitShape.Polyline(pts, LINE_WIDTH / 2.0) else HitShape.RoundedRect(bounds, 0.0)
-                val parts = ArrayList<String>()
-                for (d in plot.data) parts.add(d.x + " " + (d.value?.let { JsNumber.string(it) } ?: "no value"))
-                val spoken = (if (plot.title.isEmpty()) "Line" else plot.title) + ": " + parts.joinToString(", ")
-                plotElements.add(SceneElement(plot.elementId, ElementKind.EDGE, bounds, hit, null, spoken, order++, null, plot.range))
+                // Cut as a label is: every line's names every category.
+                val spoken = CutText().add(if (plot.title.isEmpty()) "Line" else plot.title).add(": ")
+                for ((j, d) in plot.data.withIndex()) {
+                    if (spoken.isFull) break
+                    if (j > 0) spoken.add(", ")
+                    spoken.add(d.x).add(" ").add(d.value?.let { JsNumber.string(it) } ?: "no value")
+                }
+                plotElements.add(SceneElement(plot.elementId, ElementKind.EDGE, bounds, hit, null, spoken.text(), order++, null, plot.range))
             }
         }
 

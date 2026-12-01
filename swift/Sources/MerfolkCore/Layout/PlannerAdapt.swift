@@ -22,6 +22,11 @@
 // is kept; that layout runs again only if the measurer disagrees with the arithmetic. At most two
 // measure rounds, and six layouts plus that one.
 //
+// The first layout is the diagram's own; the rungs after it are refits, optional work (Control.swift):
+// they are laid out within a share of what the first layout left of the budget, half of it, and a
+// rung the share has no room for ends the climb. The rungs laid out by then are chosen from by the
+// same rules, so the diagram is drawn, at worst as authored (render-limits design, 2026-12-01).
+//
 // Swift notes: every index read here is built here, by the batch, or by a layout of this model.
 // Sorts compare with a total order (the index last), as Swift's sort is not stable.
 
@@ -68,10 +73,19 @@ struct PlannerAdapt {
     private let compactSpacing: LayoutSpacing
     private var layouts = 0
 
-    /// What `candidate` came to: the rung laid out, or the layout stopped or failed (the plan ends).
+    // Where the refits' share of the budget ends, set once the first layout is made (Control.shareEnd);
+    // what the first layout cost, which a refit is expected to cost too; and whether a refit has
+    // reached the end of the share: no rung is tried after that.
+    private var refitEnd = Control.unlimited
+    private var firstCost = 0
+    private var cut = false
+
+    /// What `candidate` came to: the rung laid out, the layout stopped or failed (the plan ends), or a
+    /// refit the share has no room for (`.cut`: the climb ends, with the rungs laid out before it).
     private enum Laid {
         case done(Candidate)
         case stopped(String)
+        case cut
     }
 
     /// What `wrapped` came to: the first wrapped rung that fits, none, or the work stopped or failed (the plan ends).
@@ -81,11 +95,13 @@ struct PlannerAdapt {
         case stopped(String)
     }
 
-    /// What `wrap` came to: labels wrapped narrower, nothing that would change, or `control` said stop.
+    /// What `wrap` came to: labels wrapped narrower, nothing that would change, `control` said stop, or
+    /// the refits' share has no room for it (`.cut`).
     private enum Wrapping {
         case wrapped(Wrap)
         case unchanged
         case stopped(String)
+        case cut
     }
 
     init(
@@ -118,40 +134,47 @@ struct PlannerAdapt {
             switch candidate(.asAuthored, nil, natural) {
             case .done(let c): authored = c
             case .stopped(let error): return failed(error)
+            case .cut: return failed("stopped") // the first layout is not a refit: never cut
             }
             unflipped.append(authored)
             if flip.keeps(authored.attempt.layout.width) { chosen = authored }
             if chosen == nil {
-                let tight: Candidate
+                let tight: Candidate?
                 switch candidate(.compact, nil, natural) {
                 case .done(let c): tight = c
                 case .stopped(let error): return failed(error)
+                case .cut: tight = nil
                 }
-                unflipped.append(tight)
-                if flip.keeps(tight.attempt.layout.width) { chosen = tight }
-                if chosen == nil {
-                    switch wrapped(tight, Self.unflippedWraps, natural, batch, measured, budget, flip.stayBar, &unflipped) {
-                    case .fits(let c): chosen = c
-                    case .doesNotFit: break
-                    case .stopped(let error): return failed(error)
+                if let tight {
+                    unflipped.append(tight)
+                    if flip.keeps(tight.attempt.layout.width) { chosen = tight }
+                    if chosen == nil {
+                        switch wrapped(tight, Self.unflippedWraps, natural, batch, measured, budget, flip.stayBar, &unflipped) {
+                        case .fits(let c): chosen = c
+                        case .doesNotFit: break
+                        case .stopped(let error): return failed(error)
+                        }
                     }
                 }
             }
         }
         var flipped: [Candidate] = []
         if chosen == nil && flip.canFlip {
-            let turned: Candidate
+            let turned: Candidate?
             switch candidate(.flipped, nil, natural) {
             case .done(let c): turned = c
             case .stopped(let error): return failed(error)
+            case .cut: turned = nil
             }
-            flipped.append(turned)
-            if flip.fits(turned.attempt.layout.width) { chosen = turned }
-            if chosen == nil {
-                switch wrapped(turned, Self.flippedWraps, natural, batch, measured, budget, flip.turnBar, &flipped) {
-                case .fits(let c): chosen = c
-                case .doesNotFit: break
-                case .stopped(let error): return failed(error)
+            if let turned {
+                flipped.append(turned)
+                if flip.fits(turned.attempt.layout.width) { chosen = turned }
+                if chosen == nil {
+                    switch wrapped(turned, Self.flippedWraps, natural, batch, measured, budget, flip.turnBar, &flipped) {
+                    case .fits(let c): chosen = c
+                    case .doesNotFit: break
+                    case .stopped(let error): return failed(error)
+                    }
                 }
             }
             if chosen == nil && flip.holds { chosen = narrowest(flipped) }
@@ -168,8 +191,8 @@ struct PlannerAdapt {
 
     /// Up to `tries` layouts of `from` with labels wrapped to fit `aim`, each wrap narrower than the
     /// one before and worked out from the last layout's overflow past `aim`; each is added to `tried`.
-    /// The first no wider than `bar` (`.fits`); `.doesNotFit` when none is, or nothing more
-    /// would wrap.
+    /// The first no wider than `bar` (`.fits`); `.doesNotFit` when none is, nothing more would wrap,
+    /// or the refits' share has no room for the next one.
     private mutating func wrapped(
         _ from: Candidate, _ tries: Int, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ aim: Double,
         _ bar: Double, _ tried: inout [Candidate]
@@ -181,7 +204,7 @@ struct PlannerAdapt {
             let wrap: Wrap
             switch self.wrap(last, natural, batch, measured, aim) {
             case .wrapped(let w): wrap = w
-            case .unchanged: return .doesNotFit
+            case .unchanged, .cut: return .doesNotFit
             case .stopped(let error): return .stopped(error)
             }
             if let before = last.wrap, !(wrap.width < before.width) { return .doesNotFit }
@@ -189,6 +212,7 @@ struct PlannerAdapt {
             switch candidate(from.rung, wrap, wrap.estimated) {
             case .done(let laid): c = laid
             case .stopped(let error): return .stopped(error)
+            case .cut: return .doesNotFit
             }
             tried.append(c)
             if c.attempt.layout.width <= bar { return .fits(c) }
@@ -197,11 +221,34 @@ struct PlannerAdapt {
         return .doesNotFit
     }
 
-    /// Lays out one rung, its labels wrapped by `wrap` if there is one.
+    /// Lays out one rung, its labels wrapped by `wrap` if there is one. The first is the diagram's own
+    /// layout; every later one is a refit, laid out within the refits' share (`refitEnd`): `.cut`,
+    /// without starting it, when the share has less room left than the first layout cost, or when the
+    /// share runs out before it is done, or ran out before.
     private mutating func candidate(_ rung: Rung, _ wrap: Wrap?, _ labels: LabelSet) -> Laid {
+        if cut { return .cut }
+        let refit = layouts > 0
+        if refit && firstCost > refitEnd - control.workUsed {
+            cut = true
+            control.noteCut()
+            return .cut
+        }
         layouts += 1
+        let before = control.workUsed
+        let previous = refit ? control.openShare(refitEnd) : 0
         let outcome = planner.attempt(model, labels, spacing(rung), minLabelWidth(wrap), direction(rung), control)
-        guard let attempt = outcome.attempt else { return .stopped(outcome.error ?? "layout failed") }
+        if refit { control.closeShare(previous) }
+        guard let attempt = outcome.attempt else {
+            if refit && outcome.error == "stopped" && control.stopReason == nil {
+                cut = true
+                return .cut
+            }
+            return .stopped(outcome.error ?? "layout failed")
+        }
+        if !refit {
+            firstCost = control.workUsed - before
+            refitEnd = control.shareEnd()
+        }
         return .done(Candidate(rung: rung, wrap: wrap, attempt: attempt))
     }
 
@@ -236,11 +283,18 @@ struct PlannerAdapt {
     /// Labels wrapped so that `from`, `budget` overflowed, would fit: a wrap width from the widest row
     /// across it (``wrapWidth(_:_:)``), then each node and edge label wider than that re-wrapped from
     /// its break widths; the others stay `natural`. `.unchanged` when nothing would change.
-    private func wrap(_ from: Candidate, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ budget: Double) -> Wrapping {
+    private mutating func wrap(_ from: Candidate, _ natural: LabelSet, _ batch: LabelBatch, _ measured: [TextMeasurement], _ budget: Double) -> Wrapping {
         let width = wrapWidth(from, budget)
         let nodeMax = metrics.nodeLabelMaxWidth
         let edgeMax = metrics.edgeLabelMaxWidth
         if !(width < metrics.nodeLabelMinWidth) && !(width < nodeMax) && !(width < edgeMax) { return .unchanged }
+        // Re-wrapping is part of a refit: it has room in the refits' share, or it ends the climb.
+        if cut { return .cut }
+        if batch.requests.count > refitEnd - control.workUsed {
+            cut = true
+            control.noteCut()
+            return .cut
+        }
         if !control.charge(batch.requests.count) { return .stopped("stopped") }
         var count = 0
         var nodeRequests: [TextRequest?] = []

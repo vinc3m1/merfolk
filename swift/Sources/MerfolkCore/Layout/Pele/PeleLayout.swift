@@ -13,6 +13,9 @@
 // (transpose, tracks, crossing bands) cost the pairs they compare. A loop's steps are weighed by
 // what they cost (``Weight``), so that a unit of Pele's takes about as long as the corpus's median
 // unit; the passes that charge one unit an item (ranking, the layer graph, routing) already did.
+//
+// The crossing-reduction sweeps, swaps and tie-breaks are optional work (Control.swift): they stop at
+// the end of their share of the budget with the best order so far (`reduceCrossings`).
 
 /// Stops a layout: thrown by ``Work/charge(_:)`` once the ``Control`` says stop, caught by ``PeleLayout/layout(_:_:_:_:_:)``.
 package struct Stopped: Error {}
@@ -81,6 +84,31 @@ package final class Work {
         let units = fine >> 8
         fine &= 255
         if !control.charge(units) { throw Stopped() }
+    }
+
+    /// Where optional work that starts now ends (`Control.shareEnd`).
+    package func shareEnd() -> Int { control.shareEnd() }
+
+    /// Charges `steps` steps of optional work, weighed as `charge(_:_:)` does, if the units charged stay
+    /// within `end` (`shareEnd()`); returns false and charges nothing when they would not, which ends
+    /// that optional work. Throws ``Stopped`` when the ``Control`` stops the render.
+    package func optional(_ steps: Int, _ weight: Int, _ end: Int) throws(Stopped) -> Bool {
+        let owed = fine + steps * weight
+        if (owed >> 8) > end - control.workUsed {
+            control.noteCut()
+            return false
+        }
+        fine = owed & 255
+        if !control.charge(owed >> 8) { throw Stopped() }
+        return true
+    }
+
+    /// Whether optional work whose last steps are already done and charged has gone past `end`
+    /// (`shareEnd()`), which ends it.
+    package func past(_ end: Int) -> Bool {
+        if control.workUsed <= end { return false }
+        control.noteCut()
+        return true
     }
 }
 

@@ -2320,8 +2320,9 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     var targets = [Int].filled(0, EF.count)
     let countUnits = n + EF.count
 
-    func count() throws(Stopped) -> Int {
-        try work.charge(countUnits, Weight.count)
+    // merfolk: `charged` false where the caller charged the count as optional work.
+    func count(charged: Bool = true) throws(Stopped) -> Int {
+        if charged { try work.charge(countUnits, Weight.count) }
         var total = 0
         for r in 0..<maxRank {
             var southLen = layerStart[r + 2] - layerStart[r + 1]
@@ -2479,9 +2480,15 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     // Require improvements over both the grouped and ungrouped starting orders.
     let start = Swift.min(best, declared)
     let sweepUnits = n + EF.count
+    // merfolk: what follows is optional work (Control.swift), which stops at the end of its share of
+    // the budget with the best order found by then: each sweep with the count after it, the swaps, a
+    // second run and the tie-breaks between orders are made only while the share has room for them.
+    let end = work.shareEnd()
+    var cut = false
+    var outUnits = 0
+    for r in 0...maxRank { outUnits += (layerStart[r + 1] - layerStart[r]) * (layerStart[r + 1] - layerStart[r]) }
 
-    func sweep(_ down: Bool, _ biasRight: Bool) throws(Stopped) {
-        try work.charge(sweepUnits, Weight.sweep)
+    func sweep(_ down: Bool, _ biasRight: Bool) {
         let first = down ? predStart : succStart
         let list = down ? predE : succE
         let other = down ? EF : ET
@@ -2542,10 +2549,9 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     }
 
     // How many pairs of nodes in one rank are not in the order they were given.
-    func outOfOrder() throws(Stopped) -> Int {
+    func outOfOrder() -> Int {
         var total = 0
         for r in 0...maxRank {
-            try work.charge((layerStart[r + 1] - layerStart[r]) * (layerStart[r + 1] - layerStart[r]), Weight.outOfOrder)
             for i in layerStart[r]..<layerStart[r + 1] {
                 if g.order[i] >= real { continue }
                 for j in (i + 1)..<layerStart[r + 1] where g.order[j] < g.order[i] { total += 1 }
@@ -2576,7 +2582,8 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
         }
         return c
     }
-    func transpose() throws(Stopped) {
+    // merfolk: false when it stopped at the end of its share, after the rank it was on.
+    func transpose() throws(Stopped) -> Bool {
         for _ in 0..<8 {
             var improved = false
             for r in 0...maxRank {
@@ -2605,9 +2612,11 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                     i += 1
                 }
                 try work.charge(units, Weight.transpose)
+                if work.past(end) { return false }
             }
             if !improved { break }
         }
+        return true
     }
 
     // The sweeps are run twice from the same start, going down first and going up first. They
@@ -2619,6 +2628,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     var chosen = bestOrder
     var chosenOut = Int.max // upstream: Infinity
     for attempt in 0..<(small ? 2 : 1) {
+        if cut { break }
         if attempt > 0 {
             g.order = initial
             settlePositions()
@@ -2628,8 +2638,12 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
         var i = 0
         var stale = 0
         while stale < 4 && i < MAX_SWEEPS {
-            try sweep((i + attempt) % 2 == 0, i % 4 >= 2)
-            let c = try count()
+            if try !work.optional(sweepUnits * Weight.sweep + countUnits * Weight.count, 1, end) {
+                cut = true
+                break
+            }
+            sweep((i + attempt) % 2 == 0, i % 4 >= 2)
+            let c = try count(charged: false)
             if c < found {
                 found = c
                 foundOrder = g.order
@@ -2640,16 +2654,33 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
             stale += 1
         }
         g.order = foundOrder
-        if small && found > 0 {
+        if small && found > 0 && !cut {
             settlePositions()
-            try transpose()
-            let c = try count()
-            if c < found {
-                found = c
-                foundOrder = g.order
+            // Swift: `&&` with a throwing right side loses the typed throw, so the short circuit is spelled out.
+            var counted = try transpose()
+            if counted { counted = try work.optional(countUnits, Weight.count, end) }
+            if counted {
+                let c = try count(charged: false)
+                if c < found {
+                    found = c
+                    foundOrder = g.order
+                }
+            } else {
+                // Swaps not counted are not kept: the order found before them is.
+                cut = true
             }
         }
-        let out = try small ? outOfOrder() : 0
+        var out = 0
+        if small {
+            var counted = !cut
+            if counted { counted = try work.optional(outUnits, Weight.outOfOrder, end) }
+            if counted {
+                out = outOfOrder()
+            } else {
+                cut = true
+                out = Int.max
+            }
+        }
         if attempt == 0 || found < best || (found == best && out < chosenOut) {
             best = found
             chosen = foundOrder
@@ -2666,11 +2697,14 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     if !small { return [best, declared] }
     for i in 0..<real where nodes[i].pin != 0 { return [best, declared] }
     if chosenOut == 0 || fixed[0] != 0 || fixed[maxRank] != 0 { return [best, declared] }
+    if cut { return [best, declared] }
+    if try !work.optional(countUnits, Weight.count, end) { return [best, declared] }
     for r in 0...maxRank { g.order[layerStart[r]..<layerStart[r + 1]].reverse() }
     settlePositions()
     // Swift: `||` with a throwing right side loses the typed throw, so the short circuit is spelled out.
-    var worse = try count() > best
-    if !worse { worse = try outOfOrder() >= chosenOut }
+    var worse = try count(charged: false) > best
+    if !worse { worse = try !work.optional(outUnits, Weight.outOfOrder, end) }
+    if !worse { worse = outOfOrder() >= chosenOut }
     if worse { g.order = bestOrder }
     return [best, declared]
 }

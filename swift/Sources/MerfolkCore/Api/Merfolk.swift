@@ -148,6 +148,16 @@ public struct Merfolk: Sendable {
             return Diagnostic(code: .cancelled, severity: .error, message: "Cancelled by the host", range: noRange)
         }
     }
+
+    /// The note for a scene drawn after `control`'s optional layout work stopped at its share.
+    static func cutShortDiagnostic(_ control: Control) -> Diagnostic {
+        Diagnostic(
+            code: .layoutCutShort, severity: .info,
+            message: "The layout stopped tidying at its share of the work budget of \(control.workBudget) units; "
+                + "the diagram is drawn with the best layout found by then",
+            range: noRange
+        )
+    }
 }
 
 /// The result of ``Merfolk/scene(_:_:_:control:)``: a scene, or the diagnostics that explain why there is none.

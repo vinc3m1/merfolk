@@ -61,6 +61,10 @@ public final class Control: Sendable, CustomStringConvertible {
         var cancelRequested = false
         var workUsed = 0
         var stopReason: StopReason?
+        // The end of the optional work running now (`openShare`): a charge past it returns false
+        // without stopping the render. `unlimited` outside optional work.
+        var ceiling = Control.unlimited
+        var optionalCut = false
     }
 
     #if canImport(os)
@@ -88,7 +92,9 @@ public final class Control: Sendable, CustomStringConvertible {
     }
 
     /// Charges `units` and checks for cancellation. Returns false, and sets ``stopReason``, when work
-    /// must stop: cancelled, or over the budget. Once false, always false.
+    /// must stop: cancelled, or over the budget; once it has, always false. Inside optional work
+    /// (`openShare`) it also returns false past the share's end, without setting ``stopReason``: that
+    /// optional work ends, and the render goes on.
     package func charge(_ units: Int) -> Bool {
         // Kotlin's order: stopped, then charge, then `cancelRequested || check()`. The host's check
         // runs outside the lock (it is the host's code), and only when Kotlin would call it.
@@ -107,8 +113,49 @@ public final class Control: Sendable, CustomStringConvertible {
                 s.stopReason = .workBudget
                 return false
             }
+            if s.workUsed > s.ceiling {
+                s.optionalCut = true
+                return false
+            }
             return true
         }
+    }
+
+    /// Whether optional work stopped at the end of its share: the scene notes it (`MF3013`).
+    var optionalCut: Bool { state.withLock { $0.optionalCut } }
+
+    /// Where optional work that starts now must end: halfway from ``workUsed`` to the budget, or to the
+    /// end of the optional work it is part of; ``unlimited`` when there is no budget. Half, so that the
+    /// work that must follow it (positions and routes, the scene) has at least as much left as the
+    /// optional work had, whatever the diagram.
+    func shareEnd() -> Int {
+        let budget = workBudget
+        return state.withLock { s in
+            let top = s.ceiling < budget ? s.ceiling : budget
+            if top == Control.unlimited { return Control.unlimited }
+            return s.workUsed + (top - s.workUsed) / 2
+        }
+    }
+
+    /// Starts optional work that ends at `end` (a `shareEnd()` taken earlier): until `closeShare`,
+    /// ``charge(_:)`` returns false once more than `end` units are used. Returns what to pass to
+    /// `closeShare`.
+    func openShare(_ end: Int) -> Int {
+        state.withLock { s in
+            let previous = s.ceiling
+            s.ceiling = end
+            return previous
+        }
+    }
+
+    /// Ends the optional work `openShare` started; `previous` is what it returned.
+    func closeShare(_ previous: Int) {
+        state.withLock { $0.ceiling = previous }
+    }
+
+    /// Notes that optional work stopped at the end of its share without passing it.
+    func noteCut() {
+        state.withLock { $0.optionalCut = true }
     }
 
     public var description: String {

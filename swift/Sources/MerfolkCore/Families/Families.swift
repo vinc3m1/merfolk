@@ -116,7 +116,9 @@ enum Families {
 
     /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt
     /// charts. Every family measures through `ChargedMeasurer`, so measured text is charged to
-    /// `control`; a render `control` stopped has no scene, whichever check saw it.
+    /// `control`; a render `control` stopped has no scene, whichever check saw it. A scene drawn after
+    /// optional layout work stopped at its share of the budget (`Control.optionalCut`) notes it with
+    /// an `MF3013`, after the family's own diagnostics.
     static func scene(
         _ model: DiagramModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double? = nil
@@ -127,6 +129,7 @@ enum Families {
                 continue
             }
             if result.scene != nil && control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
+            if result.scene != nil && control.optionalCut { return SceneResult(result.scene, result.diagnostics + [Merfolk.cutShortDiagnostic(control)]) }
             return result
         }
         return notDrawnYet("Diagrams of no family")

@@ -128,6 +128,11 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// reads a clock). Nothing is drawn and nothing is cached; a later render may finish.
     public static let deadlineExceeded = DiagnosticCode("MF3012")
 
+    /// Optional layout work (crossing reduction, the phone fit's later layouts) stopped at its share of
+    /// the ``Control/workBudget``, and the diagram is drawn with the best layout found by then.
+    /// Information, from `Merfolk.scene`, with the scene.
+    public static let layoutCutShort = DiagnosticCode("MF3013")
+
     /// A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored.
     public static let invalidThemeColor = DiagnosticCode("MF4001")
 
@@ -153,7 +158,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, ignoredConfig, notDrawn, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers, labelTooLong,
-        deadlineExceeded,
+        deadlineExceeded, layoutCutShort,
         invalidThemeColor, invalidStyleValue, codeFence, nothingToDraw, internalError,
     ] + Families.familyCodes
 

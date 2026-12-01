@@ -44,6 +44,15 @@ enum Fixtures {
         let pendingReason: [String: String]
         /// The host's clock (milliseconds of local wall-clock time) given to every scene, or nil for none.
         var now: Double? = nil
+        /// The work budget of every scene (a `Control` of its own each), or nil for none.
+        var workBudget: Int? = nil
+
+        /// A `Control` for one scene: `workBudget`'s, or none.
+        func control() -> Control { Control(workBudget: workBudget ?? Control.unlimited) }
+
+        /// The test measurer, with the text it measures charged to `control` as `Merfolk.scene` charges
+        /// it, so that a planner run here charges what the same scene would.
+        func measurer(_ control: Control) -> any TextMeasurer { ChargedMeasurer(TestTextMeasurer(), control) }
     }
 
     enum Outcome { case passed, failed, pending, pendingButPassed }
@@ -148,8 +157,15 @@ enum Fixtures {
         return Fixture(
             name: name, dir: dir, stages: stages, pendingIn: pendingIn, mermaid: mermaid,
             mermaidException: mermaidException, limits: try readLimits(meta["limits"]), pendingReason: pendingReason,
-            now: try readNow(meta["now"])
+            now: try readNow(meta["now"]), workBudget: try readWorkBudget(meta["workBudget"])
         )
+    }
+
+    /// `"workBudget": 10000`: the work budget of every scene, a positive integer number of units.
+    private static func readWorkBudget(_ value: JsonValue?) throws -> Int? {
+        guard let value else { return nil }
+        guard case .number(let token) = value, let units = Int(token), units > 0 else { throw JsonError("workBudget must be a positive integer") }
+        return units
     }
 
     /// `"now": 1715862896789`: the clock for the scenes, an integer number of milliseconds.
@@ -344,7 +360,7 @@ enum Fixtures {
     private static func sceneJson(_ fixture: Fixture) throws -> JsonValue {
         guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
         if case .flowchart = model { return try SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.neoLite))) }
-        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), now: fixture.now)
+        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), control: fixture.control(), now: fixture.now)
         guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
         return try SceneJson.scene(uniqueIds(scene))
     }
@@ -362,7 +378,7 @@ enum Fixtures {
     /// a diagram that parses but cannot be drawn: whether there is a scene, and the diagnostics.
     private static func sceneDiagnosticsJson(_ fixture: Fixture) throws -> JsonValue {
         guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
-        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), now: fixture.now)
+        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), control: fixture.control(), now: fixture.now)
         return .object(["scene": .bool(result.scene != nil), "diagnostics": diagnosticsJson(result.diagnostics)])
     }
 
@@ -534,7 +550,8 @@ enum Fixtures {
         guard case .flowchart(let model) = try parseSource(fixture).lenient.model else {
             throw JsonError("source.mmd has no flowchart model")
         }
-        let outcome = Planner(Theme.neoLite).run(try withStyles(model, fixture), TestTextMeasurer())
+        let control = fixture.control()
+        let outcome = Planner(Theme.neoLite).run(try withStyles(model, fixture), fixture.measurer(control), control)
         guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
         return planned
     }
@@ -643,7 +660,8 @@ enum Fixtures {
         guard case .flowchart(let parsed) = lenient else { return try familyAdaptJson(fixture, lenient) }
         let model = try withStyles(parsed, fixture)
         return .array(try readViewports(fixture).map { c in
-            let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            let control = fixture.control()
+            let outcome = Planner(Theme.neoLite).run(model, fixture.measurer(control), control, viewport: c.viewport, policy: c.policy, prior: c.prior)
             guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
             let scene = SceneBuilder.build(planned, Theme.neoLite)
             return .object([
@@ -664,7 +682,9 @@ enum Fixtures {
     /// (as in `scene.json`, its sticky header too) and the reading order.
     private static func familyAdaptJson(_ fixture: Fixture, _ model: DiagramModel) throws -> JsonValue {
         .array(try readViewports(fixture).map { c in
-            let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior, now: fixture.now)
+            let result = Merfolk(limits: fixture.limits).scene(
+                model, TestTextMeasurer(), control: fixture.control(), viewport: c.viewport, policy: c.policy, prior: c.prior, now: fixture.now
+            )
             guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
             return .object([
                 "widthClass": .string(c.viewport.widthClass.name),

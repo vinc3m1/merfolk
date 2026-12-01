@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -34,7 +36,8 @@ import java.util.UUID
  * GestureContentTest for the View: a diagram from other content that is ready on the same frame (from
  * the caches, or given) takes nothing of the rest of the drag or pinch begun on the last one, and stays
  * at its initial fit; a new double-tap setting mid-drag ends the drag too; a stream of the same content
- * that grows keeps the drag.
+ * that grows keeps the drag, a tap waiting for the double-tap timeout and a long press held down,
+ * which new content ends.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -189,5 +192,108 @@ class GestureContentTest {
         touch { up() }
         assertNotEquals(dragged, viewport.offset.x)
         assertEquals(dragged - 50f, viewport.offset.x, 0.5f)
+    }
+
+    /** What the tap and press handlers heard. */
+    private val heard = ArrayList<String>()
+
+    private val tall = "flowchart TD\n  A[Build] --> B[Ship]\n"
+
+    /**
+     * Shows [grown], [other] (new content) and [first], so all three are in the caches: [grown], which
+     * continues [first], is then ready on the frame it is given, and so is [other]. Returns what sets
+     * the next source and checks a new diagram is on screen a few frames later.
+     */
+    private fun showCached(first: String, grown: String, other: String): (String) -> Unit {
+        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), wide(), options = asAuthored)
+        var source by mutableStateOf(grown)
+        val states = ArrayList<MermaidState>()
+        compose.setContent {
+            Mermaid(
+                source,
+                Modifier.fillMaxWidth().testTag("m"),
+                options = asAuthored,
+                onTap = { heard.add("tap") },
+                onBackgroundTap = { heard.add("tap") },
+                onLongPress = { heard.add("long press") },
+                onStateChange = { states.add(it) },
+            )
+        }
+        for (next in listOf(other, first)) {
+            compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+            compose.waitForIdle()
+            states.clear()
+            compose.runOnIdle { source = next }
+            compose.waitForIdle()
+        }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        compose.waitForIdle()
+        return { next ->
+            val shown = (states.last() as MermaidState.Ready).diagram
+            source = next
+            Snapshot.sendApplyNotifications()
+            repeat(3) { compose.mainClock.advanceTimeByFrame() }
+            assertTrue("a new diagram from the caches", (states.last() as? MermaidState.Ready)?.diagram.let { it != null && it !== shown })
+        }
+    }
+
+    @Test
+    fun aTapWaitingForTheDoubleTapTimeoutFiresAcrossAStreamedDiagramOfTheSameContent() {
+        val first = tall + "%% ${UUID.randomUUID()}\n"
+        val grown = first + "  B --> C[Test]\n"
+        val set = showCached(first, grown, wide())
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("m").performTouchInput { click(Offset(8f, 8f)) }
+        compose.mainClock.advanceTimeBy(50)
+        assertTrue("waits for a second tap: $heard", heard.isEmpty())
+        set(grown)
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(listOf("tap"), heard)
+    }
+
+    @Test
+    fun aTapWaitingForTheDoubleTapTimeoutDoesNothingOnNewContent() {
+        val first = tall + "%% ${UUID.randomUUID()}\n"
+        val other = wide()
+        val set = showCached(first, first + "  B --> C[Test]\n", other)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("m").performTouchInput { click(Offset(8f, 8f)) }
+        compose.mainClock.advanceTimeBy(50)
+        set(other)
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals("the tap was on the last content", emptyList<String>(), heard)
+    }
+
+    @Test
+    fun aLongPressHeldAcrossAStreamedDiagramOfTheSameContentFiresAndKeepsTheRestOfTheTouch() {
+        val first = tall + "%% ${UUID.randomUUID()}\n"
+        val grown = first + "  B --> C[Test]\n"
+        val set = showCached(first, grown, wide())
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("m").performTouchInput { down(Offset(8f, 8f)) }
+        compose.mainClock.advanceTimeBy(100)
+        set(grown)
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(listOf("long press"), heard)
+        // The rest of the touch is the long press's: no tap when it lifts.
+        compose.onNodeWithTag("m").performTouchInput { up() }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(listOf("long press"), heard)
+    }
+
+    @Test
+    fun aPressHeldWhileNewContentComesIsNoLongPress() {
+        val first = tall + "%% ${UUID.randomUUID()}\n"
+        val other = wide()
+        val set = showCached(first, first + "  B --> C[Test]\n", other)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("m").performTouchInput { down(Offset(8f, 8f)) }
+        compose.mainClock.advanceTimeBy(100)
+        set(other)
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("m").performTouchInput { up() }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(emptyList<String>(), heard)
     }
 }

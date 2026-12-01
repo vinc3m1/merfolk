@@ -419,11 +419,13 @@ private fun MermaidDiagramContent(
     // Whether the touch in progress turned into a long press, or new content came under it: the rest
     // of it neither pans nor zooms.
     val press = remember { PressState() }
+    // Read through these, the gesture handlers live across diagrams: a streamed diagram of the same
+    // content keeps the touch in progress (a tap waiting for the double-tap timeout, a long press).
     val currentDiagram by rememberUpdatedState(diagram)
     val currentZoom by rememberUpdatedState(zoom)
     val fontSize by rememberUpdatedState(style.fontSize)
-    val density = measurer.density
-    val toleranceDp = tapTolerance.value
+    val density by rememberUpdatedState(measurer.density)
+    val toleranceDp by rememberUpdatedState(tapTolerance.value)
     val scope = rememberCoroutineScope()
     // Zoom animations run in this scope (it has the frame clock); calls wait for a layout once the diagram leaves.
     DisposableEffect(holder, scope) {
@@ -435,6 +437,7 @@ private fun MermaidDiagramContent(
     // With the two-finger pan, one finger never moves the diagram: its drags are the list's.
     val twoFingers = zoom.twoFingerPan
     val view = LocalView.current
+    val currentView by rememberUpdatedState(view)
     // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
     // has moved part of it out of sight. A sequence diagram pins its participant row there.
     val visibleTop = remember { mutableFloatStateOf(0f) }
@@ -609,9 +612,12 @@ private fun MermaidDiagramContent(
                     } while (event.changes.any { it.pressed })
                 }
             }
-            .pointerInput(holder, diagram, zoom) {
+            // Not keyed on the diagram: a streamed diagram of the same content keeps the tap in
+            // progress. New content ends it ([loseTouchOnNewContent], and the content checks inside).
+            .pointerInput(holder, zoom) {
                 // With no double tap to wait for, a tap fires on release.
                 detectTaps(
+                    content = { holder.content },
                     onDoubleTap = if (zoom.doubleTapZooms) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->
                         val element = hit(offset)
@@ -621,9 +627,9 @@ private fun MermaidDiagramContent(
             }
             // Inside the tap detector, so it sees each event first: once it has fired, it consumes the
             // rest of the touch, which cancels the tap, the drags and the list's scrolling.
-            .detectLongPress(longPresses, zoom.doubleTapZooms, press, holder, diagram) { offset ->
+            .detectLongPress(longPresses, zoom.doubleTapZooms, press, holder) { offset ->
                 // A View list around the composition must not take the rest of the touch either.
-                view.parent?.requestDisallowInterceptTouchEvent(true)
+                currentView.parent?.requestDisallowInterceptTouchEvent(true)
                 fireLongPress(hit(offset), offset)
             }
             // Innermost, so it sees each event before the others: once the content changes under a
@@ -733,18 +739,24 @@ private fun Modifier.loseTouchOnNewContent(holder: MermaidViewportState, press: 
  * composable for a tap, and two of them for a double tap: a sideways swipe across a vertical list, or
  * any one-finger swipe with the two-finger pan or no gestures. With no [onDoubleTap], a tap fires on
  * release.
+ *
+ * A tap belongs to the [content] it went down on: once new content comes, a tap still waiting for the
+ * double-tap timeout does nothing, and neither does a second press, as on the View. A streamed diagram
+ * of the same content keeps it.
  */
-private suspend fun PointerInputScope.detectTaps(onDoubleTap: ((Offset) -> Unit)?, onTap: (Offset) -> Unit) {
+private suspend fun PointerInputScope.detectTaps(content: () -> Int, onDoubleTap: ((Offset) -> Unit)?, onTap: (Offset) -> Unit) {
     awaitEachGesture {
         val down = awaitFirstDown()
+        val shown = content()
         down.consume()
         val up = awaitTapUp(down) ?: return@awaitEachGesture
         up.consume()
         if (onDoubleTap == null) {
-            onTap(up.position)
+            if (content() == shown) onTap(up.position)
             return@awaitEachGesture
         }
         val secondDown = awaitSecondDown(up)
+        if (content() != shown) return@awaitEachGesture
         if (secondDown == null) {
             onTap(up.position)
             return@awaitEachGesture
@@ -759,7 +771,7 @@ private suspend fun PointerInputScope.detectTaps(onDoubleTap: ((Offset) -> Unit)
             return@awaitEachGesture
         }
         // The first press was a tap; a held or dragged second one does nothing more.
-        onTap(up.position)
+        if (content() == shown) onTap(up.position)
         if (second == null) {
             do {
                 val event = awaitPointerEvent()
@@ -805,14 +817,16 @@ private suspend fun AwaitPointerEventScope.awaitSecondDown(firstUp: PointerInput
  * moved inside the composable and with two fingers down. Not on the second press of a double tap
  * ([doubleTaps]), which is the tap detector's. Once it fires ([onLongPress], where the finger went
  * down), every change of the touch is consumed until the last finger lifts, so the tap detector
- * cancels its tap, and the drags and the list never start; [press] says so meanwhile. [keys] restart
- * it with the content.
+ * cancels its tap, and the drags and the list never start; [press] says so meanwhile. A press held
+ * while new content comes ([MermaidViewportState.content]) is no long press; one held while a
+ * streamed diagram of the same content comes is.
  */
-private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, press: PressState, vararg keys: Any?, onLongPress: (Offset) -> Unit): Modifier =
-    pointerInput(enabled, doubleTaps, *keys) {
+private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, press: PressState, holder: MermaidViewportState, onLongPress: (Offset) -> Unit): Modifier =
+    pointerInput(enabled, doubleTaps, holder) {
         var lastUp = Long.MIN_VALUE / 2
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            val shown = holder.content
             // A new touch: whatever the last one was is over.
             press.longPressed = false
             if (!enabled) return@awaitEachGesture
@@ -833,7 +847,7 @@ private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, pres
                 }
                 true
             }
-            if (ended != null) return@awaitEachGesture
+            if (ended != null || holder.content != shown) return@awaitEachGesture
             press.longPressed = true
             onLongPress(down.position)
             // The rest of the touch is the long press's.

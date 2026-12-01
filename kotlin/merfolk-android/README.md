@@ -575,7 +575,9 @@ only two fingers pan ("Two fingers").
   otherwise at once, on release. A tap that hits no element is a tap on empty space
   (`onBackgroundTap`). A finger that stops a fling is not a tap, nor is one that moved past the
   touch slop, whoever took the drag (Compose's own `detectTapGestures` would take a swipe that
-  nothing consumed for a tap, so `Mermaid()` uses a tap detector of its own).
+  nothing consumed for a tap, so `Mermaid()` uses a tap detector of its own), nor a touch that had
+  a second finger, however still: it is a pinch to its end (Compose took one for a tap until
+  2026-12-01).
 - **Long press**, only while something listens (`onLongPress`; on the View also a long-clickable
   view): one finger still inside the touch slop at the platform's long-press timeout, not the second
   press of a double tap and with no second finger. A press is the second of a double tap only while a

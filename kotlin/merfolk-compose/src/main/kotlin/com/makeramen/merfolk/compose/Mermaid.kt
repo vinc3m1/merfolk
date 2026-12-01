@@ -828,7 +828,7 @@ private suspend fun PointerInputScope.detectTaps(press: PressState, content: () 
 /**
  * The up that ends a tap begun by [down], or null when the press is no tap: a change was consumed (a
  * drag, the two-finger pan or a long press took it), or a finger left the composable, or [down]'s
- * finger moved past the touch slop.
+ * finger moved past the touch slop, or a second finger went down (however still both are).
  */
 private suspend fun AwaitPointerEventScope.awaitTapUp(down: PointerInputChange): PointerInputChange? {
     val slop = viewConfiguration.touchSlop
@@ -836,6 +836,8 @@ private suspend fun AwaitPointerEventScope.awaitTapUp(down: PointerInputChange):
         val event = awaitPointerEvent()
         val change = event.changes.firstOrNull { it.id == down.id }
         if (change != null && (change.position - down.position).getDistance() > slop) return null
+        // A second finger makes the touch a pinch to its end, as `GestureDetector` cancels its tap.
+        if (event.changes.count { it.pressed } > 1) return null
         if (event.changes.all { it.changedToUp() }) return event.changes[0]
         if (event.changes.any { it.isConsumed || it.isOutOfBounds(size, extendedTouchPadding) }) return null
         // A drag consumed further out (a list) shows on the final pass of the same event.

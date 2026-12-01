@@ -46,7 +46,8 @@ import java.util.UUID
  * touches on Robolectric: a tap on empty space calls `onBackgroundTap`, not `onTap`, and fires at
  * once with the double tap off; a long press calls `onLongPress` with the element under the finger,
  * and the rest of that touch neither taps, pans nor scrolls the column around it. A press right after
- * a double tap or a cancelled touch is a first press, which can be a long press.
+ * a double tap or a cancelled touch is a first press, which can be a long press. A touch that had a
+ * second finger is no tap.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -309,5 +310,45 @@ class MermaidPressTest {
         }
         compose.mainClock.advanceTimeBy(32)
         assertHeldIsALongPress(empty)
+    }
+
+    // A touch that had a second finger is a pinch to its end, never a tap.
+
+    @Test
+    fun twoFingersDownAndUpAreNoTap() {
+        show(unique(small))
+        val empty = emptySpace()
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput {
+            down(0, empty)
+            down(1, empty + Offset(200f, 0f))
+        }
+        compose.mainClock.advanceTimeBy(50)
+        diagram().performTouchInput {
+            up(1)
+            up(0)
+        }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(emptyList<String>(), heard)
+    }
+
+    @Test
+    fun aSecondFingerAfterTheFirstMovedInsideTheTouchSlopIsNoTap() {
+        show(unique(small))
+        val empty = emptySpace()
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput { down(0, empty) }
+        compose.mainClock.advanceTimeBy(16)
+        // Short of the touch slop (16 dp, 32 px here): a tap on its own.
+        diagram().performTouchInput { moveBy(0, Offset(31f, 0f)) }
+        compose.mainClock.advanceTimeBy(16)
+        diagram().performTouchInput { down(1, empty + Offset(200f, 0f)) }
+        compose.mainClock.advanceTimeBy(16)
+        diagram().performTouchInput {
+            up(1)
+            up(0)
+        }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(emptyList<String>(), heard)
     }
 }

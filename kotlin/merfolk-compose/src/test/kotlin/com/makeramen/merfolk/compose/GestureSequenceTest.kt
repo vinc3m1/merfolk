@@ -462,6 +462,9 @@ class GestureSequenceTest {
                 element != null && ofGen.none { d -> d.elements.any { it === element } } -> problem("$what gave an element of no diagram of the content on screen")
                 p.longPresses > 0 -> problem("$what after a long press, in the touch of step ${p.step}")
                 name != "onLongPress" && p.taps > 0 -> problem("a second tap for the touch of step ${p.step}")
+                // A tap reports where its finger lifted: a touch that had a second finger is a pinch to its end.
+                name != "onLongPress" && presses.any { q -> q.twoFingers && q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 } ->
+                    problem("$what, where a touch that had a second finger lifted")
             }
             if (name == "onLongPress") p.longPresses++ else p.taps++
         }
@@ -501,7 +504,6 @@ class GestureSequenceTest {
         }
 
         private fun down(x: Float, y: Float) {
-            afterWaitingTap()
             val t = now
             val prev = presses.lastOrNull()
             if (prev != null) {
@@ -525,20 +527,6 @@ class GestureSequenceTest {
                 live = true
             }
             touch { down(0, Offset(x, y)) }
-        }
-
-        /**
-         * Known bug, excluded (found by this test, 2026-12-01): a touch that had a second finger can be
-         * a tap (still, or even with the first finger dragged past the touch slop before the second
-         * landed), where the README says it is a pinch to its end (the View's GestureDetector cancels
-         * the tap). That tap can then fire during the next press. Left out: a finger down that soon
-         * after such a touch waits until the double-tap timeout has passed.
-         */
-        private fun afterWaitingTap() {
-            val last = presses.lastOrNull() ?: return
-            if (last.upAt < 0 || now - last.upAt > DOUBLE_TAP_TIMEOUT + 50) return
-            val pinchTap = last.twoFingers && !last.cancelled
-            if (pinchTap) advance(DOUBLE_TAP_TIMEOUT + 66 - (now - last.upAt))
         }
 
         private fun up() {

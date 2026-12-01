@@ -35,6 +35,7 @@ final class QuadrantParser {
     private var points: [QuadrantPoint] = []
     private var classNames: [String] = []
     private var classStyles: [QuadrantStyle] = []
+    private var classIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
 
     private let lastNewline: Int
     private let heldFrom: Int
@@ -286,9 +287,10 @@ final class QuadrantParser {
             guard let style = parseStyles(styles, i, k) else { return -(k + 1) }
             let name = decodedString(id)
             let u = Array(name.utf16)
-            if let at = classNames.firstIndex(where: { Array($0.utf16) == u }) {
+            if let at = classIndex[u], at < classStyles.count {
                 classStyles[at] = style
             } else {
+                classIndex[u] = classNames.count
                 classNames.append(name)
                 classStyles.append(style)
             }

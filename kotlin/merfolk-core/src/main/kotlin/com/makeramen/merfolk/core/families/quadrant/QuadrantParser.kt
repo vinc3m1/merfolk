@@ -36,6 +36,7 @@ internal class QuadrantParser(private val ctx: ParseContext) {
     private val points = ArrayList<QuadrantPoint>()
     private val classNames = ArrayList<String>()
     private val classStyles = ArrayList<QuadrantStyle>()
+    private val classIndex = HashMap<String, Int>() // lookup only, never iterated
 
     private val lastNewline: Int
     private val heldFrom: Int
@@ -267,10 +268,11 @@ internal class QuadrantParser(private val ctx: ParseContext) {
                 if (!QuadrantTok.isEol(type(k))) return k
                 val style = parseStyles(styles, i, k) ?: return -(k + 1)
                 val name = ClassEntityText.decode(id.toString())
-                val at = classNames.indexOf(name)
-                if (at >= 0) {
+                val at = classIndex[name]
+                if (at != null) {
                     classStyles[at] = style
                 } else {
+                    classIndex[name] = classNames.size
                     classNames.add(name)
                     classStyles.add(style)
                 }

@@ -6,7 +6,10 @@ import XCTest
 
 /// The full-screen viewers presented and dismissed for real, inside the demo app (the package's own
 /// tests run with no app, where nothing can be presented): `MermaidViewerController` hands its zoom to
-/// `onClose` once, whether its close button, VoiceOver's escape or code dismissed it; SwiftUI's
+/// `onClose` once, whether its close button, VoiceOver's escape or code dismissed it, a tab bar
+/// controller it is in was dismissed, it was covered and dismissed from below, or it was popped past
+/// while hidden; pushed inside a presented navigation stack, its close button and the escape go back
+/// and leave the stack presented; SwiftUI's
 /// `MermaidViewer` in a full-screen cover hands its zoom back through its `MermaidViewportState` when
 /// the cover is dismissed from code. Its close button (the environment's `dismiss`) is the demo's UI
 /// test's, MerfolkDemoViewerUITests.
@@ -93,6 +96,118 @@ final class ViewerPresentationTests: XCTestCase {
         await wait("dismissed") { viewer.presentingViewController == nil && !closed.isEmpty }
         XCTAssertEqual(closed.count, 1)
         XCTAssertNil(closed.first ?? nil, "at its fit: nothing to hand back")
+    }
+
+    /// A viewer started from a zoom of 2, not yet shown.
+    private func viewer() async throws -> MermaidViewerController {
+        let diagram = try await MermaidDiagram.render(source, width: 390)
+        let viewer = MermaidViewerController(diagram: diagram, source: source)
+        viewer.restoreViewport(MermaidViewportSnapshot(scale: 2, center: CGPoint(x: diagram.width / 2, y: diagram.height / 2)))
+        return viewer
+    }
+
+    /// A navigation stack presented full screen from the top controller, its root shown.
+    private func presentedStack() throws -> (UINavigationController, UIViewController) {
+        let root = UIViewController()
+        let nav = UINavigationController(rootViewController: root)
+        nav.modalPresentationStyle = .fullScreen
+        try top().present(nav, animated: false)
+        return (nav, root)
+    }
+
+    func testPushedInsideAPresentedStackCloseGoesBackAndTheStackStays() async throws {
+        let (nav, root) = try presentedStack()
+        await wait("the stack shown") { nav.view.window != nil }
+        var closed: [MermaidViewportSnapshot?] = []
+        for _ in 0..<2 {
+            let viewer = try await viewer()
+            viewer.onClose = { closed.append($0) }
+            nav.pushViewController(viewer, animated: false)
+            await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+            // UIKit gives a controller pushed inside a presented stack a presenting controller too.
+            XCTAssertNotNil(viewer.presentingViewController)
+            viewer.mermaidView.zoom(to: 3, animated: false)
+            let count = closed.count
+            try XCTUnwrap(button("Close", in: viewer.view)).sendActions(for: .touchUpInside)
+            await wait("popped") { nav.topViewController === root && closed.count > count }
+            XCTAssertNotNil(nav.presentingViewController, "the stack is still presented")
+            XCTAssertEqual(nav.viewControllers.count, 1)
+        }
+        // Each time it went, once, with its zoom.
+        XCTAssertEqual(closed.count, 2)
+        for c in closed { XCTAssertEqual(try XCTUnwrap(c).scale, 3, accuracy: 0.001) }
+        // VoiceOver's escape at its fit goes back too.
+        let viewer = try await viewer()
+        var escaped = 0
+        viewer.onClose = { _ in escaped += 1 }
+        nav.pushViewController(viewer, animated: false)
+        await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+        viewer.mermaidView.resetZoom(animated: false)
+        XCTAssertTrue(viewer.accessibilityPerformEscape())
+        await wait("popped by the escape") { nav.topViewController === root && escaped == 1 }
+        XCTAssertNotNil(nav.presentingViewController, "the stack is still presented")
+        nav.dismiss(animated: false)
+        await wait("the stack dismissed") { nav.presentingViewController == nil }
+        XCTAssertEqual(escaped, 1)
+    }
+
+    func testDismissedWithAPresentedTabBarControllerItHandsTheZoomBackOnce() async throws {
+        let viewer = try await viewer()
+        var closed: [MermaidViewportSnapshot?] = []
+        viewer.onClose = { closed.append($0) }
+        let tabs = UITabBarController()
+        tabs.viewControllers = [viewer]
+        tabs.modalPresentationStyle = .fullScreen
+        let base = try top()
+        base.present(tabs, animated: false)
+        await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+        viewer.mermaidView.zoom(to: 3, animated: false)
+        // Its container is dismissed, not the viewer.
+        base.dismiss(animated: true)
+        await wait("onClose") { !closed.isEmpty && tabs.presentingViewController == nil }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(closed.count, 1, "once")
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 3, accuracy: 0.001)
+    }
+
+    func testCoveredThenDismissedFromBelowItHandsTheZoomBackOnce() async throws {
+        let viewer = try await presented()
+        var closed: [MermaidViewportSnapshot?] = []
+        viewer.onClose = { closed.append($0) }
+        let base = try XCTUnwrap(viewer.presentingViewController)
+        // Covered full screen: it disappears but has not gone.
+        let cover = UIViewController()
+        cover.modalPresentationStyle = .fullScreen
+        viewer.present(cover, animated: false)
+        await wait("covered") { cover.view.window != nil && viewer.view.window == nil }
+        XCTAssertTrue(closed.isEmpty, "covered is not closed")
+        // Both dismissed from below.
+        base.dismiss(animated: true)
+        await wait("onClose") { !closed.isEmpty && viewer.presentingViewController == nil }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(closed.count, 1, "once")
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 2, accuracy: 0.001)
+    }
+
+    func testHiddenUnderAPushAndPoppedPastItHandsTheZoomBackOnce() async throws {
+        let (nav, root) = try presentedStack()
+        let viewer = try await viewer()
+        var closed: [MermaidViewportSnapshot?] = []
+        viewer.onClose = { closed.append($0) }
+        nav.pushViewController(viewer, animated: false)
+        await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+        // Another screen pushed over it: hidden, not gone.
+        nav.pushViewController(UIViewController(), animated: false)
+        await wait("hidden") { viewer.view.window == nil }
+        XCTAssertTrue(closed.isEmpty, "hidden is not closed")
+        // Popped past it, back to the root: it never shows again.
+        nav.popToRootViewController(animated: true)
+        await wait("onClose") { !closed.isEmpty && nav.topViewController === root }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(closed.count, 1, "once")
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 2, accuracy: 0.001)
+        nav.dismiss(animated: false)
+        await wait("the stack dismissed") { nav.presentingViewController == nil }
     }
 
     final class Presenter: ObservableObject {

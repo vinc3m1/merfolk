@@ -13,7 +13,7 @@ import UIKit
 /// without rendering it again. Present it full screen (it sets `modalPresentationStyle` to
 /// `.fullScreen`: a sheet's swipe down would fight the diagram's vertical pan), hand it the row's zoom
 /// with ``restoreViewport(_:)``, and take the viewer's back in ``onClose``, which runs once however
-/// it was dismissed (its close button, VoiceOver's escape, or `dismiss` from code):
+/// it went (its close button, VoiceOver's escape, `dismiss` from code, or a container of it dismissed):
 ///
 /// ```swift
 /// row.onBackgroundTap = { [weak self, weak row] event in
@@ -26,6 +26,9 @@ import UIKit
 ///     self?.present(viewer, animated: true)
 /// }
 /// ```
+///
+/// Pushed onto a navigation stack instead, its close button and VoiceOver's escape go back to the
+/// screen under it; as the root of a presented container, they dismiss the container.
 ///
 /// The bar is inside the safe area and takes the diagram's colours for the style's scheme: the bar
 /// and the space around the diagram are its `background`, the symbols (SF Symbols) its `lineColor`.
@@ -54,8 +57,12 @@ public final class MermaidViewerController: UIViewController {
         set { mermaidView.onTap = newValue }
     }
 
-    /// Called once when the viewer goes away, however it was dismissed, with its zoom
-    /// (``viewportSnapshot``): restore the row with it, or reset the row when it is nil.
+    /// Called once when the viewer goes away, however it went, with its zoom (``viewportSnapshot``):
+    /// restore the row with it, or reset the row when it is nil. It goes when it is dismissed or popped,
+    /// or a container it is in is (a navigation or tab bar controller, presented or pushed), also after
+    /// something covered it and was dismissed with it from below, and when it is taken out of a
+    /// navigation stack while another screen hides it. Covered or hidden, it has not gone. Shown again,
+    /// it calls this again when it next goes.
     public var onClose: ((MermaidViewportSnapshot?) -> Void)?
 
     /// The viewer's zoom: the scale and the diagram point at the centre. Nil at the initial fit, and
@@ -177,12 +184,44 @@ public final class MermaidViewerController: UIViewController {
         ViewerChrome.isDark(barColor) ? .lightContent : .darkContent
     }
 
+    public override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Shown, or shown again after it went: it is open until it next goes.
+        isOpen = true
+    }
+
     public override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        // Dismissed (by its button, VoiceOver's escape, or from code) or popped: hand the zoom back.
-        if isBeingDismissed || isMovingFromParent || navigationController?.isBeingDismissed == true {
-            onClose?(viewportSnapshot)
+        // Gone with itself or a container dismissed or popped (by its button, VoiceOver's escape, or from
+        // code), also after being covered and dismissed from below. Covered and still there: not gone.
+        if isLeaving { closed() }
+    }
+
+    public override func didMove(toParent parent: UIViewController?) {
+        super.didMove(toParent: parent)
+        // Taken out of its container while hidden (a pop past it, the stack replaced): it never
+        // appears again, so it never disappears again either.
+        if parent == nil && viewIfLoaded?.window == nil { closed() }
+    }
+
+    /// True while the viewer, or a container it is in, is being dismissed or taken out of its parent.
+    private var isLeaving: Bool {
+        var c: UIViewController? = self
+        while let v = c {
+            if v.isBeingDismissed || v.isMovingFromParent { return true }
+            c = v.parent
         }
+        return false
+    }
+
+    /// From its first appearance until it goes: ``onClose`` runs once each time it goes.
+    private var isOpen = false
+
+    /// The viewer went, however it went: hands the zoom back once.
+    private func closed() {
+        guard isOpen else { return }
+        isOpen = false
+        onClose?(viewportSnapshot)
     }
 
     /// VoiceOver's escape: the diagram view first returns a zoomed diagram to its fit; at its fit the
@@ -192,13 +231,24 @@ public final class MermaidViewerController: UIViewController {
         return true
     }
 
-    /// The close button: dismisses the viewer, or pops it from a navigation stack.
+    /// The close button: goes back to the screen under the viewer when it was pushed onto a navigation
+    /// stack, and dismisses it (or the container it is the root of) otherwise.
     @objc package func close() {
-        if presentingViewController != nil {
-            dismiss(animated: true)
+        if let nav = navigationController, let below = screen(below: nav) {
+            nav.popToViewController(below, animated: true)
         } else {
-            navigationController?.popViewController(animated: true)
+            presentingViewController?.dismiss(animated: true)
         }
+    }
+
+    /// The controller under the viewer in `nav`'s stack, or nil when the viewer is its root. UIKit gives
+    /// a controller pushed inside a presented stack a presenting controller too, so that is no test.
+    private func screen(below nav: UINavigationController) -> UIViewController? {
+        var entry: UIViewController = self
+        while let p = entry.parent, p !== nav { entry = p }
+        let stack = nav.viewControllers
+        guard let i = stack.firstIndex(where: { $0 === entry }), i > 0 else { return nil }
+        return stack[i - 1]
     }
 
     /// The copy-source button.

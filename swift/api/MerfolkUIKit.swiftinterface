@@ -267,7 +267,9 @@ extension MerfolkCore::MermaidViewportSnapshot {
   @_Concurrency::MainActor @objc override final public var preferredStatusBarStyle: UIKit::UIStatusBarStyle {
     @objc get
   }
+  @_Concurrency::MainActor @objc override final public func viewWillAppear(_ animated: Swift::Bool)
   @_Concurrency::MainActor @objc override final public func viewDidDisappear(_ animated: Swift::Bool)
+  @_Concurrency::MainActor @objc override final public func didMove(toParent parent: UIKit::UIViewController?)
   @_Concurrency::MainActor @objc override final public func accessibilityPerformEscape() -> Swift::Bool
   @objc deinit
 }

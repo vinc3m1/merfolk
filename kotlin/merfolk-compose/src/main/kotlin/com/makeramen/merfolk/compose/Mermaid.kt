@@ -181,7 +181,7 @@ public fun Mermaid(
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
         // New content starts a fresh zoom and pan, as `MermaidView.setSource` does.
-        SideEffect { viewportState.onSource(source, contentId) }
+        SideEffect { viewportState.onContent(ContentKey.Source(source, contentId)) }
         MermaidContent(state, Modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
     }
 }
@@ -216,7 +216,7 @@ public fun Mermaid(
 ) {
     // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
     val diagram = state.diagram
-    SideEffect { if (diagram != null) viewportState.onDiagram(diagram) }
+    SideEffect { if (diagram != null) viewportState.onContent(ContentKey.Given(diagram)) }
     MermaidContent(state, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
 }
 
@@ -294,21 +294,6 @@ private class MermaidHolder(
     override fun contentChanged() {}
 }
 
-/** Numbers the contents a composable has shown: a new number for new content ([MermaidRenderLoop.isNewContent]). */
-private class ContentLineage {
-    private var source: String? = null
-    private var id: Any? = null
-    private var generation = 0
-
-    fun of(source: String, id: Any?): Int {
-        val last = this.source
-        if (last != null && MermaidRenderLoop.isNewContent(last, this.id, source, id)) generation++
-        this.source = source
-        this.id = id
-        return generation
-    }
-}
-
 /**
  * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram of
  * the same content). A diagram already in the caches is ready on the first frame. Pass the whole text
@@ -331,7 +316,8 @@ public fun rememberMermaidState(
     val scope = rememberCoroutineScope()
     val lineage = remember { ContentLineage() }
     // New content is a new holder, made on this frame: nothing of the old one is returned.
-    val generation = lineage.of(source, contentId)
+    lineage.show(ContentKey.Source(source, contentId))
+    val generation = lineage.generation
     val holder = remember(generation) {
         MermaidHolder(measurer, style, target).also {
             // On this frame, with nothing launched: a source seen before comes from the caches.

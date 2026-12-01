@@ -418,7 +418,9 @@ that does not start with the previous source (a recycled list row, a different c
 text that only grows does not, and with an id neither does an edit in the middle. A given diagram
 (`MermaidView.setDiagram`, Compose's `Mermaid(state)`) is new content when it is another diagram
 object or, on the View, has a new content id; with `Mermaid(state)`, the diagrams one source's stream
-gives as it grows (`rememberMermaidState`) are one content. A failed render that keeps the last good
+gives as it grows (`rememberMermaidState`) are one content. A given diagram after a source, and a
+source after a given diagram, are new content on every view, also for a Compose or SwiftUI state
+handed from one to the other. A failed render that keeps the last good
 diagram keeps the transform too.
 
 ### Zoom from code

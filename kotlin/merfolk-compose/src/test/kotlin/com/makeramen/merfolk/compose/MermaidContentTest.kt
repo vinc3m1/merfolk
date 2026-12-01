@@ -222,6 +222,39 @@ class MermaidContentTest {
     }
 
     /**
+     * One rule for new content, the render loop's, for the viewport state as for the view: a state
+     * that showed a source and then shows a given diagram (its own, even) starts at the initial fit, as
+     * `MermaidView.setDiagram` after `setSource` does. It kept the source's zoom, since the state
+     * tracked the sources and the given diagrams it saw apart.
+     */
+    @Test
+    fun aGivenDiagramAfterASourceIsNewContentForTheViewportState() {
+        val wide = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
+        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), wide, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
+        val viewport = MermaidViewportState()
+        var given by mutableStateOf<MermaidDiagram?>(null)
+        val states = ArrayList<MermaidState>()
+        compose.setContent {
+            val g = given
+            if (g == null) {
+                Mermaid(wide, Modifier.fillMaxWidth(), options = MermaidOptions(MermaidAdaptation.AS_AUTHORED), viewportState = viewport, onStateChange = { states.add(it) })
+            } else {
+                Mermaid(MermaidState.Ready(g), Modifier.fillMaxWidth(), viewportState = viewport)
+            }
+        }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        val ready = (states.last() as MermaidState.Ready).diagram
+        compose.waitForIdle()
+        compose.runOnIdle { viewport.zoomTo(2.0) }
+        compose.waitForIdle()
+        assertTrue(viewport.isTransformed)
+        compose.runOnIdle { given = ready }
+        compose.waitForIdle()
+        assertFalse("other content: the initial fit", viewport.isTransformed)
+    }
+
+    /**
      * A good diagram that turns into an error, the same diagram kept behind it: the diagram stays
      * composed, so a zoom animation in flight runs to its end (it stopped where it was, with the
      * content disposed and composed again).

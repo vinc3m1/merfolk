@@ -15,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.makeramen.merfolk.android.DiagramViewport
-import com.makeramen.merfolk.android.MermaidRenderLoop
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidViewportSnapshot
 import com.makeramen.merfolk.core.MermaidZoom
@@ -186,13 +185,12 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      * puts it back, as the initial fit is put back before the first gesture.
      */
     private var restoredTo: MermaidViewportSnapshot? = null
-    private var lastSource: String? = null
-    private var lastContentId: Any? = null
-    private var lastDiagram: MermaidDiagram? = null
+
+    /** The contents this state has shown, by the one rule for new content ([ContentKey]). */
+    private val lineage = ContentLineage()
 
     /** Counts the contents shown: a new number for each new content, so a touch down on the last can tell. */
-    internal var content: Int = 0
-        private set
+    internal val content: Int get() = lineage.generation
 
     /**
      * Brings the transform up to date with [diagram], the size and the options. Called from measure
@@ -221,33 +219,12 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     }
 
     /**
-     * Mermaid(source) saw [source] with [contentId]: new content ([MermaidRenderLoop.isNewContent]: a
-     * new id, or with none a source that does not continue the last) resets the transform.
+     * A `Mermaid()` shows [key]'s content: new content ([ContentKey.continues]: for a source a new id,
+     * or with none a source that does not continue the last; for a given diagram another one, unless
+     * both come from one source's stream) resets the transform.
      */
-    internal fun onSource(source: String, contentId: Any?) {
-        val last = lastSource
-        val lastId = lastContentId
-        lastSource = source
-        lastContentId = contentId
-        if (last != null && MermaidRenderLoop.isNewContent(last, lastId, source, contentId)) {
-            content++
-            resetZoom()
-        }
-    }
-
-    /**
-     * Mermaid(state) shows [diagram]: one from other content resets the transform. That is another
-     * diagram object, unless both come from the same source's stream (as a streamed reply grows); a
-     * headless render's diagrams have no stream, so each is its own content.
-     */
-    internal fun onDiagram(diagram: MermaidDiagram) {
-        val last = lastDiagram
-        lastDiagram = diagram
-        if (last == null || last === diagram) return
-        if (diagram.lineage == 0L || diagram.lineage != last.lineage) {
-            content++
-            resetZoom()
-        }
+    internal fun onContent(key: ContentKey) {
+        if (lineage.show(key)) resetZoom()
     }
 
     /**

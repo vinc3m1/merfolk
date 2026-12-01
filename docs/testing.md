@@ -54,6 +54,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T01:53-08:00 (a growing stream keeps a Compose tap waiting for the double-tap timeout and a long press held down, and new content ends both: merfolk-compose's `GestureContentTest`)
 - **Revised**: 2026-12-01T02:10-08:00 (a Compose diagram kept behind an error stays composed, a zoom animation running on to its end: `MermaidContentTest`)
 - **Revised**: 2026-12-01T02:20-08:00 (the viewers' layout as authored and the iOS viewer's ways out, from the second pass over implicit state machines: a new font, and on iOS a new text size, lays the source out again with the last layout kept on screen and in share, a failure shows the given diagram, and the iOS render stops when the viewer goes, in each platform's viewer tests; four new hosted tests in `MerfolkDemoTests` for the UIKit viewer pushed inside a presented stack, in a presented tab bar controller, covered and dismissed from below, and popped past while hidden)
+- **Revised**: 2026-12-01T02:25-08:00 (one rule for new content in Compose, the render loop's: a viewport state that showed a source and then a given diagram starts at the fit, `MermaidContentTest`)
 
 ## Overview
 

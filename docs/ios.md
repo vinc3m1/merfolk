@@ -122,6 +122,8 @@ struct ZoomableDiagram: View {
 
 A zoom or a restore asked before the diagram is on screen waits for it. One asked while the view is still being sized (a list row shows its diagram at the placeholder's height, then takes its own) is applied again at each new size until the first gesture, a zoom from the initial fit there, so it ends where the same call asked at the final size would: there is no need to wait for the row's height before zooming. The same holds for `MermaidUIView`.
 
+A zoom or a restore asked in the same action as a new source (`source = b` and `viewport.restore(saved[b])`) is for the new diagram, as `setSource` and then `restoreViewport` are on `MermaidUIView`: in a `VStack`, in a `List` row whose view the list reuses, and in a view made again for the new source (`.id(source)`), whose old view then reports nothing more. Each call brings an update of the view, and one that update has seen stays with the content it was asked on, as does one asked while the view is out of a window, where SwiftUI updates it only once it is back.
+
 A diagram you already have (a row's, in a full-screen viewer; one from `MermaidDiagram.render`) is shown with no render by `MermaidView(diagram:contentID:viewport:)`: ready on its first frame, with no placeholder, drawn as it was laid out (the style's colours and background apply; its font, size, the proposed width and the adaptation do not, so give it the style it was rendered with) and from its own CoreText lines, so it draws exactly what the row drew. The row's zoom goes with it through a snapshot, and comes back when the viewer closes: `MermaidViewer` does both ("Full screen", below).
 
 ## UIKit

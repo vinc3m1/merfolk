@@ -60,8 +60,10 @@ enum Gate {
         guard let bundle = bundle() else { return 1 }
         let inputs = self.inputs(bundle)
         let timedInputs = inputs.filter { $0.timed }
-        let (times, calibration) = time(timedInputs, rounds: rounds, warmups: warmups)
+        // The calibration workload's CPU time of every run, for the coverage check: the wall-time
+        // check's runs, then the coverage check's own, before, between and after its inputs.
         var calibrations: [UInt64] = []
+        let (times, calibration) = time(timedInputs, rounds: rounds, warmups: warmups, &calibrations)
         let stages = Coverage.measure(inputs, timed: !update, &calibrations)
         let rows = workRows(inputs, stages)
         let workFile = baselineDir.appendingPathComponent("work-units.tsv")
@@ -162,16 +164,19 @@ enum Gate {
 
     /// The fastest round per input, in microseconds (parse + scene + adaptive scene), and the fastest
     /// calibration run: three runs before each round, so a machine that slows down part way through
-    /// slows both.
-    static func time(_ inputs: [Input], rounds: Int, warmups: Int) -> ([Double], Double) {
+    /// slows both. Each timed calibration run's CPU time goes into `cpuCalibrations`.
+    static func time(_ inputs: [Input], rounds: Int, warmups: Int, _ cpuCalibrations: inout [UInt64]) -> ([Double], Double) {
         var best = [UInt64](repeating: .max, count: inputs.count)
         var bestCalibration = UInt64.max
         for round in -warmups..<rounds {
             for _ in 0..<3 {
+                let c0 = Coverage.cpuNow()
                 let t0 = now()
                 sink &+= calibrationWork()
                 let t = now() - t0
+                let c = Coverage.cpuNow() &- c0
                 if round >= 0 && t < bestCalibration { bestCalibration = t }
+                if round >= 0 { cpuCalibrations.append(c) }
             }
             for (i, c) in inputs.enumerated() {
                 let t0 = now()

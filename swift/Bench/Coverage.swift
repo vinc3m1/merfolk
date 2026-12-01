@@ -12,23 +12,44 @@
 //
 //  - time per unit: a stage of at least minStageMs must spend at most k times the corpus's median
 //    time per unit (the median over the stages of the conformance corpus, less its fuzz regressions,
-//    of at least medianStageMs: long enough that a stage's fixed cost is not its time, short enough
-//    that there are hundreds of them);
+//    that charge at least medianUnits: enough that a stage's fixed cost is not its time, few enough
+//    that there are hundreds of them; chosen by their units, so they are the same stages in every run
+//    and both languages, not by their time, which noise moves across the line);
 //  - stretch: no render stage may go longer than gMs without a check.
 //
-// Times are thread CPU time (load moves it little; a busy runner's wall time is several times it),
-// and the absolute ones (minStageMs, gMs) are on the reference machine: divided by the calibration
-// workload's CPU time here and multiplied by its time there (calibrationRefNs), so a machine's speed
-// cancels out. The per-unit check is a ratio of two times made here, so it needs no calibration. An
-// input whose work is known not to be charged or checked yet (tools/perf/coverage-exceptions.tsv, with
-// its numbers and why) is reported, not failed.
+// How it measures, so that noise does not fail it (CPU time can only be made longer by noise: another
+// process, a cold cache, a compilation, a collection; so the least of several runs is the honest
+// estimate, and work the budget does not see stays long in every run):
+//
+//  - a warm-up pass first, one untimed run of every input (the audit's too), so every code path is
+//    compiled and its data in the caches before it is timed; instrumented and plain runs alternate, so
+//    the JIT has seen both before it compiles (a kind of run it has not seen would throw away compiled
+//    code, and the run after it would go on interpreted for a while: a long stretch that is not the
+//    core's);
+//  - then `pairs` pairs of runs of each input (one for a heavy one), each an instrumented run (a clock
+//    read at every check, for the stretches) and a plain run (the same Control and measurer, no clock
+//    read): a stage's CPU time is the least of all its runs;
+//  - a stage's longest stretch is the least, over its instrumented runs, of each run's longest;
+//  - an input with a stage over `confirmShare` of k or gMs is measured again, up to `confirmPairs` more
+//    pairs (`confirmPairsHeavy` for a heavy one), until none is;
+//  - what a stage returns (the model, the scene) is freed after its time is taken: keeping or freeing
+//    it is the host's work (a view keeps the scene it draws; on the JVM a collector frees it on its own
+//    threads), not the render's;
+//  - times are thread CPU time (load moves it little; a busy runner's wall time is several times it),
+//    and the absolute ones (minStageMs, gMs) are on the reference machine: divided by the calibration
+//    workload's least CPU time here (over runs before, between and after the inputs, and the wall-time
+//    check's) and multiplied by its least there (calibrationRefNs), so a machine's speed cancels out.
+//    The per-unit check is a ratio of two times made here, so it needs no calibration.
+//
+// An input whose work is known not to be charged or checked yet (tools/perf/coverage-exceptions.tsv,
+// with its numbers and why) is reported, not failed; one listed whose stages are all under two thirds
+// of k and gMs is named, so the list can shrink.
 //
 // K and G come from the data (docs/testing.md, "Performance gate"): over every input, the stages that
-// charge their work spend at most 27 times the corpus's median per unit (15 to 27, both languages,
-// every run), and those that do not at least 60 (a kanban ticket's parse, near 1 ms) and mostly
-// hundreds to thousands; k = 50 sits in that gap, about twice the highest charged stage. Stretches without a check run on from 2 ms to 20 ms in Swift at the limits
-// with no gap between them, so gMs = 10 (about 0.25 s on an A53-class phone, 40 ms on an iPhone 8),
-// and every input over two thirds of k or gMs here is listed, so noise alone does not fail the gate.
+// charge their work spend at most 15 to 27 times the corpus's median per unit, and those that do not
+// at least 60 (a kanban ticket's parse, near 1 ms) and mostly hundreds to thousands; k = 50 sits in
+// that gap, about twice the highest charged stage. gMs = 10 is about 0.25 s on an A53-class phone and
+// 40 ms on an iPhone 8; the longest stretch of an input not listed is at most half of it in every run.
 
 #if os(macOS) || os(Linux)
 import Foundation
@@ -41,13 +62,25 @@ enum Coverage {
     static let gMs = 10.0
     /// Only stages at least this long (reference milliseconds) are held to `k`: below it a stage's fixed cost is its time.
     static let minStageMs = 1.0
-    /// The corpus's median time per unit is over its stages at least this long (reference milliseconds).
-    static let medianStageMs = 0.1
-    /// The calibration workload's (`Gate.calibrationWork`) CPU time on the reference machine, an M5 Pro
-    /// (a release build), in nanoseconds: the gate's own measure there on 2026-12-01, at a load average of 40.
-    static let calibrationRefNs = 2_560_000.0
-    /// An input whose stages took longer than this (CPU nanoseconds here) in its first run is timed once more, not three times.
+    /// The corpus's median time per unit is over its stages that charge at least this many units (721 of them on 2026-12-01).
+    static let medianUnits = 256
+    /// The calibration workload's (`Gate.calibrationWork`) least CPU time on the reference machine, an M5
+    /// Pro (a release build), in nanoseconds: the median of the gate's own measure there in five runs on
+    /// 2026-12-01, at a load average of 4 to 10 (1,950 to 2,063 us).
+    static let calibrationRefNs = 2_050_000.0
+    /// Pairs of runs (one instrumented, one plain) of each input after the warm-up; a heavy input gets one.
+    static let pairs = 2
+    /// An input whose first measured run took longer than this (CPU nanoseconds here) is heavy.
     static let heavyNs: UInt64 = 100_000_000
+    /// A stage over this share of k or gMs after its runs is measured again.
+    static let confirmShare = 0.5
+    /// At most this many more pairs of runs to confirm a stage over `confirmShare` of k or gMs; of a heavy input, `confirmPairsHeavy`.
+    static let confirmPairs = 4
+    static let confirmPairsHeavy = 2
+    /// A calibration run between every this many inputs.
+    static let calibrateEvery = 250
+    /// A listed input whose stages are all under this share of k and gMs is named as one to take off the list.
+    static let listedShare = 2.0 / 3.0
     static let language = "swift"
 
     static func cpuNow() -> UInt64 { Budget.cpuNow() }
@@ -78,20 +111,25 @@ enum Coverage {
         var ran = false
     }
 
-    /// Records the CPU time at each check of one stage, keeping only the longest stretch.
+    /// Records the CPU time at each check of one stage, keeping only the longest stretch; `recording` false for a plain run.
     final class Stretch: @unchecked Sendable {
         // @unchecked: one render's, used on one thread.
+        let recording: Bool
         var checks = 0
         var last: UInt64 = 0
         var longest: UInt64 = 0
 
+        init(_ recording: Bool) { self.recording = recording }
+
         func start() {
+            if !recording { return }
             checks = 0
             last = cpuNow()
             longest = 0
         }
 
         func check() {
+            if !recording { return }
             let t = cpuNow()
             if t &- last > longest { longest = t &- last }
             last = t
@@ -99,6 +137,7 @@ enum Coverage {
         }
 
         func end() {
+            if !recording { return }
             let t = cpuNow()
             if t &- last > longest { longest = t &- last }
         }
@@ -109,7 +148,8 @@ enum Coverage {
     static let phone = Viewport(WidthClass.of(390))
 
     /// One run of `c`'s stages. `instrumented`: each stage's Control records its checks and the measurer
-    /// counts its text, into `out`; otherwise a plain Control and the test measurer, and only CPU time.
+    /// counts its text, into `out`; otherwise only CPU time. Both kinds of run use the same Control (with
+    /// a check) and the same measurer, so they run the same code; a plain run reads no clock at a check.
     static func run(_ c: Gate.Input, _ out: [Stage], instrumented: Bool) {
         switch c.kind {
         case .render: render(c, out, instrumented: instrumented)
@@ -147,27 +187,30 @@ enum Coverage {
     }
 
     static func render(_ c: Gate.Input, _ out: [Stage], instrumented: Bool) {
-        let stretch = Stretch()
+        let stretch = Stretch(instrumented)
         let counting = Budget.Counting()
-        let plain = TestTextMeasurer()
 
         func control() -> Control {
-            instrumented ? Control(workBudget: Budget.viewBudget) { stretch.check(); return false } : Control(workBudget: Budget.viewBudget)
+            Control(workBudget: Budget.viewBudget) {
+                stretch.check()
+                return false
+            }
         }
 
-        func around(_ stage: Stage, _ control: Control, _ body: () -> Void) {
+        // Returns what `body` returns, so the caller frees it after the stage's time is taken.
+        func around<T>(_ stage: Stage, _ control: Control, _ body: () -> T) -> T {
             counting.requests = 0
             counting.units = 0
-            if instrumented { stretch.start() }
+            stretch.start()
             let c0 = cpuNow()
-            body()
+            let result = body()
             let c1 = cpuNow()
+            stretch.end()
             stage.ran = true
-            // The instrumented runs' time counts too (reading the clock at each check costs a little),
-            // so one slow run is not taken for uncharged work.
+            // Both kinds of run count (reading the clock at each check costs a little), so one slow
+            // run is not taken for uncharged work.
             if c1 &- c0 < stage.cpu { stage.cpu = c1 &- c0 }
             if instrumented {
-                stretch.end()
                 stage.units = control.workUsed
                 stage.checks = stretch.checks
                 stage.requests = counting.requests
@@ -175,57 +218,123 @@ enum Coverage {
                 stage.stopped = control.stopReason != nil
                 if stretch.longest < stage.gap { stage.gap = stretch.longest }
             }
+            return result
         }
-        let measurer: any TextMeasurer = instrumented ? counting : plain
         let parseControl = control()
-        var model: DiagramModel?
-        around(out[0], parseControl) { model = merfolk.parse(c.source, control: parseControl).model }
-        guard let m = model else { return }
+        let parsed = around(out[0], parseControl) { merfolk.parse(c.source, control: parseControl) }
+        guard let m = parsed.model else { return }
         let sceneControl = control()
-        around(out[1], sceneControl) { sink &+= merfolk.scene(m, measurer, control: sceneControl).scene?.ops.count ?? 0 }
+        let scene = around(out[1], sceneControl) { merfolk.scene(m, counting, control: sceneControl) }
+        sink &+= scene.scene?.ops.count ?? 0
         let adaptiveControl = control()
-        around(out[2], adaptiveControl) {
-            sink &+= merfolk.scene(m, measurer, control: adaptiveControl, viewport: phone, policy: .adaptive).scene?.ops.count ?? 0
+        let adaptive = around(out[2], adaptiveControl) {
+            merfolk.scene(m, counting, control: adaptiveControl, viewport: phone, policy: .adaptive)
         }
+        sink &+= adaptive.scene?.ops.count ?? 0
     }
 
-    /// Each input's stages: units and checks (one instrumented run), and, with `timed`, CPU time and stretches.
+    /// What the last `measure` did, for the report: how long each part took and how many inputs it measured again.
+    nonisolated(unsafe) static var phases = ""
+
+    /// Each input's stages: units and checks (one instrumented run), and, with `timed`, CPU time and
+    /// stretches (the warm-up, the pairs of runs and the confirmations above). `calibrations` gets the
+    /// calibration workload's CPU time of each of its runs.
     static func measure(_ inputs: [Gate.Input], timed: Bool, _ calibrations: inout [UInt64]) -> [[Stage]] {
         var result: [[Stage]] = []
         result.reserveCapacity(inputs.count)
+        var heavy = [Bool](repeating: false, count: inputs.count)
+        let t0 = now()
         if timed {
-            // One untimed pass first, as the Kotlin gate does for its JIT; the audit's inputs, which
-            // take up to seconds, warm themselves.
-            for c in inputs where c.family != "audit" { run(c, [Stage(), Stage(), Stage()], instrumented: false) }
+            for (i, c) in inputs.enumerated() { run(c, [Stage(), Stage(), Stage()], instrumented: i % 2 == 0) }
         }
+        let t1 = now()
         for (i, c) in inputs.enumerated() {
-            if timed && i % 250 == 0 { calibrations.append(calibration()) }
+            if timed && i % calibrateEvery == 0 { calibrate(&calibrations) }
             let stages = [Stage(), Stage(), Stage()]
             let c0 = cpuNow()
             run(c, stages, instrumented: true)
-            let first = cpuNow() &- c0
+            heavy[i] = cpuNow() &- c0 > heavyNs
             if timed {
-                // A second instrumented run, warm (the first may be the input's first), for the stretches.
-                run(c, stages, instrumented: true)
-                for _ in 0..<(first > heavyNs ? 1 : 3) { run(c, stages, instrumented: false) }
+                run(c, stages, instrumented: false)
+                if !heavy[i] {
+                    for _ in 1..<pairs {
+                        run(c, stages, instrumented: true)
+                        run(c, stages, instrumented: false)
+                    }
+                }
             }
             result.append(stages)
-            if timed && i % 1000 == 0 { FileHandle.standardError.write(Data("perf gate (swift): coverage \(i + 1) / \(inputs.count)\n".utf8)) }
+            if timed && i % 1000 == 0 { FileHandle.standardError.write(Data("perf gate (\(language)): coverage \(i + 1) / \(inputs.count)\n".utf8)) }
         }
-        if timed { calibrations.append(calibration()) }
+        if !timed { return result }
+        calibrate(&calibrations)
+        let t2 = now()
+        let confirmed = confirm(inputs, result, heavy, calibrations)
+        calibrate(&calibrations)
+        let t3 = now()
+        phases = "warm-up " + fmt("%.1f", Double(t1 - t0) / 1e9) + " s, \(pairs) pairs of runs " + fmt("%.1f", Double(t2 - t1) / 1e9)
+            + " s (\(heavy.filter { $0 }.count) heavy inputs: one), \(confirmed) inputs measured again " + fmt("%.1f", Double(t3 - t2) / 1e9) + " s"
         return result
     }
 
-    /// The calibration workload's best CPU time of three runs, in nanoseconds.
-    static func calibration() -> UInt64 {
-        var best = UInt64.max
+    /// Measures again, a pair of runs at a time, each input with a stage over `confirmShare` of k or gMs,
+    /// until none is or `confirmPairs` more pairs ran. Returns how many inputs it measured again.
+    static func confirm(_ inputs: [Gate.Input], _ stages: [[Stage]], _ heavy: [Bool], _ calibrations: [UInt64]) -> Int {
+        let b = basis(inputs, stages, calibrations)
+        var count = 0
+        for (i, c) in inputs.enumerated() {
+            if !over(b, c, stages[i], confirmShare) { continue }
+            count += 1
+            var left = heavy[i] ? confirmPairsHeavy : confirmPairs
+            while left > 0 && over(b, c, stages[i], confirmShare) {
+                run(c, stages[i], instrumented: true)
+                run(c, stages[i], instrumented: false)
+                left -= 1
+            }
+        }
+        return count
+    }
+
+    /// Three runs of the calibration workload, each one's CPU time into `calibrations`.
+    static func calibrate(_ calibrations: inout [UInt64]) {
         for _ in 0..<3 {
             let c0 = cpuNow()
             sink &+= Gate.calibrationWork()
-            let t = cpuNow() &- c0
-            if t < best { best = t }
+            calibrations.append(cpuNow() &- c0)
         }
-        return best
+    }
+
+    /// What the check compares with: the calibration (its least run), the factor to the reference machine, and the corpus's median time per unit.
+    struct Basis {
+        let calibration: Double
+        let toRef: Double
+        let minStage: Double
+        let median: Double
+        let medianStages: Int
+    }
+
+    static func basis(_ inputs: [Gate.Input], _ stages: [[Stage]], _ calibrations: [UInt64]) -> Basis {
+        let calibration = Double(calibrations.min() ?? 1)
+        let toRef = calibrationRefNs / calibration
+        var perUnit: [Double] = []
+        for (i, c) in inputs.enumerated() where legitimate(c) {
+            for s in stages[i] where s.ran && s.units >= medianUnits { perUnit.append(Double(s.cpu) / Double(s.units)) }
+        }
+        perUnit.sort()
+        let median = perUnit.isEmpty ? 1.0 : perUnit[perUnit.count / 2]
+        return Basis(calibration: calibration, toRef: toRef, minStage: minStageMs * 1e6 / toRef, median: median, medianStages: perUnit.count)
+    }
+
+    /// `s`'s time per unit as a multiple of the corpus's median (infinity for a stage that charged nothing).
+    static func ratio(_ b: Basis, _ s: Stage) -> Double { s.units > 0 ? Double(s.cpu) / Double(s.units) / b.median : Double.infinity }
+
+    /// Whether a stage of `c` is over `share` of k (a stage held to it) or of gMs (a render's stretch).
+    static func over(_ b: Basis, _ c: Gate.Input, _ stages: [Stage], _ share: Double) -> Bool {
+        for s in stages where s.ran {
+            if Double(s.cpu) >= b.minStage && ratio(b, s) > share * k { return true }
+            if c.kind == .render && Double(s.gap) * b.toRef / 1e6 > share * gMs { return true }
+        }
+        return false
     }
 
     /// The inputs tools/perf/coverage-exceptions.tsv lists (its first column).
@@ -246,16 +355,7 @@ enum Coverage {
         _ inputs: [Gate.Input], _ stages: [[Stage]], _ calibrations: [UInt64], _ exceptions: Set<String>,
         _ failures: inout [String], _ notes: inout [String], out: URL?
     ) {
-        let calibration = Double(calibrations.sorted()[calibrations.count / 2])
-        let toRef = calibrationRefNs / calibration
-        let minStage = minStageMs * 1e6 / toRef
-        let medianStage = medianStageMs * 1e6 / toRef
-        var perUnit: [Double] = []
-        for (i, c) in inputs.enumerated() where legitimate(c) {
-            for s in stages[i] where s.ran && s.units > 0 && Double(s.cpu) >= medianStage { perUnit.append(Double(s.cpu) / Double(s.units)) }
-        }
-        perUnit.sort()
-        let median = perUnit.isEmpty ? 1.0 : perUnit[perUnit.count / 2]
+        let b = basis(inputs, stages, calibrations)
         var known = 0
         var ratios: [(Double, String, String)] = []
         var gaps: [(Double, String, String)] = []
@@ -273,23 +373,23 @@ enum Coverage {
             for (j, name) in c.kind.stages.enumerated() {
                 let s = stages[i][j]
                 if !s.ran { continue }
-                let ms = Double(s.cpu) * toRef / 1e6
-                let ratio = s.units > 0 ? Double(s.cpu) / Double(s.units) / median : Double.infinity
-                let gapMs = Double(s.gap) * toRef / 1e6
+                let ms = Double(s.cpu) * b.toRef / 1e6
+                let ratio = ratio(b, s)
+                let gapMs = Double(s.gap) * b.toRef / 1e6
                 let render = c.kind == .render
                 rows += "\(c.key)\t\(name)\t\(s.units)\t\(s.checks)\t\(s.cpu)\t\(render ? s.gap : 0)\t" + fmt("%.3f", ms) + "\t"
-                    + fmt("%.2f", Double(s.cpu) >= minStage ? ratio : 0) + "\t" + fmt("%.3f", render ? gapMs : 0) + "\n"
-                if Double(s.cpu) >= minStage {
+                    + fmt("%.2f", Double(s.cpu) >= b.minStage ? ratio : 0) + "\t" + fmt("%.3f", render ? gapMs : 0) + "\n"
+                if Double(s.cpu) >= b.minStage {
                     held += 1
-                    ratios.append((ratio, c.key, name))
+                    if !exceptions.contains(c.key) { ratios.append((ratio, c.key, name)) }
                     if ratio > k {
                         let message = "\(c.key) \(name): " + fmt("%.1f", ms) + " ms for \(s.units) units, " + fmt("%.0f", Double(s.cpu) / Double(max(1, s.units)))
-                            + " ns a unit here, " + fmt("%.0f", ratio) + "x the corpus median of " + fmt("%.0f", median) + " ns (limit " + fmt("%.0f", k) + "x)"
+                            + " ns a unit here, " + fmt("%.0f", ratio) + "x the corpus median of " + fmt("%.0f", b.median) + " ns (limit " + fmt("%.0f", k) + "x)"
                         report(c.key, "per-unit", message)
                     }
                 }
                 if render {
-                    gaps.append((gapMs, c.key, name))
+                    if !exceptions.contains(c.key) { gaps.append((gapMs, c.key, name)) }
                     if gapMs > gMs {
                         let message = "\(c.key) \(name): " + fmt("%.1f", gapMs) + " ms without a check (limit " + fmt("%.0f", gMs) + " ms), "
                             + "\(s.checks) checks in " + fmt("%.1f", ms) + " ms for \(s.units) units"
@@ -298,21 +398,31 @@ enum Coverage {
                 }
             }
         }
-        let keys = Set(inputs.map { $0.key })
-        for e in exceptions.sorted(by: { $0.utf16.lexicographicallyPrecedes($1.utf16) }) where !keys.contains(e) {
-            failures.append("coverage: coverage-exceptions.tsv lists \(e), which is not an input of the gate")
+        var keys: [String: Int] = [:]
+        for (i, c) in inputs.enumerated() { keys[c.key] = i }
+        for e in exceptions.sorted(by: { $0.utf16.lexicographicallyPrecedes($1.utf16) }) {
+            if let i = keys[e] {
+                if !over(b, inputs[i], stages[i], listedShare) {
+                    notes.append("coverage: listed, but every stage is under two thirds of k and gMs here: \(e) (take it off coverage-exceptions.tsv once both languages agree)")
+                }
+            } else {
+                failures.append("coverage: coverage-exceptions.tsv lists \(e), which is not an input of the gate")
+            }
         }
         ratios.sort { $0.0 > $1.0 }
         gaps.sort { $0.0 > $1.0 }
-        print("perf gate (\(language)): coverage: calibration " + fmt("%.0f", calibration / 1000) + " us CPU (reference " + fmt("%.0f", calibrationRefNs / 1000) + " us); "
-            + "corpus median " + fmt("%.0f", median) + " ns a unit over \(perUnit.count) stages of " + fmt("%.1f", medianStageMs) + " ms or more; \(held) stages of "
+        let spread = calibrations.sorted()
+        print("perf gate (\(language)): coverage: calibration " + fmt("%.0f", b.calibration / 1000) + " us CPU, the least of \(spread.count) runs (median "
+            + fmt("%.0f", Double(spread[spread.count / 2]) / 1000) + "; reference " + fmt("%.0f", calibrationRefNs / 1000) + " us); "
+            + "corpus median " + fmt("%.0f", b.median) + " ns a unit over its \(b.medianStages) stages of \(medianUnits) units or more; \(held) stages of "
             + fmt("%.0f", minStageMs) + " ms or more held to " + fmt("%.0f", k) + "x; \(known) stage checks over k or gMs on the \(exceptions.count) inputs coverage-exceptions.tsv lists")
-        print("perf gate (\(language)): coverage: highest time per unit: " + ratios.prefix(8).map { "\($0.1) \($0.2) " + fmt("%.1f", $0.0) + "x" }.joined(separator: "; "))
-        print("perf gate (\(language)): coverage: longest stretches without a check (reference ms): " + gaps.prefix(8).map { "\($0.1) \($0.2) " + fmt("%.2f", $0.0) }.joined(separator: "; "))
+        if !phases.isEmpty { print("perf gate (\(language)): coverage: \(phases)") }
+        print("perf gate (\(language)): coverage: highest time per unit, inputs not listed: " + ratios.prefix(8).map { "\($0.1) \($0.2) " + fmt("%.1f", $0.0) + "x" }.joined(separator: "; "))
+        print("perf gate (\(language)): coverage: longest stretches without a check, inputs not listed (reference ms): " + gaps.prefix(8).map { "\($0.1) \($0.2) " + fmt("%.2f", $0.0) }.joined(separator: "; "))
         if let out {
             try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-            let text = "# budget coverage, \(language): calibration " + fmt("%.0f", calibration) + " ns (reference " + fmt("%.0f", calibrationRefNs) + "), corpus median "
-                + fmt("%.1f", median) + " ns a unit\ninput\tstage\tunits\tchecks\tcpu_ns\tgap_ns\tref_ms\tratio\tgap_ref_ms\n" + rows
+            let text = "# budget coverage, \(language): calibration " + fmt("%.0f", b.calibration) + " ns (reference " + fmt("%.0f", calibrationRefNs) + "), corpus median "
+                + fmt("%.1f", b.median) + " ns a unit\ninput\tstage\tunits\tchecks\tcpu_ns\tgap_ns\tref_ms\tratio\tgap_ref_ms\n" + rows
             try? text.write(to: out.appendingPathComponent("coverage-\(language).tsv"), atomically: true, encoding: .utf8)
         }
     }

@@ -78,8 +78,10 @@ internal object Gate {
     fun run(fixturesDir: File, baselineDir: File, update: Boolean, rounds: Int, warmups: Int): Int {
         val cases = cases(bundle(fixturesDir))
         val timedCases = cases.filter { it.timed }
-        val (times, calibration) = time(timedCases, rounds, warmups)
+        // The calibration workload's CPU time of every run, for the coverage check: the wall-time
+        // check's runs, then the coverage check's own, before, between and after its inputs.
         val calibrations = ArrayList<Long>()
+        val (times, calibration) = time(timedCases, rounds, warmups, calibrations)
         val stages = Coverage.measure(cases, !update, calibrations)
         val rows = workRows(cases, stages)
         val workFile = baselineDir.resolve("work-units.tsv")
@@ -167,17 +169,20 @@ internal object Gate {
     /**
      * The fastest round per input, in microseconds (parse + scene + adaptive scene), and the fastest
      * calibration run: three runs before each round, so a machine that slows down part way through
-     * slows both.
+     * slows both. Each timed calibration run's CPU time goes into [cpuCalibrations].
      */
-    private fun time(cases: List<Case>, rounds: Int, warmups: Int): Pair<DoubleArray, Double> {
+    private fun time(cases: List<Case>, rounds: Int, warmups: Int, cpuCalibrations: MutableList<Long>): Pair<DoubleArray, Double> {
         val best = LongArray(cases.size) { Long.MAX_VALUE }
         var bestCalibration = Long.MAX_VALUE
         for (round in -warmups until rounds) {
             repeat(3) {
+                val c0 = Coverage.cpuNow()
                 val t0 = System.nanoTime()
                 sink += calibrationWork()
                 val t = System.nanoTime() - t0
+                val c = Coverage.cpuNow() - c0
                 if (round >= 0 && t < bestCalibration) bestCalibration = t
+                if (round >= 0) cpuCalibrations.add(c)
             }
             for ((i, c) in cases.withIndex()) {
                 val t0 = System.nanoTime()

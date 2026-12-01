@@ -84,7 +84,8 @@ enum GanttAxis {
             return field(t).truncatingRemainder(dividingBy: step) == 0.0
         }
 
-        func floor(_ t0: Double) -> Double {
+        /// `work`, when given, is charged a unit for each step of the walk to a time the step's test passes.
+        func floor(_ t0: Double, _ work: GanttWork? = nil) -> Double {
             var t = t0
             if t.isNaN { return t }
             if step <= 1.0 { return floorBase(t) }
@@ -108,6 +109,7 @@ enum GanttAxis {
                 t = floorBase(t)
                 if t.isNaN || test(t) { return t }
                 if guardCount >= 100000 { return Double.nan }
+                work?.charge(1)
                 t -= 1.0
                 guardCount += 1
             }
@@ -119,7 +121,7 @@ enum GanttAxis {
             return r < 0.0 ? r + step : r
         }
 
-        func offset(_ t0: Double, _ n: Int) -> Double {
+        func offset(_ t0: Double, _ n: Int, _ work: GanttWork? = nil) -> Double {
             var t = t0
             if t.isNaN { return t }
             if step <= 1.0 { return offsetBase(t, Double(n)) }
@@ -142,6 +144,7 @@ enum GanttAxis {
                 var guardCount = 0
                 repeat {
                     t = offsetBase(t, 1.0)
+                    work?.charge(1)
                     guardCount += 1
                 } while !t.isNaN && !test(t) && guardCount < 100000
                 if !t.isNaN && !test(t) { return Double.nan }
@@ -150,18 +153,21 @@ enum GanttAxis {
             return t
         }
 
-        func ceil(_ t: Double) -> Double { floor(offset(floor(t - 1.0), 1)) }
+        func ceil(_ t: Double, _ work: GanttWork? = nil) -> Double { floor(offset(floor(t - 1.0, work), 1, work), work) }
 
         /// `interval.range(start, stop)`: every tick from the first at or after `start` to before `stop`.
-        func range(_ start0: Double, _ stop: Double, _ limit: Int) -> [Double] {
+        /// `work`, when given, is charged a unit a tick and the walks' steps, and ends the ticks once it
+        /// says stop.
+        func range(_ start0: Double, _ stop: Double, _ limit: Int, _ work: GanttWork? = nil) -> [Double] {
             var out: [Double] = []
-            var start = ceil(start0)
+            var start = ceil(start0, work)
             if !(start < stop) { return [] }
             while true {
                 if out.count >= limit { break }
+                if let work, !work.charge(1) { break }
                 let previous = start
                 out.append(previous)
-                start = floor(offset(start, 1))
+                start = floor(offset(start, 1, work), work)
                 if !(previous < start && start < stop) { break }
             }
             return out
@@ -228,8 +234,8 @@ enum GanttAxis {
         return pow10(power) * factor
     }
 
-    /// d3's time scale `ticks(count)` from `start` to `stop` (increasing), with its choice of interval.
-    static func autoTicks(_ start: Double, _ stop: Double, _ count: Double) -> [Double] {
+    /// d3's time scale `ticks(count)` from `start` to `stop` (increasing), with its choice of interval; `work` as `Interval.range`.
+    static func autoTicks(_ start: Double, _ stop: Double, _ count: Double, _ work: GanttWork? = nil) -> [Double] {
         if start.isNaN || stop.isNaN { return [] }
         let target = (stop - start) / count
         // bisector.right on the durations.
@@ -250,13 +256,13 @@ enum GanttAxis {
             interval = every(autoUnits[k], autoSteps[k], 0)
         }
         guard let chosen = interval else { return [] }
-        return chosen.range(start, stop + 1.0, maxTicks)
+        return chosen.range(start, stop + 1.0, maxTicks, work)
     }
 
-    /// The ticks of `interval.range(start, stop + 1)`, for Mermaid's `tickInterval`.
-    static func ticks(_ interval: Interval, _ start: Double, _ stop: Double) -> [Double] {
+    /// The ticks of `interval.range(start, stop + 1)`, for Mermaid's `tickInterval`; `work` as `Interval.range`.
+    static func ticks(_ interval: Interval, _ start: Double, _ stop: Double, _ work: GanttWork? = nil) -> [Double] {
         if start.isNaN || stop.isNaN { return [] }
-        return interval.range(start, stop + 1.0, maxTicks)
+        return interval.range(start, stop + 1.0, maxTicks, work)
     }
 
     /// dayjs's duration of `every` `unit`s in milliseconds (a month is a twelfth of 365 days), for Mermaid's tick count guard.
@@ -308,8 +314,10 @@ enum GanttAxis {
         return d >= 4 || d == 0 ? thursday.floor(t) : thursday.ceil(t)
     }
 
-    /// `d3.timeFormat(specifier)(t)`.
-    static func format(_ specifier: [UInt16], _ t: Double) -> String {
+    /// `d3.timeFormat(specifier)(t)`, or, once it is longer than `limit` UTF-16 units, the part of it
+    /// written so far (a label is cut to its limit, so the rest is never drawn or measured). `work`,
+    /// when given, is charged a unit a directive, those of `%c`, `%x` and `%X` included.
+    static func format(_ specifier: [UInt16], _ t: Double, _ limit: Int = Int.max, _ work: GanttWork? = nil) -> String {
         var out: [UInt16] = []
         var j = 0
         var i = 0
@@ -334,13 +342,15 @@ enum GanttAxis {
                     pad = c == ch("e") ? " " : "0"
                 }
                 if c != 0 {
-                    if let d = directive(c, t, pad ?? "0") {
+                    if let d = directive(c, t, pad ?? "0", work) {
                         out.append(contentsOf: d.utf16)
                     } else {
                         out.append(c)
                     }
                 }
                 j = i + 1
+                work?.charge(1)
+                if out.count > limit { return utf16String(out) }
             }
             i += 1
         }
@@ -348,13 +358,13 @@ enum GanttAxis {
         return utf16String(out)
     }
 
-    private static func directive(_ c: UInt16, _ t: Double, _ p: String) -> String? {
+    private static func directive(_ c: UInt16, _ t: Double, _ p: String, _ work: GanttWork?) -> String? {
         switch c {
         case ch("a"): return item(shortWeekdays, GanttDates.weekday(t))
         case ch("A"): return GanttDates.weekdayName(GanttDates.weekday(t))
         case ch("b"): return item(shortMonths, GanttDates.month(t))
         case ch("B"): return GanttDates.monthName(GanttDates.month(t))
-        case ch("c"): return format(Array("%x, %X".utf16), t)
+        case ch("c"): return format(Array("%x, %X".utf16), t, Int.max, work)
         case ch("d"), ch("e"): return pad(GanttDates.dateOf(t), p, 2)
         case ch("f"): return pad(GanttDates.milliseconds(t), p, 3) + "000"
         case ch("g"): return pad(GanttDates.year(isoThursday(t)) % 100, p, 2)
@@ -378,8 +388,8 @@ enum GanttAxis {
             return pad(count(thursday, yearStart, d, dWeek) + (GanttDates.weekday(yearStart) == 4 ? 1 : 0), p, 2)
         case ch("w"): return String(GanttDates.weekday(t))
         case ch("W"): return pad(count(monday, years.floor(t) - 1.0, t, dWeek), p, 2)
-        case ch("x"): return format(Array("%-m/%-d/%Y".utf16), t)
-        case ch("X"): return format(Array("%-I:%M:%S %p".utf16), t)
+        case ch("x"): return format(Array("%-m/%-d/%Y".utf16), t, Int.max, work)
+        case ch("X"): return format(Array("%-I:%M:%S %p".utf16), t, Int.max, work)
         case ch("y"): return pad(GanttDates.year(t) % 100, p, 2)
         case ch("Y"): return pad(GanttDates.year(t) % 10000, p, 4)
         case ch("Z"): return "+0000"

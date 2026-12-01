@@ -562,6 +562,10 @@ final class GanttParser {
             unterminated(k)
             return -(k + 1)
         }
+        // A unit for each id (each is looked up, and given the callback, the link and the class).
+        var idCount = 1
+        for c in ids where c == ch(",") { idCount += 1 }
+        if !ctx.charge(idCount) { return -(k + 1) }
         if let name {
             // The arguments are the same for every id (an id stands in only when there are none): split once.
             let callback = utf16String(name)

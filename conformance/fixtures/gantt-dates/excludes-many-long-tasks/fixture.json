@@ -1,5 +1,5 @@
 {
-  "description": "150 four-year tasks with weekends excluded: about 300,000 days of Mermaid's excluded-day walk in all, which Mermaid schedules in about a second; merfolk's bounds (20,000 days for one task, 400,000 in all) let it schedule them all as Mermaid does.",
+  "description": "150 four-year tasks with weekends excluded: about 300,000 days of Mermaid's excluded-day walk in all, which Mermaid schedules in about a second; merfolk's bound of 20,000 days for one task lets it schedule them all as Mermaid does, each day charged to the work budget.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

@@ -93,12 +93,39 @@ internal class GanttMetrics(model: GanttModel, fontSize: Double) {
     val topAxis = s.topAxis || model.topAxisStatement
 }
 
-/** Text measuring for one layout: the host's measurer, checked, or the test measurer after it failed. */
-internal class GanttMeasure(private val measurer: TextMeasurer, val fallback: Boolean) {
+/**
+ * Text measuring for one layout: the host's measurer, checked, or the test measurer after it failed.
+ * [work] is the layout's: the texts are measured in batches of at most [BATCH_TEXT] UTF-16 units (or
+ * one text), each charged a unit a text before it is measured (the host's measurer, a
+ * [ChargedMeasurer], charges their text and checks), and measuring fails with [Failed] once [work]
+ * says stop, which the scene reports as the stop.
+ */
+internal class GanttMeasure(private val measurer: TextMeasurer, val fallback: Boolean, val work: GanttWork = GanttWork(null)) {
     class Failed : RuntimeException()
 
     fun measure(requests: List<TextRequest>): List<TextMeasurement> {
+        // Stopped: the texts asked for may be cut short (the axis's labels end where the work stopped).
+        if (work.stopped) throw Failed()
         if (requests.isEmpty()) return emptyList()
+        var from = 0
+        var out: ArrayList<TextMeasurement>? = null
+        while (from < requests.size) {
+            var to = from
+            var text = 0L
+            while (to < requests.size && (to == from || (to - from < BATCH_COUNT && text + requests[to].text.length <= BATCH_TEXT))) {
+                text += requests[to].text.length
+                to++
+            }
+            if (!work.charge((to - from).toLong())) throw Failed()
+            if (from == 0 && to == requests.size) return batch(requests)
+            if (out == null) out = ArrayList(requests.size)
+            out.addAll(batch(ArrayList(requests.subList(from, to))))
+            from = to
+        }
+        return out ?: emptyList()
+    }
+
+    private fun batch(requests: List<TextRequest>): List<TextMeasurement> {
         if (fallback) return measurer.measure(requests)
         val out = try {
             measurer.measure(requests)
@@ -108,6 +135,14 @@ internal class GanttMeasure(private val measurer: TextMeasurer, val fallback: Bo
         if (out.size != requests.size) throw Failed()
         for (m in out) if (!(m.width >= 0.0) || !(m.height >= 0.0) || m.width.isInfinite() || m.height.isInfinite()) throw Failed()
         return out
+    }
+
+    private companion object {
+        /** Most UTF-16 units of text in one batch, unless it is one text: under a millisecond of measuring here. */
+        const val BATCH_TEXT = 8_192L
+
+        /** Most texts in one batch. */
+        const val BATCH_COUNT = 256
     }
 }
 
@@ -189,8 +224,8 @@ internal object GanttLayout {
         }
     }
 
-    /** The tick values: `tickInterval` when it is one Mermaid reads and gives at most 10,000 ticks, else d3's ten. */
-    private fun tickValues(model: GanttModel, start: Double, stop: Double, count: Double): DoubleArray {
+    /** The tick values: `tickInterval` when it is one Mermaid reads and gives at most 10,000 ticks, else d3's ten; charged to [work]. */
+    private fun tickValues(model: GanttModel, start: Double, stop: Double, count: Double, work: GanttWork): DoubleArray {
         val text = model.tickInterval?.ifEmpty { null } ?: model.settings.tickInterval?.ifEmpty { null }
         if (text != null) {
             val parsed = parseTickInterval(text)
@@ -209,11 +244,25 @@ internal object GanttLayout {
                         else -> 0
                     }
                     val interval = GanttAxis.every(unit, every, weekStart)
-                    if (interval != null) return GanttAxis.ticks(interval, start, stop)
+                    if (interval != null) return GanttAxis.ticks(interval, start, stop, work)
                 }
             }
         }
-        return GanttAxis.autoTicks(start, stop, count)
+        return GanttAxis.autoTicks(start, stop, count, work)
+    }
+
+    /**
+     * Each tick's label as Mermaid's axis writes it with [format] (at most a label's length of it: the
+     * rest is cut), each charged to [work] as it is written; fewer once [work] says stop.
+     */
+    private fun tickLabels(ticks: DoubleArray, format: String, size: Double, work: GanttWork): List<TextRequest> {
+        val out = ArrayList<TextRequest>(ticks.size)
+        for (t in ticks) {
+            val label = GanttAxis.format(format, t, LabelLength.MAX_LENGTH, work)
+            if (!work.charge(1L, label.length.toLong())) break
+            out.add(TextRequest(label, size))
+        }
+        return out
     }
 
     private fun ceilDiv(a: Double, b: Double): Double = kotlin.math.ceil(a / b)
@@ -323,7 +372,7 @@ internal object GanttLayout {
 
         // Measure every label at once.
         val format = axisFormat(model)
-        val ticks = tickValues(model, domainStart, domainEnd, 10.0)
+        val ticks = tickValues(model, domainStart, domainEnd, 10.0, measure.work)
         val requests = ArrayList<TextRequest>()
         val taskRequest = IntArray(n)
         for (k in 0 until n) {
@@ -339,7 +388,7 @@ internal object GanttLayout {
             for (row in rows) requests.add(TextRequest(row, m.font))
         }
         val tickRequest = requests.size
-        for (t in ticks) requests.add(TextRequest(GanttAxis.format(format, t), m.axisFont))
+        requests.addAll(tickLabels(ticks, format, m.axisFont, measure.work))
         val titleText = shownTitle(model)
         val titleRequest = requests.size
         if (!titleText.isNullOrEmpty()) requests.add(TextRequest(titleText, m.titleFont))
@@ -363,7 +412,7 @@ internal object GanttLayout {
         val drawOrder = IntArray(n) { it }
         StableSort.mergeSort(drawOrder) { a, b -> compareStart(starts[a], starts[b]) }
         // drawExcludeDays runs on the tasks sorted by start.
-        val excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding)
+        val excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding, measure.work)
         StableSort.mergeSort(drawOrder) { a, b -> (if (tasks[a].vert) 1 else 0) - (if (tasks[b].vert) 1 else 0) }
         val bands = ArrayList<GanttSectionBand>()
         val seenOrders = HashSet<Int>() // lookup only, never iterated
@@ -530,7 +579,8 @@ internal object GanttLayout {
 
     /**
      * drawExcludeDays: each run of excluded days between the first start and the last end (none when
-     * nothing is excluded or included, or the chart spans more than five years), as boxes.
+     * nothing is excluded or included, or the chart spans more than five years), as boxes. Each day is
+     * charged to [work]; the runs end where it says stop.
      */
     private fun excludeRanges(
         model: GanttModel,
@@ -541,6 +591,7 @@ internal object GanttLayout {
         left: Double,
         top: Double,
         height: Double,
+        work: GanttWork,
     ): List<Box> {
         val out = ArrayList<Box>()
         if (model.excludes.isEmpty() && model.includes.isEmpty()) return out
@@ -563,6 +614,7 @@ internal object GanttLayout {
         var d = minTime
         var guard = 0
         while (d <= maxTime && guard < 2200) {
+            if (!work.charge(1L, days.textPerDay)) break
             val invalid = try {
                 days.isInvalid(d)
             } catch (e: GanttDateError) {
@@ -819,9 +871,8 @@ internal object GanttLayout {
         // The axis, at the top: d3's ticks, one per 90 points or so.
         val format = axisFormat(model)
         val count = maxOf(2.0, minOf(kotlin.math.floor(timeline / 90.0), 50.0))
-        val ticks = tickValues(model, domainStart, domainEnd, count)
-        val tickRequests = ArrayList<TextRequest>(ticks.size)
-        for (t in ticks) tickRequests.add(TextRequest(GanttAxis.format(format, t), m.axisFont))
+        val ticks = tickValues(model, domainStart, domainEnd, count, measure.work)
+        val tickRequests = tickLabels(ticks, format, m.axisFont, measure.work)
         val titleText = shownTitle(model)
         val extra = ArrayList<TextRequest>()
         extra.addAll(tickRequests)
@@ -962,7 +1013,7 @@ internal object GanttLayout {
 
         val order = IntArray(n) { it }
         StableSort.mergeSort(order) { a, b -> compareStart(starts[a], starts[b]) }
-        val excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop)
+        val excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop, measure.work)
         var today: DoubleArray? = null
         if (now != null && model.todayMarker != "off") {
             val x = scale.at(now) + x0

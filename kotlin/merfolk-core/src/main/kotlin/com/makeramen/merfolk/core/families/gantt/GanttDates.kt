@@ -259,11 +259,22 @@ internal object GanttDates {
         return if (last < 0) -1 else last + 1
     }
 
-    /** `\[([^\]]+)]` at [i]: the end, or -1. */
-    private fun formatBracketEnd(s: String, i: Int): Int {
+    /** For each index of [s] (and its length), where the first `]` at or after it is ([s]'s length for none): one pass, so no bracket is scanned for twice. */
+    private fun closes(s: String): IntArray {
+        val out = IntArray(s.length + 1)
+        out[s.length] = s.length
+        var i = s.length - 1
+        while (i >= 0) {
+            out[i] = if (s[i] == ']') i else out[i + 1]
+            i--
+        }
+        return out
+    }
+
+    /** `\[([^\]]+)]` at [i]: the end, or -1. [close] is [closes] of [s]. */
+    private fun formatBracketEnd(s: String, i: Int, close: IntArray): Int {
         if (i >= s.length || s[i] != '[') return -1
-        var k = i + 1
-        while (k < s.length && s[k] != ']') k++
+        val k = close[i + 1]
         if (k >= s.length || k == i + 1) return -1
         return k + 1
     }
@@ -279,133 +290,221 @@ internal object GanttDates {
     /**
      * `dayjs(t).format(template)`: "Invalid Date" for NaN. Throws [GanttDateError] where dayjs does,
      * for a week or zone name token (`w`, `ww`, `wo`, `gggg`, `z`, `zzz`), whose plugins Mermaid does
-     * not load. The zone is always `+00:00`.
+     * not load. The zone is always `+00:00`. [Format] holds a template worked out for many times.
      */
     fun format(t: Double, template: String): String {
         if (t.isNaN()) return "Invalid Date"
-        val str = if (template.isEmpty()) "YYYY-MM-DDTHH:mm:ssZ" else template
-        // The advanced format pass: /\[([^\]]+)]|Q|wo|ww|w|WW|W|zzz|z|gggg|GGGG|Do|X|x|k{1,2}|S/g.
-        val a = StringBuilder()
-        var i = 0
-        while (i < str.length) {
-            val b = formatBracketEnd(str, i)
-            if (b >= 0) {
-                a.append(str, i, b)
-                i = b
-                continue
+        return Format(template).format(t)
+    }
+
+    /**
+     * dayjs's `format(template)` worked out once, to format many times with it (the excluded-day walk
+     * formats every day it walks): the advanced pass's text and fields, and, when that text does not
+     * depend on the time (no `Q`, `W`, `GGGG`, `Do`, `X`, `x` or `k` outside brackets), the core
+     * pass's too. Which part of the template each pass reads as a token or a bracket depends only on
+     * the template, so the parts are the same for every time.
+     */
+    class Format(template: String) {
+        /** A piece of the output: [text] as it is, or [field] written [count] wide. */
+        private class Part(val text: String?, val field: Char, val count: Int)
+
+        /** What dayjs throws for every time but NaN (a week or zone name token), or null. */
+        val error: String?
+
+        /** The advanced pass's parts, when one is a field; null when its text is the same for every time. */
+        private val advanced: List<Part>?
+
+        /** The core pass's parts over the advanced pass's text, when that is the same for every time. */
+        private val core: List<Part>?
+
+        /** The fewest UTF-16 units [format] writes for a time (0 when not worked out). */
+        val minLength: Int
+
+        init {
+            val str = if (template.isEmpty()) "YYYY-MM-DDTHH:mm:ssZ" else template
+            // The advanced format pass: /\[([^\]]+)]|Q|wo|ww|w|WW|W|zzz|z|gggg|GGGG|Do|X|x|k{1,2}|S/g.
+            val parts = ArrayList<Part>()
+            val lit = StringBuilder()
+            var thrown: String? = null
+            var fields = false
+            val close = closes(str)
+            var i = 0
+            while (i < str.length) {
+                val b = formatBracketEnd(str, i, close)
+                if (b >= 0) {
+                    lit.append(str, i, b)
+                    i = b
+                    continue
+                }
+                val c = str[i]
+                var field = ' '
+                var count = 1
+                when {
+                    c == 'Q' -> field = 'Q'
+                    startsAt(str, i, "wo") || c == 'w' || startsAt(str, i, "zzz") || c == 'z' || startsAt(str, i, "gggg") -> {
+                        thrown = "dayjs cannot format '$c' without its week or time zone plugin"
+                        break
+                    }
+                    startsAt(str, i, "WW") -> { field = 'W'; count = 2 }
+                    c == 'W' -> field = 'W'
+                    startsAt(str, i, "GGGG") -> { field = 'G'; count = 4 }
+                    startsAt(str, i, "Do") -> { field = 'O'; count = 2 }
+                    c == 'X' -> field = 'X'
+                    c == 'x' -> field = 'x'
+                    c == 'k' -> { field = 'k'; count = run(str, i, 'k', 2) }
+                    else -> lit.append(c)
+                }
+                if (field == ' ') {
+                    i++
+                    continue
+                }
+                if (lit.isNotEmpty()) parts.add(Part(lit.toString(), ' ', 0))
+                lit.setLength(0)
+                parts.add(Part(null, field, count))
+                fields = true
+                // `WW`, `GGGG` and `Do` take their letters; `k` its run; the rest one.
+                i += if (field == 'W' || field == 'k') count else if (field == 'G') 4 else if (field == 'O') 2 else 1
             }
-            val c = str[i]
-            when {
-                c == 'Q' -> { a.append((month(t) + 3) / 3); i++ }
-                startsAt(str, i, "wo") || c == 'w' || startsAt(str, i, "zzz") || c == 'z' || startsAt(str, i, "gggg") ->
-                    throw GanttDateError("dayjs cannot format '$c' without its week or time zone plugin")
-                startsAt(str, i, "WW") -> { a.append(pad(isoWeek(t), 2)); i += 2 }
-                c == 'W' -> { a.append(isoWeek(t)); i++ }
-                startsAt(str, i, "GGGG") -> { a.append(year(isoWeekThursday(t))); i += 4 }
-                startsAt(str, i, "Do") -> { a.append('[').append(ordinal(dateOf(t))).append(']'); i += 2 }
-                c == 'X' -> { a.append(JsNumber.string(floor(t / 1000.0))); i++ }
-                c == 'x' -> { a.append(JsNumber.string(t)); i++ }
-                c == 'k' -> {
-                    val n = run(str, i, 'k', 2)
-                    val h = hours(t)
-                    a.append(pad(if (h == 0) 24 else h, n))
-                    i += n
-                }
-                else -> { a.append(c); i++ }
-            }
-        }
-        // The core pass: /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g.
-        val s = a.toString()
-        val out = StringBuilder()
-        val y = year(t)
-        val mo = month(t)
-        val d = dateOf(t)
-        val w = weekday(t)
-        val h = hours(t)
-        val mi = minutes(t)
-        val se = seconds(t)
-        val ms = milliseconds(t)
-        i = 0
-        while (i < s.length) {
-            val b = formatBracketEnd(s, i)
-            if (b >= 0) {
-                out.append(s, i + 1, b - 1)
-                i = b
-                continue
-            }
-            val c = s[i]
-            when (c) {
-                'Y' -> {
-                    if (startsAt(s, i, "YYYY")) { out.append(pad(y, 4)); i += 4 } else if (startsAt(s, i, "YY")) {
-                        val ys = y.toString()
-                        out.append(if (ys.length > 2) ys.substring(ys.length - 2) else ys)
-                        i += 2
-                    } else { out.append(c); i++ }
-                }
-                'M' -> {
-                    val n = run(s, i, 'M', 4)
-                    out.append(
-                        when (n) {
-                            1 -> (mo + 1).toString()
-                            2 -> pad(mo + 1, 2)
-                            3 -> MONTHS[mo].substring(0, 3)
-                            else -> MONTHS[mo]
-                        },
-                    )
-                    i += n
-                }
-                'D' -> {
-                    val n = run(s, i, 'D', 2)
-                    out.append(if (n == 1) d.toString() else pad(d, 2))
-                    i += n
-                }
-                'd' -> {
-                    val n = run(s, i, 'd', 4)
-                    out.append(
-                        when (n) {
-                            1 -> w.toString()
-                            2 -> WEEKDAYS[w].substring(0, 2)
-                            3 -> WEEKDAYS[w].substring(0, 3)
-                            else -> WEEKDAYS[w]
-                        },
-                    )
-                    i += n
-                }
-                'H' -> {
-                    val n = run(s, i, 'H', 2)
-                    out.append(if (n == 1) h.toString() else pad(h, 2))
-                    i += n
-                }
-                'h' -> {
-                    val n = run(s, i, 'h', 2)
-                    val h12 = if (h % 12 == 0) 12 else h % 12
-                    out.append(if (n == 1) h12.toString() else pad(h12, 2))
-                    i += n
-                }
-                'a' -> { out.append(if (h < 12) "am" else "pm"); i++ }
-                'A' -> { out.append(if (h < 12) "AM" else "PM"); i++ }
-                'm' -> {
-                    val n = run(s, i, 'm', 2)
-                    out.append(if (n == 1) mi.toString() else pad(mi, 2))
-                    i += n
-                }
-                's' -> {
-                    val n = run(s, i, 's', 2)
-                    out.append(if (n == 1) se.toString() else pad(se, 2))
-                    i += n
-                }
-                'Z' -> {
-                    val n = run(s, i, 'Z', 2)
-                    out.append(if (n == 1) "+00:00" else "+0000")
-                    i += n
-                }
-                'S' -> {
-                    if (startsAt(s, i, "SSS")) { out.append(pad(ms, 3)); i += 3 } else { out.append(c); i++ }
-                }
-                else -> { out.append(c); i++ }
+            if (lit.isNotEmpty()) parts.add(Part(lit.toString(), ' ', 0))
+            error = thrown
+            if (thrown != null || fields) {
+                advanced = if (thrown != null) null else parts
+                core = null
+                minLength = 0
+            } else {
+                advanced = null
+                val constant = if (parts.isEmpty()) "" else parts[0].text ?: ""
+                val c = corePass(constant)
+                core = c
+                var least = 0
+                for (p in c) least += p.text?.length ?: 1
+                minLength = least
             }
         }
-        return out.toString()
+
+        /** `dayjs(t).format(template)`: "Invalid Date" for NaN; throws [GanttDateError] where dayjs does. */
+        fun format(t: Double): String {
+            if (t.isNaN()) return "Invalid Date"
+            error?.let { throw GanttDateError(it) }
+            core?.let { return write(it, t) }
+            val a = StringBuilder()
+            for (p in advanced.orEmpty()) {
+                val text = p.text
+                if (text != null) {
+                    a.append(text)
+                    continue
+                }
+                when (p.field) {
+                    'Q' -> a.append((month(t) + 3) / 3)
+                    'W' -> if (p.count == 2) a.append(pad(isoWeek(t), 2)) else a.append(isoWeek(t))
+                    'G' -> a.append(year(isoWeekThursday(t)))
+                    'O' -> a.append('[').append(ordinal(dateOf(t))).append(']')
+                    'X' -> a.append(JsNumber.string(floor(t / 1000.0)))
+                    'x' -> a.append(JsNumber.string(t))
+                    else -> {
+                        val h = hours(t)
+                        a.append(pad(if (h == 0) 24 else h, p.count))
+                    }
+                }
+            }
+            return write(corePass(a.toString()), t)
+        }
+
+        private companion object {
+            /** The core pass's parts over [s]: /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g. */
+            fun corePass(s: String): List<Part> {
+                val parts = ArrayList<Part>()
+                val lit = StringBuilder()
+                val close = closes(s)
+                var i = 0
+                while (i < s.length) {
+                    val b = formatBracketEnd(s, i, close)
+                    if (b >= 0) {
+                        lit.append(s, i + 1, b - 1)
+                        i = b
+                        continue
+                    }
+                    val c = s[i]
+                    val count = when (c) {
+                        'Y' -> if (startsAt(s, i, "YYYY")) 4 else if (startsAt(s, i, "YY")) 2 else 0
+                        'M' -> run(s, i, 'M', 4)
+                        'D', 'H', 'h', 'm', 's', 'Z' -> run(s, i, c, 2)
+                        'd' -> run(s, i, 'd', 4)
+                        'a', 'A' -> 1
+                        'S' -> if (startsAt(s, i, "SSS")) 3 else 0
+                        else -> 0
+                    }
+                    if (count == 0) {
+                        lit.append(c)
+                        i++
+                        continue
+                    }
+                    if (lit.isNotEmpty()) parts.add(Part(lit.toString(), ' ', 0))
+                    lit.setLength(0)
+                    parts.add(Part(null, c, count))
+                    i += count
+                }
+                if (lit.isNotEmpty()) parts.add(Part(lit.toString(), ' ', 0))
+                return parts
+            }
+
+            /** The core pass's [parts] written for [t]. */
+            fun write(parts: List<Part>, t: Double): String {
+                if (parts.size == 1) parts[0].text?.let { return it }
+                val out = StringBuilder()
+                val y = year(t)
+                val mo = month(t)
+                val d = dateOf(t)
+                val w = weekday(t)
+                val h = hours(t)
+                val mi = minutes(t)
+                val se = seconds(t)
+                val ms = milliseconds(t)
+                for (p in parts) {
+                    val text = p.text
+                    if (text != null) {
+                        out.append(text)
+                        continue
+                    }
+                    val n = p.count
+                    when (p.field) {
+                        'Y' -> if (n == 4) out.append(pad(y, 4)) else {
+                            val ys = y.toString()
+                            out.append(if (ys.length > 2) ys.substring(ys.length - 2) else ys)
+                        }
+                        'M' -> out.append(
+                            when (n) {
+                                1 -> (mo + 1).toString()
+                                2 -> pad(mo + 1, 2)
+                                3 -> MONTHS[mo].substring(0, 3)
+                                else -> MONTHS[mo]
+                            },
+                        )
+                        'D' -> out.append(if (n == 1) d.toString() else pad(d, 2))
+                        'd' -> out.append(
+                            when (n) {
+                                1 -> w.toString()
+                                2 -> WEEKDAYS[w].substring(0, 2)
+                                3 -> WEEKDAYS[w].substring(0, 3)
+                                else -> WEEKDAYS[w]
+                            },
+                        )
+                        'H' -> out.append(if (n == 1) h.toString() else pad(h, 2))
+                        'h' -> {
+                            val h12 = if (h % 12 == 0) 12 else h % 12
+                            out.append(if (n == 1) h12.toString() else pad(h12, 2))
+                        }
+                        'a' -> out.append(if (h < 12) "am" else "pm")
+                        'A' -> out.append(if (h < 12) "AM" else "PM")
+                        'm' -> out.append(if (n == 1) mi.toString() else pad(mi, 2))
+                        's' -> out.append(if (n == 1) se.toString() else pad(se, 2))
+                        'Z' -> out.append(if (n == 1) "+00:00" else "+0000")
+                        else -> out.append(pad(ms, 3))
+                    }
+                }
+                return out.toString()
+            }
+        }
     }
 
     /** `dayjs(t).format('YYYY-MM-DD')`. */
@@ -446,11 +545,11 @@ internal object GanttDates {
      */
     private fun compile(template: String): List<Step>? {
         // The localized format expansion (`u`) fails on `LTS?|l{1,4}|L{1,4}` outside `[…]`.
+        val close = closes(template)
         var i = 0
         while (i < template.length) {
             if (template[i] == '[') {
-                var k = i + 1
-                while (k < template.length && template[k] != ']') k++
+                val k = close[i + 1]
                 if (k < template.length && k > i + 1) {
                     i = k + 1
                     continue
@@ -515,9 +614,19 @@ internal object GanttDates {
     /** The first match of [pattern] in [s], as [start, end], or null (JavaScript's unanchored `exec`). */
     private fun find(s: String, pattern: Int): IntArray? {
         val n = s.length
-        for (i in 0 until n) {
+        var i = 0
+        while (i < n) {
             val e = matchAt(s, i, pattern)
             if (e >= 0) return intArrayOf(i, e)
+            if (pattern == R_WORD) {
+                // Every offset in the digit run from here fails as this one did (the run ends at the same
+                // place): go past it, so a long run is read once.
+                var k = i
+                while (k < n && isAsciiDigit(s[k])) k++
+                i = if (k > i) k else i + 1
+            } else {
+                i++
+            }
         }
         return null
     }
@@ -583,110 +692,152 @@ internal object GanttDates {
     /**
      * `dayjs(input, template, true)`: the time, or NaN when dayjs's strict parse fails. [now] fills
      * the fields the format leaves out (today's date, this year), as dayjs reads the clock. Throws
-     * [GanttDateError] where dayjs throws.
+     * [GanttDateError] where dayjs throws. [Parser] holds a template worked out for many inputs.
      */
-    fun parseStrict(input: String, template: String, now: Double): Double {
-        val t = parseLoose(input, template, now)
-        if (t.isNaN()) return Double.NaN
-        return if (format(t, template) == input) t else Double.NaN
+    fun parseStrict(input: String, template: String, now: Double): Double = Parser(template).parseStrict(input, now)
+
+    /**
+     * The first index of [v] in [s], or -1: `indexOf`, but linear in [s] for a long [v] (Knuth, Morris
+     * and Pratt), where a plain search can take |s| × |v|.
+     */
+    private fun firstIndexOf(s: String, v: String): Int {
+        val m = v.length
+        if (m <= 16) return s.indexOf(v)
+        val fail = IntArray(m)
+        var k = 0
+        for (q in 1 until m) {
+            while (k > 0 && v[q] != v[k]) k = fail[k - 1]
+            if (v[q] == v[k]) k++
+            fail[q] = k
+        }
+        k = 0
+        for (i in s.indices) {
+            while (k > 0 && s[i] != v[k]) k = fail[k - 1]
+            if (s[i] == v[k]) k++
+            if (k == m) return i - m + 1
+        }
+        return -1
     }
 
-    private fun parseLoose(input: String, template: String, now: Double): Double {
-        if (template == "x" || template == "X") {
-            val n = jsToNumber(input)
-            return timeClip((if (template == "X") 1000.0 else 1.0) * n)
+    /**
+     * dayjs's strict parse with one template, worked out once to parse many dates with it (a schedule
+     * parses each task's dates in each of up to eleven passes): its steps and its [Format]. Each parse
+     * charges [work] as it goes: a unit, the input's text, a sixteenth of a unit a step and the text left
+     * at each token (dayjs copies and searches it), and the strict check's format and compare. A parse
+     * cut short once [work] says stop gives NaN.
+     */
+    class Parser(private val template: String, private val work: GanttWork = GanttWork(null)) {
+        private val timestamp = template == "x" || template == "X"
+        private val steps = if (timestamp) null else compile(template)
+        private val format = Format(template)
+
+        /** [GanttDates.parseStrict] with this template. */
+        fun parseStrict(input: String, now: Double): Double {
+            val t = parseLoose(input, now)
+            if (t.isNaN()) return Double.NaN
+            if (!work.charge(0L, template.length.toLong() + input.length.toLong())) return Double.NaN
+            return if (format.format(t) == input) t else Double.NaN
         }
-        val steps = compile(template) ?: return Double.NaN
-        var rest = input
-        var start = 0
-        var year = Double.NaN
-        var month = Double.NaN
-        var day = Double.NaN
-        var dayGiven = false
-        var hours = Double.NaN
-        var minutes = Double.NaN
-        var seconds = Double.NaN
-        var millis = Double.NaN
-        var offset = Double.NaN
-        var week = Double.NaN
-        var afternoon = 0 // 0 unset, 1 am, 2 pm
-        for (step in steps) {
-            val lit = step.literal
-            if (lit != null) {
-                start += lit.length
-                continue
+
+        private fun parseLoose(input: String, now: Double): Double {
+            if (!work.charge(1L, input.length.toLong())) return Double.NaN
+            if (timestamp) {
+                val n = jsToNumber(input)
+                return timeClip((if (template == "X") 1000.0 else 1.0) * n)
             }
-            val part = if (start <= rest.length) rest.substring(start) else ""
-            val m = find(part, step.pattern) ?: return Double.NaN
-            val value = part.substring(m[0], m[1])
-            when (step.token) {
-                "A" -> afternoon = if (value == "PM") 2 else 1
-                "a" -> afternoon = if (value == "pm") 2 else 1
-                "Q" -> month = (numberOf(value) - 1.0) * 3.0 + 1.0
-                "S" -> millis = numberOf(value) * 100.0
-                "SS" -> millis = numberOf(value) * 10.0
-                "SSS" -> millis = numberOf(value)
-                "s", "ss" -> seconds = numberOf(value)
-                "m", "mm" -> minutes = numberOf(value)
-                "H", "h", "HH", "hh" -> hours = numberOf(value)
-                "D", "DD" -> day = numberOf(value)
-                "Do" -> {
-                    var k = 0
-                    while (k < value.length && !isAsciiDigit(value[k])) k++
-                    if (k >= value.length) return Double.NaN
-                    var e = k
-                    while (e < value.length && isAsciiDigit(value[e])) e++
-                    // dayjs keeps the digits as text here, so even "0" counts as a day given.
-                    day = digitsValue(value.substring(k, e))
-                    dayGiven = true
-                    for (o in 1..31) if (ordinal(o) == value) day = o.toDouble()
+            val compiled = steps ?: return Double.NaN
+            var rest = input
+            var start = 0
+            var year = Double.NaN
+            var month = Double.NaN
+            var day = Double.NaN
+            var dayGiven = false
+            var hours = Double.NaN
+            var minutes = Double.NaN
+            var seconds = Double.NaN
+            var millis = Double.NaN
+            var offset = Double.NaN
+            var week = Double.NaN
+            var afternoon = 0 // 0 unset, 1 am, 2 pm
+            for (step in compiled) {
+                val lit = step.literal
+                if (!work.charge(0L, 1L + (if (lit == null) rest.length.toLong() else 0L))) return Double.NaN
+                if (lit != null) {
+                    start += lit.length
+                    continue
                 }
-                "w", "ww" -> week = numberOf(value)
-                "M", "MM" -> month = numberOf(value)
-                "MMM", "MMMM" -> {
-                    var index = 0
-                    for (k in MONTHS.indices) {
-                        val name = if (step.token == "MMM") MONTHS[k].substring(0, 3) else MONTHS[k]
-                        if (name == value) {
-                            index = k + 1
-                            break
-                        }
+                val part = if (start <= rest.length) rest.substring(start) else ""
+                val m = find(part, step.pattern) ?: return Double.NaN
+                val value = part.substring(m[0], m[1])
+                when (step.token) {
+                    "A" -> afternoon = if (value == "PM") 2 else 1
+                    "a" -> afternoon = if (value == "pm") 2 else 1
+                    "Q" -> month = (numberOf(value) - 1.0) * 3.0 + 1.0
+                    "S" -> millis = numberOf(value) * 100.0
+                    "SS" -> millis = numberOf(value) * 10.0
+                    "SSS" -> millis = numberOf(value)
+                    "s", "ss" -> seconds = numberOf(value)
+                    "m", "mm" -> minutes = numberOf(value)
+                    "H", "h", "HH", "hh" -> hours = numberOf(value)
+                    "D", "DD" -> day = numberOf(value)
+                    "Do" -> {
+                        var k = 0
+                        while (k < value.length && !isAsciiDigit(value[k])) k++
+                        if (k >= value.length) return Double.NaN
+                        var e = k
+                        while (e < value.length && isAsciiDigit(value[e])) e++
+                        // dayjs keeps the digits as text here, so even "0" counts as a day given.
+                        day = digitsValue(value.substring(k, e))
+                        dayGiven = true
+                        for (o in 1..31) if (ordinal(o) == value) day = o.toDouble()
                     }
-                    if (index < 1) return Double.NaN
-                    month = (if (index % 12 == 0) index else index % 12).toDouble()
+                    "w", "ww" -> week = numberOf(value)
+                    "M", "MM" -> month = numberOf(value)
+                    "MMM", "MMMM" -> {
+                        var index = 0
+                        for (k in MONTHS.indices) {
+                            val name = if (step.token == "MMM") MONTHS[k].substring(0, 3) else MONTHS[k]
+                            if (name == value) {
+                                index = k + 1
+                                break
+                            }
+                        }
+                        if (index < 1) return Double.NaN
+                        month = (if (index % 12 == 0) index else index % 12).toDouble()
+                    }
+                    "Y", "YYYY" -> year = numberOf(value)
+                    "YY" -> {
+                        val v = numberOf(value)
+                        year = v + (if (v > 68.0) 1900.0 else 2000.0)
+                    }
+                    "Z", "ZZ" -> offset = offsetOf(value)
                 }
-                "Y", "YYYY" -> year = numberOf(value)
-                "YY" -> {
-                    val v = numberOf(value)
-                    year = v + (if (v > 68.0) 1900.0 else 2000.0)
+                // dayjs drops the first occurrence of the matched text, wherever it is, and does not move `start`.
+                val at = firstIndexOf(rest, value)
+                if (at >= 0) rest = rest.substring(0, at) + rest.substring(at + value.length)
+            }
+            if (afternoon != 0 && !hours.isNaN()) {
+                if (afternoon == 2) {
+                    if (hours < 12.0) hours += 12.0
+                } else if (hours == 12.0) {
+                    hours = 0.0
                 }
-                "Z", "ZZ" -> offset = offsetOf(value)
             }
-            // dayjs drops the first occurrence of the matched text, wherever it is, and does not move `start`.
-            val at = rest.indexOf(value)
-            if (at >= 0) rest = rest.substring(0, at) + rest.substring(at + value.length)
+            val truthyYear = !year.isNaN() && year != 0.0
+            val truthyMonth = !month.isNaN() && month != 0.0
+            val d = if (dayGiven || (!day.isNaN() && day != 0.0)) day else if (!truthyYear && !truthyMonth) dateOf(now).toDouble() else 1.0
+            val y = if (truthyYear) year else year(now).toDouble()
+            var mo = 0.0
+            if (!(truthyYear && !truthyMonth)) mo = if (!month.isNaN() && month > 0.0) month - 1.0 else month(now).toDouble()
+            val h = if (hours.isNaN()) 0.0 else hours
+            val mi = if (minutes.isNaN()) 0.0 else minutes
+            val s = if (seconds.isNaN()) 0.0 else seconds
+            val ms = if (millis.isNaN()) 0.0 else millis
+            if (!offset.isNaN()) return date(y, mo, d, h, mi, s, ms + offset * 60.0 * 1000.0)
+            // Applying a week number needs a plugin Mermaid does not load: dayjs gives Invalid Date.
+            if (!week.isNaN() && week != 0.0) return Double.NaN
+            return date(y, mo, d, h, mi, s, ms)
         }
-        if (afternoon != 0 && !hours.isNaN()) {
-            if (afternoon == 2) {
-                if (hours < 12.0) hours += 12.0
-            } else if (hours == 12.0) {
-                hours = 0.0
-            }
-        }
-        val truthyYear = !year.isNaN() && year != 0.0
-        val truthyMonth = !month.isNaN() && month != 0.0
-        val d = if (dayGiven || (!day.isNaN() && day != 0.0)) day else if (!truthyYear && !truthyMonth) dateOf(now).toDouble() else 1.0
-        val y = if (truthyYear) year else year(now).toDouble()
-        var mo = 0.0
-        if (!(truthyYear && !truthyMonth)) mo = if (!month.isNaN() && month > 0.0) month - 1.0 else month(now).toDouble()
-        val h = if (hours.isNaN()) 0.0 else hours
-        val mi = if (minutes.isNaN()) 0.0 else minutes
-        val s = if (seconds.isNaN()) 0.0 else seconds
-        val ms = if (millis.isNaN()) 0.0 else millis
-        if (!offset.isNaN()) return date(y, mo, d, h, mi, s, ms + offset * 60.0 * 1000.0)
-        // Applying a week number needs a plugin Mermaid does not load: dayjs gives Invalid Date.
-        if (!week.isNaN() && week != 0.0) return Double.NaN
-        return date(y, mo, d, h, mi, s, ms)
     }
 
     /** dayjs's `offsetFromString`: minutes to add to reach UTC (`input.match(/([+-]|\d\d)/g)`). */

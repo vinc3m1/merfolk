@@ -92,8 +92,12 @@ enum GanttScene {
     ) -> SceneResult {
         if !control.charge(model.tasks.count + 1) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let clock = now ?? noClock
-        let strict = GanttSchedule.schedule(model, clock)
-        let schedule = strict.error == nil ? strict : GanttSchedule.schedule(model, clock, tolerant: true)
+        // The schedule, its walks, the axis and the measuring are charged as they go (GanttWork).
+        let work = GanttWork(control)
+        let strict = GanttSchedule.schedule(model, clock, tolerant: false, work: work)
+        if !work.flush() { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
+        let schedule = strict.error == nil ? strict : GanttSchedule.schedule(model, clock, tolerant: true, work: work)
+        if !work.flush() { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var diagnostics: [Diagnostic] = []
         if let error = strict.error {
             diagnostics.append(Diagnostic(
@@ -113,15 +117,17 @@ enum GanttScene {
         }
         var geometry: GanttGeometry
         do {
-            geometry = try layout(model, schedule, GanttMeasure(measurer: measurer, fallback: false), metrics, pinned, width, viewport, now)
+            geometry = try layout(model, schedule, GanttMeasure(measurer: measurer, fallback: false, work: work), metrics, pinned, width, viewport, now)
         } catch {
+            if work.stopped { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
             do {
-                geometry = try layout(model, schedule, GanttMeasure(measurer: TestTextMeasurer(), fallback: true), metrics, pinned, width, viewport, now)
+                geometry = try layout(model, schedule, GanttMeasure(measurer: TestTextMeasurer(), fallback: true, work: work), metrics, pinned, width, viewport, now)
             } catch {
+                if work.stopped { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
                 return SceneResult(nil, [Merfolk.tooLargeToLayOutDiagnostic()])
             }
         }
-        if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
+        if !work.flush() || control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let budget = viewport.budget(theme.metrics.fontSize)
         let fits = !viewport.widthClass.isBounded || geometry.width <= budget
         let floor = viewport.widthClass.floor

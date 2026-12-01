@@ -524,6 +524,10 @@ internal class GanttParser(private val ctx: ParseContext) {
             unterminated(k)
             return -(k + 1)
         }
+        // A unit for each id (each is looked up, and given the callback, the link and the class).
+        var idCount = 1L
+        for (c in ids) if (c == ',') idCount++
+        if (!ctx.charge(idCount)) return -(k + 1)
         if (name != null) {
             // The arguments are the same for every id (an id stands in only when there are none): split once.
             val split = if (args != null) CallbackArgs.split(args, "") else null

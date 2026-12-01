@@ -271,11 +271,21 @@ enum GanttDates {
         return last < 0 ? -1 : last + 1
     }
 
-    /// `\[([^\]]+)]` at `i`: the end, or -1.
-    private static func formatBracketEnd(_ s: [UInt16], _ i: Int) -> Int {
+    /// For each index of `s` (and its length), where the first `]` at or after it is (`s`'s length for none): one pass, so no bracket is scanned for twice.
+    private static func closes(_ s: [UInt16]) -> [Int] {
+        var out = [Int](repeating: s.count, count: s.count + 1)
+        var i = s.count - 1
+        while i >= 0 {
+            out[i] = s[i] == ch("]") ? i : out[i + 1]
+            i -= 1
+        }
+        return out
+    }
+
+    /// `\[([^\]]+)]` at `i`: the end, or -1. `close` is `closes` of `s`.
+    private static func formatBracketEnd(_ s: [UInt16], _ i: Int, _ close: [Int]) -> Int {
         if i >= s.count || at(s, i) != ch("[") { return -1 }
-        var k = i + 1
-        while k < s.count && at(s, k) != ch("]") { k += 1 }
+        let k = close[i + 1]
         if k >= s.count || k == i + 1 { return -1 }
         return k + 1
     }
@@ -303,152 +313,233 @@ enum GanttDates {
 
     /// `dayjs(t).format(template)`: "Invalid Date" for NaN. Throws `GanttDateError` where dayjs does,
     /// for a week or zone name token (`w`, `ww`, `wo`, `gggg`, `z`, `zzz`), whose plugins Mermaid does
-    /// not load. The zone is always `+00:00`.
+    /// not load. The zone is always `+00:00`. `Format` holds a template worked out for many times.
     static func format(_ t: Double, _ template: [UInt16]) throws -> [UInt16] {
         if t.isNaN { return Array("Invalid Date".utf16) }
-        let str = template.isEmpty ? Array("YYYY-MM-DDTHH:mm:ssZ".utf16) : template
-        // The advanced format pass: /\[([^\]]+)]|Q|wo|ww|w|WW|W|zzz|z|gggg|GGGG|Do|X|x|k{1,2}|S/g.
-        var a: [UInt16] = []
-        var i = 0
-        func append(_ s: String) { a.append(contentsOf: s.utf16) }
-        while i < str.count {
-            let b = formatBracketEnd(str, i)
-            if b >= 0 {
-                a.append(contentsOf: slice(str, i, b))
-                i = b
-                continue
+        return try Format(template).format(t)
+    }
+
+    /// dayjs's `format(template)` worked out once, to format many times with it (the excluded-day walk
+    /// formats every day it walks): the advanced pass's text and fields, and, when that text does not
+    /// depend on the time (no `Q`, `W`, `GGGG`, `Do`, `X`, `x` or `k` outside brackets), the core
+    /// pass's too. Which part of the template each pass reads as a token or a bracket depends only on
+    /// the template, so the parts are the same for every time.
+    struct Format {
+        /// A piece of the output: `text` as it is, or `field` written `count` wide.
+        private struct Part {
+            let text: [UInt16]?
+            let field: UInt16
+            let count: Int
+        }
+
+        /// What dayjs throws for every time but NaN (a week or zone name token), or nil.
+        let error: String?
+
+        /// The advanced pass's parts, when one is a field; nil when its text is the same for every time.
+        private let advanced: [Part]?
+
+        /// The core pass's parts over the advanced pass's text, when that is the same for every time.
+        private let core: [Part]?
+
+        /// The fewest UTF-16 units `format` writes for a time (0 when not worked out).
+        let minLength: Int
+
+        init(_ template: [UInt16]) {
+            let str = template.isEmpty ? Array("YYYY-MM-DDTHH:mm:ssZ".utf16) : template
+            // The advanced format pass: /\[([^\]]+)]|Q|wo|ww|w|WW|W|zzz|z|gggg|GGGG|Do|X|x|k{1,2}|S/g.
+            var parts: [Part] = []
+            var lit: [UInt16] = []
+            var thrown: String?
+            var fields = false
+            let close = GanttDates.closes(str)
+            var i = 0
+            while i < str.count {
+                let b = GanttDates.formatBracketEnd(str, i, close)
+                if b >= 0 {
+                    lit.append(contentsOf: GanttDates.slice(str, i, b))
+                    i = b
+                    continue
+                }
+                let c = GanttDates.at(str, i)
+                var field = ch(" ")
+                var count = 1
+                if c == ch("Q") {
+                    field = ch("Q")
+                } else if GanttDates.startsAt(str, i, "wo") || c == ch("w") || GanttDates.startsAt(str, i, "zzz") || c == ch("z") ||
+                    GanttDates.startsAt(str, i, "gggg")
+                {
+                    thrown = "dayjs cannot format '\(utf16String([c]))' without its week or time zone plugin"
+                    break
+                } else if GanttDates.startsAt(str, i, "WW") {
+                    field = ch("W")
+                    count = 2
+                } else if c == ch("W") {
+                    field = ch("W")
+                } else if GanttDates.startsAt(str, i, "GGGG") {
+                    field = ch("G")
+                    count = 4
+                } else if GanttDates.startsAt(str, i, "Do") {
+                    field = ch("O")
+                    count = 2
+                } else if c == ch("X") {
+                    field = ch("X")
+                } else if c == ch("x") {
+                    field = ch("x")
+                } else if c == ch("k") {
+                    field = ch("k")
+                    count = GanttDates.run(str, i, ch("k"), 2)
+                } else {
+                    lit.append(c)
+                }
+                if field == ch(" ") {
+                    i += 1
+                    continue
+                }
+                if !lit.isEmpty { parts.append(Part(text: lit, field: ch(" "), count: 0)) }
+                lit = []
+                parts.append(Part(text: nil, field: field, count: count))
+                fields = true
+                // `WW`, `GGGG` and `Do` take their letters; `k` its run; the rest one.
+                i += field == ch("W") || field == ch("k") ? count : (field == ch("G") ? 4 : (field == ch("O") ? 2 : 1))
             }
-            let c = at(str, i)
-            if c == ch("Q") {
-                append(String((month(t) + 3) / 3))
-                i += 1
-            } else if startsAt(str, i, "wo") || c == ch("w") || startsAt(str, i, "zzz") || c == ch("z") || startsAt(str, i, "gggg") {
-                throw GanttDateError(message: "dayjs cannot format '\(utf16String([c]))' without its week or time zone plugin")
-            } else if startsAt(str, i, "WW") {
-                append(pad(isoWeek(t), 2))
-                i += 2
-            } else if c == ch("W") {
-                append(String(isoWeek(t)))
-                i += 1
-            } else if startsAt(str, i, "GGGG") {
-                append(String(year(isoWeekThursday(t))))
-                i += 4
-            } else if startsAt(str, i, "Do") {
-                append("[" + ordinal(dateOf(t)) + "]")
-                i += 2
-            } else if c == ch("X") {
-                append(JsNumber.string((t / 1000.0).rounded(.down)))
-                i += 1
-            } else if c == ch("x") {
-                append(JsNumber.string(t))
-                i += 1
-            } else if c == ch("k") {
-                let n = run(str, i, ch("k"), 2)
-                let h = hours(t)
-                append(pad(h == 0 ? 24 : h, n))
-                i += n
+            if !lit.isEmpty { parts.append(Part(text: lit, field: ch(" "), count: 0)) }
+            error = thrown
+            if thrown != nil || fields {
+                advanced = thrown != nil ? nil : parts
+                core = nil
+                minLength = 0
             } else {
-                a.append(c)
-                i += 1
+                advanced = nil
+                let constant = parts.isEmpty ? [] : (parts[0].text ?? [])
+                let c = Format.corePass(constant)
+                core = c
+                var least = 0
+                for p in c { least += p.text?.count ?? 1 }
+                minLength = least
             }
         }
-        // The core pass: /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g.
-        let s = a
-        var out: [UInt16] = []
-        func put(_ x: String) { out.append(contentsOf: x.utf16) }
-        let y = year(t)
-        let mo = month(t)
-        let d = dateOf(t)
-        let w = weekday(t)
-        let h = hours(t)
-        let mi = minutes(t)
-        let se = seconds(t)
-        let ms = milliseconds(t)
-        i = 0
-        while i < s.count {
-            let b = formatBracketEnd(s, i)
-            if b >= 0 {
-                out.append(contentsOf: slice(s, i + 1, b - 1))
-                i = b
-                continue
+
+        /// `dayjs(t).format(template)`: "Invalid Date" for NaN; throws `GanttDateError` where dayjs does.
+        func format(_ t: Double) throws -> [UInt16] {
+            if t.isNaN { return Array("Invalid Date".utf16) }
+            if let error { throw GanttDateError(message: error) }
+            if let core { return Format.write(core, t) }
+            var a: [UInt16] = []
+            func append(_ s: String) { a.append(contentsOf: s.utf16) }
+            for p in advanced ?? [] {
+                if let text = p.text {
+                    a.append(contentsOf: text)
+                    continue
+                }
+                switch p.field {
+                case ch("Q"): append(String((GanttDates.month(t) + 3) / 3))
+                case ch("W"): append(p.count == 2 ? GanttDates.pad(GanttDates.isoWeek(t), 2) : String(GanttDates.isoWeek(t)))
+                case ch("G"): append(String(GanttDates.year(GanttDates.isoWeekThursday(t))))
+                case ch("O"): append("[" + GanttDates.ordinal(GanttDates.dateOf(t)) + "]")
+                case ch("X"): append(JsNumber.string((t / 1000.0).rounded(.down)))
+                case ch("x"): append(JsNumber.string(t))
+                default:
+                    let h = GanttDates.hours(t)
+                    append(GanttDates.pad(h == 0 ? 24 : h, p.count))
+                }
             }
-            let c = at(s, i)
-            switch c {
-            case ch("Y"):
-                if startsAt(s, i, "YYYY") {
-                    put(pad(y, 4))
-                    i += 4
-                } else if startsAt(s, i, "YY") {
-                    let ys = Array(String(y).utf16)
-                    out.append(contentsOf: ys.count > 2 ? slice(ys, ys.count - 2, ys.count) : ys)
-                    i += 2
-                } else {
-                    out.append(c)
-                    i += 1
-                }
-            case ch("M"):
-                let n = run(s, i, ch("M"), 4)
-                switch n {
-                case 1: put(String(mo + 1))
-                case 2: put(pad(mo + 1, 2))
-                case 3: put(String(monthName(mo).prefix(3)))
-                default: put(monthName(mo))
-                }
-                i += n
-            case ch("D"):
-                let n = run(s, i, ch("D"), 2)
-                put(n == 1 ? String(d) : pad(d, 2))
-                i += n
-            case ch("d"):
-                let n = run(s, i, ch("d"), 4)
-                switch n {
-                case 1: put(String(w))
-                case 2: put(String(weekdayName(w).prefix(2)))
-                case 3: put(String(weekdayName(w).prefix(3)))
-                default: put(weekdayName(w))
-                }
-                i += n
-            case ch("H"):
-                let n = run(s, i, ch("H"), 2)
-                put(n == 1 ? String(h) : pad(h, 2))
-                i += n
-            case ch("h"):
-                let n = run(s, i, ch("h"), 2)
-                let h12 = h % 12 == 0 ? 12 : h % 12
-                put(n == 1 ? String(h12) : pad(h12, 2))
-                i += n
-            case ch("a"):
-                put(h < 12 ? "am" : "pm")
-                i += 1
-            case ch("A"):
-                put(h < 12 ? "AM" : "PM")
-                i += 1
-            case ch("m"):
-                let n = run(s, i, ch("m"), 2)
-                put(n == 1 ? String(mi) : pad(mi, 2))
-                i += n
-            case ch("s"):
-                let n = run(s, i, ch("s"), 2)
-                put(n == 1 ? String(se) : pad(se, 2))
-                i += n
-            case ch("Z"):
-                let n = run(s, i, ch("Z"), 2)
-                put(n == 1 ? "+00:00" : "+0000")
-                i += n
-            case ch("S"):
-                if startsAt(s, i, "SSS") {
-                    put(pad(ms, 3))
-                    i += 3
-                } else {
-                    out.append(c)
-                    i += 1
-                }
-            default:
-                out.append(c)
-                i += 1
-            }
+            return Format.write(Format.corePass(a), t)
         }
-        return out
+
+        /// The core pass's parts over `s`: /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g.
+        private static func corePass(_ s: [UInt16]) -> [Part] {
+            var parts: [Part] = []
+            var lit: [UInt16] = []
+            let close = GanttDates.closes(s)
+            var i = 0
+            while i < s.count {
+                let b = GanttDates.formatBracketEnd(s, i, close)
+                if b >= 0 {
+                    lit.append(contentsOf: GanttDates.slice(s, i + 1, b - 1))
+                    i = b
+                    continue
+                }
+                let c = GanttDates.at(s, i)
+                let count: Int
+                switch c {
+                case ch("Y"): count = GanttDates.startsAt(s, i, "YYYY") ? 4 : (GanttDates.startsAt(s, i, "YY") ? 2 : 0)
+                case ch("M"): count = GanttDates.run(s, i, ch("M"), 4)
+                case ch("D"), ch("H"), ch("h"), ch("m"), ch("s"), ch("Z"): count = GanttDates.run(s, i, c, 2)
+                case ch("d"): count = GanttDates.run(s, i, ch("d"), 4)
+                case ch("a"), ch("A"): count = 1
+                case ch("S"): count = GanttDates.startsAt(s, i, "SSS") ? 3 : 0
+                default: count = 0
+                }
+                if count == 0 {
+                    lit.append(c)
+                    i += 1
+                    continue
+                }
+                if !lit.isEmpty { parts.append(Part(text: lit, field: ch(" "), count: 0)) }
+                lit = []
+                parts.append(Part(text: nil, field: c, count: count))
+                i += count
+            }
+            if !lit.isEmpty { parts.append(Part(text: lit, field: ch(" "), count: 0)) }
+            return parts
+        }
+
+        /// The core pass's `parts` written for `t`.
+        private static func write(_ parts: [Part], _ t: Double) -> [UInt16] {
+            if parts.count == 1, let text = parts[0].text { return text }
+            var out: [UInt16] = []
+            func put(_ x: String) { out.append(contentsOf: x.utf16) }
+            let y = GanttDates.year(t)
+            let mo = GanttDates.month(t)
+            let d = GanttDates.dateOf(t)
+            let w = GanttDates.weekday(t)
+            let h = GanttDates.hours(t)
+            let mi = GanttDates.minutes(t)
+            let se = GanttDates.seconds(t)
+            let ms = GanttDates.milliseconds(t)
+            for p in parts {
+                if let text = p.text {
+                    out.append(contentsOf: text)
+                    continue
+                }
+                let n = p.count
+                switch p.field {
+                case ch("Y"):
+                    if n == 4 {
+                        put(GanttDates.pad(y, 4))
+                    } else {
+                        let ys = Array(String(y).utf16)
+                        out.append(contentsOf: ys.count > 2 ? GanttDates.slice(ys, ys.count - 2, ys.count) : ys)
+                    }
+                case ch("M"):
+                    switch n {
+                    case 1: put(String(mo + 1))
+                    case 2: put(GanttDates.pad(mo + 1, 2))
+                    case 3: put(String(GanttDates.monthName(mo).prefix(3)))
+                    default: put(GanttDates.monthName(mo))
+                    }
+                case ch("D"): put(n == 1 ? String(d) : GanttDates.pad(d, 2))
+                case ch("d"):
+                    switch n {
+                    case 1: put(String(w))
+                    case 2: put(String(GanttDates.weekdayName(w).prefix(2)))
+                    case 3: put(String(GanttDates.weekdayName(w).prefix(3)))
+                    default: put(GanttDates.weekdayName(w))
+                    }
+                case ch("H"): put(n == 1 ? String(h) : GanttDates.pad(h, 2))
+                case ch("h"):
+                    let h12 = h % 12 == 0 ? 12 : h % 12
+                    put(n == 1 ? String(h12) : GanttDates.pad(h12, 2))
+                case ch("a"): put(h < 12 ? "am" : "pm")
+                case ch("A"): put(h < 12 ? "AM" : "PM")
+                case ch("m"): put(n == 1 ? String(mi) : GanttDates.pad(mi, 2))
+                case ch("s"): put(n == 1 ? String(se) : GanttDates.pad(se, 2))
+                case ch("Z"): put(n == 1 ? "+00:00" : "+0000")
+                default: put(GanttDates.pad(ms, 3))
+                }
+            }
+            return out
+        }
     }
 
     /// `dayjs(t).format('YYYY-MM-DD')`.
@@ -499,11 +590,11 @@ enum GanttDates {
     /// cannot expand.
     private static func compile(_ template: [UInt16]) -> [Step]? {
         // The localized format expansion (`u`) fails on `LTS?|l{1,4}|L{1,4}` outside `[…]`.
+        let close = closes(template)
         var i = 0
         while i < template.count {
             if at(template, i) == ch("[") {
-                var k = i + 1
-                while k < template.count && at(template, k) != ch("]") { k += 1 }
+                let k = close[i + 1]
                 if k < template.count && k > i + 1 {
                     i = k + 1
                     continue
@@ -570,11 +661,20 @@ enum GanttDates {
 
     /// The first match of `pattern` in `s`, as (start, end), or nil (JavaScript's unanchored `exec`).
     private static func find(_ s: [UInt16], _ pattern: Int) -> (Int, Int)? {
+        let n = s.count
         var i = 0
-        while i < s.count {
+        while i < n {
             let e = matchAt(s, i, pattern)
             if e >= 0 { return (i, e) }
-            i += 1
+            if pattern == rWord {
+                // Every offset in the digit run from here fails as this one did (the run ends at the same
+                // place): go past it, so a long run is read once.
+                var k = i
+                while k < n && isAsciiDigit(at(s, k)) { k += 1 }
+                i = k > i ? k : i + 1
+            } else {
+                i += 1
+            }
         }
         return nil
     }
@@ -639,11 +739,9 @@ enum GanttDates {
 
     /// `dayjs(input, template, true)`: the time, or NaN when dayjs's strict parse fails. `now` fills
     /// the fields the format leaves out (today's date, this year), as dayjs reads the clock. Throws
-    /// `GanttDateError` where dayjs throws.
+    /// `GanttDateError` where dayjs throws. `Parser` holds a template worked out for many inputs.
     static func parseStrict(_ input: [UInt16], _ template: [UInt16], _ now: Double) throws -> Double {
-        let t = parseLoose(input, template, now)
-        if t.isNaN { return .nan }
-        return try format(t, template) == input ? t : .nan
+        try Parser(template).parseStrict(input, now)
     }
 
     private static func indexOf(_ s: [UInt16], _ v: [UInt16]) -> Int {
@@ -659,100 +757,156 @@ enum GanttDates {
         return -1
     }
 
-    private static func parseLoose(_ input: [UInt16], _ template: [UInt16], _ now: Double) -> Double {
-        if template == Array("x".utf16) || template == Array("X".utf16) {
-            let n = jsToNumber(input)
-            return timeClip((template == Array("X".utf16) ? 1000.0 : 1.0) * n)
+    /// The first index of `v` in `s`, or -1: `indexOf`, but linear in `s` for a long `v` (Knuth, Morris
+    /// and Pratt), where a plain search can take |s| × |v|.
+    private static func firstIndexOf(_ s: [UInt16], _ v: [UInt16]) -> Int {
+        let m = v.count
+        if m <= 16 { return indexOf(s, v) }
+        var fail = [Int](repeating: 0, count: m)
+        var k = 0
+        var q = 1
+        while q < m {
+            while k > 0 && v[q] != v[k] { k = fail[k - 1] }
+            if v[q] == v[k] { k += 1 }
+            fail[q] = k
+            q += 1
         }
-        guard let steps = compile(template) else { return .nan }
-        var rest = input
-        var start = 0
-        var year = Double.nan
-        var month = Double.nan
-        var day = Double.nan
-        var dayGiven = false
-        var hours = Double.nan
-        var minutes = Double.nan
-        var seconds = Double.nan
-        var millis = Double.nan
-        var offset = Double.nan
-        var week = Double.nan
-        var afternoon = 0 // 0 unset, 1 am, 2 pm
-        for step in steps {
-            if let lit = step.literal {
-                start += lit.count
-                continue
+        k = 0
+        var i = 0
+        while i < s.count {
+            while k > 0 && s[i] != v[k] { k = fail[k - 1] }
+            if s[i] == v[k] { k += 1 }
+            if k == m { return i - m + 1 }
+            i += 1
+        }
+        return -1
+    }
+
+    /// dayjs's strict parse with one template, worked out once to parse many dates with it (a schedule
+    /// parses each task's dates in each of up to eleven passes): its steps and its `Format`. Each parse
+    /// charges `work` as it goes: a unit, the input's text, a sixteenth of a unit a step and the text left
+    /// at each token (dayjs copies and searches it), and the strict check's format and compare. A parse
+    /// cut short once `work` says stop gives NaN.
+    final class Parser {
+        private let template: [UInt16]
+        private let work: GanttWork
+        private let timestamp: Bool
+        private let steps: [Step]?
+        private let format: Format
+
+        init(_ template: [UInt16], _ work: GanttWork = GanttWork(nil)) {
+            self.template = template
+            self.work = work
+            timestamp = template == Array("x".utf16) || template == Array("X".utf16)
+            steps = timestamp ? nil : GanttDates.compile(template)
+            format = Format(template)
+        }
+
+        /// `GanttDates.parseStrict` with this template.
+        func parseStrict(_ input: [UInt16], _ now: Double) throws -> Double {
+            let t = parseLoose(input, now)
+            if t.isNaN { return .nan }
+            if !work.charge(0, template.count + input.count) { return .nan }
+            return try format.format(t) == input ? t : .nan
+        }
+
+        private func parseLoose(_ input: [UInt16], _ now: Double) -> Double {
+            if !work.charge(1, input.count) { return .nan }
+            if timestamp {
+                let n = GanttDates.jsToNumber(input)
+                return GanttDates.timeClip((template == Array("X".utf16) ? 1000.0 : 1.0) * n)
             }
-            let part = start <= rest.count ? slice(rest, start, rest.count) : []
-            guard let m = find(part, step.pattern) else { return .nan }
-            let value = slice(part, m.0, m.1)
-            switch step.token {
-            case "A": afternoon = value == Array("PM".utf16) ? 2 : 1
-            case "a": afternoon = value == Array("pm".utf16) ? 2 : 1
-            case "Q": month = (numberOf(value) - 1.0) * 3.0 + 1.0
-            case "S": millis = numberOf(value) * 100.0
-            case "SS": millis = numberOf(value) * 10.0
-            case "SSS": millis = numberOf(value)
-            case "s", "ss": seconds = numberOf(value)
-            case "m", "mm": minutes = numberOf(value)
-            case "H", "h", "HH", "hh": hours = numberOf(value)
-            case "D", "DD": day = numberOf(value)
-            case "Do":
-                var k = 0
-                while k < value.count && !isAsciiDigit(at(value, k)) { k += 1 }
-                if k >= value.count { return .nan }
-                var e = k
-                while e < value.count && isAsciiDigit(at(value, e)) { e += 1 }
-                // dayjs keeps the digits as text here, so even "0" counts as a day given.
-                day = digitsValue(slice(value, k, e))
-                dayGiven = true
-                for o in 1...31 where Array(ordinal(o).utf16) == value { day = Double(o) }
-            case "w", "ww": week = numberOf(value)
-            case "M", "MM": month = numberOf(value)
-            case "MMM", "MMMM":
-                var index = 0
-                for k in 0..<months.count {
-                    // parity: month names are fixed ASCII.
-                    let name = step.token == "MMM" ? String(months[k].prefix(3)) : months[k]
-                    if Array(name.utf16) == value {
-                        index = k + 1
-                        break
-                    }
+            guard let compiled = steps else { return .nan }
+            var rest = input
+            var start = 0
+            var year = Double.nan
+            var month = Double.nan
+            var day = Double.nan
+            var dayGiven = false
+            var hours = Double.nan
+            var minutes = Double.nan
+            var seconds = Double.nan
+            var millis = Double.nan
+            var offset = Double.nan
+            var week = Double.nan
+            var afternoon = 0 // 0 unset, 1 am, 2 pm
+            for step in compiled {
+                if !work.charge(0, 1 + (step.literal == nil ? rest.count : 0)) { return .nan }
+                if let lit = step.literal {
+                    start += lit.count
+                    continue
                 }
-                if index < 1 { return .nan }
-                month = Double(index % 12 == 0 ? index : index % 12)
-            case "Y", "YYYY": year = numberOf(value)
-            case "YY":
-                let v = numberOf(value)
-                year = v + (v > 68.0 ? 1900.0 : 2000.0)
-            case "Z", "ZZ": offset = offsetOf(value)
-            default: break
+                let part = start <= rest.count ? GanttDates.slice(rest, start, rest.count) : []
+                guard let m = GanttDates.find(part, step.pattern) else { return .nan }
+                let value = GanttDates.slice(part, m.0, m.1)
+                switch step.token {
+                case "A": afternoon = value == Array("PM".utf16) ? 2 : 1
+                case "a": afternoon = value == Array("pm".utf16) ? 2 : 1
+                case "Q": month = (GanttDates.numberOf(value) - 1.0) * 3.0 + 1.0
+                case "S": millis = GanttDates.numberOf(value) * 100.0
+                case "SS": millis = GanttDates.numberOf(value) * 10.0
+                case "SSS": millis = GanttDates.numberOf(value)
+                case "s", "ss": seconds = GanttDates.numberOf(value)
+                case "m", "mm": minutes = GanttDates.numberOf(value)
+                case "H", "h", "HH", "hh": hours = GanttDates.numberOf(value)
+                case "D", "DD": day = GanttDates.numberOf(value)
+                case "Do":
+                    var k = 0
+                    while k < value.count && !GanttDates.isAsciiDigit(GanttDates.at(value, k)) { k += 1 }
+                    if k >= value.count { return .nan }
+                    var e = k
+                    while e < value.count && GanttDates.isAsciiDigit(GanttDates.at(value, e)) { e += 1 }
+                    // dayjs keeps the digits as text here, so even "0" counts as a day given.
+                    day = GanttDates.digitsValue(GanttDates.slice(value, k, e))
+                    dayGiven = true
+                    for o in 1...31 where Array(GanttDates.ordinal(o).utf16) == value { day = Double(o) }
+                case "w", "ww": week = GanttDates.numberOf(value)
+                case "M", "MM": month = GanttDates.numberOf(value)
+                case "MMM", "MMMM":
+                    var index = 0
+                    for k in 0..<GanttDates.months.count {
+                        // parity: month names are fixed ASCII.
+                        let name = step.token == "MMM" ? String(GanttDates.months[k].prefix(3)) : GanttDates.months[k]
+                        if Array(name.utf16) == value {
+                            index = k + 1
+                            break
+                        }
+                    }
+                    if index < 1 { return .nan }
+                    month = Double(index % 12 == 0 ? index : index % 12)
+                case "Y", "YYYY": year = GanttDates.numberOf(value)
+                case "YY":
+                    let v = GanttDates.numberOf(value)
+                    year = v + (v > 68.0 ? 1900.0 : 2000.0)
+                case "Z", "ZZ": offset = GanttDates.offsetOf(value)
+                default: break
+                }
+                // dayjs drops the first occurrence of the matched text, wherever it is, and does not move `start`.
+                let found = GanttDates.firstIndexOf(rest, value)
+                if found >= 0 { rest = GanttDates.slice(rest, 0, found) + GanttDates.slice(rest, found + value.count, rest.count) }
             }
-            // dayjs drops the first occurrence of the matched text, wherever it is, and does not move `start`.
-            let found = indexOf(rest, value)
-            if found >= 0 { rest = slice(rest, 0, found) + slice(rest, found + value.count, rest.count) }
-        }
-        if afternoon != 0 && !hours.isNaN {
-            if afternoon == 2 {
-                if hours < 12.0 { hours += 12.0 }
-            } else if hours == 12.0 {
-                hours = 0.0
+            if afternoon != 0 && !hours.isNaN {
+                if afternoon == 2 {
+                    if hours < 12.0 { hours += 12.0 }
+                } else if hours == 12.0 {
+                    hours = 0.0
+                }
             }
+            let truthyYear = !year.isNaN && year != 0.0
+            let truthyMonth = !month.isNaN && month != 0.0
+            let d = dayGiven || (!day.isNaN && day != 0.0) ? day : (!truthyYear && !truthyMonth ? Double(GanttDates.dateOf(now)) : 1.0)
+            let y = truthyYear ? year : Double(GanttDates.year(now))
+            var mo = 0.0
+            if !(truthyYear && !truthyMonth) { mo = !month.isNaN && month > 0.0 ? month - 1.0 : Double(GanttDates.month(now)) }
+            let h = hours.isNaN ? 0.0 : hours
+            let mi = minutes.isNaN ? 0.0 : minutes
+            let s = seconds.isNaN ? 0.0 : seconds
+            let ms = millis.isNaN ? 0.0 : millis
+            if !offset.isNaN { return GanttDates.date(y, mo, d, h, mi, s, ms + offset * 60.0 * 1000.0) }
+            // Applying a week number needs a plugin Mermaid does not load: dayjs gives Invalid Date.
+            if !week.isNaN && week != 0.0 { return .nan }
+            return GanttDates.date(y, mo, d, h, mi, s, ms)
         }
-        let truthyYear = !year.isNaN && year != 0.0
-        let truthyMonth = !month.isNaN && month != 0.0
-        let d = dayGiven || (!day.isNaN && day != 0.0) ? day : (!truthyYear && !truthyMonth ? Double(dateOf(now)) : 1.0)
-        let y = truthyYear ? year : Double(Self.year(now))
-        var mo = 0.0
-        if !(truthyYear && !truthyMonth) { mo = !month.isNaN && month > 0.0 ? month - 1.0 : Double(Self.month(now)) }
-        let h = hours.isNaN ? 0.0 : hours
-        let mi = minutes.isNaN ? 0.0 : minutes
-        let s = seconds.isNaN ? 0.0 : seconds
-        let ms = millis.isNaN ? 0.0 : millis
-        if !offset.isNaN { return date(y, mo, d, h, mi, s, ms + offset * 60.0 * 1000.0) }
-        // Applying a week number needs a plugin Mermaid does not load: dayjs gives Invalid Date.
-        if !week.isNaN && week != 0.0 { return .nan }
-        return date(y, mo, d, h, mi, s, ms)
     }
 
     /// dayjs's `offsetFromString`: minutes to add to reach UTC (`input.match(/([+-]|\d\d)/g)`).

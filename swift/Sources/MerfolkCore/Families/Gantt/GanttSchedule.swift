@@ -5,8 +5,8 @@
 // After obsidianmd/pele@3a2f075, src/diagrams/gantt/db.ts (Copyright (c) 2026 kepano, MIT; Mermaid's
 // database is (c) 2015 Knut Sveidqvist, MIT); see THIRD_PARTY_NOTICES.md. merfolk's changes:
 // Mermaid's failures kept where Pele chose others (the first task with no start, a task with more
-// than three fields, a week token in the date format), invalid dates kept apart from unset ones, a
-// work bound in deterministic units, and the clock as an input.
+// than three fields, a week token in the date format), invalid dates kept apart from unset ones, the
+// work charged to the render's Control (`GanttWork`), and the clock as an input.
 //
 // A time here is milliseconds (`GanttDates`); NaN is JavaScript's Invalid Date (a Date object, so
 // still truthy), and `GanttSchedule.unset` is `undefined` (a task not scheduled yet).
@@ -29,10 +29,57 @@ struct GanttScheduleResult {
     let typeError: Bool
 }
 
+/// Charges a `Control` for a Gantt chart's work that no other stage counts (scheduling, the excluded-day
+/// walks, the axis, measuring), in proportion to its time: a unit for each step (a task compiled, a date
+/// parsed, a day walked, a tick, a text measured) and one for every `textUnit` UTF-16 units of text read
+/// or written. The units are charged `batch` or more at a time, each charge a check, so a work budget or a
+/// cancellation stops the work part way; `stopped` once the control says stop, and the loops that charge
+/// then end. Without a control (the conformance hooks) nothing stops. Units are deterministic: the same in
+/// Kotlin and Swift.
+final class GanttWork {
+    private let control: Control?
+    private var pending = 0
+    private var text = 0
+
+    /// True once the control has said stop.
+    private(set) var stopped = false
+
+    init(_ control: Control?) {
+        self.control = control
+    }
+
+    /// Adds `units` and `textUnits` UTF-16 units of text; charges once `batch` are pending. False once stopped.
+    @discardableResult
+    func charge(_ units: Int, _ textUnits: Int = 0) -> Bool {
+        text += textUnits
+        pending += units + text / GanttWork.textUnit
+        text %= GanttWork.textUnit
+        if pending >= GanttWork.batch { return flush() }
+        return !stopped
+    }
+
+    /// Charges what is pending (a check even when nothing is); false once stopped.
+    @discardableResult
+    func flush() -> Bool {
+        if stopped { return false }
+        let units = pending
+        pending = 0
+        if let c = control, !c.charge(units) { stopped = true }
+        return !stopped
+    }
+
+    /// Units charged at once, at least: a check every few tens of microseconds of work.
+    static let batch = 256
+
+    /// UTF-16 units of text read or written for one unit.
+    static let textUnit = 16
+}
+
 final class GanttSchedule {
     private let model: GanttModel
     private let now: Double
     private let tolerant: Bool
+    private let work: GanttWork
     private let n: Int
     private var start: [Double]
     private var end: [Double]
@@ -42,7 +89,8 @@ final class GanttSchedule {
     private var index: [[UInt16]: Int] = [:] // lookup only, never iterated
     private let template: [UInt16]
     private let dayTest: GanttDayTest
-    private var work: Int64 = 0
+    private let parser: GanttDates.Parser
+    private let endParser: GanttDates.Parser
     private var walked: Int64 = 0
 
     /// Thrown by the scheduling, as getTasks throws.
@@ -51,10 +99,11 @@ final class GanttSchedule {
         let typeError: Bool
     }
 
-    private init(_ model: GanttModel, _ now: Double, _ tolerant: Bool) {
+    private init(_ model: GanttModel, _ now: Double, _ tolerant: Bool, _ work: GanttWork) {
         self.model = model
         self.now = now
         self.tolerant = tolerant
+        self.work = work
         n = model.tasks.count
         start = [Double](repeating: GanttSchedule.unset, count: n)
         end = [Double](repeating: GanttSchedule.unset, count: n)
@@ -63,6 +112,8 @@ final class GanttSchedule {
         manual = [Bool](repeating: false, count: n)
         template = MermaidLexing.jsTrim(Array(model.dateFormat.utf16))
         dayTest = GanttDayTest(model, template)
+        parser = GanttDates.Parser(template, work)
+        endParser = GanttDates.Parser(Array("YYYY-MM-DD".utf16), work)
         for k in 0..<n {
             let key = Array((model.tasks[k].id ?? GanttParser.undefined).utf16)
             if key != Array("__proto__".utf16) { index[key] = k }
@@ -71,6 +122,8 @@ final class GanttSchedule {
 
     private func run() -> GanttScheduleResult {
         do {
+            // Working the date format out: its parse steps, its format, the day test.
+            try spend(1, template.count)
             var all = try compileTasks()
             var pass = 0
             while !all && pass < 10 {
@@ -91,9 +144,9 @@ final class GanttSchedule {
         return GanttScheduleResult(tasks: out, error: nil, typeError: false)
     }
 
-    private func spend(_ units: Int64) throws {
-        work += units
-        if work > GanttSchedule.workLimit { throw Failure(text: GanttSchedule.tooMuchWork, typeError: false) }
+    /// Charges `units` and `textUnits` UTF-16 units of text; stops the schedule once the control says stop.
+    private func spend(_ units: Int, _ textUnits: Int = 0) throws {
+        if !work.charge(units, textUnits) { throw Failure(text: GanttSchedule.stopped, typeError: false) }
     }
 
     /// Today at midnight, by the clock given: Mermaid's `new Date()` with `setHours(0, 0, 0, 0)`.
@@ -111,8 +164,8 @@ final class GanttSchedule {
     }
 
     private func compileTask(_ k: Int) throws {
-        try spend(1)
         let task = model.tasks[k]
+        try spend(1, (task.start?.utf16.count ?? 0) + (task.end?.utf16.count ?? 0))
         // `rawTasks[pos].raw.startTime.type` on a task with more than three fields, which has none.
         if task.fieldCount > 3 {
             if tolerant { return }
@@ -137,18 +190,25 @@ final class GanttSchedule {
         end[k] = e
         if e == GanttSchedule.unset { return }
         processed[k] = true
-        manual[k] = !(try GanttDates.parseStrict(endData, Array("YYYY-MM-DD".utf16), now)).isNaN
+        manual[k] = !(try endParser.parseStrict(endData, now)).isNaN
+        if work.stopped { throw Failure(text: GanttSchedule.stopped, typeError: false) }
         try checkTaskDates(k)
     }
 
-    private func parse(_ str: [UInt16], _ format: [UInt16]) throws -> Double {
-        try spend(Int64(format.count + 1) * Int64(str.count + 1))
-        if !tolerant { return try GanttDates.parseStrict(str, format, now) }
-        do {
-            return try GanttDates.parseStrict(str, format, now)
-        } catch {
-            return .nan
+    /// `str` read with the chart's format, NaN when it is not a date in it; the parser charges its work as it goes.
+    private func parse(_ str: [UInt16]) throws -> Double {
+        let t: Double
+        if !tolerant {
+            t = try parser.parseStrict(str, now)
+        } else {
+            do {
+                t = try parser.parseStrict(str, now)
+            } catch {
+                t = .nan
+            }
         }
+        if work.stopped { throw Failure(text: GanttSchedule.stopped, typeError: false) }
+        return t
     }
 
     /// `a > b` for JavaScript's Date and undefined: false when either is unset or invalid.
@@ -170,8 +230,9 @@ final class GanttSchedule {
             if latest >= 0 { return end[latest] }
             return today()
         }
-        let parsed = try parse(str, template)
+        let parsed = try parse(str)
         if !parsed.isNaN { return parsed }
+        try spend(1, str.count)
         let d = GanttDates.jsDateParse(str)
         let bad = d.isNaN || GanttDates.year(d) < -10000 || GanttDates.year(d) > 10000
         if bad {
@@ -251,7 +312,7 @@ final class GanttSchedule {
             if earliest >= 0 { return start[earliest] }
             return today()
         }
-        let parsed = try parse(str, template)
+        let parsed = try parse(str)
         if !parsed.isNaN { return model.inclusiveEndDates ? GanttDates.add(parsed, 1.0, "d") : parsed }
         // `dayjs(prevTime)`: an unset start cannot get here; an invalid one stays invalid.
         guard let d = duration(str) else { return prevTime }
@@ -270,10 +331,11 @@ final class GanttSchedule {
         var days: Int64 = 0
         while cursor <= endTime {
             // Mermaid's walk is bounded only by the task's span and its 10,000 days past the end.
-            if days >= GanttSchedule.taskWalkDays || walked >= (tolerant ? GanttSchedule.tolerantWalkDays : GanttSchedule.walkDays) {
+            if days >= GanttSchedule.taskWalkDays || (tolerant && walked >= GanttSchedule.tolerantWalkDays) {
                 if tolerant { break }
                 throw Failure(text: GanttSchedule.tooMuchWork, typeError: false)
             }
+            try spend(1, dayTest.textPerDay)
             days += 1
             walked += 1
             if !invalid { render = endTime }
@@ -298,18 +360,10 @@ final class GanttSchedule {
     /// JavaScript's `undefined` for a time: a task not scheduled (yet). Never a real time, which is finite or NaN.
     static let unset = -Double.infinity
 
-    /// A bound on the work of one schedule (parsing dates, passes), in rough steps, so a hostile chart fails instead of hanging.
-    private static let workLimit: Int64 = 400_000_000
-
     /// The excluded-day walk's bound for one task: 20,000 days, about 55 years. Mermaid's own walk is
     /// bounded only by the task's span and its 10,000 days past the end, so a task of millennia takes
-    /// it seconds.
+    /// it seconds. The whole chart's walk is bounded by the work budget instead: each day is charged.
     private static let taskWalkDays: Int64 = 20_000
-
-    /// The walk's bound for the whole chart: 400,000 days, so charts of many long tasks (150 four-year
-    /// tasks with weekends excluded walk about 307,000 days, which Mermaid schedules in a second) are
-    /// scheduled as Mermaid does, in tens of milliseconds.
-    private static let walkDays: Int64 = 400_000
 
     /// The bound when drawing a chart Mermaid cannot schedule (tolerant): the tasks after it are drawn
     /// without the days the walk would add.
@@ -317,11 +371,15 @@ final class GanttSchedule {
 
     private static let tooMuchWork = "The Gantt chart takes too much work to schedule"
 
+    /// Why a schedule ended when its work was stopped (the scene reports the stop instead).
+    private static let stopped = "The Gantt chart's schedule was stopped"
+
     /// `getTasks()` for `model` with the clock at `now` (wall-clock milliseconds). `tolerant` goes on
     /// where Mermaid fails, for drawing: a first task with no start starts today, and a task Mermaid
-    /// cannot schedule (an invalid date, more than three fields) is left unscheduled.
-    static func schedule(_ model: GanttModel, _ now: Double, tolerant: Bool = false) -> GanttScheduleResult {
-        GanttSchedule(model, now, tolerant).run()
+    /// cannot schedule (an invalid date, more than three fields) is left unscheduled. The work is
+    /// charged to `work`; once it says stop, the result is cut short and the caller reports the stop.
+    static func schedule(_ model: GanttModel, _ now: Double, tolerant: Bool = false, work: GanttWork = GanttWork(nil)) -> GanttScheduleResult {
+        GanttSchedule(model, now, tolerant, work).run()
     }
 
     /// Mermaid's `isInvalidDate(date, dateFormat, excludes, includes)`, with the chart's weekend; `template` is the trimmed format.
@@ -357,7 +415,14 @@ final class GanttDayTest {
     private let weekends: Bool
     private let weekendStart: Int
     private let weekdays: [Bool]
-    private let isoFormat: Bool
+    private let format: GanttDates.Format
+
+    /// Whether each day is formatted: not with `YYYY-MM-DD` (its text is the date-only one), nor with a
+    /// format whose text is always longer than every entry (it matches none), unless the format throws.
+    private let formats: Bool
+
+    /// The UTF-16 units of text a day's test reads and writes, to charge with the day.
+    let textPerDay: Int
 
     init(_ model: GanttModel, _ template: [UInt16]) {
         self.model = model
@@ -371,19 +436,30 @@ final class GanttDayTest {
         weekendStart = model.weekend == "friday" ? 5 : 6
         // parity: fixed ASCII weekday names.
         weekdays = (0..<7).map { excludeSet.contains(Array(GanttDates.weekdayName($0).lowercased().utf16)) }
-        isoFormat = template == Array("YYYY-MM-DD".utf16)
+        format = GanttDates.Format(template)
+        formats = template != Array("YYYY-MM-DD".utf16) &&
+            (format.error != nil || format.minLength <= GanttDayTest.longest(model.includes, model.excludes))
+        textPerDay = formats ? template.count : 0
     }
 
     /// Whether `date` is excluded; throws where the format does.
     func isInvalid(_ date: Double) throws -> Bool {
         if !date.isFinite { return try GanttSchedule.isInvalidDate(model, template, date) }
         let day = kotlinLong(GanttDates.dayOf(date))
-        let formatted = isoFormat ? nil : try GanttDates.format(date, template)
+        let formatted = !formats ? nil : try format.format(date)
         if includeDays.contains(day) || (formatted.map { includes.contains($0) } ?? false) { return false }
         let iso = GanttDates.isoWeekday(date)
         if weekends && (iso == weekendStart || iso == weekendStart + 1) { return true }
         if weekdays[GanttDates.weekday(date)] { return true }
         return excludeDays.contains(day) || (formatted.map { excludes.contains($0) } ?? false)
+    }
+
+    /// The longest entry of `a` and `b`, in UTF-16 units.
+    private static func longest(_ a: [String], _ b: [String]) -> Int {
+        var most = 0
+        for e in a { most = max(most, e.utf16.count) }
+        for e in b { most = max(most, e.utf16.count) }
+        return most
     }
 
     /// The day numbers of the `entries` that `YYYY-MM-DD` prints for some day (only those match a date-only text).

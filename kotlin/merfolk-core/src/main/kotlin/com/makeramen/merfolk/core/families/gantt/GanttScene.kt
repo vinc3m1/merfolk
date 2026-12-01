@@ -105,8 +105,12 @@ internal object GanttScene {
     ): SceneResult {
         if (!control.charge(model.tasks.size.toLong() + 1)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val clock = now ?: NO_CLOCK
-        val strict = GanttSchedule.schedule(model, clock)
-        val schedule = if (strict.error == null) strict else GanttSchedule.schedule(model, clock, true)
+        // The schedule, its walks, the axis and the measuring are charged as they go (GanttWork).
+        val work = GanttWork(control)
+        val strict = GanttSchedule.schedule(model, clock, false, work)
+        if (!work.flush()) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+        val schedule = if (strict.error == null) strict else GanttSchedule.schedule(model, clock, true, work)
+        if (!work.flush()) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val diagnostics = ArrayList<Diagnostic>()
         if (strict.error != null) {
             diagnostics.add(
@@ -126,15 +130,17 @@ internal object GanttScene {
         }
         var geometry: GanttGeometry
         try {
-            geometry = layout(model, schedule, GanttMeasure(measurer, false), metrics, pinned, width, viewport, now)
+            geometry = layout(model, schedule, GanttMeasure(measurer, false, work), metrics, pinned, width, viewport, now)
         } catch (e: GanttMeasure.Failed) {
+            if (work.stopped) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
             geometry = try {
-                layout(model, schedule, GanttMeasure(TestTextMeasurer(), true), metrics, pinned, width, viewport, now)
+                layout(model, schedule, GanttMeasure(TestTextMeasurer(), true, work), metrics, pinned, width, viewport, now)
             } catch (e: GanttMeasure.Failed) {
+                if (work.stopped) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
                 return SceneResult(null, listOf(Merfolk.tooLargeToLayOutDiagnostic()))
             }
         }
-        if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+        if (!work.flush() || control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val budget = viewport.budget(theme.metrics.fontSize)
         val fits = !viewport.widthClass.isBounded || geometry.width <= budget
         val floor = viewport.widthClass.floor

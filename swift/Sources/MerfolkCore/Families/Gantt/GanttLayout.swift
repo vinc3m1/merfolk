@@ -123,14 +123,39 @@ struct GanttMetrics {
 }
 
 /// Text measuring for one layout: the host's measurer, checked, or the test measurer after it failed.
+/// `work` is the layout's: the texts are measured in batches of at most `batchText` UTF-16 units (or
+/// one text), each charged a unit a text before it is measured (the host's measurer, a
+/// `ChargedMeasurer`, charges their text and checks), and measuring fails with `Failed` once `work`
+/// says stop, which the scene reports as the stop.
 struct GanttMeasure {
     struct Failed: Error {}
 
     let measurer: any TextMeasurer
     let fallback: Bool
+    var work = GanttWork(nil)
 
     func measure(_ requests: [TextRequest]) throws -> [TextMeasurement] {
+        // Stopped: the texts asked for may be cut short (the axis's labels end where the work stopped).
+        if work.stopped { throw Failed() }
         if requests.isEmpty { return [] }
+        var from = 0
+        var out: [TextMeasurement] = []
+        while from < requests.count {
+            var to = from
+            var text = 0
+            while to < requests.count && (to == from || (to - from < GanttMeasure.batchCount && text + requests[to].text.utf16.count <= GanttMeasure.batchText)) {
+                text += requests[to].text.utf16.count
+                to += 1
+            }
+            if !work.charge(to - from) { throw Failed() }
+            if from == 0 && to == requests.count { return try batch(requests) }
+            out.append(contentsOf: try batch(Array(requests[from..<to])))
+            from = to
+        }
+        return out
+    }
+
+    private func batch(_ requests: [TextRequest]) throws -> [TextMeasurement] {
         let out = measurer.measure(requests)
         if fallback {
             if out.count != requests.count { throw Failed() }
@@ -140,6 +165,12 @@ struct GanttMeasure {
         for m in out where !(m.width >= 0.0) || !(m.height >= 0.0) || m.width.isInfinite || m.height.isInfinite { throw Failed() }
         return out
     }
+
+    /// Most UTF-16 units of text in one batch, unless it is one text: under a millisecond of measuring here.
+    private static let batchText = 8_192
+
+    /// Most texts in one batch.
+    private static let batchCount = 256
 }
 
 enum GanttLayout {
@@ -244,8 +275,8 @@ enum GanttLayout {
         }
     }
 
-    /// The tick values: `tickInterval` when it is one Mermaid reads and gives at most 10,000 ticks, else d3's ten.
-    private static func tickValues(_ model: GanttModel, _ start: Double, _ stop: Double, _ count: Double) -> [Double] {
+    /// The tick values: `tickInterval` when it is one Mermaid reads and gives at most 10,000 ticks, else d3's ten; charged to `work`.
+    private static func tickValues(_ model: GanttModel, _ start: Double, _ stop: Double, _ count: Double, _ work: GanttWork) -> [Double] {
         var text = model.tickInterval
         if text?.isEmpty ?? true { text = model.settings.tickInterval }
         if let text, !text.isEmpty, let parsed = parseTickInterval(text), !start.isNaN, !stop.isNaN {
@@ -263,10 +294,22 @@ enum GanttLayout {
                 case "saturday": weekStart = 6
                 default: weekStart = 0
                 }
-                if let interval = GanttAxis.every(unit, every, weekStart) { return GanttAxis.ticks(interval, start, stop) }
+                if let interval = GanttAxis.every(unit, every, weekStart) { return GanttAxis.ticks(interval, start, stop, work) }
             }
         }
-        return GanttAxis.autoTicks(start, stop, count)
+        return GanttAxis.autoTicks(start, stop, count, work)
+    }
+
+    /// Each tick's label as Mermaid's axis writes it with `format` (at most a label's length of it: the
+    /// rest is cut), each charged to `work` as it is written; fewer once `work` says stop.
+    private static func tickLabels(_ ticks: [Double], _ format: [UInt16], _ size: Double, _ work: GanttWork) -> [TextRequest] {
+        var out: [TextRequest] = []
+        for t in ticks {
+            let label = GanttAxis.format(format, t, LabelLength.maxLength, work)
+            if !work.charge(1, label.utf16.count) { break }
+            out.append(TextRequest(label, size: size))
+        }
+        return out
     }
 
     /// `/^([1-9]\d*)(millisecond|second|minute|hour|day|week|month)$/`: the count and the unit.
@@ -377,7 +420,7 @@ enum GanttLayout {
 
         // Measure every label at once.
         let format = Array(axisFormat(model).utf16)
-        let ticks = tickValues(model, domainStart, domainEnd, 10.0)
+        let ticks = tickValues(model, domainStart, domainEnd, 10.0, measure.work)
         var requests: [TextRequest] = []
         var taskRequest = [Int](repeating: 0, count: n)
         for k in 0..<n {
@@ -393,7 +436,7 @@ enum GanttLayout {
             for row in rows { requests.append(TextRequest(row, size: m.font)) }
         }
         let tickRequest = requests.count
-        for t in ticks { requests.append(TextRequest(GanttAxis.format(format, t), size: m.axisFont)) }
+        requests.append(contentsOf: tickLabels(ticks, format, m.axisFont, measure.work))
         let titleText = shownTitle(model)
         let titleRequest = requests.count
         if let titleText, !titleText.isEmpty { requests.append(TextRequest(titleText, size: m.titleFont)) }
@@ -421,7 +464,7 @@ enum GanttLayout {
         var drawOrder = Array(0..<n)
         StableSort.mergeSort(&drawOrder) { a, b in compareStart(starts[a], starts[b]) }
         // drawExcludeDays runs on the tasks sorted by start.
-        let excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding)
+        let excludes = excludeRanges(model, drawOrder, starts, ends, scale, m.leftPadding, m.gridLineStartPadding, h - m.topPadding - m.gridLineStartPadding, measure.work)
         StableSort.mergeSort(&drawOrder) { a, b in (tasks[a].vert ? 1 : 0) - (tasks[b].vert ? 1 : 0) }
         var bands: [GanttSectionBand] = []
         var seenOrders = Set<Int>() // lookup only, never iterated
@@ -600,9 +643,11 @@ enum GanttLayout {
     }
 
     /// drawExcludeDays: each run of excluded days between the first start and the last end (none when
-    /// nothing is excluded or included, or the chart spans more than five years), as boxes.
+    /// nothing is excluded or included, or the chart spans more than five years), as boxes. Each day is
+    /// charged to `work`; the runs end where it says stop.
     private static func excludeRanges(
-        _ model: GanttModel, _ order: [Int], _ starts: [Double], _ ends: [Double], _ scale: Scale, _ left: Double, _ top: Double, _ height: Double
+        _ model: GanttModel, _ order: [Int], _ starts: [Double], _ ends: [Double], _ scale: Scale, _ left: Double, _ top: Double, _ height: Double,
+        _ work: GanttWork
     ) -> [Box] {
         var out: [Box] = []
         if model.excludes.isEmpty && model.includes.isEmpty { return out }
@@ -625,6 +670,7 @@ enum GanttLayout {
         var d = minTime
         var guardCount = 0
         while d <= maxTime && guardCount < 2200 {
+            if !work.charge(1, dayTest.textPerDay) { break }
             let invalid = (try? dayTest.isInvalid(d)) ?? false
             if invalid {
                 if rangeStart.isNaN { rangeStart = d }
@@ -889,9 +935,8 @@ enum GanttLayout {
         // The axis, at the top: d3's ticks, one per 90 points or so.
         let format = Array(axisFormat(model).utf16)
         let count = max(2.0, min((timeline / 90.0).rounded(.down), 50.0))
-        let ticks = tickValues(model, domainStart, domainEnd, count)
-        var tickRequests: [TextRequest] = []
-        for t in ticks { tickRequests.append(TextRequest(GanttAxis.format(format, t), size: m.axisFont)) }
+        let ticks = tickValues(model, domainStart, domainEnd, count, measure.work)
+        let tickRequests = tickLabels(ticks, format, m.axisFont, measure.work)
         let titleText = shownTitle(model)
         var extra: [TextRequest] = []
         extra.append(contentsOf: tickRequests)
@@ -1045,7 +1090,7 @@ enum GanttLayout {
 
         var order = Array(0..<n)
         StableSort.mergeSort(&order) { a, b in compareStart(starts[a], starts[b]) }
-        let excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop)
+        let excludes = excludeRanges(model, order, starts, ends, scale, x0, rowsTop, rowsBottom - rowsTop, measure.work)
         var today: [Double]?
         if let now, model.todayMarker != "off" {
             let x = scale.at(now) + x0

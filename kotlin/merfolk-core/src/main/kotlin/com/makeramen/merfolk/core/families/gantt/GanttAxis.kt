@@ -79,7 +79,8 @@ internal object GanttAxis {
             return field(t) % step == 0.0
         }
 
-        fun floor(t0: Double): Double {
+        /** [work], when given, is charged a unit for each step of the walk to a time the step's test passes. */
+        fun floor(t0: Double, work: GanttWork? = null): Double {
             var t = t0
             if (t.isNaN()) return t
             if (step <= 1.0) return floorBase(t)
@@ -104,6 +105,7 @@ internal object GanttAxis {
                 t = floorBase(t)
                 if (t.isNaN() || test(t)) return t
                 if (guard >= 100000) return Double.NaN
+                work?.charge(1L)
                 t -= 1.0
                 guard++
             }
@@ -115,7 +117,7 @@ internal object GanttAxis {
             return if (r < 0.0) r + step else r
         }
 
-        fun offset(t0: Double, n: Int): Double {
+        fun offset(t0: Double, n: Int, work: GanttWork? = null): Double {
             var t = t0
             if (t.isNaN()) return t
             if (step <= 1.0) return offsetBase(t, n.toDouble())
@@ -135,6 +137,7 @@ internal object GanttAxis {
                 var guard = 0
                 do {
                     t = offsetBase(t, 1.0)
+                    work?.charge(1L)
                     guard++
                 } while (!t.isNaN() && !test(t) && guard < 100000)
                 if (!t.isNaN() && !test(t)) return Double.NaN
@@ -142,18 +145,23 @@ internal object GanttAxis {
             return t
         }
 
-        fun ceil(t: Double): Double = floor(offset(floor(t - 1.0), 1))
+        fun ceil(t: Double, work: GanttWork? = null): Double = floor(offset(floor(t - 1.0, work), 1, work), work)
 
-        /** `interval.range(start, stop)`: every tick from the first at or after [start] to before [stop]. */
-        fun range(start0: Double, stop: Double, limit: Int): DoubleArray {
+        /**
+         * `interval.range(start, stop)`: every tick from the first at or after [start] to before [stop].
+         * [work], when given, is charged a unit a tick and the walks' steps, and ends the ticks once it
+         * says stop.
+         */
+        fun range(start0: Double, stop: Double, limit: Int, work: GanttWork? = null): DoubleArray {
             val out = ArrayList<Double>()
-            var start = ceil(start0)
+            var start = ceil(start0, work)
             if (!(start < stop)) return DoubleArray(0)
             while (true) {
                 if (out.size >= limit) break
+                if (work != null && !work.charge(1L)) break
                 val previous = start
                 out.add(previous)
-                start = floor(offset(start, 1))
+                start = floor(offset(start, 1, work), work)
                 if (!(previous < start && start < stop)) break
             }
             val a = DoubleArray(out.size)
@@ -214,8 +222,8 @@ internal object GanttAxis {
         return pow10(power) * factor
     }
 
-    /** d3's time scale `ticks(count)` from [start] to [stop] (increasing), with its choice of interval. */
-    fun autoTicks(start: Double, stop: Double, count: Double): DoubleArray {
+    /** d3's time scale `ticks(count)` from [start] to [stop] (increasing), with its choice of interval; [work] as [Interval.range]. */
+    fun autoTicks(start: Double, stop: Double, count: Double, work: GanttWork? = null): DoubleArray {
         if (start.isNaN() || stop.isNaN()) return DoubleArray(0)
         val target = (stop - start) / count
         // bisector.right on the durations.
@@ -232,13 +240,13 @@ internal object GanttAxis {
                 every(AUTO_UNITS[k], AUTO_STEPS[k], 0)
             }
         } ?: return DoubleArray(0)
-        return interval.range(start, stop + 1.0, MAX_TICKS)
+        return interval.range(start, stop + 1.0, MAX_TICKS, work)
     }
 
-    /** The ticks of `interval.range(start, stop + 1)`, for Mermaid's `tickInterval`. */
-    fun ticks(interval: Interval, start: Double, stop: Double): DoubleArray {
+    /** The ticks of `interval.range(start, stop + 1)`, for Mermaid's `tickInterval`; [work] as [Interval.range]. */
+    fun ticks(interval: Interval, start: Double, stop: Double, work: GanttWork? = null): DoubleArray {
         if (start.isNaN() || stop.isNaN()) return DoubleArray(0)
-        return interval.range(start, stop + 1.0, MAX_TICKS)
+        return interval.range(start, stop + 1.0, MAX_TICKS, work)
     }
 
     /** dayjs's duration of [every] [unit]s in milliseconds (a month is a twelfth of 365 days), for Mermaid's tick count guard. */
@@ -283,8 +291,12 @@ internal object GanttAxis {
         return if (day >= 4 || day == 0) THURSDAY.floor(t) else THURSDAY.ceil(t)
     }
 
-    /** `d3.timeFormat(specifier)(t)`. */
-    fun format(specifier: String, t: Double): String {
+    /**
+     * `d3.timeFormat(specifier)(t)`, or, once it is longer than [limit] UTF-16 units, the part of it
+     * written so far (a label is cut to its limit, so the rest is never drawn or measured). [work],
+     * when given, is charged a unit a directive, those of `%c`, `%x` and `%X` included.
+     */
+    fun format(specifier: String, t: Double, limit: Int = Int.MAX_VALUE, work: GanttWork? = null): String {
         val out = StringBuilder()
         var j = 0
         var i = 0
@@ -306,8 +318,10 @@ internal object GanttAxis {
                 } else {
                     pad = if (c == 'e') " " else "0"
                 }
-                if (c != '\u0000') out.append(directive(c, t, pad) ?: c.toString())
+                if (c != '\u0000') out.append(directive(c, t, pad, work) ?: c.toString())
                 j = i + 1
+                work?.charge(1L)
+                if (out.length > limit) return out.toString()
             }
             i++
         }
@@ -315,12 +329,12 @@ internal object GanttAxis {
         return out.toString()
     }
 
-    private fun directive(c: Char, t: Double, p: String): String? = when (c) {
+    private fun directive(c: Char, t: Double, p: String, work: GanttWork?): String? = when (c) {
         'a' -> SHORT_WEEKDAYS[GanttDates.weekday(t)]
         'A' -> GanttDates.WEEKDAYS[GanttDates.weekday(t)]
         'b' -> SHORT_MONTHS[GanttDates.month(t)]
         'B' -> GanttDates.MONTHS[GanttDates.month(t)]
-        'c' -> format("%x, %X", t)
+        'c' -> format("%x, %X", t, Int.MAX_VALUE, work)
         'd', 'e' -> pad(GanttDates.dateOf(t), p, 2)
         'f' -> pad(GanttDates.milliseconds(t), p, 3) + "000"
         'g' -> pad(GanttDates.year(isoThursday(t)) % 100, p, 2)
@@ -345,8 +359,8 @@ internal object GanttAxis {
         }
         'w' -> GanttDates.weekday(t).toString()
         'W' -> pad(count(MONDAY, YEARS.floor(t) - 1.0, t, D_WEEK), p, 2)
-        'x' -> format("%-m/%-d/%Y", t)
-        'X' -> format("%-I:%M:%S %p", t)
+        'x' -> format("%-m/%-d/%Y", t, Int.MAX_VALUE, work)
+        'X' -> format("%-I:%M:%S %p", t, Int.MAX_VALUE, work)
         'y' -> pad(GanttDates.year(t) % 100, p, 2)
         'Y' -> pad(GanttDates.year(t) % 10000, p, 4)
         'Z' -> "+0000"

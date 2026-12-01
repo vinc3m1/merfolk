@@ -326,13 +326,18 @@ final class MermaidSource {
             lastSemi = i
         }
         if lastSemi < 0 { return -1 }
-        // A `:` after the keyword, then non-space characters to a `#` before the last `;`.
+        // A `:` after the keyword, then non-space characters to a `#` before the last `;`: one pass,
+        // remembering whether a `:` came since the last white space (a scan from every `:` was
+        // quadratic in the line's length).
+        var colon = false
         var c = start + at + keyword.utf16.count
         while c < lastSemi {
-            if s[c] == ch(":") {
-                var h = c + 1
-                while h < lastSemi && s[h] != ch("#") && (h == skip || !CharClasses.isJsSpace(s[h])) { h += 1 }
-                if h < lastSemi && s[h] == ch("#") { return lastSemi }
+            let u = s[c]
+            if u == ch("#") && colon { return lastSemi }
+            if u == ch(":") {
+                colon = true
+            } else if c != skip && CharClasses.isJsSpace(u) {
+                colon = false
             }
             c += 1
         }

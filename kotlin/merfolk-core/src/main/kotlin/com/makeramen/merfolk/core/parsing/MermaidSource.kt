@@ -327,15 +327,18 @@ internal class MermaidSource(private val original: String) {
                 if (s[i] == ';' && i != skip) lastSemi = i
             }
             if (lastSemi < 0) return -1
-            // A `:` after the keyword, then non-space characters to a `#` before the last `;`.
-            var c = start + at + keyword.length
-            while (c < lastSemi) {
-                if (s[c] == ':') {
-                    var h = c + 1
-                    while (h < lastSemi && s[h] != '#' && (h == skip || !CharClasses.isJsSpace(s[h]))) h++
-                    if (h < lastSemi && s[h] == '#') return lastSemi
+            // A `:` after the keyword, then non-space characters to a `#` before the last `;`: one pass,
+            // remembering whether a `:` came since the last white space (a scan from every `:` was
+            // quadratic in the line's length).
+            var colon = false
+            for (c in start + at + keyword.length until lastSemi) {
+                val ch = s[c]
+                if (ch == '#' && colon) return lastSemi
+                if (ch == ':') {
+                    colon = true
+                } else if (c != skip && CharClasses.isJsSpace(ch)) {
+                    colon = false
                 }
-                c++
             }
             return -1
         }

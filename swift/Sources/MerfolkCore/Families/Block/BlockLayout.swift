@@ -107,7 +107,7 @@ enum BlockLayout {
             span[i] = s
         }
         if !setBlockSizes(model, &out, leastWidth, leastHeight, columns, span, padding, cap > 0, control) { return nil }
-        layoutBlocks(model, &out, columns, span, padding)
+        layoutBlocks(model, &out, columns, span, padding, cap > 0)
         return out
     }
 
@@ -315,7 +315,9 @@ enum BlockLayout {
     private static func ceilOf(_ v: Double) -> Double { -(-v).rounded(.down) }
 
     /// layoutBlocks: each block's children placed in its grid, the root's first, then each block's in turn.
-    private static func layoutBlocks(_ model: BlockModel, _ o: inout BlockLaidOut, _ columns: [Double], _ span: [Double], _ p: Double) {
+    private static func layoutBlocks(
+        _ model: BlockModel, _ o: inout BlockLaidOut, _ columns: [Double], _ span: [Double], _ p: Double, _ compact: Bool
+    ) {
         var queue: [Int] = [0]
         var q = 0
         while q < queue.count {
@@ -333,8 +335,9 @@ enum BlockLayout {
             for c in children {
                 let py = rowOf(cols, colPos)
                 let current = rowHeight[py]
-                // A row is in the map only once a block taller than 0 is in it, as in Mermaid.
-                if o.height[c] > (current ?? 0.0) {
+                // A row is in the map only once a block taller than 0 is in it, as in Mermaid. Reflowed, a space
+                // is not one: a row of spaces alone takes no room, as setBlockSizes sized the grid.
+                if (!compact || model.nodes[c].type != .space) && o.height[c] > (current ?? 0.0) {
                     if current == nil { rows.append(py) }
                     rowHeight[py] = o.height[c]
                 }

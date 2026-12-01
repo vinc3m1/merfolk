@@ -1,0 +1,13 @@
+{
+  "description": "A group of a space and a block whose id another took (`class f, e foo`), reflowed to one column: the space's row takes no room where the blocks are placed, as when the group was sized. The block starts with no width, so its group's column is 0 wide, and the space, 0 wide, is given its sibling's height by Mermaid's rule for a block with no width; the placement counted that row, and `e` was drawn below its group, over `f`.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

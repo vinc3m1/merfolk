@@ -109,8 +109,9 @@ struct BlockSceneTests {
         // keeps to its cell across: the cylinder whose id another took drew 200 points wide in a cell of
         // 120, over its neighbours; the double circle drew 56 points wider than its cell and the
         // parallelogram beside it, stretched to its row, 152 wider than its own; the right block arrow
-        // sits 8.4 points right of its centre. Blocks in a row share its centre: no two in a row overlap,
-        // and no block reaches into another row.
+        // sits 8.4 points right of its centre. A space's row, counted where the blocks are placed but not
+        // where their group was sized, put the block after it below its group. Blocks in a row share its
+        // centre: no two in a row overlap, and no block reaches into another row.
         let sources = [
             "block-beta\n  columns 6\n  block:orders:2\n    columns 1\n"
                 + "    events[/\"Every order event waits in this queue for payments\"/]:6\n    payments>\"Payments service\"]:5\n"
@@ -124,6 +125,8 @@ struct BlockSceneTests {
                 + "  g[[\"Subroutine\"]] h[(\"Cylinder\")] i(((\"Double\")))\n  j[/\"Lean right\"/] k[\\\"Lean left\"\\] l[/\"Trapezoid\"\\]\n"
                 + "  m[\\\"Inverted\"/] n>\"Odd\"] o<[\"Arrow\"]>(right)\n",
             "block-beta\ncolumns auto\nb0[/\"Customer\"\\]\nspace\nb1<[\"the x Customer\"]>(right)\nb2\n",
+            "block-beta\ncolumns 4\na[\"alpha alpha\"] b[\"beta beta\"] c[\"gamma gamma\"] d[\"delta delta\"]\nblock:g\n  space\n"
+                + "  e[\"epsilon\"]\nend\nf[\"the zeta zeta zeta zeta\"]\nclass f, e foo\n",
         ]
         for source in sources {
             for width in [320.0, 358.0] {

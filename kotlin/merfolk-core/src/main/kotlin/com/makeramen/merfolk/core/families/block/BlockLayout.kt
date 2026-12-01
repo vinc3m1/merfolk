@@ -127,7 +127,7 @@ internal object BlockLayout {
             span[i] = s
         }
         if (!setBlockSizes(model, w, h, x, y, sized, leastWidth, leastHeight, columns, span, padding, cap > 0, control)) return null
-        layoutBlocks(model, w, h, x, y, columns, span, padding)
+        layoutBlocks(model, w, h, x, y, columns, span, padding, cap > 0)
         return BlockLaidOut(x, y, w, h, sized, mapped)
     }
 
@@ -341,6 +341,7 @@ internal object BlockLayout {
         columns: DoubleArray,
         span: DoubleArray,
         p: Double,
+        compact: Boolean,
     ) {
         val queue = ArrayList<Int>()
         queue.add(0)
@@ -357,8 +358,9 @@ internal object BlockLayout {
             for (c in children) {
                 val py = rowOf(cols, colPos)
                 val current = rowHeight[py]
-                // A row is in the map only once a block taller than 0 is in it, as in Mermaid.
-                if (h[c] > (current ?: 0.0)) {
+                // A row is in the map only once a block taller than 0 is in it, as in Mermaid. Reflowed, a space
+                // is not one: a row of spaces alone takes no room, as setBlockSizes sized the grid.
+                if ((!compact || model.nodes[c].type != BlockType.SPACE) && h[c] > (current ?: 0.0)) {
                     if (current == null) rows.add(py)
                     rowHeight[py] = h[c]
                 }

@@ -19,6 +19,8 @@ import kotlin.system.exitProcess
 //   ./gradlew :merfolk-core:bench -Pbench.args="cold"
 //   ./gradlew :merfolk-core:bench -Pbench.args="memory [count] [files...]"
 //   ./gradlew :merfolk-core:perfGate [-Pperf.update]    (Gate.kt)
+//   ./gradlew :merfolk-core:bench -Pbench.args="budget <bundle.tsv> <out.tsv or -> [rounds]"   (Budget.kt)
+//   ./gradlew :merfolk-core:bench -Pbench.args="clocks"                                      (Budget.kt)
 //
 // Any other mode is refused with this usage, so a forgotten mode word cannot shift the arguments.
 //
@@ -29,7 +31,9 @@ internal object Bench {
     private const val USAGE = "usage: -Pbench.args=\"time <out.tsv or -> [rounds] [warmups]\"\n" +
         "       -Pbench.args=\"cold\"\n" +
         "       -Pbench.args=\"memory [count] [files...]\"\n" +
-        "       -Pbench.args=\"gate <baseline dir> [update] [rounds] [warmups]\" (or ./gradlew :merfolk-core:perfGate)"
+        "       -Pbench.args=\"gate <baseline dir> [update] [rounds] [warmups]\" (or ./gradlew :merfolk-core:perfGate)\n" +
+        "       -Pbench.args=\"budget <bundle.tsv> <out.tsv or -> [rounds]\"\n" +
+        "       -Pbench.args=\"clocks\""
 
     private class Case(val family: String, val name: String, val source: String)
 
@@ -39,6 +43,23 @@ internal object Bench {
 
     @JvmStatic
     fun main(args: Array<String>) {
+        // The render-limits probe needs no conformance directory: it reads a bundle (Budget.kt).
+        when (args.getOrNull(0)) {
+            "budget" -> {
+                val bundle = args.getOrNull(1)?.let(::File) ?: run {
+                    System.err.println(USAGE)
+                    exitProcess(2)
+                }
+                val out = args.getOrNull(2)?.takeIf { it != "-" }?.let(::File)
+                val platform = System.getProperty("merfolk.platform") ?: "${System.getProperty("java.vm.name")} ${System.getProperty("java.version")} ${System.getProperty("os.arch")}"
+                Budget.run(bundle, out, args.getOrNull(3)?.toInt() ?: 3, platform)
+                return
+            }
+            "clocks" -> {
+                Budget.clocks()
+                return
+            }
+        }
         val dir = File(System.getProperty("merfolk.conformanceDir") ?: run {
             System.err.println("merfolk.conformanceDir is not set")
             exitProcess(2)

@@ -7,6 +7,8 @@
 //   swift run -c release MerfolkBench cold
 //   swift run -c release MerfolkBench memory [count] [files...]
 //   swift run -c release MerfolkBench gate <baseline dir> [update] [rounds] [warmups]   (Gate.swift)
+//   swift run -c release MerfolkBench budget <bundle.tsv> <out.tsv or -> [rounds]          (Budget.swift)
+//   swift run -c release MerfolkBench clocks                                               (Budget.swift)
 //
 // Any other mode is refused with this usage, so a forgotten mode word cannot shift the arguments.
 //
@@ -211,9 +213,12 @@ let usage = """
            MerfolkBench cold
            MerfolkBench memory [count] [files...]
            MerfolkBench gate <baseline dir> [update] [rounds] [warmups]
+           MerfolkBench budget <bundle.tsv> <out.tsv or -> [rounds]
+           MerfolkBench clocks
     """
 
 let args = Array(CommandLine.arguments.dropFirst())
+if Budget.main(args) { exit(0) }
 switch args.first ?? "time" {
 case "time": time(Array(args.dropFirst()))
 case "memory":

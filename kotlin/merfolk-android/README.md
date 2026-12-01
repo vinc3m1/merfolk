@@ -462,7 +462,8 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   not in the caches, or a given placeholder, shows a placeholder first: what is asked with it or
   while it shows is for the diagram that comes (in Compose the placeholder took it until 2026-12-01,
   and the diagram came at its fit). A call that
-  composition, or the SwiftUI view's next update (which each call brings), has seen stays with its content. A NaN zoom does nothing (an infinite one
+  composition, or the SwiftUI view's next update (which each call brings), has seen stays with its content. So does a call
+  on a SwiftUI state whose view is out of a window, which SwiftUI updates only once it is back. A NaN zoom does nothing (an infinite one
   clamps to the largest).
 - **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the
   initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and

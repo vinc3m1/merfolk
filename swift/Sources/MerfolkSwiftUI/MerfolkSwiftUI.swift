@@ -651,11 +651,11 @@ public final class MermaidViewportState: ObservableObject {
 
     /// The content the attached view showed at the representable's last update.
     private var shown: Content?
-    /// What the host asked of the attached view since the representable's last update. An update that
-    /// brings new content gives it to that content, which the view had reset: `source = b` and
-    /// `restore(saved[b])` in one action reach the view before the update that sets the new source.
-    /// Each call brings an update (``asks``), which ends it: the update of that action, or one of its
-    /// own, so a call is never carried to content that comes later.
+    /// What the host asked of the attached view, in a window, since the representable's last update.
+    /// An update that brings new content gives it to that content, which the view had reset:
+    /// `source = b` and `restore(saved[b])` in one action reach the view before the update that sets
+    /// the new source. Each call brings an update (``asks``), which ends it: the update of that action,
+    /// or one of its own, so a call is never carried to content that comes later.
     private var sinceUpdate = DeferredViewport()
 
     /// Observed by the representable, so that each call on the attached view brings its update.
@@ -709,8 +709,7 @@ public final class MermaidViewportState: ObservableObject {
             asked.zoom(to: scale)
             return
         }
-        sinceUpdate.zoom(to: scale)
-        asks.ask()
+        asking(view) { $0.zoom(to: scale) }
         view.zoom(to: scale, animated: animated)
     }
 
@@ -725,9 +724,17 @@ public final class MermaidViewportState: ObservableObject {
             detached = nil
             return
         }
-        sinceUpdate.restore(snapshot)
-        asks.ask()
+        asking(view) { $0.restore(snapshot) }
         view.restoreViewport(snapshot)
+    }
+
+    /// A call on the attached view: kept for its update, which it asks for, while the view is in a
+    /// window. Out of one, SwiftUI does not update the view until it is back, perhaps with other
+    /// content much later, so the call is for the content it shows.
+    private func asking(_ view: MermaidUIView, _ call: (inout DeferredViewport) -> Void) {
+        guard view.window != nil else { return }
+        call(&sinceUpdate)
+        asks.ask()
     }
 
     /// The representable's view, after its source is set, on each update. Hands over what was asked

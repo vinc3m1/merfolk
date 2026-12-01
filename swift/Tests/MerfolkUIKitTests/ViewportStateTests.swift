@@ -607,6 +607,29 @@ struct ViewportStateTests {
         #expect(view.isTransformed)
     }
 
+    /// A zoom asked while the view is out of a window, where SwiftUI does not update it, then other
+    /// content when it is back: the zoom was for the diagram it showed, and the new one opens at its
+    /// fit. With no layout pass out of a window, the state kept the zoom and gave it to the new source.
+    @Test func aZoomAskedOutOfAWindowStaysWithItsContent() async throws {
+        let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
+        let state = MermaidViewportState()
+        let (view, window) = try await hosted(state)
+        defer { window.isHidden = true }
+        let controller = try #require(window.rootViewController as? UIHostingController<Host>)
+        controller.view.removeFromSuperview()
+        state.zoom(to: 2)
+        #expect(close(view.scale, 2))
+        try await Task.sleep(nanoseconds: 200_000_000)
+        controller.rootView = Host(source: other, viewport: state)
+        window.addSubview(controller.view)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return view.diagram?.elements.contains { $0.label == "Draft the code" } == true
+        })
+        window.layoutIfNeeded()
+        #expect(!view.isTransformed, "scale \(view.scale)")
+    }
+
     /// One row of a list: a message's diagram with the message's own viewport state.
     struct Row: View {
         let source: String

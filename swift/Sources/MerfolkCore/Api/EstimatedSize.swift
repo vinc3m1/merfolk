@@ -68,9 +68,38 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
         return bytes.withUnsafeBufferPointer { ofText(source, $0) }
     }
 
+    /// The UTF-8 bytes ``ofText(_:)`` reads of `source`, each read counted: its cost on a row's first frame,
+    /// counted rather than timed (`EstimatedSizeTests`, `RowHeightTests`).
+    package static func textReads(_ source: String) -> Int {
+        let counted = CountedBytes(Array(source.utf8))
+        _ = ofText(source, counted)
+        return counted.reads.count
+    }
+
+    /// UTF-8 bytes that count how many times one of them is read.
+    private struct CountedBytes: RandomAccessCollection {
+        final class Reads {
+            var count = 0
+        }
+
+        typealias Indices = Range<Int>
+        let bytes: [UInt8]
+        let reads = Reads()
+
+        init(_ bytes: [UInt8]) { self.bytes = bytes }
+
+        var startIndex: Int { 0 }
+        var endIndex: Int { bytes.count }
+
+        subscript(i: Int) -> UInt8 {
+            reads.count += 1
+            return bytes[i]
+        }
+    }
+
     /// ``ofText(_:)`` over `bytes`, the UTF-8 of `source` (all of it, or at least its first ``textScanUnits``
-    /// UTF-16 units).
-    private static func ofText(_ source: String, _ bytes: UnsafeBufferPointer<UInt8>) -> EstimatedSize {
+    /// UTF-16 units). Generic so ``textReads(_:)`` can count what it reads.
+    private static func ofText<Bytes: RandomAccessCollection<UInt8>>(_ source: String, _ bytes: Bytes) -> EstimatedSize where Bytes.Index == Int {
         // A UTF-16 unit takes at least one byte: no more bytes than the scan, no more units.
         var end = bytes.count
         var length = 0
@@ -172,7 +201,7 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
     ]
 
     /// The profile whose header word is `units[from..<to]`, without regard to ASCII case; ``textGeneral`` for none.
-    private static func textProfile(_ units: UnsafeBufferPointer<UInt8>, _ from: Int, _ to: Int) -> TextProfile {
+    private static func textProfile<Bytes: RandomAccessCollection<UInt8>>(_ units: Bytes, _ from: Int, _ to: Int) -> TextProfile where Bytes.Index == Int {
         for p in textProfiles {
             for k in p.keywords {
                 if k.count != to - from { continue }
@@ -185,7 +214,7 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// The parts after a `;` in `units[from..<to]`: each `;` followed, before the next one, by something not blank.
-    private static func textParts(_ units: UnsafeBufferPointer<UInt8>, _ from: Int, _ to: Int) -> Int {
+    private static func textParts<Bytes: RandomAccessCollection<UInt8>>(_ units: Bytes, _ from: Int, _ to: Int) -> Int where Bytes.Index == Int {
         var parts = 0
         var afterSemicolon = false
         for p in from..<to {
@@ -201,7 +230,7 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// True for a line `units[from..<to]` (not blank) that starts with `%%`: a comment or a directive.
-    private static func isTextComment(_ units: UnsafeBufferPointer<UInt8>, _ from: Int, _ to: Int) -> Bool {
+    private static func isTextComment<Bytes: RandomAccessCollection<UInt8>>(_ units: Bytes, _ from: Int, _ to: Int) -> Bool where Bytes.Index == Int {
         to - from >= 2 && units[from] == percent && units[from + 1] == percent
     }
 

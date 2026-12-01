@@ -368,15 +368,12 @@ struct RowHeightTests {
     }
 
     /// What the first frame of a row costs the main thread for its placeholder's height, as Android's
-    /// `TextEstimateDeviceTest`: the best of five runs of 200 calls, after a warm-up, printed. The guess
-    /// reads at most 8,192 code units whatever the source. The time is the main thread's CPU time, as the
-    /// core's worst-case tests time theirs, so the suites running beside it do not count; the bound, 2 ms
-    /// a call on an M5 Pro (where the debug build takes 0.6 to 1.2 ms), is scaled by how much slower the
-    /// machine runs the core's calibration workload, timed here beside the guess and again after it if the
-    /// guess is over: GitHub's macOS runners took 2.6 ms of wall time a call, and coverage instrumentation
-    /// slows both alike. A scan that grew with the source would show on any machine: the longest source is
-    /// six times the scan, and must cost under twice what one at the scan's limit does.
-    @Test func theGuessFromTheTextIsCheapOnTheMainThread() {
+    /// `TextEstimateDeviceTest` times it: counted rather than timed (docs/testing.md, "Worst-case inputs"),
+    /// the UTF-8 bytes the guess reads (`EstimatedSize.textReads`, the same count `EstimatedSizeTests`
+    /// makes), at most two or three of each of the scan's 8,192 UTF-16 units whatever the source, so the
+    /// core's longest source costs what one at the scan's limit does. A CPU-time bound here failed on
+    /// GitHub's macOS runners (2.6 ms a call against 2 ms).
+    @Test func theGuessFromTheTextReadsAtMostTheScan() {
         func lines(_ header: String, _ line: String, _ units: Int) -> String {
             var s = header
             var i = 0
@@ -386,29 +383,13 @@ struct RowHeightTests {
             }
             return s
         }
-        let cases = [
-            ("a chat-sized flowchart (12 statements)", lines("flowchart TD\n", "  n#[Step #] --> n#b[Next #]\n", 360)),
-            ("a sequence diagram at the scan's limit (8,192 units)", lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 8_192)),
-            ("the core's longest source (50,000 units)", lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 50_000)),
-            ("the same, not ASCII (50,000 units)", lines("sequenceDiagram\n", "  Алиса->>Боб: сообщение номер #\n", 50_000)),
+        let sources = [
+            lines("flowchart TD\n", "  n#[Step #] --> n#b[Next #]\n", 360),
+            lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 8_192),
+            lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 50_000),
+            lines("sequenceDiagram\n", "  Алиса->>Боб: сообщение номер #\n", 50_000),
         ]
-        let boundM5Pro = 2_000.0
-        var bound = boundM5Pro * CpuTime.machineFactor()
-        let times = cases.map { name, source in
-            let best = CpuTime.bestMicroseconds(warmUps: 1, runs: 5) {
-                for _ in 0..<200 { _ = EstimatedSize.ofText(source) }
-            } / 200
-            print("TextEstimate: \(name): \(String(format: "%.1f", best)) µs a call (\(EstimatedSize.ofText(source)))")
-            return best
-        }
-        let worst = times.max() ?? 0
-        if worst >= bound { bound = max(bound, boundM5Pro * CpuTime.machineFactor()) }
-        #expect(
-            worst < bound,
-            "the guess takes at most 2 ms a call on an M5 Pro's main thread, \(Int(bound)) µs on this machine (worst \(Int(worst)) µs)"
-        )
-        // On any machine: the longest source costs about what one at the scan's limit does, not six times.
-        #expect(times[2] < 2 * times[1], "50,000 units cost \(Int(times[2])) µs, 8,192 units \(Int(times[1])) µs")
+        #expect(sources.map { EstimatedSize.textReads($0) } == [774, 25_083, 25_083, 40_699])
     }
 
     func isOnScreen(_ view: UIView, in window: UIWindow) -> Bool {

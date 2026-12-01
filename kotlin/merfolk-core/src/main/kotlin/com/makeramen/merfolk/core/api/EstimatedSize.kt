@@ -71,7 +71,33 @@ public class EstimatedSize(public val width: Double, public val height: Double) 
          */
         @MerfolkInternal
         @JvmStatic
-        public fun ofText(source: String): EstimatedSize {
+        public fun ofText(source: String): EstimatedSize = scanText(source)
+
+        /**
+         * The UTF-16 units [ofText] reads of [source], each read counted: its cost on a row's first
+         * frame, counted rather than timed (`EstimatedSizeTest`, and RowHeightTests in Swift).
+         */
+        internal fun textReads(source: String): Int {
+            val counted = CountedText(source)
+            scanText(counted)
+            return counted.reads
+        }
+
+        /** A text that counts how many times a unit of it is read. */
+        private class CountedText(private val text: String) : CharSequence {
+            var reads = 0
+            override val length: Int get() = text.length
+
+            override fun get(index: Int): Char {
+                reads++
+                return text[index]
+            }
+
+            override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = text.subSequence(startIndex, endIndex)
+        }
+
+        /** [ofText] over any text, so [textReads] can count what it reads. */
+        private fun scanText(source: CharSequence): EstimatedSize {
             val length = if (source.length < TEXT_COUNT_UNITS) source.length else TEXT_COUNT_UNITS
             val end = if (length < TEXT_SCAN_UNITS) length else TEXT_SCAN_UNITS
             var profile = TEXT_GENERAL
@@ -151,7 +177,7 @@ public class EstimatedSize(public val width: Double, public val height: Double) 
         )
 
         /** The profile whose header word is `source[from, to)`, without regard to ASCII case; [TEXT_GENERAL] for none. */
-        private fun textProfile(source: String, from: Int, to: Int): TextProfile {
+        private fun textProfile(source: CharSequence, from: Int, to: Int): TextProfile {
             for (p in TEXT_PROFILES) {
                 for (k in p.keywords) {
                     if (k.length != to - from) continue
@@ -164,7 +190,7 @@ public class EstimatedSize(public val width: Double, public val height: Double) 
         }
 
         /** The parts after a `;` in `source[from, to)`: each `;` followed, before the next one, by something not blank. */
-        private fun textParts(source: String, from: Int, to: Int): Long {
+        private fun textParts(source: CharSequence, from: Int, to: Int): Long {
             var parts = 0L
             var afterSemicolon = false
             for (p in from until to) {
@@ -180,7 +206,7 @@ public class EstimatedSize(public val width: Double, public val height: Double) 
         }
 
         /** True for a line `source[from, to)` (not blank) that starts with `%%`: a comment or a directive. */
-        private fun isTextComment(source: String, from: Int, to: Int): Boolean =
+        private fun isTextComment(source: CharSequence, from: Int, to: Int): Boolean =
             to - from >= 2 && source[from] == '%' && source[from + 1] == '%'
 
         private fun isTextBlank(c: Char): Boolean = c == ' ' || c == '\t' || c == '\r'

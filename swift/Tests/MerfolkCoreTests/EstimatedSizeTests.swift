@@ -123,6 +123,30 @@ struct EstimatedSizeTests {
         #expect(EstimatedSize.ofText("flowchart TD\n  A-->B;; B-->C; C-->D\n") == EstimatedSize(width: 320.0, height: 188.0))
     }
 
+    /// What the guess costs a row's first frame on the main thread, counted rather than timed
+    /// (docs/testing.md, "Worst-case inputs"): the UTF-8 bytes it reads, each two or three times (where the
+    /// scan ends, when the source is longer, then the line and its parts), of at most the scan's 8,192
+    /// UTF-16 units, so the core's longest source costs what one at the scan's limit does. The sources of
+    /// `RowHeightTests` and Android's `TextEstimateDeviceTest` (Kotlin counts the UTF-16 units it reads).
+    @Test func theGuessReadsAtMostTheScanWhateverTheSource() {
+        func lines(_ header: String, _ line: String, _ units: Int) -> String {
+            var s = header
+            var i = 0
+            while s.utf16.count < units {
+                s += line.split(separator: "#", omittingEmptySubsequences: false).joined(separator: "\(i)")
+                i += 1
+            }
+            return s
+        }
+        let sources = [
+            lines("flowchart TD\n", "  n#[Step #] --> n#b[Next #]\n", 360),
+            lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 8_192),
+            lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 50_000),
+            lines("sequenceDiagram\n", "  Алиса->>Боб: сообщение номер #\n", 50_000),
+        ]
+        #expect(sources.map { EstimatedSize.textReads($0) } == [774, 25_083, 25_083, 40_699])
+    }
+
     @Test func aLongTextIsReadOnlyInPartAndItsStatementsScaled() {
         // 16 units of header, then lines of 11: the scan of 8,192 units ends inside line 744.
         var text = "sequenceDiagram\n"

@@ -136,6 +136,30 @@ class EstimatedSizeTest {
         assertEquals(EstimatedSize(320.0, 188.0), EstimatedSize.ofText("flowchart TD\n  A-->B;; B-->C; C-->D\n"))
     }
 
+    /**
+     * What the guess costs a row's first frame on the main thread, counted rather than timed
+     * (docs/testing.md, "Worst-case inputs"): the UTF-16 units it reads, each about twice (the line, then
+     * its parts), of at most the scan's 8,192, so the core's longest source costs what one at the scan's
+     * limit does. The sources of Android's `TextEstimateDeviceTest` and iOS's `RowHeightTests` (which
+     * counts the UTF-8 bytes Swift reads).
+     */
+    @Test
+    fun theGuessReadsAtMostTheScanWhateverTheSource() {
+        fun lines(header: String, line: String, units: Int): String {
+            val sb = StringBuilder(header)
+            var i = 0
+            while (sb.length < units) sb.append(line.replace("#", (i++).toString()))
+            return sb.toString()
+        }
+        val sources = listOf(
+            lines("flowchart TD\n", "  n#[Step #] --> n#b[Next #]\n", 360),
+            lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 8_192),
+            lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 50_000),
+            lines("sequenceDiagram\n", "  Алиса->>Боб: сообщение номер #\n", 50_000),
+        )
+        assertEquals(listOf(774, 16_890, 16_890, 16_876), sources.map { EstimatedSize.textReads(it) })
+    }
+
     @Test
     fun aLongTextIsReadOnlyInPartAndItsStatementsScaled() {
         // 16 units of header, then lines of 11: the scan of 8,192 units ends inside line 744.

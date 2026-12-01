@@ -14,8 +14,10 @@ import org.junit.runner.RunWith
  * from the text, `EstimatedSize.ofText` (list defaults design, section 1), on the main thread of a
  * device, for a chat-sized diagram, one at the scan's limit and the longest a source can be. Each is
  * timed as the best of five runs of 200 calls, after a warm-up, and logged under the tag
- * `TextEstimate`. The bound is loose (a slow emulator): the guess reads at most 8,192 code units
- * whatever the source, so the longest source costs about what one at the limit does.
+ * `TextEstimate`. A smoke timing, on a device, with a generous bound (the CI emulator takes about
+ * 90 µs a call): what the guess reads is counted exactly in the core (`EstimatedSizeTest
+ * .theGuessReadsAtMostTheScanWhateverTheSource`: at most about two reads of each of the scan's 8,192
+ * code units whatever the source, so the longest source costs what one at the limit does).
  */
 @RunWith(AndroidJUnit4::class)
 class TextEstimateDeviceTest {

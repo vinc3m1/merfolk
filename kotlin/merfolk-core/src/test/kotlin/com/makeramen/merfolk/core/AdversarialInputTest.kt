@@ -146,6 +146,50 @@ class AdversarialInputTest {
         ),
         // Each classDef looked its name up among those before it.
         Case("thousands of quadrant classDefs", "quadrantChart\n" + (0 until 2_000).joinToString("") { "classDef c$it radius:1\n" }, 100, 5_000),
+        // Gantt charts (the audit's, and the probe's charts at the limits): the schedule, its excluded-day
+        // walks, the axis and the measuring charged as they go, dates read once and in linear time. The
+        // axis cases are smaller than the audit's (ganttAxisWorkStopsAtTheBudget has those).
+        // A date format of unclosed brackets: a scan to `]` from every `[`, at every date read.
+        Case("a Gantt date format of unclosed brackets", "gantt\ndateFormat " + "[".repeat(48_000) + "\nsection s\na :2020-01-01, 1d\n", 100, 9_000),
+        // A 45,000-digit date read for a word token, in each of the tolerant schedule's eleven passes.
+        Case("a Gantt date of 45,000 digits", "gantt\ndateFormat MMMM\nsection s\na :" + "1".repeat(45_000) + ", 1d\n", 100, 400_000),
+        // Each day walked formatted with a long format: excluded days, then the drawn ranges of included ones.
+        Case(
+            "Gantt days excluded with a long format",
+            "gantt\ndateFormat " + "[".repeat(2_000) + "\nexcludes weekends\nsection s\na :2020-01-01, 1200d\n", 100, 11_000,
+        ),
+        Case(
+            "Gantt days included with a long format",
+            "gantt\ndateFormat " + "[".repeat(3_000) + "\nincludes 2099-01-01\nsection s\na :2020-01-01, 1800d\n", 100, 7_000,
+        ),
+        // Week ticks 99,999 weeks apart over JavaScript's whole date range.
+        Case("Gantt week ticks far apart", "gantt\ndateFormat x\ntickInterval 99999week\nsection s\na :0, 8640000000000000\n", 100, 3_500),
+        // A click naming one task 12,000 times with long callback arguments, split for each id.
+        Case(
+            "a Gantt click naming one task thousands of times",
+            "gantt\ndateFormat YYYY-MM-DD\nsection s\na :a, 2020-01-01, 1d\nclick " + list("a", 12_000) + " call f(" + "x".repeat(25_000) + ")\n", 100, 18_000,
+        ),
+        // Axis labels of 91 `%c`, and of 2,000 `%c` (each label written only to its cut).
+        Case(
+            "Gantt axis labels of 2,000 units",
+            "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 0516-09-01\n", 150, 800_000,
+        ),
+        Case(
+            "Gantt axis labels written from 2,000 directives",
+            "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(2_000) + "\ntickInterval 1day\nsection s\na :2000-01-01, 199d\n", 150, 800_000,
+        ),
+        // The probe's: 2,000 chained tasks (cut to the source limit, so the last is not a date and the
+        // tolerant schedule takes eleven passes), and 150 four-year tasks without weekends, about 307,000
+        // days walked in each scene.
+        Case(
+            "2,000 chained Gantt tasks",
+            ("gantt\ndateFormat YYYY-MM-DD\nsection A\n" + (0 until 2_000).joinToString("") { if (it == 0) "t0 :t0, 2020-01-01, 1d\n" else "t$it :t$it, after t${it - 1}, 1d\n" }).take(50_000),
+            150, 300_000,
+        ),
+        Case(
+            "150 four-year Gantt tasks without weekends",
+            "gantt\ndateFormat YYYY-MM-DD\nexcludes weekends\nsection A\n" + (0 until 150).joinToString("") { "t$it :t$it, 2000-01-03, 1460d\n" }, 150, 900_000,
+        ),
     )
 
     /**
@@ -185,6 +229,47 @@ class AdversarialInputTest {
             println("adversarial input: $ms ms, $units units for ${case.name}")
             assertTrue(ms < bound, "took $ms ms on ${case.name}, bound $bound")
             assertTrue(units <= case.maxUnits, "${case.name} used $units units, bound ${case.maxUnits}")
+        }
+    }
+
+    /**
+     * The audit's two Gantt axis inputs at their full size (the cases above are smaller): 20,000 ticks of
+     * 2,000-unit labels, and 10,000 written from 2,000 `%c` each. Seconds of CPU time for 32 units before
+     * their ticks, labels and measuring were charged; under a budget of [AXIS_BUDGET] a stage, each scene
+     * now stops at it with `MF3004`, at the first check past it, in bounded CPU time.
+     */
+    private val axisCases: List<Pair<String, String>> = listOf(
+        "gantt-axis-20000-long-ticks" to "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 2500-01-01\n",
+        "gantt-axis-format-expansion" to "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(2_000) + "\ntickInterval 1day\nsection s\na :2000-01-01, 9999d\n",
+    )
+
+    /** The lenient parse and both scenes of [source], each with a Control of [AXIS_BUDGET]: the units they use in all. */
+    private fun runToTheBudget(name: String, source: String): Long {
+        val merfolk = Merfolk()
+        val parseControl = Control(AXIS_BUDGET)
+        val model = assertNotNull(merfolk.parse(source, control = parseControl).model, name)
+        var units = parseControl.workUsed
+        for (width in listOf(Double.POSITIVE_INFINITY, 358.0)) {
+            val control = Control(AXIS_BUDGET)
+            val result = merfolk.scene(model, TestTextMeasurer(), control = control, viewport = Viewport(WidthClass.of(width)), policy = LayoutPolicy.ADAPTIVE)
+            assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), result.diagnostics.map { it.code }, "$name: ${result.diagnostics}")
+            // Stopped at the first check past the budget: no charge between two checks is this large.
+            assertTrue(control.workUsed <= AXIS_BUDGET + 10_000, "$name: ${control.workUsed} units")
+            units += control.workUsed
+        }
+        return units
+    }
+
+    @Test
+    fun ganttAxisWorkStopsAtTheBudget() {
+        for ((name, source) in axisCases) {
+            assertTrue(source.length <= 50_000, "$name: ${source.length} units")
+            val units = runToTheBudget(name, source)
+            // 15 to 50 ms each here; they took 3.5 and 15.7 seconds.
+            val bound = cpuBound(100)
+            val ms = cpuMillis(bound) { runToTheBudget(name, source) }
+            println("adversarial input: $ms ms, $units units for $name")
+            assertTrue(ms < bound, "took $ms ms on $name, bound $bound")
         }
     }
 
@@ -315,6 +400,11 @@ class AdversarialInputTest {
         val tight = Control(workBudget = withoutLabel.workUsed + 100)
         val stopped = Merfolk().parse(source, control = tight)
         assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), stopped.diagnostics.map { it.code })
+    }
+
+    private companion object {
+        /** The work budget of each stage of the full-size Gantt axis cases. */
+        const val AXIS_BUDGET = 200_000L
     }
 
     @Test

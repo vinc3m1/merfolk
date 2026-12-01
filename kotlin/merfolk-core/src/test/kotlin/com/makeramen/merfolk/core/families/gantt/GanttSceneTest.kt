@@ -32,7 +32,7 @@ class GanttSceneTest {
             "gantt\n    dateFormat YYYY-MM-DD\n    excludes not a date\n    section A\n    Long task :a1, 2014-01-06, 8000005d\n    Next :after a1, 5d\n",
             // ... with a format other than YYYY-MM-DD, which formats every day it walks.
             "gantt\n    dateFormat DD.MM.YYYY HH:mm\n    excludes weekends, not a date\n    section A\n    Long task :a1, 06.01.2014 10:30, 8000005d\n    Next :after a1, 5d\n",
-            // Many tasks of decades, the whole chart's walk at its bound.
+            // Many tasks of decades: about 410,000 days of the walk, each charged to the budget.
             "gantt\n    dateFormat YYYY-MM-DD\n    excludes weekends\n    section A\n" + (0 until 21).joinToString("") { "    T$it :2014-01-06, 14000d\n" },
             // Thousands of excluded dates, each day of a long task looked up among them.
             "gantt\n    dateFormat YYYY-MM-DD\n    excludes $manyDates\n    section A\n    Long task :a1, 2014-01-06, 30000d\n    Next :after a1, 5d\n",

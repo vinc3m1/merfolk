@@ -133,8 +133,11 @@ final class ErParser {
             if ctx.stopped { return ctx.result(nil) }
             i = skip(0, 0)
         }
+        // Tokens the work budget has been charged for: one unit per token passed, plus one per loop step.
+        var charged = 0
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.charge(max(0, i - charged) + 1) { break }
+            charged = max(charged, i)
             let t = type(i)
             if t == ErTok.newline {
                 i += 1
@@ -729,16 +732,37 @@ final class ErParser {
         relationships.append(ErRelationship(id, a, b, role, cardA, cardB, identifying, ctx.range(start(first), end(last - 1))))
     }
 
+    /// One unit for the id `key` and one per item it stores: `count` each for the entity and the subgraph
+    /// it names. Ids may repeat, and each stores every item again (ids × items, as Mermaid does), so this
+    /// is charged before they are stored. False once the work budget stops the parse.
+    private func chargeItems(_ key: [UInt16], _ count: Int) -> Bool {
+        var items = 0
+        if entityIndex[key] != nil { items += count }
+        if subgraphLookup[key] != nil { items += count }
+        return !ctx.rejected && ctx.charge(1 + items)
+    }
+
     private func addCssStyles(_ ids: [String], _ styles: [String]) {
         for id in ids {
             let key = Array(id.utf16)
+            if !chargeItems(key, styles.count) { return }
             if let k = entityIndex[key], k >= 0, k < entityStyles.count { entityStyles[k].append(contentsOf: styles) }
             if let s = subgraphLookup[key], s >= 0, s < subgraphs.count { subgraphs[s].styles.append(contentsOf: styles) }
         }
     }
 
+    /// addClass: the text styles made once for all the ids; one unit per id and per declaration it stores.
     private func addClass(_ ids: [String], _ styles: [String]) {
+        var textStyles: [String] = []
+        for s in styles {
+            let u = Array(s.utf16)
+            if MermaidSource.indexOf(u, "color", 0) >= 0 {
+                let at = MermaidSource.indexOf(u, "fill", 0)
+                textStyles.append(at < 0 ? s : utf16String(u.checkedSlice(0, at, fault: &ctx.fault)) + "bgFill" + utf16String(u.checkedSlice(at + 4, u.count, fault: &ctx.fault)))
+            }
+        }
         for id in ids {
+            if ctx.rejected || !ctx.charge(1 + styles.count + textStyles.count) { return }
             let key = Array(id.utf16)
             var k = classDefIndex[key] ?? -1
             if k < 0 {
@@ -752,20 +776,15 @@ final class ErParser {
                 ctx.fault = true
                 return
             }
-            for s in styles {
-                let u = Array(s.utf16)
-                if MermaidSource.indexOf(u, "color", 0) >= 0 {
-                    let at = MermaidSource.indexOf(u, "fill", 0)
-                    classDefTextStyles[k].append(at < 0 ? s : utf16String(u.checkedSlice(0, at, fault: &ctx.fault)) + "bgFill" + utf16String(u.checkedSlice(at + 4, u.count, fault: &ctx.fault)))
-                }
-                classDefStyles[k].append(s)
-            }
+            classDefTextStyles[k].append(contentsOf: textStyles)
+            classDefStyles[k].append(contentsOf: styles)
         }
     }
 
     private func setClass(_ ids: [String], _ classNames: [String]) {
         for id in ids {
             let key = Array(id.utf16)
+            if !chargeItems(key, classNames.count) { return }
             if let k = entityIndex[key], k >= 0, k < entityClasses.count { entityClasses[k].append(contentsOf: classNames) }
             if let s = subgraphLookup[key], s >= 0, s < subgraphs.count { subgraphs[s].classes.append(contentsOf: classNames) }
         }

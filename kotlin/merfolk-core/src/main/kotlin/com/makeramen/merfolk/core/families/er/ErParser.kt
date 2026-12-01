@@ -106,8 +106,11 @@ internal class ErParser(private val ctx: ParseContext) {
             if (ctx.stopped) return ctx.result(null)
             i = skip(0, 0)
         }
+        // Tokens the work budget has been charged for: one unit per token passed, plus one per loop step.
+        var charged = 0
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.charge(maxOf(0, i - charged) + 1L)) break
+            charged = maxOf(charged, i)
             val t = type(i)
             if (t == ErTok.NEWLINE) {
                 i++
@@ -702,8 +705,21 @@ internal class ErParser(private val ctx: ParseContext) {
         relationships.add(ErRelationship(id, a, b, role, cardA, cardB, identifying, ctx.range(start(first), end(last - 1))))
     }
 
+    /**
+     * One unit for [id] and one per item it stores: [count] each for the entity and the subgraph it
+     * names. Ids may repeat, and each stores every item again (ids × items, as Mermaid does), so this is
+     * charged before they are stored. False once the work budget stops the parse.
+     */
+    private fun chargeItems(id: String, count: Int): Boolean {
+        var items = 0L
+        if (entityIndex.containsKey(id)) items += count
+        if (subgraphLookup.containsKey(id)) items += count
+        return !ctx.rejected && ctx.charge(1L + items)
+    }
+
     private fun addCssStyles(ids: List<String>, styles: List<String>) {
         for (id in ids) {
+            if (!chargeItems(id, styles.size)) return
             val k = entityIndex[id]
             if (k != null) entityStyles[k].addAll(styles)
             val s = subgraphLookup[id]
@@ -711,8 +727,17 @@ internal class ErParser(private val ctx: ParseContext) {
         }
     }
 
+    /** addClass: the text styles made once for all the ids; one unit per id and per declaration it stores. */
     private fun addClass(ids: List<String>, styles: List<String>) {
+        val textStyles = ArrayList<String>()
+        for (s in styles) {
+            if (s.indexOf("color") >= 0) {
+                val at = s.indexOf("fill")
+                textStyles.add(if (at < 0) s else s.substring(0, at) + "bgFill" + s.substring(at + 4))
+            }
+        }
         for (id in ids) {
+            if (ctx.rejected || !ctx.charge(1L + styles.size + textStyles.size)) return
             var k = classDefIndex[id]
             if (k == null) {
                 k = classDefIds.size
@@ -721,18 +746,14 @@ internal class ErParser(private val ctx: ParseContext) {
                 classDefStyles.add(ArrayList())
                 classDefTextStyles.add(ArrayList())
             }
-            for (s in styles) {
-                if (s.indexOf("color") >= 0) {
-                    val at = s.indexOf("fill")
-                    classDefTextStyles[k].add(if (at < 0) s else s.substring(0, at) + "bgFill" + s.substring(at + 4))
-                }
-                classDefStyles[k].add(s)
-            }
+            classDefTextStyles[k].addAll(textStyles)
+            classDefStyles[k].addAll(styles)
         }
     }
 
     private fun setClass(ids: List<String>, classNames: List<String>) {
         for (id in ids) {
+            if (!chargeItems(id, classNames.size)) return
             val k = entityIndex[id]
             if (k != null) entityClasses[k].addAll(classNames)
             val s = subgraphLookup[id]

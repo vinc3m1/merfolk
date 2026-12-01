@@ -436,6 +436,13 @@ internal object SceneEr {
         if (items > PeleLayout.MAX_ITEMS) {
             return SceneResult(null, listOf(Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.MAX_ITEMS))))
         }
+        // Each entity's and subgraph's style merges every class it names (a `class` statement may name
+        // one many times) and reads its declarations, and every classDef is resolved once: one unit each.
+        var styleWork = 0L
+        for (e in model.entities) styleWork += e.classes.size.toLong() + e.styles.size
+        for (s in model.subgraphs) styleWork += s.classes.size.toLong() + s.styles.size
+        for (d in model.classDefs) styleWork += d.styles.size.toLong() + d.textStyles.size
+        if (!control.charge(styleWork)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val req = requests(model, drawn, theme)
         if (!control.charge(req.requests.size.toLong())) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         var fallback = false

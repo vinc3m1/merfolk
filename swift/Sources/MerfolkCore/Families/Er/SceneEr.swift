@@ -453,6 +453,13 @@ enum SceneEr {
         if items > PeleLayout.maxItems {
             return SceneResult(nil, [Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.maxItems))])
         }
+        // Each entity's and subgraph's style merges every class it names (a `class` statement may name
+        // one many times) and reads its declarations, and every classDef is resolved once: one unit each.
+        var styleWork = 0
+        for e in model.entities { styleWork += e.classes.count + e.styles.count }
+        for s in model.subgraphs { styleWork += s.classes.count + s.styles.count }
+        for d in model.classDefs { styleWork += d.styles.count + d.textStyles.count }
+        if !control.charge(styleWork) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let req = requests(model, drawn, theme)
         if !control.charge(req.requests.count) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var fallback = false

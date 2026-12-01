@@ -172,18 +172,22 @@ public struct MermaidViewer<Share: View>: View {
         return AuthoredRequest(given: diagram, source: source, style: resolvedStyle, contentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
     }
 
-    /// Lays the source out as authored for `request`, unless that is done or under way. The diagram on
-    /// screen stays until the render ends: the last layout as authored of the same diagram and source,
-    /// or the given one.
+    /// Lays the source out as authored for `request`, unless that is done. The diagram on screen stays
+    /// until the render ends: the last layout as authored of the same diagram and source, or the given
+    /// one.
     private func layOutAsAuthored(_ request: AuthoredRequest?) async {
         guard let request else {
             authored.turnOff()
             return
         }
-        guard authored.begin(request) else { return }
+        // SwiftUI cancels a task before it starts the next (a new request, or the viewer back on
+        // screen): the render that task waits for is over now, as UIKit's close stops it, so this one
+        // starts even for the same request, and that render's end, when it comes, changes nothing.
+        authored.stopped()
+        guard let number = authored.begin(request) else { return }
         let result = await renderer(request.source, request.style, request.contentSizeCategory)
         // Nothing when a newer render was asked for meanwhile.
-        _ = authored.end(request, result)
+        _ = authored.end(number, result)
         if case .failure(let f) = result, f.isCancelled { return }
         ViewerHooks.authoredRenders += 1
     }

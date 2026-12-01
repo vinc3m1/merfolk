@@ -239,10 +239,10 @@ public final class MermaidViewerController: UIViewController {
     private func closed() {
         guard isOpen else { return }
         isOpen = false
-        if let task = authoredTask, let request = authored.request {
+        if let task = authoredTask {
             task.cancel()
             authoredTask = nil
-            authored.cancelled(request)
+            authored.stopped()
         }
         onClose?(viewportSnapshot)
     }
@@ -290,13 +290,13 @@ public final class MermaidViewerController: UIViewController {
     private func layOutAsAuthored() {
         guard authoredMode, isViewLoaded, let source else { return }
         let request = AuthoredRequest(given: given, source: source, style: mermaidView.style, contentSizeCategory: AuthoredRender.contentSizeCategory(traitCollection))
-        guard authored.begin(request) else { return }
+        guard let number = authored.begin(request) else { return }
         authoredTask?.cancel()
         let render = authoredRenderer
         authoredTask = Task { [weak self] in
             let result = await render(request.source, request.style, request.contentSizeCategory)
             // Nothing when a newer render was asked for, or the viewer went, meanwhile.
-            guard let self, self.authored.end(request, result) else { return }
+            guard let self, self.authored.end(number, result) else { return }
             self.authoredTask = nil
             self.showAuthored()
         }

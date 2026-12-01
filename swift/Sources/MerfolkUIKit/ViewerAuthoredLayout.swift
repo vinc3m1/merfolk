@@ -65,23 +65,26 @@ package struct AuthoredRequest: Equatable {
     }
 }
 
-/// A viewer's layout as authored and the render it is waiting for. Each render goes `begin`, then
-/// `finish` or `cancelled`; one for a request that is no longer the latest changes nothing.
+/// A viewer's layout as authored and the render it is waiting for. Each render goes `begin`, which
+/// numbers it, then `end` with that number; a render that is no longer the one in flight (a newer one
+/// began, or it was `stopped`) changes nothing when it ends.
 package struct AuthoredState {
     /// What the viewer shows.
     package private(set) var layout = AuthoredLayout.off
     /// The latest request, which `layout` is or is being laid out for.
     package private(set) var request: AuthoredRequest?
-    /// True while the latest request's render runs.
-    private var inFlight = false
+    /// The number of the render in flight, or nil with none.
+    private var inFlight: Int?
+    /// The renders begun, so that each has a number of its own, also after `turnOff`.
+    private var begun = 0
 
     package init() {}
 
-    /// A render for `request` is wanted: true when it should start (a new request, or the last for it
-    /// was cancelled), and false when one for it runs or is done. For the same diagram and source the
-    /// layout on screen stays until the new one is ready; another diagram or source starts afresh.
-    package mutating func begin(_ request: AuthoredRequest) -> Bool {
-        if let last = self.request, last == request, inFlight || !layout.isRendering { return false }
+    /// A render for `request` is wanted: its number when it should start (a new request, or the last
+    /// for it was stopped), and nil when one for it runs or is done. For the same diagram and source
+    /// the layout on screen stays until the new one is ready; another diagram or source starts afresh.
+    package mutating func begin(_ request: AuthoredRequest) -> Int? {
+        if let last = self.request, last == request, inFlight != nil || !layout.isRendering { return nil }
         if let last = self.request, last.sameContent(request) {
             switch layout {
             case .ready(let d): layout = .rendering(previous: d)
@@ -92,41 +95,44 @@ package struct AuthoredState {
             layout = .rendering(previous: nil)
         }
         self.request = request
-        inFlight = true
-        return true
+        begun += 1
+        inFlight = begun
+        return begun
     }
 
-    /// The render for `request` ended with `diagram`, or failed with nil. False, and nothing changes,
-    /// when another render was asked for since.
-    package mutating func finish(_ request: AuthoredRequest, _ diagram: MermaidDiagram?) -> Bool {
-        guard inFlight, let last = self.request, last == request else { return false }
-        inFlight = false
+    /// Render `render` ended with `diagram`, or failed with nil. False, and nothing changes, when it is
+    /// not the render in flight.
+    package mutating func finish(_ render: Int, _ diagram: MermaidDiagram?) -> Bool {
+        guard inFlight == render else { return false }
+        inFlight = nil
         layout = diagram.map(AuthoredLayout.ready) ?? .failed
         return true
     }
 
-    /// The render for `request` ended with `result`: ready, failed, or cancelled (which changes nothing
-    /// on screen). True when the layout changed.
-    package mutating func end(_ request: AuthoredRequest, _ result: Result<MermaidDiagram, MermaidFailure>) -> Bool {
+    /// Render `render` ended with `result`: ready, failed, or cancelled (which changes nothing on
+    /// screen, and lets the next `begin` start again). True when the layout changed.
+    package mutating func end(_ render: Int, _ result: Result<MermaidDiagram, MermaidFailure>) -> Bool {
         switch result {
-        case .success(let d): return finish(request, d)
+        case .success(let d): return finish(render, d)
         case .failure(let f) where f.isCancelled:
-            cancelled(request)
+            if inFlight == render { inFlight = nil }
             return false
-        case .failure: return finish(request, nil)
+        case .failure: return finish(render, nil)
         }
     }
 
-    /// The render for `request` was cancelled (the viewer closed or went away): what is on screen stays,
-    /// and the next `begin` for it starts again.
-    package mutating func cancelled(_ request: AuthoredRequest) {
-        guard let last = self.request, last == request else { return }
-        inFlight = false
+    /// The render in flight was cancelled (the viewer closed or went away, or its task was): what is
+    /// on screen stays, the next `begin` starts again, and the render's own end, whenever it comes,
+    /// changes nothing.
+    package mutating func stopped() {
+        inFlight = nil
     }
 
     /// No layout as authored: the given diagram.
     package mutating func turnOff() {
-        self = AuthoredState()
+        layout = .off
+        request = nil
+        inFlight = nil
     }
 
     /// The diagram on screen for `given` and `source`: the layout's when it is theirs, else `given`.

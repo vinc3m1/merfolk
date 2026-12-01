@@ -526,6 +526,82 @@ struct ViewerTests {
         rowWindow.isHidden = true
     }
 
+    /// A renderer as authored that holds each render until ``release()``, and only then sees whether
+    /// its task was cancelled, as a render cancelled part way through a step ends after its task did.
+    @MainActor
+    final class Held {
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+        /// Renders started.
+        private(set) var started = 0
+        var renderer: AuthoredRenderer {
+            { [self] source, style, category in
+                started += 1
+                await withCheckedContinuation { waiting.append($0) }
+                if Task.isCancelled { return .failure(.cancelled) }
+                return await AuthoredRender.standard(source, style, category)
+            }
+        }
+
+        func release() {
+            let all = waiting
+            waiting = []
+            for c in all { c.resume() }
+        }
+    }
+
+    /// The SwiftUI viewer's render task restarts for a request before the cancelled task for it ends:
+    /// a text size and back (the task of the first size ends, cancelled, after the task for it again
+    /// began), and the viewer leaving its window and coming back mid-render (the task restarts for the
+    /// same request). The late end of the cancelled task took the new render's place, so the viewer
+    /// showed the given diagram until the request changed again.
+    @Test func theSwiftUIViewerLaysOutWhenACancelledRenderEndsAfterItsTaskStartedAgain() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let given = try #require(row.diagram)
+        let text = TextSize()
+        let held = Held()
+        let hosting = UIHostingController(rootView: Sized(text: text, diagram: given, source: try #require(row.source), renderer: held.renderer))
+        let window = host(hosting)
+        defer {
+            held.release()
+            window.isHidden = true
+            rowWindow.isHidden = true
+        }
+        let view = try #require(await waitForView(in: hosting))
+        func started(_ n: Int) async -> Bool {
+            await support.waitUntil {
+                hosting.view.layoutIfNeeded()
+                return held.started == n
+            }
+        }
+        try #require(await started(1))
+        text.size = .accessibility3
+        try #require(await started(2))
+        text.size = .large
+        try #require(await started(3))
+        held.release()
+        #expect(await support.waitUntil {
+            hosting.view.layoutIfNeeded()
+            return view.diagram !== given
+        }, "laid out as authored at the first size")
+        let first = try #require(view.diagram)
+
+        // Out of the window while a new text size renders, and back: the task restarts for it.
+        text.size = .accessibility3
+        try #require(await started(4))
+        hosting.view.removeFromSuperview()
+        try await Task.sleep(nanoseconds: 100_000_000)
+        window.addSubview(hosting.view)
+        hosting.view.frame = window.bounds
+        try await Task.sleep(nanoseconds: 100_000_000)
+        held.release()
+        #expect(await support.waitUntil {
+            hosting.view.layoutIfNeeded()
+            held.release()
+            return view.diagram !== first && view.diagram !== given
+        }, "laid out as authored at the larger size")
+        #expect((view.diagram?.width ?? 0) > first.width)
+    }
+
     @Test func theSwiftUIViewerKeepsItsLayoutAsAuthoredWhileLayingOutANewTextSize() async throws {
         let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
         let given = try #require(row.diagram)

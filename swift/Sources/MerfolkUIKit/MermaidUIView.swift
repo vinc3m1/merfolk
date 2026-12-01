@@ -192,11 +192,6 @@ public final class MermaidUIView: UIView {
     /// view has not reported (see ``reportViewportToNewListener()``).
     package var onViewportSettle: ((MermaidViewport?) -> Void)?
 
-    /// Called at the start of each layout pass: the SwiftUI view's viewport state, which ends there
-    /// what it was asked since the representable's last update (a SwiftUI update pending when it was
-    /// asked runs before this view's layout).
-    package var onLayout: (() -> Void)?
-
     /// A new ``onViewportSettle`` listener: it is called on the next turn with where the diagram rests
     /// now, or nil, even if that is what the view reported last (``onViewportChange`` is not).
     package func reportViewportToNewListener() {
@@ -784,7 +779,6 @@ public final class MermaidUIView: UIView {
 
     public override func layoutSubviews() {
         super.layoutSubviews()
-        onLayout?()
         resizeCellIfShown()
         // Laid out with no width: a UIKit host that sizes the view from its intrinsic width alone.
         if bounds.width <= 0 && window != nil { planUnbounded() }

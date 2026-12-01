@@ -525,7 +525,7 @@ struct ViewportStateTests {
     /// A restore asked in the same action as a new source is for the new content, as `setSource` and
     /// then `restoreViewport` are on the UIKit view: the state reached the view before the update that
     /// sets the source, so the old diagram was restored and the new one reset. One asked on its own,
-    /// and laid out, stays with its content.
+    /// once SwiftUI has updated the view, stays with its content.
     @Test func aRestoreAskedWithANewSourceIsForThatSource() async throws {
         let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
         let snapshot = MermaidViewportSnapshot(scale: 2, centerX: 400, centerY: 60)
@@ -550,7 +550,7 @@ struct ViewportStateTests {
         let got = try centre(view)
         #expect(close(got.x, expected.x, 0.5) && close(got.y, expected.y, 0.5), "\(got) vs \(expected)")
 
-        // A zoom asked on its own and laid out: the next source is new content, at its fit.
+        // A zoom asked on its own, and the update it brings: the next source is new content, at its fit.
         state.zoom(to: 3)
         controller.view.layoutIfNeeded()
         controller.rootView = Host(source: Self.wide, viewport: state)
@@ -560,6 +560,51 @@ struct ViewportStateTests {
         })
         window.layoutIfNeeded()
         #expect(!view.isTransformed)
+    }
+
+    /// A one-row `List` of a diagram with `viewport`, which the host does not observe.
+    struct ListHost: View {
+        let source: String
+        let viewport: MermaidViewportState
+
+        var body: some View {
+            List {
+                MermaidView(source, viewport: viewport)
+                    .mermaidOptions(MermaidOptions(adaptation: .asAuthored))
+            }
+            .listStyle(.plain)
+        }
+    }
+
+    /// The same in a `List` row, whose view the list reuses: the hosting view's layout pass, which
+    /// came before the cell's update, ended the restore before that update set the new source, so the
+    /// new diagram opened at its fit. What was asked now ends at the representable's update alone.
+    @Test func aRestoreAskedWithANewSourceInAListRowIsForThatSource() async throws {
+        let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
+        let snapshot = MermaidViewportSnapshot(scale: 2, centerX: 400, centerY: 60)
+        let state = MermaidViewportState()
+        let controller = UIHostingController(rootView: ListHost(source: Self.wide, viewport: state))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func shows(_ label: String) -> MermaidUIView? {
+            controller.view.layoutIfNeeded()
+            guard let v = ZoomViewTests().findMermaidViews(in: controller.view).first, v.diagramFit() != nil,
+                v.diagram?.elements.contains(where: { $0.label == label }) == true
+            else { return nil }
+            return v
+        }
+        #expect(await support.waitUntil { shows("Write the code") != nil })
+        let view = try #require(shows("Write the code"))
+        // One action: the new source, then the restore.
+        controller.rootView = ListHost(source: other, viewport: state)
+        state.restore(snapshot)
+        #expect(await support.waitUntil { shows("Draft the code") != nil })
+        #expect(try #require(shows("Draft the code")) === view, "the same view, reused")
+        window.layoutIfNeeded()
+        #expect(close(view.scale, 2), "scale \(view.scale)")
+        #expect(view.isTransformed)
     }
 
     /// One row of a list: a message's diagram with the message's own viewport state.

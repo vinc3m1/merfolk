@@ -119,6 +119,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             options: options,
             accessibility: accessibility,
             viewportState: viewportState,
+            asks: viewportState?.asks ?? .none,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
             diagramSize: state.diagram?.size,
@@ -441,6 +442,9 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let options: MermaidOptions
     let accessibility: MermaidAccessibility
     let viewportState: MermaidViewportState?
+    /// The state's calls on the view: each brings an update of this view, which ends them
+    /// (``MermaidViewportState/attach(_:)``), as each call on Compose's state brings a composition.
+    @ObservedObject var asks: MermaidViewportState.Asks
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
     let diagramSize: CGSize?
@@ -647,11 +651,27 @@ public final class MermaidViewportState: ObservableObject {
 
     /// The content the attached view showed at the representable's last update.
     private var shown: Content?
-    /// What the host asked of the attached view since the representable's last update, or since the
-    /// view's last layout pass, whichever came last. An update that brings new content gives it to
-    /// that content, which the view had reset: `source = b` and `restore(saved[b])` in one action
-    /// reach the view before the update that sets the new source.
+    /// What the host asked of the attached view since the representable's last update. An update that
+    /// brings new content gives it to that content, which the view had reset: `source = b` and
+    /// `restore(saved[b])` in one action reach the view before the update that sets the new source.
+    /// Each call brings an update (``asks``), which ends it: the update of that action, or one of its
+    /// own, so a call is never carried to content that comes later.
     private var sinceUpdate = DeferredViewport()
+
+    /// Observed by the representable, so that each call on the attached view brings its update.
+    let asks = Asks()
+
+    /// Counts the calls on the attached view. Not the state itself, whose `viewport` changes on every
+    /// settle: the view need not be updated for those.
+    @MainActor
+    final class Asks: ObservableObject {
+        @Published private(set) var count = 0
+
+        func ask() { count &+= 1 }
+
+        /// What a view with no state observes: it never changes.
+        static let none = Asks()
+    }
 
     /// What the next view gets: what the last view held, then what the host asked since, as if the
     /// calls had reached that view. A restore asked since replaced what the view held.
@@ -690,7 +710,7 @@ public final class MermaidViewportState: ObservableObject {
             return
         }
         sinceUpdate.zoom(to: scale)
-        view.setNeedsLayout()
+        asks.ask()
         view.zoom(to: scale, animated: animated)
     }
 
@@ -706,7 +726,7 @@ public final class MermaidViewportState: ObservableObject {
             return
         }
         sinceUpdate.restore(snapshot)
-        view.setNeedsLayout()
+        asks.ask()
         view.restoreViewport(snapshot)
     }
 
@@ -732,9 +752,6 @@ public final class MermaidViewportState: ObservableObject {
             // Delivered on a later turn of the run loop than the view update, so it may publish.
             self?.viewport = viewport
         }
-        // A layout pass comes after any SwiftUI update pending when a call was made: what was asked
-        // before it was the content it showed.
-        view.onLayout = { [weak self] in self?.sinceUpdate = DeferredViewport() }
         if let d = detached, d.content.isNew(in: view) {
             detached = nil
         }
@@ -753,7 +770,6 @@ public final class MermaidViewportState: ObservableObject {
     func detach(_ view: MermaidUIView) {
         guard self.view === view else { return }
         view.onViewportSettle = nil
-        view.onLayout = nil
         self.view = nil
         shown = nil
         sinceUpdate = DeferredViewport()

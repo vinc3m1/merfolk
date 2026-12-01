@@ -451,7 +451,8 @@ jobs:
       needs.changes.outputs.ios == 'true' || needs.changes.outputs.ios_demo == 'true'
       || needs.changes.outputs.golden_ios == 'true'
     runs-on: macos-latest
-    timeout-minutes: 45
+    # 42 minutes on 2026-11-30 (the demo's UI tests 20.5 of them), before the two-finger UI tests.
+    timeout-minutes: 60
     env:
       LIBRARY: ${{ needs.changes.outputs.ios }}
       DEMO: ${{ needs.changes.outputs.ios_demo }}

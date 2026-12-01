@@ -13,6 +13,7 @@
 		47B2D281D945601718DC013C /* MerfolkDemoZoomUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3C656CD9E0E2E04B93F882 /* MerfolkDemoZoomUITests.swift */; };
 		4B99929BFDAFAB39C315CB2C /* MerfolkDemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A16E95BFC5A23F2EA549F9 /* MerfolkDemoUITests.swift */; };
 		62D244C7D2D34EC08E802C37 /* MerfolkDemoViewerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2161EC82FE65476B5C1E3C03 /* MerfolkDemoViewerUITests.swift */; };
+		65A068771EB0901749BE1336 /* MerfolkDemoTwoFingerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89B5E91B871722E1AFBC760 /* MerfolkDemoTwoFingerUITests.swift */; };
 		79E2541B785E2AD716788E46 /* Samples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2FABEF04AA6CA37C75E1840 /* Samples.swift */; };
 		9AE4C7FA9C57672D01B8E403 /* MerfolkUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = EFEBFF0BE94BCA1BAC0A9588 /* MerfolkUIKit */; };
 		ADA166D376DB7326947FD9E2 /* MerfolkDemoHostUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E7AC0525EBA02DEFBAA712 /* MerfolkDemoHostUITests.swift */; };
@@ -20,6 +21,7 @@
 		BF9601BE4290C3031B193CB6 /* UIKitSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DD0B684E63DB2932BD1E28 /* UIKitSamples.swift */; };
 		CC98A8C4A7779A0EA5C40DC4 /* DemoScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03F058073C6F2EDE72D6F0E /* DemoScreen.swift */; };
 		D2FA1424D5666C7D62ECFE80 /* MerfolkSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = C62367E4A488A4C8EBCB9831 /* MerfolkSwiftUI */; };
+		EE13BE0EB63C44436E54EB1B /* SynthesizedTouches.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FD48E31A44D8EBC81598BB /* SynthesizedTouches.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -52,6 +54,8 @@
 		B2FABEF04AA6CA37C75E1840 /* Samples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Samples.swift; sourceTree = "<group>"; };
 		BC3CC793C248170E4ECBCD6F /* HostLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostLists.swift; sourceTree = "<group>"; };
 		D7DF3DB528582A5B45655F69 /* DiagramList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagramList.swift; sourceTree = "<group>"; };
+		D7FD48E31A44D8EBC81598BB /* SynthesizedTouches.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynthesizedTouches.swift; sourceTree = "<group>"; };
+		D89B5E91B871722E1AFBC760 /* MerfolkDemoTwoFingerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MerfolkDemoTwoFingerUITests.swift; sourceTree = "<group>"; };
 		DBAE3704854363E220FEEF2D /* MerfolkDemoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MerfolkDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE0AE029F542C24B74846B44 /* MerfolkDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MerfolkDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F03F058073C6F2EDE72D6F0E /* DemoScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoScreen.swift; sourceTree = "<group>"; };
@@ -105,9 +109,11 @@
 			isa = PBXGroup;
 			children = (
 				74E7AC0525EBA02DEFBAA712 /* MerfolkDemoHostUITests.swift */,
+				D89B5E91B871722E1AFBC760 /* MerfolkDemoTwoFingerUITests.swift */,
 				B0A16E95BFC5A23F2EA549F9 /* MerfolkDemoUITests.swift */,
 				2161EC82FE65476B5C1E3C03 /* MerfolkDemoViewerUITests.swift */,
 				2A3C656CD9E0E2E04B93F882 /* MerfolkDemoZoomUITests.swift */,
+				D7FD48E31A44D8EBC81598BB /* SynthesizedTouches.swift */,
 			);
 			path = MerfolkDemoUITests;
 			sourceTree = "<group>";
@@ -241,9 +247,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADA166D376DB7326947FD9E2 /* MerfolkDemoHostUITests.swift in Sources */,
+				65A068771EB0901749BE1336 /* MerfolkDemoTwoFingerUITests.swift in Sources */,
 				4B99929BFDAFAB39C315CB2C /* MerfolkDemoUITests.swift in Sources */,
 				62D244C7D2D34EC08E802C37 /* MerfolkDemoViewerUITests.swift in Sources */,
 				47B2D281D945601718DC013C /* MerfolkDemoZoomUITests.swift in Sources */,
+				EE13BE0EB63C44436E54EB1B /* SynthesizedTouches.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

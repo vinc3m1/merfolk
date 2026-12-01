@@ -18,10 +18,24 @@ import UIKit
 /// (a `UIContextMenuInteraction` on the table's cells, `.contextMenu` in the SwiftUI hosts), with no
 /// `onLongPress` on the diagram; `handlers` sets the diagrams' `onBackgroundTap` and `onLongPress`.
 /// `press-log` says what was pressed last, and where row 1 (wide) settled.
+///
+/// `-pan oneFinger|twoFingers` (the two-finger pan tests): every row's `MermaidZoom.pan`, and two buttons
+/// that give every trial the same start, with no animation: "Row 7" (`show-row7`) scrolls row 7 (wide) to
+/// the middle of the list and puts its diagram back at its initial fit, and "Zoom 7" (`zoom-row7`) does
+/// that and then zooms it to twice its natural size about its centre.
 enum HostSettings {
     static var isOn: Bool { UserDefaults.standard.string(forKey: "screen") == "hosts" }
     static var host: ListHost { UserDefaults.standard.string(forKey: "host").flatMap(ListHost.init(rawValue:)) ?? .configuration }
     static var presses: HostPresses { UserDefaults.standard.string(forKey: "presses").flatMap(HostPresses.init(rawValue:)) ?? .none }
+    /// Nil without `-pan`: the default, and no row 7 buttons.
+    static var pan: MermaidPan? {
+        switch UserDefaults.standard.string(forKey: "pan") {
+        case "oneFinger": .oneFinger
+        case "twoFingers": .twoFingers
+        default: nil
+        }
+    }
+    static var zoom: MermaidZoom { MermaidZoom(pan: pan ?? .oneFinger) }
 }
 
 /// What listens for presses on the rows' diagrams: nothing, the host's own context menu, or merfolk's handlers.
@@ -91,6 +105,9 @@ final class HostListModel: ObservableObject {
     private(set) var streamStep = 0
     /// Shows row `i` again, the way the host shows a streamed update.
     var rowChanged: ((Int) -> Void)?
+    /// Scrolls row `i` to the middle of the list and puts its diagram back at its initial fit, then
+    /// zooms it to `scale` about its centre unless that is nil.
+    var showRow: ((Int, CGFloat?) -> Void)?
 
     func row(_ i: Int) -> HostRow {
         var row = HostRow.all[i]
@@ -121,6 +138,12 @@ struct HostScreen: View {
                 HStack {
                     Text("Host: \(host.rawValue)").font(.headline)
                     Spacer()
+                    if HostSettings.pan != nil {
+                        Button("Row 7") { list.showRow?(7, nil) }
+                            .accessibilityIdentifier("show-row7")
+                        Button("Zoom 7") { list.showRow?(7, 2) }
+                            .accessibilityIdentifier("zoom-row7")
+                    }
                     Button("Stream row 0") { list.stream() }
                         .accessibilityIdentifier("stream-row0")
                 }
@@ -174,6 +197,7 @@ struct HostRowView: View {
             Text(row.title).font(.headline).accessibilityIdentifier("title:\(key)")
             MermaidView(row.source, isComplete: row.isComplete, contentID: row.id)
                 .mermaidOptions(MermaidOptions(adaptation: .asAuthored))
+                .mermaidZoom(HostSettings.zoom)
                 .onMermaidViewportChange { [model] in model.viewportChanged(key, $0) }
                 .modifier(HostRowPresses(mode: HostSettings.presses, key: key, list: list))
                 .frame(maxWidth: .infinity)
@@ -245,6 +269,13 @@ final class HostingConfigurationList: UIViewController, UICollectionViewDataSour
         view.addSubview(collection)
         // A streamed update: the cell on screen gets its new configuration.
         list.rowChanged = { [weak collection] i in collection?.reconfigureItems(at: [IndexPath(item: i, section: 0)]) }
+        list.showRow = { [weak collection] i, scale in
+            guard let collection else { return }
+            let path = IndexPath(item: i, section: 0)
+            collection.scrollToItem(at: path, at: .centeredVertically, animated: false)
+            collection.layoutIfNeeded()
+            HostRowCheck.zoom({ [weak collection] in collection?.cellForItem(at: path) }, to: scale)
+        }
         check = HostRowCheck(list: collection, model: list, bottomMargin: { _ in Self.margin }) { [weak collection] in
             guard let collection else { return [] }
             return collection.indexPathsForVisibleItems.compactMap { path in collection.cellForItem(at: path).map { (path.item, $0) } }
@@ -291,6 +322,13 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
         table.dataSource = self
         view.addSubview(table)
         list.rowChanged = { [weak table] i in table?.reconfigureRows(at: [IndexPath(row: i, section: 0)]) }
+        list.showRow = { [weak table] i, scale in
+            guard let table else { return }
+            let path = IndexPath(row: i, section: 0)
+            table.scrollToRow(at: path, at: .middle, animated: false)
+            table.layoutIfNeeded()
+            HostRowCheck.zoom({ [weak table] in table?.cellForRow(at: path) }, to: scale)
+        }
         let hosting = hosting
         check = HostRowCheck(list: table, model: list, bottomMargin: { hosting ? HostingCell.margin : $0.layoutMargins.bottom }) { [weak table] in
             guard let table else { return [] }
@@ -311,6 +349,7 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
         guard let diagramCell = cell as? DiagramCell else { return cell }
         let key = "table:row\(row.index)"
         diagramCell.diagram.options.adaptation = .asAuthored
+        diagramCell.diagram.zoom = HostSettings.zoom
         diagramCell.diagram.accessibilityIdentifier = "diagram:\(key)"
         diagramCell.diagram.onViewportChange = { [model] in model.viewportChanged(key, $0) }
         switch HostSettings.presses {
@@ -467,6 +506,23 @@ final class HostRowCheck {
         let parts: [String] = ["list \(listFrame)", "rows \(rowText)", "pending \(pendingText)", "stale \(stale)", "wrong \(wrongText)"]
         let report = parts.joined(separator: " · ")
         if model.report != report { model.report = report }
+    }
+
+    /// Puts the Mermaid view in `cell` back at its initial fit, then zooms it to `scale` (unless nil) about
+    /// its centre, once it shows its diagram at its final size, up to 5 s. A cell the list has just made
+    /// gets its diagram a moment later, and a SwiftUI row its height after that: a zoom asked before then
+    /// would be centred in the placeholder's size, and the row would start off centre.
+    static func zoom(_ cell: @escaping () -> UIView?, to scale: CGFloat?) {
+        Task { @MainActor in
+            for _ in 0..<100 {
+                if let view = cell().flatMap(mermaidView(in:)), view.diagram != nil, abs(view.bounds.height - view.intrinsicContentSize.height) <= 2 {
+                    view.resetZoom(animated: false)
+                    if let scale { view.zoom(to: scale, animated: false) }
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+        }
     }
 
     static func mermaidView(in view: UIView) -> MermaidUIView? {

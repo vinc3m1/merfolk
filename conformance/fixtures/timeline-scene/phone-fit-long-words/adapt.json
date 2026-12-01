@@ -27,7 +27,7 @@
       "fitTextSize": 9.065,
       "fits": false,
       "layouts": 2,
-      "measureRounds": 6,
+      "measureRounds": 8,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0
@@ -1609,7 +1609,7 @@
       "fitTextSize": 7.050,
       "fits": false,
       "layouts": 2,
-      "measureRounds": 6,
+      "measureRounds": 8,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0
@@ -3189,7 +3189,7 @@
       "fitTextSize": 3.630,
       "fits": false,
       "layouts": 1,
-      "measureRounds": 3,
+      "measureRounds": 4,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0

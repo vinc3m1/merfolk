@@ -1,0 +1,13 @@
+{
+  "description": "A word wider than the widest column widens it after the labels were measured: they are measured again at the final width, so the second period sits on one line in its chip and both chips are one line high.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

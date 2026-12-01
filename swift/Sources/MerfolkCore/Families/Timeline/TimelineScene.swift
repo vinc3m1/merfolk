@@ -280,11 +280,18 @@ enum TimelineScene {
         var eventText = mn(eventTextTD, mx(110.0, room - taken - periodText))
         var textW = periodText
 
+        // Each measurement goes with the request it answers, and so with the widths it was taken at.
+        var requested: [TextRequest] = []
+        var requestedTextW = textW
+        var requestedEventW = textW
         func measureTexts() -> [TextMeasurement]? {
             var requests: [TextRequest] = []
             for p in periods { requests.append(request(p.text, size, textW, weight)) }
             let eventW = vertical ? eventText : textW
             for p in periods { for e in p.events { requests.append(request(e.text, small, eventW, weight)) } }
+            requested = requests
+            requestedTextW = textW
+            requestedEventW = eventW
             laid.rounds += 1
             return measure(requests)
         }
@@ -324,25 +331,31 @@ enum TimelineScene {
                 for k in periods.count..<max(measured.count, periods.count) { eventText = mx(eventText, measured[k].width) }
             }
         }
+        // A column that widened for a word after its last measurement: its texts are measured again at
+        // the final width, so each breaks into the lines of the chip it is drawn in.
+        let eventTextW = vertical ? eventText : textW
+        if requestedTextW != textW || requestedEventW != eventTextW {
+            guard let again = measureTexts() else { return nil }
+            measured = again
+        }
         let expected = periods.count + periods.reduce(0) { $0 + $1.events.count }
-        if measured.count != expected { return nil }
+        if measured.count != expected || requested.count != expected { return nil }
         var periodMeasured: [TextMeasurement] = []
         var periodRequests: [TextRequest] = []
         var eventMeasured: [[TextMeasurement]] = []
         var eventRequests: [[TextRequest]] = []
-        let eventTextW = vertical ? eventText : textW
         var at = periods.count
         for k in 0..<periods.count {
             periodMeasured.append(measured[k])
-            periodRequests.append(request(periods[k].text, size, textW, weight))
+            periodRequests.append(requested[k])
         }
         for k in 0..<periods.count {
             var ms: [TextMeasurement] = []
             var rs: [TextRequest] = []
-            for e in periods[k].events {
+            for _ in periods[k].events {
                 ms.append(measured[at])
+                rs.append(requested[at])
                 at += 1
-                rs.append(request(e.text, small, eventTextW, weight))
             }
             eventMeasured.append(ms)
             eventRequests.append(rs)

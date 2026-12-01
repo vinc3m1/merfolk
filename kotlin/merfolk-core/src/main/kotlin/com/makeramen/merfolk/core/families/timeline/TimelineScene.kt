@@ -284,11 +284,18 @@ internal object TimelineScene {
         var eventText = min(EVENT_TEXT_TD, max(110.0, room - taken - periodText))
         var textW = periodText
 
+        // Each measurement goes with the request it answers, and so with the widths it was taken at.
+        var requested: List<TextRequest> = emptyList()
+        var requestedTextW = textW
+        var requestedEventW = textW
         fun measureTexts(): List<TextMeasurement>? {
             val requests = ArrayList<TextRequest>()
             for (p in periods) requests.add(request(p.text, size, textW, WEIGHT))
             val eventW = if (vertical) eventText else textW
             for (p in periods) for (e in p.events) requests.add(request(e.text, small, eventW, WEIGHT))
+            requested = requests
+            requestedTextW = textW
+            requestedEventW = eventW
             laid.rounds++
             return measure.measure(requests)
         }
@@ -326,22 +333,26 @@ internal object TimelineScene {
                 for (k in periods.size until measured.size) eventText = max(eventText, measured[k].width)
             }
         }
+        // A column that widened for a word after its last measurement: its texts are measured again at
+        // the final width, so each breaks into the lines of the chip it is drawn in.
+        val eventTextW = if (vertical) eventText else textW
+        if (requestedTextW != textW || requestedEventW != eventTextW) measured = measureTexts() ?: return null
         val periodMeasured = ArrayList<TextMeasurement>(periods.size)
         val periodRequests = ArrayList<TextRequest>(periods.size)
         val eventMeasured = ArrayList<List<TextMeasurement>>(periods.size)
         val eventRequests = ArrayList<List<TextRequest>>(periods.size)
-        val eventTextW = if (vertical) eventText else textW
         var at = periods.size
         for (k in periods.indices) {
             periodMeasured.add(measured[k])
-            periodRequests.add(request(periods[k].text, size, textW, WEIGHT))
+            periodRequests.add(requested[k])
         }
         for (k in periods.indices) {
             val ms = ArrayList<TextMeasurement>()
             val rs = ArrayList<TextRequest>()
             for (e in periods[k].events) {
-                ms.add(measured[at++])
-                rs.add(request(e.text, small, eventTextW, WEIGHT))
+                ms.add(measured[at])
+                rs.add(requested[at])
+                at++
             }
             eventMeasured.add(ms)
             eventRequests.add(rs)

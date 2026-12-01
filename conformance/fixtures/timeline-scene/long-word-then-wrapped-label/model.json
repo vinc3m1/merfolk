@@ -1,0 +1,75 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [],
+        "range": {
+          "end": 54,
+          "endColumn": 46,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "section": null,
+        "text": "Pneumonoultramicroscopicsilicovolcanoconiosis"
+      },
+      {
+        "elementId": "period:1",
+        "events": [],
+        "range": {
+          "end": 88,
+          "endColumn": 34,
+          "endLine": 3,
+          "start": 55,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "one two three four five six seven"
+      }
+    ],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 55,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

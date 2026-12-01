@@ -244,11 +244,16 @@ internal object SankeyScene {
         return layer
     }
 
-    /** A node's label text as SVG shows it: its name, then its value when values are shown. */
-    fun labelText(model: SankeyModel, value: Double, name: String): String {
+    /**
+     * A node's label text as SVG shows it: its name, then its value when values are shown, between
+     * [prefix] and [suffix] (the settings' own, their white space runs joined): read only as far as a
+     * [TextRequest] keeps it, since the two are on every node's label and may each be as long as the
+     * source.
+     */
+    fun labelText(model: SankeyModel, value: Double, name: String, prefix: String, suffix: String): String {
         val s = model.settings
         if (!s.showValues) return LabelText.displayText(name)
-        return LabelText.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
+        return CutDisplayText().add(name).add("\n").add(prefix).add(valueText(value)).add(suffix).text()
     }
 
     /** JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value). */
@@ -272,7 +277,9 @@ internal object SankeyScene {
         var l = laid.layout
         var central = centralLayer(l, n)
         val texts = ArrayList<String>(n)
-        for (i in 0 until n) texts.add(labelText(model, l.nodeValue[i], model.nodes[i].id))
+        val prefix = LabelText.joinedSpace(s.prefix)
+        val suffix = LabelText.joinedSpace(s.suffix)
+        for (i in 0 until n) texts.add(labelText(model, l.nodeValue[i], model.nodes[i].id, prefix, suffix))
         var requests = ArrayList<TextRequest>(n)
         for (t in texts) requests.add(TextRequest(t, LABEL_SIZE))
         var measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
@@ -339,8 +346,9 @@ internal object SankeyScene {
             }
             val rect = Box(x, y, if (w > 0.0) w else 0.0, if (h > 0.0) h else 0.0)
             val bounds = if (labelBox == null) rect else Boxes.union(rect, labelBox)
-            val spoken = node.id + ", " + s.prefix + valueText(l.nodeValue[i]) + s.suffix
-            nodeElements[i] = SceneElement(node.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(rect, 0.0), labelBox, spoken, 0, null, node.range)
+            // Cut as a label is: the prefix and suffix are on every node's and link's.
+            val spoken = CutText().add(node.id).add(", ").add(s.prefix).add(valueText(l.nodeValue[i])).add(s.suffix).text()
+            nodeElements[i] =SceneElement(node.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(rect, 0.0), labelBox, spoken, 0, null, node.range)
         }
         for (j in laid.modelLink.indices) {
             val k = laid.modelLink[j]
@@ -369,7 +377,8 @@ internal object SankeyScene {
                 val d = t * t * t
                 points.add(Point(a * sx + b * mid + c * mid + d * tx, a * y0 + b * y0 + c * y1 + d * y1))
             }
-            val spoken = model.nodes[link.source].id + " to " + model.nodes[link.target].id + ", " + s.prefix + valueText(link.value) + s.suffix
+            val spoken = CutText().add(model.nodes[link.source].id).add(" to ").add(model.nodes[link.target].id).add(", ").add(s.prefix)
+                .add(valueText(link.value)).add(s.suffix).text()
             linkElements[k] = SceneElement(link.elementId, ElementKind.EDGE, bounds, HitShape.Polyline(points, half), null, spoken, 0, null, link.range)
         }
 

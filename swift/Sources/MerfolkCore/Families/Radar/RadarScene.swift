@@ -487,14 +487,17 @@ enum RadarScene {
                 hit = moved.count >= 3 ? .polygon(HitShape.Polygon(moved)) : moved.count == 2 ? .polyline(HitShape.Polyline(moved, style.curveStroke / 2.0)) : nil
             }
             let b = bounds ?? legendRow ?? Box(ox, oy, 0.0, 0.0)
-            var parts: [String] = []
+            // Cut as a label is: every curve's names every axis.
+            let spoken = CutText().add(c.label).add(": ")
             for (e, v) in c.entries.enumerated() {
-                let name = e < n && c.entries.count == n ? model.axes[e].label + " " : ""
-                parts.append(name + JsNumber.string(v))
+                if spoken.isFull { break }
+                if e > 0 { spoken.add(", ") }
+                if e < n && c.entries.count == n { spoken.add(model.axes[e].label).add(" ") }
+                spoken.add(JsNumber.string(v))
             }
             elements.append(
                 SceneElement(
-                    c.elementId, .node, b, hit ?? .roundedRect(HitShape.RoundedRect(b, 0.0)), legendRow, c.label + ": " + parts.joined(separator: ", "),
+                    c.elementId, .node, b, hit ?? .roundedRect(HitShape.RoundedRect(b, 0.0)), legendRow, spoken.text(),
                     n + k, nil, c.range
                 )
             )

@@ -500,14 +500,17 @@ internal object RadarScene {
                 hit = if (moved.size >= 3) HitShape.Polygon(moved) else if (moved.size == 2) HitShape.Polyline(moved, style.curveStroke / 2.0) else null
             }
             val b = bounds ?: legendBox ?: Box(ox, oy, 0.0, 0.0)
-            val parts = ArrayList<String>()
+            // Cut as a label is: every curve's names every axis.
+            val spoken = CutText().add(c.label).add(": ")
             for ((e, v) in c.entries.withIndex()) {
-                val name = if (e < n && c.entries.size == n) model.axes[e].label + " " else ""
-                parts.add(name + JsNumber.string(v))
+                if (spoken.isFull) break
+                if (e > 0) spoken.add(", ")
+                if (e < n && c.entries.size == n) spoken.add(model.axes[e].label).add(" ")
+                spoken.add(JsNumber.string(v))
             }
             elements.add(
                 SceneElement(
-                    c.elementId, ElementKind.NODE, b, hit ?: HitShape.RoundedRect(b, 0.0), legendBox, c.label + ": " + parts.joinToString(", "),
+                    c.elementId, ElementKind.NODE, b, hit ?: HitShape.RoundedRect(b, 0.0), legendBox, spoken.text(),
                     n + k, null, c.range,
                 ),
             )

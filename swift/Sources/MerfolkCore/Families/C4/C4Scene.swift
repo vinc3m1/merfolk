@@ -1127,8 +1127,10 @@ enum C4Scene {
                 si += 1
             }
         }
-        drawBoundaries(model, r, l, dy, adaptive, orderOfBoundary, sheet)
-        drawElements(model, r, l, dy, orderOfShape, sheet)
+        // A check a boundary, an element and a relationship drawn: each was charged with the layout.
+        drawBoundaries(model, r, l, dy, adaptive, orderOfBoundary, sheet, control)
+        drawElements(model, r, l, dy, orderOfShape, sheet, control)
+        if control.stopReason != nil { return nil }
         enclose(model, r, sheet)
         drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet, control)
         if control.stopReason != nil { return nil }
@@ -1209,9 +1211,10 @@ enum C4Scene {
     /// over them; with a fill, that hides them). Each text is centred on its line's `y` as Mermaid's
     /// byTspan centres it; adaptive, it hangs from it, inside the box's top.
     private static func drawBoundaries(
-        _ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ adaptive: Bool, _ orderOfBoundary: [Int], _ sheet: Sheet
+        _ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ adaptive: Bool, _ orderOfBoundary: [Int], _ sheet: Sheet, _ control: Control
     ) {
         for b in r.boundaries {
+            if !control.charge(0) { return }
             guard let box = l.boxes[b] else { continue }
             let rec = model.boundaries[b]
             let moved = Box(box.x, box.y + dy, box.width, box.height)
@@ -1250,8 +1253,11 @@ enum C4Scene {
     }
 
     /// The elements, with the layout's measures.
-    private static func drawElements(_ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ orderOfShape: [Int], _ sheet: Sheet) {
+    private static func drawElements(
+        _ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ orderOfShape: [Int], _ sheet: Sheet, _ control: Control
+    ) {
         for k in r.shapes.indices {
+            if !control.charge(0) { return }
             let s = r.shapes[k]
             let e = model.elements[s]
             guard let shape = l.shapes[s] else { continue }
@@ -1349,6 +1355,7 @@ enum C4Scene {
             for e in sheet.boundaryElements { if let b = e.labelBounds { texts.append(b) } }
         }
         for k in model.rels.indices {
+            if !control.charge(0) { return }
             let rel = model.rels[k]
             let ends = relEnds(model, l, rel, dy, drawnShapes, drawnBoundaries)
             if ends.count != 2 { continue }

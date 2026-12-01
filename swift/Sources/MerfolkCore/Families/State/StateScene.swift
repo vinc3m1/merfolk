@@ -170,7 +170,7 @@ enum StateScene {
                 return t.isEmpty ? nil : t
             }
             nodeElements[view.node] = SceneElement(
-                node.elementId, .node, bounds, hit, nil, spoken(node, view.kind), 0,
+                node.elementId, .node, bounds, hit, nil, spoken(node, view.kind, control), 0,
                 parentOf(model, laidOut, i), node.range, click: click, tooltip: tooltip
             )
         }
@@ -207,7 +207,7 @@ enum StateScene {
                 bounds.append(Point(box.x, box.y))
                 bounds.append(Point(box.x + box.width, box.y + box.height))
             }
-            var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
+            var said = endWords(model, laidOut, route.src, control) + " to " + endWords(model, laidOut, route.dst, control)
             if let l = edge.label, !l.isEmpty { said = said + ": " + LabelText.oneLine(l) }
             edgeElements.append(
                 SceneElement(
@@ -276,7 +276,9 @@ enum StateScene {
         return nil
     }
 
-    private static func spoken(_ node: StateNode, _ kind: Int) -> String {
+    /// What `node` reads as. A state's names each of its descriptions, each read as Markdown: a check
+    /// every `StateLayout.descriptionsPerCheck` of them, and once `control` says stop, no more.
+    private static func spoken(_ node: StateNode, _ kind: Int, _ control: Control) -> String {
         switch kind {
         case StateKind.start: return "start"
         case StateKind.end: return "end"
@@ -286,12 +288,15 @@ enum StateScene {
         case StateKind.note: return "note: " + LabelText.oneLine(node.label)
         default:
             var s = LabelText.oneLine(MarkdownLabel.parse(node.label).text)
-            for d in node.descriptions { s += ", " + LabelText.oneLine(MarkdownLabel.parse(d).text) }
+            for k in node.descriptions.indices {
+                if k % StateLayout.descriptionsPerCheck == StateLayout.descriptionsPerCheck - 1 && !control.charge(0) { break }
+                s += ", " + LabelText.oneLine(MarkdownLabel.parse(node.descriptions[k]).text)
+            }
             return s
         }
     }
 
-    private static func endWords(_ model: StateModel, _ laidOut: StateLaidOut, _ view: Int) -> String {
+    private static func endWords(_ model: StateModel, _ laidOut: StateLaidOut, _ view: Int, _ control: Control) -> String {
         // An anchor inside a composite state reads as the composite.
         var at = view
         var hops = 0
@@ -302,7 +307,7 @@ enum StateScene {
         }
         let v = laidOut.views[at]
         if v.node < 0 { return "" }
-        return spoken(model.nodes[v.node], v.kind)
+        return spoken(model.nodes[v.node], v.kind, control)
     }
 
     /// Mermaid keeps the quotes of a click statement's strings and strips them when it draws.

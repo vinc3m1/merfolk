@@ -267,7 +267,7 @@ struct AdversarialInputTests {
         "many tasks with many actors": [5530, 17791, 24692],
         "nested activations": [11029, 14704, 14704],
         "activations between messages": [10804, 7204, 7204],
-        "activations ended in the middle": [8120, 608858, 1819958],
+        "activations ended in the middle": [8120, 1214408, 3636608],
         "activations and deactivations": [10641, 13804, 13804],
         "packet pieces split again for a phone": [363, 556, 51456],
         "packet pieces of a label of many lines": [269, 6274, 12304],
@@ -554,7 +554,7 @@ struct AdversarialInputTests {
             Charged(
                 "sequence activations ended out of order",
                 "sequenceDiagram\nparticipant a\nparticipant b\n" + rep("activate a\n", 520) + rep("activate b\n", 1_135) + rep("deactivate a\n", 520),
-                [5305, 592_379, 1_772_779]
+                [5305, 1_182_579, 3_543_379]
             ),
         ]
     }()

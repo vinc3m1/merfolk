@@ -99,6 +99,10 @@ enum StateLayout {
     static let bar = 8.0
     static let wrapWidth = 200.0
 
+    /// A state's description lines read between two checks, here and in its spoken label: each is read
+    /// as Markdown, and a state may have thousands (they are charged as its label's lines).
+    static let descriptionsPerCheck = 256
+
     /// Pele's small text: notes, descriptions and transition labels, seven eighths of the body size.
     static func smallSize(_ size: Double) -> Double { Js.round(size * 0.875) }
 
@@ -266,7 +270,10 @@ enum StateLayout {
                     requests.append(request(node.label, fontSize, wrapWidth, style, model))
                 }
                 if view.kind == StateKind.described {
-                    for line in node.descriptions {
+                    for (k, line) in node.descriptions.enumerated() {
+                        if k % descriptionsPerCheck == descriptionsPerCheck - 1 && !control.charge(0) {
+                            return StateLayoutOutcome(laidOut: nil, error: "stopped")
+                        }
                         lines.append(requests.count)
                         requests.append(request(line.isEmpty ? " " : line, small, wrapWidth, style, model))
                     }

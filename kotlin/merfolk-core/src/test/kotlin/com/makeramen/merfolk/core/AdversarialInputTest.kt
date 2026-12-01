@@ -248,7 +248,7 @@ class AdversarialInputTest {
         "many tasks with many actors" to listOf(5530L, 17791L, 24692L),
         "nested activations" to listOf(11029L, 14704L, 14704L),
         "activations between messages" to listOf(10804L, 7204L, 7204L),
-        "activations ended in the middle" to listOf(8120L, 608858L, 1819958L),
+        "activations ended in the middle" to listOf(8120L, 1214408L, 3636608L),
         "activations and deactivations" to listOf(10641L, 13804L, 13804L),
         "packet pieces split again for a phone" to listOf(363L, 556L, 51456L),
         "packet pieces of a label of many lines" to listOf(269L, 6274L, 12304L),
@@ -511,7 +511,7 @@ class AdversarialInputTest {
             Charged(
                 "sequence activations ended out of order",
                 "sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n".repeat(520) + "activate b\n".repeat(1_135) + "deactivate a\n".repeat(520),
-                listOf(5305L, 592_379L, 1_772_779L),
+                listOf(5305L, 1_182_579L, 3_543_379L),
             ),
         )
     }

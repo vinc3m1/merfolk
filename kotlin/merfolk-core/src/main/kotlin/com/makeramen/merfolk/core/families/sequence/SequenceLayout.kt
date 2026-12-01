@@ -764,11 +764,13 @@ internal class SequenceLayout(
         var i = activations.size - 1
         while (activations[i] !== target) i--
         // It and those after it change places: their starty takes the updates at their old ones. Those
-        // after it are charged one unit each: activations ended out of order move all those opened after
-        // them, the product of their numbers in all, and an exact starty needs each move. Once stopped,
-        // the layout is not used, so it does not settle them.
+        // after it are charged one unit each, in the width pre-pass too (finding it walks past them and
+        // removing it moves them): activations ended out of order move all those opened after them, the
+        // product of their numbers in all, and an exact starty needs each move. Once stopped, the layout
+        // is not used, so it does not settle them.
         val moved = activations.size - 1 - i
-        if (settling && (moved == 0 || control.charge(moved.toLong()))) {
+        val going = moved == 0 || control.charge(moved.toLong())
+        if (settling && going) {
             for (k in i until activations.size) settle(activations[k], k)
         }
         val stack = stacks[target.actor]

@@ -174,7 +174,7 @@ internal object StateScene {
             val click = if (link == null) null else LinkUrl.format(unquote(link.url))?.let { FlowClick(it, "_blank", null, emptyList()) }
             val tooltip = if (link == null) null else unquote(link.tooltip).ifEmpty { null }
             nodeElements[view.node] = SceneElement(
-                node.elementId, ElementKind.NODE, bounds, hit, null, spoken(node, view.kind), 0,
+                node.elementId, ElementKind.NODE, bounds, hit, null, spoken(node, view.kind, control), 0,
                 parentOf(model, laidOut, i), node.range, click, tooltip,
             )
         }
@@ -209,7 +209,7 @@ internal object StateScene {
                 bounds.add(Point(box.x, box.y))
                 bounds.add(Point(box.x + box.width, box.y + box.height))
             }
-            var said = endWords(model, laidOut, route.src) + " to " + endWords(model, laidOut, route.dst)
+            var said = endWords(model, laidOut, route.src, control) + " to " + endWords(model, laidOut, route.dst, control)
             if (!edge.label.isNullOrEmpty()) said = said + ": " + LabelText.oneLine(edge.label)
             edgeElements.add(
                 SceneElement(edge.elementId, ElementKind.EDGE, Boxes.boundsOf(bounds), HitShape.Polyline(hitPoints, g.strokeWidth / 2.0), labelBox, said, 0, null, edge.range),
@@ -269,7 +269,11 @@ internal object StateScene {
         return null
     }
 
-    private fun spoken(node: StateNode, kind: Int): String = when (kind) {
+    /**
+     * What [node] reads as. A state's names each of its descriptions, each read as Markdown: a check
+     * every [StateLayout.DESCRIPTIONS_PER_CHECK] of them, and once [control] says stop, no more.
+     */
+    private fun spoken(node: StateNode, kind: Int, control: Control): String = when (kind) {
         StateKind.START -> "start"
         StateKind.END -> "end"
         StateKind.FORK -> "fork " + node.id
@@ -278,12 +282,15 @@ internal object StateScene {
         StateKind.NOTE -> "note: " + LabelText.oneLine(node.label)
         else -> {
             val s = StringBuilder(LabelText.oneLine(MarkdownLabel.parse(node.label).text))
-            for (d in node.descriptions) s.append(", ").append(LabelText.oneLine(MarkdownLabel.parse(d).text))
+            for (k in node.descriptions.indices) {
+                if (k % StateLayout.DESCRIPTIONS_PER_CHECK == StateLayout.DESCRIPTIONS_PER_CHECK - 1 && !control.charge(0)) break
+                s.append(", ").append(LabelText.oneLine(MarkdownLabel.parse(node.descriptions[k]).text))
+            }
             s.toString()
         }
     }
 
-    private fun endWords(model: StateModel, laidOut: StateLaidOut, view: Int): String {
+    private fun endWords(model: StateModel, laidOut: StateLaidOut, view: Int, control: Control): String {
         // An anchor inside a composite state reads as the composite.
         var at = view
         var hops = 0
@@ -294,7 +301,7 @@ internal object StateScene {
         }
         val v = laidOut.views[at]
         if (v.node < 0) return ""
-        return spoken(model.nodes[v.node], v.kind)
+        return spoken(model.nodes[v.node], v.kind, control)
     }
 
     /** Mermaid keeps the quotes of a click statement's strings and strips them when it draws. */

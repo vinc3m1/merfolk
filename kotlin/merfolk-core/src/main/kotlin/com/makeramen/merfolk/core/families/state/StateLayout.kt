@@ -103,6 +103,12 @@ internal object StateLayout {
     const val BAR = 8.0
     const val WRAP_WIDTH = 200.0
 
+    /**
+     * A state's description lines read between two checks, here and in its spoken label: each is read
+     * as Markdown, and a state may have thousands (they are charged as its label's lines).
+     */
+    const val DESCRIPTIONS_PER_CHECK = 256
+
     /** Pele's small text: notes, descriptions and transition labels, seven eighths of the body size. */
     fun smallSize(size: Double): Double = Js.round(size * 0.875)
 
@@ -271,6 +277,9 @@ internal object StateLayout {
                     if (view.kind == StateKind.DESCRIBED) {
                         lines = IntArray(node.descriptions.size)
                         for (k in node.descriptions.indices) {
+                            if (k % DESCRIPTIONS_PER_CHECK == DESCRIPTIONS_PER_CHECK - 1 && !control.charge(0)) {
+                                return StateLayoutOutcome(null, "stopped")
+                            }
                             val line = node.descriptions[k]
                             lines[k] = requests.size
                             requests.add(request(if (line.isEmpty()) " " else line, small, WRAP_WIDTH, style, model))

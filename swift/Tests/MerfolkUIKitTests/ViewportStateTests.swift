@@ -664,16 +664,20 @@ struct ViewportStateTests {
         window.rootViewController = controller
         window.isHidden = false
         defer { window.isHidden = true }
-        #expect(await support.waitUntil {
+        // At rest: SwiftUI has laid the row's view out at its diagram's height, and `state` has heard
+        // where the diagram rests there. A viewport heard before (while the view still had the
+        // placeholder's height, the diagram having come from a render) is not where it rests.
+        func rests(_ id: String, _ state: MermaidViewportState) -> Bool {
             controller.view.layoutIfNeeded()
-            return first.viewport != nil
-        })
+            guard let v = ZoomViewTests().findMermaidViews(in: controller.view).first, v.contentID == AnyHashable(id), v.diagram != nil,
+                abs(v.bounds.height - v.sizeThatFits(CGSize(width: v.bounds.width, height: .infinity)).height) < 1
+            else { return false }
+            return state.viewport != nil && state.viewport == v.viewport
+        }
+        #expect(await support.waitUntil { rests("m1", first) }, "\(String(describing: first.viewport))")
         // The same text as another message: the same diagram, at the same place.
         controller.rootView = Row(source: Self.wide, id: "m2", viewport: second)
-        #expect(await support.waitUntil {
-            controller.view.layoutIfNeeded()
-            return second.viewport != nil
-        })
+        #expect(await support.waitUntil { rests("m2", second) }, "\(String(describing: second.viewport))")
         #expect(second.viewport == first.viewport)
         // A broken source of a new message: no diagram, so nil.
         controller.rootView = Row(source: "flowchart LR\n  A -->", id: "m3", viewport: second)

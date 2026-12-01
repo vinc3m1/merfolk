@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core
 
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -96,6 +97,39 @@ class BlockSceneTest {
                 val b = blocks[q].bounds
                 val apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
                 assertTrue(apart, "${blocks[p].id} $a overlaps ${blocks[q].id} $b")
+            }
+        }
+    }
+
+    @Test
+    fun aReflowedRowHoldsItsBlocksAsDrawn() {
+        // A label is drawn wrapped at its shape's width in its cell, onto more lines where the cell is
+        // narrower than the label; its row grows to the block as drawn. The parallelogram spanning six
+        // columns of a one-column group measured 18 points into the row below from its label on one
+        // line; the cylinder wrapped a hair under its label's width measured a line short. Blocks in a
+        // row share its centre, and no block reaches into another row.
+        val sources = listOf(
+            "block-beta\n  columns 6\n  block:orders:2\n    columns 1\n" +
+                "    events[/\"Every order event waits in this queue for payments\"/]:6\n    payments>\"Payments service\"]:5\n" +
+                "    audit((\"Order audits\"))\n    archive((\"Archived orders older than a year, kept for audits\")):6\n  end\n",
+            "block-beta\ncolumns 3\nb0{{\"orders orders\"}} b1[(\"inventory queue payments cache\")] b2{\"orders queue\"} b3{\"authentication x queue\"}\n",
+            "block-beta\ncolumns 6\na[\"alpha alpha\"] b[(\"a tall cylinder here\")] c[\"gamma gamma\"] d[\"delta delta\"]" +
+                " e[\"epsilon eps\"] f[\"zeta zeta\"]\nclass a, b foo\n",
+        )
+        for (source in sources) {
+            for (width in listOf(320.0, 358.0)) {
+                val s = scene(source, width)
+                assertEquals(listOf(Adaptations.REFLOW_COLUMNS), s.report.adaptations, "$width $source")
+                val blocks = s.elements.filter { it.kind == ElementKind.NODE }
+                for (p in blocks.indices) {
+                    for (q in p + 1 until blocks.size) {
+                        val a = blocks[p].bounds
+                        val b = blocks[q].bounds
+                        if (abs(centre(a).y - centre(b).y) < 1e-6) continue
+                        val apart = a.y + a.height <= b.y || b.y + b.height <= a.y
+                        assertTrue(apart, "$width: ${blocks[p].id} $a reaches into the row of ${blocks[q].id} $b in $source")
+                    }
+                }
             }
         }
     }

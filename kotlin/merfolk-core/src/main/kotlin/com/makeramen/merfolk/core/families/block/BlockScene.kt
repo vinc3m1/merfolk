@@ -329,6 +329,49 @@ internal object BlockScene {
         val box: DoubleArray,
     )
 
+    /**
+     * Each block's label as drawn ([requests], [labels], by node index): wrapped at its shape's width
+     * in a layout ([at], infinite for as measured). Kept across the reflow's layouts, so a label is
+     * measured again only at a width it was not last measured at.
+     */
+    private class Wrapped(prepared: Prepared) {
+        val at = DoubleArray(prepared.labels.size) { Double.POSITIVE_INFINITY }
+        val requests = prepared.requests.copyOf()
+        val labels = prepared.labels.copyOf()
+    }
+
+    /**
+     * Wraps each label in [wrapped] at its shape's width in [laid], as Mermaid draws a label at the
+     * layout's size (most fit as measured), measuring those at a new width in one batch.
+     */
+    private fun wrap(model: BlockModel, prepared: Prepared, laid: BlockLaidOut, wrapped: Wrapped, measure: Measure) {
+        val again = ArrayList<TextRequest>()
+        val againOf = ArrayList<Int>()
+        for (i in prepared.order) {
+            val r = prepared.requests[i] ?: continue
+            val l = prepared.labels[i] ?: continue
+            val node = model.nodes[i]
+            val w = if (laid.sized[i]) laid.width[i] else 0.0
+            val h = if (laid.sized[i]) laid.height[i] else 0.0
+            var at = BlockShapes.wrapWidth(node.type, w, h)
+            if (at >= l.width) at = Double.POSITIVE_INFINITY
+            if (at == wrapped.at[i]) continue
+            wrapped.at[i] = at
+            if (at == Double.POSITIVE_INFINITY) {
+                wrapped.requests[i] = r
+                wrapped.labels[i] = l
+            } else {
+                againOf.add(i)
+                again.add(TextRequest(r.text, r.size, at, r.weight, r.spans))
+            }
+        }
+        val remeasured = measure.all(again)
+        for (k in again.indices) {
+            wrapped.requests[againOf[k]] = again[k]
+            wrapped.labels[againOf[k]] = remeasured[k]
+        }
+    }
+
     /** One edge as drawn: its ends, markers and label place. */
     private class Routed(val edge: Int, val from: Point, val to: Point, val midX: Double, val midY: Double)
 
@@ -337,12 +380,15 @@ internal object BlockScene {
         val g = theme.geometry
         val order = prepared.order
         // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
-        // from its label alone (a stretched cylinder, a double circle) grows its row, and the grid is
-        // laid out again (heights only grow, so a few rounds settle it). The least heights are by
-        // hierarchy block, as the layout's sizes are: the natural sizes go on the database's block for
-        // each id, which is another block when a `class a, b` or a space's cell took the id.
+        // from its label alone (a stretched cylinder, a double circle, a label that wraps onto more
+        // lines in a cell narrower than it) grows its row, and the grid is laid out again (heights only
+        // grow, so a few rounds settle it). Each block is measured as it is drawn: its label wrapped at
+        // its shape's width in the layout. The least heights are by hierarchy block, as the layout's
+        // sizes are: the natural sizes go on the database's block for each id, which is another block
+        // when a `class a, b` or a space's cell took the id.
         var least: DoubleArray? = null
         var laid: BlockLaidOut
+        val wrapped = Wrapped(prepared)
         var round = 0
         while (true) {
             laid = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, least, padding, cap, control) ?: run {
@@ -351,11 +397,12 @@ internal object BlockScene {
             }
             if (cap == 0 || round == GROW_ROUNDS) break
             round++
+            wrap(model, prepared, laid, wrapped, measure)
             var grown: DoubleArray? = null
             for (i in order) {
                 if (!laid.sized[i] || !shown(model, laid.mapped, i)) continue
                 val node = model.nodes[i]
-                val l = prepared.labels[i]
+                val l = wrapped.labels[i]
                 val geo = BlockShapes.geometry(
                     node.type, l?.width ?: 0.0, l?.height ?: 0.0, laid.width[i], laid.height[i], padding, node.directions,
                     node.widthInColumns ?: 1.0, true,
@@ -368,22 +415,7 @@ internal object BlockScene {
             }
             least = grown ?: break
         }
-        // Labels drawn at the layout's size wrap at the shape's width there; most fit as measured.
-        val again = ArrayList<TextRequest>()
-        val againOf = IntArray(model.nodes.size) { -1 }
-        for (i in order) {
-            val r = prepared.requests[i] ?: continue
-            val l = prepared.labels[i] ?: continue
-            val node = model.nodes[i]
-            val w = if (laid.sized[i]) laid.width[i] else 0.0
-            val h = if (laid.sized[i]) laid.height[i] else 0.0
-            val wrap = BlockShapes.wrapWidth(node.type, w, h)
-            if (wrap < l.width) {
-                againOf[i] = again.size
-                again.add(TextRequest(r.text, r.size, wrap, r.weight, r.spans))
-            }
-        }
-        val remeasured = measure.all(again)
+        wrap(model, prepared, laid, wrapped, measure)
         val shown = ArrayList<Shown>()
         val geometryOf = arrayOfNulls<BlockGeometry>(model.nodes.size)
         var minX = Double.POSITIVE_INFINITY
@@ -394,12 +426,8 @@ internal object BlockScene {
             if (!control.charge(1)) return null
             if (!shown(model, laid.mapped, i)) continue
             val node = model.nodes[i]
-            var request = prepared.requests[i]
-            var label = prepared.labels[i]
-            if (againOf[i] >= 0) {
-                label = remeasured[againOf[i]]
-                request = again[againOf[i]]
-            }
+            val request = wrapped.requests[i]
+            val label = wrapped.labels[i]
             val w = if (laid.sized[i]) laid.width[i] else 0.0
             val h = if (laid.sized[i]) laid.height[i] else 0.0
             val cx = if (laid.sized[i]) laid.x[i] else 0.0

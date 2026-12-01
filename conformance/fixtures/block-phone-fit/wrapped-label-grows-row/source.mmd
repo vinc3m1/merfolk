@@ -1,0 +1,9 @@
+block-beta
+  columns 6
+  block:orders:2
+    columns 1
+    events[/"Every order event waits in this queue for payments"/]:6
+    payments>"Payments service"]:5
+    audit(("Order audits"))
+    archive(("Archived orders older than a year, kept for audits")):6
+  end

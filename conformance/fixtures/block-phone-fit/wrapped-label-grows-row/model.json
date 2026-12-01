@@ -1,0 +1,227 @@
+{
+  "model": {
+    "database": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "edges": [],
+    "nodes": [
+      {
+        "children": [
+          1
+        ],
+        "columns": "6",
+        "elementId": "block:root",
+        "id": "root",
+        "label": null,
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        },
+        "type": "composite"
+      },
+      {
+        "children": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "colorIndex": 0,
+        "columns": "1",
+        "elementId": "block:orders",
+        "id": "orders",
+        "label": "",
+        "range": {
+          "end": 39,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "composite",
+        "widthInColumns": "2"
+      },
+      {
+        "elementId": "block:events",
+        "id": "events",
+        "label": "Every order event waits in this queue for payments",
+        "range": {
+          "end": 120,
+          "endColumn": 67,
+          "endLine": 5,
+          "start": 58,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "type": "lean_right",
+        "widthInColumns": "6"
+      },
+      {
+        "elementId": "block:payments",
+        "id": "payments",
+        "label": "Payments service",
+        "range": {
+          "end": 155,
+          "endColumn": 33,
+          "endLine": 6,
+          "start": 127,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "type": "rect_left_inv_arrow",
+        "widthInColumns": "5"
+      },
+      {
+        "elementId": "block:audit",
+        "id": "audit",
+        "label": "Order audits",
+        "range": {
+          "end": 185,
+          "endColumn": 28,
+          "endLine": 7,
+          "start": 162,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "type": "circle",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:archive",
+        "id": "archive",
+        "label": "Archived orders older than a year, kept for audits",
+        "range": {
+          "end": 253,
+          "endColumn": 68,
+          "endLine": 8,
+          "start": 190,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "type": "circle",
+        "widthInColumns": "6"
+      }
+    ],
+    "type": "block"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 11,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 22,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 39,
+        "endColumn": 17,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 53,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 122,
+        "endColumn": 69,
+        "endLine": 5,
+        "start": 58,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 157,
+        "endColumn": 35,
+        "endLine": 6,
+        "start": 127,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 185,
+        "endColumn": 28,
+        "endLine": 7,
+        "start": 162,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 255,
+        "endColumn": 70,
+        "endLine": 8,
+        "start": 190,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 261,
+        "endColumn": 6,
+        "endLine": 9,
+        "start": 258,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

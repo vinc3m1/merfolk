@@ -1,0 +1,13 @@
+{
+  "description": "Blocks spanning six columns in a group one column wide: reflowed for a phone, the parallelogram's cell is narrower than its label, which is drawn wrapped onto more lines. The row grows to the block as drawn, with its label wrapped at the cell's width, so it does not overlap the row below; measured from its label on one line, it reached 18 points into the next row (BlockSceneTest checks no block extends past its row).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

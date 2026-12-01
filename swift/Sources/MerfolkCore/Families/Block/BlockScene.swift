@@ -359,6 +359,52 @@ enum BlockScene {
         let box: (Double, Double, Double, Double)
     }
 
+    /// Each block's label as drawn (`requests`, `labels`, by node index): wrapped at its shape's width
+    /// in a layout (`at`, infinite for as measured). Kept across the reflow's layouts, so a label is
+    /// measured again only at a width it was not last measured at.
+    private struct Wrapped {
+        var at: [Double]
+        var requests: [TextRequest?]
+        var labels: [TextMeasurement?]
+
+        init(_ prepared: Prepared) {
+            at = [Double](repeating: Double.infinity, count: prepared.labels.count)
+            requests = prepared.requests
+            labels = prepared.labels
+        }
+    }
+
+    /// Wraps each label in `wrapped` at its shape's width in `laid`, as Mermaid draws a label at the
+    /// layout's size (most fit as measured), measuring those at a new width in one batch.
+    private static func wrap(
+        _ model: BlockModel, _ prepared: Prepared, _ laid: BlockLaidOut, _ wrapped: inout Wrapped, _ measure: Measure
+    ) throws {
+        var again: [TextRequest] = []
+        var againOf: [Int] = []
+        for i in prepared.order {
+            guard let r = prepared.requests[i], let l = prepared.labels[i] else { continue }
+            let node = model.nodes[i]
+            let w = laid.sized[i] ? laid.width[i] : 0.0
+            let h = laid.sized[i] ? laid.height[i] : 0.0
+            var at = BlockShapes.wrapWidth(node.type, w, h)
+            if at >= l.width { at = Double.infinity }
+            if at == wrapped.at[i] { continue }
+            wrapped.at[i] = at
+            if at == Double.infinity {
+                wrapped.requests[i] = r
+                wrapped.labels[i] = l
+            } else {
+                againOf.append(i)
+                again.append(TextRequest(r.text, size: r.size, maxWidth: at, weight: r.weight, spans: r.spans))
+            }
+        }
+        let remeasured = try measure.all(again)
+        for k in again.indices where k < remeasured.count {
+            wrapped.requests[againOf[k]] = again[k]
+            wrapped.labels[againOf[k]] = remeasured[k]
+        }
+    }
+
     /// One edge as drawn: its ends, markers and label place.
     private struct Routed {
         let edge: Int
@@ -375,12 +421,15 @@ enum BlockScene {
         let g = theme.geometry
         let order = prepared.order
         // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
-        // from its label alone (a stretched cylinder, a double circle) grows its row, and the grid is
-        // laid out again (heights only grow, so a few rounds settle it). The least heights are by
-        // hierarchy block, as the layout's sizes are: the natural sizes go on the database's block for
-        // each id, which is another block when a `class a, b` or a space's cell took the id.
+        // from its label alone (a stretched cylinder, a double circle, a label that wraps onto more
+        // lines in a cell narrower than it) grows its row, and the grid is laid out again (heights only
+        // grow, so a few rounds settle it). Each block is measured as it is drawn: its label wrapped at
+        // its shape's width in the layout. The least heights are by hierarchy block, as the layout's
+        // sizes are: the natural sizes go on the database's block for each id, which is another block
+        // when a `class a, b` or a space's cell took the id.
         var least: [Double]?
         var laid: BlockLaidOut
+        var wrapped = Wrapped(prepared)
         var round = 0
         while true {
             guard let next = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, least, padding, cap, control) else {
@@ -390,11 +439,12 @@ enum BlockScene {
             laid = next
             if cap == 0 || round == growRounds { break }
             round += 1
+            try wrap(model, prepared, laid, &wrapped, measure)
             var grown: [Double]?
             for i in order {
                 if !laid.sized[i] || !shown(model, laid.mapped, i) { continue }
                 let node = model.nodes[i]
-                let l = prepared.labels[i]
+                let l = wrapped.labels[i]
                 let geo = BlockShapes.geometry(
                     node.type, l?.width ?? 0.0, l?.height ?? 0.0, laid.width[i], laid.height[i], padding, node.directions,
                     node.widthInColumns ?? 1.0, true
@@ -410,21 +460,7 @@ enum BlockScene {
             least = g2
         }
         let ids = byId(model)
-        // Labels drawn at the layout's size wrap at the shape's width there; most fit as measured.
-        var again: [TextRequest] = []
-        var againOf = [Int](repeating: -1, count: model.nodes.count)
-        for i in order {
-            guard let r = prepared.requests[i], let l = prepared.labels[i] else { continue }
-            let node = model.nodes[i]
-            let w = laid.sized[i] ? laid.width[i] : 0.0
-            let h = laid.sized[i] ? laid.height[i] : 0.0
-            let wrap = BlockShapes.wrapWidth(node.type, w, h)
-            if wrap < l.width {
-                againOf[i] = again.count
-                again.append(TextRequest(r.text, size: r.size, maxWidth: wrap, weight: r.weight, spans: r.spans))
-            }
-        }
-        let remeasured = try measure.all(again)
+        try wrap(model, prepared, laid, &wrapped, measure)
         var shownList: [Shown] = []
         var geometryOf = [BlockGeometry?](repeating: nil, count: model.nodes.count)
         var minX = Double.infinity
@@ -435,13 +471,8 @@ enum BlockScene {
             if !control.charge(1) { return nil }
             if !shown(model, laid.mapped, i) { continue }
             let node = model.nodes[i]
-            var request = prepared.requests[i]
-            var label = prepared.labels[i]
-            let a = againOf[i]
-            if a >= 0 && a < remeasured.count && a < again.count {
-                label = remeasured[a]
-                request = again[a]
-            }
+            let request = wrapped.requests[i]
+            let label = wrapped.labels[i]
             let w = laid.sized[i] ? laid.width[i] : 0.0
             let h = laid.sized[i] ? laid.height[i] : 0.0
             let cx = laid.sized[i] ? laid.x[i] : 0.0

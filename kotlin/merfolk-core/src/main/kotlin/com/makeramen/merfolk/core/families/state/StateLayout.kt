@@ -127,11 +127,11 @@ internal object StateLayout {
         return c
     }
 
-    /** Each class's declarations: every `classDef` of that name's, in order. */
-    private fun classStyles(model: StateModel): ClassStyleCache = ClassStyleCache { name ->
-        val declarations = ArrayList<String>()
-        for (d in model.classDefs) if (d.id == name) declarations.addAll(d.styles)
-        declarations
+    /** Each class's declarations: every `classDef` of that name's, in order (looked up by name). */
+    private fun classStyles(model: StateModel): ClassStyleCache {
+        val byName = HashMap<String, ArrayList<String>>() // lookup only, never iterated
+        for (d in model.classDefs) byName.getOrPut(d.id) { ArrayList() }.addAll(d.styles)
+        return ClassStyleCache { name -> byName[name] ?: emptyList() }
     }
 
     /** Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too, from [classes]), then its `style`s. */
@@ -188,7 +188,12 @@ internal object StateLayout {
             views.add(StateView(i, kind))
         }
         val states = views.size
-        if (!control.charge(states.toLong() + model.edges.size.toLong())) return StateLayoutOutcome(null, "stopped")
+        // Each node's style merges every class it has (`class a,a,…` gives a state many) and reads its
+        // declarations, and every classDef is resolved once: one unit each.
+        var styleWork = 0L
+        for (node in model.nodes) styleWork += node.mermaidClasses.size.toLong() + node.styles.size
+        for (d in model.classDefs) styleWork += d.styles.size
+        if (!control.charge(states.toLong() + model.edges.size.toLong() + styleWork)) return StateLayoutOutcome(null, "stopped")
 
         // The group each view is in, with rings of composite states redeclared inside each other broken.
         val logical = IntArray(states)

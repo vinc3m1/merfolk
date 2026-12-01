@@ -60,6 +60,23 @@ internal class StateLexer(private val text: String) {
     private val tokenEnd = IntArray(4)
     private val hasDirection: Boolean
 
+    // The caches of the rules that scan ahead on a line without taking what they scan, so a line of
+    // many `state` keywords is not scanned again from each (the lexer only moves forward). For each of
+    // rules 37 to 42: the position it last scanned from, its line segment's end, and the start of the
+    // segment's last match, or -1.
+    private val pseudoFrom = IntArray(6) { -1 }
+    private val pseudoEnd = IntArray(6)
+    private val pseudoLast = IntArray(6)
+
+    // Rule 52's: the first `{` at or after [braceFrom] on its line ([braceAt]), or none before [braceEnd].
+    private var braceFrom = -1
+    private var braceAt = -1
+    private var braceEnd = -1
+
+    // Rule 2's: the first `"` at or after [quoteFrom] ([quoteAt]), or -1 for none to the end.
+    private var quoteFrom = -1
+    private var quoteAt = -1
+
     init {
         stack[0] = INITIAL
         var i = 0
@@ -153,7 +170,7 @@ internal class StateLexer(private val text: String) {
         0 -> keywordEnd("click", p)
         1 -> keywordEnd("href", p)
         2 -> if (p < n && text[p] == '"') {
-            val q = text.indexOf('"', p + 1)
+            val q = nextQuote(p + 1)
             if (q >= 0) q + 1 else -1
         } else {
             -1
@@ -194,12 +211,12 @@ internal class StateLexer(private val text: String) {
             if (q >= 0) run(q) { CharClasses.isJsSpace(it) } else -1
         }
         36 -> wordThenSpaces("state", p)
-        37 -> lastOnLine("<<fork>>", p)
-        38 -> lastOnLine("<<join>>", p)
-        39 -> lastOnLine("<<choice>>", p)
-        40 -> lastOnLine("[[fork]]", p)
-        41 -> lastOnLine("[[join]]", p)
-        42 -> lastOnLine("[[choice]]", p)
+        37 -> lastOnLine(0, "<<fork>>", p)
+        38 -> lastOnLine(1, "<<join>>", p)
+        39 -> lastOnLine(2, "<<choice>>", p)
+        40 -> lastOnLine(3, "[[fork]]", p)
+        41 -> lastOnLine(4, "[[join]]", p)
+        42 -> lastOnLine(5, "[[choice]]", p)
         47, 50, 61, 63 -> if (p < n && text[p] == '"') p + 1 else -1
         48 -> {
             val q = MermaidLexing.skipSpaces(text, p)
@@ -552,16 +569,48 @@ internal class StateLexer(private val text: String) {
         return MermaidLexing.skipSpaces(text, q + 1)
     }
 
-    /** `.*X` at [p]: the end of the last [lower] on the line segment from [p], or -1. */
-    private fun lastOnLine(lower: String, p: Int): Int {
-        var e = p
-        while (e < n && !CharClasses.isDotLineEnd(text[e])) e++
-        var i = e - lower.length
-        while (i >= p) {
-            if (startsWithIgnoreCase(lower, i)) return i + lower.length
-            i--
+    /**
+     * `.*X` at [p]: the end of the last [lower] on the line segment from [p], or -1. Cached per rule
+     * ([k]): a later [p] on the same segment has the same last match, if it starts at [p] or after.
+     */
+    private fun lastOnLine(k: Int, lower: String, p: Int): Int {
+        if (!(pseudoFrom[k] in 0..p && p < pseudoEnd[k])) {
+            var e = p
+            while (e < n && !CharClasses.isDotLineEnd(text[e])) e++
+            var i = e - lower.length
+            while (i >= p && !startsWithIgnoreCase(lower, i)) i--
+            pseudoFrom[k] = p
+            pseudoEnd[k] = e
+            pseudoLast[k] = if (i >= p) i else -1
         }
-        return -1
+        val i = pseudoLast[k]
+        return if (i >= p) i + lower.length else -1
+    }
+
+    /**
+     * The first `{` at or after [q] before the end of its line, or -1. Cached: a later [q] up to the `{`
+     * found has the same answer, and so has one before the line end when there was none.
+     */
+    private fun braceOnLine(q: Int): Int {
+        val cached = braceFrom in 0..q && (if (braceAt >= 0) q <= braceAt else q < braceEnd)
+        if (!cached) {
+            var r = q
+            while (r < n && !CharClasses.isDotLineEnd(text[r]) && text[r] != '{') r++
+            braceFrom = q
+            braceAt = if (r < n && text[r] == '{') r else -1
+            braceEnd = r
+        }
+        return braceAt
+    }
+
+    /** The first `"` at or after [q], or -1. Cached: a later [q] up to the one found (or any, when there is none) has the same answer. */
+    private fun nextQuote(q: Int): Int {
+        val cached = quoteFrom in 0..q && (quoteAt < 0 || q <= quoteAt)
+        if (!cached) {
+            quoteFrom = q
+            quoteAt = text.indexOf('"', q)
+        }
+        return quoteAt
     }
 
     /**
@@ -623,12 +672,8 @@ internal class StateLexer(private val text: String) {
         if (w < 0) return -1
         val s = run(w) { CharClasses.isJsSpace(it) }
         if (s < 0 || s >= n || !CharClasses.isWord(text[s])) return -1
-        var q = s + 1
-        while (q < n && !CharClasses.isDotLineEnd(text[q])) {
-            if (text[q] == '{') return q + 1
-            q++
-        }
-        return -1
+        val b = braceOnLine(s + 1)
+        return if (b >= 0) b + 1 else -1
     }
 
     /** `[^:\n;]+` from [from], where an entity code's `;` does not stop it: the end, or -1 for none. */

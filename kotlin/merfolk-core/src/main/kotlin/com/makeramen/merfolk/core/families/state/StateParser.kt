@@ -114,9 +114,14 @@ internal class StateParser(private val ctx: ParseContext) {
         val a = ahead
         if (a != null) return a
         val t = lexer.next()
+        lexed++
         ahead = t
         return t
     }
+
+    // Tokens lexed, and how many of them the work budget has been charged for.
+    private var lexed = 0L
+    private var charged = 0L
 
     private fun take(): StateToken {
         val t = peek()
@@ -153,7 +158,9 @@ internal class StateParser(private val ctx: ParseContext) {
 
     private fun statements() {
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) return
+            // One unit per token lexed since the last step, plus one for the step.
+            if (!ctx.charge(lexed - charged + 1)) return
+            charged = lexed
             val t = peek()
             when (t.type) {
                 StateTok.EOF -> {
@@ -652,6 +659,10 @@ internal class StateDb(
     private class DbState {
         val classes = ArrayList<String>()
         var styles: List<String> = emptyList()
+
+        /** [classes] joined with spaces, made once (every visit of the state reads it), and whether it is more than white space. */
+        var joined: String? = null
+        var styled = false
     }
 
     private val states = HashMap<String, DbState>() // lookup only, never iterated
@@ -670,6 +681,13 @@ internal class StateDb(
     private class Out(val id: String) {
         var shape: StateShape? = null
         var label: List<String> = emptyList()
+
+        // Or the label is the first [labelSize] descriptions of the draft [labelSource]: dataFetcher
+        // copies the descriptions at every visit, and keeping how many there were instead makes a state
+        // described thousands of times linear. Each visit of a state changes only its own draft, before
+        // its node is updated, so the draft holds them still when [labels] makes them [label].
+        var labelSource: Draft? = null
+        var labelSize = 0
         var labelArray = false
         var cssClasses = ""
         var cssStyles: List<String> = emptyList()
@@ -697,6 +715,8 @@ internal class StateDb(
     fun build(): StateModel? {
         translate()
         extract()
+        // The work budget stopped extract (a limit may have stopped the statements already, which leaves a model).
+        if (ctx.rejected) return null
         fetch()
         if (!ctx.charge(outs.size.toLong() + edges.size.toLong())) return null
         return model()
@@ -793,6 +813,7 @@ internal class StateDb(
 
     private fun extract() {
         for (item in rootDoc) {
+            if (ctx.rejected) return
             when (item) {
                 is SState -> addState(MermaidLexing.jsTrim(item.id))
                 is SRelation -> {
@@ -823,21 +844,34 @@ internal class StateDb(
         for (c in classes) setCssClass(id, MermaidLexing.jsTrim(c))
     }
 
-    /** setCssClass: each of the comma-separated ids gets the class, made a state if it is not one. */
+    /**
+     * setCssClass: each of the comma-separated ids gets the class, made a state if it is not one. The ids
+     * may repeat, and a state's classes are joined into its class text when it is drawn: one unit per id
+     * and one per UTF-16 unit it adds to that text (the name and a space), charged before.
+     */
     private fun setCssClass(itemIds: String, cssClassName: String) {
-        for (id in itemIds.split(",")) {
+        val ids = itemIds.split(",")
+        if (ctx.rejected || !ctx.charge(ids.size.toLong() * (2L + cssClassName.length))) return
+        for (id in ids) {
             val found = states[id] ?: addState(MermaidLexing.jsTrim(id))
             found.classes.add(cssClassName)
+            found.joined = null
         }
     }
 
+    /**
+     * handleStyleDef: each id gets the styles, cleaned. Each gets a list of its own in Mermaid, all the
+     * same: here they share one, which nothing changes after (ids × styles of copying otherwise). One
+     * unit per id and per style.
+     */
     private fun handleStyleDef(item: SStyle) {
         val ids = MermaidLexing.jsTrim(item.id).split(",")
         val styles = item.styleClass.split(",")
+        if (!ctx.charge(ids.size.toLong() + styles.size)) return
+        val list = ArrayList<String>(styles.size)
+        for (s in styles) list.add(MermaidLexing.jsTrim(StateStyles.removeSemicolons(s)))
         for (id in ids) {
             val state = states[id] ?: addState(MermaidLexing.jsTrim(id))
-            val list = ArrayList<String>(styles.size)
-            for (s in styles) list.add(MermaidLexing.jsTrim(StateStyles.removeSemicolons(s)))
             state.styles = list
         }
     }
@@ -887,6 +921,7 @@ internal class StateDb(
                 graphItemCount++
             }
         }
+        labels()
         // extract's label pass: an array label is the first description and the rest.
         for (o in outs) {
             if (!o.labelArray) continue
@@ -899,6 +934,15 @@ internal class StateDb(
                 if (ctx.stopped) return
                 o.label = listOf(o.label[0])
             }
+        }
+    }
+
+    /** Each node's label from where its last visit left its draft's descriptions ([Out.labelSource]). */
+    private fun labels() {
+        for (o in outs) {
+            val source = o.labelSource ?: continue
+            o.label = ArrayList(source.description.subList(0, o.labelSize))
+            o.labelSource = null
         }
     }
 
@@ -915,9 +959,15 @@ internal class StateDb(
         // dataFetcher makes no node for the id `root` (its root document's), but walks its document.
         if (itemId == "root") return
         val dbState = states[itemId]
-        val classStr = if (dbState == null) "" else dbState.classes.joinToString(" ")
+        var classStr = ""
+        if (dbState != null) {
+            classStr = dbState.joined ?: dbState.classes.joinToString(" ").also {
+                dbState.joined = it
+                dbState.styled = MermaidLexing.jsTrim(it) != ""
+            }
+        }
         val style = dbState?.styles ?: emptyList()
-        val userStyled = MermaidLexing.jsTrim(classStr) != "" || style.isNotEmpty()
+        val userStyled = (dbState != null && dbState.styled) || style.isNotEmpty()
 
         var newNode = drafts[itemId]
         if (newNode == null) {
@@ -964,13 +1014,14 @@ internal class StateDb(
             newNode.cssClasses = newNode.cssClasses + " statediagram-cluster " + if (alt) "statediagram-cluster-alt" else ""
         }
 
-        val label: List<String>
+        // The label: the descriptions as they are now (see Out.labelSource), or none for a divider.
+        val label: List<String>?
         val labelArray: Boolean
         if (newNode.shape == StateShape.DIVIDER) {
             label = listOf("")
             labelArray = false
         } else {
-            label = ArrayList(newNode.description)
+            label = null
             labelArray = newNode.isArray
         }
         val parentId = if (parent !== root && parent.id != "root") parent.id else null
@@ -989,6 +1040,7 @@ internal class StateDb(
             val g = out(groupId, item)
             g.shape = StateShape.NOTE_GROUP
             g.label = listOf(note.text)
+            g.labelSource = null
             g.labelArray = false
             g.cssClasses = newNode.cssClasses
             g.cssStyles = emptyList()
@@ -1000,6 +1052,7 @@ internal class StateDb(
             val nd = out(noteId, item)
             nd.shape = StateShape.NOTE
             nd.label = listOf(note.text)
+            nd.labelSource = null
             nd.labelArray = false
             nd.cssClasses = "statediagram-note"
             nd.cssStyles = emptyList()
@@ -1016,11 +1069,18 @@ internal class StateDb(
         edges.add(EdgeOut("$from-$to", from, to, null, true, item.start, item.end))
     }
 
-    private fun insertState(newNode: Draft, label: List<String>, labelArray: Boolean, parentId: String?, item: SState) {
+    /** [label] null: the draft's descriptions as they are now. */
+    private fun insertState(newNode: Draft, label: List<String>?, labelArray: Boolean, parentId: String?, item: SState) {
         if (!insertable(newNode.id)) return
         val o = out(newNode.id, item)
         o.shape = newNode.shape
-        o.label = label
+        if (label != null) {
+            o.label = label
+            o.labelSource = null
+        } else {
+            o.labelSource = newNode
+            o.labelSize = newNode.description.size
+        }
         o.labelArray = labelArray
         o.cssClasses = newNode.cssClasses
         o.cssStyles = newNode.cssStyles

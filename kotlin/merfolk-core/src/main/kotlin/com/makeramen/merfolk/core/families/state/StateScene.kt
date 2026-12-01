@@ -277,9 +277,9 @@ internal object StateScene {
         StateKind.CHOICE -> "choice " + node.id
         StateKind.NOTE -> "note: " + LabelText.oneLine(node.label)
         else -> {
-            var s = LabelText.oneLine(MarkdownLabel.parse(node.label).text)
-            for (d in node.descriptions) s = s + ", " + LabelText.oneLine(MarkdownLabel.parse(d).text)
-            s
+            val s = StringBuilder(LabelText.oneLine(MarkdownLabel.parse(node.label).text))
+            for (d in node.descriptions) s.append(", ").append(LabelText.oneLine(MarkdownLabel.parse(d).text))
+            s.toString()
         }
     }
 

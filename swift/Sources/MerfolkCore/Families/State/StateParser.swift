@@ -238,9 +238,14 @@ final class StateParser {
     private func peek() -> StateToken {
         if let a = ahead { return a }
         let t = lexer.next()
+        lexed += 1
         ahead = t
         return t
     }
+
+    // Tokens lexed, and how many of them the work budget has been charged for.
+    private var lexed = 0
+    private var charged = 0
 
     private func take() -> StateToken {
         let t = peek()
@@ -277,7 +282,9 @@ final class StateParser {
 
     private func statements() {
         while !ctx.isStopped {
-            if !ctx.charge(1) { return }
+            // One unit per token lexed since the last step, plus one for the step.
+            if !ctx.charge(lexed - charged + 1) { return }
+            charged = lexed
             let t = peek()
             switch t.type {
             case .eof:
@@ -770,6 +777,10 @@ final class StateDb {
     private final class DbState {
         var classes: [String] = []
         var styles: [String] = []
+
+        /// `classes` joined with spaces, made once (every visit of the state reads it), and whether it is more than white space.
+        var joined: String?
+        var styled = false
     }
 
     private var states: [[UInt16]: DbState] = [:] // lookup only, never iterated
@@ -804,6 +815,13 @@ final class StateDb {
         let id: String
         var shape: StateShape?
         var label: [String] = []
+
+        // Or the label is the first `labelSize` descriptions of the draft `labelSource`: dataFetcher
+        // copies the descriptions at every visit, and keeping how many there were instead makes a state
+        // described thousands of times linear. Each visit of a state changes only its own draft, before
+        // its node is updated, so the draft holds them still when `labels` makes them `label`.
+        var labelSource: Draft?
+        var labelSize = 0
         var labelArray = false
         var cssClasses = ""
         var cssStyles: [String] = []
@@ -852,6 +870,8 @@ final class StateDb {
     func build() -> StateModel? {
         translate()
         extract()
+        // The work budget stopped extract (a limit may have stopped the statements already, which leaves a model).
+        if ctx.rejected { return nil }
         fetch()
         if !ctx.charge(outs.count + edges.count) { return nil }
         return model()
@@ -953,6 +973,7 @@ final class StateDb {
 
     private func extract() {
         for item in rootDoc {
+            if ctx.rejected { return }
             if let s = item as? SState {
                 _ = addState(MermaidLexing.jsTrim(s.id))
             } else if let r = item as? SRelation {
@@ -984,21 +1005,30 @@ final class StateDb {
         for c in classes { setCssClass(id, MermaidLexing.jsTrim(c)) }
     }
 
-    /// setCssClass: each of the comma-separated ids gets the class, made a state if it is not one.
+    /// setCssClass: each of the comma-separated ids gets the class, made a state if it is not one. The ids
+    /// may repeat, and a state's classes are joined into its class text when it is drawn: one unit per id
+    /// and one per UTF-16 unit it adds to that text (the name and a space), charged before.
     private func setCssClass(_ itemIds: String, _ cssClassName: String) {
-        for id in StateStrings.split(itemIds, ch(",")) {
+        let ids = StateStrings.split(itemIds, ch(","))
+        if ctx.rejected || !ctx.charge(ids.count * (2 + cssClassName.utf16.count)) { return }
+        for id in ids {
             let found = states[StateDb.key(id)] ?? addState(MermaidLexing.jsTrim(id))
             found.classes.append(cssClassName)
+            found.joined = nil
         }
     }
 
+    /// handleStyleDef: each id gets the styles, cleaned. Each gets a list of its own in Mermaid, all the
+    /// same: here they share one, which nothing changes after (ids × styles of copying otherwise). One
+    /// unit per id and per style.
     private func handleStyleDef(_ item: SStyle) {
         let ids = StateStrings.split(MermaidLexing.jsTrim(item.id), ch(","))
         let styles = StateStrings.split(item.styleClass, ch(","))
+        if !ctx.charge(ids.count + styles.count) { return }
+        var list: [String] = []
+        for s in styles { list.append(MermaidLexing.jsTrim(StateStyles.removeSemicolons(s))) }
         for id in ids {
             let state = states[StateDb.key(id)] ?? addState(MermaidLexing.jsTrim(id))
-            var list: [String] = []
-            for s in styles { list.append(MermaidLexing.jsTrim(StateStyles.removeSemicolons(s))) }
             state.styles = list
         }
     }
@@ -1051,6 +1081,7 @@ final class StateDb {
                 graphItemCount += 1
             }
         }
+        labels()
         // extract's label pass: an array label is the first description and the rest.
         for o in outs where o.labelArray && o.isGroup && o.label.count > 1 {
             ctx.problem(
@@ -1060,6 +1091,15 @@ final class StateDb {
             )
             if ctx.isStopped { return }
             o.label = [o.label[0]]
+        }
+    }
+
+    /// Each node's label from where its last visit left its draft's descriptions (`Out.labelSource`).
+    private func labels() {
+        for o in outs {
+            guard let source = o.labelSource else { continue }
+            o.label = Array(source.description[0..<min(o.labelSize, source.description.count)])
+            o.labelSource = nil
         }
     }
 
@@ -1078,9 +1118,18 @@ final class StateDb {
         // dataFetcher makes no node for the id `root` (its root document's), but walks its document.
         if StateStrings.same(itemId, "root") { return }
         let dbState = states[StateDb.key(itemId)]
-        let classStr = dbState?.classes.joined(separator: " ") ?? ""
+        var classStr = ""
+        if let dbState {
+            if let joined = dbState.joined {
+                classStr = joined
+            } else {
+                classStr = dbState.classes.joined(separator: " ")
+                dbState.joined = classStr
+                dbState.styled = !MermaidLexing.jsTrim(classStr).isEmpty
+            }
+        }
         let style = dbState?.styles ?? []
-        let userStyled = !MermaidLexing.jsTrim(classStr).isEmpty || !style.isEmpty
+        let userStyled = (dbState?.styled ?? false) || !style.isEmpty
 
         let newNode: Draft
         if let existing = drafts[StateDb.key(itemId)] {
@@ -1127,13 +1176,14 @@ final class StateDb {
             newNode.cssClasses = newNode.cssClasses + " statediagram-cluster " + (alt ? "statediagram-cluster-alt" : "")
         }
 
-        let label: [String]
+        // The label: the descriptions as they are now (see Out.labelSource), or none for a divider.
+        let label: [String]?
         let labelArray: Bool
         if newNode.shape == .divider {
             label = [""]
             labelArray = false
         } else {
-            label = newNode.description
+            label = nil
             labelArray = newNode.isArray
         }
         let parentId: String? = parent !== root && !StateStrings.same(parent.id, "root") ? parent.id : nil
@@ -1151,6 +1201,7 @@ final class StateDb {
             let g = out(groupId, item)
             g.shape = .noteGroup
             g.label = [note.text]
+            g.labelSource = nil
             g.labelArray = false
             g.cssClasses = newNode.cssClasses
             g.cssStyles = []
@@ -1162,6 +1213,7 @@ final class StateDb {
             let nd = out(noteId, item)
             nd.shape = .note
             nd.label = [note.text]
+            nd.labelSource = nil
             nd.labelArray = false
             nd.cssClasses = "statediagram-note"
             nd.cssStyles = []
@@ -1178,11 +1230,18 @@ final class StateDb {
         edges.append(EdgeOut(id: from + "-" + to, from: from, to: to, label: nil, isNote: true, start: item.start, end: item.end))
     }
 
-    private func insertState(_ newNode: Draft, _ label: [String], _ labelArray: Bool, _ parentId: String?, _ item: SState) {
+    /// `label` nil: the draft's descriptions as they are now.
+    private func insertState(_ newNode: Draft, _ label: [String]?, _ labelArray: Bool, _ parentId: String?, _ item: SState) {
         if !insertable(newNode.id) { return }
         let o = out(newNode.id, item)
         o.shape = newNode.shape
-        o.label = label
+        if let label {
+            o.label = label
+            o.labelSource = nil
+        } else {
+            o.labelSource = newNode
+            o.labelSize = newNode.description.count
+        }
         o.labelArray = labelArray
         o.cssClasses = newNode.cssClasses
         o.cssStyles = newNode.cssStyles

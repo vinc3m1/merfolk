@@ -127,11 +127,9 @@ enum StateLayout {
 
     /// Each class's declarations: every `classDef` of that name's, in order.
     private static func classStyles(_ model: StateModel) -> ClassStyleCache {
-        ClassStyleCache { name in
-            var declarations: [String] = []
-            for d in model.classDefs where StateStrings.same(d.id, name) { declarations.append(contentsOf: d.styles) }
-            return declarations
-        }
+        var byName: [[UInt16]: [String]] = [:] // lookup only, never iterated
+        for d in model.classDefs { byName[Array(d.id.utf16), default: []].append(contentsOf: d.styles) }
+        return ClassStyleCache { name in byName[Array(name.utf16)] ?? [] }
     }
 
     /// Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too, from `classes`), then its `style`s.
@@ -187,7 +185,12 @@ enum StateLayout {
             views.append(StateView(i, kind))
         }
         let states = views.count
-        if !control.charge(states + model.edges.count) { return StateLayoutOutcome(laidOut: nil, error: "stopped") }
+        // Each node's style merges every class it has (`class a,a,…` gives a state many) and reads its
+        // declarations, and every classDef is resolved once: one unit each.
+        var styleWork = 0
+        for node in model.nodes { styleWork += node.mermaidClasses.count + node.styles.count }
+        for d in model.classDefs { styleWork += d.styles.count }
+        if !control.charge(states + model.edges.count + styleWork) { return StateLayoutOutcome(laidOut: nil, error: "stopped") }
 
         // The group each view is in, with rings of composite states redeclared inside each other broken.
         var logical = [Int](repeating: -1, count: states)

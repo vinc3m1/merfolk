@@ -286,7 +286,7 @@ enum StateScene {
         case StateKind.note: return "note: " + LabelText.oneLine(node.label)
         default:
             var s = LabelText.oneLine(MarkdownLabel.parse(node.label).text)
-            for d in node.descriptions { s = s + ", " + LabelText.oneLine(MarkdownLabel.parse(d).text) }
+            for d in node.descriptions { s += ", " + LabelText.oneLine(MarkdownLabel.parse(d).text) }
             return s
         }
     }

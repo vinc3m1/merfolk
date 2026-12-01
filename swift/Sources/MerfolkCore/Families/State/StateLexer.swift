@@ -68,6 +68,23 @@ final class StateLexer {
     private var tokenEnd = [Int](repeating: -1, count: 4)
     private var hasDirection = false
 
+    // The caches of the rules that scan ahead on a line without taking what they scan, so a line of
+    // many `state` keywords is not scanned again from each (the lexer only moves forward). For each of
+    // rules 37 to 42: the position it last scanned from, its line segment's end, and the start of the
+    // segment's last match, or -1.
+    private var pseudoFrom = [Int](repeating: -1, count: 6)
+    private var pseudoEnd = [Int](repeating: 0, count: 6)
+    private var pseudoLast = [Int](repeating: 0, count: 6)
+
+    // Rule 52's: the first `{` at or after `braceFrom` on its line (`braceAt`), or none before `braceEnd`.
+    private var braceFrom = -1
+    private var braceAt = -1
+    private var braceEnd = -1
+
+    // Rule 2's: the first `"` at or after `quoteFrom` (`quoteAt`), or -1 for none to the end.
+    private var quoteFrom = -1
+    private var quoteAt = -1
+
     init(_ text: [UInt16]) {
         self.text = text
         n = text.count
@@ -161,9 +178,8 @@ final class StateLexer {
         case 1: return keywordEnd("href", p)
         case 2:
             if p < n && text[p] == ch("\"") {
-                var q = p + 1
-                while q < n && text[q] != ch("\"") { q += 1 }
-                return q < n ? q + 1 : -1
+                let q = nextQuote(p + 1)
+                return q >= 0 ? q + 1 : -1
             }
             return -1
         case 3: return keywordEnd("default", p)
@@ -199,12 +215,12 @@ final class StateLexer {
             let q = run(p) { CharClasses.isWord($0) || $0 == ch(",") }
             return q >= 0 ? run(q) { CharClasses.isJsSpace($0) } : -1
         case 36: return wordThenSpaces("state", p)
-        case 37: return lastOnLine("<<fork>>", p)
-        case 38: return lastOnLine("<<join>>", p)
-        case 39: return lastOnLine("<<choice>>", p)
-        case 40: return lastOnLine("[[fork]]", p)
-        case 41: return lastOnLine("[[join]]", p)
-        case 42: return lastOnLine("[[choice]]", p)
+        case 37: return lastOnLine(0, "<<fork>>", p)
+        case 38: return lastOnLine(1, "<<join>>", p)
+        case 39: return lastOnLine(2, "<<choice>>", p)
+        case 40: return lastOnLine(3, "[[fork]]", p)
+        case 41: return lastOnLine(4, "[[join]]", p)
+        case 42: return lastOnLine(5, "[[choice]]", p)
         case 47, 50, 61, 63: return p < n && text[p] == ch("\"") ? p + 1 : -1
         case 48:
             let q = MermaidLexing.skipSpaces(text, p)
@@ -505,17 +521,47 @@ final class StateLexer {
         return MermaidLexing.skipSpaces(text, q + 1)
     }
 
-    /// `.*X` at `p`: the end of the last `lower` on the line segment from `p`, or -1.
-    private func lastOnLine(_ lower: String, _ p: Int) -> Int {
-        var e = max(p, 0)
-        while e < n && !CharClasses.isDotLineEnd(text[e]) { e += 1 }
+    /// `.*X` at `p`: the end of the last `lower` on the line segment from `p`, or -1. Cached per rule
+    /// (`k`): a later `p` on the same segment has the same last match, if it starts at `p` or after.
+    private func lastOnLine(_ k: Int, _ lower: String, _ p: Int) -> Int {
         let len = lower.utf16.count
-        var i = e - len
-        while i >= p {
-            if startsWithIgnoreCase(lower, i) { return i + len }
-            i -= 1
+        if !(pseudoFrom[k] >= 0 && pseudoFrom[k] <= p && p < pseudoEnd[k]) {
+            var e = max(p, 0)
+            while e < n && !CharClasses.isDotLineEnd(text[e]) { e += 1 }
+            var i = e - len
+            while i >= p && !startsWithIgnoreCase(lower, i) { i -= 1 }
+            pseudoFrom[k] = p
+            pseudoEnd[k] = e
+            pseudoLast[k] = i >= p ? i : -1
         }
-        return -1
+        let i = pseudoLast[k]
+        return i >= p ? i + len : -1
+    }
+
+    /// The first `{` at or after `q` before the end of its line, or -1. Cached: a later `q` up to the `{`
+    /// found has the same answer, and so has one before the line end when there was none.
+    private func braceOnLine(_ q: Int) -> Int {
+        let cached = braceFrom >= 0 && braceFrom <= q && (braceAt >= 0 ? q <= braceAt : q < braceEnd)
+        if !cached {
+            var r = q
+            while r < n && !CharClasses.isDotLineEnd(text[r]) && text[r] != ch("{") { r += 1 }
+            braceFrom = q
+            braceAt = r < n && text[r] == ch("{") ? r : -1
+            braceEnd = r
+        }
+        return braceAt
+    }
+
+    /// The first `"` at or after `q`, or -1. Cached: a later `q` up to the one found (or any, when there is none) has the same answer.
+    private func nextQuote(_ q: Int) -> Int {
+        let cached = quoteFrom >= 0 && quoteFrom <= q && (quoteAt < 0 || q <= quoteAt)
+        if !cached {
+            quoteFrom = q
+            var r = q
+            while r < n && text[r] != ch("\"") { r += 1 }
+            quoteAt = r < n ? r : -1
+        }
+        return quoteAt
     }
 
     /// `.*direction\s+(TB|BT|RL|LR)[^\n]*`, value `r` (in that order), case-insensitively: see the Kotlin twin.
@@ -568,12 +614,8 @@ final class StateLexer {
         if w < 0 { return -1 }
         let s = run(w) { CharClasses.isJsSpace($0) }
         if s < 0 || s >= n || !CharClasses.isWord(text[s]) { return -1 }
-        var q = s + 1
-        while q < n && !CharClasses.isDotLineEnd(text[q]) {
-            if text[q] == ch("{") { return q + 1 }
-            q += 1
-        }
-        return -1
+        let b = braceOnLine(s + 1)
+        return b >= 0 ? b + 1 : -1
     }
 
     /// `[^:\n;]+` from `from`, where an entity code's `;` does not stop it: the end, or -1 for none.

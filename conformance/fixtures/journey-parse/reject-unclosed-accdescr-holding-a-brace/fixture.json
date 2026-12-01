@@ -1,0 +1,10 @@
+{
+  "description": "A multi-line accDescr with no closing brace whose description holds a '{': the problem starts at the accDescr keyword (offset 8), not at the text before the inner brace.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

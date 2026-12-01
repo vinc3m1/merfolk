@@ -385,7 +385,11 @@ final class JourneyParser {
         case JourneyTok.accDescrMultilineValue:
             if endedInState(i) {
                 // `accDescr {` with no `}`: the lexer runs to the end and the grammar never sees EOF.
-                let keyword = accDescrKeyword(start(i))
+                // The keyword is before the first value of the block, not the empty one at the end
+                // (from there the scan back could stop at a `{` inside the description).
+                var f = i
+                while f > 0 && type(f - 1) == JourneyTok.accDescrMultilineValue && tokens.ends[f - 1] == tokens.starts[f] { f -= 1 }
+                let keyword = accDescrKeyword(start(f))
                 endReported = true
                 ctx.problem(.unterminated, "An accessibility description is not closed with '}'", keyword, ctx.virtualNewline)
                 return -(i + 2)

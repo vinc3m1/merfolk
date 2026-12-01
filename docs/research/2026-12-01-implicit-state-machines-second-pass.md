@@ -7,6 +7,24 @@
   - `MermaidMarkdown`, validation and both command-line tools;
   - whether each new type from the first round really closed its states;
   - the code the first pass only skimmed: Pele's internals and the scene and layout code of 18 families.
+- **Status** (2026-12-01T05:30-08:00): every reachable bug in section 1 is fixed on main, with section 2's types where they helped:
+  - Android `Gesture` gained `TapWaiting` and `Platform`, and the View's waiting zoom is one `Deferred`;
+  - Compose's touch detectors aren't keyed on the diagram, one content rule (`ContentLineage`) drives its viewport state, and a diagram kept behind an error stays composed;
+  - the viewers share one value for the layout as authored, and the iOS viewer's ways out feed one once-latch;
+  - the Markdown splitter's open block is one `Leaf` and its containers one record;
+  - ER works out each entity's direction once; Timeline measures again at the final width;
+  - Gantt finds a far week's tick as d3 does; Block sizes rows and columns to blocks as drawn.
+
+  Also fixed:
+  - the Journey diagnostic offset;
+  - the CI timing test, now in CPU time against a calibrated bound;
+  - a SwiftUI viewport state that could keep a viewport for content that had gone, found through a flaky test;
+  - four more Block phone-fit bugs: labels re-wrapped past their row, blocks wider than their cells, cylinder creep, and a label wrapped by a rounding error.
+
+  Still open:
+  - section 3 (guarded, untidy, or risky only if edited later);
+  - an iOS viewer hidden under another pushed screen when its presented stack is dismissed gets no UIKit callback, so `onClose` can't run there;
+  - Android doesn't re-render the viewer on a font-scale change (an activity normally restarts then).
 - **Method**: five read-only audits. Reachable bugs were confirmed in four ways:
   - throwaway Robolectric tests outside the repo (Compose and the Android View);
   - a differential fuzz of the Markdown splitter: 700,000 inputs through both ports, and against commonmark.js 0.31;

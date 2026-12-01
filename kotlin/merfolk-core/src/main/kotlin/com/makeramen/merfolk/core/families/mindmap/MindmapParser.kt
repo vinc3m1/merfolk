@@ -60,7 +60,22 @@ internal class MindmapParser(private val ctx: ParseContext) {
 
     private fun isStop(t: Int): Boolean = t == OutlineTok.SPACELINE || t == OutlineTok.NL || t == OutlineTok.EOF
 
-    private fun hasComment(i: Int): Boolean = text.indexOf("%%", start(i)) in start(i) until end(i)
+    /**
+     * Where [needle] first starts from [from] until [to], or -1: a scan that stops at [to] (one to the
+     * end of the text, for every blank line, was quadratic in its length).
+     */
+    private fun find(needle: String, from: Int, to: Int): Int {
+        var k = from
+        while (k < to) {
+            if (text.startsWith(needle, k)) return k
+            k++
+        }
+        return -1
+    }
+
+    private fun hasComment(i: Int): Boolean = find("%%", start(i), end(i)) >= 0
+
+    private fun hasNewline(i: Int): Boolean = find("\n", start(i), end(i)) >= 0
 
     private fun describe(i: Int): String = when (type(i)) {
         OutlineTok.NL -> "a line break"
@@ -77,7 +92,7 @@ internal class MindmapParser(private val ctx: ParseContext) {
             val t = type(k)
             if (t == OutlineTok.END || t == OutlineTok.EOF || t == OutlineTok.NL) return k
             // A SPACELINE with a line break in it; a comment alone runs to the line break that follows.
-            if (t == OutlineTok.SPACELINE && text.indexOf('\n', start(k)) in start(k) until end(k)) return k
+            if (t == OutlineTok.SPACELINE && hasNewline(k)) return k
             k++
         }
     }
@@ -129,18 +144,16 @@ internal class MindmapParser(private val ctx: ParseContext) {
 
     /** Where a statement whose stop is token [i] ends: after the first line break of the stop. */
     private fun separatorEnd(i: Int, fallback: Int): Int {
-        val s = start(i)
-        val e = end(i)
-        val nl = text.indexOf('\n', s)
-        return if (nl in s until e) nl + 1 else fallback
+        val nl = find("\n", start(i), end(i))
+        return if (nl >= 0) nl + 1 else fallback
     }
 
     /** Whether the source holds the line break of the stop at token [i] (not the appended one). */
     private fun complete(i: Int): Boolean {
         val t = type(i)
         if (t == OutlineTok.END || t == OutlineTok.EOF) return false
-        val nl = text.indexOf('\n', start(i))
-        return nl in start(i) until end(i) && nl < ctx.virtualNewline
+        val nl = find("\n", start(i), end(i))
+        return nl >= 0 && nl < ctx.virtualNewline
     }
 
     // ---- Grammar ----

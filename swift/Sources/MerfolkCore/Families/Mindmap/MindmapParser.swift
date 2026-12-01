@@ -68,9 +68,15 @@ final class MindmapParser {
     private func isStop(_ t: Int) -> Bool { t == OutlineTok.spaceline || t == OutlineTok.nl || t == OutlineTok.eof }
 
     /// The first index of `needle` in `[from, to)`, or -1.
+    /// Where `needle` first starts from `from` until `to`, or -1: a scan that stops at `to` (one to the
+    /// end of the text, for every blank line, was quadratic in its length).
     private func find(_ needle: String, _ from: Int, _ to: Int) -> Int {
-        let k = MermaidSource.indexOf(text, needle, from)
-        return k >= from && k < to ? k : -1
+        var k = from
+        while k < to {
+            if MermaidSource.startsWith(text, needle, k) { return k }
+            k += 1
+        }
+        return -1
     }
 
     private func hasComment(_ i: Int) -> Bool { find("%%", start(i), end(i)) >= 0 }

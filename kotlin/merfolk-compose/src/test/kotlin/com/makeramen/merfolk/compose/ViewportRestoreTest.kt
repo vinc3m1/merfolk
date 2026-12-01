@@ -132,4 +132,30 @@ class ViewportRestoreTest {
         compose.waitForIdle()
         assertEquals(restored, viewport.snapshot)
     }
+
+    /**
+     * A zoom asked while a restored diagram is measured to nothing is a call like any other: applied
+     * when the size comes back, it ends the restore, so the next size keeps the zoom, as on
+     * `MermaidView`. The next size put the old restore back.
+     */
+    @Test
+    fun aZoomAppliedOnceTheSizeComesBackEndsTheRestore() {
+        val d = render()
+        var width by mutableStateOf(360.dp)
+        val viewport = MermaidViewportState()
+        compose.setContent { Mermaid(MermaidState.Ready(d), Modifier.width(width).height(300.dp), viewportState = viewport) }
+        compose.waitForIdle()
+        compose.runOnIdle { viewport.restore(saved) }
+        compose.waitForIdle()
+        compose.runOnIdle { width = 0.dp }
+        compose.waitForIdle()
+        compose.runOnIdle { viewport.zoomTo(4.0) }
+        compose.waitForIdle()
+        compose.runOnIdle { width = 360.dp }
+        compose.waitForIdle()
+        assertEquals(4.0, viewport.scale, 1e-9)
+        compose.runOnIdle { width = 340.dp }
+        compose.waitForIdle()
+        assertEquals(4.0, viewport.scale, 1e-9)
+    }
 }

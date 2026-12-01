@@ -70,6 +70,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T04:35-08:00 (docs/ios.md's table recipe gives rows its diagrams' height to a pixel at 2x and 3x, the window's display scale overridden so any simulator runs both: `RowHeightTests`; the demo's row check holds a view to its diagram's height to a pixel, and the iPad trackpad test checks the rows too)
 - **Revised**: 2026-12-01T05:05-08:00 (a restore asked on a Compose viewport state with new content shown from a placeholder, or while the placeholder shows, is for the diagram that comes, as on the View: merfolk-compose's `ViewportRestoreTest`)
 - **Revised**: 2026-12-01T05:15-08:00 (a restored Compose diagram measured to nothing and back is restored again, as on the View: `ViewportRestoreTest`)
+- **Revised**: 2026-12-01T05:20-08:00 (a zoom asked on a Compose viewport state while a restored diagram is measured to nothing ends the restore once applied, so the next size keeps it, as on the View: `ViewportRestoreTest`)
 
 ## Overview
 

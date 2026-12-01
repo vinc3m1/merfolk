@@ -331,7 +331,10 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
             return moved
         }
         val scale = p.zoom ?: return false
-        return zoom.zooms && viewport.zoomTo(scale, width / 2.0, height / 2.0)
+        if (!zoom.zooms || !viewport.zoomTo(scale, width / 2.0, height / 2.0)) return false
+        // A move, as a zoom on a laid-out diagram is: a restore put back before it is over.
+        restoredTo = null
+        return true
     }
 
     /** [snapshot]'s zoom, clamped, with its centre point at the centre of the view, clamped. True when it moved. */

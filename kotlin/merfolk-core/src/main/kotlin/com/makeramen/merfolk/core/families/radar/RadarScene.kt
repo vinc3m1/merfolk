@@ -508,6 +508,7 @@ internal object RadarScene {
                 if (e < n && c.entries.size == n) spoken.add(model.axes[e].label).add(" ")
                 spoken.add(JsNumber.string(v))
             }
+            if (!spoken.charge(control)) return null
             elements.add(
                 SceneElement(
                     c.elementId, ElementKind.NODE, b, hit ?: HitShape.RoundedRect(b, 0.0), legendBox, spoken.text(),

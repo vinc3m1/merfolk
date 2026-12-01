@@ -514,7 +514,7 @@ struct AdversarialInputTests {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + rep("p", 23_800) + "'\n    suffix: '" + rep("s", 23_800) + "'\n---\nsankey-beta\n"
                     + (0..<100).map { "a\($0),b\($0),1\n" }.joined(),
-                [6179, 55_420, 109_632]
+                [6179, 92_920, 147_132]
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
             Charged("architecture groups sliding along a row", architectureGroupSlide(), [11_374, 64_629, 126_999]),
@@ -531,18 +531,18 @@ struct AdversarialInputTests {
             Charged(
                 "radar entries by name",
                 radarHead + rep("z 1,", (50_000 - 10 - radarHead.utf16.count - 5) / 4) + "a 1}\n",
-                [19_925, 6016, 6016]
+                [19_925, 6141, 6141]
             ),
             // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
             Charged(
                 "radar axis label in every curve",
                 "radar-beta\naxis a[\"" + rep("x", 50_000 - 10 - 11 - radarCurves.utf16.count - 20) + "\"]\n" + radarCurves,
-                [6254, 2272, 2272]
+                [6254, 252_147, 252_147]
             ),
             // A mindmap blank line before a token: a search for `%%` to the end of the text, each time.
             Charged("mindmap blank lines", "mindmap\nroot\n" + rep(":::%\n:::\n \n", (50_000 - 13) / 11), [15_343, 2, 2]),
             // A 33,500-unit category in every one of 1,990 bars' spoken text.
-            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + rep("a", 33_500) + "]\n" + rep("bar [1]\n", 1_990), [10_165, 2257, 2257]),
+            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + rep("a", 33_500) + "]\n" + rep("bar [1]\n", 1_990), [10_165, 251_007, 251_007]),
             // The transcript's block end: a search of every element for its own.
             Charged(
                 "sequence transcript of many blocks",

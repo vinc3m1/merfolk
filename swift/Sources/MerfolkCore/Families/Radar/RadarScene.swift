@@ -495,6 +495,7 @@ enum RadarScene {
                 if e < n && c.entries.count == n { spoken.add(model.axes[e].label).add(" ") }
                 spoken.add(JsNumber.string(v))
             }
+            if !spoken.charge(control) { return nil }
             elements.append(
                 SceneElement(
                     c.elementId, .node, b, hit ?? .roundedRect(HitShape.RoundedRect(b, 0.0)), legendRow, spoken.text(),

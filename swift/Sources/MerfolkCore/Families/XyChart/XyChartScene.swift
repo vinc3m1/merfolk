@@ -148,17 +148,17 @@ enum XyChartScene {
     /// Measured texts by size and text, filled in batches.
     private final class Texts {
         private let measurer: any TextMeasurer
-        // parity: keys spell out UTF-16 units as numbers (key(_:_:)).
-        private var index: [String: Int] = [:] // lookup only, never iterated
+        private var index: [CodeUnitKey: Int] = [:] // lookup only, never iterated
         private(set) var requests: [TextRequest] = []
         private var measured: [TextMeasurement] = []
         var rounds = 0
 
         init(_ measurer: any TextMeasurer) { self.measurer = measurer }
 
-        // The text's UTF-16 units, so that texts Swift calls equal but Kotlin does not stay apart.
-        private func key(_ text: String, _ size: Double) -> String {
-            JsNumber.string(size) + "\u{0}" + text.utf16.map { String($0) }.joined(separator: ",")
+        // Compared by code units, so that texts Swift calls equal but Kotlin does not stay apart, without
+        // spelling them out (a category may be tens of thousands of units, looked up for every layout).
+        private func key(_ text: String, _ size: Double) -> CodeUnitKey {
+            CodeUnitKey(JsNumber.string(size) + "\u{0}" + text)
         }
 
         func want(_ text: String, _ size: Double) {
@@ -543,7 +543,7 @@ enum XyChartScene {
         }
         let adapted = cfg.width != authored
         var elements: [SceneElement] = []
-        let ops = try draw(model, theme.sources.variables(model.themeVariables), layout, title, texts, &elements)
+        guard let ops = try draw(model, theme.sources.variables(model.themeVariables), layout, title, texts, &elements, control) else { return nil }
 
         var source: [ThemeOverride] = []
         for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
@@ -690,10 +690,12 @@ enum XyChartScene {
         )
     }
 
-    /// The draw ops, in Mermaid's order (title, plots, legend, x-axis, y-axis), and the element table into `elements`.
+    /// The draw ops, in Mermaid's order (title, plots, legend, x-axis, y-axis), and the element table into
+    /// `elements`; nil once `control` says stop (each bar's and line's spoken label is charged as built).
     private static func draw(
-        _ model: XyChartModel, _ variables: [ThemeVariable], _ l: Layout, _ title: String, _ texts: Texts, _ elements: inout [SceneElement]
-    ) throws -> [DrawOp] {
+        _ model: XyChartModel, _ variables: [ThemeVariable], _ l: Layout, _ title: String, _ texts: Texts, _ elements: inout [SceneElement],
+        _ control: Control
+    ) throws -> [DrawOp]? {
         let cfg = l.cfg
         var ops: [DrawOp] = []
         if variables.contains(where: { $0.name == background }) {
@@ -751,6 +753,7 @@ enum XyChartScene {
                     let spoken = CutText()
                     if !plot.title.isEmpty { spoken.add(plot.title).add(", ") }
                     spoken.add(d.x).add(": ").add(value)
+                    if !spoken.charge(control) { return nil }
                     plotElements.append(
                         SceneElement(id, .node, bounds, .roundedRect(HitShape.RoundedRect(bounds, 0.0)), nil, spoken.text(), order, nil, plot.range)
                     )
@@ -794,6 +797,7 @@ enum XyChartScene {
                     if j > 0 { spoken.add(", ") }
                     spoken.add(d.x).add(" ").add(d.value.map { JsNumber.string($0) } ?? "no value")
                 }
+                if !spoken.charge(control) { return nil }
                 plotElements.append(SceneElement(plot.elementId, .edge, bounds, hit, nil, spoken.text(), order, nil, plot.range))
                 order += 1
             }

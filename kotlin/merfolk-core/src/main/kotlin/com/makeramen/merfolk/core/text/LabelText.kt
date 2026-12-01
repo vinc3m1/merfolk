@@ -94,4 +94,15 @@ internal class CutText {
     }
 
     fun text(): String = if (out.length <= LabelLength.MAX_LENGTH) out.toString() else LabelLength.head(out.toString()) + LabelLength.MARKER
+
+    /**
+     * Charges [control] for building this text, which a scene does for every element (its spoken
+     * label): a unit for every [TEXT_PER_UNIT] UTF-16 units kept, and a check. False once work must stop.
+     */
+    fun charge(control: Control): Boolean = control.charge((out.length / TEXT_PER_UNIT).toLong())
+
+    companion object {
+        /** UTF-16 units built per work unit, as for class text searched and Gantt text read. */
+        const val TEXT_PER_UNIT: Int = 16
+    }
 }

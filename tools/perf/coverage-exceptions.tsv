@@ -13,12 +13,6 @@ regression/gitgraph-lexer-unclosed-string	parse 24.3 ms without a check (5 check
 hostile/a click naming one node thousands of times with a long link	-	adaptive 1.0 ms for 4 units, 392x	a node's link of thousands of UTF-16 units written into each scene for a few units
 audit/flowchart-click-repeated-ids-long-link	-	scene 1.0 ms for 4 units, 411x	a node's link of thousands of UTF-16 units written into each scene for a few units
 regression/flowchart-click-repeated-ids-long-link	-	scene 1.0 ms for 4 units, 422x	a node's link of thousands of UTF-16 units written into each scene for a few units
-hostile/radar axis label in every curve	-	scene 18.1 ms without a check (2 checks, 2,272 units)	every element's spoken label, thousands of UTF-16 units each, built without a check
-audit/radar-spoken-axis-label	-	scene 17.3 ms without a check (2 checks, 2,272 units)	every element's spoken label, thousands of UTF-16 units each, built without a check
-regression/radar-spoken-axis-label	-	scene 16.1 ms without a check (2 checks, 2,272 units)	every element's spoken label, thousands of UTF-16 units each, built without a check
-hostile/xy chart category in every bar	-	adaptive 23.9 ms without a check (2 checks, 2,257 units)	every element's spoken label, thousands of UTF-16 units each, built without a check
-audit/xychart-spoken-category	-	adaptive 24.4 ms without a check (2 checks, 2,257 units)	every element's spoken label, thousands of UTF-16 units each, built without a check
-regression/xychart-spoken-category	-	adaptive 21.7 ms without a check (2 checks, 2,257 units)	every element's spoken label, thousands of UTF-16 units each, built without a check
 audit/flowchart-classdef-repeated-ids	scene 867.5 ms without a check (7 checks, 36,000,004 units)	scene 2438.0 ms without a check (7 checks, 36,000,004 units)	ids x items charged in one step before the work, which then runs without a check
 audit/er-class-ids-x-names	parse 154.1 ms without a check (4,171 checks, 50,008,175 units)	parse 54.8 ms without a check (4,171 checks, 50,008,175 units)	ids x items charged in one step before the work, which then runs without a check
 audit/class-cssclass-concat	adaptive 9.0 ms without a check (7 checks, 2,000,505 units)	scene 225.9 ms without a check (7 checks, 2,000,505 units)	ids x items charged in one step before the work, which then runs without a check

@@ -352,8 +352,9 @@ internal object SankeyScene {
             val rect = Box(x, y, if (w > 0.0) w else 0.0, if (h > 0.0) h else 0.0)
             val bounds = if (labelBox == null) rect else Boxes.union(rect, labelBox)
             // Cut as a label is: the prefix and suffix are on every node's and link's.
-            val spoken = CutText().add(node.id).add(", ").add(s.prefix).add(valueText(l.nodeValue[i])).add(s.suffix).text()
-            nodeElements[i] =SceneElement(node.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(rect, 0.0), labelBox, spoken, 0, null, node.range)
+            val spoken = CutText().add(node.id).add(", ").add(s.prefix).add(valueText(l.nodeValue[i])).add(s.suffix)
+            if (!spoken.charge(control)) return null
+            nodeElements[i] = SceneElement(node.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(rect, 0.0), labelBox, spoken.text(), 0, null, node.range)
         }
         for (j in laid.modelLink.indices) {
             val k = laid.modelLink[j]
@@ -383,8 +384,9 @@ internal object SankeyScene {
                 points.add(Point(a * sx + b * mid + c * mid + d * tx, a * y0 + b * y0 + c * y1 + d * y1))
             }
             val spoken = CutText().add(model.nodes[link.source].id).add(" to ").add(model.nodes[link.target].id).add(", ").add(s.prefix)
-                .add(valueText(link.value)).add(s.suffix).text()
-            linkElements[k] = SceneElement(link.elementId, ElementKind.EDGE, bounds, HitShape.Polyline(points, half), null, spoken, 0, null, link.range)
+                .add(valueText(link.value)).add(s.suffix)
+            if (!spoken.charge(control)) return null
+            linkElements[k] = SceneElement(link.elementId, ElementKind.EDGE, bounds, HitShape.Polyline(points, half), null, spoken.text(), 0, null, link.range)
         }
 
         // Reading order: column by column, top to bottom, each node followed by the links leaving it

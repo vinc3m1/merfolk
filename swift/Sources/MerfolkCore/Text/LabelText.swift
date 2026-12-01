@@ -93,4 +93,11 @@ final class CutText {
     }
 
     func text() -> String { out.count <= LabelLength.maxLength ? utf16String(out) : utf16String(LabelLength.head(out)) + LabelLength.marker }
+
+    /// Charges `control` for building this text, which a scene does for every element (its spoken
+    /// label): a unit for every `textPerUnit` UTF-16 units kept, and a check. False once work must stop.
+    func charge(_ control: Control) -> Bool { control.charge(out.count / Self.textPerUnit) }
+
+    /// UTF-16 units built per work unit, as for class text searched and Gantt text read.
+    static let textPerUnit = 16
 }

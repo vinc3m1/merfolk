@@ -313,8 +313,9 @@ enum SankeyScene {
             let rect = Box(x, y, w > 0.0 ? w : 0.0, h > 0.0 ? h : 0.0)
             let bounds = labelBox.map { Boxes.union(rect, $0) } ?? rect
             // Cut as a label is: the prefix and suffix are on every node's and link's.
-            let spoken = CutText().add(node.id).add(", ").add(s.prefix).add(valueText(l.nodeValue[i])).add(s.suffix).text()
-            nodeElements[i] = SceneElement(node.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(rect, 0.0)), labelBox, spoken, 0, nil, node.range)
+            let spoken = CutText().add(node.id).add(", ").add(s.prefix).add(valueText(l.nodeValue[i])).add(s.suffix)
+            if !spoken.charge(control) { return nil }
+            nodeElements[i] = SceneElement(node.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(rect, 0.0)), labelBox, spoken.text(), 0, nil, node.range)
         }
         for j in laid.modelLink.indices {
             let k = laid.modelLink[j]
@@ -344,8 +345,9 @@ enum SankeyScene {
                 points.append(Point(a * sx + b * mid + c * mid + d * tx, a * y0 + b * y0 + c * y1 + d * y1))
             }
             let spoken = CutText().add(model.nodes[link.source].id).add(" to ").add(model.nodes[link.target].id).add(", ").add(s.prefix)
-                .add(valueText(link.value)).add(s.suffix).text()
-            linkElements[k] = SceneElement(link.elementId, .edge, bounds, .polyline(HitShape.Polyline(points, half)), nil, spoken, 0, nil, link.range)
+                .add(valueText(link.value)).add(s.suffix)
+            if !spoken.charge(control) { return nil }
+            linkElements[k] = SceneElement(link.elementId, .edge, bounds, .polyline(HitShape.Polyline(points, half)), nil, spoken.text(), 0, nil, link.range)
         }
 
         // Reading order: column by column, top to bottom, each node followed by the links leaving it

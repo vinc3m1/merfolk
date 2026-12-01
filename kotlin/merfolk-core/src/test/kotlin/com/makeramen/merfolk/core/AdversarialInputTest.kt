@@ -467,7 +467,7 @@ class AdversarialInputTest {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + "p".repeat(23_800) + "'\n    suffix: '" + "s".repeat(23_800) + "'\n---\nsankey-beta\n" +
                     (0 until 100).joinToString("") { "a$it,b$it,1\n" },
-                listOf(6179L, 55_420L, 109_632L),
+                listOf(6179L, 92_920L, 147_132L),
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
             Charged("architecture groups sliding along a row", architectureGroupSlide(), listOf(11_374L, 64_629L, 126_999L)),
@@ -486,7 +486,7 @@ class AdversarialInputTest {
                 ("radar-beta\nticks 0\naxis " + (0 until 2_000).joinToString(",") { "a" } + "\ncurve c{").let { head ->
                     head + "z 1,".repeat((50_000 - 10 - head.length - 5) / 4) + "a 1}\n"
                 },
-                listOf(19_925L, 6016L, 6016L),
+                listOf(19_925L, 6141L, 6141L),
             ),
             // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
             Charged(
@@ -494,12 +494,12 @@ class AdversarialInputTest {
                 ("curve " + (0 until 1_999).joinToString(",") { "c$it{1}" } + "\n").let { curves ->
                     "radar-beta\naxis a[\"" + "x".repeat(50_000 - 10 - 11 - curves.length - 20) + "\"]\n" + curves
                 },
-                listOf(6254L, 2272L, 2272L),
+                listOf(6254L, 252_147L, 252_147L),
             ),
             // A mindmap blank line before a token: a search for `%%` to the end of the text, each time.
             Charged("mindmap blank lines", "mindmap\nroot\n" + ":::%\n:::\n \n".repeat((50_000 - 13) / 11), listOf(15_343L, 2L, 2L)),
             // A 33,500-unit category in every one of 1,990 bars' spoken text.
-            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + "a".repeat(33_500) + "]\n" + "bar [1]\n".repeat(1_990), listOf(10_165L, 2257L, 2257L)),
+            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + "a".repeat(33_500) + "]\n" + "bar [1]\n".repeat(1_990), listOf(10_165L, 251_007L, 251_007L)),
             // The transcript's block end: a search of every element for its own.
             Charged(
                 "sequence transcript of many blocks",

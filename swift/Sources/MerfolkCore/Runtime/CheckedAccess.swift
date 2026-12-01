@@ -110,6 +110,40 @@ extension String {
     }
 }
 
+/// A string as a dictionary key compared by its code units, as Kotlin's `String.equals` compares
+/// (Swift's `==` takes canonically equivalent strings for equal). Hashed by `String`'s own hash, which
+/// equal code units give equally, so a key copies nothing: a class name or a category may be tens of
+/// thousands of units, where a key of its units (`[UInt16]`) copied them all for every lookup.
+struct CodeUnitKey: Hashable {
+    let string: String
+
+    init(_ string: String) { self.string = string }
+
+    func hash(into hasher: inout Hasher) { hasher.combine(string) }
+
+    static func == (a: CodeUnitKey, b: CodeUnitKey) -> Bool { sameCodeUnits(a.string, b.string) }
+}
+
+/// Whether `a` and `b` have the same code units: the same UTF-8 bytes, compared in place, and at once
+/// when the two share storage.
+func sameCodeUnits(_ a: String, _ b: String) -> Bool {
+    let n = a.utf8.count
+    if b.utf8.count != n { return false }
+    let fast = a.utf8.withContiguousStorageIfAvailable { x in
+        b.utf8.withContiguousStorageIfAvailable { y in
+            if x.baseAddress == y.baseAddress { return true }
+            var i = 0
+            while i < n {
+                if x[i] != y[i] { return false }
+                i += 1
+            }
+            return true
+        }
+    }
+    if let fast, let answer = fast { return answer }
+    return a.utf8.elementsEqual(b.utf8)
+}
+
 // Kotlin's Double-to-integer conversions. Swift's `Int(x)` and `Int64(x)` trap on NaN and out of range,
 // where Kotlin's `toInt()` and `toLong()` give 0 or saturate; tools/check-parity.py flags the Swift
 // conversions in the core.

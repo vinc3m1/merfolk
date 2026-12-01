@@ -495,7 +495,7 @@ internal object XyChartScene {
         }
         val adapted = cfg.width != authored
         val elements = ArrayList<SceneElement>()
-        val ops = draw(model, theme.sources.variables(model.themeVariables), layout, title, texts, elements)
+        val ops = draw(model, theme.sources.variables(model.themeVariables), layout, title, texts, elements, control) ?: return null
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
@@ -643,8 +643,19 @@ internal object XyChartScene {
         )
     }
 
-    /** The draw ops, in Mermaid's order (title, plots, legend, x-axis, y-axis), and the element table into [elements]. */
-    private fun draw(model: XyChartModel, variables: List<ThemeVariable>, l: Layout, title: String, texts: Texts, elements: MutableList<SceneElement>): List<DrawOp> {
+    /**
+     * The draw ops, in Mermaid's order (title, plots, legend, x-axis, y-axis), and the element table into
+     * [elements]; null once [control] says stop (each bar's and line's spoken label is charged as built).
+     */
+    private fun draw(
+        model: XyChartModel,
+        variables: List<ThemeVariable>,
+        l: Layout,
+        title: String,
+        texts: Texts,
+        elements: MutableList<SceneElement>,
+        control: Control,
+    ): List<DrawOp>? {
         val cfg = l.cfg
         val ops = ArrayList<DrawOp>()
         if (variables.any { it.name == BACKGROUND }) {
@@ -706,6 +717,7 @@ internal object XyChartScene {
                     val spoken = CutText()
                     if (plot.title.isNotEmpty()) spoken.add(plot.title).add(", ")
                     spoken.add(d.x).add(": ").add(value)
+                    if (!spoken.charge(control)) return null
                     plotElements.add(SceneElement(id, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken.text(), order++, null, plot.range))
                 }
                 if (labelled.isNotEmpty()) drawDataLabels(labelled, labels, cfg, texts, ops)
@@ -747,6 +759,7 @@ internal object XyChartScene {
                     if (j > 0) spoken.add(", ")
                     spoken.add(d.x).add(" ").add(d.value?.let { JsNumber.string(it) } ?: "no value")
                 }
+                if (!spoken.charge(control)) return null
                 plotElements.add(SceneElement(plot.elementId, ElementKind.EDGE, bounds, hit, null, spoken.text(), order++, null, plot.range))
             }
         }

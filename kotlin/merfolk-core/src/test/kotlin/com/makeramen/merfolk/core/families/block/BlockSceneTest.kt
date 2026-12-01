@@ -111,8 +111,10 @@ class BlockSceneTest {
         // 120, over its neighbours; the double circle drew 56 points wider than its cell and the
         // parallelogram beside it, stretched to its row, 152 wider than its own; the right block arrow
         // sits 8.4 points right of its centre. A space's row, counted where the blocks are placed but not
-        // where their group was sized, put the block after it below its group. Blocks in a row share its
-        // centre: no two in a row overlap, and no block reaches into another row.
+        // where their group was sized, put the block after it below its group. A group holding a block
+        // spanning seven columns, in a one-column group, grew by the gaps after its parent's column was set
+        // and stuck out of it by 24 points. Blocks in a row share its centre: no two in a row overlap, no
+        // block reaches into another row, and every block and group lies inside the group it is in.
         val sources = listOf(
             "block-beta\n  columns 6\n  block:orders:2\n    columns 1\n" +
                 "    events[/\"Every order event waits in this queue for payments\"/]:6\n    payments>\"Payments service\"]:5\n" +
@@ -128,6 +130,7 @@ class BlockSceneTest {
             "block-beta\ncolumns auto\nb0[/\"Customer\"\\]\nspace\nb1<[\"the x Customer\"]>(right)\nb2\n",
             "block-beta\ncolumns 4\na[\"alpha alpha\"] b[\"beta beta\"] c[\"gamma gamma\"] d[\"delta delta\"]\nblock:g\n  space\n" +
                 "  e[\"epsilon\"]\nend\nf[\"the zeta zeta zeta zeta\"]\nclass f, e foo\n",
+            "block-beta\nblock:g6\ncolumns 1\nA{{\"1\"}} B[/\"iiii\"/] block:g9\nC[\"gateway inventoryservice a\"]:7\nend\nend\n",
         )
         for (source in sources) {
             for (width in listOf(320.0, 358.0)) {
@@ -145,6 +148,17 @@ class BlockSceneTest {
                         }
                         val apart = a.y + a.height <= b.y || b.y + b.height <= a.y
                         assertTrue(apart, "$width: ${blocks[p].id} $a reaches into the row of ${blocks[q].id} $b in $source")
+                    }
+                }
+                val model = assertNotNull(Merfolk().parse(source).model) as BlockModel
+                val byId = s.elements.associateBy { it.id }
+                for (group in model.nodes) {
+                    val outer = byId[group.elementId]?.bounds ?: continue
+                    for (k in group.children) {
+                        val inner = byId[model.nodes[k].elementId]?.bounds ?: continue
+                        val inside = inner.x >= outer.x - 1e-6 && inner.y >= outer.y - 1e-6 &&
+                            inner.x + inner.width <= outer.x + outer.width + 1e-6 && inner.y + inner.height <= outer.y + outer.height + 1e-6
+                        assertTrue(inside, "$width: ${model.nodes[k].elementId} $inner is not inside its group ${group.elementId} $outer in $source")
                     }
                 }
             }

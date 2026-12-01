@@ -1,0 +1,13 @@
+{
+  "description": "A group holding a block that spans seven columns, inside a one-column group. Mermaid sizes each block twice, and its arithmetic (a width over its span, then the span's widths and gaps added back) grows a spanning block by its gaps each time: in the second pass the inner group grew by the padding times the span less one after the outer group's column was set, so it stuck out of the outer group by 24 points and the diagram was 404 wide at 320 points. Reflowed, a width is spread over the columns it fills gaps and all, so a spanning block keeps its width and every group holds its blocks.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

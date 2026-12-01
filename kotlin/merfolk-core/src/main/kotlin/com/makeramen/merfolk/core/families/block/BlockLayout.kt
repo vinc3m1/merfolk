@@ -21,8 +21,9 @@ import kotlin.math.floor
 // widths and column counts above 1,000 as 1,000; the sizing passes are counted against [Control] and
 // stop at [MAX_PASSES]. For a phone, a column cap lays every grid out at most that many columns wide,
 // each row as tall as its own tallest block (merfolk's adaptation, not Mermaid's arithmetic: with one
-// column, Mermaid's rule would make every block as tall as the tallest composite), and a block the
-// scene drew wider or taller than its cell at least that wide or tall.
+// column, Mermaid's rule would make every block as tall as the tallest composite), a block the
+// scene drew wider or taller than its cell at least that wide or tall, and a block spanning columns
+// spread over them gaps and all, so it keeps its width when it is sized again.
 
 /** Every block's centre and size after layout, by index into [BlockModel.nodes]; [sized] is false for a block with none. */
 internal class BlockLaidOut(
@@ -211,13 +212,20 @@ internal object BlockLayout {
                         if (model.nodes[c].type == BlockType.SPACE) continue
                         val width = if (sized[c]) w[c] else 0.0
                         val height = if (sized[c]) h[c] else 0.0
-                        // Reflowed, a composite's width is its grid's, which cannot wrap: it is spread over the columns it
-                        // fills, so a composite cut at the end of its row still holds its grid (merfolk's).
-                        var normalized = width / (if (compact && model.nodes[c].children.isNotEmpty()) fills[k] else span[c])
-                        // merfolk's reflow: a block drawn wider than its cell is that wide across the columns it fills.
-                        if (leastWidth != null && compact) {
-                            val need = leastWidth[c] / fills[k]
-                            if (need > normalized) normalized = need
+                        var normalized = width / span[c]
+                        if (compact) {
+                            // Reflowed, a composite's width is its grid's, which cannot wrap: it is spread over the columns it
+                            // fills, so a composite cut at the end of its row still holds its grid (merfolk's). A block across
+                            // n columns has the n − 1 gaps between them too, so a width is spread as the block is sized below:
+                            // sized again (Mermaid sizes each block twice), a block spanning columns keeps its width, where
+                            // Mermaid's arithmetic grows it by the gaps after its parent's columns are set.
+                            val across = if (model.nodes[c].children.isNotEmpty()) fills[k] else span[c]
+                            normalized = (width - p * (across - 1.0)) / across
+                            // merfolk's reflow: a block drawn wider than its cell is that wide across the columns it fills.
+                            if (leastWidth != null) {
+                                val need = (leastWidth[c] - p * (fills[k] - 1.0)) / fills[k]
+                                if (need > normalized) normalized = need
+                            }
                         }
                         if (normalized > maxWidth) maxWidth = normalized
                         if (height > maxHeight) maxHeight = height

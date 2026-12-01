@@ -57,8 +57,9 @@ block-parse/shapes	21	103	449	21/64/410	0/20/20	0/37/37
 block-parse/styles-and-classes	10	19	19	10/13/13	0/3/3	0/3/3
 block-phone-fit/class-list-space-grows-row	9	44	114	9/24/92	0/7/9	0/93/133
 block-phone-fit/cylinder-word-settles	9	42	110	9/24/92	0/7/9	0/79/105
+block-phone-fit/nested-span-keeps-to-its-group	9	45	45	9/33/33	0/4/4	0/57/57
 block-phone-fit/one-column	5	17	17	5/11/11	0/2/2	0/21/21
-block-phone-fit/reflow-columns	17	62	180	17/39/157	0/7/7	0/57/57
+block-phone-fit/reflow-columns	17	62	157	17/39/134	0/7/7	0/57/57
 block-phone-fit/shapes-keep-to-their-cells	14	69	193	14/42/166	0/13/13	0/97/97
 block-phone-fit/short-over-tall	18	77	233	18/50/206	0/8/8	0/58/58
 block-phone-fit/space-row-takes-no-room	12	53	153	12/32/132	0/6/6	0/72/72

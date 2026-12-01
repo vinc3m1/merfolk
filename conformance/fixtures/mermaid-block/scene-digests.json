@@ -293,7 +293,7 @@
   },
   "e2e-block-pr-check-nested-blocks-spanning-columns-should-not-overlap-issue-5706": {
     "unbounded": "a63b4ae805ed4a6e",
-    "w320": "06e238c417d0eca1"
+    "w320": "8ff968cd67e407a6"
   },
   "e2e-block-pr-check-rows-with-different-heights-should-not-overlap": {
     "unbounded": "c0e94d82a3ca4a25",

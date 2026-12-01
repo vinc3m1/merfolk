@@ -37,6 +37,11 @@ import org.junit.Test
 
 // The render step and the state rule, on the JVM with the core's deterministic measurer.
 class RenderPipelineTest {
+    private companion object {
+        /** tools/perf/work-units.tsv's groups that are not legitimate diagrams: hostile, the audit's and the regression inputs, and the corpus's fuzz regressions. */
+        val NOT_LEGITIMATE = setOf("hostile", "audit", "regression", "fuzz-regressions")
+    }
+
     private val measurer = TestTextMeasurer()
     private val style = MermaidStyle()
 
@@ -478,9 +483,29 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun theDefaultBudgetCoversTheLargestCorpusDiagramManyTimes() {
-        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 20,238 units.
-        assertTrue(RenderLimits.WORK_BUDGET >= 50L * 20_238L)
+    fun theDefaultBudgetCoversTheLargestLegitimateRenderTwentyTimes() {
+        // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, test plan item
+        // 3): the largest legitimate render, a view's parse and its larger scene, over the conformance
+        // corpus (less its fuzz regressions) and the scale inputs, uses at most a twentieth of the
+        // budget. tools/perf/work-units.tsv has every input's units; the performance gate keeps it
+        // exact in both languages.
+        val file = java.io.File(checkNotNull(System.getProperty("merfolk.workUnits")) { "merfolk.workUnits is not set: run the tests through Gradle" })
+        var largest = 0L
+        var largestKey = ""
+        var rows = 0
+        for (line in file.readLines(Charsets.UTF_8)) {
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("input\t")) continue
+            val cols = line.split('\t')
+            if (cols[0].substringBefore('/') in NOT_LEGITIMATE) continue
+            rows++
+            val render = cols[1].toLong() + maxOf(cols[2].toLong(), cols[3].toLong())
+            if (render > largest) {
+                largest = render
+                largestKey = cols[0]
+            }
+        }
+        assertTrue("$rows legitimate inputs in ${file.path}", rows > 6_000)
+        assertTrue("$largestKey uses $largest units, more than a twentieth of ${RenderLimits.WORK_BUDGET}", largest * 20 <= RenderLimits.WORK_BUDGET)
         assertEquals(2_000_000_000L, RenderLimits.DEFAULT.deadlineNanos)
     }
 

@@ -76,6 +76,13 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
 }
 
+// RenderPipelineTest's headroom: the largest legitimate render in the performance gate's work units.
+val workUnits: File = rootDir.resolve("../tools/perf/work-units.tsv").normalize()
+tasks.withType<Test>().configureEach {
+    systemProperty("merfolk.workUnits", workUnits.absolutePath)
+    inputs.file(workUnits).withPathSensitivity(PathSensitivity.NONE).withPropertyName("workUnits")
+}
+
 // The renderer golden images alone (docs/testing.md, "Golden images"): committed scenes from
 // conformance/render/ drawn by SceneRenderer, without the parser or layout. CI runs this for a change
 // to the renderer; `check` runs it too. The debug unit tests run everything else, the view goldens

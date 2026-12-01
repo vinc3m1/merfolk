@@ -550,9 +550,32 @@ struct RenderPipelineTests {
         #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
     }
 
-    @Test func theDefaultBudgetCoversTheLargestCorpusDiagramManyTimes() {
-        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 20,238 units.
-        #expect(RenderLimits.defaultWorkBudget >= 50 * 20_238)
+    @Test func theDefaultBudgetCoversTheLargestLegitimateRenderTwentyTimes() throws {
+        // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, test plan item
+        // 3): the largest legitimate render, a view's parse and its larger scene, over the conformance
+        // corpus (less its fuzz regressions) and the scale inputs, uses at most a twentieth of the
+        // budget. tools/perf/work-units.tsv has every input's units; the performance gate keeps it
+        // exact in both languages.
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("tools/perf/work-units.tsv")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let notLegitimate: Set<String> = ["hostile", "audit", "regression", "fuzz-regressions"]
+        var largest = 0
+        var largestKey = ""
+        var rows = 0
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+            if line.hasPrefix("#") || line.hasPrefix("input\t") { continue }
+            let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
+            guard cols.count >= 4, let family = cols[0].split(separator: "/").first, !notLegitimate.contains(String(family)) else { continue }
+            rows += 1
+            let render = (Int(cols[1]) ?? 0) + max(Int(cols[2]) ?? 0, Int(cols[3]) ?? 0)
+            if render > largest {
+                largest = render
+                largestKey = String(cols[0])
+            }
+        }
+        #expect(rows > 6_000, "\(rows) legitimate inputs in \(url.path)")
+        #expect(largest * 20 <= RenderLimits.defaultWorkBudget, "\(largestKey) uses \(largest) units, more than a twentieth of \(RenderLimits.defaultWorkBudget)")
         #expect(RenderLimits.standard.deadlineNanos == 2_000_000_000)
     }
 

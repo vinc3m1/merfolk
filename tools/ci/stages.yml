@@ -279,6 +279,12 @@ rules:
     paths: ["tools/check-float-ops.sh", "tools/check-parity.py", "tools/readme-families.py"]
     jobs: []
 
+  # The performance gate's work units: RenderPipelineTest (Android) and RenderPipelineTests (iOS) check
+  # the budget's headroom over the largest legitimate render in them.
+  - name: the performance gate's work units
+    paths: ["tools/perf/work-units.tsv"]
+    jobs: [android, ios]
+
   # The performance, size and coverage gates' baselines and scripts, and mutation testing's summary:
   # .github/workflows/gates.yml and mutation.yml run them on their own triggers (docs/testing.md), so
   # no ci.yml job needs them.

@@ -624,10 +624,34 @@ public final class MermaidViewportState: ObservableObject {
 
     private struct Detached {
         var held: DeferredViewport
-        var source: String
-        var contentID: AnyHashable?
-        var diagram: MermaidDiagram?
+        var content: Content
     }
+
+    /// Which content a view showed, to tell new content by the render loop's rule (as
+    /// ``MermaidUIView`` does): another given diagram, or a source that does not continue the last.
+    private struct Content {
+        let source: String
+        let contentID: AnyHashable?
+        let diagram: MermaidDiagram?
+
+        @MainActor init(_ view: MermaidUIView) {
+            source = view.source
+            contentID = view.contentID
+            diagram = view.givenDiagram
+        }
+
+        @MainActor func isNew(in view: MermaidUIView) -> Bool {
+            diagram !== view.givenDiagram || MermaidUIView.isNewContent(source, contentID, view.source, view.contentID)
+        }
+    }
+
+    /// The content the attached view showed at the representable's last update.
+    private var shown: Content?
+    /// What the host asked of the attached view since the representable's last update, or since the
+    /// view's last layout pass, whichever came last. An update that brings new content gives it to
+    /// that content, which the view had reset: `source = b` and `restore(saved[b])` in one action
+    /// reach the view before the update that sets the new source.
+    private var sinceUpdate = DeferredViewport()
 
     /// What the next view gets: what the last view held, then what the host asked since, as if the
     /// calls had reached that view. A restore asked since replaced what the view held.
@@ -648,25 +672,30 @@ public final class MermaidViewportState: ObservableObject {
     public func resetZoom(animated: Bool = false) {
         asked = DeferredViewport()
         detached = nil
+        sinceUpdate = DeferredViewport()
         view?.resetZoom(animated: animated)
     }
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre of
     /// the view. Before the diagram is on screen, applied (without animation) once it is, after a
-    /// restore asked before it. Nothing happens unless the gestures zoom (`.mermaidZoom(_:)`,
-    /// `.panAndZoom`), or for NaN.
+    /// restore asked before it. Asked with no view attached, or in the same action as new content (a
+    /// new `source`), it is for that content. Nothing happens unless the gestures zoom
+    /// (`.mermaidZoom(_:)`, `.panAndZoom`), or for NaN.
     public func zoom(to scale: CGFloat, animated: Bool = false) {
         guard !scale.isNaN else { return }
         guard let view else {
             asked.zoom(to: scale)
             return
         }
+        sinceUpdate.zoom(to: scale)
+        view.setNeedsLayout()
         view.zoom(to: scale, animated: animated)
     }
 
     /// Puts a saved ``snapshot`` back, clamped: now if the diagram is on screen, else once it is. It
-    /// replaces a zoom asked before it. A snapshot whose scale is not above 0 or whose centre is not
-    /// finite does nothing.
+    /// replaces a zoom asked before it. Asked with no view attached, or in the same action as new
+    /// content (a new `source`), it is for that content. A snapshot whose scale is not above 0 or whose
+    /// centre is not finite does nothing.
     public func restore(_ snapshot: MermaidViewportSnapshot) {
         guard snapshot.isValid else { return }
         guard let view else {
@@ -674,21 +703,37 @@ public final class MermaidViewportState: ObservableObject {
             detached = nil
             return
         }
+        sinceUpdate.restore(snapshot)
+        view.setNeedsLayout()
         view.restoreViewport(snapshot)
     }
 
     /// The representable's view, after its source is set, on each update. Hands over what was asked
-    /// before there was one, and the zoom of the view before it.
+    /// before there was one, and the zoom of the view before it; on the same view, gives what was
+    /// asked since the last update to the new content this update brought, if it brought any.
     func attach(_ view: MermaidUIView) {
-        guard self.view !== view else { return }
+        guard self.view !== view else {
+            if !sinceUpdate.isEmpty, let shown, shown.isNew(in: view) {
+                // Asked in the same action as the new source, which reset the view.
+                let all = sinceUpdate
+                if let snapshot = all.restore { view.restoreViewport(snapshot) }
+                if let scale = all.zoom { view.zoom(to: scale, animated: false) }
+            }
+            sinceUpdate = DeferredViewport()
+            shown = Content(view)
+            return
+        }
         self.view = view
+        shown = Content(view)
+        sinceUpdate = DeferredViewport()
         view.onViewportSettle = { [weak self] viewport in
             // Delivered on a later turn of the run loop than the view update, so it may publish.
             self?.viewport = viewport
         }
-        if let d = detached,
-            d.diagram !== view.givenDiagram || MermaidUIView.isNewContent(d.source, d.contentID, view.source, view.contentID)
-        {
+        // A layout pass comes after any SwiftUI update pending when a call was made: what was asked
+        // before it was the content it showed.
+        view.onLayout = { [weak self] in self?.sinceUpdate = DeferredViewport() }
+        if let d = detached, d.content.isNew(in: view) {
             detached = nil
         }
         // Replayed in order, so the view keeps them by the same rule.
@@ -708,9 +753,12 @@ public final class MermaidViewportState: ObservableObject {
     func detach(_ view: MermaidUIView) {
         guard self.view === view else { return }
         view.onViewportSettle = nil
+        view.onLayout = nil
         self.view = nil
+        shown = nil
+        sinceUpdate = DeferredViewport()
         let held = view.viewportHandover
-        detached = held.isEmpty ? nil : Detached(held: held, source: view.source, contentID: view.contentID, diagram: view.givenDiagram)
+        detached = held.isEmpty ? nil : Detached(held: held, content: Content(view))
     }
 }
 

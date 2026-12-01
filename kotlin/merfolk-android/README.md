@@ -455,9 +455,11 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   content: so set a viewer's diagram, then restore. What a Compose or SwiftUI state is asked while
   no view shows it (no `Mermaid()` composed with it, no SwiftUI view attached) is for whatever
   content comes next; Compose dropped it too until 2026-12-01. So is a call made in the same
-  handler as new content (`source = b` and `restore(saved[b])`), which a Compose state takes at the
-  composition that shows the new source, as the View takes `setSource` and then `restoreViewport`
-  (decided 2026-12-01: until then the call went to the old content and the new one reset it). A NaN zoom does nothing (an infinite one
+  handler or action as new content (`source = b` and `restore(saved[b])`), which a Compose state
+  takes at the composition that shows the new source and a SwiftUI state gives the view again at
+  the update that sets it, as the View takes `setSource` and then `restoreViewport` (decided
+  2026-12-01: until then the call went to the old content and the new one reset it). A call that
+  composition, or the SwiftUI view's next layout, has seen stays with its content. A NaN zoom does nothing (an infinite one
   clamps to the largest).
 - **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the
   initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and

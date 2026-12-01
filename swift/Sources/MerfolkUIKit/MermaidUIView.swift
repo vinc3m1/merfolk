@@ -191,6 +191,11 @@ public final class MermaidUIView: UIView {
     /// the SwiftUI view's viewport state.
     package var onViewportSettle: ((MermaidViewport?) -> Void)?
 
+    /// Called at the start of each layout pass: the SwiftUI view's viewport state, which ends there
+    /// what it was asked since the representable's last update (a SwiftUI update pending when it was
+    /// asked runs before this view's layout).
+    package var onLayout: (() -> Void)?
+
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { diagramTransform.viewport }
 
@@ -768,6 +773,7 @@ public final class MermaidUIView: UIView {
 
     public override func layoutSubviews() {
         super.layoutSubviews()
+        onLayout?()
         resizeCellIfShown()
         // Laid out with no width: a UIKit host that sizes the view from its intrinsic width alone.
         if bounds.width <= 0 && window != nil { planUnbounded() }

@@ -425,6 +425,46 @@ struct ViewportStateTests {
         window.isHidden = true
     }
 
+    /// A restore asked in the same action as a new source is for the new content, as `setSource` and
+    /// then `restoreViewport` are on the UIKit view: the state reached the view before the update that
+    /// sets the source, so the old diagram was restored and the new one reset. One asked on its own,
+    /// and laid out, stays with its content.
+    @Test func aRestoreAskedWithANewSourceIsForThatSource() async throws {
+        let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
+        let snapshot = MermaidViewportSnapshot(scale: 2, centerX: 400, centerY: 60)
+        let (onScreen, window0) = try await support.ready(other)
+        onScreen.restoreViewport(snapshot)
+        let expected = try centre(onScreen)
+        window0.isHidden = true
+
+        let state = MermaidViewportState()
+        let (view, window) = try await hosted(state)
+        defer { window.isHidden = true }
+        let controller = try #require(window.rootViewController as? UIHostingController<Host>)
+        // One action: the new source, then the restore.
+        controller.rootView = Host(source: other, viewport: state)
+        state.restore(snapshot)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return view.diagram?.elements.contains { $0.label == "Draft the code" } == true
+        })
+        window.layoutIfNeeded()
+        #expect(close(view.scale, 2), "scale \(view.scale)")
+        let got = try centre(view)
+        #expect(close(got.x, expected.x, 0.5) && close(got.y, expected.y, 0.5), "\(got) vs \(expected)")
+
+        // A zoom asked on its own and laid out: the next source is new content, at its fit.
+        state.zoom(to: 3)
+        controller.view.layoutIfNeeded()
+        controller.rootView = Host(source: Self.wide, viewport: state)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return view.diagram?.elements.contains { $0.label == "Write the code" } == true
+        })
+        window.layoutIfNeeded()
+        #expect(!view.isTransformed)
+    }
+
     /// One row of a list: a message's diagram with the message's own viewport state.
     struct Row: View {
         let source: String

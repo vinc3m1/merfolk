@@ -123,9 +123,10 @@ struct SynthesizedTouches {
     }
 
     /// A drag of two fingers `gap` points apart side by side, the first at `from`, both moving by `by`
-    /// over `duration` seconds once both are down, then holding still for `hold` seconds before they lift,
-    /// the second a frame before the first. The second finger lands `secondFingerDelay` seconds after the
-    /// first; until then the first holds still, or, with `firstMoves`, already moves at the drag's speed.
+    /// over `duration` seconds once both are down, then slowing to a stop over `hold` seconds before they
+    /// lift (``easedStop``), the second a frame before the first. The second finger lands
+    /// `secondFingerDelay` seconds after the first; until then the first holds still, or, with
+    /// `firstMoves`, already moves at the drag's speed.
     func twoFingerDrag(
         from: CGPoint, by: CGVector, gap: CGFloat = 100, secondFingerDelay: TimeInterval = 0, firstMoves: Bool = false,
         duration: TimeInterval = 0.4, hold: TimeInterval = 0.2
@@ -135,18 +136,47 @@ struct SynthesizedTouches {
         let start = firstMoves ? CGPoint(x: from.x + by.dx * lag / duration, y: from.y + by.dy * lag / duration) : from
         let end = CGPoint(x: start.x + by.dx, y: start.y + by.dy)
         let lift = lag + duration + hold
+        // The last `easedStop` points of the drag are its slow end, over the hold: three quarters of them
+        // in its first half, the rest in its second.
+        let length = hypot(by.dx, by.dy)
+        let ease = hold > 0 && length > 0 ? min(Self.easedStop, length) / length : 0
+        func back(_ part: CGFloat) -> CGPoint { CGPoint(x: end.x - by.dx * ease * part, y: end.y - by.dy * ease * part) }
+        var corners = [(back(1), lag + duration)]
+        if hold > 0 { corners += [(back(0.25), lag + duration + hold / 2), (end, lift)] }
         // Corners only: XCTest moves each finger between them a display frame at a time.
         var first = SynthesizedFinger(down: from, upAt: lift + 2 * Self.frame)
         var second = SynthesizedFinger(down: CGPoint(x: start.x + gap, y: start.y), downAt: lag, upAt: lift + Self.frame)
         if lag > 0 { first.moves.append((start, lag)) }
-        first.moves.append((end, lag + duration))
-        second.moves.append((CGPoint(x: end.x + gap, y: end.y), lag + duration))
-        if hold > 0 {
-            first.moves.append((end, lift))
-            second.moves.append((CGPoint(x: end.x + gap, y: end.y), lift))
+        for (point, at) in corners {
+            first.moves.append((point, at))
+            second.moves.append((CGPoint(x: point.x + gap, y: point.y), at))
         }
         try perform("Two-finger drag", [first, second])
     }
+
+    /// A pinch about `centre`: two fingers side by side, `from` points apart, moving apart (or together)
+    /// to `to` points apart over `duration` seconds, then holding for `hold` seconds before they lift.
+    /// XCUITest's own `pinch(withScale:velocity:)` puts its fingers about 8 points apart and spreads them
+    /// to about 22 in 1.7 s, whatever the element's size: on an iPad simulator (iOS 26.2) UIKit's
+    /// scroll view pinch began for that and zoomed nothing, where an iPhone's zoomed by 1.7.
+    func pinch(centre: CGPoint, from: CGFloat, to: CGFloat, duration: TimeInterval = 0.5, hold: TimeInterval = 0.2) throws {
+        func at(_ half: CGFloat) -> CGPoint { CGPoint(x: centre.x + half, y: centre.y) }
+        let end = duration + hold
+        let left = SynthesizedFinger(down: at(-from / 2), moves: [(at(-to / 2), duration), (at(-to / 2), end)], upAt: end + Self.frame)
+        let right = SynthesizedFinger(down: at(from / 2), moves: [(at(to / 2), duration), (at(to / 2), end)], upAt: end + Self.frame)
+        try perform("Pinch", [left, right])
+    }
+
+    /// How far a drag's fingers go while they slow to a stop before lifting, over the hold. XCTest sends
+    /// no events while a finger holds still, so UIKit lifts it at the speed of its last moves, however
+    /// long it held: on iPhone and iPad simulators (iOS 26.2) a one-finger drag of 150 points over 400 ms
+    /// that held still for 0.2 or 1 s before lifting carried a zoomed row on to 264 to 282 points, where
+    /// a finger that stops on a device lifts with no momentum. Two fingers did the same on an iPad (on
+    /// an iPhone the scroll view's pinch also begins for two fingers moving together, and a pinch ends
+    /// with no momentum, so there the hold alone was enough). Slowing to a stop instead, the last 4 points
+    /// over the 0.2 s hold, two fingers dragged 150 points sideways on an iPad moved the row the drag's
+    /// 140 (less the touch slop) and stopped.
+    static let easedStop: CGFloat = 4
 
     /// A display frame. XCTest plays a finger's move from one point to the next as one event per frame
     /// along the straight line between them (measured on an iOS 26.2 simulator with Xcode 27.2). Points

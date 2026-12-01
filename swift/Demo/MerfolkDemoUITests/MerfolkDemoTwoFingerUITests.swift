@@ -7,8 +7,9 @@ import XCTest
 /// wide row 7 is the one touched, zoomed to twice its natural size so that it overflows every way.
 ///
 /// XCUITest has no two-finger drag: they come from XCTest's private event synthesis
-/// (SynthesizedTouches.swift), and these tests skip when this Xcode lacks it. One-finger drags and the
-/// pinch are XCUITest's own. The cases mirror the Android demo's `ListScrollTest`: one finger in any
+/// (SynthesizedTouches.swift), and these tests skip when this Xcode lacks it. So does the pinch, whose
+/// fingers XCUITest puts too close together for an iPad to zoom. One-finger drags are XCUITest's own.
+/// They run on iPhone and iPad simulators. The cases mirror the Android demo's `ListScrollTest`: one finger in any
 /// direction scrolls the list and never moves the diagram, two fingers pan it every way and leave the
 /// list still, a pinch zooms, the second finger lands 0, 50 or 100 ms after the first (each outcome
 /// logged and checked against docs/ios.md's "Two fingers"), and the default one-finger pan is as before.
@@ -124,11 +125,11 @@ final class MerfolkDemoTwoFingerUITests: XCTestCase {
             }
         }
 
-        // A pinch zooms it, and the list stays still.
+        // A pinch zooms it, and the list stays still: fingers 80 points apart spreading to 140, as
+        // XCUITest's own pinch does not zoom on an iPad (SynthesizedTouches.pinch).
         let start = try show(app, host, zoomed: true)
         let row = try XCTUnwrap(start.rows.frames[wide])
-        let element = try diagramElement(app, host, at: row)
-        element.pinch(withScale: 1.6, velocity: 1)
+        try touches.pinch(centre: CGPoint(x: row.midX, y: row.midY), from: 80, to: 140)
         let end = try state(app, host, "pinch")
         XCTAssertGreaterThan(end.viewport.scale, start.viewport.scale * 1.25, "\(host): a pinch did not zoom: \(start) -> \(end)")
         XCTAssertEqual(end.listMoved(from: start, wide), 0, accuracy: 1, "\(host): a pinch scrolled the list")
@@ -352,16 +353,6 @@ final class MerfolkDemoTwoFingerUITests: XCTestCase {
     /// point between them travels through the row's centre, so both stay on the row and off the edges.
     private func firstFinger(_ row: CGRect, _ by: CGVector) -> CGPoint {
         CGPoint(x: row.midX - 50 - by.dx / 2, y: row.midY - by.dy / 2)
-    }
-
-    /// Row 7's diagram as an element, to pinch.
-    @MainActor
-    private func diagramElement(_ app: XCUIApplication, _ host: String, at frame: CGRect) throws -> XCUIElement {
-        try XCTUnwrap(
-            app.descendants(matching: .any).matching(identifier: "diagram:\(host):row\(wide)").allElementsBoundByIndex
-                .first { abs($0.frame.minY - frame.minY) < 3 && abs($0.frame.height - frame.height) < 3 },
-            "\(host): row \(wide)'s diagram at \(frame)"
-        )
     }
 
     /// A one-finger drag by `by` at an even 300 pt/s, so nothing flings (as in the other UI tests).

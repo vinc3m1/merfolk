@@ -150,6 +150,13 @@ public class DiagnosticCode private constructor(
          */
         public val DEADLINE_EXCEEDED: DiagnosticCode = DiagnosticCode("MF3012")
 
+        /**
+         * Optional layout work (crossing reduction, the phone fit's later layouts) stopped at its share
+         * of the [Control.workBudget], and the diagram is drawn with the best layout found by then.
+         * Information, from `Merfolk.scene`, with the scene.
+         */
+        public val LAYOUT_CUT_SHORT: DiagnosticCode = DiagnosticCode("MF3013")
+
         /** A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored. */
         public val INVALID_THEME_COLOR: DiagnosticCode = DiagnosticCode("MF4001")
 
@@ -183,7 +190,7 @@ public class DiagnosticCode private constructor(
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, NOT_DRAWN, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
                 CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS, LABEL_TOO_LONG,
-                DEADLINE_EXCEEDED,
+                DEADLINE_EXCEEDED, LAYOUT_CUT_SHORT,
                 INVALID_THEME_COLOR, INVALID_STYLE_VALUE, CODE_FENCE, NOTHING_TO_DRAW, INTERNAL_ERROR,
             ) + Families.familyCodes
         }

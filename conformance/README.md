@@ -73,6 +73,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-29T23:59-08:00 (validation: the `validate` stage, `validate.json` and `validate.txt` compared as exact text, and the shared `validate` folder; both languages)
 - **Revised**: 2026-11-30T00:40-08:00 (one flip rule for every family that turns a diagram (`FlipPolicy`, choice 6 under phone fit): prior cases, wide and streaming, added to `requirement-phone-fit/flip-and-wrap`, `architecture-phone-fit/turn-grid`, `mindmap-scene/phone-fit`, `timeline-scene/phone-fit` and `gitgraph-scene/phone-fit-flip`; every earlier case unchanged; both languages)
 - **Revised**: 2026-11-30T07:16-08:00 (Markdown fences: the `markdown` stage, `message.txt` and `markdown.json`, its promises checked on every prefix, and the shared `markdown` folder; both languages)
+- **Revised**: 2026-12-01T05:10-08:00 (optional layout work stops at its share of the work budget: the `workBudget` key, the fixtures `flowchart-layout/optional-work-share` and `flowchart-phone-fit/refits-share`; the planner runs here with measured text charged, as `Merfolk.scene` charges it; every earlier fixture unchanged; Kotlin first, then Swift)
 
 ## Running
 
@@ -130,6 +131,7 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `mermaidError`, `alsoFrom` | no | Written by `tools/oracle/`: the first line of Mermaid's error, and the other places the same source was found. Runners ignore them. |
 | `now` | no | The host's clock for every scene of the fixture (`scene`, `sceneDiagnostics`, `adapt`): local wall-clock time as an integer number of milliseconds since 1970 (a Gantt chart's today line, and what Mermaid takes from today). Without it the scenes have no clock. |
 | `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs`, `maxMessages`, `maxMembers` (integers); the rest keep their defaults. |
+| `workBudget` | no | The work budget of every scene of the fixture (`layout`, `scene`, `sceneDiagnostics`, `adapt`), a positive integer number of units: each scene, and each `adapt` case, gets a `Control` of its own with it, not shared with the parse. Without it a scene has no budget. The flowchart planner runs here with the test measurer's text charged to it, as `Merfolk.scene` charges it, so a budget stops the `layout` stage where it stops `sceneDiagnostics`. For a diagram whose optional layout work stops at its share of the budget (`MF3013`; docs/design/2026-12-01-render-limits.md), which both cores must cut at the same place. |
 
 The viewport and the planner policy are not keys here but an input file of the `adapt` stage, `viewports.json` (below); runners ignore keys they do not use. There is no parse-mode key: every source is parsed in both modes.
 

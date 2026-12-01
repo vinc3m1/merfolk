@@ -2,6 +2,8 @@ package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.AdaptationReport
+import com.makeramen.merfolk.core.ChargedMeasurer
+import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.EdgeHead
@@ -31,6 +33,7 @@ import com.makeramen.merfolk.core.StreamStep
 import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
+import com.makeramen.merfolk.core.TextMeasurer
 import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextRequest
 import com.makeramen.merfolk.core.TextSpan
@@ -77,6 +80,7 @@ internal object Fixtures {
      * explains why strict mode disagrees with it on purpose. [pendingReason] is, per language in
      * [pendingIn], why a pending `mermaidDb` fixture fails there (one of [MermaidOracle.CATEGORIES]).
      * [now] is the host's clock (milliseconds of local wall-clock time) given to every scene, or null
+     * for none. [workBudget] is the work budget of every scene (a [Control] of its own each), or null
      * for none.
      */
     class Fixture(
@@ -89,7 +93,17 @@ internal object Fixtures {
         val limits: Limits,
         val pendingReason: Map<String, String>,
         val now: Double? = null,
-    )
+        val workBudget: Long? = null,
+    ) {
+        /** A [Control] for one scene: [workBudget]'s, or none. */
+        fun control(): Control = Control(workBudget ?: Control.UNLIMITED)
+
+        /**
+         * The test measurer, with the text it measures charged to [control] as `Merfolk.scene` charges
+         * it, so that a planner run here charges what the same scene would.
+         */
+        fun measurer(control: Control): TextMeasurer = ChargedMeasurer(TestTextMeasurer(), control)
+    }
 
     enum class Outcome { PASSED, FAILED, PENDING, PENDING_BUT_PASSED }
 
@@ -181,7 +195,18 @@ internal object Fixtures {
                 if (language !in pendingReason) throw JsonException("pendingIn $language without pendingReason.$language")
             }
         }
-        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason, readNow(meta.members["now"]))
+        return Fixture(
+            name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason, readNow(meta.members["now"]),
+            readWorkBudget(meta.members["workBudget"]),
+        )
+    }
+
+    /** `"workBudget": 10000`: the work budget of every scene, a positive integer number of units. */
+    private fun readWorkBudget(value: JsonValue?): Long? {
+        if (value == null) return null
+        val units = (value as? JsonNumber)?.token?.toLongOrNull()
+        if (units == null || units <= 0) throw JsonException("workBudget must be a positive integer")
+        return units
     }
 
     /** `"now": 1715862896789`: the clock for the scenes, an integer number of milliseconds. */
@@ -343,7 +368,7 @@ internal object Fixtures {
     private fun sceneJson(fixture: Fixture): JsonValue {
         val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
         if (model is FlowchartModel) return SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.NEO_LITE)))
-        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), now = fixture.now)
+        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), control = fixture.control(), now = fixture.now)
         val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
         return SceneJson.scene(uniqueIds(scene))
     }
@@ -363,7 +388,7 @@ internal object Fixtures {
      */
     private fun sceneDiagnosticsJson(fixture: Fixture): JsonValue {
         val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
-        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), now = fixture.now)
+        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), control = fixture.control(), now = fixture.now)
         return JsonObject(mapOf("scene" to JsonBool(result.scene != null), "diagnostics" to diagnosticsJson(result.diagnostics)))
     }
 
@@ -535,7 +560,8 @@ internal object Fixtures {
         val parsed = parseSource(fixture).lenient.model as? FlowchartModel
             ?: throw IllegalStateException("source.mmd has no flowchart model")
         val model = withStyles(parsed, fixture)
-        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())
+        val control = fixture.control()
+        val outcome = Planner(Theme.NEO_LITE).run(model, fixture.measurer(control), control)
         return outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
     }
 
@@ -641,7 +667,8 @@ internal object Fixtures {
         val model = withStyles(lenient, fixture)
         return JsonArray(
             readViewports(fixture).map { case ->
-                val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
+                val control = fixture.control()
+                val outcome = Planner(Theme.NEO_LITE).run(model, fixture.measurer(control), control, viewport = case.viewport, policy = case.policy, prior = case.prior)
                 val planned = outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
                 val scene = SceneBuilder.build(planned, Theme.NEO_LITE)
                 JsonObject(
@@ -667,7 +694,9 @@ internal object Fixtures {
      */
     private fun familyAdaptJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
         readViewports(fixture).map { case ->
-            val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior, now = fixture.now)
+            val result = Merfolk(fixture.limits).scene(
+                model, TestTextMeasurer(), control = fixture.control(), viewport = case.viewport, policy = case.policy, prior = case.prior, now = fixture.now,
+            )
             val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
             JsonObject(
                 mapOf(

@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "code": "MF3013",
+      "message": "The layout stopped tidying at its share of the work budget of 10000 units; the diagram is drawn with the best layout found by then",
+      "range": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "info"
+    }
+  ],
+  "scene": true
+}

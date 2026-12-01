@@ -160,6 +160,14 @@ public class Merfolk(public val limits: Limits = Limits()) {
             )
             else -> Diagnostic(DiagnosticCode.CANCELLED, Severity.ERROR, "Cancelled by the host", NO_RANGE)
         }
+
+        /** The note for a scene drawn after [control]'s optional layout work stopped at its share. */
+        internal fun cutShortDiagnostic(control: Control): Diagnostic = Diagnostic(
+            DiagnosticCode.LAYOUT_CUT_SHORT, Severity.INFO,
+            "The layout stopped tidying at its share of the work budget of ${control.workBudget} units; " +
+                "the diagram is drawn with the best layout found by then",
+            NO_RANGE,
+        )
     }
 }
 

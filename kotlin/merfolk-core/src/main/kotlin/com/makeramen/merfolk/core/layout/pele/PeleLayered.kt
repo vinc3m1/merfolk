@@ -2141,8 +2141,9 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     val targets = IntArray(EF.size)
     val countUnits = n.toLong() + EF.size.toLong()
 
-    fun count(): Long {
-        work.charge(countUnits, Weight.COUNT)
+    // merfolk: [charged] false where the caller charged the count as optional work.
+    fun count(charged: Boolean = true): Long {
+        if (charged) work.charge(countUnits, Weight.COUNT)
         var total = 0L
         for (r in 0 until maxRank) {
             var southLen = layerStart[r + 2] - layerStart[r + 1]
@@ -2294,9 +2295,15 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     // Require improvements over both the grouped and ungrouped starting orders.
     val start = min(best, declared)
     val sweepUnits = n.toLong() + EF.size.toLong()
+    // merfolk: what follows is optional work (Control.kt), which stops at the end of its share of the
+    // budget with the best order found by then: each sweep with the count after it, the swaps, a
+    // second run and the tie-breaks between orders are made only while the share has room for them.
+    val end = work.shareEnd()
+    var cut = false
+    var outUnits = 0L
+    for (r in 0..maxRank) outUnits += (layerStart[r + 1] - layerStart[r]).toLong() * (layerStart[r + 1] - layerStart[r]).toLong()
 
     fun sweep(down: Boolean, biasRight: Boolean) {
-        work.charge(sweepUnits, Weight.SWEEP)
         val first = if (down) predStart else succStart
         val list = if (down) predE else succE
         val other = if (down) EF else ET
@@ -2352,7 +2359,6 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     fun outOfOrder(): Long {
         var total = 0L
         for (r in 0..maxRank) {
-            work.charge((layerStart[r + 1] - layerStart[r]).toLong() * (layerStart[r + 1] - layerStart[r]).toLong(), Weight.OUT_OF_ORDER)
             for (i in layerStart[r] until layerStart[r + 1]) {
                 if (order[i] >= real) continue
                 for (j in i + 1 until layerStart[r + 1]) if (order[j] < order[i]) total++
@@ -2383,7 +2389,8 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
         }
         return c
     }
-    fun transpose() {
+    // merfolk: false when it stopped at the end of its share, after the rank it was on.
+    fun transpose(): Boolean {
         for (pass in 0 until 8) {
             var improved = false
             for (r in 0..maxRank) {
@@ -2412,9 +2419,11 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
                     i++
                 }
                 work.charge(units, Weight.TRANSPOSE)
+                if (work.past(end)) return false
             }
             if (!improved) break
         }
+        return true
     }
 
     // The sweeps are run twice from the same start, going down first and going up first. They
@@ -2426,6 +2435,7 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     var chosen = bestOrder
     var chosenOut = Long.MAX_VALUE // upstream: Infinity
     for (attempt in 0 until (if (small) 2 else 1)) {
+        if (cut) break
         if (attempt > 0) {
             initial.copyInto(order)
             settlePositions()
@@ -2435,8 +2445,12 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
         var i = 0
         var stale = 0
         while (stale < 4 && i < MAX_SWEEPS) {
+            if (!work.optional(sweepUnits * Weight.SWEEP + countUnits * Weight.COUNT, 1, end)) {
+                cut = true
+                break
+            }
             sweep((i + attempt) % 2 == 0, i % 4 >= 2)
-            val c = count()
+            val c = count(false)
             if (c < found) {
                 found = c
                 order.copyInto(foundOrder)
@@ -2447,16 +2461,27 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
             stale++
         }
         foundOrder.copyInto(order)
-        if (small && found > 0) {
+        if (small && found > 0 && !cut) {
             settlePositions()
-            transpose()
-            val c = count()
-            if (c < found) {
-                found = c
-                order.copyInto(foundOrder)
+            if (transpose() && work.optional(countUnits, Weight.COUNT, end)) {
+                val c = count(false)
+                if (c < found) {
+                    found = c
+                    order.copyInto(foundOrder)
+                }
+            } else {
+                // Swaps not counted are not kept: the order found before them is.
+                cut = true
             }
         }
-        val out = if (small) outOfOrder() else 0L
+        val out = if (!small) {
+            0L
+        } else if (!cut && work.optional(outUnits, Weight.OUT_OF_ORDER, end)) {
+            outOfOrder()
+        } else {
+            cut = true
+            Long.MAX_VALUE
+        }
         if (attempt == 0 || found < best || (found == best && out < chosenOut)) {
             best = found
             chosen = foundOrder
@@ -2473,9 +2498,10 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     if (!small) return longArrayOf(best, declared)
     for (i in 0 until real) if (nodes[i].pin != 0) return longArrayOf(best, declared)
     if (chosenOut == 0L || fixed[0] != 0 || fixed[maxRank] != 0) return longArrayOf(best, declared)
+    if (cut || !work.optional(countUnits, Weight.COUNT, end)) return longArrayOf(best, declared)
     for (r in 0..maxRank) order.reverse(layerStart[r], layerStart[r + 1])
     settlePositions()
-    if (count() > best || outOfOrder() >= chosenOut) bestOrder.copyInto(order)
+    if (count(false) > best || !work.optional(outUnits, Weight.OUT_OF_ORDER, end) || outOfOrder() >= chosenOut) bestOrder.copyInto(order)
     return longArrayOf(best, declared)
 }
 

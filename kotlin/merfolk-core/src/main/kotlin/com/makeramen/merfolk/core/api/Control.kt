@@ -22,6 +22,13 @@ package com.makeramen.merfolk.core
 //    unit takes about the corpus's median time per unit (PeleLayout.kt, `Weight`);
 //  - scene: one unit per element; and one per class an element names and per declaration its style
 //    reads (a class diagram's class text: one per 16 UTF-16 units).
+//
+// Optional work (docs/design/2026-12-01-render-limits.md): layout work a diagram can be drawn
+// without, only less tidily (Pele's crossing-reduction sweeps and swaps, the phone-fit planner's
+// layouts after the first). It gets a share of what is left of the budget, half, and stops at the
+// end of it with the best layout so far instead of failing the render; the scene then carries an
+// `MF3013` note. The share is a unit count, so Kotlin and Swift stop at the same place, and with no
+// budget there is no share to run out of.
 
 /** Why work stopped early. */
 public enum class StopReason {
@@ -62,6 +69,14 @@ public class Control(
     public var stopReason: StopReason? = null
         private set
 
+    // The end of the optional work running now ([openShare]): a charge past it returns false without
+    // stopping the render. UNLIMITED outside optional work.
+    private var ceiling: Long = UNLIMITED
+
+    /** Whether optional work stopped at the end of its share: the scene notes it (`MF3013`). */
+    internal var optionalCut: Boolean = false
+        private set
+
     /** Asks the render to stop at its next check. */
     public fun cancel() {
         cancelRequested = true
@@ -69,7 +84,9 @@ public class Control(
 
     /**
      * Charges [units] and checks for cancellation. Returns false, and sets [stopReason], when work
-     * must stop: cancelled, or over the budget. Once false, always false.
+     * must stop: cancelled, or over the budget; once it has, always false. Inside optional work
+     * ([openShare]) it also returns false past the share's end, without setting [stopReason]: that
+     * optional work ends, and the render goes on.
      */
     @MerfolkInternal
     public fun charge(units: Long): Boolean {
@@ -84,7 +101,43 @@ public class Control(
             stopReason = StopReason.WORK_BUDGET
             return false
         }
+        if (workUsed > ceiling) {
+            optionalCut = true
+            return false
+        }
         return true
+    }
+
+    /**
+     * Where optional work that starts now must end: halfway from [workUsed] to the budget, or to the
+     * end of the optional work it is part of; [UNLIMITED] when there is no budget. Half, so that the
+     * work that must follow it (positions and routes, the scene) has at least as much left as the
+     * optional work had, whatever the diagram.
+     */
+    internal fun shareEnd(): Long {
+        val top = if (ceiling < workBudget) ceiling else workBudget
+        if (top == UNLIMITED) return UNLIMITED
+        return workUsed + (top - workUsed) / 2
+    }
+
+    /**
+     * Starts optional work that ends at [end] (a [shareEnd] taken earlier): until [closeShare], [charge]
+     * returns false once more than [end] units are used. Returns what to pass to [closeShare].
+     */
+    internal fun openShare(end: Long): Long {
+        val previous = ceiling
+        ceiling = end
+        return previous
+    }
+
+    /** Ends the optional work [openShare] started; [previous] is what it returned. */
+    internal fun closeShare(previous: Long) {
+        ceiling = previous
+    }
+
+    /** Notes that optional work stopped at the end of its share without passing it. */
+    internal fun noteCut() {
+        optionalCut = true
     }
 
     override fun toString(): String = "Control(workBudget=$workBudget, workUsed=$workUsed, stopReason=$stopReason)"

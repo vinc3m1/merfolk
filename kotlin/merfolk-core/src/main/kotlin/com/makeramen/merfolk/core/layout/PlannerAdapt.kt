@@ -23,6 +23,11 @@ package com.makeramen.merfolk.core
 // widths measured with the first batch, and measured once more only if the layout that wraps them
 // is kept; that layout runs again only if the measurer disagrees with the arithmetic. At most two
 // measure rounds, and six layouts plus that one.
+//
+// The first layout is the diagram's own; the rungs after it are refits, optional work (Control.kt):
+// they are laid out within a share of what the first layout left of the budget, half of it, and a
+// rung the share has no room for ends the climb. The rungs laid out by then are chosen from by the
+// same rules, so the diagram is drawn, at worst as authored (render-limits design, 2026-12-01).
 
 /** Labels re-wrapped narrower: the new request and its estimated size per node and edge, null where unchanged. */
 internal class Wrap(
@@ -69,10 +74,21 @@ internal class PlannerAdapt(
     private val compactSpacing = normalSpacing.compact()
     private var layouts = 0
 
-    /** What [candidate] came to: the rung laid out, or the layout stopped or failed (the plan ends). */
+    // Where the refits' share of the budget ends, set once the first layout is made (Control.shareEnd);
+    // what the first layout cost, which a refit is expected to cost too; and whether a refit has
+    // reached the end of the share: no rung is tried after that.
+    private var refitEnd = Control.UNLIMITED
+    private var firstCost = 0L
+    private var cut = false
+
+    /**
+     * What [candidate] came to: the rung laid out, the layout stopped or failed (the plan ends), or a
+     * refit the share has no room for ([Cut]: the climb ends, with the rungs laid out before it).
+     */
     private sealed class Laid {
         class Done(val candidate: Candidate) : Laid()
         class Stopped(val error: String) : Laid()
+        data object Cut : Laid()
     }
 
     /** What [wrapped] came to: the first wrapped rung that fits, none, or the work stopped or failed (the plan ends). */
@@ -82,11 +98,15 @@ internal class PlannerAdapt(
         class Stopped(val error: String) : Fit()
     }
 
-    /** What [wrap] came to: labels wrapped narrower, nothing that would change, or [control] said stop. */
+    /**
+     * What [wrap] came to: labels wrapped narrower, nothing that would change, [control] said stop, or
+     * the refits' share has no room for it ([Cut]).
+     */
     private sealed class Wrapping {
         class Wrapped(val wrap: Wrap) : Wrapping()
         data object Unchanged : Wrapping()
         class Stopped(val error: String) : Wrapping()
+        data object Cut : Wrapping()
     }
 
     /** Plans [model] from its first measurement, [measured] (the answers to [batch], break widths included). */
@@ -102,6 +122,7 @@ internal class PlannerAdapt(
             val authored = when (val laid = candidate(Rung.AS_AUTHORED, null, natural)) {
                 is Laid.Done -> laid.candidate
                 is Laid.Stopped -> return failed(laid.error)
+                Laid.Cut -> return failed("stopped") // the first layout is not a refit: never cut
             }
             unflipped.add(authored)
             if (flip.keeps(authored.attempt.layout.width)) chosen = authored
@@ -109,14 +130,17 @@ internal class PlannerAdapt(
                 val tight = when (val laid = candidate(Rung.COMPACT, null, natural)) {
                     is Laid.Done -> laid.candidate
                     is Laid.Stopped -> return failed(laid.error)
+                    Laid.Cut -> null
                 }
-                unflipped.add(tight)
-                if (flip.keeps(tight.attempt.layout.width)) chosen = tight
-                if (chosen == null) {
-                    when (val fit = wrapped(tight, UNFLIPPED_WRAPS, natural, batch, measured, budget, flip.stayBar, unflipped)) {
-                        is Fit.Fits -> chosen = fit.candidate
-                        Fit.DoesNotFit -> {}
-                        is Fit.Stopped -> return failed(fit.error)
+                if (tight != null) {
+                    unflipped.add(tight)
+                    if (flip.keeps(tight.attempt.layout.width)) chosen = tight
+                    if (chosen == null) {
+                        when (val fit = wrapped(tight, UNFLIPPED_WRAPS, natural, batch, measured, budget, flip.stayBar, unflipped)) {
+                            is Fit.Fits -> chosen = fit.candidate
+                            Fit.DoesNotFit -> {}
+                            is Fit.Stopped -> return failed(fit.error)
+                        }
                     }
                 }
             }
@@ -126,14 +150,17 @@ internal class PlannerAdapt(
             val turned = when (val laid = candidate(Rung.FLIPPED, null, natural)) {
                 is Laid.Done -> laid.candidate
                 is Laid.Stopped -> return failed(laid.error)
+                Laid.Cut -> null
             }
-            flipped.add(turned)
-            if (flip.fits(turned.attempt.layout.width)) chosen = turned
-            if (chosen == null) {
-                when (val fit = wrapped(turned, FLIPPED_WRAPS, natural, batch, measured, budget, flip.turnBar, flipped)) {
-                    is Fit.Fits -> chosen = fit.candidate
-                    Fit.DoesNotFit -> {}
-                    is Fit.Stopped -> return failed(fit.error)
+            if (turned != null) {
+                flipped.add(turned)
+                if (flip.fits(turned.attempt.layout.width)) chosen = turned
+                if (chosen == null) {
+                    when (val fit = wrapped(turned, FLIPPED_WRAPS, natural, batch, measured, budget, flip.turnBar, flipped)) {
+                        is Fit.Fits -> chosen = fit.candidate
+                        Fit.DoesNotFit -> {}
+                        is Fit.Stopped -> return failed(fit.error)
+                    }
                 }
             }
             if (chosen == null && flip.holds) chosen = narrowest(flipped)
@@ -151,8 +178,8 @@ internal class PlannerAdapt(
     /**
      * Up to [tries] layouts of [from] with labels wrapped to fit [aim], each wrap narrower than the
      * one before and worked out from the last layout's overflow past [aim]; each is added to [tried].
-     * The first no wider than [bar] ([Fit.Fits]); [Fit.DoesNotFit] when none is, or nothing more
-     * would wrap.
+     * The first no wider than [bar] ([Fit.Fits]); [Fit.DoesNotFit] when none is, nothing more would
+     * wrap, or the refits' share has no room for the next one.
      */
     private fun wrapped(
         from: Candidate,
@@ -170,7 +197,7 @@ internal class PlannerAdapt(
             if (last.attempt.layout.width <= aim) return Fit.DoesNotFit
             val wrap = when (val wrapping = wrap(last, natural, batch, measured, aim)) {
                 is Wrapping.Wrapped -> wrapping.wrap
-                Wrapping.Unchanged -> return Fit.DoesNotFit
+                Wrapping.Unchanged, Wrapping.Cut -> return Fit.DoesNotFit
                 is Wrapping.Stopped -> return Fit.Stopped(wrapping.error)
             }
             val before = last.wrap
@@ -178,6 +205,7 @@ internal class PlannerAdapt(
             val c = when (val laid = candidate(from.rung, wrap, wrap.estimated)) {
                 is Laid.Done -> laid.candidate
                 is Laid.Stopped -> return Fit.Stopped(laid.error)
+                Laid.Cut -> return Fit.DoesNotFit
             }
             tried.add(c)
             if (c.attempt.layout.width <= bar) return Fit.Fits(c)
@@ -186,11 +214,37 @@ internal class PlannerAdapt(
         return Fit.DoesNotFit
     }
 
-    /** Lays out one rung, its labels wrapped by [wrap] if there is one. */
+    /**
+     * Lays out one rung, its labels wrapped by [wrap] if there is one. The first is the diagram's own
+     * layout; every later one is a refit, laid out within the refits' share ([refitEnd]): [Laid.Cut],
+     * without starting it, when the share has less room left than the first layout cost, or when the
+     * share runs out before it is done, or ran out before.
+     */
     private fun candidate(rung: Rung, wrap: Wrap?, labels: LabelSet): Laid {
+        if (cut) return Laid.Cut
+        val refit = layouts > 0
+        if (refit && firstCost > refitEnd - control.workUsed) {
+            cut = true
+            control.noteCut()
+            return Laid.Cut
+        }
         layouts++
+        val before = control.workUsed
+        val previous = if (refit) control.openShare(refitEnd) else 0L
         val outcome = planner.attempt(model, labels, spacing(rung), minLabelWidth(wrap), direction(rung), control)
-        val attempt = outcome.attempt ?: return Laid.Stopped(outcome.error ?: "layout failed")
+        if (refit) control.closeShare(previous)
+        val attempt = outcome.attempt
+        if (attempt == null) {
+            if (refit && outcome.error == "stopped" && control.stopReason == null) {
+                cut = true
+                return Laid.Cut
+            }
+            return Laid.Stopped(outcome.error ?: "layout failed")
+        }
+        if (!refit) {
+            firstCost = control.workUsed - before
+            refitEnd = control.shareEnd()
+        }
         return Laid.Done(Candidate(rung, wrap, attempt))
     }
 
@@ -230,6 +284,13 @@ internal class PlannerAdapt(
         val nodeMax = metrics.nodeLabelMaxWidth
         val edgeMax = metrics.edgeLabelMaxWidth
         if (!(width < metrics.nodeLabelMinWidth) && !(width < nodeMax) && !(width < edgeMax)) return Wrapping.Unchanged
+        // Re-wrapping is part of a refit: it has room in the refits' share, or it ends the climb.
+        if (cut) return Wrapping.Cut
+        if (batch.requests.size.toLong() > refitEnd - control.workUsed) {
+            cut = true
+            control.noteCut()
+            return Wrapping.Cut
+        }
         if (!control.charge(batch.requests.size.toLong())) return Wrapping.Stopped("stopped")
         var count = 0
         val nodeRequests = ArrayList<TextRequest?>(model.nodes.size)

@@ -1,0 +1,11 @@
+{
+  "description": "Two ranks of 60 nodes and 480 edges under a work budget of 10,000 units, too small for all of Pele's crossing reduction: the sweeps stop at their share of the budget, the diagram is drawn with the best order found by then, and the scene notes it (MF3013).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "sceneDiagnostics",
+    "layout"
+  ],
+  "workBudget": 10000
+}

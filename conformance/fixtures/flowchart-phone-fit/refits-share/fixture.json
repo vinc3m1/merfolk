@@ -1,0 +1,10 @@
+{
+  "description": "A left-to-right flowchart too wide for a phone, under a work budget of 350 units: the planner lays it out as authored, then with compact spacing within the refits' share of the budget, and has no room left for the wrapped and flipped rungs, so it keeps the narrower of the two; with no budget it flips.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ],
+  "workBudget": 350
+}

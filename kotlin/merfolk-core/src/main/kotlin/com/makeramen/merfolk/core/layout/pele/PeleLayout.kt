@@ -17,6 +17,9 @@ import com.makeramen.merfolk.core.LayoutValidation
 // (transpose, tracks, crossing bands) cost the pairs they compare. A loop's steps are weighed by
 // what they cost ([Weight]), so that a unit of Pele's takes about as long as the corpus's median
 // unit; the passes that charge one unit an item (ranking, the layer graph, routing) already did.
+//
+// The crossing-reduction sweeps, swaps and tie-breaks are optional work (Control.kt): they stop at
+// the end of their share of the budget with the best order so far (`reduceCrossings`).
 
 /** Stops a layout: thrown by [Work.charge] once the [Control] says stop, caught by [PeleLayout.layout]. */
 internal class Stopped : RuntimeException("layout stopped", null, false, false)
@@ -80,6 +83,35 @@ internal class Work(private val control: Control) {
         val units = fine shr 8
         fine = fine and 255L
         if (!control.charge(units)) throw Stopped()
+    }
+
+    /** Where optional work that starts now ends ([Control.shareEnd]). */
+    fun shareEnd(): Long = control.shareEnd()
+
+    /**
+     * Charges [steps] steps of optional work, weighed as [charge] does, if the units charged stay
+     * within [end] ([shareEnd]); returns false and charges nothing when they would not, which ends
+     * that optional work. Throws [Stopped] when the [Control] stops the render.
+     */
+    fun optional(steps: Long, weight: Int, end: Long): Boolean {
+        val owed = fine + steps * weight
+        if ((owed shr 8) > end - control.workUsed) {
+            control.noteCut()
+            return false
+        }
+        fine = owed and 255L
+        if (!control.charge(owed shr 8)) throw Stopped()
+        return true
+    }
+
+    /**
+     * Whether optional work whose last steps are already done and charged has gone past [end]
+     * ([shareEnd]), which ends it.
+     */
+    fun past(end: Long): Boolean {
+        if (control.workUsed <= end) return false
+        control.noteCut()
+        return true
     }
 }
 

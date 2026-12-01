@@ -21,12 +21,14 @@ enum SequenceTranscript {
 
     private static func tok(_ name: String) -> ColorRef { .token(name) }
 
+    /// An open block: its event, where it starts, and its element's index in the table so far (`element`).
     private struct OpenBlock {
         let event: Int
         let top: Double
         let depth: Int
         let guideX: Double
         let guideTop: Double
+        let element: Int
     }
 
     static func build(
@@ -133,7 +135,7 @@ enum SequenceTranscript {
                 let m = try measure.measure(r)
                 let id = e.elementId ?? ""
                 ops.append(.group(DrawOp.Group(id, [.text(SceneText.placed(r, m, left: left, top: y, width: avail, align: .left, color: tok(SequenceScene.loopText)))])))
-                open.append(OpenBlock(event: e.index, top: y, depth: depth, guideX: left + 4.0, guideTop: y + m.height + 2.0))
+                open.append(OpenBlock(event: e.index, top: y, depth: depth, guideX: left + 4.0, guideTop: y + m.height + 2.0, element: elements.count))
                 let box = Box(left, y, avail, m.height)
                 elements.append(SceneElement(id, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, SequenceScene.blockLabel(e), order, nil, e.range))
                 order += 1
@@ -157,9 +159,11 @@ enum SequenceTranscript {
                 )))
                 let bl = pad + Double(b.depth) * indent
                 let box = Box(bl, b.top, max(inner - Double(b.depth) * indent, 40.0), bottom - b.top)
-                for i in 0..<elements.count where elements[i].id == "block:\(b.event)" {
-                    let el = elements[i]
-                    elements[i] = SceneElement(el.id, el.kind, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, el.accessibilityLabel, el.accessibilityOrder, nil, el.sourceRange)
+                // Its element is where the block started (a scan of every element for it, at every
+                // block's end, was quadratic in their number).
+                let el = elements[b.element]
+                if el.id == "block:\(b.event)" {
+                    elements[b.element] = SceneElement(el.id, el.kind, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, el.accessibilityLabel, el.accessibilityOrder, nil, el.sourceRange)
                 }
             }
             if e.kind.isMessage { sequenceIndex = ((sequenceIndex + sequenceStep) * 100.0 + 0.5).rounded(.down) / 100.0 }

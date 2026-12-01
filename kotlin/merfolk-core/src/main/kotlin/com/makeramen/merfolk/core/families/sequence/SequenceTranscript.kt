@@ -23,7 +23,8 @@ internal object SequenceTranscript {
 
     private fun tok(name: String): ColorRef = ColorRef.Token(name)
 
-    private class OpenBlock(val event: Int, val top: Double, val depth: Int, val guideX: Double, val guideTop: Double)
+    /** An open block: its event, where it starts, and its element's index in the table so far ([element]). */
+    private class OpenBlock(val event: Int, val top: Double, val depth: Int, val guideX: Double, val guideTop: Double, val element: Int)
 
     fun build(model: SequenceModel, measure: SequenceMeasure, theme: Theme, viewport: Viewport, fallback: Boolean, control: Control): Scene? {
         val size = theme.metrics.fontSize
@@ -137,7 +138,7 @@ internal object SequenceTranscript {
                     val m = measure.measure(r)
                     val id = e.elementId ?: ""
                     ops.add(DrawOp.Group(id, listOf(SceneText.placed(r, m, left, y, avail, TextAlign.LEFT, tok(SequenceScene.LOOP_TEXT)))))
-                    open.add(OpenBlock(e.index, y, depth, left + 4.0, y + m.height + 2.0))
+                    open.add(OpenBlock(e.index, y, depth, left + 4.0, y + m.height + 2.0, elements.size))
                     elements.add(SceneElement(id, ElementKind.CLUSTER, Box(left, y, avail, m.height), HitShape.RoundedRect(Box(left, y, avail, m.height), 0.0), null, SequenceScene.blockLabel(e), order++, null, e.range))
                     y += m.height + ROW_GAP
                 }
@@ -160,10 +161,11 @@ internal object SequenceTranscript {
                     ops.add(DrawOp.Path(listOf(PathCommand.MoveTo(b.guideX, b.guideTop), PathCommand.LineTo(b.guideX, bottom)), null, Stroke(tok(SequenceScene.LABEL_BOX_BORDER), 2.0, emptyList())))
                     val bl = PAD + b.depth * INDENT
                     val box = Box(bl, b.top, max(inner - b.depth * INDENT, 40.0), bottom - b.top)
-                    for (i in elements.indices) {
-                        val el = elements[i]
-                        if (el.id != "block:${b.event}") continue
-                        elements[i] = SceneElement(el.id, el.kind, box, HitShape.RoundedRect(box, 0.0), null, el.accessibilityLabel, el.accessibilityOrder, null, el.sourceRange)
+                    // Its element is where the block started (a scan of every element for it, at every
+                    // block's end, was quadratic in their number).
+                    val el = elements[b.element]
+                    if (el.id == "block:${b.event}") {
+                        elements[b.element] = SceneElement(el.id, el.kind, box, HitShape.RoundedRect(box, 0.0), null, el.accessibilityLabel, el.accessibilityOrder, null, el.sourceRange)
                     }
                 }
             }

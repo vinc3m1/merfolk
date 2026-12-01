@@ -66,7 +66,9 @@ public final class MermaidViewerController: UIViewController {
     public var onClose: ((MermaidViewportSnapshot?) -> Void)?
 
     /// The viewer's zoom: the scale and the diagram point at the centre. Nil at the initial fit, and
-    /// with a layout as authored, whose points mean nothing in the row.
+    /// with a layout as authored, whose points mean nothing in the row. That holds while it renders
+    /// and after it fails too (the given diagram then shows at the viewer's own fit), so the host
+    /// resets the row, as on Android.
     public var viewportSnapshot: MermaidViewportSnapshot? {
         authoredMode ? nil : mermaidView.viewportSnapshot
     }
@@ -81,10 +83,15 @@ public final class MermaidViewerController: UIViewController {
     private let given: MermaidDiagram
     private let source: String?
     private let asAuthored: Bool
-    /// The diagram laid out as authored, once its render is done; nil before, and on failure.
-    private var authored: MermaidDiagram?
-    /// The render as authored, for tests.
+    /// The layout as authored (off, rendering with the last one kept, ready or failed) and the render
+    /// it waits for.
+    private var authored = AuthoredState()
+    /// The render as authored in flight, for tests.
     package private(set) var authoredTask: Task<Void, Never>?
+    /// Renders the source as authored; tests hold or fail it.
+    package var authoredRenderer: AuthoredRenderer = AuthoredRender.standard
+    /// The layout as authored, for tests.
+    package var authoredLayout: AuthoredLayout { authored.layout }
     /// Where copy source puts the source, for tests.
     package var pasteboard: UIPasteboard = .general
 
@@ -102,6 +109,9 @@ public final class MermaidViewerController: UIViewController {
     /// the copy-source button copies it. With `asAuthored` and a source, the source is rendered again
     /// laid out as authored (``MermaidAdaptation/asAuthored``, through `MermaidDiagram.render` and its
     /// caches) and shown once ready, at its initial fit; until then, and if it fails, `diagram` stays.
+    /// A new text size, or a new font, font size, source styles or minimum font size on
+    /// ``mermaidView``'s style, lays it out again, with the last layout as authored on screen until the
+    /// new one is ready. A render in flight stops when the viewer goes.
     public init(diagram: MermaidDiagram, source: String? = nil, style: MermaidStyle = MermaidStyle(), zoom: MermaidZoom = .viewer, asAuthored: Bool = false) {
         given = diagram
         self.source = source
@@ -111,6 +121,7 @@ public final class MermaidViewerController: UIViewController {
         mermaidView.style = style
         mermaidView.zoom = zoom
         mermaidView.setDiagram(diagram)
+        mermaidView.onLayoutStyleChange = { [weak self] in self?.layOutAsAuthored() }
     }
 
     @available(*, unavailable)
@@ -118,8 +129,8 @@ public final class MermaidViewerController: UIViewController {
         nil
     }
 
-    /// The diagram on screen: the one laid out as authored once it is ready, else the given one.
-    package var shownDiagram: MermaidDiagram { authored ?? given }
+    /// The diagram on screen: the one laid out as authored while there is one, else the given one.
+    package var shownDiagram: MermaidDiagram { authored.shown(given, source: source) }
 
     public override func viewDidLoad() {
         super.viewDidLoad()
@@ -169,15 +180,20 @@ public final class MermaidViewerController: UIViewController {
             registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (viewer: MermaidViewerController, _: UITraitCollection) in
                 viewer.refreshColors()
             }
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (viewer: MermaidViewerController, _: UITraitCollection) in
+                viewer.layOutAsAuthored()
+            }
         }
-        if authoredMode { startAuthoredRender() }
+        layOutAsAuthored()
     }
 
-    /// iOS 16: the bar follows a new appearance (iOS 17 registers for it in `viewDidLoad`).
+    /// iOS 16: the bar follows a new appearance, and a new text size lays the source out again as
+    /// authored (iOS 17 registers for both in `viewDidLoad`).
     public override func traitCollectionDidChange(_ previous: UITraitCollection?) {
         super.traitCollectionDidChange(previous)
         if #available(iOS 17.0, *) { return }
         if traitCollection.userInterfaceStyle != previous?.userInterfaceStyle { refreshColors() }
+        if traitCollection.preferredContentSizeCategory != previous?.preferredContentSizeCategory { layOutAsAuthored() }
     }
 
     public override var preferredStatusBarStyle: UIStatusBarStyle {
@@ -186,8 +202,10 @@ public final class MermaidViewerController: UIViewController {
 
     public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // Shown, or shown again after it went: it is open until it next goes.
+        // Shown, or shown again after it went: it is open until it next goes, and a render as authored
+        // stopped when it went starts again.
         isOpen = true
+        layOutAsAuthored()
     }
 
     public override func viewDidDisappear(_ animated: Bool) {
@@ -217,10 +235,15 @@ public final class MermaidViewerController: UIViewController {
     /// From its first appearance until it goes: ``onClose`` runs once each time it goes.
     private var isOpen = false
 
-    /// The viewer went, however it went: hands the zoom back once.
+    /// The viewer went, however it went: stops its render as authored and hands the zoom back, once.
     private func closed() {
         guard isOpen else { return }
         isOpen = false
+        if let task = authoredTask, let request = authored.request {
+            task.cancel()
+            authoredTask = nil
+            authored.cancelled(request)
+        }
         onClose?(viewportSnapshot)
     }
 
@@ -262,24 +285,29 @@ public final class MermaidViewerController: UIViewController {
         onShare?(shownDiagram)
     }
 
-    private func startAuthoredRender() {
-        guard let source, authored == nil else { return }
-        let given = self.given
-        let style = mermaidView.style
-        let category = traitCollection.preferredContentSizeCategory == .unspecified ? UIContentSizeCategory.large : traitCollection.preferredContentSizeCategory
+    /// Lays the source out as authored for the style and text size now, unless that is done or under
+    /// way. The diagram on screen stays until the render ends.
+    private func layOutAsAuthored() {
+        guard authoredMode, isViewLoaded, let source else { return }
+        let request = AuthoredRequest(given: given, source: source, style: mermaidView.style, contentSizeCategory: AuthoredRender.contentSizeCategory(traitCollection))
+        guard authored.begin(request) else { return }
+        authoredTask?.cancel()
+        let render = authoredRenderer
         authoredTask = Task { [weak self] in
-            let rendered: MermaidDiagram
-            do {
-                rendered = try await MermaidDiagram.render(source, style: style, options: MermaidOptions(adaptation: .asAuthored), contentSizeCategory: category)
-            } catch {
-                // The given diagram stays.
-                return
-            }
-            guard let self, self.given === given else { return }
-            self.authored = rendered
-            self.mermaidView.setDiagram(rendered)
-            self.refreshColors()
+            let result = await render(request.source, request.style, request.contentSizeCategory)
+            // Nothing when a newer render was asked for, or the viewer went, meanwhile.
+            guard let self, self.authored.end(request, result) else { return }
+            self.authoredTask = nil
+            self.showAuthored()
         }
+    }
+
+    /// Puts the diagram the layout as authored says on screen: the new one when ready, the given one
+    /// after a failure.
+    private func showAuthored() {
+        let shown = shownDiagram
+        if mermaidView.diagram !== shown { mermaidView.setDiagram(shown) }
+        refreshColors()
     }
 
     private func updateButtons() {

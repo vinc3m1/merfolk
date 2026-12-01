@@ -57,6 +57,7 @@ public final class MermaidUIView: UIView {
             if style.changesLayout(from: oldValue) {
                 replaceMeasurer(makeMeasurer())
                 restartRender()
+                onLayoutStyleChange?()
             } else {
                 repaint()
             }
@@ -254,6 +255,10 @@ public final class MermaidUIView: UIView {
 
     /// The diagram on screen: the ready one, or the last good one behind an error.
     public var diagram: MermaidDiagram? { state.diagram }
+
+    /// Called when ``style`` changes what is measured (its font, font size, source styles or minimum
+    /// font size). For ``MermaidViewerController``, which lays its source out again as authored.
+    package var onLayoutStyleChange: (() -> Void)?
 
     /// Overrides the trait collection's text size; set by the SwiftUI view from its environment.
     package var contentSizeCategoryOverride: UIContentSizeCategory? {

@@ -1,7 +1,8 @@
 // The full-screen viewers on the iOS Simulator (view API design, section 3.5): MermaidViewerController
 // and the SwiftUI MermaidViewer show the given diagram with no render, start from a row's snapshot and
 // hand their zoom back, copy the source, show share only when given, lay the source out as authored
-// (keeping the given diagram when that fails, at the fit, handing nothing back), and label their
+// (keeping the given diagram when that fails, at the fit, handing nothing back; again for a new text
+// size or font, keeping the last layout on screen meanwhile; stopping when the viewer goes), and label their
 // buttons and take the diagram's colours. These tests run with no app (no UIApplication), so nothing is
 // presented here: the viewers are their window's root, and their buttons' actions are called directly.
 // Presenting and dismissing (the close button, `dismiss` from code, VoiceOver's escape, a cover's
@@ -217,6 +218,153 @@ struct ViewerTests {
         rowWindow.isHidden = true
     }
 
+    /// A viewer laying `row`'s source out as authored, the root of its window, its first layout as
+    /// authored on screen.
+    func authoredViewer(_ row: MermaidUIView) async throws -> (MermaidViewerController, UIWindow, MermaidDiagram) {
+        let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: row.source, asAuthored: true)
+        let window = host(viewer)
+        await viewer.authoredTask?.value
+        let first = try #require(viewer.mermaidView.diagram)
+        #expect(first !== row.diagram)
+        return (viewer, window, first)
+    }
+
+    @Test func asAuthoredLaysOutAgainForANewTextSizeAndKeepsTheLastLayoutMeanwhile() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let given = try #require(row.diagram)
+        let (viewer, window, first) = try await authoredViewer(row)
+        var shown: [MermaidDiagram?] = []
+        viewer.mermaidView.onStateChange = { shown.append($0.diagram) }
+        let before = viewer.authoredTask
+        viewer.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+        viewer.updateTraitsIfNeeded()
+        viewer.view.layoutIfNeeded()
+        let task = try #require(viewer.authoredTask, "a new text size lays the source out again")
+        #expect(task != before)
+        // Meanwhile the last layout as authored stays, never the row's.
+        #expect(viewer.mermaidView.diagram === first)
+        #expect(viewer.shownDiagram === first)
+        await task.value
+        let second = try #require(viewer.mermaidView.diagram)
+        #expect(second !== first)
+        #expect(second.width > first.width, "larger text: \(second.size) against \(first.size)")
+        #expect(shown.allSatisfy { $0 !== given }, "the row's diagram never came back")
+        #expect(shown.count == 1, "one new diagram, so one new fit: \(shown.count)")
+        // The same text size again: nothing to lay out.
+        viewer.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+        viewer.updateTraitsIfNeeded()
+        #expect(viewer.mermaidView.diagram === second)
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func asAuthoredLaysOutAgainForANewFontButNotForNewColours() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let (viewer, window, first) = try await authoredViewer(row)
+        let before = viewer.authoredTask
+        // Colours: a repaint, the same layout.
+        var dark = viewer.mermaidView.style
+        dark.colorScheme = .dark
+        viewer.mermaidView.style = dark
+        #expect(viewer.authoredTask == before)
+        #expect(viewer.mermaidView.diagram === first)
+        // A larger font: laid out again, the last layout on screen and shared meanwhile.
+        var larger = dark
+        larger.fontSize = 24
+        viewer.mermaidView.style = larger
+        let task = try #require(viewer.authoredTask)
+        #expect(task != before, "a new font lays the source out again")
+        #expect(viewer.mermaidView.diagram === first)
+        var shared: MermaidDiagram?
+        viewer.onShare = { shared = $0 }
+        viewer.share()
+        #expect(shared === first)
+        await task.value
+        let second = try #require(viewer.mermaidView.diagram)
+        #expect(second !== first)
+        #expect(second.width > first.width, "larger text: \(second.size) against \(first.size)")
+        viewer.share()
+        #expect(shared === second)
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    /// A renderer as authored that renders, or fails while `fails` is set.
+    @MainActor
+    final class Failing {
+        var fails = false
+        var renderer: AuthoredRenderer {
+            { [self] source, style, category in
+                if fails { return .failure(MermaidFailure(diagnostics: [])) }
+                return await AuthoredRender.standard(source, style, category)
+            }
+        }
+    }
+
+    @Test func aFailedLayoutAsAuthoredShowsTheGivenDiagramAndHandsNothingBack() async throws {
+        let (row, rowWindow, snapshot) = try await zoomedRow()
+        let given = try #require(row.diagram)
+        let failing = Failing()
+        let viewer = MermaidViewerController(diagram: given, source: row.source, asAuthored: true)
+        viewer.authoredRenderer = failing.renderer
+        let window = host(viewer)
+        await viewer.authoredTask?.value
+        let first = try #require(viewer.mermaidView.diagram)
+        #expect(first !== given)
+        // A larger font that fails to lay out: not rendering any more, the given diagram at the fit.
+        failing.fails = true
+        viewer.mermaidView.style.fontSize = 24
+        #expect(viewer.authoredLayout.isRendering)
+        #expect(viewer.mermaidView.diagram === first, "the last layout while rendering")
+        await viewer.authoredTask?.value
+        #expect(viewer.authoredLayout.isFailed)
+        #expect(viewer.mermaidView.diagram === given)
+        try await laidOut(viewer.mermaidView)
+        #expect(!viewer.mermaidView.isTransformed, "at the viewer's own fit")
+        var shared: MermaidDiagram?
+        viewer.onShare = { shared = $0 }
+        viewer.share()
+        #expect(shared === given, "share hands over the diagram on screen")
+        // The row's zoom is not taken and none is handed back, as on Android: the host resets the row.
+        viewer.restoreViewport(snapshot)
+        #expect(!viewer.mermaidView.isTransformed)
+        viewer.mermaidView.zoom(to: 3, animated: false)
+        #expect(viewer.viewportSnapshot == nil)
+        // Another font that lays out: from the failure, the given diagram stays until it is ready.
+        failing.fails = false
+        viewer.mermaidView.style.fontSize = 20
+        #expect(viewer.authoredLayout.isRendering)
+        #expect(viewer.mermaidView.diagram === given)
+        await viewer.authoredTask?.value
+        let again = try #require(viewer.mermaidView.diagram)
+        #expect(again !== given && again !== first)
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func closingStopsTheRenderAsAuthored() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let given = try #require(row.diagram)
+        let root = UIViewController()
+        let nav = UINavigationController(rootViewController: root)
+        let window = host(nav)
+        let viewer = MermaidViewerController(diagram: given, source: unique(ZoomViewTests.wide), asAuthored: true)
+        var closed = 0
+        viewer.onClose = { _ in closed += 1 }
+        nav.pushViewController(viewer, animated: false)
+        window.layoutIfNeeded()
+        let task = try #require(viewer.authoredTask, "rendering as authored")
+        // Popped before the render can land (nothing here waits, so the main actor is never free for it).
+        nav.popViewController(animated: false)
+        window.layoutIfNeeded()
+        #expect(closed == 1)
+        await task.value
+        #expect(task.isCancelled)
+        #expect(viewer.mermaidView.diagram === given, "nothing lands after the viewer went")
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
     @Test func theBarsButtonsAreLabelledButtons() async throws {
         let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
         let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: "flowchart TD\n  A --> B")
@@ -331,6 +479,81 @@ struct ViewerTests {
         other.view.layoutIfNeeded()
         #expect(mermaidView(in: other.view)?.diagram === given)
         w.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    final class TextSize: ObservableObject {
+        @Published var size = DynamicTypeSize.large
+    }
+
+    struct Sized: View {
+        @ObservedObject var text: TextSize
+        let diagram: MermaidDiagram
+        let source: String
+        var renderer: AuthoredRenderer = AuthoredRender.standard
+
+        var body: some View {
+            MermaidViewer(diagram, source: source, asAuthored: true, onClose: {})
+                .environment(\.dynamicTypeSize, text.size)
+                .environment(\.viewerAuthoredRenderer, renderer)
+        }
+    }
+
+    @Test func theSwiftUIViewerShowsTheGivenDiagramWhenLayingOutANewTextSizeFails() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let given = try #require(row.diagram)
+        let text = TextSize()
+        let failing = Failing()
+        let renders = ViewerHooks.authoredRenders
+        let hosting = UIHostingController(rootView: Sized(text: text, diagram: given, source: try #require(row.source), renderer: failing.renderer))
+        let window = host(hosting)
+        try #require(await support.waitUntil { ViewerHooks.authoredRenders > renders })
+        let view = try #require(await waitForView(in: hosting))
+        try #require(await support.waitUntil {
+            hosting.view.layoutIfNeeded()
+            return view.diagram !== given
+        })
+        // A new text size that fails to lay out: the given diagram, as Compose shows it.
+        failing.fails = true
+        let again = ViewerHooks.authoredRenders
+        text.size = .accessibility3
+        #expect(await support.waitUntil {
+            hosting.view.layoutIfNeeded()
+            return ViewerHooks.authoredRenders > again && view.diagram === given
+        })
+        window.isHidden = true
+        rowWindow.isHidden = true
+    }
+
+    @Test func theSwiftUIViewerKeepsItsLayoutAsAuthoredWhileLayingOutANewTextSize() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        let given = try #require(row.diagram)
+        let text = TextSize()
+        let renders = ViewerHooks.authoredRenders
+        let hosting = UIHostingController(rootView: Sized(text: text, diagram: given, source: try #require(row.source)))
+        let window = host(hosting)
+        try #require(await support.waitUntil { ViewerHooks.authoredRenders > renders })
+        let view = try #require(await waitForView(in: hosting))
+        try #require(await support.waitUntil {
+            hosting.view.layoutIfNeeded()
+            return view.diagram !== given
+        })
+        let first = try #require(view.diagram)
+        // A new text size: watched as closely as the main actor allows until it is laid out.
+        let again = ViewerHooks.authoredRenders
+        text.size = .accessibility3
+        var sawGiven = false
+        let deadline = Date().addingTimeInterval(TestSupport.patience)
+        while (ViewerHooks.authoredRenders == again || view.diagram === first) && Date() < deadline {
+            await Task.yield()
+            hosting.view.layoutIfNeeded()
+            if view.diagram === given { sawGiven = true }
+        }
+        #expect(!sawGiven, "the row's diagram came back while laying out")
+        let second = try #require(view.diagram)
+        #expect(second !== first)
+        #expect(second.width > first.width, "larger text: \(second.size) against \(first.size)")
+        window.isHidden = true
         rowWindow.isHidden = true
     }
 }

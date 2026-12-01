@@ -39,8 +39,11 @@ import UIKit
 ///
 /// With `asAuthored` and a `source`, the source is rendered again laid out as authored
 /// (``MermaidAdaptation/asAuthored``, through `MermaidDiagram.render` and its caches) and shown once
-/// ready; until then, and if it fails, `diagram` stays. Its layout differs from the row's, so the
-/// viewer then keeps a zoom of its own, starting at its initial fit, and `viewport` hands back nothing.
+/// ready; until then, and if it fails, `diagram` stays. A new text size (Dynamic Type), or a new font,
+/// font size, source styles or minimum font size in the style, lays it out again, with the last layout
+/// as authored on screen until the new one is ready (if that fails, `diagram` shows). Its layout
+/// differs from the row's, so the viewer then keeps a zoom of its own, starting at its initial fit, and
+/// `viewport` hands back nothing, after a failure too.
 ///
 /// The bar is inside the safe area and takes the diagram's colours for the style's scheme: the bar
 /// and the space around the diagram are its `background`, the symbols (SF Symbols, and the share
@@ -66,8 +69,11 @@ public struct MermaidViewer<Share: View>: View {
     @Environment(\.dismiss) private var dismiss
     /// The zoom with no `viewport` given, and with a layout as authored.
     @StateObject private var own = MermaidViewportState()
-    /// The diagram laid out as authored, once its render is done; nil before, and on failure.
-    @State private var authored: MermaidDiagram?
+    /// The layout as authored (off, rendering with the last one kept, ready or failed) and the render
+    /// it waits for.
+    @State private var authored = AuthoredState()
+    /// Renders the source as authored; tests hold or fail it.
+    @Environment(\.viewerAuthoredRenderer) private var renderer
 
     /// A viewer with the host's share control: `share` is given the diagram on screen (a `ShareLink`,
     /// say; it is shown icon only, in the bar's colour).
@@ -96,7 +102,7 @@ public struct MermaidViewer<Share: View>: View {
     private var authoredMode: Bool { asAuthored && source != nil }
 
     public var body: some View {
-        let shown = authoredMode ? (authored ?? diagram) : diagram
+        let shown = authoredMode ? authored.shown(diagram, source: source) : diagram
         let resolved = resolvedStyle
         let dark = resolved.colorScheme == .dark
         let barColor = Color(uiColor: ViewerChrome.barColor(resolved, shown, dark: dark))
@@ -113,8 +119,8 @@ public struct MermaidViewer<Share: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(barColor.ignoresSafeArea())
-        .task(id: AuthoredRequest(diagram: ObjectIdentifier(diagram), source: authoredMode ? source : nil, font: style.font, fontSize: style.fontSize, sourceStyles: style.sourceStyles, minFontSize: style.minFontSize, size: dynamicTypeSize)) {
-            await renderAsAuthored()
+        .task(id: authoredRequest) {
+            await layOutAsAuthored(authoredRequest)
         }
         .onAppear {
             // The row's zoom means nothing in a layout as authored: the host's state takes none and hands none back.
@@ -159,16 +165,26 @@ public struct MermaidViewer<Share: View>: View {
         if let onClose { onClose() } else { dismiss() }
     }
 
-    private func renderAsAuthored() async {
-        guard authoredMode, let source else { return }
-        authored = nil
-        let style = resolvedStyle
-        let category = UIContentSizeCategory(dynamicTypeSize)
-        if let rendered = try? await MermaidDiagram.render(source, style: style, options: MermaidOptions(adaptation: .asAuthored), contentSizeCategory: category),
-            !Task.isCancelled
-        {
-            authored = rendered
+    /// What to lay out as authored now: the diagram, its source, and the style and text size; nil
+    /// without a layout as authored.
+    private var authoredRequest: AuthoredRequest? {
+        guard authoredMode, let source else { return nil }
+        return AuthoredRequest(given: diagram, source: source, style: resolvedStyle, contentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+    }
+
+    /// Lays the source out as authored for `request`, unless that is done or under way. The diagram on
+    /// screen stays until the render ends: the last layout as authored of the same diagram and source,
+    /// or the given one.
+    private func layOutAsAuthored(_ request: AuthoredRequest?) async {
+        guard let request else {
+            authored.turnOff()
+            return
         }
+        guard authored.begin(request) else { return }
+        let result = await renderer(request.source, request.style, request.contentSizeCategory)
+        // Nothing when a newer render was asked for meanwhile.
+        _ = authored.end(request, result)
+        if case .failure(let f) = result, f.isCancelled { return }
         ViewerHooks.authoredRenders += 1
     }
 
@@ -203,15 +219,16 @@ extension MermaidViewer where Share == EmptyView {
     }
 }
 
-/// What a render as authored is for: a new one starts when any of it changes.
-private struct AuthoredRequest: Equatable {
-    let diagram: ObjectIdentifier
-    let source: String?
-    let font: MermaidFont
-    let fontSize: Double
-    let sourceStyles: MermaidSourceStyles
-    let minFontSize: Double
-    let size: DynamicTypeSize
+private struct ViewerAuthoredRendererKey: EnvironmentKey {
+    static let defaultValue: AuthoredRenderer = AuthoredRender.standard
+}
+
+extension EnvironmentValues {
+    /// What renders a viewer's source as authored: `MermaidDiagram.render`; tests give their own.
+    var viewerAuthoredRenderer: AuthoredRenderer {
+        get { self[ViewerAuthoredRendererKey.self] }
+        set { self[ViewerAuthoredRendererKey.self] = newValue }
+    }
 }
 
 /// Where the viewer's copy source puts the source: the general pasteboard; tests set their own.

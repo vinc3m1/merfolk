@@ -48,14 +48,26 @@
     },
     {
       "kind": "text",
-      "markdown": "Then explain it.\n2. Nest it:\n   - A diagram in a nested item:\n\n",
+      "markdown": "Then explain it.\n",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 76,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "2. Nest it:\n   - A diagram in a nested item:\n\n",
       "range": {
         "end": 142,
         "endColumn": 1,
         "endLine": 12,
-        "start": 76,
+        "start": 96,
         "startColumn": 1,
-        "startLine": 8
+        "startLine": 9
       }
     },
     {
@@ -94,14 +106,26 @@
     },
     {
       "kind": "text",
-      "markdown": "\nMore about it, indented five columns.\n- Next item\n",
+      "markdown": "\nMore about it, indented five columns.\n",
+      "range": {
+        "end": 240,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 196,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "- Next item\n",
       "range": {
         "end": 255,
         "endColumn": 1,
         "endLine": 19,
-        "start": 196,
+        "start": 240,
         "startColumn": 1,
-        "startLine": 16
+        "startLine": 18
       }
     },
     {
@@ -246,14 +270,26 @@
     },
     {
       "kind": "text",
-      "markdown": "Then explain it.\n2. Nest it:\n   - A diagram in a nested item:\n\n",
+      "markdown": "Then explain it.\n",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 76,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "2. Nest it:\n   - A diagram in a nested item:\n\n",
       "range": {
         "end": 142,
         "endColumn": 1,
         "endLine": 12,
-        "start": 76,
+        "start": 96,
         "startColumn": 1,
-        "startLine": 8
+        "startLine": 9
       }
     },
     {
@@ -292,14 +328,26 @@
     },
     {
       "kind": "text",
-      "markdown": "\nMore about it, indented five columns.\n- Next item\n",
+      "markdown": "\nMore about it, indented five columns.\n",
+      "range": {
+        "end": 240,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 196,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "- Next item\n",
       "range": {
         "end": 255,
         "endColumn": 1,
         "endLine": 19,
-        "start": 196,
+        "start": 240,
         "startColumn": 1,
-        "startLine": 16
+        "startLine": 18
       }
     },
     {

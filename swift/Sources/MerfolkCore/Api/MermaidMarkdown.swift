@@ -42,6 +42,8 @@ public enum MarkdownPart: Hashable, Sendable {
     /// Markdown text, for the host's Markdown library. It is the message's text as written, except that
     /// after a diagram that closed inside a list item, the lines that still continue the item lose its
     /// indentation (a block quote's `>` stays), so a paragraph there is not read as an indented code block.
+    /// That text ends where a line leaves the item, and the next part starts there, so a later item of the list
+    /// (`2. Next step`) is read as a list item, not as more of the text before it.
     public struct Text: Hashable, Sendable, CustomStringConvertible {
         public let markdown: String
         public let range: SourceRange
@@ -304,6 +306,13 @@ struct MarkdownFences {
                 stripDepth = matched
             }
         }
+        // Whether the line leaves a list item that held the last diagram (which matters if it is not lazy).
+        var leavesItem = false
+        var i = matched
+        while i < stripDepth {
+            if containers[i].kind == .item { leavesItem = true }
+            i += 1
+        }
         // Open new containers. A line in every container of an open paragraph may interrupt it, but not with
         // an empty item or an ordered one that does not start at 1; or it may be its setext underline.
         let inParagraph = allMatched && isParagraph
@@ -344,7 +353,12 @@ struct MarkdownFences {
         // A paragraph's lazy continuation line keeps its containers open.
         let lazy = !allMatched && opened == 0 && isParagraph && !blank && !startsBlock()
         if !lazy {
-            if stripDepth > matched { stripDepth = matched }
+            if stripDepth > matched {
+                // The text after the diagram, read without the item's indentation, ends here: a host's Markdown
+                // library reads each text part alone, and would take `2. Next` as more of a paragraph before it.
+                if leavesItem { flushText(start, lineNo, 1) }
+                stripDepth = matched
+            }
             // A paragraph ends with its container, and cannot go on in a new one.
             if opened > 0 || !allMatched { leaf = .none }
             depth = matched + opened
@@ -430,7 +444,7 @@ struct MarkdownFences {
         textOut.append(contentsOf: text[from..<next])
     }
 
-    /// Ends the text part at the given place: a part unless it is only white space.
+    /// Ends the text part at the given place, where the next one starts: a part unless it is only white space.
     private mutating func flushText(_ offset: Int, _ line: Int, _ column: Int) {
         var blank = true
         for u in textOut where u != 0x20 && u != 0x09 && u != 0x0A && u != 0x0D {
@@ -442,6 +456,9 @@ struct MarkdownFences {
             parts.append(.text(MarkdownPart.Text(utf16String(textOut), range)))
         }
         textOut.removeAll(keepingCapacity: true)
+        textStartOffset = offset
+        textStartLine = line
+        textStartColumn = column
     }
 
     /// A mermaid fence opens on the line at `start`: the text part before it ends.

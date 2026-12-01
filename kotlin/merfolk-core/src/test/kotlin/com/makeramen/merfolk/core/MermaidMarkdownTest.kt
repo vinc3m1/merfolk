@@ -41,6 +41,26 @@ class MermaidMarkdownTest {
     }
 
     @Test
+    fun theNextItemAfterADiagramStartsItsOwnText() {
+        // A host reads each text part on its own: in one part, `2. Second step` would be more of the paragraph
+        // `This shows X.` (an item numbered 2 cannot interrupt a paragraph). On its own it is a list from 2.
+        val message = "1. First step:\n   ```mermaid\n   graph TD\n   A-->B\n   ```\n   This shows X.\n2. Second step\n3. Third\n"
+        val parts = MermaidMarkdown.split(message)
+        val texts = parts.filterIsInstance<MarkdownPart.Text>()
+        assertEquals(listOf("1. First step:\n", "This shows X.\n", "2. Second step\n3. Third\n"), texts.map { it.markdown })
+        assertEquals(SourceRange(57, 74, 6, 1, 7, 1), texts[1].range)
+        assertEquals(SourceRange(74, 98, 7, 1, 9, 1), texts[2].range)
+        assertEquals(4, parts.size)
+        // Each item that held the diagram cuts the text where a line leaves it: `Back in a.` (which loses the outer
+        // item's indentation), then `2. c`, which would otherwise be more of that paragraph.
+        val nested = MermaidMarkdown.split("1. a\n   - ```mermaid\n     A\n     ```\n     More.\n\n   Back in a.\n2. c\n")
+        assertEquals(
+            listOf("1. a\n", "More.\n\n", "Back in a.\n", "2. c\n"),
+            nested.filterIsInstance<MarkdownPart.Text>().map { it.markdown },
+        )
+    }
+
+    @Test
     fun aHostileMessageStaysLinear() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.

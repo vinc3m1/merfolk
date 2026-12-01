@@ -1,0 +1,8 @@
+{
+  "description": "The text after a diagram in a list item ends where a line leaves that item, so each text part reads alone as it does in the message: `2. Second step` starts a list from 2 instead of continuing `This shows X.`; in a nested list each item cuts it (`Back in a.`, then `- b`); and `---` after the item stays a thematic break instead of making ` After it.` a heading.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

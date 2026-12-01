@@ -41,6 +41,8 @@ public sealed class MarkdownPart {
      * Markdown text, for the host's Markdown library. It is the message's text as written, except that
      * after a diagram that closed inside a list item, the lines that still continue the item lose its
      * indentation (a block quote's `>` stays), so a paragraph there is not read as an indented code block.
+     * That text ends where a line leaves the item, and the next part starts there, so a later item of the list
+     * (`2. Next step`) is read as a list item, not as more of the text before it.
      */
     public class Text internal constructor(
         public val markdown: String,
@@ -296,6 +298,11 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 stripDepth = matched
             }
         }
+        // Whether the line leaves a list item that held the last diagram (which matters if it is not lazy).
+        var leavesItem = false
+        for (i in matched until stripDepth) {
+            if (containers[i].kind == ContainerKind.ITEM) leavesItem = true
+        }
         // Open new containers. A line in every container of an open paragraph may interrupt it, but not with
         // an empty item or an ordered one that does not start at 1; or it may be its setext underline.
         val inParagraph = allMatched && isParagraph
@@ -336,7 +343,12 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         // A paragraph's lazy continuation line keeps its containers open.
         val lazy = !allMatched && opened == 0 && isParagraph && !blank && !startsBlock()
         if (!lazy) {
-            if (stripDepth > matched) stripDepth = matched
+            if (stripDepth > matched) {
+                // The text after the diagram, read without the item's indentation, ends here: a host's Markdown
+                // library reads each text part alone, and would take `2. Next` as more of a paragraph before it.
+                if (leavesItem) flushText(start, lineNo, 1)
+                stripDepth = matched
+            }
             // A paragraph ends with its container, and cannot go on in a new one.
             if (opened > 0 || !allMatched) leaf = Leaf.None
             depth = matched + opened
@@ -418,7 +430,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         textOut.append(text, from, next)
     }
 
-    /** Ends the text part at the given place: a part unless it is only white space. */
+    /** Ends the text part at the given place, where the next one starts: a part unless it is only white space. */
     private fun flushText(offset: Int, line: Int, column: Int) {
         var blank = true
         for (i in 0 until textOut.length) {
@@ -432,6 +444,9 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             parts.add(MarkdownPart.Text(textOut.toString(), SourceRange(textStartOffset, offset, textStartLine, textStartColumn, line, column)))
         }
         textOut.setLength(0)
+        textStartOffset = offset
+        textStartLine = line
+        textStartColumn = column
     }
 
     /** A mermaid fence opens on the line at [start]: the text part before it ends. */

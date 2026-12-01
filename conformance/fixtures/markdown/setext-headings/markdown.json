@@ -42,14 +42,14 @@
     },
     {
       "kind": "text",
-      "markdown": "\nAnother title\n-\n-\n",
+      "markdown": "Another title\n-\n-\n",
       "range": {
         "end": 75,
         "endColumn": 1,
         "endLine": 11,
-        "start": 56,
+        "start": 57,
         "startColumn": 1,
-        "startLine": 7
+        "startLine": 8
       }
     },
     {
@@ -82,14 +82,14 @@
     },
     {
       "kind": "text",
-      "markdown": "\n> Quoted title\n> --\n",
+      "markdown": "> Quoted title\n> --\n",
       "range": {
         "end": 131,
         "endColumn": 1,
         "endLine": 17,
-        "start": 110,
+        "start": 111,
         "startColumn": 1,
-        "startLine": 14
+        "startLine": 15
       }
     },
     {
@@ -164,14 +164,14 @@
     },
     {
       "kind": "text",
-      "markdown": "\nAnother title\n-\n-\n",
+      "markdown": "Another title\n-\n-\n",
       "range": {
         "end": 75,
         "endColumn": 1,
         "endLine": 11,
-        "start": 56,
+        "start": 57,
         "startColumn": 1,
-        "startLine": 7
+        "startLine": 8
       }
     },
     {
@@ -204,14 +204,14 @@
     },
     {
       "kind": "text",
-      "markdown": "\n> Quoted title\n> --\n",
+      "markdown": "> Quoted title\n> --\n",
       "range": {
         "end": 131,
         "endColumn": 1,
         "endLine": 17,
-        "start": 110,
+        "start": 111,
         "startColumn": 1,
-        "startLine": 14
+        "startLine": 15
       }
     },
     {

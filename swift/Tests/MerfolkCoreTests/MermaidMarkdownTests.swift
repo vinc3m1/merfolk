@@ -12,6 +12,13 @@ struct MermaidMarkdownTests {
         }
     }
 
+    private func texts(_ parts: [MarkdownPart]) -> [MarkdownPart.Text] {
+        parts.compactMap { part in
+            if case .text(let t) = part { return t }
+            return nil
+        }
+    }
+
     @Test func aDiagnosticMapsBackIntoTheMessage() throws {
         let message = "Steps:\n\n1. Draw it:\n   > ```mermaid\n   > flowchart TD\n   >   A[foo (bar)] --> B\n   > ```\n"
         let found = diagrams(MermaidMarkdown.split(message))
@@ -44,6 +51,25 @@ struct MermaidMarkdownTests {
         // A lone - under a paragraph is an underline too, not an empty item.
         let dash = MermaidMarkdown.split("Title\n-\n2. ```mermaid\n   B\n   ```\n")
         #expect(diagrams(dash).map(\.source) == ["B\n"])
+    }
+
+    @Test func theNextItemAfterADiagramStartsItsOwnText() {
+        // A host reads each text part on its own: in one part, `2. Second step` would be more of the paragraph
+        // `This shows X.` (an item numbered 2 cannot interrupt a paragraph). On its own it is a list from 2.
+        let message = "1. First step:\n   ```mermaid\n   graph TD\n   A-->B\n   ```\n   This shows X.\n2. Second step\n3. Third\n"
+        let parts = MermaidMarkdown.split(message)
+        let found = texts(parts)
+        #expect(found.map(\.markdown) == ["1. First step:\n", "This shows X.\n", "2. Second step\n3. Third\n"])
+        #expect(found.count == 3)
+        if found.count == 3 {
+            #expect(found[1].range == SourceRange(start: 57, end: 74, startLine: 6, startColumn: 1, endLine: 7, endColumn: 1))
+            #expect(found[2].range == SourceRange(start: 74, end: 98, startLine: 7, startColumn: 1, endLine: 9, endColumn: 1))
+        }
+        #expect(parts.count == 4)
+        // Each item that held the diagram cuts the text where a line leaves it: `Back in a.` (which loses the outer
+        // item's indentation), then `2. c`, which would otherwise be more of that paragraph.
+        let nested = MermaidMarkdown.split("1. a\n   - ```mermaid\n     A\n     ```\n     More.\n\n   Back in a.\n2. c\n")
+        #expect(texts(nested).map(\.markdown) == ["1. a\n", "More.\n\n", "Back in a.\n", "2. c\n"])
     }
 
     @Test func aHostileMessageStaysLinear() {

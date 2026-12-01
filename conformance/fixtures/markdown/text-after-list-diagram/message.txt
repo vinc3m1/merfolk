@@ -1,0 +1,22 @@
+1. First step:
+   ```mermaid
+   graph TD
+   A-->B
+   ```
+   This shows X.
+2. Second step
+3. Third
+
+- a
+  - ```mermaid
+    pie
+    ```
+    More.
+
+  Back in a.
+- b
+   ```mermaid
+   graph LR
+   ```
+   After it.
+---

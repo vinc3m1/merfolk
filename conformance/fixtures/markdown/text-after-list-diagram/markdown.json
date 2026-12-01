@@ -1,0 +1,378 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "1. First step:\n",
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 3,
+          "offset": 32,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 4,
+          "offset": 44,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 50,
+          "source": 15
+        }
+      ],
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 15,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": "graph TD\nA-->B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "This shows X.\n",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "2. Second step\n3. Third\n\n- a\n",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 74,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 12,
+          "offset": 122,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 126,
+          "source": 4
+        }
+      ],
+      "range": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 103,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "pie\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "More.\n\n",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 134,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Back in a.\n",
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 145,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "- b\n",
+      "range": {
+        "end": 162,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 158,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 19,
+          "offset": 179,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 20,
+          "offset": 188,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 195,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 162,
+        "startColumn": 1,
+        "startLine": 18
+      },
+      "source": "graph LR\n"
+    },
+    {
+      "kind": "text",
+      "markdown": " After it.\n",
+      "range": {
+        "end": 208,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 195,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "---\n",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 208,
+        "startColumn": 1,
+        "startLine": 22
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "1. First step:\n",
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 3,
+          "offset": 32,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 4,
+          "offset": 44,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 5,
+          "offset": 50,
+          "source": 15
+        }
+      ],
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 15,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "source": "graph TD\nA-->B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "This shows X.\n",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "2. Second step\n3. Third\n\n- a\n",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 74,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 12,
+          "offset": 122,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 126,
+          "source": 4
+        }
+      ],
+      "range": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 103,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "pie\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "More.\n\n",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 134,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Back in a.\n",
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 145,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "- b\n",
+      "range": {
+        "end": 162,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 158,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 19,
+          "offset": 179,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 20,
+          "offset": 188,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 195,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 162,
+        "startColumn": 1,
+        "startLine": 18
+      },
+      "source": "graph LR\n"
+    },
+    {
+      "kind": "text",
+      "markdown": " After it.\n",
+      "range": {
+        "end": 208,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 195,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "---\n",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 208,
+        "startColumn": 1,
+        "startLine": 22
+      }
+    }
+  ]
+}

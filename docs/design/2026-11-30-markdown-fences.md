@@ -2,7 +2,7 @@
 
 - **Date**: 2026-11-30T07:02-08:00
 - **Status**: accepted; written before the code
-- **Revised**: 2026-12-01T01:56-08:00 (setext heading underlines end their paragraph; found by the [second pass over implicit state machines](../research/2026-12-01-implicit-state-machines-second-pass.md))
+- **Revised**: 2026-12-01T01:56-08:00 (setext heading underlines end their paragraph; the text after a diagram in a list item ends where a line leaves the item; found by the [second pass over implicit state machines](../research/2026-12-01-implicit-state-machines-second-pass.md))
 - **Evidence**: section 6 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (the splitter is a copy-paste helper with a confirmed bug) and section 5 (diagnostics carry ranges a host wants to show in the message)
 
 ## The problem
@@ -69,6 +69,7 @@ Fenced code blocks as [CommonMark 0.31](https://spec.commonmark.org/0.31.2/#fenc
 - A fence inside a container ends when a line does not continue the container (no lazy lines in code). The diagram is then complete.
 - The body loses each line's container markers and indentation: `>`, the item's indentation, then the fence's own.
 - Text after a fence that closed inside a list item, while the item continues, loses the item's indentation (a block quote's `>` stays). Otherwise a paragraph indented 4 columns after the diagram, common in a nested list, would be read as an indented code block once it is a separate text part. Every other text part is the message's text as written.
+- That text part ends at the first line, other than a lazy one, that leaves such an item: a later item of the same list, or a line not indented enough. The next text part starts with that line. A host's Markdown library reads each text part on its own, without the list around it, so the cut keeps what follows the item reading as it does in the message: in `1. step, the diagram, "This shows X.", 2. …, 3. …`, the part `2. …\n3. …` is a list that starts at 2, where after `This shows X.` it would be more of that paragraph (an item numbered other than 1 cannot interrupt one); a `---` stays a thematic break instead of making the paragraph a heading; and an open code fence in the item ends with it. A line that leaves only a block quote does not cut the text: its `>` markers are in the text, so the quote reads the same.
 - At most 64 containers are open at once; a marker past that is text. This bounds the work on a hostile message (a line of 50,000 nested `- ` items, then 50,000 blank lines) to a constant per line.
 
 Not handled, and read as ordinary lines: HTML blocks (a fence inside `<pre>` or an HTML comment is still a fence), link reference definitions (so a paragraph of only definitions still takes a setext underline), and other extensions' containers (footnotes, admonitions, `:::` blocks).

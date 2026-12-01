@@ -25,8 +25,13 @@ class AdversarialInputTest {
      * compiled (both parses and both scenes): about four times what it takes on an M5 Pro (3 to 57 ms,
      * alone or in the whole suite), at least 100 ms, so a change that makes one several times slower
      * fails; on a slower machine, as much more as [cpuBound] says. The 4,900-message sequence diagram costs its size, not its activations.
+     * [maxUnits], where set, bounds the work units the lenient parse and both scenes charge.
      */
-    private class Case(val name: String, val source: String, val boundMs: Long = 100)
+    private class Case(val name: String, val source: String, val boundMs: Long = 100, val maxUnits: Long = Long.MAX_VALUE)
+
+    /** One packet field of [bits] bits labelled [label], in rows of 4,096 bits 1,000 points apart: no row fits a phone. */
+    private fun packet(bits: Int, label: String): String =
+        "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-${bits - 1}: \"$label\"\n"
 
     private val cases: List<Case> = listOf(
         // Markdown labels: marked's rules scan ahead from every start on text that never closes. Cut to
@@ -72,25 +77,39 @@ class AdversarialInputTest {
         Case("activations between messages", "sequenceDiagram\n" + "activate B\nA->>B: x\n".repeat(2_400)),
         Case("activations ended in the middle", "sequenceDiagram\nA->>B: x\n" + "activate A\nactivate B\n".repeat(1_100) + "A->>B: y\n" + "deactivate A\n".repeat(1_100), 150),
         Case("activations and deactivations", "sequenceDiagram\n" + "A->>+B: x\nB-->>-A: y\n".repeat(2_300), 150),
+        // Work the work budget did not see (the render-limits audit, tools/perf/budget/uncharged/, and the
+        // perf gate's Regressions): each must draw within its units as well as its time.
+        // A packet's rows split again for a phone: each piece measured the field's whole label (821
+        // million units of text for 1 unit each, 17 s), and 8 million one-bit pieces ran out of memory.
+        Case("packet pieces split again for a phone", packet(4_096 * 100, "x".repeat(2_000)), 150, 200_000),
+        Case("packet pieces of a label of many lines", packet(4_096 * 6, "x\n".repeat(1_000)), 150, 200_000),
+        Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x"), 150, 200_000),
     )
 
     /**
-     * Both parses and both scenes of [source]. Each parse must report no error, so a case that stops
-     * parsing (and so stops reaching the code it is for) fails instead of passing quickly.
+     * Both parses and both scenes of [source], and the units the lenient parse and the scenes charge.
+     * Each parse must report no error, so a case that stops parsing (and so stops reaching the code it
+     * is for) fails instead of passing quickly.
      */
-    private fun run(source: String) {
+    private fun run(source: String): Long {
         val merfolk = Merfolk()
         var lenient: ParseResult? = null
+        var units = 0L
         for (mode in listOf(ParseMode.STRICT, ParseMode.LENIENT)) {
-            val parsed = merfolk.parse(source, mode)
+            val control = Control()
+            val parsed = merfolk.parse(source, mode, control)
             assertTrue(parsed.diagnostics.none { it.severity == Severity.ERROR }, parsed.diagnostics.toString())
             lenient = parsed
+            units = control.workUsed
         }
         val model = assertNotNull(lenient?.model)
         for (width in listOf(Double.POSITIVE_INFINITY, 358.0)) {
-            val result = merfolk.scene(model, TestTextMeasurer(), viewport = Viewport(WidthClass.of(width)), policy = LayoutPolicy.ADAPTIVE)
+            val control = Control()
+            val result = merfolk.scene(model, TestTextMeasurer(), control = control, viewport = Viewport(WidthClass.of(width)), policy = LayoutPolicy.ADAPTIVE)
             assertNotNull(result.scene, result.diagnostics.toString())
+            units += control.workUsed
         }
+        return units
     }
 
     @Test
@@ -98,11 +117,12 @@ class AdversarialInputTest {
         for (case in cases) {
             assertTrue(case.source.length <= 50_000, "${case.name}: ${case.source.length} units")
             // A first run outside the timing, so a case is not charged for loading and compiling code.
-            run(case.source)
+            val units = run(case.source)
             val bound = cpuBound(case.boundMs)
             val ms = cpuMillis(bound) { run(case.source) }
-            println("adversarial input: $ms ms for ${case.name}")
+            println("adversarial input: $ms ms, $units units for ${case.name}")
             assertTrue(ms < bound, "took $ms ms on ${case.name}, bound $bound")
+            assertTrue(units <= case.maxUnits, "${case.name} used $units units, bound ${case.maxUnits}")
         }
     }
 

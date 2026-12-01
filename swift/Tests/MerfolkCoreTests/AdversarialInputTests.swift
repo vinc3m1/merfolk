@@ -29,16 +29,24 @@ struct AdversarialInputTests {
     /// A release build takes 3 to 130 ms on each; the sequence diagrams, over 100 ms, cost their
     /// thousands of messages (a sequence diagram that size without activations takes about as long),
     /// not their activations.
+    /// `maxUnits`, where set, bounds the work units the lenient parse and both scenes charge.
     private struct Case {
         let name: String
         let source: String
         let boundMs: Int
+        let maxUnits: Int
 
-        init(_ name: String, _ source: String, _ boundMs: Int = 600) {
+        init(_ name: String, _ source: String, _ boundMs: Int = 600, _ maxUnits: Int = Int.max) {
             self.name = name
             self.source = source
             self.boundMs = boundMs
+            self.maxUnits = maxUnits
         }
+    }
+
+    /// One packet field of `bits` bits labelled `label`, in rows of 4,096 bits 1,000 points apart: no row fits a phone.
+    private static func packet(_ bits: Int, _ label: String) -> String {
+        "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-\(bits - 1): \"\(label)\"\n"
     }
 
     private static let cases: [Case] = [
@@ -91,23 +99,35 @@ struct AdversarialInputTests {
             "sequenceDiagram\nA->>B: x\n" + rep("activate A\nactivate B\n", 1_100) + "A->>B: y\n" + rep("deactivate A\n", 1_100), 2_300
         ),
         Case("activations and deactivations", "sequenceDiagram\n" + rep("A->>+B: x\nB-->>-A: y\n", 2_300), 2_000),
+        // Work the work budget did not see (the render-limits audit, tools/perf/budget/uncharged/, and the
+        // perf gate's Regressions): each must draw within its units as well as its time.
+        // A packet's rows split again for a phone: each piece measured the field's whole label (821
+        // million units of text for 1 unit each, 17 s), and 8 million one-bit pieces ran out of memory.
+        Case("packet pieces split again for a phone", packet(4_096 * 100, rep("x", 2_000)), 600, 200_000),
+        Case("packet pieces of a label of many lines", packet(4_096 * 6, rep("x\n", 1_000)), 600, 200_000),
+        Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x"), 600, 200_000),
     ]
 
-    /// Both parses and both scenes of `source`, or what went wrong. Each parse must report no error, so
-    /// a case that stops parsing (and so stops reaching the code it is for) fails instead of passing
-    /// quickly.
-    private func run(_ source: String) -> String? {
+    /// Both parses and both scenes of `source`, or what went wrong, with the units the lenient parse and
+    /// the scenes charge in `units`. Each parse must report no error, so a case that stops parsing (and
+    /// so stops reaching the code it is for) fails instead of passing quickly.
+    private func run(_ source: String, _ units: inout Int) -> String? {
         let merfolk = Merfolk()
         var lenient: ParseResult?
+        units = 0
         for mode in [ParseMode.strict, .lenient] {
-            let parsed = merfolk.parse(source, mode: mode)
+            let control = Control()
+            let parsed = merfolk.parse(source, mode: mode, control: control)
             if parsed.diagnostics.contains(where: { $0.severity == .error }) { return "\(parsed.diagnostics)" }
             lenient = parsed
+            units = control.workUsed
         }
         guard let model = lenient?.model else { return "no model" }
         for width in [Double.infinity, 358.0] {
-            let result = merfolk.scene(model, TestTextMeasurer(), viewport: Viewport(WidthClass.of(width)), policy: .adaptive)
+            let control = Control()
+            let result = merfolk.scene(model, TestTextMeasurer(), control: control, viewport: Viewport(WidthClass.of(width)), policy: .adaptive)
             if result.scene == nil { return "\(result.diagnostics)" }
+            units += control.workUsed
         }
         return nil
     }
@@ -116,10 +136,12 @@ struct AdversarialInputTests {
         for c in Self.cases {
             #expect(c.source.utf16.count <= 50_000, "\(c.name): \(c.source.utf16.count) units")
             var problem: String?
-            let (ms, bound) = cpuTime(bound: c.boundMs) { problem = run(c.source) }
-            print("adversarial input: \(ms) ms for \(c.name)")
+            var units = 0
+            let (ms, bound) = cpuTime(bound: c.boundMs) { problem = run(c.source, &units) }
+            print("adversarial input: \(ms) ms, \(units) units for \(c.name)")
             #expect(problem == nil, "\(c.name): \(problem ?? "")")
             #expect(ms < bound, "took \(ms) ms on \(c.name), bound \(bound)")
+            #expect(units <= c.maxUnits, "\(c.name) used \(units) units, bound \(c.maxUnits)")
         }
     }
 

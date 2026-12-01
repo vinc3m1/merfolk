@@ -15,6 +15,9 @@
 // Adaptive, for a bounded width the rows do not fit at readable size: the fields are packed again into
 // rows of fewer bits, the largest whole fraction of `bitsPerRow` that fits (Adaptations.splitRows),
 // by Mermaid's own packing, so a field may split at the new row ends; bit numbers and sizes are kept.
+// The narrower rows draw at most maxSplitLines label lines (twice Mermaid's row cap; a piece draws
+// its field's whole label): past it, the narrowest whole fraction within it, rows wider than the
+// width that are scaled down to it.
 
 enum PacketScene {
     private static let labelSize = 12.0
@@ -110,17 +113,56 @@ enum PacketScene {
     private static func width(_ model: PacketModel, _ bits: Int) -> Double { model.bitWidth * Double(bits) + 2.0 }
 
     /// The bits a row holds as drawn: `bitsPerRow`, or adaptive at a bounded width those rows are too
-    /// wide to read, the largest whole fraction of it (`bitsPerRow / k`) whose rows fit, at least 1.
+    /// wide to read, the largest whole fraction of it (`bitsPerRow / k`) whose rows fit, at least 1;
+    /// but never a fraction whose pieces draw more than `maxSplitLines` label lines: then the
+    /// narrowest fraction within it, or `bitsPerRow` itself.
     private static func rowBits(_ model: PacketModel, _ viewport: Viewport, _ policy: LayoutPolicy, _ size: Double) -> Int {
         let budget = viewport.budget(size)
         let authored = model.bitsPerRow
         if policy != .adaptive || budget == Double.infinity || width(model, authored) <= budget { return authored }
         var k = 2
         while k <= authored {
-            if authored % k == 0 && width(model, authored / k) <= budget { return authored / k }
+            if authored % k == 0 && width(model, authored / k) <= budget { break }
             k += 1
         }
-        return 1
+        // None fits: rows of one bit.
+        if k > authored { k = authored }
+        let lines = model.fields.map { labelLines($0.label) }
+        while k > 1 && (authored % k != 0 || drawnLines(model, lines, authored / k) > maxSplitLines) { k -= 1 }
+        return authored / k
+    }
+
+    /// The lines a field's `label` is drawn on: one more than its line breaks, as cut to the label limit.
+    private static func labelLines(_ label: String) -> Int64 {
+        var lines: Int64 = 1
+        var i = 0
+        for c in label.utf16 {
+            if i == LabelLength.maxLength { break }
+            if c == ch("\n") { lines += 1 }
+            i += 1
+        }
+        return lines
+    }
+
+    /// The label lines `pack`'s pieces of `model`'s fields draw in rows of `bitsPerRow` bits, without
+    /// making them: the fields run on from bit 0, so a field has a piece in each row it reaches, up to
+    /// the scaled row cap (the bits of `maxRows` authored rows), and each piece draws its field's
+    /// `lines`. Counted up to just past `maxSplitLines`.
+    private static func drawnLines(_ model: PacketModel, _ lines: [Int64], _ bitsPerRow: Int) -> Int64 {
+        // parity: Int counts widened to Int64, not Doubles.
+        let per = Int64(bitsPerRow)
+        // parity: Int counts widened to Int64, not Doubles.
+        let limit = Int64(maxRows) * Int64(model.bitsPerRow)
+        var n: Int64 = 0
+        for k in model.fields.indices where k < lines.count {
+            let f = model.fields[k]
+            let start = kotlinLong(f.start)
+            if start >= limit { break }
+            let end = kotlinLong(f.end) < limit ? kotlinLong(f.end) : limit - 1
+            n += (end / per - start / per + 1) * lines[k]
+            if n > maxSplitLines { return n }
+        }
+        return n
     }
 
     /// Mermaid's populate packing of `model`'s fields into rows of `bitsPerRow` bits (the model's own
@@ -171,9 +213,19 @@ enum PacketScene {
         let bitsPerRow = rowBits(model, viewport, policy, st.label)
         let adapted = bitsPerRow != model.bitsPerRow
         guard let rows = pack(model, bitsPerRow, control) else { return nil }
+        // A unit per piece and per line of its label past the first: each piece draws its field's label.
         var pieces = 0
-        for r in rows { pieces += r.count }
-        if !control.charge(pieces + 4) { return nil }
+        var drawn: Int64 = 0
+        var lines = [Int64](repeating: -1, count: model.fields.count)
+        for r in rows {
+            pieces += r.count
+            for b in r where b.field >= 0 && b.field < lines.count {
+                if lines[b.field] < 0 { lines[b.field] = labelLines(b.label) }
+                drawn += lines[b.field]
+            }
+        }
+        // parity: an Int64 count to Int (64 bits), not a Double.
+        if !control.charge(Int(drawn) + 4) { return nil }
 
         let rowHeight = model.rowHeight
         let paddingX = model.paddingX
@@ -185,22 +237,37 @@ enum PacketScene {
         let sceneHeight = totalRowHeight * (Double(rows.count) + 1.0) - (title.isEmpty ? rowHeight : 0.0)
         let sceneWidth = bitWidth * per + 2.0
 
-        // The texts, measured in one batch: each piece's label, then its bit numbers, then the title.
+        // The texts, measured in one batch: each field's label once (each of its pieces shows it), each
+        // piece's bit numbers, then the title. `at` holds, in drawing order, the request each text is.
         var requests: [TextRequest] = []
-        requests.reserveCapacity(pieces * 3 + 1)
+        requests.reserveCapacity(pieces * 2 + 1)
+        var at: [Int] = []
+        at.reserveCapacity(pieces * 3 + 1)
+        var labelAt = [Int](repeating: -1, count: model.fields.count)
         for r in rows {
             for b in r {
-                requests.append(TextRequest(b.label, size: st.label))
+                guard b.field >= 0 && b.field < labelAt.count else { throw MeasurerFailed() }
+                if labelAt[b.field] < 0 {
+                    labelAt[b.field] = requests.count
+                    requests.append(TextRequest(b.label, size: st.label))
+                }
+                at.append(labelAt[b.field])
                 if model.showBits {
                     let single = b.end - b.start + 1.0 == 1.0
                     let leading = model.descending ? b.end : b.start
                     let trailing = model.descending ? b.start : b.end
+                    at.append(requests.count)
                     requests.append(TextRequest(JsNumber.string(leading), size: st.byte))
-                    if !single { requests.append(TextRequest(JsNumber.string(trailing), size: st.byte)) }
+                    if !single {
+                        at.append(requests.count)
+                        requests.append(TextRequest(JsNumber.string(trailing), size: st.byte))
+                    }
                 }
             }
         }
+        let titleAt = requests.count
         requests.append(TextRequest(title, size: st.title))
+        if !control.charge(requests.count) { return nil }
         guard let measured = Planner.measureOnce(measurer, requests), measured.count == requests.count else { throw MeasurerFailed() }
 
         // Each field's pieces' boxes, in order, for its group and its hit shape.
@@ -211,7 +278,7 @@ enum PacketScene {
         for ri in rows.indices {
             let wordY = Double(ri) * (rowHeight + paddingY) + paddingY
             for b in rows[ri] {
-                guard b.field >= 0 && b.field < model.fields.count, q < requests.count else { throw MeasurerFailed() }
+                guard b.field >= 0 && b.field < model.fields.count, q < at.count else { throw MeasurerFailed() }
                 let bits = b.end - b.start + 1.0
                 // JavaScript's `%`: the exact remainder, as Kotlin's and Swift's are.
                 let firstColumn = b.start.truncatingRemainder(dividingBy: per)
@@ -221,31 +288,35 @@ enum PacketScene {
                 fieldOps[b.field].append(.rect(DrawOp.Rect(blockX, wordY, w, rowHeight, 0.0, .token(blockFill), outline)))
                 fieldBoxes[b.field].append(Box(blockX, wordY, w, rowHeight))
                 fieldOps[b.field].append(
-                    .text(SceneText.centered(requests[q], measured[q], centerX: blockX + w / 2.0, centerY: wordY + rowHeight / 2.0, color: .token(labelToken)))
+                    .text(
+                        SceneText.centered(
+                            requests[at[q]], measured[at[q]], centerX: blockX + w / 2.0, centerY: wordY + rowHeight / 2.0, color: .token(labelToken)
+                        )
+                    )
                 )
                 q += 1
                 if model.showBits {
                     let single = bits == 1.0
                     let baseline = wordY - bitNumberGap
-                    guard q < requests.count else { throw MeasurerFailed() }
-                    let lead = measured[q]
+                    guard q < at.count else { throw MeasurerFailed() }
+                    let lead = measured[at[q]]
                     let leadLeft = single ? blockX + w / 2.0 - lead.width / 2.0 : blockX
                     fieldOps[b.field].append(
                         .text(
                             SceneText.placed(
-                                requests[q], lead, left: leadLeft, top: baseline - firstBaseline(lead), width: lead.width, align: .left,
+                                requests[at[q]], lead, left: leadLeft, top: baseline - firstBaseline(lead), width: lead.width, align: .left,
                                 color: .token(startByte)
                             )
                         )
                     )
                     q += 1
                     if !single {
-                        guard q < requests.count else { throw MeasurerFailed() }
-                        let trail = measured[q]
+                        guard q < at.count else { throw MeasurerFailed() }
+                        let trail = measured[at[q]]
                         fieldOps[b.field].append(
                             .text(
                                 SceneText.placed(
-                                    requests[q], trail, left: blockX + w - trail.width, top: baseline - firstBaseline(trail), width: trail.width,
+                                    requests[at[q]], trail, left: blockX + w - trail.width, top: baseline - firstBaseline(trail), width: trail.width,
                                     align: .left, color: .token(endByte)
                                 )
                             )
@@ -279,11 +350,11 @@ enum PacketScene {
             elements.append(SceneElement(f.elementId, .node, bounds, hitShape(boxes, model.descending), nil, spoken, k, nil, f.range))
         }
         if !title.isEmpty {
-            let last = requests.count - 1
             ops.append(
                 .text(
                     SceneText.centered(
-                        requests[last], measured[last], centerX: sceneWidth / 2.0, centerY: sceneHeight - totalRowHeight / 2.0, color: .token(titleToken)
+                        requests[titleAt], measured[titleAt], centerX: sceneWidth / 2.0, centerY: sceneHeight - totalRowHeight / 2.0,
+                        color: .token(titleToken)
                     )
                 )
             )
@@ -354,6 +425,13 @@ enum PacketScene {
 
     /// Mermaid's maxPacketSize.
     private static let maxRows = 10_000
+
+    /// The most label lines the pieces of the adaptive layout's narrower rows draw, a piece of a one-line
+    /// label one: twice Mermaid's row cap, so a packet drawn for a phone is at most about 60,000 draw
+    /// operations (a block, its label and bit numbers each); the corpus's largest split has 15,360
+    /// pieces (`packet-phone-fit/past-row-cap`).
+    // parity: an Int constant widened to Int64, not a Double.
+    private static let maxSplitLines: Int64 = 2 * Int64(maxRows)
 
     /// `EstimatedSize.of` for `model`: the canvas for its rows as authored, or packed again into the
     /// narrower rows the adaptive layout draws at a bounded width.

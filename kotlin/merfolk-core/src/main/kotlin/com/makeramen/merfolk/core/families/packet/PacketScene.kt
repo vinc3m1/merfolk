@@ -17,6 +17,9 @@ package com.makeramen.merfolk.core
 // Adaptive, for a bounded width the rows do not fit at readable size: the fields are packed again into
 // rows of fewer bits, the largest whole fraction of `bitsPerRow` that fits (Adaptations.SPLIT_ROWS),
 // by Mermaid's own packing, so a field may split at the new row ends; bit numbers and sizes are kept.
+// The narrower rows draw at most MAX_SPLIT_LINES label lines (twice Mermaid's row cap; a piece draws
+// its field's whole label): past it, the narrowest whole fraction within it, rows wider than the
+// width that are scaled down to it.
 
 internal object PacketScene {
     private const val LABEL_SIZE = 12.0
@@ -107,7 +110,9 @@ internal object PacketScene {
 
     /**
      * The bits a row holds as drawn: `bitsPerRow`, or adaptive at a bounded width those rows are too
-     * wide to read, the largest whole fraction of it (`bitsPerRow / k`) whose rows fit, at least 1.
+     * wide to read, the largest whole fraction of it (`bitsPerRow / k`) whose rows fit, at least 1;
+     * but never a fraction whose pieces draw more than [MAX_SPLIT_LINES] label lines: then the
+     * narrowest fraction within it, or `bitsPerRow` itself.
      */
     private fun rowBits(model: PacketModel, viewport: Viewport, policy: LayoutPolicy, size: Double): Int {
         val budget = viewport.budget(size)
@@ -115,10 +120,43 @@ internal object PacketScene {
         if (policy != LayoutPolicy.ADAPTIVE || budget == Double.POSITIVE_INFINITY || width(model, authored) <= budget) return authored
         var k = 2
         while (k <= authored) {
-            if (authored % k == 0 && width(model, authored / k) <= budget) return authored / k
+            if (authored % k == 0 && width(model, authored / k) <= budget) break
             k++
         }
-        return 1
+        // None fits: rows of one bit.
+        if (k > authored) k = authored
+        val lines = LongArray(model.fields.size) { labelLines(model.fields[it].label) }
+        while (k > 1 && (authored % k != 0 || drawnLines(model, lines, authored / k) > MAX_SPLIT_LINES)) k--
+        return authored / k
+    }
+
+    /** The lines a field's [label] is drawn on: one more than its line breaks, as cut to the label limit. */
+    private fun labelLines(label: String): Long {
+        val n = if (label.length < LabelLength.MAX_LENGTH) label.length else LabelLength.MAX_LENGTH
+        var lines = 1L
+        for (i in 0 until n) if (label[i] == '\n') lines++
+        return lines
+    }
+
+    /**
+     * The label lines [pack]'s pieces of [model]'s fields draw in rows of [bitsPerRow] bits, without
+     * making them: the fields run on from bit 0, so a field has a piece in each row it reaches, up to
+     * the scaled row cap (the bits of `MAX_ROWS` authored rows), and each piece draws its field's
+     * [lines]. Counted up to just past [MAX_SPLIT_LINES].
+     */
+    private fun drawnLines(model: PacketModel, lines: LongArray, bitsPerRow: Int): Long {
+        val per = bitsPerRow.toLong()
+        val limit = MAX_ROWS.toLong() * model.bitsPerRow.toLong()
+        var n = 0L
+        for (k in model.fields.indices) {
+            val f = model.fields[k]
+            val start = f.start.toLong()
+            if (start >= limit) break
+            val end = if (f.end.toLong() < limit) f.end.toLong() else limit - 1
+            n += (end / per - start / per + 1) * lines[k]
+            if (n > MAX_SPLIT_LINES) return n
+        }
+        return n
     }
 
     /**
@@ -176,9 +214,18 @@ internal object PacketScene {
         val bitsPerRow = rowBits(model, viewport, policy, st.label)
         val adapted = bitsPerRow != model.bitsPerRow
         val rows = pack(model, bitsPerRow, control) ?: return null
+        // A unit per piece and per line of its label past the first: each piece draws its field's label.
         var pieces = 0
-        for (r in rows) pieces += r.size
-        if (!control.charge(pieces.toLong() + 4)) return null
+        var drawn = 0L
+        val lines = LongArray(model.fields.size) { -1L }
+        for (r in rows) {
+            pieces += r.size
+            for (b in r) {
+                if (lines[b.field] < 0) lines[b.field] = labelLines(b.label)
+                drawn += lines[b.field]
+            }
+        }
+        if (!control.charge(drawn + 4)) return null
 
         val rowHeight = model.rowHeight
         val paddingX = model.paddingX
@@ -190,21 +237,35 @@ internal object PacketScene {
         val sceneHeight = totalRowHeight * (rows.size.toDouble() + 1.0) - (if (title.isEmpty()) rowHeight else 0.0)
         val sceneWidth = bitWidth * per + 2.0
 
-        // The texts, measured in one batch: each piece's label, then its bit numbers, then the title.
-        val requests = ArrayList<TextRequest>(pieces * 3 + 1)
+        // The texts, measured in one batch: each field's label once (each of its pieces shows it), each
+        // piece's bit numbers, then the title. [at] holds, in drawing order, the request each text is.
+        val requests = ArrayList<TextRequest>(pieces * 2 + 1)
+        val at = IntArray(pieces * 3 + 1)
+        val labelAt = IntArray(model.fields.size) { -1 }
+        var n = 0
         for (r in rows) {
             for (b in r) {
-                requests.add(TextRequest(b.label, st.label))
+                if (labelAt[b.field] < 0) {
+                    labelAt[b.field] = requests.size
+                    requests.add(TextRequest(b.label, st.label))
+                }
+                at[n++] = labelAt[b.field]
                 if (model.showBits) {
                     val single = b.end - b.start + 1.0 == 1.0
                     val leading = if (model.descending) b.end else b.start
                     val trailing = if (model.descending) b.start else b.end
+                    at[n++] = requests.size
                     requests.add(TextRequest(JsNumber.string(leading), st.byte))
-                    if (!single) requests.add(TextRequest(JsNumber.string(trailing), st.byte))
+                    if (!single) {
+                        at[n++] = requests.size
+                        requests.add(TextRequest(JsNumber.string(trailing), st.byte))
+                    }
                 }
             }
         }
+        val titleAt = requests.size
         requests.add(TextRequest(title, st.title))
+        if (!control.charge(requests.size.toLong())) return null
         val measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
 
         // Each field's pieces' boxes, in order, for its group and its hit shape.
@@ -225,20 +286,20 @@ internal object PacketScene {
                 val boxes = fieldBoxes[b.field] ?: ArrayList<Box>().also { fieldBoxes[b.field] = it }
                 ops.add(DrawOp.Rect(blockX, wordY, w, rowHeight, 0.0, ColorRef.Token(BLOCK_FILL), outline))
                 boxes.add(Box(blockX, wordY, w, rowHeight))
-                ops.add(SceneText.centered(requests[q], measured[q], blockX + w / 2.0, wordY + rowHeight / 2.0, ColorRef.Token(LABEL)))
+                ops.add(SceneText.centered(requests[at[q]], measured[at[q]], blockX + w / 2.0, wordY + rowHeight / 2.0, ColorRef.Token(LABEL)))
                 q++
                 if (model.showBits) {
                     val single = bits == 1.0
                     val baseline = wordY - BIT_NUMBER_GAP
-                    val lead = measured[q]
+                    val lead = measured[at[q]]
                     val leadLeft = if (single) blockX + w / 2.0 - lead.width / 2.0 else blockX
-                    ops.add(SceneText.placed(requests[q], lead, leadLeft, baseline - firstBaseline(lead), lead.width, TextAlign.LEFT, ColorRef.Token(START_BYTE)))
+                    ops.add(SceneText.placed(requests[at[q]], lead, leadLeft, baseline - firstBaseline(lead), lead.width, TextAlign.LEFT, ColorRef.Token(START_BYTE)))
                     q++
                     if (!single) {
-                        val trail = measured[q]
+                        val trail = measured[at[q]]
                         ops.add(
                             SceneText.placed(
-                                requests[q], trail, blockX + w - trail.width, baseline - firstBaseline(trail), trail.width, TextAlign.LEFT,
+                                requests[at[q]], trail, blockX + w - trail.width, baseline - firstBaseline(trail), trail.width, TextAlign.LEFT,
                                 ColorRef.Token(END_BYTE),
                             ),
                         )
@@ -271,8 +332,8 @@ internal object PacketScene {
             elements.add(SceneElement(f.elementId, ElementKind.NODE, bounds, hitShape(boxes, model.descending), null, spoken, k, null, f.range))
         }
         if (title.isNotEmpty()) {
-            val m = measured[requests.size - 1]
-            ops.add(SceneText.centered(requests[requests.size - 1], m, sceneWidth / 2.0, sceneHeight - totalRowHeight / 2.0, ColorRef.Token(TITLE)))
+            val m = measured[titleAt]
+            ops.add(SceneText.centered(requests[titleAt], m, sceneWidth / 2.0, sceneHeight - totalRowHeight / 2.0, ColorRef.Token(TITLE)))
         }
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
@@ -335,6 +396,14 @@ internal object PacketScene {
 
     /** Mermaid's maxPacketSize. */
     private const val MAX_ROWS = 10_000
+
+    /**
+     * The most label lines the pieces of the adaptive layout's narrower rows draw, a piece of a one-line
+     * label one: twice Mermaid's row cap, so a packet drawn for a phone is at most about 60,000 draw
+     * operations (a block, its label and bit numbers each); the corpus's largest split has 15,360
+     * pieces (`packet-phone-fit/past-row-cap`).
+     */
+    private const val MAX_SPLIT_LINES = 2L * MAX_ROWS
 
     /**
      * [EstimatedSize.of] for [model]: the canvas for its rows as authored, or packed again into the

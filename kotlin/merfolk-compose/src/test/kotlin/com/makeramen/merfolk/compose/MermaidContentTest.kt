@@ -3,6 +3,7 @@ package com.makeramen.merfolk.compose
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -368,6 +369,38 @@ class MermaidContentTest {
         compose.waitForIdle()
         assertEquals(2.5, viewport.scale, 1e-9)
         assertEquals(snapshot.centerX, viewport.snapshot!!.centerX, 0.5)
+    }
+
+    /**
+     * A diagram measured to no height for a moment (a list sizing its row to 0): a zoom asked then
+     * waits for a size, as on `MermaidView`, and goes about the centre once there is one. It went
+     * about the corner of the 0 x 0 view.
+     */
+    @Test
+    fun aZoomAskedWhileMeasuredToNothingWaitsForASize() {
+        val tall = "flowchart TD\n" + (0 until 14).joinToString("\n") { "  N$it[Node $it] --> N${it + 1}[Node ${it + 1}]" }
+        val d = MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), unique(tall), options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
+        var height by mutableStateOf(300.dp)
+        val sized = MermaidViewportState()
+        val resized = MermaidViewportState()
+        compose.setContent {
+            Column {
+                Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth().height(300.dp), viewportState = sized)
+                Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth().height(height), viewportState = resized)
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { height = 0.dp }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            sized.zoomTo(2.0)
+            resized.zoomTo(2.0)
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { height = 300.dp }
+        compose.waitForIdle()
+        assertEquals(2.0, resized.scale, 1e-9)
+        assertEquals(sized.offset, resized.offset)
     }
 
     /**

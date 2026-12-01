@@ -229,9 +229,14 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         if (!viewport.isUserTransformed) restoredTo = null
         val r = restoredTo
         if (moved && r != null && laidOut && zoom.pans) place(r)
-        if (!laidOut && width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0) {
+        val sized = width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0
+        if (!laidOut && sized) {
             laidOut = true
             if (applyPending(zoom)) moved = true
+        } else if (laidOut && !sized) {
+            // Measured to nothing (a list sizing a row to 0 for a moment): calls wait for a size again,
+            // as on MermaidView, rather than zoom about the corner of a 0 x 0 view.
+            laidOut = false
         }
         if (moved) refresh()
         return viewport

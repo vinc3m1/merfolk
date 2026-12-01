@@ -57,6 +57,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T02:25-08:00 (one rule for new content in Compose, the render loop's: a viewport state that showed a source and then a given diagram starts at the fit, `MermaidContentTest`)
 - **Revised**: 2026-12-01T02:45-08:00 (a zoom or a restore asked on a Compose viewport state while no `Mermaid()` shows it is for the next content, as with the SwiftUI state: `MermaidContentTest` and the demo's `MermaidViewportStateTest`)
 - **Revised**: 2026-12-01T03:20-08:00 (a restore or a zoom asked on a Compose viewport state in the same handler as new content, given or from a source, is for that content, and one a composition has seen is not: `MermaidContentTest`)
+- **Revised**: 2026-12-01T03:40-08:00 (a zoom asked while a Compose diagram is measured to no height waits for a size and goes about the centre, as on the View: `MermaidContentTest`)
 
 ## Overview
 

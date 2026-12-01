@@ -74,9 +74,12 @@ internal class Failures(val what: String) {
     var count = 0
         private set
 
+    /** Put before each message: what the case was checked under (the phone-fit invariants' width). */
+    var context = ""
+
     fun add(case: InvariantCase, message: String) {
         count++
-        if (messages.size < MAX_MESSAGES) messages.add("$message\n  in ${case.describe().replace("\n", "\n    ")}")
+        if (messages.size < MAX_MESSAGES) messages.add("$context$message\n  in ${case.describe().replace("\n", "\n    ")}")
     }
 
     fun check(case: InvariantCase, ok: Boolean, message: () -> String) {

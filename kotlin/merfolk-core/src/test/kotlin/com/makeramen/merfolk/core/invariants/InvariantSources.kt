@@ -95,6 +95,15 @@ internal object InvariantSources {
         InvariantFamily("c4", 20261221, 50, ::c4),
     )
 
+    /**
+     * Generators the phone-fit invariants (PhoneFitInvariantsTest.kt) run beside [families]: shapes and
+     * grids that a family's own generator leaves out because as authored they draw as Mermaid does,
+     * overlaps and all, and only a phone's adaptation must keep them apart.
+     */
+    val phoneFitFamilies: List<InvariantFamily> = listOf(
+        InvariantFamily("block grids", 20261222, 50, ::blockGrid),
+    )
+
     fun family(name: String): InvariantFamily = families.first { it.name == name }
 
     fun flowchart(g: Gen): String {
@@ -600,6 +609,67 @@ internal object InvariantSources {
                 sb.append("  ").append(g.pick(ids))
                 if (g.chance(3)) sb.append(" -- \"").append(g.word()).append("\" -->") else sb.append(' ').append(g.pick(listOf("-->", "---", "==>", "-.->")))
                 sb.append(' ').append(g.pick(ids)).append('\n')
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Block diagrams as grids to reflow for a phone: every shape, spans, spaces, groups in groups, block
+     * arrows, several blocks on a line, and a class list written with a space (`class a, b foo`), which
+     * puts a new block in the database for the id after the space, so a drawn block takes another's id.
+     */
+    fun blockGrid(g: Gen): String {
+        val shapes = listOf(
+            "[\"", "\"]", "(\"", "\")", "((\"", "\"))", "{\"", "\"}", "{{\"", "\"}}", "([\"", "\"])", "[[\"", "\"]]",
+            "[(\"", "\")]", "(((\"", "\")))", "[/\"", "\"/]", "[\\\"", "\"\\]", "[/\"", "\"\\]", "[\\\"", "\"/]", ">\"", "\"]",
+        )
+        val sb = StringBuilder("block-beta\n")
+        sb.append("  columns ").append(if (g.chance(5)) "auto" else (1 + g.int(6)).toString()).append('\n')
+        val ids = ArrayList<String>()
+        var next = 0
+        fun items(indent: String, depth: Int, n: Int) {
+            var onLine = false
+            for (i in 0 until n) {
+                val k = g.int(10)
+                if (k == 0 && depth < 2) {
+                    if (onLine) sb.append('\n')
+                    onLine = false
+                    sb.append(indent).append("block:g").append(next++)
+                    if (g.chance(2)) sb.append(':').append(1 + g.int(4))
+                    sb.append('\n')
+                    if (g.chance(2)) sb.append(indent).append("  columns ").append(1 + g.int(4)).append('\n')
+                    items("$indent  ", depth + 1, 1 + g.int(4))
+                    sb.append(indent).append("end\n")
+                    continue
+                }
+                sb.append(if (onLine) " " else indent)
+                if (k == 1) {
+                    sb.append("space")
+                    if (g.chance(2)) sb.append(':').append(1 + g.int(3))
+                } else {
+                    val id = "b" + next++
+                    ids.add(id)
+                    sb.append(id)
+                    if (k == 2) {
+                        sb.append("<[\"").append(g.label()).append("\"]>(").append(g.pick(listOf("right", "left", "up", "down", "x", "y"))).append(')')
+                    } else if (!g.chance(5)) {
+                        val s = 2 * g.int(shapes.size / 2)
+                        sb.append(shapes[s]).append(g.label()).append(shapes[s + 1])
+                    }
+                    if (g.chance(3)) sb.append(':').append(1 + g.int(6))
+                }
+                onLine = !g.chance(2)
+                if (!onLine) sb.append('\n')
+            }
+            if (onLine) sb.append('\n')
+        }
+        items("  ", 0, 2 + g.int(9))
+        if (ids.size > 1) {
+            for (k in 0 until g.int(3)) sb.append("  ").append(g.pick(ids)).append(" --> ").append(g.pick(ids)).append('\n')
+            if (g.chance(2)) {
+                sb.append("  classDef foo fill:#f96\n")
+                sb.append("  class ").append(g.pick(ids)).append(if (g.chance(2)) ", " else ",").append(g.pick(ids)).append(" foo\n")
             }
         }
         return sb.toString()

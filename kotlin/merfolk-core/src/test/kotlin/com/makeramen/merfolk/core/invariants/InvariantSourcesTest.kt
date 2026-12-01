@@ -7,17 +7,18 @@ import kotlin.test.assertEquals
 // count, add up to the UTF-16 length below and hash to the FNV-1a value beside it, the same in the
 // Swift twin (swift/Tests/MerfolkCoreTests/Invariants/InvariantSourcesTests.swift), so both languages test the
 // same sources. The hash catches a drift the length cannot (two words of one length swapped, a list
-// reordered). A change to a generator changes its pin here and there alike; the failure lists every pin.
+// reordered). A change to a generator changes its pin here and there alike; the failure lists every pin. The
+// phone-fit invariants' extra generators (InvariantSources.phoneFitFamilies) are pinned with them.
 class InvariantSourcesTest {
     @Test
     fun theGeneratorsArePinned() {
-        val actual = InvariantSources.families.associate { f -> f.name to pin(f.sources(f.count, 0)) }
+        val actual = (InvariantSources.families + InvariantSources.phoneFitFamilies).associate { f -> f.name to pin(f.sources(f.count, 0)) }
         assertEquals(PINS, actual, "actual pins:\n" + actual.entries.joinToString("\n") { "\"${it.key}\" to \"${it.value}\"," })
     }
 
     @Test
     fun aLongerRunStartsWithTheSameSources() {
-        for (f in InvariantSources.families) assertEquals(f.sources(f.count).take(5), f.sources(5), f.name)
+        for (f in InvariantSources.families + InvariantSources.phoneFitFamilies) assertEquals(f.sources(f.count).take(5), f.sources(5), f.name)
     }
 
     private companion object {
@@ -58,6 +59,7 @@ class InvariantSourcesTest {
             "kanban" to "12233 62860d03",
             "requirement" to "15850 c8bf413f",
             "c4" to "14216 debaf720",
+            "block grids" to "13428 ed4f199c",
         )
     }
 }

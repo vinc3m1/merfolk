@@ -58,12 +58,15 @@ final class Failures {
     private var messages: [String] = []
     private(set) var count = 0
 
+    /// Put before each message: what the case was checked under (the phone-fit invariants' width).
+    var context = ""
+
     init(_ what: String) { self.what = what }
 
     func add(_ c: InvariantCase, _ message: String) {
         count += 1
         if messages.count < Failures.maxMessages {
-            messages.append(message + "\n  in " + c.describe().replacingOccurrences(of: "\n", with: "\n    "))
+            messages.append(context + message + "\n  in " + c.describe().replacingOccurrences(of: "\n", with: "\n    "))
         }
     }
 

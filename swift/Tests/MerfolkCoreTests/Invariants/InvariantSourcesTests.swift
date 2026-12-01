@@ -4,16 +4,17 @@ import Testing
 // count, add up to the UTF-16 length below and hash to the FNV-1a value beside it, the same as in the
 // Kotlin twin (kotlin/merfolk-core/src/test/.../invariants/InvariantSourcesTest.kt), so both languages
 // test the same sources. The hash catches a drift the length cannot (two words of one length swapped, a
-// list reordered). A change to a generator changes its pin here and there alike.
+// list reordered). A change to a generator changes its pin here and there alike. The phone-fit invariants'
+// extra generators (InvariantSources.phoneFitFamilies) are pinned with them.
 struct InvariantSourcesTests {
     @Test func theGeneratorsArePinned() {
         var actual: [String: String] = [:]
-        for f in InvariantSources.families { actual[f.name] = Self.pin(f.sources(f.count, offset: 0)) }
+        for f in InvariantSources.families + InvariantSources.phoneFitFamilies { actual[f.name] = Self.pin(f.sources(f.count, offset: 0)) }
         #expect(actual == Self.pins, "actual pins: \(actual.sorted { $0.key < $1.key })")
     }
 
     @Test func aLongerRunStartsWithTheSameSources() {
-        for f in InvariantSources.families { #expect(Array(f.sources(f.count).prefix(5)) == f.sources(5), "\(f.name)") }
+        for f in InvariantSources.families + InvariantSources.phoneFitFamilies { #expect(Array(f.sources(f.count).prefix(5)) == f.sources(5), "\(f.name)") }
     }
 
     /// "<total UTF-16 length> <hash>": the hash FNV-1a (32 bits) over the sources' UTF-16 code units in
@@ -53,5 +54,6 @@ struct InvariantSourcesTests {
         "kanban": "12233 62860d03",
         "requirement": "15850 c8bf413f",
         "c4": "14216 debaf720",
+        "block grids": "13428 ed4f199c",
     ]
 }

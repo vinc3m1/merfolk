@@ -79,6 +79,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T05:55-08:00 (the SwiftUI viewer lays out as authored when a cancelled render ends after its task started again for the same request: `ViewerTests`)
 - **Revised**: 2026-12-01T09:10-08:00 (the UIKit viewer renders as authored only while it is open, not when its view is loaded before it is shown nor for a style set after it went: `ViewerTests`)
 - **Revised**: 2026-12-01T09:20-08:00 (a hidden UIKit viewer moved from one container to another in the same turn is not closed: `ViewerTests`)
+- **Revised**: 2026-12-01T09:35-08:00 (phone-fit invariants for every family: `PhoneFitInvariantsTest` and `PhoneFitInvariantsTests` fit each family's invariant sources, and a generator of block grids, to 240, 320, 358 and 390 points and check the scene's geometry there, which the invariant tests checked only as authored; they fail with the Block reflow fix `964a4b39d` reverted; three open bugs they found are listed in "Phone fit" and left out until fixed)
 
 ## Overview
 
@@ -99,6 +100,7 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | Provenance manifest | `tools/oracle/provenance.json` lists every folder of both cores (and every family of the oracle), and the oracle's `package.json` and lockfile pin the versions it names | every run (stage-map job) | <0.1 / 0 | edit the manifest (tools/oracle/README.md, "Provenance") |
 | ABI and API dumps | the public API of every module, Kotlin and Swift | PR (core, Android, iOS code), main | in the core, Android and iOS jobs | `./gradlew updateKotlinAbi`, `tools/swift-api-dump.sh --write` |
 | Invariant tests (21 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
+| Phone-fit invariants (21 families) | the scene a phone gets: each family's invariant sources and 50 block grids fitted to 240, 320, 358 and 390 points, finite and on the canvas, parents holding children, nodes apart, labels and text inside their shapes, a reflowed block grid's groups and rows holding their blocks, and the family's own checks where the adaptation keeps its layout ([below](#phone-fit)) | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, in the invariant jobs) | about 3 s of the Kotlin job and 11 CPU-seconds of the Swift job; nightly about 0.5 + 2 / 0 | none recorded; a failure is a bug, or a layout Mermaid draws that way (an exception with its reason) |
 | Kotlin-against-Swift differential | both cores agree on generated diagrams, every stage | PR and main (smoke: 1,000 inputs, the changed families); nightly (15 minutes, a new seed) | smoke ~3 plus ~0.5 in the Swift core job; nightly ~25 / 0 | none: they must agree; a divergence becomes a fixture and a fix |
 | Fuzzers (Jazzer, MerfolkFuzz) | no crash, hang or failed check on hostile input | PR (smoke, the fuzzers), main; nightly (20 minutes each, corpus kept) | smoke ~4 + ~5; nightly ~25 + ~30 / 0 | a finding becomes a `fuzz-regressions` fixture |
 | Golden images, Android | the renderer (frozen scenes in `conformance/render/`) and the views, scene to pixels | PR (renderer, views, core, the goldens), main | ~6 alone, ~3 inside the Android job / 0 | `-Pmerfolk.recordGoldens` |
@@ -242,8 +244,8 @@ The run summary lists every finding and its class, and the findings are uploaded
 | Fuzz (Kotlin, Jazzer) | `tools/ci/fuzz-kotlin.sh 600`: raw and structured, 10 minutes each, the corpus restored from and saved to the Actions cache every night | ~25 min Linux |
 | Fuzz (Swift, MerfolkFuzz) | `tools/ci/fuzz-swift.sh 1200 --coverage --self-test`: Address Sanitizer and edge coverage, so the cached corpus grows | ~30 min Linux |
 | Differential (Kotlin against Swift, Linux) | `tools/xfuzz/xfuzz.py run --minutes 15`: rounds of 5,000 generated inputs, both cores in the Swift container with a JDK (the Gradle build configures without an Android SDK), a seed from the date | ~25 min Linux |
-| Invariants (Kotlin, deep) | 2,000 sources a family, the seeds moved by the run number; then the streaming shortcut sweep over every conformance source (`MERFOLK_STREAM_SWEEP=all`) | ~9 min Linux |
-| Invariants (Swift, deep, Linux) | 500 sources a family, the same seeds as Kotlin's; then the streaming shortcut sweep over every conformance source | ~20 min Linux |
+| Invariants (Kotlin, deep) | 2,000 sources a family, the seeds moved by the run number, the phone-fit invariants with them; then the streaming shortcut sweep over every conformance source (`MERFOLK_STREAM_SWEEP=all`) | ~9 min Linux |
+| Invariants (Swift, deep, Linux) | 500 sources a family, the same seeds as Kotlin's, the phone-fit invariants with them; then the streaming shortcut sweep over every conformance source | ~20 min Linux |
 | Mermaid oracle | `tools/ci/oracle-verify.sh`: `npm ci --ignore-scripts` of mermaid@12.2.0 and jsdom from `tools/oracle`'s lockfile outside the repo, then `verify.mjs` re-records all 5,889 fixtures with a verdict and fails on any verdict or `mermaid-db.json` change (5 min locally; Node needs `--stack-size=3900`, which the script sets) | ~10 min Linux |
 | Benchmark (Kotlin, Swift) | the bench's `time`, `cold` and `memory` modes (docs/research/2026-11-22-performance.md), TSVs and logs uploaded as artifacts; Swift on Linux | ~10 min Linux each |
 | Swift core on macOS | `swift test` and the fuzz harness build with Apple's toolchain | ~5 min macOS |
@@ -471,14 +473,29 @@ Where a family keeps a universal check its own way, `InvariantExceptions` (both 
 
 The sources come from one seeded generator per family (`InvariantSources.kt`, `InvariantSources.swift`). Both draw from Kotlin's `Random` (`KotlinRandom` in Swift), so the two languages test the same sources; `InvariantSourcesTest` pins each family's total source length and an FNV-1a hash of its sources in both, so a generator that drifts in one language fails, even by a change that keeps the length (two words of one length swapped, a list reordered).
 
+### Phone fit
+
+The checks above run on the scene as authored; a phone gets the adaptive planner's scene, which reflows, wraps, stacks and turns it. The Block reflow once drew hundreds of overlapping blocks in 20,000 random sources while every invariant passed: none fitted a diagram to a phone and then looked at its geometry (check 12 compares only the ids), the block generator wrote none of the shapes, spans, nested groups, block arrows or `class a, b foo` lists that the reflow got wrong, and a block pushed out of its group has no scene parent (the scene sets one only where the block lies inside), so "parents hold their children" could not see it. `PhoneFitInvariantsTest.kt` and `PhoneFitInvariantsTests.swift` fit every family's sources, and 50 block grids from a generator of their own (`InvariantSources.phoneFitFamilies`, pinned with the others; as authored those grids draw as Mermaid's arithmetic does, overlaps and all, so the authored checks do not run on them), to content widths of 240, 320, 358 and 390 points, and check each scene:
+
+1. Its geometry is finite and its elements are on the canvas.
+2. An element's parent is a cluster that holds it.
+3. No two nodes with the same parent overlap (the boxes of their hit shapes).
+4. A node's label box, and the text its draw groups draw (its lines across, its box down, unless turned), are inside its bounds.
+5. A reflowed block grid holds its blocks: each block inside the group the model puts it in, no two blocks of a group overlapping, and blocks in different rows apart in height, so none reaches into the row below.
+6. The family's own checks (the table above), on a scene the planner adapted, where the adaptation keeps the layout they describe.
+
+`InvariantExceptions` says where a check does not apply, each with its reason: nodes Mermaid draws over each other (pie slices, quadrant points, XY chart bars, radar curves, a packet field on several rows, a journey's actor legend rows) and a block grid not reflowed; text Mermaid draws outside its node (pie and radar legends, packet bit numbers, XY axis labels); and the family checks under an adaptation that lays the diagram out another way (a timeline's, a mindmap's and a git graph's turn, stacked journey tasks and kanban columns, packet rows split, an architecture grid turned). With the Block reflow fix `964a4b39d` (every reflowed block keeps to its cell) and the one after it reverted, check 5 fails 16 times in both languages, on block grid #16 (a right block arrow spanning six columns over the hexagon below it).
+
+Open, found by these checks on 2026-12-01 and left out until fixed (`InvariantExceptions`, with each source): reflowed, a block or group spanning more columns than its group has reaches past that group by its padding (8 points at 390 points; `spanMayOverflowWhenReflowed`); fitted with narrowed nodes, a flowchart link from a subgraph can leave it 10.4 points above its corner rather than on its outline (`subgraphEndsHoldWhenFitted`); and a sequence note over two participants named right to left is half as wide as its one-line text, as authored and at 390 points, not yet triaged against Mermaid (`noteTextMayOverflow`).
+
 ### Running
 
 | Language | Command |
 |---|---|
 | Kotlin | `cd kotlin && ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.invariants.*'` (also part of `./gradlew check`) |
-| Swift | `swift test --filter 'InvariantSourcesTests\|UniversalInvariantsTests\|FamilyInvariantsTests'` (also part of `swift test`) |
+| Swift | `swift test --filter 'InvariantSourcesTests\|UniversalInvariantsTests\|FamilyInvariantsTests\|PhoneFitInvariantsTests'` (also part of `swift test`) |
 
-Each family writes 50 sources by default. `MERFOLK_INVARIANT_COUNT=2000` runs more (the first 50 stay the same); `MERFOLK_INVARIANT_OFFSET=17` adds 17 to every generator's seed, for sources no pinned run tests (the scheduled runs set it to the run number); `MERFOLK_INVARIANT_MESSAGES=100` lists more failures than the default 12. A failure prints the family, the source's index, the offset when it is not 0 and the source itself, ready to paste into a fixture.
+Each family (and the phone-fit block grids) writes 50 sources by default. `MERFOLK_INVARIANT_COUNT=2000` runs more (the first 50 stay the same); `MERFOLK_INVARIANT_OFFSET=17` adds 17 to every generator's seed, for sources no pinned run tests (the scheduled runs set it to the run number); `MERFOLK_INVARIANT_MESSAGES=100` lists more failures than the default 12. A failure prints the family, the source's index, the offset when it is not 0 and the source itself, ready to paste into a fixture.
 
 ### When a check fails
 
@@ -486,8 +503,8 @@ There are no recorded expectations to regenerate. A failure is either a bug (fix
 
 ### Cost in CI
 
-- **Per change** (inside the core jobs' `./gradlew check` and `swift test` steps, never scoped by family): about 7 to 14 seconds of the Kotlin job, and about 95 CPU-seconds of the Swift job (about 16 seconds on an 18-core Mac, perhaps 30 seconds on the 4-core Linux runner). Streaming every other source with the fast path off is most of the rise from the first version's 50 CPU-seconds.
-- **Nightly** (`nightly.yml`'s `invariants-kotlin` and `invariants-swift` jobs, both Linux): 2,000 sources a family in Kotlin, about 4 minutes of tests (about 7 with setup), and 500 a family in Swift in the Swift container, about 10 minutes with the build; each night from new seeds (the offset is the run number, so the run is never a build-cache hit). The conformance corpus checks that the two languages agree byte for byte on its fixtures, not on these random sources, so the Swift run is what finds a bug only Swift has on them. A run by hand takes `invariant_count` (empty: 2,000 in Kotlin, 500 in Swift; a count given applies to both) and `invariant_offset` (empty: the pinned seeds).
+- **Per change** (inside the core jobs' `./gradlew check` and `swift test` steps, never scoped by family): about 7 to 14 seconds of the Kotlin job, and about 95 CPU-seconds of the Swift job (about 16 seconds on an 18-core Mac, perhaps 30 seconds on the 4-core Linux runner). Streaming every other source with the fast path off is most of the rise from the first version's 50 CPU-seconds. The phone-fit invariants add about 3 seconds in Kotlin and 11 CPU-seconds in Swift (1.5 s on the Mac) for 22 generators of 50 sources at four widths.
+- **Nightly** (`nightly.yml`'s `invariants-kotlin` and `invariants-swift` jobs, both Linux): 2,000 sources a family in Kotlin, about 4 minutes of tests (about 7 with setup), and 500 a family in Swift in the Swift container, about 10 minutes with the build; each night from new seeds (the offset is the run number, so the run is never a build-cache hit). The phone-fit invariants run with them: about 20 to 30 seconds at 2,000 a generator in Kotlin, and 15 seconds of wall time at 500 in Swift on the Mac. The conformance corpus checks that the two languages agree byte for byte on its fixtures, not on these random sources, so the Swift run is what finds a bug only Swift has on them. A run by hand takes `invariant_count` (empty: 2,000 in Kotlin, 500 in Swift; a count given applies to both) and `invariant_offset` (empty: the pinned seeds).
 
 ### Found so far
 

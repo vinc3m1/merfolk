@@ -103,6 +103,13 @@ enum InvariantSources {
         InvariantFamily(name: "c4", seed: 20_261_221, count: 50, generate: c4),
     ]
 
+    /// Generators the phone-fit invariants (PhoneFitInvariantsTests.swift) run beside `families`: shapes and
+    /// grids that a family's own generator leaves out because as authored they draw as Mermaid does,
+    /// overlaps and all, and only a phone's adaptation must keep them apart.
+    static let phoneFitFamilies: [InvariantFamily] = [
+        InvariantFamily(name: "block grids", seed: 20_261_222, count: 50, generate: blockGrid),
+    ]
+
     static func family(_ name: String) -> InvariantFamily { families.first { $0.name == name }! }
 
     static func flowchart(_ g: Gen) -> String {
@@ -623,6 +630,67 @@ enum InvariantSources {
                 sb += "  " + g.pick(ids)
                 if g.chance(3) { sb += " -- \"" + g.word() + "\" -->" } else { sb += " " + g.pick(["-->", "---", "==>", "-.->"]) }
                 sb += " " + g.pick(ids) + "\n"
+            }
+        }
+        return sb
+    }
+
+    /// Block diagrams as grids to reflow for a phone: every shape, spans, spaces, groups in groups, block
+    /// arrows, several blocks on a line, and a class list written with a space (`class a, b foo`), which
+    /// puts a new block in the database for the id after the space, so a drawn block takes another's id.
+    static func blockGrid(_ g: Gen) -> String {
+        let shapes = [
+            "[\"", "\"]", "(\"", "\")", "((\"", "\"))", "{\"", "\"}", "{{\"", "\"}}", "([\"", "\"])", "[[\"", "\"]]",
+            "[(\"", "\")]", "(((\"", "\")))", "[/\"", "\"/]", "[\\\"", "\"\\]", "[/\"", "\"\\]", "[\\\"", "\"/]", ">\"", "\"]",
+        ]
+        var sb = "block-beta\n"
+        sb += "  columns " + (g.chance(5) ? "auto" : "\(1 + g.int(6))") + "\n"
+        var ids: [String] = []
+        var next = 0
+        func items(_ indent: String, _ depth: Int, _ n: Int) {
+            var onLine = false
+            for _ in 0..<n {
+                let k = g.int(10)
+                if k == 0 && depth < 2 {
+                    if onLine { sb += "\n" }
+                    onLine = false
+                    sb += indent + "block:g\(next)"
+                    next += 1
+                    if g.chance(2) { sb += ":\(1 + g.int(4))" }
+                    sb += "\n"
+                    if g.chance(2) { sb += indent + "  columns \(1 + g.int(4))\n" }
+                    items(indent + "  ", depth + 1, 1 + g.int(4))
+                    sb += indent + "end\n"
+                    continue
+                }
+                sb += onLine ? " " : indent
+                if k == 1 {
+                    sb += "space"
+                    if g.chance(2) { sb += ":\(1 + g.int(3))" }
+                } else {
+                    let id = "b\(next)"
+                    next += 1
+                    ids.append(id)
+                    sb += id
+                    if k == 2 {
+                        sb += "<[\"" + g.label() + "\"]>(" + g.pick(["right", "left", "up", "down", "x", "y"]) + ")"
+                    } else if !g.chance(5) {
+                        let s = 2 * g.int(shapes.count / 2)
+                        sb += shapes[s] + g.label() + shapes[s + 1]
+                    }
+                    if g.chance(3) { sb += ":\(1 + g.int(6))" }
+                }
+                onLine = !g.chance(2)
+                if !onLine { sb += "\n" }
+            }
+            if onLine { sb += "\n" }
+        }
+        items("  ", 0, 2 + g.int(9))
+        if ids.count > 1 {
+            for _ in 0..<g.int(3) { sb += "  " + g.pick(ids) + " --> " + g.pick(ids) + "\n" }
+            if g.chance(2) {
+                sb += "  classDef foo fill:#f96\n"
+                sb += "  class " + g.pick(ids) + (g.chance(2) ? ", " : ",") + g.pick(ids) + " foo\n"
             }
         }
         return sb

@@ -321,7 +321,8 @@ struct RowHeightTests {
     }
 
     /// The table recipe's rows are as tall as their diagrams, to within a pixel, on a 2x screen (an
-    /// iPad's) and a 3x one: the window's display scale is overridden, so this runs on any simulator. A
+    /// iPad's) and a 3x one: the display scale is overridden (the window's on iOS 17 and later, a child
+    /// view controller's on iOS 16), so this runs on any simulator. A
     /// plain table's self-sizing row also holds its separator (1 point on iOS 26.2) below the height the
     /// content asks for, and its content view spans the whole row, so a diagram pinned to the bottom
     /// margin grew by that point: the wide sample's view was 178 points tall around its diagram's
@@ -344,10 +345,22 @@ struct RowHeightTests {
         table.dataSource = rows
         let window = UIWindow(frame: table.frame)
         defer { window.isHidden = true }
-        window.traitOverrides.displayScale = displayScale
         let root = UIViewController()
         window.rootViewController = root
-        root.view.addSubview(table)
+        if #available(iOS 17.0, *) {
+            window.traitOverrides.displayScale = displayScale
+            root.view.addSubview(table)
+        } else {
+            // Trait overrides are iOS 17's (Xcode 26.6, CI's, holds the package to its iOS 16 floor):
+            // there, a parent view controller overrides its child's traits instead.
+            let child = UIViewController()
+            root.addChild(child)
+            root.setOverrideTraitCollection(UITraitCollection(displayScale: displayScale), forChild: child)
+            child.view.frame = table.frame
+            root.view.addSubview(child.view)
+            child.didMove(toParent: root)
+            child.view.addSubview(table)
+        }
         window.isHidden = false
         window.layoutIfNeeded()
         table.layoutIfNeeded()

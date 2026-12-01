@@ -592,7 +592,12 @@ only two fingers pan ("Two fingers").
   its own (a tap or a long press), never the second of a double tap (Compose heard nothing of that
   press until 2026-12-01). A
   stretched edge springs back, and the new diagram stays at its initial fit until the next finger
-  down. A stream of the same content that grows keeps the gesture. In the View the gesture is one
+  down. A stream of the same content that grows keeps the gesture. A touch that began with no
+  diagram under it (on a placeholder, an error, or before the view or composable was there, as when
+  Compose's `Mermaid()` gives way to a placeholder or to the other `Mermaid()` call site) does
+  nothing on the diagram that comes, until every finger lifts: its next move, a second finger and
+  its lift are neither a pan, a pinch nor a tap (Compose gave them to the new composable until
+  2026-12-01). In the View the gesture is one
   value (`Gesture` in `MermaidView`: idle, pending inside the touch slop, pan, the parent's, pinch,
   double tap, lost, a tap waiting, and a touch that began with no diagram, the platform's) with one place that ends it; Compose consumes the rest of the touch, as after a
   long press; iOS turns its recognizers off and on again, which cancels what they were recognizing.

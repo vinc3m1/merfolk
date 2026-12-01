@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.compose
 
+import android.view.MotionEvent
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -707,12 +709,19 @@ private class PressState {
  * diagram stays at its initial fit until the next finger down. Without it a diagram ready on the same
  * frame (from the caches) took the rest of the drag. A stream of the same content that grows is the
  * same content: the touch goes on.
+ *
+ * A touch this composable did not see begin is lost from its start: one whose first finger went down
+ * before the diagram composable was there (on a given placeholder, a source in no cache, the other
+ * `Mermaid()` call site, or no `Mermaid()` at all), or elsewhere in the window. Compose hands such a composable a finger already
+ * down as a new one at its next move, and a second finger as a first: without this, that move panned
+ * the new diagram and a lift was a tap on it. So, as on `MermaidView` (where that touch stays the
+ * platform's), nothing of it acts on the diagram until every finger lifts.
  */
 private fun Modifier.loseTouchOnNewContent(holder: MermaidViewportState, press: PressState, zoom: () -> MermaidZoom): Modifier =
     pointerInput(holder) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
-            press.lost = false
+            press.lost = !beganHere(currentEvent)
             val content = holder.content
             val down = zoom()
             do {
@@ -725,6 +734,16 @@ private fun Modifier.loseTouchOnNewContent(holder: MermaidViewportState, press: 
             } while (event.changes.any { it.pressed })
         }
     }
+
+/**
+ * Whether [first], the first event of a touch on this composable, is that touch's first finger down
+ * on the screen (`ACTION_DOWN`), not a finger already down elsewhere or before the composable came.
+ * An event with no platform event behind it is taken as one.
+ */
+private fun beganHere(first: PointerEvent): Boolean {
+    val event = first.motionEvent ?: return true
+    return event.actionMasked == MotionEvent.ACTION_DOWN
+}
 
 /**
  * Taps and, with [onDoubleTap], double taps, as `detectTapGestures` finds them (the same timeouts, the
@@ -835,7 +854,8 @@ private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, pres
             val shown = holder.content
             // A new touch: whatever the last one was is over.
             press.longPressed = false
-            if (!enabled) return@awaitEachGesture
+            // Not on a touch that began without this composable ([loseTouchOnNewContent], which sees it first).
+            if (!enabled || press.lost) return@awaitEachGesture
             // The second press of a double tap is the tap detector's.
             if (doubleTaps && shown == lastUpContent && down.uptimeMillis - lastUp < viewConfiguration.doubleTapTimeoutMillis) return@awaitEachGesture
             val slop = viewConfiguration.touchSlop
@@ -856,7 +876,7 @@ private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, pres
                 }
                 true
             }
-            if (ended != null || holder.content != shown) return@awaitEachGesture
+            if (ended != null || holder.content != shown || press.lost) return@awaitEachGesture
             press.longPressed = true
             onLongPress(down.position)
             // The rest of the touch is the long press's.

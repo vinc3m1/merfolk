@@ -424,18 +424,6 @@ class GestureSequenceTest {
         /** Which call site shows the content: a source's `Mermaid()`, a given state's, or none. */
         var site = 0
 
-        /**
-         * The diagram composable under the finger down now was not there at its down: it went (a
-         * placeholder, an uncached source, no Mermaid(), the other call site) or there was none.
-         * Known bug, excluded (found by this test, 2026-12-01): once a diagram is composed under that
-         * finger again, the new composable takes the finger's next move, or a second finger, as a touch
-         * of its own, so it pans that diagram and a lift there is a tap. The README says the rest of
-         * that gesture does nothing ("New content under a finger") and a touch that began on a
-         * placeholder never taps; on the View the whole touch is lost, or stays the platform's. A still
-         * finger that lifts is fine, so only its moves and a second finger are left out.
-         */
-        var siteGone = false
-
         init {
             // A fresh composition and viewport state for each run.
             visible = false
@@ -531,7 +519,6 @@ class GestureSequenceTest {
             val d = if (detached) null else shown
             presses += Press(at, gen, d, t, first, x, y)
             flingUntil = 0
-            siteGone = d == null
             x0 = x
             y0 = y
             fingers = 1
@@ -583,7 +570,7 @@ class GestureSequenceTest {
         fun apply(step: Step) {
             when (step) {
                 is Down -> if (fingers == 0) down(step.x, step.y)
-                is Move -> if (fingers > 0 && !siteGone) {
+                is Move -> if (fingers > 0) {
                     x0 = (x0 + step.dx).coerceIn(1f, WIDTH - 1f)
                     y0 = (y0 + step.dy).coerceIn(1f, HEIGHT - 1f)
                     if (fingers == 2) {
@@ -607,7 +594,7 @@ class GestureSequenceTest {
                     presses.last().cancelled = true
                     presses.last().upAt = now
                 }
-                is SecondDown -> if (fingers == 1 && !siteGone) {
+                is SecondDown -> if (fingers == 1) {
                     x1 = step.x
                     y1 = step.y
                     fingers = 2
@@ -710,7 +697,7 @@ class GestureSequenceTest {
                     this@GestureSequenceTest.complete = this.complete
                 }
                 is Stream -> {
-                    atSite(1, keepsDiagram = true)
+                    atSite(1)
                     show(Key("c${gen + 1}", null))
                     kind = Kind.STREAM
                     stream = step.k
@@ -731,7 +718,7 @@ class GestureSequenceTest {
                         interrupt()
                         return true
                     }
-                    atSite(2, keepsDiagram = true)
+                    atSite(2)
                     show(Key(null, d))
                     kind = Kind.GIVEN
                     givenState = MermaidState.Ready(d)
@@ -755,7 +742,7 @@ class GestureSequenceTest {
                 }
                 Placeholder -> {
                     if (detached && kind == Kind.NONE && givenState is MermaidState.Placeholder) return false
-                    atSite(2, keepsDiagram = false)
+                    atSite(2)
                     goes()
                     kind = Kind.NONE
                     givenState = MermaidState.Placeholder()
@@ -764,14 +751,14 @@ class GestureSequenceTest {
                 }
                 Hide -> {
                     if (!visible) return false
-                    atSite(0, keepsDiagram = false)
+                    atSite(0)
                     goes()
                     kind = Kind.NONE
                     visible = false
                     shown = null
                 }
                 Uncached -> {
-                    atSite(1, keepsDiagram = false)
+                    atSite(1)
                     hold()
                     show(Key("c${gen + 1}", null))
                     kind = Kind.UNCACHED
@@ -792,9 +779,8 @@ class GestureSequenceTest {
             return true
         }
 
-        /** The content moves to call site [next]; the diagram composable goes unless the same site keeps a diagram. */
-        private fun atSite(next: Int, keepsDiagram: Boolean) {
-            if (next != site || !keepsDiagram || shown == null) siteGone = true
+        /** The content moves to call site [next]. */
+        private fun atSite(next: Int) {
             site = next
         }
 

@@ -528,24 +528,17 @@ class GestureSequenceTest {
         }
 
         /**
-         * Two known bugs, excluded (found by this test, 2026-12-01), each a tap that waits for a second
-         * press it should not: (1) a press that begins within the double-tap timeout after a double
-         * tap's second release, or after a cancelled touch, is skipped by the long-press detector as a
-         * second press, but the tap detector takes it for a first one, so held past the long-press
-         * timeout it is no long press but a tap when it lifts (the README makes it a long press: it is
-         * not the second press of a double tap; the View's GestureDetector does); (2) a touch that had a
-         * second finger can be a tap (still, or even with the first finger dragged past the touch slop
-         * before the second landed), where the README says it is a pinch to its end (the View's
-         * GestureDetector cancels the tap). Either tap can then fire during the next press. Left out: a
-         * finger down that soon after such a touch waits until the double-tap timeout has passed.
+         * Known bug, excluded (found by this test, 2026-12-01): a touch that had a second finger can be
+         * a tap (still, or even with the first finger dragged past the touch slop before the second
+         * landed), where the README says it is a pinch to its end (the View's GestureDetector cancels
+         * the tap). That tap can then fire during the next press. Left out: a finger down that soon
+         * after such a touch waits until the double-tap timeout has passed.
          */
         private fun afterWaitingTap() {
             val last = presses.lastOrNull() ?: return
             if (last.upAt < 0 || now - last.upAt > DOUBLE_TAP_TIMEOUT + 50) return
-            val before = presses.getOrNull(presses.size - 2)
-            val doubleTap = before != null && last.mayTap && before.mayTap && last.gen == before.gen && before.upAt >= 0 && last.downAt - before.upAt <= DOUBLE_TAP_TIMEOUT
             val pinchTap = last.twoFingers && !last.cancelled
-            if (doubleTap || pinchTap || last.cancelled) advance(DOUBLE_TAP_TIMEOUT + 66 - (now - last.upAt))
+            if (pinchTap) advance(DOUBLE_TAP_TIMEOUT + 66 - (now - last.upAt))
         }
 
         private fun up() {

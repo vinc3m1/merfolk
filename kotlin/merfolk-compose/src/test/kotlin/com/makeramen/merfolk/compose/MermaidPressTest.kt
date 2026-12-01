@@ -45,7 +45,8 @@ import java.util.UUID
  * `Mermaid()`'s taps on empty space and long presses (view API design, section 3.1), with real
  * touches on Robolectric: a tap on empty space calls `onBackgroundTap`, not `onTap`, and fires at
  * once with the double tap off; a long press calls `onLongPress` with the element under the finger,
- * and the rest of that touch neither taps, pans nor scrolls the column around it.
+ * and the rest of that touch neither taps, pans nor scrolls the column around it. A press right after
+ * a double tap or a cancelled touch is a first press, which can be a long press.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -272,5 +273,41 @@ class MermaidPressTest {
         }
         compose.waitForIdle()
         assertTrue("scrolled: ${scroll.value}", scroll.value > 100)
+    }
+
+    // What a first press is: the long-press detector and the tap detector agree, as `GestureDetector`'s do.
+
+    /** The long press, and nothing else, for a press at [at] held past the long-press timeout and lifted. */
+    private fun assertHeldIsALongPress(at: Offset) {
+        diagram().performTouchInput { down(at) }
+        compose.mainClock.advanceTimeBy(800)
+        assertEquals("a long press, at the long-press timeout", listOf("long press"), heard.map { it.substringBeforeLast(' ') })
+        diagram().performTouchInput { up() }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals("no tap after it", listOf("long press"), heard.map { it.substringBeforeLast(' ') })
+    }
+
+    @Test
+    fun aPressRightAfterADoubleTapIsAFirstPress() {
+        show(unique(small))
+        val empty = emptySpace()
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput { doubleClick(empty) }
+        compose.mainClock.advanceTimeBy(32)
+        assertTrue("$heard", heard.isEmpty())
+        assertHeldIsALongPress(empty)
+    }
+
+    @Test
+    fun aPressRightAfterACancelledTouchIsAFirstPress() {
+        show(unique(small))
+        val empty = emptySpace()
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput {
+            down(empty)
+            cancel()
+        }
+        compose.mainClock.advanceTimeBy(32)
+        assertHeldIsALongPress(empty)
     }
 }

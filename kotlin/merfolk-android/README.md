@@ -578,7 +578,9 @@ only two fingers pan ("Two fingers").
   nothing consumed for a tap, so `Mermaid()` uses a tap detector of its own).
 - **Long press**, only while something listens (`onLongPress`; on the View also a long-clickable
   view): one finger still inside the touch slop at the platform's long-press timeout, not the second
-  press of a double tap and with no second finger. The View has `GestureDetector` report it and then
+  press of a double tap and with no second finger. A press is the second of a double tap only while a
+  tap waits for it: one right after a double tap, a cancelled touch or a pinch is a first press, and
+  can be a long press (in Compose it was neither until 2026-12-01). The View has `GestureDetector` report it and then
   ends the gesture as for new content (below), holding the parent back; Compose uses a detector of its
   own (`detectTapGestures`' long press ignores the slop and a second finger) that consumes the rest of
   the touch, which cancels the tap, the drags and the list.

@@ -101,7 +101,9 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     /**
      * Puts a [snapshot] back, clamped to the zoom range and the edges: now if the diagram is laid
      * out, else once it is, replacing a [zoomTo] that waits. New content drops it, unless it was asked
-     * while no `Mermaid()` showed this state: then it is for whatever content comes next. Until
+     * while no `Mermaid()` showed this state, or since the composition of the one that shows it
+     * (`source = b` and `restore(saved[b])` in one handler, as `MermaidView.setSource` and then
+     * `restoreViewport`): then it is for whatever content comes next. Until
      * the next gesture or call, a new size puts it back again. With pan only (`MermaidGestures.PAN`) the zoom stays at the initial fit
      * and only the centre is put back; with no gestures (`MermaidGestures.NONE`), or for a snapshot
      * whose scale is not above 0 or whose centre is not finite, nothing happens. No re-layout.
@@ -110,28 +112,26 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         if (!snapshot.isValid) return
         stopZoomAnimation()
         pending = pending.restoring(snapshot)
-        if (animationScope == null) asked = asked.restoring(snapshot)
+        ask(asked.restoring(snapshot))
         val zoom = lastZoom
         if (!laidOut || zoom == null) return
-        if (applyPending(zoom)) {
-            version++
-            refresh()
-        }
+        if (applyPending(zoom)) refresh()
     }
 
     /**
      * Zooms to [scale] (clamped to [minScale]..[maxScale]) about the centre of the view, at once.
      * Before the diagram is laid out, it is applied when it is, after a restore asked before it (about
      * the restored centre, as with the diagram laid out); new content drops it, unless it was asked
-     * while no `Mermaid()` showed this state, as for [restore]. Does nothing unless the gestures are
-     * `MermaidGestures.PAN_AND_ZOOM` (the range is then just the initial fit), or for NaN.
+     * while no `Mermaid()` showed this state or since its composition, as for [restore]. Does nothing
+     * unless the gestures are `MermaidGestures.PAN_AND_ZOOM` (the range is then just the initial fit),
+     * or for NaN.
      */
     public fun zoomTo(scale: Double) {
         if (scale.isNaN()) return
         stopZoomAnimation()
+        ask(asked.zooming(scale))
         if (!laidOut) {
             pending = pending.zooming(scale)
-            if (animationScope == null) asked = asked.zooming(scale)
             return
         }
         if (viewport.zoomTo(scale, width / 2.0, height / 2.0)) changed()
@@ -150,6 +150,7 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
             return
         }
         val job = launchZoomAnimation(scope, scale, width / 2f, height / 2f) ?: return
+        ask(asked.zooming(scale))
         try {
             job.join()
         } finally {
@@ -180,12 +181,27 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     private var pending: Deferred = restoring?.takeIf { it.isValid }?.let { Deferred.NONE.restoring(it) } ?: Deferred.NONE
 
     /**
-     * What the host asked while no `Mermaid()` showed this state (also [restoring]), by [pending]'s
-     * rule: for the next diagram laid out, whatever its content, as the SwiftUI state hands what it
-     * was asked with no view to its next view. New content drops the rest of [pending] (the transform
-     * kept for the content that left, what was asked for it), not this. A layout pass has it.
+     * What the host asked that no composition of a `Mermaid()` showing this state has seen, by
+     * [pending]'s rule: asked while none showed it (also [restoring]), or since the last. It is for
+     * the content that composition shows, whatever it is: the SwiftUI state hands what it was asked
+     * with no view to its next view, and a call made in the same handler as a new source (which the
+     * composable sees only at its next composition) is for that source, as `MermaidView.setSource`
+     * and then `restoreViewport` are. New content drops the rest of [pending] (the transform kept for
+     * the content that left, what was asked for it) and starts from this.
      */
     private var asked: Deferred = pending
+
+    /**
+     * Read in the composition of the `Mermaid()` that shows this state, so each call ([ask]) brings
+     * that composition, which takes what was asked ([onContent]) on the next frame.
+     */
+    internal var asks by mutableIntStateOf(0)
+        private set
+
+    private fun ask(now: Deferred) {
+        asked = now
+        asks++
+    }
 
     /** The gesture settings of the last [sync], for a [restore] once the diagram is laid out. */
     private var lastZoom: MermaidZoom? = null
@@ -208,8 +224,6 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      */
     internal fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
         lastZoom = zoom
-        // Laid out, or waiting in [pending] for this content's layout: new content drops it now.
-        asked = Deferred.NONE
         var moved = viewport.update(diagram, density, width, height, fontSize, zoom)
         // A new fit or narrower gestures went back to the initial fit: the restore is over too.
         if (!viewport.isUserTransformed) restoredTo = null
@@ -231,15 +245,20 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     }
 
     /**
-     * A `Mermaid()` shows [key]'s content: new content ([ContentKey.continues]: for a source a new id,
-     * or with none a source that does not continue the last; for a given diagram another one, unless
-     * both come from one source's stream) resets the transform.
+     * A `Mermaid()` that shows this state was composed, with [key]'s content (null: no diagram yet).
+     * New content ([ContentKey.continues]: for a source a new id, or with none a source that does not
+     * continue the last; for a given diagram another one, unless both come from one source's stream)
+     * resets the transform and starts from what was asked since the last composition; otherwise what
+     * was asked is this content's, applied or waiting in [pending].
      */
-    internal fun onContent(key: ContentKey) {
-        if (!lineage.show(key)) return
+    internal fun onContent(key: ContentKey?) {
+        val waiting = asked
+        asked = Deferred.NONE
+        if (key == null || !lineage.show(key)) return
         reset()
-        // What the host asked with no Mermaid() is for this content.
-        pending = asked
+        pending = waiting
+        // Calls wait for the new content's layout.
+        laidOut = false
     }
 
     /** Back to the initial fit, with nothing waiting. */

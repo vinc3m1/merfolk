@@ -180,7 +180,9 @@ public fun Mermaid(
         val state = rememberMermaidState(source, isComplete, style, target, contentId)
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
-        // New content starts a fresh zoom and pan, as `MermaidView.setSource` does.
+        // New content starts a fresh zoom and pan, as `MermaidView.setSource` does, from what was
+        // asked of the state since the last composition (read here, so a call brings one).
+        viewportState.asks
         SideEffect { viewportState.onContent(ContentKey.Source(source, contentId)) }
         MermaidContent(state, Modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
     }
@@ -217,7 +219,8 @@ public fun Mermaid(
 ) {
     // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
     val diagram = state.diagram
-    SideEffect { if (diagram != null) viewportState.onContent(ContentKey.Given(diagram)) }
+    viewportState.asks
+    SideEffect { viewportState.onContent(diagram?.let { ContentKey.Given(it) }) }
     MermaidContent(state, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
 }
 

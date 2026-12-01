@@ -298,6 +298,79 @@ class MermaidContentTest {
     }
 
     /**
+     * A restore or a zoom asked in the same handler as new content is for that content, as
+     * `MermaidView.setSource` and then `restoreViewport` are: the state hears of the content only at
+     * the next composition, and applied the call to the last content, then reset it. A call that a
+     * layout has had is the last content's, and new content after it starts at the fit.
+     */
+    @Test
+    fun aRestoreOrZoomAskedWithNewContentIsForThatContent() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val context = RuntimeEnvironment.getApplication()
+        val asAuthored = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        val d = MermaidDiagram.renderBlocking(context, unique(wide), options = asAuthored)
+        val e = MermaidDiagram.renderBlocking(context, unique(wide), options = asAuthored)
+        var state by mutableStateOf<MermaidState>(MermaidState.Ready(d))
+        val viewport = MermaidViewportState()
+        compose.setContent { Mermaid(state, Modifier.fillMaxWidth(), viewportState = viewport) }
+        compose.waitForIdle()
+        val snapshot = com.makeramen.merfolk.core.MermaidViewportSnapshot(2.5, 200.0, 20.0)
+        compose.runOnIdle {
+            state = MermaidState.Ready(e)
+            viewport.restore(snapshot)
+        }
+        compose.waitForIdle()
+        assertEquals(2.5, viewport.scale, 1e-9)
+        assertEquals(snapshot.centerX, viewport.snapshot!!.centerX, 0.5)
+        assertEquals(snapshot.centerY, viewport.snapshot!!.centerY, 0.5)
+        compose.runOnIdle {
+            state = MermaidState.Ready(d)
+            viewport.zoomTo(1.5)
+        }
+        compose.waitForIdle()
+        assertEquals(1.5, viewport.scale, 1e-9)
+        assertTrue(viewport.isTransformed)
+        // Asked on its own, then laid out: the next content is new and starts at the fit.
+        compose.runOnIdle { viewport.zoomTo(2.0) }
+        compose.waitForIdle()
+        compose.runOnIdle { state = MermaidState.Ready(e) }
+        compose.waitForIdle()
+        assertFalse(viewport.isTransformed)
+        // A zoom that changes nothing is had by a layout all the same.
+        compose.runOnIdle { viewport.zoomTo(viewport.scale) }
+        compose.waitForIdle()
+        compose.runOnIdle { state = MermaidState.Ready(d) }
+        compose.waitForIdle()
+        assertFalse(viewport.isTransformed)
+    }
+
+    /** The same from a source: new content shown from a placeholder, then rendered. */
+    @Test
+    fun aRestoreAskedWithANewSourceIsForThatSource() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val asAuthored = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), unique(wide), options = asAuthored)
+        var source by mutableStateOf(unique(wide))
+        val states = ArrayList<MermaidState>()
+        val viewport = MermaidViewportState()
+        compose.setContent { Mermaid(source, Modifier.fillMaxWidth(), options = asAuthored, viewportState = viewport, onStateChange = { states.add(it) }) }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        compose.waitForIdle()
+        val shown = (states.last() as MermaidState.Ready).diagram
+        val snapshot = com.makeramen.merfolk.core.MermaidViewportSnapshot(2.5, 200.0, 20.0)
+        compose.runOnIdle {
+            source = unique(wide)
+            viewport.restore(snapshot)
+        }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { (states.last() as? MermaidState.Ready)?.diagram.let { it != null && it !== shown } }
+        compose.waitForIdle()
+        assertEquals(2.5, viewport.scale, 1e-9)
+        assertEquals(snapshot.centerX, viewport.snapshot!!.centerX, 0.5)
+    }
+
+    /**
      * A good diagram that turns into an error, the same diagram kept behind it: the diagram stays
      * composed, so a zoom animation in flight runs to its end (it stopped where it was, with the
      * content disposed and composed again).

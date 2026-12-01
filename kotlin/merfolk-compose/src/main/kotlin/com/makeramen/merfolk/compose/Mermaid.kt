@@ -244,12 +244,10 @@ private fun MermaidContent(
     // diagram that turns into an error stays composed, so a drag, a zoom animation and TalkBack's
     // focus go on.
     val diagram = state.diagram
-    if (diagram != null) {
-        MermaidDiagramContent(diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
-    } else when (state) {
-        is MermaidState.Ready -> {} // always has a diagram
-        is MermaidState.Failed -> Box(modifier) { error(state.failure) }
-        is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
+    when {
+        diagram != null -> MermaidDiagramContent(diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
+        state is MermaidState.Failed -> Box(modifier) { error(state.failure) }
+        state is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
             val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
             // A very tall guess is cut to what Constraints can hold.
             val most = MAX_CONSTRAINT_PX / LocalDensity.current.density

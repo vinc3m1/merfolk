@@ -394,7 +394,25 @@ internal object Regressions {
         "packet-resplit-long-label" to packet(4_096 * 100, "x".repeat(2_000)),
         "packet-resplit-newline-label-oom" to packet(4_096 * 6, "x\n".repeat(1_000)),
         "sequence-participant-lookup" to sequenceLookup(),
+        // The parsers' statements whose items expand (AdversarialInputTest has the same strings): the
+        // audit's where they are the same, else smaller, named with their size, where Mermaid's model is
+        // ids × items itself.
+        "class-classdef-scan-300" to "classDiagram\n" + (0 until 300).joinToString("") { "class c$it\n" } + "cssClass \"" +
+            (0 until 300).joinToString(",") { "c$it" } + "\" " + "x".repeat(4_000) + "\nclassDef " + list("y", 2_000) + " fill:#f00\n",
+        "class-cssclass-concat-1000" to "classDiagram\nclass a\ncssClass \"" + list("a", 1_000) + "\" " + "x".repeat(1_000) + "\n",
+        "er-class-ids-x-names-300" to "erDiagram\na\nclass " + list("a", 300) + " " + list("x", 300) + "\n",
+        "flowchart-classdef-repeated-ids-300" to "flowchart TD\nclassDef " + list("a", 300) + " " + list("x:1", 300) + "\nA:::a\n",
+        "flowchart-click-repeated-ids-long-link" to "flowchart TD\nA\nclick " + list("A", 12_000) + " href \"https://a.example/" + "%2541".repeat(5_000) + "\"\n",
+        "quadrant-classdef-indexof-2000" to "quadrantChart\n" + (0 until 2_000).joinToString("") { "classDef c$it radius:1\n" },
+        "requirement-class-scan-400" to "requirementDiagram\nelement a {\n}\nclass " + list("a", 400) + " " + list("x", 400) + "\nclassDef " + list("y", 200) + " fill:#f00\n",
+        "state-class-join-3000" to "stateDiagram-v2\nclass " + list("a", 3_000) + " " + "c".repeat(500) + "\n" + "a\n".repeat(3_000),
+        "state-descriptions-copy-6000" to "stateDiagram-v2\n" + "a:x\n".repeat(6_000),
+        "state-lexer-state-rescan" to "stateDiagram-v2\n" + "state a ".repeat(6_200) + "\n",
+        "state-style-ids-x-styles" to "stateDiagram-v2\nstyle a" + ",".repeat(24_900) + " x" + ",".repeat(24_900) + "x\n",
     )
+
+    /** [n] copies of [item] joined with commas. */
+    private fun list(item: String, n: Int): String = (0 until n).joinToString(",") { item }
 
     /** 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...). */
     fun themeList(): String = "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n"

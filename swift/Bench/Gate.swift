@@ -362,8 +362,41 @@ enum Regressions {
             ("packet-resplit-long-label", packet(4_096 * 100, String(repeating: "x", count: 2_000))),
             ("packet-resplit-newline-label-oom", packet(4_096 * 6, String(repeating: "x\n", count: 1_000))),
             ("sequence-participant-lookup", sequenceLookup()),
+            // The parsers' statements whose items expand (AdversarialInputTests has the same strings): the
+            // audit's where they are the same, else smaller, named with their size, where Mermaid's model is
+            // ids × items itself.
+            (
+                "class-classdef-scan-300",
+                "classDiagram\n" + (0..<300).map { "class c\($0)\n" }.joined() + "cssClass \"" + (0..<300).map { "c\($0)" }.joined(separator: ",")
+                    + "\" " + String(repeating: "x", count: 4_000) + "\nclassDef " + list("y", 2_000) + " fill:#f00\n"
+            ),
+            ("class-cssclass-concat-1000", "classDiagram\nclass a\ncssClass \"" + list("a", 1_000) + "\" " + String(repeating: "x", count: 1_000) + "\n"),
+            ("er-class-ids-x-names-300", "erDiagram\na\nclass " + list("a", 300) + " " + list("x", 300) + "\n"),
+            ("flowchart-classdef-repeated-ids-300", "flowchart TD\nclassDef " + list("a", 300) + " " + list("x:1", 300) + "\nA:::a\n"),
+            (
+                "flowchart-click-repeated-ids-long-link",
+                "flowchart TD\nA\nclick " + list("A", 12_000) + " href \"https://a.example/" + String(repeating: "%2541", count: 5_000) + "\"\n"
+            ),
+            ("quadrant-classdef-indexof-2000", "quadrantChart\n" + (0..<2_000).map { "classDef c\($0) radius:1\n" }.joined()),
+            (
+                "requirement-class-scan-400",
+                "requirementDiagram\nelement a {\n}\nclass " + list("a", 400) + " " + list("x", 400) + "\nclassDef " + list("y", 200) + " fill:#f00\n"
+            ),
+            (
+                "state-class-join-3000",
+                "stateDiagram-v2\nclass " + list("a", 3_000) + " " + String(repeating: "c", count: 500) + "\n" + String(repeating: "a\n", count: 3_000)
+            ),
+            ("state-descriptions-copy-6000", "stateDiagram-v2\n" + String(repeating: "a:x\n", count: 6_000)),
+            ("state-lexer-state-rescan", "stateDiagram-v2\n" + String(repeating: "state a ", count: 6_200) + "\n"),
+            (
+                "state-style-ids-x-styles",
+                "stateDiagram-v2\nstyle a" + String(repeating: ",", count: 24_900) + " x" + String(repeating: ",", count: 24_900) + "x\n"
+            ),
         ]
     }
+
+    /// `n` copies of `item` joined with commas.
+    private static func list(_ item: String, _ n: Int) -> String { [String](repeating: item, count: n).joined(separator: ",") }
 
     /// 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...).
     static func themeList() -> String {

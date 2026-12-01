@@ -132,6 +132,8 @@ public class MermaidView @JvmOverloads constructor(
             val replan = field.minTextSize != value.minTextSize && options.adaptation == MermaidAdaptation.ADAPTIVE
             // Back at the initial fit, or other gestures: a finger down does nothing more.
             val reset = field.fit != value.fit || field.gestures != value.gestures || field.pan != value.pan || field.doubleTap != value.doubleTap
+            // A new fit or narrower gestures go back to the initial fit: nothing asked is applied again.
+            if (value.returnsToFitFrom(field)) replayed = Deferred.NONE
             field = value
             if (replan) submit()
             stopMotion()
@@ -292,9 +294,12 @@ public class MermaidView @JvmOverloads constructor(
      * replaces whatever waits (it sets the scale and the centre both); a zoom replaces a waiting
      * zoom, and a waiting restore takes its scale and keeps its centre. A restore is then put back
      * as any restore is, from saved state only if it is the same content; [resetZoom] and new
-     * content drop both.
+     * content drop both. The view then applies what was asked again at each new size until the next
+     * gesture, by the same rule ([replayed]): a restore at its centre, a zoom alone from the initial fit.
      */
     private class Deferred(val restore: SavedZoom?, val zoom: Double?) {
+        val isEmpty: Boolean get() = restore == null && zoom == null
+
         fun restoring(saved: SavedZoom) = Deferred(saved, null)
 
         fun zooming(scale: Double) = Deferred(restore, scale)
@@ -317,11 +322,15 @@ public class MermaidView @JvmOverloads constructor(
     private var pending: Deferred = Deferred.NONE
 
     /**
-     * The snapshot last put back and where it left the transform, until the next move (a gesture, a
-     * call): until then a new size or diagram puts it back again, as the initial fit is put back
-     * before the first gesture.
+     * What the calls since the initial fit asked (a restore, and a zoom from code after it, by the
+     * rule of [Deferred]), until the next gesture: until then every new size or diagram applies it
+     * again, as the initial fit is placed again before the first gesture. The view can still change
+     * size after a call, as a list row does when its height follows the diagram it showed at the
+     * placeholder's height, and the call then ends where it would have, asked at the final size: a
+     * restore at its centre, a zoom alone from the initial fit there, about the centre of the view.
+     * iOS's `DiagramViewport.replayed`.
      */
-    private var restoredTo: Restored? = null
+    private var replayed: Deferred = Deferred.NONE
 
     /** The content width in dp from the last measure (infinite when unbounded); NaN before the first. */
     private var availableWidthDp = Double.NaN
@@ -522,7 +531,10 @@ public class MermaidView @JvmOverloads constructor(
      * [MermaidViewport.maxScale]) about the centre of the view, [animated] over 250 ms or at once.
      * Before a diagram is on screen it is applied, without animation, once one is, after a restore
      * asked before it (about the restored centre); a new source that does not continue the last
-     * drops it. Nothing happens unless the gestures are
+     * drops it. Until the next gesture, a new size applies it again (from the initial fit there, or
+     * on a restore asked before it), so a zoom asked while the view is still being sized (a list row
+     * at the placeholder's height, a diagram just given to [setDiagram]) ends where it would asked at
+     * the final size. Nothing happens unless the gestures are
      * [com.makeramen.merfolk.core.MermaidGestures.PAN_AND_ZOOM], or for NaN. A view transform: nothing
      * is laid out again.
      */
@@ -537,12 +549,15 @@ public class MermaidView @JvmOverloads constructor(
         // Laid out: a waiting restore was put back (or dropped) above, and this zoom goes on it.
         pending = Deferred.NONE
         if (!zoom.zooms) return
+        // From the initial fit, or on what is applied again, it is applied again at each new size too.
+        val replay = if (!v.isUserTransformed || !replayed.isEmpty) replayed.zooming(scale) else Deferred.NONE
         if (animated) {
-            animateZoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)
+            if (animateZoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)) replayed = replay
             return
         }
         stopMotion()
         if (v.zoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)) {
+            replayed = replay
             invalidate()
             touchHelper.invalidateRoot()
             settle()
@@ -556,6 +571,7 @@ public class MermaidView @JvmOverloads constructor(
     @JvmOverloads
     public fun resetZoom(animated: Boolean = false) {
         pending = Deferred.NONE
+        replayed = Deferred.NONE
         stopMotion()
         val v = syncViewport()
         if (animated && v != null && v.isUserTransformed && contentWidth() > 0 && contentHeight() > 0) {
@@ -566,7 +582,7 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     private fun finishReset() {
-        restoredTo = null
+        replayed = Deferred.NONE
         transform.reset()
         invalidate()
         touchHelper.invalidateRoot()
@@ -604,15 +620,10 @@ public class MermaidView @JvmOverloads constructor(
     /** Brings the viewport up to date with the diagram, the content box and the options. */
     private fun syncViewport(): DiagramViewport? {
         val d = diagram ?: return null
-        // Moved since the restore (a gesture, a call): from here the zoom and pan are the user's.
-        if (restoredTo?.isAt(transform) == false) restoredTo = null
         val moved = transform.update(d, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom)
-        // A new fit, or narrower gestures, went back to the initial fit: the restore is over too.
-        if (!transform.isUserTransformed) restoredTo = null
         val sized = contentWidth() > 0 && contentHeight() > 0
         val p = pending
         val r = p.restore
-        val again = restoredTo
         if (r != null && sized) {
             // Only for the content it was saved with, however late the host set the source, and
             // only where a touch can move the diagram (the zoom is clamped to what the gestures allow).
@@ -620,14 +631,40 @@ public class MermaidView @JvmOverloads constructor(
             // saved zoom is dropped, and a zoom asked after it waits on (diagramPlaced applies it).
             if (r.isFor(source, contentId)) {
                 pending = Deferred.NONE
-                if (zoom.pans) place(p.scaled(r.snapshot))
+                if (zoom.pans) {
+                    place(p.scaled(r.snapshot))
+                    // One that lands on the initial fit leaves the view untransformed, with nothing to keep.
+                    replayed = if (transform.isUserTransformed) p else Deferred.NONE
+                }
             } else {
                 pending = Deferred(null, p.zoom)
             }
-        } else if (moved && again != null && sized && zoom.pans) {
-            place(again.snapshot)
+        } else if (moved && sized && zoom.pans && !replayed.isEmpty) {
+            replay()
         }
         return transform
+    }
+
+    /**
+     * Applies [replayed] again at the current size: a restore at its centre (at the scale of a zoom
+     * asked after it), or a zoom alone from the initial fit, about the centre of the view. A zoom from
+     * code still animating ends there at once.
+     */
+    private fun replay() {
+        stopMotion()
+        val snapshot = replayed.snapshot
+        if (snapshot != null) {
+            place(snapshot)
+            return
+        }
+        val scale = replayed.zoom ?: return
+        transform.reset()
+        transform.zoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)
+    }
+
+    /** A gesture moved the diagram: from now on its zoom and pan are the reader's, kept at a new size, clamped. */
+    private fun userMoved() {
+        replayed = Deferred.NONE
     }
 
     /** [snapshot]'s zoom, clamped, with its diagram point at the centre of the view, clamped. */
@@ -635,8 +672,6 @@ public class MermaidView @JvmOverloads constructor(
         transform.zoomTo(snapshot.scale, 0.0, 0.0)
         val s = transform.scale
         transform.panTo(contentWidth() / 2.0 - snapshot.centerX * s, contentHeight() / 2.0 - snapshot.centerY * s)
-        // One that lands on the initial fit leaves the view untransformed, with nothing to keep.
-        restoredTo = if (transform.isUserTransformed) Restored(snapshot, transform) else null
     }
 
     /**
@@ -659,7 +694,8 @@ public class MermaidView @JvmOverloads constructor(
     /**
      * Puts a [viewportSnapshot] back, clamped to this view's zoom range and edges: now if a diagram is
      * on screen, else once one is (new content drops it, but a fresh view's first content does not).
-     * Until the next gesture or call, a new size puts it back again. With pan only
+     * Until the next gesture or reset, a new size puts it back again (at the scale of a [zoomTo] asked
+     * after it, about its centre). With pan only
      * ([com.makeramen.merfolk.core.MermaidGestures.PAN]) the zoom stays at the initial fit and only
      * the centre is put back; with no gestures ([com.makeramen.merfolk.core.MermaidGestures.NONE]),
      * or for a snapshot whose scale is not above 0 or whose centre is not finite, nothing happens. A
@@ -1237,6 +1273,7 @@ public class MermaidView @JvmOverloads constructor(
             // pinch takes a finger back.
             val pinchedBefore = (g is Gesture.Pan && g.mode == PanMode.AFTER_PINCH) || (g is Gesture.DoubleTap && g.afterPinch)
             if (!pinchedBefore) stopMotion()
+            userMoved()
             Gesture.Pinch(g.pointer, inDoubleTap = g is Gesture.DoubleTap).also { gesture = it }
         }
         trackPinch(pinch, event, -1)
@@ -1351,10 +1388,12 @@ public class MermaidView @JvmOverloads constructor(
                 DiagramViewport.Drag.HORIZONTAL -> {
                     // Ours from here: the list must not take it.
                     parent?.requestDisallowInterceptTouchEvent(true)
+                    userMoved()
                     gesture = Gesture.Pan(g.pointerId, x, y, PanMode.SIDEWAYS)
                 }
                 DiagramViewport.Drag.VERTICAL -> {
                     parent?.requestDisallowInterceptTouchEvent(true)
+                    userMoved()
                     gesture = Gesture.Pan(g.pointerId, x, y, PanMode.VERTICAL)
                 }
                 DiagramViewport.Drag.PARENT -> {
@@ -1530,11 +1569,13 @@ public class MermaidView @JvmOverloads constructor(
         return true
     }
 
-    /** One accessibility zoom step about the centre of the view. */
+    /** One accessibility zoom step about the centre of the view: a gesture, as VoiceOver's zoom is on iOS. */
     private fun zoomStep(factor: Double): Boolean {
         val v = syncViewport() ?: return false
         if (!zoom.zooms) return false
-        return animateZoomTo(v.zoom * factor, contentWidth() / 2.0, contentHeight() / 2.0)
+        val zoomed = animateZoomTo(v.zoom * factor, contentWidth() / 2.0, contentHeight() / 2.0)
+        if (zoomed) userMoved()
+        return zoomed
     }
 
     /**
@@ -1617,6 +1658,7 @@ public class MermaidView @JvmOverloads constructor(
         stopMotion()
         val used = v.panBy(dx, dy)
         if (used[0] == 0.0 && used[1] == 0.0) return false
+        userMoved()
         invalidate()
         touchHelper.invalidateRoot()
         sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED)
@@ -1658,6 +1700,7 @@ public class MermaidView @JvmOverloads constructor(
             val g = gesture
             if (e.actionMasked == MotionEvent.ACTION_UP && g is Gesture.DoubleTap && !g.scaled && zoom.doubleTapZooms) {
                 val v = syncViewport() ?: return true
+                userMoved()
                 animateZoomTo(v.doubleTapZoom(), (e.x - paddingLeft).toDouble(), (e.y - paddingTop).toDouble())
             }
             return true
@@ -1666,6 +1709,7 @@ public class MermaidView @JvmOverloads constructor(
         override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
             if (!zoom.zooms || diagram == null) return false
             stopMotion()
+            userMoved()
             parent?.requestDisallowInterceptTouchEvent(true)
             // A quick scale; with two fingers the pinch zooms by itself (pinchMove).
             val g = gesture
@@ -1791,6 +1835,7 @@ public class MermaidView @JvmOverloads constructor(
         val v = syncViewport() ?: return
         val b = element.bounds
         if (v.reveal(b.left, b.top, b.width, b.height)) {
+            userMoved()
             invalidate()
             touchHelper.invalidateVirtualView(id)
         }
@@ -1983,14 +2028,4 @@ internal class SavedZoom(val snapshot: MermaidViewportSnapshot, val fingerprint:
             return h
         }
     }
-}
-
-/** A snapshot put back, and where it left the transform. */
-private class Restored(val snapshot: MermaidViewportSnapshot, transform: DiagramViewport) {
-    private val zoom = transform.zoom
-    private val panX = transform.panX
-    private val panY = transform.panY
-
-    /** True while [transform] is where this left it: no gesture or call has moved it since. */
-    fun isAt(transform: DiagramViewport): Boolean = transform.zoom == zoom && transform.panX == panX && transform.panY == panY
 }

@@ -469,7 +469,14 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and
   zoom range, so a rotated screen shows the same part of the diagram. Until the next gesture or
   call, every change of size or diagram puts the restored transform back (as the initial fit is put
-  back before the first gesture): the view can still change size after the first layout. A restore
+  back before the first gesture): the view can still change size after the first layout. On
+  `MermaidView`, `MermaidUIView` and SwiftUI's view a zoom from code is applied again the same way,
+  and only a gesture or a reset ends either (a TalkBack or VoiceOver zoom, scroll or focus move is a
+  gesture): a restore at its centre, at the scale of a zoom asked after it, and a zoom alone from
+  the initial fit at the new size, about the centre of the view. So a zoom asked while a list row
+  still shows its diagram at the placeholder's height, or right after `setDiagram` on a view sized
+  for another diagram, ends where the same zoom asked at the row's own height does (decided
+  2026-12-01: until then the zoom kept the first size's zoom and pan, clamped, off-centre). A restore
   that lands on the initial fit leaves the view untransformed. With `PAN` the restored scale is
   clamped to the base zoom and the centre is put back; with `NONE`, where no touch moves the
   diagram, a restore is dropped. A zoom waiting for the first layout is saved (and read back from

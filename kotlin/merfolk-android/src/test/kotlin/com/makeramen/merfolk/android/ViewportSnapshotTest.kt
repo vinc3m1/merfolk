@@ -2,6 +2,9 @@ package com.makeramen.merfolk.android
 
 import android.app.Activity
 import android.os.Looper
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import com.makeramen.merfolk.core.MermaidAdaptation
@@ -25,6 +28,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.util.UUID
+import kotlin.math.ceil
 
 /**
  * MermaidView's viewport snapshot on Robolectric: one taken from a view and put back on another (as a
@@ -45,13 +49,43 @@ class ViewportSnapshotTest {
         activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     }
 
-    /** A view in the activity, as wide as it and as tall as its diagram, laid out as authored. */
-    private fun view(): MermaidView {
+    /** A view in the activity, [width] px wide (as wide as it by default) and as tall as its diagram, laid out as authored. */
+    private fun view(width: Int = ViewGroup.LayoutParams.MATCH_PARENT): MermaidView {
         val view = MermaidView(activity)
         view.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
-        activity.setContentView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        activity.setContentView(view, ViewGroup.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT))
         looper.idle()
         return view
+    }
+
+    /** [view] made [width] px wide (still as tall as its diagram), and laid out again. */
+    private fun resize(view: MermaidView, width: Int) {
+        view.layoutParams = view.layoutParams.also { it.width = width }
+        looper.idle()
+    }
+
+    private var downTime = 0L
+
+    private fun send(view: MermaidView, action: Int, x: Float, y: Float) {
+        val now = SystemClock.uptimeMillis()
+        if (action == MotionEvent.ACTION_DOWN) downTime = now
+        val e = MotionEvent.obtain(downTime, now, action, x, y, 0)
+        e.source = InputDevice.SOURCE_TOUCHSCREEN
+        view.dispatchTouchEvent(e)
+        e.recycle()
+        looper.idleFor(Duration.ofMillis(16))
+    }
+
+    /** One finger dragged [dx] px sideways across the middle of [view], past the touch slop. */
+    private fun drag(view: MermaidView, dx: Float) {
+        val x = view.width / 2f
+        val y = view.height / 2f
+        send(view, MotionEvent.ACTION_DOWN, x, y)
+        for (i in 1..4) send(view, MotionEvent.ACTION_MOVE, x + dx * i / 4, y)
+        // Held still before lifting, so that no fling carries the diagram on; and any that does ends.
+        repeat(8) { send(view, MotionEvent.ACTION_MOVE, x + dx, y) }
+        send(view, MotionEvent.ACTION_UP, x + dx, y)
+        looper.idleFor(Duration.ofSeconds(2))
     }
 
     private fun idleUntil(what: String, condition: () -> Boolean) {
@@ -352,6 +386,144 @@ class ViewportSnapshotTest {
         again.setDiagram(d)
         ready(again)
         assertEquals(2.5, again.scale, 1e-9)
+    }
+
+    /**
+     * A zoom or a restore asked while the view is still being sized ends where the same calls asked at
+     * the final size end: until the first gesture each new size applies it again, a restore at its
+     * centre and a zoom alone from the initial fit there, about the centre of the view. Asked before
+     * the diagram (which then comes at the placeholder's height), right after [MermaidView.setDiagram]
+     * on a view sized for another diagram, and on screen before the view grows to show the whole
+     * diagram at rest. The view used to keep the zoom and pan of the size it was asked at, clamped: a
+     * zoom to 2 asked before the diagram ended centred on y 23.5 of it, one right after setDiagram on
+     * 11.25, against 28.5 asked at the final size. The same test runs on iOS (ViewportStateTests), and
+     * on a device in the demo's MermaidViewZoomTest.
+     */
+    @Test
+    fun aZoomOrRestoreAskedBeforeTheFinalSizeIsAppliedAtIt() {
+        val source = unique(wide)
+        val probe = view()
+        probe.setSource(source)
+        val d = ready(probe)
+        // The diagram's centre, which no edge clamps at either scale at the final sizes.
+        val snapshot = MermaidViewportSnapshot(1.5, d.width / 2.0, d.height / 2.0)
+        val cases = listOf<Pair<String, (MermaidView) -> Unit>>(
+            "a zoom" to { it.zoomTo(2.0) },
+            "a restore" to { it.restoreViewport(snapshot) },
+            "a restore, then a zoom" to {
+                it.restoreViewport(snapshot)
+                it.zoomTo(2.0)
+            },
+        )
+        val density = activity.resources.displayMetrics.density
+        // As wide as the activity, where the readable fit shows the diagram's left part; and wide
+        // enough to show the whole diagram at rest.
+        val widths = listOf(ViewGroup.LayoutParams.MATCH_PARENT, ceil((d.width + 40) * density).toInt())
+        for (width in widths) {
+            for ((name, calls) in cases) {
+                // The same calls at the final size.
+                val reference = view(width)
+                reference.setSource(source)
+                ready(reference)
+                calls(reference)
+                looper.idle()
+                val expected = centre(reference)
+                val scale = reference.scale
+
+                fun check(what: String, view: MermaidView) {
+                    val got = centre(view)
+                    val label = "$name $what, ${if (width < 0) "as wide as the screen" else "$width px wide"}"
+                    assertEquals("$label: scale", scale, view.scale, 1e-9)
+                    assertEquals("$label: centre x", expected[0], got[0], 0.5)
+                    assertEquals("$label: centre y", expected[1], got[1], 0.5)
+                    assertTrue(label, view.isTransformed)
+                }
+
+                // Before the diagram: it comes at the placeholder's height, then the view takes its own.
+                // (The same diagram, not in the caches: rendered.)
+                val early = view()
+                calls(early)
+                early.setSource(unique(wide))
+                ready(early)
+                resize(early, width)
+                check("before the diagram", early)
+
+                // Right after setDiagram, on a view still sized for another diagram.
+                val given = view()
+                given.setSource(unique(small))
+                ready(given)
+                given.setDiagram(d)
+                calls(given)
+                looper.idle()
+                resize(given, width)
+                check("right after setDiagram", given)
+
+                // On screen, before the view grows.
+                if (width > 0) {
+                    val late = view()
+                    late.setSource(source)
+                    ready(late)
+                    calls(late)
+                    resize(late, width)
+                    check("before the view grows", late)
+                }
+            }
+        }
+    }
+
+    /**
+     * The first gesture ends it: after a zoom from code, a drag or an accessibility zoom (a gesture,
+     * as VoiceOver's is on iOS) leaves a zoom and pan that a new size keeps, clamped, and so does a zoom
+     * from code asked after the drag. A reset from code goes back to the initial fit, which each new
+     * size places again.
+     */
+    @Test
+    fun aGestureEndsTheReapplying() {
+        val source = unique(wide)
+        val view = view()
+        view.setSource(source)
+        val d = ready(view)
+        val narrower = view.width - 200
+
+        // A zoom from code, then a drag: the new size keeps where the drag left it.
+        view.zoomTo(2.0)
+        drag(view, -200f)
+        val dragged = view.diagramFit()!!.offsetX
+        resize(view, narrower)
+        assertEquals(2.0, view.scale, 1e-9)
+        assertEquals("kept, not applied again", dragged, view.diagramFit()!!.offsetX, 0.5f)
+        // A zoom from code after the drag is the reader's too.
+        view.zoomTo(3.0)
+        val zoomed = view.diagramFit()!!.offsetX
+        resize(view, narrower - 100)
+        assertEquals(3.0, view.scale, 1e-9)
+        assertEquals("kept, not applied again", zoomed, view.diagramFit()!!.offsetX, 0.5f)
+
+        // A reset from code: the initial fit at each new size, as a fresh view places it there.
+        val wider = ceil((d.width + 40) * activity.resources.displayMetrics.density).toInt()
+        view.resetZoom()
+        resize(view, wider)
+        assertFalse(view.isTransformed)
+        val reset = view.diagramFit()!!
+        val fresh = view(wider)
+        fresh.setSource(source)
+        ready(fresh)
+        assertEquals(fresh.diagramFit()!!.zoom, reset.zoom, 1e-6f)
+        assertEquals(fresh.diagramFit()!!.offsetX, reset.offsetX, 0.5f)
+        assertEquals(fresh.diagramFit()!!.offsetY, reset.offsetY, 0.5f)
+
+        // A zoom from code, then an accessibility zoom: a new size keeps the latter.
+        val a11y = view()
+        a11y.setSource(source)
+        ready(a11y)
+        a11y.zoomTo(2.0)
+        val zoomIn = a11y.createAccessibilityNodeInfo().actionList.first { it.label == "Zoom in" }
+        assertTrue(a11y.performAccessibilityAction(zoomIn.id, null))
+        idleUntil("zoomed by the action") { kotlin.math.abs(a11y.scale - 3.0) < 1e-6 }
+        val stepped = a11y.diagramFit()!!.offsetX
+        resize(a11y, a11y.width - 200)
+        assertEquals(3.0, a11y.scale, 1e-9)
+        assertEquals("kept, not applied again", stepped, a11y.diagramFit()!!.offsetX, 0.5f)
     }
 
     /** A reused row whose new content rests where the last one did still reports where it rests. */

@@ -292,6 +292,139 @@ class MermaidViewZoomTest {
         assertEquals(before, counters(v))
     }
 
+    /**
+     * A zoom asked while the view is still being sized ends where the same zoom asked at the final
+     * size ends, about the centre of the view: asked before a rendered diagram (which comes at the
+     * placeholder's height), right after setDiagram on a view sized for another diagram, and on
+     * screen before the view grows to show the whole diagram at rest; a restore and then a zoom
+     * before the diagram ends at the restored centre. Until the first gesture: after a drag a new size
+     * keeps the reader's zoom and pan. The view used to keep the zoom and pan of the size it was asked
+     * at: right after setDiagram the zoom ended centred on y 51.7 of the demo's diagram, against 131.5
+     * asked at the final size. (Here a zoom asked before the diagram happens to be applied after the
+     * layout pass for its height; Robolectric's ViewportSnapshotTest has it applied before.)
+     */
+    @Test
+    fun aZoomAskedBeforeTheFinalSizeEndsWhereItWouldThere() {
+        launchWide()
+        var content: FrameLayout? = null
+        scenario!!.onActivity { content = it.findViewById(android.R.id.content) }
+        val lr = Samples.all.first { it.id == "lr" }.source
+        // Not in the caches, so it renders.
+        fun unique() = lr + "\n%% " + java.util.UUID.randomUUID()
+        val wrap = FrameLayout.LayoutParams.WRAP_CONTENT
+
+        /** A view of its own over the demo, [width] px wide (as wide as the window by default), as tall as its diagram. */
+        fun add(width: Int = FrameLayout.LayoutParams.MATCH_PARENT, before: (MermaidView) -> Unit = {}): MermaidView = onMain {
+            val v = MermaidView(content!!.context)
+            v.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+            v.setBackgroundColor(android.graphics.Color.WHITE)
+            before(v)
+            content!!.addView(v, FrameLayout.LayoutParams(width, wrap))
+            v
+        }
+
+        fun settled(v: MermaidView) {
+            waitFor("ready and laid out") { v.state is MermaidState.Ready && v.isLaidOut && !v.isLayoutRequested && v.diagramFit() != null }
+            instrumentation.waitForIdleSync()
+        }
+
+        fun resize(v: MermaidView, width: Int) {
+            onMain { v.layoutParams = v.layoutParams.also { it.width = width } }
+            waitFor("resized") { v.width == width && !v.isLayoutRequested }
+            instrumentation.waitForIdleSync()
+        }
+
+        /** The diagram point at the centre of the view, and the scale. */
+        fun centre(v: MermaidView): DoubleArray = onMain {
+            val fit = v.diagramFit()!!
+            val w = v.width - v.paddingLeft - v.paddingRight
+            val h = v.height - v.paddingTop - v.paddingBottom
+            doubleArrayOf(fit.toDiagramX(w / 2f), fit.toDiagramY(h / 2f), v.scale)
+        }
+
+        fun remove(v: MermaidView) = onMain { content!!.removeView(v) }
+
+        /** The same calls at the final size. */
+        fun reference(width: Int, calls: (MermaidView) -> Unit): DoubleArray {
+            val v = add(width) { it.setSource(unique()) }
+            settled(v)
+            onMain { calls(v) }
+            instrumentation.waitForIdleSync()
+            return centre(v).also { remove(v) }
+        }
+
+        fun check(what: String, expected: DoubleArray, v: MermaidView) {
+            val got = centre(v)
+            assertEquals("$what: scale", expected[2], got[2], 1e-9)
+            assertEquals("$what: centre x", expected[0], got[0], 0.5)
+            assertEquals("$what: centre y", expected[1], got[1], 0.5)
+            remove(v)
+        }
+
+        val zoom: (MermaidView) -> Unit = { it.zoomTo(2.0) }
+        val atRest = reference(FrameLayout.LayoutParams.MATCH_PARENT, zoom)
+
+        // Before a rendered diagram, on a view in the window: the diagram comes at the placeholder's
+        // height, then the view takes its own.
+        val early = add()
+        waitFor("laid out") { early.isLaidOut && !early.isLayoutRequested }
+        onMain {
+            early.zoomTo(2.0)
+            early.setSource(unique())
+        }
+        settled(early)
+        check("before the diagram", atRest, early)
+
+        // Right after setDiagram, on a view sized for another diagram.
+        val other = add { it.setSource(Samples.all.first { s -> s.id == "shapes" }.source + "\n%% " + java.util.UUID.randomUUID()) }
+        settled(other)
+        val source = add { it.setSource(unique()) }
+        settled(source)
+        val d = onMain { source.diagram!! }
+        remove(source)
+        onMain {
+            other.setDiagram(d)
+            other.zoomTo(2.0)
+        }
+        settled(other)
+        check("right after setDiagram", atRest, other)
+
+        // A restore and then a zoom, before the diagram: the restored centre at the new zoom.
+        val snapshot = com.makeramen.merfolk.core.MermaidViewportSnapshot(1.5, d.width / 2.0, d.height / 2.0)
+        val restoreThenZoom: (MermaidView) -> Unit = {
+            it.restoreViewport(snapshot)
+            it.zoomTo(2.0)
+        }
+        val restored = reference(FrameLayout.LayoutParams.MATCH_PARENT, restoreThenZoom)
+        val early2 = add { restoreThenZoom(it); it.setSource(unique()) }
+        settled(early2)
+        check("a restore then a zoom before the diagram", restored, early2)
+
+        // On screen, before the view grows wide enough to show the whole diagram at rest.
+        val wide = kotlin.math.ceil((d.width + 40) * onMain { content!!.resources.displayMetrics.density }).toInt()
+        val grown = reference(wide, zoom)
+        val late = add { it.setSource(unique()) }
+        settled(late)
+        onMain { late.zoomTo(2.0) }
+        resize(late, wide)
+        check("before the view grows", grown, late)
+
+        // A drag ends it: a new size keeps where the drag left the diagram.
+        val dragged = add { it.setSource(unique()) }
+        settled(dragged)
+        onMain { dragged.zoomTo(2.0) }
+        val origin = screenOf(dragged)
+        val w = onMain { dragged.width }
+        val y = origin[1] + onMain { dragged.height } / 2f
+        touch.swipe(origin[0] + w * 0.7f, y, origin[0] + w * 0.4f, y, hold = true)
+        instrumentation.waitForIdleSync()
+        val pan = onMain { dragged.diagramFit()!!.offsetX }
+        resize(dragged, w - 200)
+        assertEquals(2.0, onMain { dragged.scale }, 1e-9)
+        assertEquals("kept, not applied again", pan, onMain { dragged.diagramFit()!!.offsetX }, 0.5f)
+        remove(dragged)
+    }
+
     @Test
     fun theDefaultErrorMessageCanBeTurnedOff() {
         // A view of its own, with no earlier diagram to keep, in the demo's window so that it renders

@@ -25,7 +25,7 @@ import java.util.Locale
 //
 // The inputs are every source.mmd of the Mermaid oracle corpora (conformance/fixtures/mermaid-*) plus
 // generated scale inputs (Scale below), so a change that is fine on small diagrams but grows faster
-// than linearly shows too.
+// than linearly shows too, and the regressions of work the budget once did not see (Regressions).
 //
 //   ./gradlew :merfolk-core:perfGate                   check
 //   ./gradlew :merfolk-core:perfGate -Pperf.update     rewrite work-units.tsv and time-kotlin.tsv
@@ -104,6 +104,7 @@ internal object Gate {
             }
         }
         for ((name, source) in Scale.cases()) result.add(Case("scale", name, source))
+        for ((name, source) in Regressions.cases()) result.add(Case("regression", name, source))
         return result
     }
 
@@ -375,6 +376,50 @@ internal object Scale {
         for (i in 0 until n) {
             sb.append("    Topic ").append(i).append('\n')
             sb.append("      Detail ").append(i).append('\n')
+        }
+        return sb.toString()
+    }
+}
+
+/**
+ * Inputs within the limits that did far more work than they charged (the render-limits audit,
+ * tools/perf/budget/uncharged/, under the same names), so their units stay the same in both languages.
+ * The same strings as Regressions in swift/Bench/Gate.swift and the cases in AdversarialInputTest.
+ */
+internal object Regressions {
+    fun cases(): List<Pair<String, String>> = listOf(
+        "config-theme-variable-probes" to themeList(),
+        "journey-legend-charbreak" to journeyLegend(),
+        "packet-resplit-full-oom" to packet(4_096 * 2_000, "x"),
+        "packet-resplit-long-label" to packet(4_096 * 100, "x".repeat(2_000)),
+        "packet-resplit-newline-label-oom" to packet(4_096 * 6, "x\n".repeat(1_000)),
+        "sequence-participant-lookup" to sequenceLookup(),
+    )
+
+    /** 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...). */
+    fun themeList(): String = "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n"
+
+    /** One field of [bits] bits labelled [label], in rows of 4,096 bits 1,000 points apart: no row fits a phone. */
+    fun packet(bits: Int, label: String): String =
+        "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-${bits - 1}: \"$label\"\n"
+
+    /** One actor named 50 letters, wider than the legend, then combining marks, which have no width. */
+    fun journeyLegend(): String {
+        val head = "journey\n  title T\n  section S\n    Task: 5: "
+        return head + "a".repeat(50) + "́".repeat(50_000 - head.length - 60) + "\n"
+    }
+
+    /** 2,000 participants named by 1,000 messages, then messages from the last to itself up to the source limit. */
+    fun sequenceLookup(): String {
+        val ids = ArrayList<String>(2_000)
+        for (a in 'a'..'z') for (b in 'a'..'z') for (c in 'a'..'z') if (ids.size < 2_000) ids.add("$a$b$c")
+        val sb = StringBuilder("sequenceDiagram\n")
+        for (k in 0 until 2_000 step 2) sb.append(ids[k]).append("->").append(ids[k + 1]).append(":\n")
+        val line = ids[1_999] + "->" + ids[1_999] + ":\n"
+        var lines = 1_001
+        while (sb.length + line.length <= 50_000 - 10 && lines < 4_991) {
+            sb.append(line)
+            lines++
         }
         return sb.toString()
     }

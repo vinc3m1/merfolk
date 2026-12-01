@@ -4945,3 +4945,9 @@ scale/state-160	642	13080	13080
 scale/er-160	322	11920	11920
 scale/gantt-160	813	484	438
 scale/mindmap-160	3146	952	1583
+regression/config-theme-variable-probes	3	5	5
+regression/journey-legend-charbreak	8	2840	3096
+regression/packet-resplit-full-oom	2004	6006	64006
+regression/packet-resplit-long-label	104	556	51456
+regression/packet-resplit-newline-label-oom	10	6274	12304
+regression/sequence-participant-lookup	4992	13962	13962

@@ -86,6 +86,7 @@ enum Gate {
     static func inputs() -> [Input] {
         var result = cases().map { Input(family: $0.family, name: $0.name, source: $0.source) }
         for (name, source) in Scale.cases() { result.append(Input(family: "scale", name: name, source: source)) }
+        for (name, source) in Regressions.cases() { result.append(Input(family: "regression", name: name, source: source)) }
         return result
     }
 
@@ -344,6 +345,56 @@ enum Scale {
         for i in 0..<n {
             s += "    Topic \(i)\n"
             s += "      Detail \(i)\n"
+        }
+        return s
+    }
+}
+
+/// Inputs within the limits that did far more work than they charged (the render-limits audit,
+/// tools/perf/budget/uncharged/, under the same names), so their units stay the same in both languages.
+/// The same strings as Regressions in Gate.kt and the cases in AdversarialInputTests.
+enum Regressions {
+    static func cases() -> [(String, String)] {
+        [
+            ("config-theme-variable-probes", themeList()),
+            ("journey-legend-charbreak", journeyLegend()),
+            ("packet-resplit-full-oom", packet(4_096 * 2_000, "x")),
+            ("packet-resplit-long-label", packet(4_096 * 100, String(repeating: "x", count: 2_000))),
+            ("packet-resplit-newline-label-oom", packet(4_096 * 6, String(repeating: "x\n", count: 1_000))),
+            ("sequence-participant-lookup", sequenceLookup()),
+        ]
+    }
+
+    /// 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...).
+    static func themeList() -> String {
+        "%%{init: {\"themeVariables\": {\"pie1\": [" + [String](repeating: "\"!\"", count: 12_000).joined(separator: ",") + "]}}}%%\npie\n\"a\" : 1\n"
+    }
+
+    /// One field of `bits` bits labelled `label`, in rows of 4,096 bits 1,000 points apart: no row fits a phone.
+    static func packet(_ bits: Int, _ label: String) -> String {
+        "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-\(bits - 1): \"\(label)\"\n"
+    }
+
+    /// One actor named 50 letters, wider than the legend, then combining marks, which have no width.
+    static func journeyLegend() -> String {
+        let head = "journey\n  title T\n  section S\n    Task: 5: "
+        return head + String(repeating: "a", count: 50) + String(repeating: "\u{0301}", count: 50_000 - head.utf16.count - 60) + "\n"
+    }
+
+    /// 2,000 participants named by 1,000 messages, then messages from the last to itself up to the source limit.
+    static func sequenceLookup() -> String {
+        let letters = (UInt8(ascii: "a")...UInt8(ascii: "z")).map { String(UnicodeScalar($0)) }
+        var ids: [String] = []
+        for a in letters { for b in letters { for c in letters where ids.count < 2_000 { ids.append(a + b + c) } } }
+        var s = "sequenceDiagram\n"
+        for k in stride(from: 0, to: 2_000, by: 2) { s += ids[k] + "->" + ids[k + 1] + ":\n" }
+        let line = ids[1_999] + "->" + ids[1_999] + ":\n"
+        var length = s.utf16.count
+        var lines = 1_001
+        while length + line.utf16.count <= 50_000 - 10 && lines < 4_991 {
+            s += line
+            length += line.utf16.count
+            lines += 1
         }
         return s
     }

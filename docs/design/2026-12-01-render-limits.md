@@ -151,6 +151,19 @@ Under a second in both languages, though still far more time than their units: `
 
 Patterns: one statement whose items expand (repeated ids, list items, `$` expansions), scans to a closing character that never comes (quadratic in the length of a line, before the label cut), measuring charged per request rather than per character, and a family's own internal limits (Gantt's 400,000,000 "steps" and 400,000 walked days) that are never charged to the `Control`. Every one of these is a bug to fix on its own (each a fuzz regression fixture, as for the design review's findings); together they show that today the budget is not a bound on time.
 
+**Fixed on 2026-12-01** (the same inputs, one process each, CPU time of one cold run on this machine at a load average of about 100; the units after include measured text's charge, above, and are the same in both languages; each input is now a worst-case test bounded in units and CPU time, and a `regression` row of `tools/perf/work-units.tsv`):
+
+| Input | Units before → after | JVM before → after | Swift before → after | The fix |
+|---|---:|---:|---:|---|
+| `packet-resplit-long-label` | 819,412 → 52,116 | 17.2 s → 33 ms | 10.5 s → 16 ms | a field's label is measured once for all its pieces, and the pieces' requests are charged; the narrower rows draw at most 20,000 label lines (a piece counts its label's lines; twice Mermaid's row cap, the corpus's largest split draws 15,360), else the narrowest whole fraction within that is drawn, wider than the phone and scaled down, every field kept: 12,800 pieces of 32 bits here, not 409,600 of one |
+| `packet-resplit-newline-label-oom` | 49,176 → 18,588 | out of memory → 7 ms | 1.34 s → 0.3 ms | the same: each piece draws the label's 1,001 lines, so 12 pieces of 2,048 bits |
+| `packet-resplit-full-oom` | 16,388,012 → 72,016 | out of memory → 36 ms | 15.7 s → 23 ms | the same: 16,000 pieces of 512 bits, not 8,192,000 of one |
+| `journey-legend-charbreak` | 99,928 → 5,944 | 4.39 s → 21 ms | 15.0 s → 11 ms | a legend line's end is found by doubling the prefix until it is too wide, then halving the step (about 2 log2 n measurements a line, not n), the same lines since a longer prefix is never narrower |
+| `sequence-participant-lookup` | 32,916 → 32,916 | 0.17 s → 0.07 s | 2.54 s → 0.08 s | a scene looks participants up by id, made once (`SequenceIds`), not by a scan per message and note |
+| `config-theme-variable-probes` | 13 → 13 | 0.40 s → 0.05 s | 1.45 s → 0.08 s | the names the light derivation reads are derived once (`ThemeDerivation.LIGHT_NAMES`): an override of any other name is never read, so it needs no probe derivation; the config reader finds a theme variable by name in a table, not a scan |
+
+The theme list still charges its parse one unit per statement (13 units for 50 ms on the JVM, now linear): charging the parse per token, recommendation 2, is separate work.
+
 Where the probe saw the same thing on its own inputs:
 
 | Input | Stage | Longest stretch without a check | Units charged around it |
@@ -326,3 +339,4 @@ python3 tools/perf/budget/report.py --ratio /tmp/b/jvm.tsv /tmp/b/android.tsv   
 - 2026-12-01T01:24-08:00 — Written, with the measurements, before any change to the library.
 - 2026-12-01T02:35-08:00: accepted. The owner answered questions 1, 4, 5, 6 and 7 with the recommendations; the rest follow their recommendations.
 - 2026-12-01T02:40-08:00 — Measured text charged by its length, one unit per 8 UTF-16 units (`ChargedMeasurer`), with why 8 and what it did to the corpus's units (section "Text measured").
+- 2026-12-01T04:20-08:00 — Six of the audit's inputs fixed (packet rows split again for a phone, a journey legend cut a character at a time, sequence participants looked up by scanning, theme variable probes): before and after, under "Work the budget does not see".

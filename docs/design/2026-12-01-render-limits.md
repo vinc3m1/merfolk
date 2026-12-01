@@ -1,7 +1,7 @@
 # Render limits: bound the work, not the clock
 
 - **Date**: 2026-12-01T01:24-08:00
-- **Status**: Proposed. Nothing in the library changes with this document: the views' 2-second deadline and the 50,000,000-unit work budget stay as they are until the owner decides.
+- **Status**: Accepted (2026-12-01T02:35-08:00): the owner chose the recommendation. The work budget alone decides whether a diagram fails, and the clock only reports ("still drawing" after a second, a 30-second backstop for missed work). The budget is sized for an A53-class Android phone at API 24 and an iPhone 8 on iOS 16. Optional layout work stops early and still draws. Budget failures are cached, a stream stops retrying over-budget prefixes, and `validate` reports the work used. Questions 2, 3, 8 and 9 below are settled on their recommendations. The views keep the 2-second deadline until the budget's charges and size have landed (question 9's order).
 - **Builds on**: [the views' render loop](2026-11-27-view-render-loop.md) (section "Deadline and work budget"), [validation](2026-11-29-validation.md) (`validate` uses the budget where the views use the deadline), [the native architecture](2026-11-16-native-architecture.md) (section 10, limits and safety), [the 2026-11-27 design review](../research/2026-11-27-fable-design-review.md) (findings 1 and 2, why the deadline and the budget were added)
 - **Evidence**: the measurements below, made with the probe in `tools/perf/budget/` (committed with this document); an audit of the Kotlin core for loops the budget does not see (its 40 inputs are `tools/perf/budget/uncharged/`); public CPU benchmarks and how other systems bound work (cited inline)
 - **Prompted by**: commit 573862c10, where a small flowchart that renders in about 160 ms cold took 3.1 seconds on a loaded test runner and failed with `MF3012`
@@ -322,3 +322,4 @@ python3 tools/perf/budget/report.py --ratio /tmp/b/jvm.tsv /tmp/b/android.tsv   
 ## History
 
 - 2026-12-01T01:24-08:00 — Written, with the measurements, before any change to the library.
+- 2026-12-01T02:35-08:00: accepted. The owner answered questions 1, 4, 5, 6 and 7 with the recommendations; the rest follow their recommendations.

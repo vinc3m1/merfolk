@@ -42,6 +42,7 @@ internal class GanttParser(private val ctx: ParseContext) {
     private val elementIds = HashSet<String>() // lookup only, never iterated
     private val linkIds = ArrayList<String>()
     private val linkUrls = ArrayList<String>()
+    private val linkIndex = HashMap<String, Int>() // lookup only, never iterated
     private var taskCount = 0
     private var lastOrder = 0
     private var lastTaskKey = UNDEFINED
@@ -524,10 +525,12 @@ internal class GanttParser(private val ctx: ParseContext) {
             return -(k + 1)
         }
         if (name != null) {
+            // The arguments are the same for every id (an id stands in only when there are none): split once.
+            val split = if (args != null) CallbackArgs.split(args, "") else null
             for (id in ids.split(',')) {
                 val t = find(id) ?: continue
                 t.callback = name
-                t.callbackArgs = CallbackArgs.split(args, id)
+                t.callbackArgs = split ?: CallbackArgs.split(null, id)
             }
             setClass(ids)
         }
@@ -536,8 +539,9 @@ internal class GanttParser(private val ctx: ParseContext) {
             for (id in ids.split(',')) {
                 val t = find(id) ?: continue
                 t.link = url
-                val at = linkIds.indexOf(id)
+                val at = linkIndex[id] ?: -1
                 if (at >= 0) linkUrls[at] = url else {
+                    linkIndex[id] = linkIds.size
                     linkIds.add(id)
                     linkUrls.add(url)
                 }

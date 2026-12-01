@@ -41,6 +41,7 @@ final class GanttParser {
     private var elementIds = Set<[UInt16]>() // lookup only, never iterated
     private var linkIds: [[UInt16]] = []
     private var linkUrls: [String] = []
+    private var linkIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var taskCount = 0
     private var lastOrder = 0
     private var lastTaskKey = Array(GanttParser.undefined.utf16)
@@ -562,10 +563,13 @@ final class GanttParser {
             return -(k + 1)
         }
         if let name {
+            // The arguments are the same for every id (an id stands in only when there are none): split once.
+            let callback = utf16String(name)
+            let split: [String]? = args != nil ? CallbackArgs.split(args, "") : nil
             for id in splitCommas(ids) {
                 guard let t = find(id) else { continue }
-                t.callback = utf16String(name)
-                t.callbackArgs = CallbackArgs.split(args, utf16String(id))
+                t.callback = callback
+                t.callbackArgs = split ?? CallbackArgs.split(nil, utf16String(id))
             }
             setClass(ids)
         }
@@ -574,9 +578,10 @@ final class GanttParser {
             for id in splitCommas(ids) {
                 guard let t = find(id) else { continue }
                 t.link = url
-                if let at = linkIds.firstIndex(of: id), at < linkUrls.count {
+                if let at = linkIndex[id], at < linkUrls.count {
                     linkUrls[at] = url
                 } else {
+                    linkIndex[id] = linkIds.count
                     linkIds.append(id)
                     linkUrls.append(url)
                 }

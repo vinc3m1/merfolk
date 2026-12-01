@@ -629,12 +629,16 @@ final class RequirementParser {
     }
 
     /// RequirementDB.setClass: each class name added, and its styles when it is defined. Ids may repeat,
-    /// and each adds every name again (ids × names, as Mermaid does): one unit per id and per name it
-    /// adds, charged before.
+    /// and each adds every name again (ids × names, as Mermaid does): one unit per name added, the
+    /// statement's charged before any is (one past the budget stops before it builds anything), and one
+    /// per id, a check as it adds them.
     private func setClass(_ ids: [String], _ names: [String]) {
+        var added = 0
+        for id in ids where node(id) != nil { added += names.count }
+        if ctx.rejected || !ctx.charge(added) { return }
         for id in ids {
             let n = node(id)
-            if ctx.rejected || !ctx.charge(1 + (n == nil ? 0 : names.count)) { return }
+            if ctx.rejected || !ctx.charge(1) { return }
             guard let n else { continue }
             for c in names {
                 n.classes.append(c)

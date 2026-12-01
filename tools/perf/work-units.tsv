@@ -153,11 +153,11 @@ diagram-family/error-diagram	0	0	0	0/0/0	0/0/0	0/0/0
 diagram-family/info-prefix	0	0	0	0/0/0	0/0/0	0/0/0
 diagram-family/pie-after-frontmatter	13	5	5	6/5/5	0/3/3	0/12/12
 er-parse/accessibility	49	26	26	11/19/19	0/3/3	0/3/3
-er-parse/aliases	76	42	42	14/21/21	0/9/9	0/54/54
+er-parse/aliases	76	42	42	15/21/21	0/9/9	0/54/54
 er-parse/attributes	90	48	48	9/18/18	0/26/26	0/159/159
 er-parse/cardinality-symbols	85	134	134	15/39/39	0/14/14	0/59/59
 er-parse/cardinality-words	135	184	184	21/44/44	0/19/19	0/57/57
-er-parse/classes-and-styles	123	45	45	21/21/21	0/4/4	0/6/6
+er-parse/classes-and-styles	123	45	45	28/21/21	0/4/4	0/6/6
 er-parse/direction	38	9	9	13/9/9	0/2/2	0/2/2
 er-parse/identification	86	132	132	15/41/41	0/13/13	0/47/47
 er-parse/lenient-recovers	67	69	69	15/25/25	0/10/10	0/16/16
@@ -179,7 +179,7 @@ er-parse/reject-unclosed-quote	24	4	4	7/7/7	0/1/1	0/1/1
 er-parse/reject-unclosed-subgraph	24	26	26	6/19/19	0/3/3	0/3/3
 er-parse/reject-unterminated-acc-descr	16	4	4	6/7/7	0/1/1	0/1/1
 er-parse/reject-unterminated-block	26	26	26	6/19/19	0/3/3	0/3/3
-er-parse/subgraphs	97	114	114	21/61/61	0/9/9	0/35/35
+er-parse/subgraphs	97	114	114	22/61/61	0/9/9	0/35/35
 er-scene/accessibility	55	32	32	11/19/19	0/8/8	0/41/41
 er-scene/aliases-and-generics	73	42	42	11/19/19	0/11/11	0/107/107
 er-scene/basic	122	97	97	15/25/25	0/27/27	0/186/186
@@ -190,7 +190,7 @@ er-scene/markdown	77	57	57	13/24/24	0/16/16	0/51/51
 er-scene/markers	71	107	107	13/36/36	0/11/11	0/47/47
 er-scene/self-relationships	81	55	55	15/26/26	0/8/8	0/59/59
 er-scene/self-relationships-crossed-subgraph	70	53	53	15/34/34	0/7/7	0/17/17
-er-scene/styles	128	46	46	19/21/21	0/6/6	0/16/16
+er-scene/styles	128	46	46	24/21/21	0/6/6	0/16/16
 er-scene/subgraphs	100	114	114	17/49/49	0/11/11	0/78/78
 er-stream/accessibility-across-lines	38	29	29	14/20/20	0/4/4	0/4/4
 er-stream/direction-across-lines	62	71	71	20/26/26	0/9/9	0/18/18
@@ -585,7 +585,7 @@ fuzz-regressions/markdown-emphasis-that-never-closes	2312	254	254	4/7/7	0/1/1	0/
 fuzz-regressions/markdown-tokens-that-never-close	2038	229	229	4/7/7	0/1/1	0/1800/1800
 fuzz-regressions/mindmap-id-starting-with-a-variation-selector	18	8	8	10/4/4	0/4/4	0/10/10
 fuzz-regressions/radar-one-axis-curve	12	26	26	8/3/3	0/3/3	0/15/15
-fuzz-regressions/requirement-classdef-on-many-elements	1476	889	1013	81/31/46	0/30/60	0/200/400
+fuzz-regressions/requirement-classdef-on-many-elements	1476	889	1013	96/31/46	0/30/60	0/200/400
 fuzz-regressions/sequence-activations-ended-in-the-middle	134	216	216	56/37/37	0/7/7	0/16/16
 fuzz-regressions/sequence-nested-activations	139	184	184	63/66/74	0/3/11	0/3/11
 fuzz-regressions/state-composite-inside-itself	22	31	31	8/21/21	0/2/2	0/2/2
@@ -738,7 +738,7 @@ gitgraph-stream/direction-header	13	6	6	8/4/4	0/3/3	0/6/6
 gitgraph-stream/every-prefix	24	9	9	14/4/4	0/5/5	0/11/11
 gitgraph-stream/string-across-lines	14	7	7	8/4/4	0/3/3	0/14/14
 host-style/c4-element-style	42	24	133	12/12/24	0/7/14	0/50/100
-host-style/class-colours	54	48	48	13/23/23	0/2/2	0/8/8
+host-style/class-colours	54	48	48	14/23/23	0/2/2	0/8/8
 host-style/gantt-today-marker	39	170	53	12/7/8	0/18/7	0/166/55
 host-style/pie-text-size	31	9	9	10/7/7	0/5/5	0/18/18
 host-style/quadrant-point-style	27	9	9	7/2/3	0/10/20	0/26/52
@@ -1814,7 +1814,7 @@ er/demo-er-003	230	138	138	27/31/31	0/52/52	0/370/370
 er/demo-er-004	55	36	36	9/19/19	0/9/9	0/65/65
 er/demo-er-005	165	117	117	23/35/35	0/21/21	0/226/226
 er/demo-er-006	61	35	35	5/7/7	0/19/19	0/176/176
-er/demo-er-multiline-001	240	181	181	17/30/30	0/45/45	0/786/786
+er/demo-er-multiline-001	240	181	181	19/30/30	0/45/45	0/786/786
 er/demo-er-multiline-002	55	32	32	5/7/7	0/15/15	0/168/168
 er/demo-error-001	55	75	75	9/30/30	0/7/7	0/83/83
 er/demo-error-002	75	75	75	13/30/30	0/7/7	0/83/83
@@ -1841,10 +1841,10 @@ er/docs-syntax-entityrelationshipdiagram-017	22	11	11	7/9/9	0/2/2	0/23/23
 er/docs-syntax-entityrelationshipdiagram-018	25	10	10	7/9/9	0/2/2	0/15/15
 er/docs-syntax-entityrelationshipdiagram-019	117	161	161	21/83/83	0/15/15	0/60/60
 er/docs-syntax-entityrelationshipdiagram-020	129	127	127	27/63/63	0/14/14	0/42/42
-er/docs-syntax-entityrelationshipdiagram-021	89	34	34	9/19/19	0/3/3	0/11/11
-er/docs-syntax-entityrelationshipdiagram-022	93	41	41	16/19/19	0/15/15	0/94/94
-er/docs-syntax-entityrelationshipdiagram-023	129	67	67	19/28/28	0/17/17	0/101/101
-er/docs-syntax-entityrelationshipdiagram-024	150	69	69	21/28/28	0/17/17	0/101/101
+er/docs-syntax-entityrelationshipdiagram-021	89	34	34	11/19/19	0/3/3	0/11/11
+er/docs-syntax-entityrelationshipdiagram-022	93	41	41	20/19/19	0/15/15	0/94/94
+er/docs-syntax-entityrelationshipdiagram-023	129	67	67	24/28/28	0/17/17	0/101/101
+er/docs-syntax-entityrelationshipdiagram-024	150	69	69	27/28/28	0/17/17	0/101/101
 er/docs-syntax-entityrelationshipdiagram-025	55	69	69	10/29/29	0/7/7	0/56/56
 er/e2e-er-diagram-nightly-check-has-a-label-with-char-sequence-graph	26	11	11	5/7/7	0/5/5	0/41/41
 er/e2e-er-diagram-nightly-check-should-render-a-simple-er-diagram	34	48	48	7/21/21	0/5/5	0/36/36
@@ -1899,9 +1899,9 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-tb-direction-default	40	47	47	
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default	60	32	32	5/7/7	0/15/15	0/168/168
 er/e2e-er-diagram-visual-check-entities-with-attributes-that-begin-with-asterisk-elk-layout	65	40	40	9/19/19	0/15/15	0/83/83
 er/e2e-er-diagram-visual-check-entities-with-entity-name-aliases-elk-layout	57	39	39	9/19/19	0/9/9	0/81/81
-er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-class-statement-default	86	23	23	16/18/18	0/2/2	0/14/14
-er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-style-statement-default	72	25	25	10/18/18	0/2/2	0/14/14
-er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-the-default-class-and-other	76	21	21	14/18/18	0/2/2	0/14/14
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-class-statement-default	86	23	23	20/18/18	0/2/2	0/14/14
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-style-statement-default	72	25	25	11/18/18	0/2/2	0/14/14
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-the-default-class-and-other	76	21	21	18/18/18	0/2/2	0/14/14
 er/e2e-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-neo-dark-theme	95	157	157	13/32/32	0/15/15	0/228/228
 er/e2e-er-diagram-visual-check-er-diagram-with-edge-labels-centered-when-htmllabels-is-false	81	102	102	13/42/42	0/10/10	0/88/88
 er/e2e-er-diagram-visual-check-er-diagram-with-entities-and-attributes-neo-look-neo-dark-them	100	70	70	13/21/21	0/21/21	0/154/154
@@ -1916,9 +1916,9 @@ er/e2e-er-diagram-visual-check-relationship-labels-with-line-breaks-elk-layout	1
 er/e2e-er-diagram-visual-check-simple-er-diagram-elk-layout	34	48	48	7/21/21	0/5/5	0/36/36
 er/e2e-platform-dev-diagrams-tmp-v12-0-0-faulty-diags-should-render-a-simple-er-diagram-handd	44	33	33	11/21/21	0/4/4	0/28/28
 er/platform-multi-diagram-unique-ids-005	33	48	48	7/21/21	0/5/5	0/36/36
-er/platform-yari2-001	119	34	34	14/7/7	0/15/15	0/163/163
-er/platform-yari2-002	102	36	36	17/18/18	0/14/14	0/89/89
-er/platform-yari2-003	41	27	27	8/19/19	0/3/3	0/13/13
+er/platform-yari2-001	119	34	34	17/7/7	0/15/15	0/163/163
+er/platform-yari2-002	102	36	36	21/18/18	0/14/14	0/89/89
+er/platform-yari2-003	41	27	27	9/19/19	0/3/3	0/13/13
 er/platform-yari2-004	42	47	47	8/28/28	0/5/5	0/29/29
 er/platform-yari2-005	170	130	130	18/36/36	0/38/38	0/272/272
 er/platform-yari2-006	65	37	37	12/19/19	0/9/9	0/67/67
@@ -2418,21 +2418,21 @@ er/spec-erdiagram-492	19	27	27	5/19/19	0/3/3	0/17/17
 er/spec-erdiagram-493	19	27	27	5/19/19	0/3/3	0/20/20
 er/spec-erdiagram-494	21	27	27	5/19/19	0/3/3	0/20/20
 er/spec-erdiagram-495	18	21	21	8/19/19	0/3/3	0/5/5
-er/spec-erdiagram-496	24	6	6	7/7/7	0/1/1	0/8/8
-er/spec-erdiagram-497	38	8	8	7/7/7	0/1/1	0/8/8
-er/spec-erdiagram-498	38	7	7	9/7/7	0/1/1	0/8/8
-er/spec-erdiagram-499	21	6	6	8/7/7	0/1/1	0/8/8
-er/spec-erdiagram-500	30	8	8	8/7/7	0/1/1	0/8/8
-er/spec-erdiagram-501	33	7	7	11/7/7	0/1/1	0/8/8
-er/spec-erdiagram-502	31	15	15	9/18/18	0/2/2	0/14/14
-er/spec-erdiagram-503	34	4	4	5/5/5	0/0/0	0/0/0
-er/spec-erdiagram-504	42	8	8	6/5/5	0/0/0	0/0/0
-er/spec-erdiagram-505	15	6	6	6/7/7	0/1/1	0/8/8
-er/spec-erdiagram-506	18	6	6	6/7/7	0/1/1	0/8/8
-er/spec-erdiagram-507	21	8	8	6/7/7	0/3/3	0/18/18
-er/spec-erdiagram-508	20	7	7	6/7/7	0/1/1	0/8/8
-er/spec-erdiagram-509	19	6	6	6/7/7	0/1/1	0/8/8
-er/spec-erdiagram-510	29	29	29	7/19/19	0/3/3	0/20/20
+er/spec-erdiagram-496	24	6	6	8/7/7	0/1/1	0/8/8
+er/spec-erdiagram-497	38	8	8	8/7/7	0/1/1	0/8/8
+er/spec-erdiagram-498	38	7	7	11/7/7	0/1/1	0/8/8
+er/spec-erdiagram-499	21	6	6	9/7/7	0/1/1	0/8/8
+er/spec-erdiagram-500	30	8	8	9/7/7	0/1/1	0/8/8
+er/spec-erdiagram-501	33	7	7	13/7/7	0/1/1	0/8/8
+er/spec-erdiagram-502	31	15	15	10/18/18	0/2/2	0/14/14
+er/spec-erdiagram-503	34	4	4	6/5/5	0/0/0	0/0/0
+er/spec-erdiagram-504	42	8	8	7/5/5	0/0/0	0/0/0
+er/spec-erdiagram-505	15	6	6	7/7/7	0/1/1	0/8/8
+er/spec-erdiagram-506	18	6	6	7/7/7	0/1/1	0/8/8
+er/spec-erdiagram-507	21	8	8	7/7/7	0/3/3	0/18/18
+er/spec-erdiagram-508	20	7	7	7/7/7	0/1/1	0/8/8
+er/spec-erdiagram-509	19	6	6	7/7/7	0/1/1	0/8/8
+er/spec-erdiagram-510	29	29	29	9/19/19	0/3/3	0/20/20
 er/spec-erdiagram-511	18	22	22	5/19/19	0/2/2	0/13/13
 er/spec-erdiagram-512	19	27	27	5/19/19	0/3/3	0/19/19
 er/spec-erdiagram-513	19	27	27	5/19/19	0/3/3	0/19/19
@@ -4770,9 +4770,9 @@ requirement/docs-syntax-requirementdiagram-005	421	303	589	36/55/92	0/55/110	0/8
 requirement/docs-syntax-requirementdiagram-006	78	45	87	10/19/34	0/10/20	0/127/254
 requirement/docs-syntax-requirementdiagram-007	112	38	38	11/18/18	0/9/9	0/114/114
 requirement/docs-syntax-requirementdiagram-008	115	33	33	13/18/18	0/9/9	0/120/120
-requirement/docs-syntax-requirementdiagram-009	117	37	68	18/18/33	0/9/18	0/120/240
+requirement/docs-syntax-requirementdiagram-009	117	37	68	20/18/33	0/9/18	0/120/240
 requirement/e2e-platform-dev-diagrams-knsv-knsv2-11-requirement-elk	72	45	45	8/19/19	0/10/10	0/127/127
-requirement/e2e-platform-dev-diagrams-layout-tests-elk-edge-cases-requirement-label-alignment	227	97	181	33/23/40	0/16/32	0/304/608
+requirement/e2e-platform-dev-diagrams-layout-tests-elk-edge-cases-requirement-label-alignment	227	97	181	35/23/40	0/16/32	0/304/608
 requirement/e2e-platform-dev-diagrams-layout-tests-elk-edge-cases-should-render-edge-labels-correctly	204	138	138	20/32/32	0/24/24	0/335/335
 requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-ne	254	188	366	22/42/73	0/31/62	0/528/1056
 requirement/e2e-requirement-nightly-check-a-diagram-with-a-title-neo-look-neo-dark-theme	76	44	44	8/19/19	0/10/10	0/126/126
@@ -4797,21 +4797,21 @@ requirement/e2e-requirement-nightly-check-requirements-and-elements-with-and-wit
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-long-and-short-text-default	64	37	72	6/18/33	0/8/16	0/163/326
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-default	81	41	80	6/18/33	0/10/20	0/183/366
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-quoted-text-for-spaces-defaul	69	40	78	6/18/33	0/8/16	0/192/384
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-class-sta	146	49	49	22/19/19	0/10/10	0/127/127
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-class-sta-2	149	49	49	22/19/19	0/10/10	0/127/127
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-classes-w	139	48	48	20/19/19	0/10/10	0/127/127
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-class-sta	146	49	49	24/19/19	0/10/10	0/127/127
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-class-sta-2	149	49	49	24/19/19	0/10/10	0/127/127
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-classes-w	139	48	48	22/19/19	0/10/10	0/127/127
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-style-sta	118	53	53	12/19/19	0/10/10	0/127/127
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-style-sta-2	121	53	53	12/19/19	0/10/10	0/127/127
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-defau	135	50	50	21/19/19	0/10/10	0/127/127
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-defau-2	139	50	50	21/19/19	0/10/10	0/127/127
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-defau	135	50	50	22/19/19	0/10/10	0/127/127
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-defau-2	139	50	50	22/19/19	0/10/10	0/127/127
 requirement/e2e-requirement-nightly-check-requirements-with-empty-bodies-neo-look-neo-dark-theme	29	20	20	6/18/18	0/4/4	0/47/47
 requirement/e2e-requirement-nightly-check-requirements-with-quoted-names-containing-spaces-neo-look-ne	98	56	56	8/19/19	0/11/11	0/218/218
-requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-class-statement-neo-lo	140	45	45	22/19/19	0/10/10	0/108/108
-requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-classdef-shorthand-syn	133	47	47	20/19/19	0/10/10	0/128/128
+requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-class-statement-neo-lo	140	45	45	24/19/19	0/10/10	0/108/108
+requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-classdef-shorthand-syn	133	47	47	22/19/19	0/10/10	0/128/128
 requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-style-statement-neo-lo	134	52	52	13/19/19	0/10/10	0/145/145
 requirement/e2e-requirement-pr-check-sample	213	155	301	20/42/74	0/29/58	0/431/862
 requirement/e2e-requirement-pr-check-should-render-a-basic-requirement-diagram-with-relationship-in-cl	71	45	45	8/19/19	0/10/10	0/127/127
-requirement/e2e-requirement-visual-check-with-a-theme-default	102	45	45	12/19/19	0/10/10	0/127/127
+requirement/e2e-requirement-visual-check-with-a-theme-default	102	45	45	13/19/19	0/10/10	0/127/127
 requirement/platform-showcase-base-010	220	155	301	20/42/74	0/29/58	0/431/862
 requirement/spec-requirementdiagram-001	35	12	12	4/7/7	0/4/4	0/54/54
 requirement/spec-requirementdiagram-002	28	11	11	4/7/7	0/4/4	0/50/50
@@ -4832,11 +4832,11 @@ requirement/spec-requirementdiagram-016	47	10	10	7/7/7	0/2/2	0/23/23
 requirement/spec-requirementdiagram-017	66	27	27	10/18/18	0/4/4	0/54/54
 requirement/spec-requirementdiagram-018	36	0	0	6/5/5	0/0/0	0/0/0
 requirement/spec-requirementdiagram-019	44	0	0	8/5/5	0/0/0	0/0/0
-requirement/spec-requirementdiagram-020	59	9	9	11/7/7	0/2/2	0/20/20
-requirement/spec-requirementdiagram-021	97	30	30	19/18/18	0/4/4	0/33/33
-requirement/spec-requirementdiagram-022	59	9	9	11/7/7	0/2/2	0/20/20
-requirement/spec-requirementdiagram-023	77	10	10	15/7/7	0/2/2	0/20/20
-requirement/spec-requirementdiagram-024	95	25	25	18/18/18	0/4/4	0/37/37
+requirement/spec-requirementdiagram-020	59	9	9	12/7/7	0/2/2	0/20/20
+requirement/spec-requirementdiagram-021	97	30	30	20/18/18	0/4/4	0/33/33
+requirement/spec-requirementdiagram-022	59	9	9	12/7/7	0/2/2	0/20/20
+requirement/spec-requirementdiagram-023	77	10	10	16/7/7	0/2/2	0/20/20
+requirement/spec-requirementdiagram-024	95	25	25	20/18/18	0/4/4	0/37/37
 requirement/spec-requirementdiagram-025	11	0	0	4/5/5	0/0/0	0/0/0
 requirement/spec-requirementdiagram-026	11	0	0	4/5/5	0/0/0	0/0/0
 requirement/spec-requirementdiagram-027	11	0	0	4/5/5	0/0/0	0/0/0
@@ -5277,10 +5277,10 @@ sequence/spec-sequencediagram-142	20	5	5	5/5/5	0/2/2	0/17/17
 sequence/spec-sequencediagram-143	14	5	5	5/5/5	0/2/2	0/14/14
 sequence/spec-sequencediagram-144	34	12	16	8/11/25	0/5/19	0/31/117
 state/demo-state-001	41	27	27	11/20/20	0/2/2	0/12/12
-state/demo-state-002	228	154	154	41/47/47	0/3/3	0/16/16
-state/demo-state-003	189	154	154	32/47/47	0/3/3	0/16/16
+state/demo-state-002	228	154	154	46/47/47	0/3/3	0/16/16
+state/demo-state-003	189	154	154	36/47/47	0/3/3	0/16/16
 state/demo-state-004	33	6	6	10/7/7	0/1/1	0/6/6
-state/demo-state-005	101	100	100	19/43/43	0/3/3	0/57/57
+state/demo-state-005	101	100	100	20/43/43	0/3/3	0/57/57
 state/demo-state-006	66	124	124	14/41/41	0/7/7	0/60/60
 state/demo-state-007	164	330	330	31/107/107	0/9/9	0/79/79
 state/demo-state-008	46	59	59	12/34/34	0/5/5	0/24/24
@@ -5306,9 +5306,9 @@ state/docs-syntax-statediagram-016	69	87	87	12/46/46	0/4/4	0/99/99
 state/docs-syntax-statediagram-017	150	280	280	20/121/121	0/13/13	0/175/175
 state/docs-syntax-statediagram-018	73	109	206	19/49/86	0/6/12	0/6/12
 state/docs-syntax-statediagram-019	70	143	143	16/47/47	0/3/3	0/16/16
-state/docs-syntax-statediagram-020	227	154	154	40/47/47	0/3/3	0/16/16
-state/docs-syntax-statediagram-021	191	154	154	32/47/47	0/3/3	0/16/16
-state/docs-syntax-statediagram-022	103	100	100	19/43/43	0/3/3	0/57/57
+state/docs-syntax-statediagram-020	227	154	154	45/47/47	0/3/3	0/16/16
+state/docs-syntax-statediagram-021	191	154	154	36/47/47	0/3/3	0/16/16
+state/docs-syntax-statediagram-022	103	100	100	20/43/43	0/3/3	0/57/57
 state/e2e-platform-dev-diagrams-diagrams-state-diagram-2-simple-state-diagram-v2	28	43	43	8/23/23	0/1/1	0/6/6
 state/e2e-platform-dev-diagrams-diagrams-state-diagram-3-clickable-state-with-tooltip	26	6	6	8/7/7	0/1/1	0/6/6
 state/e2e-platform-dev-diagrams-layout-tests-state-diagram	66	143	143	16/47/47	0/3/3	0/16/16
@@ -5361,15 +5361,15 @@ state/e2e-state-diagram-v2-nightly-check-neutral-theme	224	382	382	34/157/157	0/
 state/e2e-state-diagram-v2-nightly-check-redux-color-theme	113	207	207	22/70/70	0/10/10	0/62/62
 state/e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-redux-color	99	173	173	19/87/87	0/8/8	0/45/45
 state/e2e-state-diagram-v2-nightly-check-should-align-dividers-correctly	35	55	55	12/21/21	0/4/4	0/8/8
-state/e2e-state-diagram-v2-nightly-check-should-allow-styles-to-take-effect-in-subgraphs	51	36	36	13/19/19	0/3/3	0/56/56
-state/e2e-state-diagram-v2-nightly-check-should-let-styles-take-precedence-over-classes	100	27	27	16/18/18	0/2/2	0/25/25
+state/e2e-state-diagram-v2-nightly-check-should-allow-styles-to-take-effect-in-subgraphs	51	36	36	15/19/19	0/3/3	0/56/56
+state/e2e-state-diagram-v2-nightly-check-should-let-styles-take-precedence-over-classes	100	27	27	19/18/18	0/2/2	0/25/25
 state/e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly	390	527	527	68/90/90	0/30/30	0/392/392
 state/e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly-with-multiple-state	328	336	336	64/55/55	0/29/29	0/356/356
 state/e2e-state-diagram-v2-nightly-check-special-state-types-neo-look-neo-dark-theme	99	122	122	22/48/48	0/3/3	0/18/18
 state/e2e-state-diagram-v2-nightly-check-states-with-descriptions-neo-look-neo-dark-theme	129	146	146	32/60/60	0/4/4	0/24/24
-state/e2e-state-diagram-v2-nightly-check-user-styled-composite-containers-redux-color-theme	95	112	112	19/52/52	0/6/6	0/28/28
-state/e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-col	102	133	133	21/70/70	0/5/5	0/28/28
-state/e2e-state-diagram-v2-nightly-check-v2-can-have-multiple-classes-applied-to-multiple-states	173	152	152	31/47/47	0/3/3	0/16/16
+state/e2e-state-diagram-v2-nightly-check-user-styled-composite-containers-redux-color-theme	95	112	112	20/52/52	0/6/6	0/28/28
+state/e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-col	102	133	133	22/70/70	0/5/5	0/28/28
+state/e2e-state-diagram-v2-nightly-check-v2-can-have-multiple-classes-applied-to-multiple-states	173	152	152	35/47/47	0/3/3	0/16/16
 state/e2e-state-diagram-v2-nightly-check-v2-it-should-be-possible-to-use-a-choice	87	134	134	20/44/44	0/5/5	0/26/26
 state/e2e-state-diagram-v2-nightly-check-v2-should-handle-different-rendering-directions-in-comp	64	84	84	18/46/46	0/6/6	0/6/6
 state/e2e-state-diagram-v2-nightly-check-v2-should-handle-multiline-notes-with-different-line-br	32	34	34	8/21/21	0/2/2	0/35/35
@@ -5394,7 +5394,7 @@ state/e2e-state-diagram-v2-nightly-check-v2-should-render-state-descriptions	45	
 state/e2e-state-diagram-v2-nightly-check-v2-simplest-composite-state	20	13	13	8/8/8	0/2/2	0/7/7
 state/e2e-state-diagram-v2-nightly-check-v2-state-label-with-names-in-it	27	29	29	8/20/20	0/1/1	0/28/28
 state/e2e-state-diagram-v2-nightly-check-v2-width-of-compound-state-should-grow-with-title-if-ti	30	36	36	8/21/21	0/3/3	0/19/19
-state/e2e-state-diagram-v2-pr-check-can-have-styles-applied	29	9	9	9/7/7	0/1/1	0/6/6
+state/e2e-state-diagram-v2-pr-check-can-have-styles-applied	29	9	9	10/7/7	0/1/1	0/6/6
 state/e2e-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-state	65	150	150	13/48/48	0/4/4	0/19/19
 state/e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transition	422	546	546	74/91/91	0/33/33	0/429/429
 state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself	43	59	59	12/34/34	0/5/5	0/24/24
@@ -5403,7 +5403,7 @@ state/e2e-state-diagram-v2-pr-check-v2-should-render-a-long-descriptions-instead
 state/e2e-state-diagram-v2-pr-check-v2-should-render-a-state-with-a-note	36	38	38	8/21/21	0/2/2	0/64/64
 state/e2e-state-diagram-v2-pr-check-v2-should-render-composite-states	103	181	181	18/66/66	0/10/10	0/133/133
 state/e2e-state-diagram-v2-pr-check-v2-should-render-concurrency-states	140	280	280	20/121/121	0/13/13	0/171/171
-state/e2e-state-diagram-v2-pr-check-v2-states-can-have-a-class-applied	75	80	80	15/26/26	0/3/3	0/28/28
+state/e2e-state-diagram-v2-pr-check-v2-states-can-have-a-class-applied	75	80	80	16/26/26	0/3/3	0/28/28
 state/platform-css-injection-001	68	27	27	8/20/20	0/1/1	0/1/1
 state/platform-knsv-4442-001	137	236	236	37/56/56	0/13/13	0/79/79
 state/platform-knsv-4442-004	233	354	354	63/63/63	0/34/34	0/305/305
@@ -5493,12 +5493,12 @@ state/spec-state-style-002	21	3	3	6/5/5	0/0/0	0/0/0
 state/spec-state-style-003	20	2	2	6/5/5	0/0/0	0/0/0
 state/spec-state-style-004	20	2	2	6/5/5	0/0/0	0/0/0
 state/spec-state-style-005	33	4	4	8/5/5	0/0/0	0/0/0
-state/spec-state-style-006	56	30	30	10/20/20	0/2/2	0/2/2
-state/spec-state-style-007	59	30	30	11/20/20	0/2/2	0/6/6
-state/spec-state-style-008	53	30	30	9/20/20	0/2/2	0/2/2
-state/spec-state-style-009	54	29	29	9/20/20	0/1/1	0/1/1
-state/spec-state-style-010	77	31	31	11/20/20	0/2/2	0/2/2
-state/spec-state-style-011	135	31	31	11/20/20	0/2/2	0/2/2
+state/spec-state-style-006	56	30	30	11/20/20	0/2/2	0/2/2
+state/spec-state-style-007	59	30	30	12/20/20	0/2/2	0/6/6
+state/spec-state-style-008	53	30	30	10/20/20	0/2/2	0/2/2
+state/spec-state-style-009	54	29	29	10/20/20	0/1/1	0/1/1
+state/spec-state-style-010	77	31	31	13/20/20	0/2/2	0/2/2
+state/spec-state-style-011	135	31	31	16/20/20	0/2/2	0/2/2
 state/spec-state-style-012	42	36	36	10/21/21	0/3/3	0/3/3
 state/spec-state-style-013	42	35	35	10/21/21	0/2/2	0/2/2
 state/spec-state-style-014	55	91	91	14/46/46	0/5/5	0/24/24
@@ -5509,9 +5509,9 @@ state/spec-state-style-018	37	74	74	12/26/26	0/7/7	0/30/30
 state/spec-state-style-019	17	26	26	6/20/20	0/1/1	0/6/6
 state/spec-state-style-020	27	46	46	8/29/29	0/3/3	0/16/16
 state/spec-state-style-021	30	45	45	8/23/23	0/2/2	0/18/18
-state/spec-state-style-022	24	7	7	9/7/7	0/1/1	0/3/3
-state/spec-state-style-023	32	20	20	11/18/18	0/2/2	0/6/6
-state/spec-state-style-024	39	24	24	11/18/18	0/2/2	0/6/6
+state/spec-state-style-022	24	7	7	10/7/7	0/1/1	0/3/3
+state/spec-state-style-023	32	20	20	13/18/18	0/2/2	0/6/6
+state/spec-state-style-024	39	24	24	13/18/18	0/2/2	0/6/6
 state/spec-statediagram-001	28	43	43	8/23/23	0/1/1	0/6/6
 state/spec-statediagram-002	39	45	45	10/23/23	0/1/1	0/22/22
 state/spec-statediagram-003	51	45	45	12/23/23	0/1/1	0/22/22
@@ -5545,10 +5545,10 @@ state/spec-statediagram-colorindex-002	36	51	51	9/24/24	0/3/3	0/14/14
 state/spec-statediagram-colorindex-003	59	119	119	12/60/60	0/4/4	0/40/40
 state/spec-statediagram-colorindex-004	47	73	73	12/44/44	0/4/4	0/13/13
 state/spec-statediagram-colorindex-005	62	120	120	14/68/68	0/5/5	0/14/14
-state/spec-statediagram-colorindex-006	71	83	83	15/45/45	0/3/3	0/8/8
+state/spec-statediagram-colorindex-006	71	83	83	16/45/45	0/3/3	0/8/8
 state/spec-statediagram-colorindex-007	77	167	167	16/92/92	0/6/6	0/15/15
-state/spec-statediagram-colorindex-008	98	112	112	21/59/59	0/6/6	0/19/19
-state/spec-statediagram-colorindex-009	59	74	74	15/44/44	0/4/4	0/13/13
+state/spec-statediagram-colorindex-008	98	112	112	22/59/59	0/6/6	0/19/19
+state/spec-statediagram-colorindex-009	59	74	74	16/44/44	0/4/4	0/13/13
 state/spec-statediagram-colorindex-010	77	106	106	18/52/52	0/4/4	0/15/15
 state/spec-statediagram-v2-001	28	43	43	8/23/23	0/1/1	0/6/6
 state/spec-statediagram-v2-002	38	45	45	10/23/23	0/1/1	0/22/22
@@ -5937,13 +5937,13 @@ requirement-parse/reject-style-characters	41	8	8	8/7/7	0/2/2	0/16/16
 requirement-parse/reject-title	21	6	6	5/7/7	0/2/2	0/16/16
 requirement-parse/reject-unclosed-body	17	0	0	3/5/5	0/0/0	0/0/0
 requirement-parse/reject-unclosed-string	11	0	0	3/5/5	0/0/0	0/0/0
-requirement-parse/styles-and-classes	164	41	65	35/19/34	0/6/12	0/40/80
+requirement-parse/styles-and-classes	164	41	65	38/19/34	0/6/12	0/40/80
 requirement-parse/unknown-names	36	11	11	8/8/8	0/3/3	0/26/26
 requirement-phone-fit/flip-and-wrap	163	120	350	18/29/63	0/20/60	0/402/1206
 requirement-scene/basic	179	131	254	18/41/73	0/23/46	0/323/646
 requirement-scene/divider-rule	67	46	88	10/20/35	0/12/24	0/102/204
 requirement-scene/empty	5	0	0	2/5/5	0/0/0	0/0/0
-requirement-scene/styles-and-loops	127	45	119	23/20/50	0/8/24	0/81/243
+requirement-scene/styles-and-loops	127	45	119	24/20/50	0/8/24	0/81/243
 requirement-scene/theme	50	31	31	12/19/19	0/5/5	0/41/41
 requirement-stream/direction-later	41	31	31	10/19/19	0/5/5	0/38/38
 requirement-stream/every-prefix	57	34	34	11/19/19	0/7/7	0/53/53
@@ -6067,13 +6067,13 @@ state-parse/root-id	25	20	20	8/18/18	0/2/2	0/2/2
 state-parse/scale-without-width	25	27	27	9/20/20	0/2/2	0/2/2
 state-parse/start-named-composite	27	34	34	8/21/21	0/3/3	0/3/3
 state-parse/start-named-with-trailing-space	22	27	27	7/20/20	0/2/2	0/2/2
-state-parse/styles	167	78	78	36/26/26	0/7/7	0/15/15
+state-parse/styles	167	78	78	43/26/26	0/7/7	0/15/15
 state-parse/trailing-divider	50	83	83	14/43/43	0/5/5	0/5/5
 state-parse/unclosed-composite	30	52	52	7/24/24	0/5/5	0/5/5
 state-parse/unterminated-note	26	27	27	7/20/20	0/2/2	0/2/2
 state-scene/composite-regions	154	280	280	26/107/107	0/13/13	0/110/110
 state-scene/fork-join-choice	187	251	251	38/83/83	0/10/10	0/78/78
-state-scene/lr-styles	140	137	137	30/57/57	0/5/5	0/24/24
+state-scene/lr-styles	140	137	137	32/57/57	0/5/5	0/24/24
 state-scene/simple	72	140	140	16/46/46	0/5/5	0/28/28
 state-stream/direction-across-lines	83	101	101	25/31/31	0/7/7	0/16/16
 state-stream/every-prefix	101	187	187	19/79/79	0/7/7	0/42/42
@@ -6209,11 +6209,11 @@ hostile/a state label read as Markdown	6012	256	256	6/7/7	0/1/1	0/2000/2000
 hostile/a requirement text read as Markdown	6021	257	513	4/7/12	0/3/6	0/2016/4032
 hostile/a long plain label	6011	254	254	3/7/7	0/1/1	0/2000/2000
 hostile/flowchart classDef	23123	15323	39369	1904/1945/1972	0/1900/1900	0/8390/8390
-hostile/class diagram classDef	21025	12411	12411	4506/3037/3037	0/1500/1500	0/6390/6390
-hostile/state classDef	22511	13793	13793	6006/1234/1234	0/1200/1200	0/4890/4890
-hostile/ER classDef	27422	17223	17223	5705/1945/1945	0/1900/1900	0/8390/8390
+hostile/class diagram classDef	21025	12411	12411	4505/3037/3037	0/1500/1500	0/6390/6390
+hostile/state classDef	22511	13793	13793	7206/1234/1234	0/1200/1200	0/4890/4890
+hostile/ER classDef	27422	17223	17223	7606/1945/1945	0/1900/1900	0/8390/8390
 hostile/block classDef	7202	5003	35013	2003/3019/33029	0/1000/1000	0/3890/3890
-hostile/requirement classDef	1005184	986529	992358	3506/970/1006	0/1400/2800	0/10390/20780
+hostile/requirement classDef	1005184	986529	992358	4206/970/1006	0/1400/2800	0/10390/20780
 hostile/linkStyle on many edges	14128	10697	29151	983/1665/1694	0/980/980	0/3700/3700
 hostile/linkStyle of widths on many edges	18635	10697	29151	984/1600/1629	0/980/980	0/3700/3700
 hostile/a task with thousands of actors	5120	21003	21003	7/35003/35003	0/14002/14002	0/67785/67785
@@ -6274,13 +6274,13 @@ hostile/thousands of theme variables in one list	89943	5	5	757/5/5	0/3/3	0/5/5
 hostile/a click naming one node thousands of times with a long link	18144	4	4	5/7/7	0/1/1	0/1/1
 hostile/a classDef naming one class many times	92340	90004	90004	5/28/28	0/1/1	0/1/1
 hostile/a cssClass naming one class many times	1002393	62567	62567	1006/22/22	0/1/1	0/1/1
-hostile/a classDef against long class lists	1286992	79482	79482	2907/634/634	0/300/300	0/1090/1090
-hostile/a state style of many ids and styles	56040	0	0	7/5/5	0/0/0	0/0/0
+hostile/a classDef against long class lists	1286992	79482	79482	2911/634/634	0/300/300	0/1090/1090
+hostile/a state style of many ids and styles	56040	0	0	24908/5/5	0/0/0	0/0/0
 hostile/many state keywords on one line	31006	0	0	12404/5/5	0/0/0	0/0/0
-hostile/a state with thousands of classes visited thousands of times	1519576	3006	3006	6007/7/7	0/1/1	0/1/1
+hostile/a state with thousands of classes visited thousands of times	1519576	3006	3006	9007/7/7	0/1/1	0/1/1
 hostile/a state described thousands of times	33007	6005	6005	12004/146/146	0/6000/6000	0/6000/6000
-hostile/an ER class naming one entity many times	91662	90004	90004	307/7/7	0/1/1	0/1/1
-hostile/a requirement classDef against long class lists	163076	6	6	608/7/7	0/2/2	0/12/12
+hostile/an ER class naming one entity many times	91662	90004	90004	308/7/7	0/1/1	0/1/1
+hostile/a requirement classDef against long class lists	163076	6	6	609/7/7	0/2/2	0/12/12
 hostile/thousands of quadrant classDefs	7865	8	8	2003/2/2	0/9/9	0/0/0
 hostile/a Gantt date format of unclosed brackets	6023	3114	3092	10/8/9	0/11/7	0/93/52
 hostile/a Gantt date of 45,000 digits	5648	135045	135045	10/55/55	0/2/2	0/3/2
@@ -6366,11 +6366,11 @@ audit/flowchart-classdef-repeated-ids	36046515	36000004	36000004	5/8796/8796	0/1
 audit/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
 audit/flowchart-reportbreaks-one-letter-words	6283	6291	7143	72/74/112	0/24/24	0/47750/47750
 audit/class-cssclass-concat	32018518	2000505	2000505	8006/477/477	0/1/1	0/1/1
-audit/class-classdef-scan	8525867	511773	511773	6507/2139/2139	0/1000/1000	0/3890/3890
-audit/requirement-class-scan	16022876	6	6	4208/7/7	0/2/2	0/12/12
-audit/er-class-ids-x-names	50002176	0	0	4170/0/0	0/0/0	0/0/0
-audit/state-style-ids-x-styles	56040	0	0	7/5/5	0/0/0	0/0/0
-audit/state-class-join	3039076	6006	6006	12007/7/7	0/1/1	0/1/1
+audit/class-classdef-scan	8525867	511773	511773	6522/2139/2139	0/1000/1000	0/3890/3890
+audit/requirement-class-scan	16022876	6	6	4209/7/7	0/2/2	0/12/12
+audit/er-class-ids-x-names	144006010	0	0	5/0/0	0/0/0	0/0/0
+audit/state-style-ids-x-styles	56040	0	0	24908/5/5	0/0/0	0/0/0
+audit/state-class-join	3039076	6006	6006	18007/7/7	0/1/1	0/1/1
 audit/state-lexer-state-rescan	31006	0	0	12404/5/5	0/0/0	0/0/0
 audit/state-descriptions-copy	66007	12005	12005	24004/286/286	0/12000/12000	0/12000/12000
 audit/architecture-group-slide	11374	64629	126999	4321/163/324	0/4028/8056	0/0/0
@@ -6415,17 +6415,17 @@ regression/sequence-transcript-block-scan	16447	10201	10201	10199/9/9	0/5/5	0/10
 regression/source-style-colons-no-hash	22891	4	4	5/7/7	0/1/1	0/1/1
 regression/source-style-colons-pie-title	6245	255	255	5/5/5	0/3/3	0/2005/2005
 regression/xychart-spoken-category	10165	251007	251007	3986/1992/1992	0/4/4	0/2001/2001
-regression/class-classdef-scan-300	1286992	79482	79482	2907/634/634	0/300/300	0/1090/1090
+regression/class-classdef-scan-300	1286992	79482	79482	2911/634/634	0/300/300	0/1090/1090
 regression/class-cssclass-concat-1000	1002393	62567	62567	1006/22/22	0/1/1	0/1/1
-regression/er-class-ids-x-names-300	91662	90004	90004	307/7/7	0/1/1	0/1/1
+regression/er-class-ids-x-names-300	91662	90004	90004	308/7/7	0/1/1	0/1/1
 regression/flowchart-classdef-repeated-ids-300	92340	90004	90004	5/28/28	0/1/1	0/1/1
 regression/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
 regression/quadrant-classdef-indexof-2000	7865	8	8	2003/2/2	0/9/9	0/0/0
-regression/requirement-class-scan-400	163076	6	6	608/7/7	0/2/2	0/12/12
-regression/state-class-join-3000	1519576	3006	3006	6007/7/7	0/1/1	0/1/1
+regression/requirement-class-scan-400	163076	6	6	609/7/7	0/2/2	0/12/12
+regression/state-class-join-3000	1519576	3006	3006	9007/7/7	0/1/1	0/1/1
 regression/state-descriptions-copy-6000	33007	6005	6005	12004/146/146	0/6000/6000	0/6000/6000
 regression/state-lexer-state-rescan	31006	0	0	12404/5/5	0/0/0	0/0/0
-regression/state-style-ids-x-styles	56040	0	0	7/5/5	0/0/0	0/0/0
+regression/state-style-ids-x-styles	56040	0	0	24908/5/5	0/0/0	0/0/0
 regression/gantt-150-four-year-tasks	1309	310655	310854	310/1220/1222	0/156/173	0/691/711
 regression/gantt-2000-chained-tasks	15148	99399	99399	3562/407/407	0/1798/1798	0/9753/7976
 regression/gantt-axis-format-expansion-200	537	260846	260846	14/907/908	0/202/202	0/400003/400002

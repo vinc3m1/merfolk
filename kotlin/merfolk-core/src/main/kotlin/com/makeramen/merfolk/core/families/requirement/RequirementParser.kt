@@ -593,13 +593,17 @@ internal class RequirementParser(private val ctx: ParseContext) {
 
     /**
      * RequirementDB.setClass: each class name added, and its styles when it is defined. Ids may repeat,
-     * and each adds every name again (ids × names, as Mermaid does): one unit per id and per name it
-     * adds, charged before.
+     * and each adds every name again (ids × names, as Mermaid does): one unit per name added, the
+     * statement's charged before any is (one past the budget stops before it builds anything), and one
+     * per id, a check as it adds them.
      */
     private fun setClass(ids: List<String>, names: List<String>) {
+        var added = 0L
+        for (id in ids) if (node(id) != null) added += names.size
+        if (ctx.rejected || !ctx.charge(added)) return
         for (id in ids) {
             val n = node(id)
-            if (ctx.rejected || !ctx.charge(1L + if (n == null) 0 else names.size)) return
+            if (ctx.rejected || !ctx.charge(1)) return
             if (n == null) continue
             for (c in names) {
                 n.classes.add(c)

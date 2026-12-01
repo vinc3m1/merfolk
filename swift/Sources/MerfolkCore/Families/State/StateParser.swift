@@ -124,8 +124,25 @@ enum StateStrings {
 
     static func same(_ a: String, _ b: String) -> Bool { a.utf16.elementsEqual(b.utf16) }
 
-    /// Kotlin's `split(sep)`: every part, empty ones included.
+    /// Kotlin's `split(sep)`: every part, empty ones included. An ASCII separator (every one the parser
+    /// splits at) splits the UTF-8 storage, where it cannot fall inside a character: no copy of the text
+    /// to UTF-16 units and back (a state's joined classes run to millions of units).
     static func split(_ s: String, _ sep: UInt16) -> [String] {
+        if sep < 0x80 {
+            let byte = UInt8(sep)
+            // parity: an ASCII byte never falls inside a UTF-8 sequence, so the parts are the UTF-16 split's.
+            let split: [String]? = s.utf8.withContiguousStorageIfAvailable { bytes in
+                var parts: [String] = []
+                var start = 0
+                for i in 0..<bytes.count where bytes[i] == byte {
+                    parts.append(String(decoding: UnsafeBufferPointer(rebasing: bytes[start..<i]), as: UTF8.self))
+                    start = i + 1
+                }
+                parts.append(String(decoding: UnsafeBufferPointer(rebasing: bytes[start..<bytes.count]), as: UTF8.self))
+                return parts
+            }
+            if let split { return split }
+        }
         let u = units(s)
         var parts: [String] = []
         var start = 0
@@ -151,7 +168,15 @@ enum StateStrings {
 
     static func contains(_ s: String, _ needle: String) -> Bool { indexOf(units(s), units(needle)) >= 0 }
 
-    static func startsWith(_ s: String, _ prefix: String) -> Bool { MermaidSource.startsWith(units(s), prefix, 0) }
+    /// Whether `s` starts with `prefix`: only the prefix's length of `s` is read (a class name can run to
+    /// thousands of units).
+    static func startsWith(_ s: String, _ prefix: String) -> Bool {
+        var rest = s.utf16.makeIterator()
+        for u in prefix.utf16 {
+            guard let v = rest.next(), v == u else { return false }
+        }
+        return true
+    }
 }
 
 final class StateParser {
@@ -1006,12 +1031,14 @@ final class StateDb {
     }
 
     /// setCssClass: each of the comma-separated ids gets the class, made a state if it is not one. The ids
-    /// may repeat, and a state's classes are joined into its class text when it is drawn: one unit per id
-    /// and one per UTF-16 unit it adds to that text (the name and a space), charged before.
+    /// may repeat, and a state's classes are joined into its class text when it is drawn: one unit per
+    /// UTF-16 unit each id adds to that text (the name and a space), charged before any is added, and one
+    /// per id, a check as it is.
     private func setCssClass(_ itemIds: String, _ cssClassName: String) {
         let ids = StateStrings.split(itemIds, ch(","))
-        if ctx.rejected || !ctx.charge(ids.count * (2 + cssClassName.utf16.count)) { return }
+        if ctx.rejected || !ctx.charge(ids.count * (1 + cssClassName.utf16.count)) { return }
         for id in ids {
+            if !ctx.charge(1) { return }
             let found = states[StateDb.key(id)] ?? addState(MermaidLexing.jsTrim(id))
             found.classes.append(cssClassName)
             found.joined = nil
@@ -1020,14 +1047,15 @@ final class StateDb {
 
     /// handleStyleDef: each id gets the styles, cleaned. Each gets a list of its own in Mermaid, all the
     /// same: here they share one, which nothing changes after (ids × styles of copying otherwise). One
-    /// unit per id and per style.
+    /// unit per style, before, and one per id, a check as it gets them.
     private func handleStyleDef(_ item: SStyle) {
         let ids = StateStrings.split(MermaidLexing.jsTrim(item.id), ch(","))
         let styles = StateStrings.split(item.styleClass, ch(","))
-        if !ctx.charge(ids.count + styles.count) { return }
+        if !ctx.charge(styles.count) { return }
         var list: [String] = []
         for s in styles { list.append(MermaidLexing.jsTrim(StateStyles.removeSemicolons(s))) }
         for id in ids {
+            if !ctx.charge(1) { return }
             let state = states[StateDb.key(id)] ?? addState(MermaidLexing.jsTrim(id))
             state.styles = list
         }

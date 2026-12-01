@@ -201,6 +201,20 @@ class ControlTest {
     }
 
     @Test
+    fun aStatementPastTheBudgetStopsBeforeItsItems() {
+        // An ER `class` of 300 ids by 300 names stores 90,000 names (ids × names, as Mermaid does), charged
+        // before any is stored: a budget below that stops the parse at the statement, before its work.
+        val source = "erDiagram\na\nclass " + List(300) { "a" }.joinToString(",") + " " + List(300) { "x" }.joinToString(",") + "\n"
+        val full = Control()
+        assertNotNull(merfolk.parse(source, control = full).model)
+        val cut = Control(workBudget = 50_000)
+        val result = merfolk.parse(source, control = cut)
+        assertNull(result.model)
+        assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), result.diagnostics.map { it.code })
+        assertTrue(cut.workUsed >= 90_000 && cut.workUsed < full.workUsed, "${cut.workUsed} of ${full.workUsed}")
+    }
+
+    @Test
     fun onceStoppedAlwaysStopped() {
         val control = Control(workBudget = 1)
         assertTrue(control.charge(1))

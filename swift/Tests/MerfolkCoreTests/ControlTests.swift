@@ -204,6 +204,20 @@ struct ControlTests {
         #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded])
     }
 
+    @Test func aStatementPastTheBudgetStopsBeforeItsItems() {
+        // An ER `class` of 300 ids by 300 names stores 90,000 names (ids × names, as Mermaid does), charged
+        // before any is stored: a budget below that stops the parse at the statement, before its work.
+        let source = "erDiagram\na\nclass " + [String](repeating: "a", count: 300).joined(separator: ",") + " "
+            + [String](repeating: "x", count: 300).joined(separator: ",") + "\n"
+        let full = Control()
+        #expect(merfolk.parse(source, control: full).model != nil)
+        let cut = Control(workBudget: 50_000)
+        let result = merfolk.parse(source, control: cut)
+        #expect(result.model == nil)
+        #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded])
+        #expect(cut.workUsed >= 90_000 && cut.workUsed < full.workUsed)
+    }
+
     @Test func onceStoppedAlwaysStopped() {
         let control = Control(workBudget: 1)
         #expect(control.charge(1))

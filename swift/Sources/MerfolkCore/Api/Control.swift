@@ -16,7 +16,8 @@
 //    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing; and where
 //    one statement's items expand (an id list that is one token, ids × declarations or class names
 //    stored), one unit per id and per item stored, one per UTF-16 unit of class text appended, and
-//    one per 16 UTF-16 units of class text searched, charged before the work;
+//    one per 16 UTF-16 units of class text searched, charged before the work (a statement past the
+//    budget stops before it stores any), and a check per id as it stores them;
 //  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
 //    when adapting, one unit per first-batch request before each label re-wrap, and the second
 //    round's requests before measuring them, with a check after;

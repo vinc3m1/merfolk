@@ -706,20 +706,28 @@ internal class ErParser(private val ctx: ParseContext) {
     }
 
     /**
-     * One unit for [id] and one per item it stores: [count] each for the entity and the subgraph it
-     * names. Ids may repeat, and each stores every item again (ids × items, as Mermaid does), so this is
-     * charged before they are stored. False once the work budget stops the parse.
+     * One unit per item [ids] store: [count] each for the entity and the subgraph an id names. Ids may
+     * repeat, and each stores every item again (ids × items, as Mermaid does), so the statement's items
+     * are charged before any is stored: one past the budget stops before it builds anything. Then each
+     * id is a unit and a check as it stores its items ([chargeId]). False once the work budget stops the
+     * parse.
      */
-    private fun chargeItems(id: String, count: Int): Boolean {
+    private fun chargeItems(ids: List<String>, count: Int): Boolean {
         var items = 0L
-        if (entityIndex.containsKey(id)) items += count
-        if (subgraphLookup.containsKey(id)) items += count
-        return !ctx.rejected && ctx.charge(1L + items)
+        for (id in ids) {
+            if (entityIndex.containsKey(id)) items += count
+            if (subgraphLookup.containsKey(id)) items += count
+        }
+        return !ctx.rejected && ctx.charge(items)
     }
 
+    /** One unit for an id about to store its items, a check; false once the work budget stops the parse. */
+    private fun chargeId(): Boolean = !ctx.rejected && ctx.charge(1)
+
     private fun addCssStyles(ids: List<String>, styles: List<String>) {
+        if (!chargeItems(ids, styles.size)) return
         for (id in ids) {
-            if (!chargeItems(id, styles.size)) return
+            if (!chargeId()) return
             val k = entityIndex[id]
             if (k != null) entityStyles[k].addAll(styles)
             val s = subgraphLookup[id]
@@ -727,7 +735,10 @@ internal class ErParser(private val ctx: ParseContext) {
         }
     }
 
-    /** addClass: the text styles made once for all the ids; one unit per id and per declaration it stores. */
+    /**
+     * addClass: the text styles made once for all the ids; one unit per declaration stored, charged before
+     * any is (ids × declarations), and one per id, a check as it stores them.
+     */
     private fun addClass(ids: List<String>, styles: List<String>) {
         val textStyles = ArrayList<String>()
         for (s in styles) {
@@ -736,8 +747,9 @@ internal class ErParser(private val ctx: ParseContext) {
                 textStyles.add(if (at < 0) s else s.substring(0, at) + "bgFill" + s.substring(at + 4))
             }
         }
+        if (ctx.rejected || !ctx.charge(ids.size.toLong() * (styles.size + textStyles.size))) return
         for (id in ids) {
-            if (ctx.rejected || !ctx.charge(1L + styles.size + textStyles.size)) return
+            if (!chargeId()) return
             var k = classDefIndex[id]
             if (k == null) {
                 k = classDefIds.size
@@ -752,8 +764,9 @@ internal class ErParser(private val ctx: ParseContext) {
     }
 
     private fun setClass(ids: List<String>, classNames: List<String>) {
+        if (!chargeItems(ids, classNames.size)) return
         for (id in ids) {
-            if (!chargeItems(id, classNames.size)) return
+            if (!chargeId()) return
             val k = entityIndex[id]
             if (k != null) entityClasses[k].addAll(classNames)
             val s = subgraphLookup[id]

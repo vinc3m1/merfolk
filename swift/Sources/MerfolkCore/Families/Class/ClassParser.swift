@@ -22,6 +22,9 @@ enum ClassParseError: Error {
 }
 
 final class ClassParser {
+    /// Classes searched between two checks when a `classDef` id looks for the classes that have it.
+    private static let checkClasses = 64
+
     /// `MF1301`: an annotation statement names a class not declared before it (Mermaid's database throws).
     static let classNotDeclared = DiagnosticCode.family("MF1301")
 
@@ -1084,7 +1087,28 @@ final class ClassParser {
         return id
     }
 
-    private func contains(_ s: String, _ part: String) -> Bool { MermaidSource.indexOf(Array(s.utf16), part, 0) >= 0 }
+    private func contains(_ s: String, _ part: String) -> Bool {
+        // parity: both are well-formed, so `part` is in `s`'s UTF-8 bytes where it is in its UTF-16 units;
+        // searched there with no copy of `s` (a class's `cssClasses` can run to thousands of units).
+        var text = s
+        var needle = part
+        return text.withUTF8 { t in
+            needle.withUTF8 { p -> Bool in
+                if p.isEmpty { return true }
+                if p.count > t.count { return false }
+                var i = 0
+                while i <= t.count - p.count {
+                    if t[i] == p[0] {
+                        var k = 1
+                        while k < p.count && t[i + k] == p[k] { k += 1 }
+                        if k == p.count { return true }
+                    }
+                    i += 1
+                }
+                return false
+            }
+        }
+    }
 
     /// setCssClass: ` ` and `className` appended to each class's `cssClasses`. The ids are one token and
     /// may repeat: one unit per id, and one per UTF-16 unit appended, charged before it is.
@@ -1115,11 +1139,18 @@ final class ClassParser {
             if let known = matches[key] {
                 found = known
             } else {
-                var scanned = 0
-                for c in classes { scanned += 1 + c.cssClasses.utf16.count / 16 }
-                if !ctx.charge(scanned) { throw .stop }
+                // The classes searched `checkClasses` at a time, each batch charged before it is (a check
+                // each: thousands of classes of long `cssClasses` are a long search).
                 var list: [ClassEntry] = []
-                for c in classes where contains(c.cssClasses, id) { list.append(c) }
+                var from = 0
+                while from < classes.count {
+                    let to = min(classes.count, from + ClassParser.checkClasses)
+                    var scanned = 0
+                    for j in from..<to { scanned += 1 + classes[j].cssClasses.utf16.count / 16 }
+                    if !ctx.charge(scanned) { throw .stop }
+                    for j in from..<to where contains(classes[j].cssClasses, id) { list.append(classes[j]) }
+                    from = to
+                }
                 matches[key] = list
                 found = list
             }

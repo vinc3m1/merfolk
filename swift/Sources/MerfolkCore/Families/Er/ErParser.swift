@@ -732,26 +732,36 @@ final class ErParser {
         relationships.append(ErRelationship(id, a, b, role, cardA, cardB, identifying, ctx.range(start(first), end(last - 1))))
     }
 
-    /// One unit for the id `key` and one per item it stores: `count` each for the entity and the subgraph
-    /// it names. Ids may repeat, and each stores every item again (ids × items, as Mermaid does), so this
-    /// is charged before they are stored. False once the work budget stops the parse.
-    private func chargeItems(_ key: [UInt16], _ count: Int) -> Bool {
+    /// One unit per item `ids` store: `count` each for the entity and the subgraph an id names. Ids may
+    /// repeat, and each stores every item again (ids × items, as Mermaid does), so the statement's items
+    /// are charged before any is stored: one past the budget stops before it builds anything. Then each
+    /// id is a unit and a check as it stores its items (`chargeId`). False once the work budget stops the
+    /// parse.
+    private func chargeItems(_ ids: [String], _ count: Int) -> Bool {
         var items = 0
-        if entityIndex[key] != nil { items += count }
-        if subgraphLookup[key] != nil { items += count }
-        return !ctx.rejected && ctx.charge(1 + items)
-    }
-
-    private func addCssStyles(_ ids: [String], _ styles: [String]) {
         for id in ids {
             let key = Array(id.utf16)
-            if !chargeItems(key, styles.count) { return }
+            if entityIndex[key] != nil { items += count }
+            if subgraphLookup[key] != nil { items += count }
+        }
+        return !ctx.rejected && ctx.charge(items)
+    }
+
+    /// One unit for an id about to store its items, a check; false once the work budget stops the parse.
+    private func chargeId() -> Bool { !ctx.rejected && ctx.charge(1) }
+
+    private func addCssStyles(_ ids: [String], _ styles: [String]) {
+        if !chargeItems(ids, styles.count) { return }
+        for id in ids {
+            let key = Array(id.utf16)
+            if !chargeId() { return }
             if let k = entityIndex[key], k >= 0, k < entityStyles.count { entityStyles[k].append(contentsOf: styles) }
             if let s = subgraphLookup[key], s >= 0, s < subgraphs.count { subgraphs[s].styles.append(contentsOf: styles) }
         }
     }
 
-    /// addClass: the text styles made once for all the ids; one unit per id and per declaration it stores.
+    /// addClass: the text styles made once for all the ids; one unit per declaration stored, charged before
+    /// any is (ids × declarations), and one per id, a check as it stores them.
     private func addClass(_ ids: [String], _ styles: [String]) {
         var textStyles: [String] = []
         for s in styles {
@@ -761,8 +771,9 @@ final class ErParser {
                 textStyles.append(at < 0 ? s : utf16String(u.checkedSlice(0, at, fault: &ctx.fault)) + "bgFill" + utf16String(u.checkedSlice(at + 4, u.count, fault: &ctx.fault)))
             }
         }
+        if ctx.rejected || !ctx.charge(ids.count * (styles.count + textStyles.count)) { return }
         for id in ids {
-            if ctx.rejected || !ctx.charge(1 + styles.count + textStyles.count) { return }
+            if !chargeId() { return }
             let key = Array(id.utf16)
             var k = classDefIndex[key] ?? -1
             if k < 0 {
@@ -782,9 +793,10 @@ final class ErParser {
     }
 
     private func setClass(_ ids: [String], _ classNames: [String]) {
+        if !chargeItems(ids, classNames.count) { return }
         for id in ids {
             let key = Array(id.utf16)
-            if !chargeItems(key, classNames.count) { return }
+            if !chargeId() { return }
             if let k = entityIndex[key], k >= 0, k < entityClasses.count { entityClasses[k].append(contentsOf: classNames) }
             if let s = subgraphLookup[key], s >= 0, s < subgraphs.count { subgraphs[s].classes.append(contentsOf: classNames) }
         }

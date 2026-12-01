@@ -1060,12 +1060,19 @@ internal class ClassParser(private val ctx: ParseContext) {
         for (id in ids) {
             var found = matches[id]
             if (found == null) {
-                var scanned = 0L
-                for (c in classes) scanned += 1L + c.cssClasses.length / 16
-                if (!ctx.charge(scanned)) throw ClassStop()
+                // The classes searched [CHECK_CLASSES] at a time, each batch charged before it is (a check
+                // each: thousands of classes of long `cssClasses` are a long search).
                 val list = ArrayList<ClassEntry>()
-                for (c in classes) {
-                    if (c.cssClasses.contains(id)) list.add(c)
+                var from = 0
+                while (from < classes.size) {
+                    val to = minOf(classes.size, from + CHECK_CLASSES)
+                    var scanned = 0L
+                    for (j in from until to) scanned += 1L + classes[j].cssClasses.length / 16
+                    if (!ctx.charge(scanned)) throw ClassStop()
+                    for (j in from until to) {
+                        if (classes[j].cssClasses.contains(id)) list.add(classes[j])
+                    }
+                    from = to
                 }
                 matches[id] = list
                 found = list
@@ -1226,6 +1233,9 @@ internal class ClassParser(private val ctx: ParseContext) {
     }
 
     companion object {
+        /** Classes searched between two checks when a `classDef` id looks for the classes that have it. */
+        private const val CHECK_CLASSES = 64
+
         // Getters, not stored values: DiagnosticCode.ALL reads ClassFamily.codes while it initializes.
 
         /** `MF1301`: an annotation statement names a class not declared before it (Mermaid's database throws). */

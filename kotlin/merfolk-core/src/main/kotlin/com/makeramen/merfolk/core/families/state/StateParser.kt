@@ -846,13 +846,15 @@ internal class StateDb(
 
     /**
      * setCssClass: each of the comma-separated ids gets the class, made a state if it is not one. The ids
-     * may repeat, and a state's classes are joined into its class text when it is drawn: one unit per id
-     * and one per UTF-16 unit it adds to that text (the name and a space), charged before.
+     * may repeat, and a state's classes are joined into its class text when it is drawn: one unit per
+     * UTF-16 unit each id adds to that text (the name and a space), charged before any is added, and one
+     * per id, a check as it is.
      */
     private fun setCssClass(itemIds: String, cssClassName: String) {
         val ids = itemIds.split(",")
-        if (ctx.rejected || !ctx.charge(ids.size.toLong() * (2L + cssClassName.length))) return
+        if (ctx.rejected || !ctx.charge(ids.size.toLong() * (1L + cssClassName.length))) return
         for (id in ids) {
+            if (!ctx.charge(1)) return
             val found = states[id] ?: addState(MermaidLexing.jsTrim(id))
             found.classes.add(cssClassName)
             found.joined = null
@@ -862,15 +864,16 @@ internal class StateDb(
     /**
      * handleStyleDef: each id gets the styles, cleaned. Each gets a list of its own in Mermaid, all the
      * same: here they share one, which nothing changes after (ids × styles of copying otherwise). One
-     * unit per id and per style.
+     * unit per style, before, and one per id, a check as it gets them.
      */
     private fun handleStyleDef(item: SStyle) {
         val ids = MermaidLexing.jsTrim(item.id).split(",")
         val styles = item.styleClass.split(",")
-        if (!ctx.charge(ids.size.toLong() + styles.size)) return
+        if (!ctx.charge(styles.size.toLong())) return
         val list = ArrayList<String>(styles.size)
         for (s in styles) list.add(MermaidLexing.jsTrim(StateStyles.removeSemicolons(s)))
         for (id in ids) {
+            if (!ctx.charge(1)) return
             val state = states[id] ?: addState(MermaidLexing.jsTrim(id))
             state.styles = list
         }

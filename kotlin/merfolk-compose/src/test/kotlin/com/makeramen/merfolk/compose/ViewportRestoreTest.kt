@@ -109,4 +109,27 @@ class ViewportRestoreTest {
         assertEquals(2.5, viewport.scale, 1e-9)
         assertEquals(saved.centerX, viewport.snapshot!!.centerX, 0.5)
     }
+
+    /**
+     * A restored diagram measured to nothing for a moment (a list sizing its row to 0) and back is
+     * restored again, as on `MermaidView`: the restore was centred in the 0 x 0 view and not put back.
+     */
+    @Test
+    fun aRestoreIsPutBackAfterTheDiagramIsMeasuredToNothingAndBack() {
+        val d = render()
+        var width by mutableStateOf(360.dp)
+        val viewport = MermaidViewportState()
+        compose.setContent { Mermaid(MermaidState.Ready(d), Modifier.width(width).height(300.dp), viewportState = viewport) }
+        compose.waitForIdle()
+        compose.runOnIdle { viewport.restore(saved) }
+        compose.waitForIdle()
+        assertEquals(saved.centerX, viewport.snapshot!!.centerX, 0.5)
+        // Clamped: the diagram is shorter than the view at this zoom, so it is centred that way.
+        val restored = viewport.snapshot!!
+        compose.runOnIdle { width = 0.dp }
+        compose.waitForIdle()
+        compose.runOnIdle { width = 360.dp }
+        compose.waitForIdle()
+        assertEquals(restored, viewport.snapshot)
+    }
 }

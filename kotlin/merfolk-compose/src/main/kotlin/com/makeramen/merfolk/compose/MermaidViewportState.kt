@@ -228,8 +228,10 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         // A new fit or narrower gestures went back to the initial fit: the restore is over too.
         if (!viewport.isUserTransformed) restoredTo = null
         val r = restoredTo
-        if (moved && r != null && laidOut && zoom.pans) place(r)
         val sized = width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0
+        // Never in a 0 x 0 view, and again on the size back after one (a list sizing a row to 0 for a
+        // moment), as on MermaidView: [restoredTo] outlives that frame, and only a move ends it.
+        if (moved && r != null && sized && zoom.pans) place(r)
         if (!laidOut && sized) {
             laidOut = true
             if (applyPending(zoom)) moved = true

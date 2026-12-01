@@ -86,6 +86,26 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         app.terminate()
     }
 
+    /// A tap waits for a possible second one after its finger lifts; new content in that time drops it,
+    /// as on Android. The demo gives the UIKit wide sample new content, its own diagram under another
+    /// content id, as the first tap on it lifts (`-swapOnTap`): node A is in the same place, and the tap
+    /// on the last content is not reported on it. The next tap is.
+    @MainActor
+    func testATapWaitingForADoubleTapGoesWithItsContent() throws {
+        let app = launch(["-variant", "uikit", "-sample", "wide", "-swapOnTap", "YES"])
+        let lastTap = app.staticTexts["last-tap"]
+        let node = app.descendants(matching: .any)["node:A"]
+        XCTAssertTrue(node.waitForExistence(timeout: 10))
+        XCTAssertTrue(lastTap.waitForExistence(timeout: 5))
+        let before = lastTap.label
+        node.tap()
+        sleep(2)
+        XCTAssertEqual(lastTap.label, before, "the tap on the last content was reported on the new content")
+        node.tap()
+        XCTAssertTrue(wait(lastTap, label: "label CONTAINS %@", [": node:A"]), "the next tap was not reported: \(lastTap.label)")
+        app.terminate()
+    }
+
     /// The SwiftUI sample's buttons zoom and reset through its MermaidViewportState, with no new layout.
     @MainActor
     func testTheSwiftUIViewportStateZoomsAndResetsFromCode() throws {

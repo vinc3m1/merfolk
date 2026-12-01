@@ -28,7 +28,8 @@ struct DemoApp: App {
 /// diagrams in another list host: HostLists.swift), `-adaptation asAuthored`
 /// (lay every diagram out as authored; by default they adapt to the width), `-slowMainMs <n>` (keep the
 /// main thread busy, as on a slow machine), `-swapOnDrag YES` (the UIKit wide sample shows other
-/// content 0.3 s into the first drag on it, under the finger).
+/// content 0.3 s into the first drag on it, under the finger), `-swapOnTap YES` (the UIKit wide sample
+/// gets new content, drawn the same, as the first tap on it lifts).
 enum DemoSettings {
     static var showsList: Bool { UserDefaults.standard.string(forKey: "screen") == "list" }
 
@@ -57,6 +58,9 @@ enum DemoSettings {
 
     /// The UIKit wide sample's source changes to `Samples.wideNext` 0.3 s into the first drag on it.
     static var swapOnDrag: Bool { UserDefaults.standard.bool(forKey: "swapOnDrag") }
+
+    /// The UIKit wide sample gets its own diagram under another content id as the first tap on it lifts.
+    static var swapOnTap: Bool { UserDefaults.standard.bool(forKey: "swapOnTap") }
 
     static var adaptation: MermaidAdaptation {
         switch UserDefaults.standard.string(forKey: "adaptation") {

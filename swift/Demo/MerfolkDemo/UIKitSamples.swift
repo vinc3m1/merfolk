@@ -98,6 +98,7 @@ final class SamplesViewController: UIViewController {
             subscriptions.append(model.$adaptation.dropFirst().sink { diagram.options.adaptation = $0 })
             diagram.setSource(sample.source)
             if sample.id == "wide" && DemoSettings.swapOnDrag { swapOnDrag(diagram) }
+            if sample.id == "wide" && DemoSettings.swapOnTap { swapOnTap(diagram) }
             stack.addArrangedSubview(diagram)
             stack.setCustomSpacing(16, after: diagram)
         }
@@ -118,14 +119,28 @@ final class SamplesViewController: UIViewController {
     /// Watches drags on `diagram` beside its own pan, without taking any: 0.3 s into the first, with
     /// the finger still down, the diagram gets other content (`-swapOnDrag`, for the UI tests).
     private func swapOnDrag(_ diagram: MermaidUIView) {
-        let watcher = DragWatcher { [weak diagram] in
+        let watcher = GestureWatcher(UIPanGestureRecognizer(), on: .began) { [weak diagram] in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { diagram?.setSource(Samples.wideNext.source) }
         }
         dragWatcher = watcher
         diagram.addGestureRecognizer(watcher.recognizer)
     }
 
-    private var dragWatcher: DragWatcher?
+    private var dragWatcher: GestureWatcher?
+
+    /// Watches taps on `diagram` beside its own, without taking any: as the first one's finger lifts,
+    /// while the view's own tap still waits for a possible second one, the diagram gets new content,
+    /// its own diagram under another content id, which draws the same (`-swapOnTap`, for the UI tests).
+    private func swapOnTap(_ diagram: MermaidUIView) {
+        let watcher = GestureWatcher(UITapGestureRecognizer(), on: .ended) { [weak diagram] in
+            guard let diagram, let d = diagram.diagram else { return }
+            diagram.setDiagram(d, contentID: "swapped")
+        }
+        tapWatcher = watcher
+        diagram.addGestureRecognizer(watcher.recognizer)
+    }
+
+    private var tapWatcher: GestureWatcher?
 
     /// Where a diagram settled after the last pan or zoom, for the UI tests.
     static func zoomLabel(_ key: String) -> UILabel {
@@ -191,25 +206,28 @@ final class SamplesViewController: UIViewController {
     }
 }
 
-/// A pan recognizer that only watches: it recognizes beside every other and cancels no touches, and
-/// calls `began` once, when the first drag begins.
-private final class DragWatcher: NSObject, UIGestureRecognizerDelegate {
-    let recognizer = UIPanGestureRecognizer()
-    private var began: (() -> Void)?
+/// A recognizer that only watches: it recognizes beside every other and cancels no touches, and
+/// calls `fired` once, the first time it reaches `state` (a drag's `.began`, a tap's `.ended`).
+private final class GestureWatcher: NSObject, UIGestureRecognizerDelegate {
+    let recognizer: UIGestureRecognizer
+    private let state: UIGestureRecognizer.State
+    private var fired: (() -> Void)?
 
-    init(began: @escaping () -> Void) {
-        self.began = began
+    init(_ recognizer: UIGestureRecognizer, on state: UIGestureRecognizer.State, fired: @escaping () -> Void) {
+        self.recognizer = recognizer
+        self.state = state
+        self.fired = fired
         super.init()
         recognizer.cancelsTouchesInView = false
         recognizer.delaysTouchesEnded = false
         recognizer.delegate = self
-        recognizer.addTarget(self, action: #selector(moved(_:)))
+        recognizer.addTarget(self, action: #selector(changed(_:)))
     }
 
-    @objc private func moved(_ recognizer: UIPanGestureRecognizer) {
-        guard recognizer.state == .began, let began else { return }
-        self.began = nil
-        began()
+    @objc private func changed(_ recognizer: UIGestureRecognizer) {
+        guard recognizer.state == state, let fired else { return }
+        self.fired = nil
+        fired()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

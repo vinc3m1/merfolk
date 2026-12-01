@@ -512,10 +512,14 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// (as on Android). Turning a recognizer off and on again cancels what it was recognizing, and it
     /// takes none of the touches already down, so the rest of the touch neither pans, zooms nor taps,
     /// and a pulled edge springs back; the next finger down starts afresh. Only recognizers with a
-    /// touch: a fling already under way is not a touch.
+    /// touch (a fling already under way is not a touch), and always the tap and the double tap: a tap
+    /// whose finger lifted waits for the double tap to fail, and must not then fire on the new
+    /// content. The tap goes first, so the double tap failing after it frees no tap. (UIKit still counts
+    /// the lifted touch in `numberOfTouches` today, so the touch test catches it too; this does not
+    /// rely on that.)
     func loseGesture() {
         let recognizers: [UIGestureRecognizer?] = [scrollView.panGestureRecognizer, scrollView.pinchGestureRecognizer, tap, doubleTap, longPress]
-        for case let r? in recognizers where r.isEnabled && (r.numberOfTouches > 0 || r.state == .began || r.state == .changed) {
+        for case let r? in recognizers where r.isEnabled && (r === tap || r === doubleTap || r.numberOfTouches > 0 || r.state == .began || r.state == .changed) {
             r.isEnabled = false
             r.isEnabled = true
         }

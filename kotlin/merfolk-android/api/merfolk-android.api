@@ -1,3 +1,44 @@
+public abstract interface class com/makeramen/merfolk/android/AuthoredLayout {
+	public static final field Companion Lcom/makeramen/merfolk/android/AuthoredLayout$Companion;
+	public abstract fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public abstract fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
+public final class com/makeramen/merfolk/android/AuthoredLayout$Companion {
+	public final fun start (Z)Lcom/makeramen/merfolk/android/AuthoredLayout;
+}
+
+public final class com/makeramen/merfolk/android/AuthoredLayout$DefaultImpls {
+	public static fun rendering (Lcom/makeramen/merfolk/android/AuthoredLayout;)Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public static fun shown (Lcom/makeramen/merfolk/android/AuthoredLayout;Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
+public final class com/makeramen/merfolk/android/AuthoredLayout$Failed : com/makeramen/merfolk/android/AuthoredLayout {
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/AuthoredLayout$Failed;
+	public fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
+public final class com/makeramen/merfolk/android/AuthoredLayout$Off : com/makeramen/merfolk/android/AuthoredLayout {
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/AuthoredLayout$Off;
+	public fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
+public final class com/makeramen/merfolk/android/AuthoredLayout$Ready : com/makeramen/merfolk/android/AuthoredLayout {
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public final fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
+public final class com/makeramen/merfolk/android/AuthoredLayout$Rendering : com/makeramen/merfolk/android/AuthoredLayout {
+	public fun <init> (Lcom/makeramen/merfolk/core/MermaidDiagram;)V
+	public final fun getPrevious ()Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+}
+
 public final class com/makeramen/merfolk/android/DiagramFit {
 	public static final field Companion Lcom/makeramen/merfolk/android/DiagramFit$Companion;
 	public fun <init> (FFFF)V

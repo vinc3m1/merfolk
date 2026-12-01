@@ -43,7 +43,9 @@ import java.util.concurrent.TimeUnit
  * given diagram with no render, starts from a row's snapshot and hands its zoom back however
  * [MermaidViewerDialog] closes (its close button, back); copy puts the source on the clipboard; share
  * shows only with a handler; as authored renders the source again, keeps the given diagram when that
- * fails, and starts at the fit with no snapshot in or out; the bar's labels, roles and colours. The
+ * fails, and starts at the fit with no snapshot in or out; a new font lays it out again with the last
+ * layout on screen and in share meanwhile, and the given diagram in both when that fails; the bar's
+ * labels, roles and colours. The
  * same rules run for Compose in merfolk-compose's MermaidViewerTest and on iOS in
  * swift/Tests/MerfolkUIKitTests/ViewerTests.swift.
  */
@@ -62,6 +64,7 @@ class MermaidViewerTest {
     @After
     fun tearDown() {
         MermaidConfiguration.strings = MermaidStrings()
+        MermaidConfiguration.workBudget = RenderLimits.WORK_BUDGET
         RenderFaults.inject = null
     }
 
@@ -326,6 +329,83 @@ class MermaidViewerTest {
         viewerReady(viewer)
         assertEquals(snapshot.scale, viewer.mermaidView.scale, 1e-9)
         assertNotNull(viewer.viewportSnapshot)
+    }
+
+    /** A viewer laying the source of [row] out as authored, its first layout as authored on screen. */
+    private fun authoredViewer(row: MermaidView): Pair<MermaidViewerView, MermaidDiagram> {
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer.setDiagram(row.diagram!!, row.source, asAuthored = true)
+        idleUntil("laid out as authored") { viewer.showsAuthored }
+        viewerReady(viewer)
+        val first = viewer.mermaidView.diagram!!
+        assertNotSame(row.diagram, first)
+        return viewer to first
+    }
+
+    @Test
+    fun aNewFontKeepsTheLayoutAsAuthoredOnScreenAndInShareUntilTheNewOneIsReady() {
+        val row = row(unique(wide))
+        val (viewer, first) = authoredViewer(row)
+        var shared: MermaidDiagram? = null
+        viewer.onShare = { shared = it }
+        // The new layout held on its worker, so what shows meanwhile can be read.
+        val layout = CountDownLatch(1)
+        RenderFaults.inject = { stage -> if (stage == RenderFaults.LAYOUT) layout.await(20, TimeUnit.SECONDS) }
+        try {
+            val before = viewer.authoredRender
+            viewer.style = viewer.style.withFontSize(24.0)
+            assertNotSame("laid out again", before, viewer.authoredRender)
+            assertSame("the last layout as authored stays on screen", first, viewer.mermaidView.diagram)
+            assertTrue(viewer.showsAuthored)
+            viewer.buttons[2].performClick()
+            assertSame("share hands over the diagram on screen", first, shared)
+        } finally {
+            layout.countDown()
+            RenderFaults.inject = null
+        }
+        idleUntil("the new layout") { viewer.mermaidView.diagram !== first }
+        val second = viewer.mermaidView.diagram!!
+        assertNotSame(row.diagram, second)
+        assertTrue("larger text, taller boxes: ${second.height} against ${first.height}", second.height > first.height)
+        viewer.buttons[2].performClick()
+        assertSame(second, shared)
+        // Colours alone: the same layout.
+        val render = viewer.authoredRender
+        viewer.style = viewer.style.withColorScheme(MermaidColorScheme.DARK)
+        assertSame("no new render", render, viewer.authoredRender)
+        assertSame(second, viewer.mermaidView.diagram)
+    }
+
+    @Test
+    fun aNewFontThatFailsToLayOutShowsTheGivenDiagram() {
+        val row = row(unique(wide))
+        val given = row.diagram!!
+        val (viewer, first) = authoredViewer(row)
+        var shared: MermaidDiagram? = null
+        viewer.onShare = { shared = it }
+        // A budget no layout fits in.
+        MermaidConfiguration.workBudget = 1
+        viewer.style = viewer.style.withFontSize(24.0)
+        val render = viewer.authoredRender!!
+        idleUntil("the render ends") { render.isCompleted }
+        // Not the old layout as authored on screen with share handing over the row's: the given one in both.
+        assertSame(given, viewer.mermaidView.diagram)
+        assertFalse(viewer.showsAuthored)
+        assertTrue(viewer.authoredFailed)
+        viewer.buttons[2].performClick()
+        assertSame(given, shared)
+        // At the viewer's own fit, and nothing handed back, as on iOS and in Compose.
+        viewerReady(viewer)
+        assertFalse(viewer.mermaidView.isTransformed)
+        viewer.mermaidView.zoomTo(3.0)
+        assertNull(viewer.viewportSnapshot)
+        // Another font that lays out: from the failure, the given diagram stays until it is ready.
+        MermaidConfiguration.workBudget = RenderLimits.WORK_BUDGET
+        viewer.style = viewer.style.withFontSize(20.0)
+        assertSame(given, viewer.mermaidView.diagram)
+        idleUntil("laid out again") { viewer.showsAuthored }
+        assertNotSame(first, viewer.mermaidView.diagram)
     }
 
     @Test

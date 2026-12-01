@@ -72,9 +72,10 @@ public class MermaidViewerView @JvmOverloads constructor(
             val old = mermaidView.style
             if (old == value) return
             mermaidView.style = value
-            // A layout as authored was measured with the old font: lay it out again.
+            // A layout as authored was measured with the old font: lay it out again, the one on
+            // screen staying until the new one is ready.
             if (authoredMode && value.changesLayout(old)) {
-                authored = null
+                authored = authored.rendering()
                 startAuthoredRender()
             }
             refreshColors()
@@ -126,8 +127,11 @@ public class MermaidViewerView @JvmOverloads constructor(
     private var source: String? = null
     private var asAuthored = false
 
-    /** The diagram laid out as authored, once its render is done; null before, or on failure. */
-    private var authored: MermaidDiagram? = null
+    /** The layout as authored: off, rendering with the last one kept, ready or failed. */
+    private var authored: AuthoredLayout = AuthoredLayout.Off
+
+    /** The latest render as authored: one that is not, when it ends, changes nothing. */
+    private var authoredToken: Any? = null
 
     /** A [restoreViewport] before the first [setDiagram]: passed on with the diagram unless it is laid out as authored. */
     private var heldRestore: MermaidViewportSnapshot? = null
@@ -178,17 +182,21 @@ public class MermaidViewerView @JvmOverloads constructor(
      * initial fit. [source] is the diagram's Mermaid source: the copy-source button copies it. With
      * [asAuthored] and a source, the source is rendered again laid out as authored
      * ([MermaidAdaptation.AS_AUTHORED], through `MermaidDiagram.render` and its caches) and shown
-     * once ready, at its initial fit; until then, and if it fails, the given diagram stays. A layout
-     * as authored takes no snapshot in and gives none back. Call [restoreViewport] after this.
+     * once ready, at its initial fit; until then, and if it fails, the given diagram stays. A [style]
+     * with another font, font size, source styles or minimum font size lays it out again, the last
+     * layout as authored staying on screen (and going to [onShare]) until the new one is ready; if
+     * that fails, the given diagram shows. A layout as authored takes no snapshot in and gives none
+     * back, after a failure too. Call [restoreViewport] after this.
      */
     @JvmOverloads
     public fun setDiagram(diagram: MermaidDiagram, source: String? = null, asAuthored: Boolean = false) {
         authoredJob?.cancel()
         authoredJob = null
-        authored = null
+        authoredToken = null
         given = diagram
         this.source = source
         this.asAuthored = asAuthored
+        authored = AuthoredLayout.start(authoredMode)
         mermaidView.setDiagram(diagram)
         val held = heldRestore
         heldRestore = null
@@ -223,14 +231,17 @@ public class MermaidViewerView @JvmOverloads constructor(
         mermaidView.restoreViewport(snapshot)
     }
 
-    /** The diagram on screen: the one laid out as authored once it is ready, else the given one. */
-    private fun shown(): MermaidDiagram? = authored ?: given
+    /** The diagram on screen: the one laid out as authored while there is one, else the given one. */
+    private fun shown(): MermaidDiagram? = given?.let { authored.shown(it) }
 
-    /** The render as authored in flight, for tests. */
+    /** The latest render as authored, for tests. */
     internal val authoredRender: Job? get() = authoredJob
 
-    /** Whether the diagram on screen is the one laid out as authored, for tests. */
-    internal val showsAuthored: Boolean get() = authored != null
+    /** Whether the diagram on screen is one laid out as authored, for tests. */
+    internal val showsAuthored: Boolean get() = given != null && shown() !== given
+
+    /** Whether the last render as authored failed, for tests. */
+    internal val authoredFailed: Boolean get() = authored is AuthoredLayout.Failed
 
     /** The bar's colour and the glyphs', for tests. */
     internal val barColor: Int get() = closeButton.bar
@@ -239,26 +250,35 @@ public class MermaidViewerView @JvmOverloads constructor(
     /** The buttons, for tests: close, copy source, share. */
     internal val buttons: List<View> get() = listOf(closeButton, copyButton, shareButton)
 
+    /** Lays the source out as authored with the style now, when a render is wanted and none runs. */
     private fun startAuthoredRender() {
         val s = scope ?: return
-        val d = given ?: return
         val text = source ?: return
-        if (!asAuthored || authored != null) return
+        if (authored !is AuthoredLayout.Rendering) return
         authoredJob?.cancel()
         val font = style
+        val token = Any()
+        authoredToken = token
         authoredJob = s.launch {
             val rendered = try {
                 MermaidDiagram.render(context, text, style = font, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
             } catch (_: MermaidRenderException) {
-                // The given diagram stays.
-                return@launch
+                null
             }
-            // Still the diagram and source this render was for.
-            if (given !== d || source != text || !asAuthored) return@launch
-            authored = rendered
-            mermaidView.setDiagram(rendered)
-            refreshColors()
+            // Nothing when another diagram, source or style was given meanwhile. The render may end
+            // inside launch (a layout already done), before authoredJob is set: the token says.
+            if (authoredToken !== token) return@launch
+            authoredToken = null
+            authored = if (rendered != null) AuthoredLayout.Ready(rendered) else AuthoredLayout.Failed
+            showAuthored()
         }
+    }
+
+    /** Puts the diagram the layout as authored says on screen: the new one when ready, the given one after a failure. */
+    private fun showAuthored() {
+        val d = shown() ?: return
+        if (mermaidView.diagram !== d) mermaidView.setDiagram(d)
+        refreshColors()
     }
 
     private fun copySource() {
@@ -293,7 +313,7 @@ public class MermaidViewerView @JvmOverloads constructor(
         super.onAttachedToWindow()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         // A render as authored cancelled by a detach starts again.
-        if (authoredMode && authored == null) startAuthoredRender()
+        startAuthoredRender()
         ViewCompat.requestApplyInsets(this)
     }
 
@@ -301,6 +321,7 @@ public class MermaidViewerView @JvmOverloads constructor(
         scope?.cancel()
         scope = null
         authoredJob = null
+        authoredToken = null
         super.onDetachedFromWindow()
     }
 

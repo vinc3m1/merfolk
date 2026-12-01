@@ -85,9 +85,11 @@ enum ArchitectureLayout {
         var itemA: [Int] = []
         var itemB: [Int] = []
         var edgeLinks: [[Int]?]
+        let control: Control
 
-        init(_ nCount: Int, _ items: Int, _ root: Int) {
+        init(_ nCount: Int, _ items: Int, _ root: Int, _ control: Control) {
             self.nCount = nCount
+            self.control = control
             parent = [Int](repeating: root, count: items)
             x = [Int](repeating: 0, count: items)
             y = [Int](repeating: 0, count: items)
@@ -135,15 +137,8 @@ enum ArchitectureLayout {
             x[item] < rx + rw && rx < x[item] + w[item] && y[item] < ry + rh && ry < y[item] + h[item]
         }
 
+        // What a block of at most `small` cells hits: an item on one of its cells, or a large one.
         func collide(_ rx: Int, _ ry: Int, _ rw: Int, _ rh: Int) -> Int {
-            if rw * rh > ArchitectureLayout.small {
-                var i = first
-                while i < order.count {
-                    if overlaps(order[i], rx, ry, rw, rh) { return order[i] }
-                    i += 1
-                }
-                return -1
-            }
             var cy = ry
             while cy < ry + rh {
                 var cx = rx
@@ -160,11 +155,50 @@ enum ArchitectureLayout {
             return -1
         }
 
+        // How far a block of more than `small` cells must slide from `from` steps along (sx, sy) to be
+        // clear: the first place clear of every item, which is where slide's jumps stop too. The items
+        // its path crosses, as spans along the path (growing the way it slides) by where they start,
+        // in one pass; a check of every item at every jump was the product of their numbers. Charged
+        // one unit an item; once stopped, the layout is not used, so it does not slide.
+        func slideLarge(_ rx: Int, _ ry: Int, _ rw: Int, _ rh: Int, _ sx: Int, _ sy: Int, _ from: Int) -> Int {
+            if !control.charge(order.count - first) { return from }
+            let alongX = sx != 0
+            let forward = alongX ? sx > 0 : sy > 0
+            let start = alongX ? (forward ? rx : -(rx + rw)) : (forward ? ry : -(ry + rh))
+            let length = alongX ? rw : rh
+            var spans: [Int] = []
+            spans.reserveCapacity(order.count - first)
+            var i = first
+            while i < order.count {
+                let item = order[i]
+                i += 1
+                let crosses = alongX ? y[item] < ry + rh && ry < y[item] + h[item] : x[item] < rx + rw && rx < x[item] + w[item]
+                if !crosses { continue }
+                let s = alongX ? (forward ? x[item] : -(x[item] + w[item])) : (forward ? y[item] : -(y[item] + h[item]))
+                let size = alongX ? w[item] : h[item]
+                spans.append((s << 32) | size)
+            }
+            spans.sort() // parity: Ints; equal ones are the same span
+            var k = from
+            for span in spans {
+                let s = span >> 32
+                if s >= start + k + length { break }
+                let e = s + (span & 0xffff_ffff)
+                if e > start + k { k = e - start }
+            }
+            return k
+        }
+
         // How far a block must slide along (sx, sy) to be clear. Each step jumps past what it hit, and
         // the result is kept, because a later block starting from the same place cannot stop sooner.
         func slide(_ rx: Int, _ ry: Int, _ rw: Int, _ rh: Int, _ sx: Int, _ sy: Int) -> Int {
             let key = "\(rx),\(ry),\(rw),\(rh),\(sx),\(sy)"
             var k = reach[key] ?? 0
+            if rw * rh > ArchitectureLayout.small {
+                k = slideLarge(rx, ry, rw, rh, sx, sy, k)
+                reach[key] = k
+                return k
+            }
             while true {
                 let hit = collide(rx + k * sx, ry + k * sy, rw, rh)
                 if hit < 0 { break }
@@ -255,7 +289,7 @@ enum ArchitectureLayout {
         // parity: ids the ID terminal reads, ASCII word characters and hyphens, which have no canonical twins.
         var groupIndex: [String: Int] = [:] // lookup only, never iterated
         // Items are nodes (0..<N) then groups (N..<N + G). Containers are groups (0..<G) then the root.
-        let p = Placer(nCount, nCount + gCount, root)
+        let p = Placer(nCount, nCount + gCount, root, control)
         var depth = [Int](repeating: 0, count: gCount + 1)
         var kids = [[Int]](repeating: [], count: gCount + 1)
         for g in 0..<gCount {

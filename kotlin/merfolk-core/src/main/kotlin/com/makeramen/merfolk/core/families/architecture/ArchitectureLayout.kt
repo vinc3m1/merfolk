@@ -181,11 +181,8 @@ internal object ArchitectureLayout {
         fun overlaps(item: Int, rx: Int, ry: Int, rw: Int, rh: Int): Boolean =
             x[item] < rx + rw && rx < x[item] + w[item] && y[item] < ry + rh && ry < y[item] + h[item]
 
+        // What a block of at most SMALL cells hits: an item on one of its cells, or a large one.
         fun collide(rx: Int, ry: Int, rw: Int, rh: Int): Int {
-            if (rw * rh > SMALL) {
-                for (i in first until order.size) if (overlaps(order[i], rx, ry, rw, rh)) return order[i]
-                return -1
-            }
             for (cy in ry until ry + rh) {
                 for (cx in rx until rx + rw) {
                     val hit = cells[(cx + OFFSET) * SPAN + cy + OFFSET]
@@ -196,11 +193,48 @@ internal object ArchitectureLayout {
             return -1
         }
 
+        // How far a block of more than SMALL cells must slide from [from] steps along (sx, sy) to be
+        // clear: the first place clear of every item, which is where slide's jumps stop too. The items
+        // its path crosses, as spans along the path (growing the way it slides) by where they start,
+        // in one pass; a check of every item at every jump was the product of their numbers. Charged
+        // one unit an item; once stopped, the layout is not used, so it does not slide.
+        fun slideLarge(rx: Int, ry: Int, rw: Int, rh: Int, sx: Int, sy: Int, from: Int): Int {
+            if (!control.charge((order.size - first).toLong())) return from
+            val alongX = sx != 0
+            val forward = if (alongX) sx > 0 else sy > 0
+            val start = if (alongX) (if (forward) rx else -(rx + rw)) else (if (forward) ry else -(ry + rh))
+            val length = if (alongX) rw else rh
+            val spans = LongArray(order.size - first)
+            var count = 0
+            for (i in first until order.size) {
+                val item = order[i]
+                val crosses = if (alongX) y[item] < ry + rh && ry < y[item] + h[item] else x[item] < rx + rw && rx < x[item] + w[item]
+                if (!crosses) continue
+                val s = if (alongX) (if (forward) x[item] else -(x[item] + w[item])) else (if (forward) y[item] else -(y[item] + h[item]))
+                val size = if (alongX) w[item] else h[item]
+                spans[count++] = (s.toLong() shl 32) or size.toLong()
+            }
+            spans.sort(0, count)
+            var k = from
+            for (j in 0 until count) {
+                val s = (spans[j] shr 32).toInt()
+                if (s >= start + k + length) break
+                val e = s + (spans[j] and 0xffffffffL).toInt()
+                if (e > start + k) k = e - start
+            }
+            return k
+        }
+
         // How far a block must slide along (sx, sy) to be clear. Each step jumps past what it hit, and
         // the result is kept, because a later block starting from the same place cannot stop sooner.
         fun slide(rx: Int, ry: Int, rw: Int, rh: Int, sx: Int, sy: Int): Int {
             val key = "$rx,$ry,$rw,$rh,$sx,$sy"
             var k = reach[key] ?: 0
+            if (rw * rh > SMALL) {
+                k = slideLarge(rx, ry, rw, rh, sx, sy, k)
+                reach[key] = k
+                return k
+            }
             while (true) {
                 val hit = collide(rx + k * sx, ry + k * sy, rw, rh)
                 if (hit < 0) break

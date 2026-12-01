@@ -227,26 +227,45 @@ internal object ClassScene {
     private fun lines(s: String): String = MermaidLexing.breakLines(s.replace("\\n", "\n"))
 
     /** Each CSS class's declarations: every classDef of that name's, split at commas (looked up by name). */
-    private fun classStyles(model: ClassModel): ClassStyleCache {
+    private fun classStyles(model: ClassModel, checks: StyleChecks): ClassStyleCache {
         val byName = HashMap<String, ArrayList<FlowClassDef>>() // lookup only, never iterated
         for (def in model.classDefs) byName.getOrPut(def.id) { ArrayList() }.add(def)
         return ClassStyleCache { name ->
             val declarations = ArrayList<String>()
             for (def in byName[name].orEmpty()) {
+                if (!checks.read(def.styles.size)) break
                 for (s in def.styles) for (part in s.split(',')) declarations.add(part)
             }
-            declarations
+            ElementStyles.resolve(declarations, checks)
         }
     }
 
-    /** A class's element style: its classDefs' declarations, by its CSS classes ([classes]), then its own. */
-    private fun classStyle(c: ClassNodeModel, classes: ClassStyleCache): ResolvedStyle {
+    /**
+     * A class's element style: its classDefs' declarations, by its CSS classes ([classes]), then its own.
+     * The CSS class text (charged before, a unit per 16 UTF-16 units) is read a name at a time, each
+     * seen by [checks] as one declaration and one more per [NAME_TEXT] UTF-16 units of it: a class may
+     * name thousands of long classes.
+     */
+    private fun classStyle(c: ClassNodeModel, classes: ClassStyleCache, checks: StyleChecks): ResolvedStyle {
         var style = ResolvedStyle.NONE
-        for (name in c.cssClasses.split(' ')) style = ElementStyles.merge(style, classes.of(name))
-        return ElementStyles.merge(style, ElementStyles.resolve(c.styles))
+        val text = c.cssClasses
+        var start = 0
+        while (true) {
+            var end = text.indexOf(' ', start)
+            if (end < 0) end = text.length
+            val name = text.substring(start, end)
+            if (!checks.read(1 + name.length / NAME_TEXT)) return ResolvedStyle.NONE
+            style = ElementStyles.merge(style, classes.of(name))
+            if (end == text.length) break
+            start = end + 1
+        }
+        return ElementStyles.merge(style, ElementStyles.resolve(c.styles, checks))
     }
 
-    private fun measure(model: ClassModel, graph: Graph, measurer: TextMeasurer, theme: Theme): Measured {
+    /** UTF-16 units of a CSS class name read as one declaration ([classStyle]). */
+    private const val NAME_TEXT = 16
+
+    private fun measure(model: ClassModel, graph: Graph, measurer: TextMeasurer, theme: Theme, control: Control): Measured {
         val size = theme.metrics.fontSize
         val small = Js.round(size * 0.875)
         val tiny = Js.round(size * 0.8)
@@ -256,7 +275,8 @@ internal object ClassScene {
             return requests.size - 1
         }
         val texts = ArrayList<Texts>(graph.nodes.size)
-        val classes = classStyles(model)
+        val checks = StyleChecks(control)
+        val classes = classStyles(model, checks)
         for (node in graph.nodes) {
             val t = Texts()
             t.fontSize = size
@@ -264,7 +284,7 @@ internal object ClassScene {
                 NAMESPACE -> if (node.label.isNotEmpty()) t.label = add(TextRequest(node.label, size))
                 CLASS -> {
                     val c = model.classes[node.index]
-                    val style = theme.sources.style(classStyle(c, classes))
+                    val style = theme.sources.style(classStyle(c, classes, checks))
                     t.style = style
                     val fontSize = style.fontSize ?: size
                     t.fontSize = fontSize
@@ -840,7 +860,7 @@ internal object ClassScene {
         for (c in model.classes) styleWork += c.cssClasses.length / 16 + c.styles.size
         for (d in model.classDefs) styleWork += d.styles.size
         if (!control.charge(graph.nodes.size.toLong() + graph.edges.size.toLong() + styleWork)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-        val measured = measure(model, graph, measurer, theme)
+        val measured = measure(model, graph, measurer, theme, control)
         if (!control.charge(0)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val budget = viewport.budget(theme.metrics.fontSize)
         val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY

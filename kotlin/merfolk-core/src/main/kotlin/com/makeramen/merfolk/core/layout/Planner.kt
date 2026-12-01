@@ -95,13 +95,15 @@ public class PlannedLayout(
 /** Each node's, edge's and cluster's resolved style ([ElementStyles]), in model order. */
 internal class ResolvedStyles(val nodes: List<ResolvedStyle>, val edges: List<ResolvedStyle>, val clusters: List<ResolvedStyle>) {
     companion object {
-        fun of(model: FlowchartModel, sources: SourceFilter): ResolvedStyles {
-            val classes = ElementStyles.classStyles(model)
+        /** The styles, with [control] checked as their declarations are read ([StyleChecks]); see its stopReason after. */
+        fun of(model: FlowchartModel, sources: SourceFilter, control: Control? = null): ResolvedStyles {
+            val checks = StyleChecks(control)
+            val classes = ElementStyles.classStyles(model, checks)
             val nodes = ArrayList<ResolvedStyle>(model.nodes.size)
             for (node in model.nodes) nodes.add(sources.style(ElementStyles.nodeStyle(model, node, classes)))
             val edges = ArrayList<ResolvedStyle>(model.edges.size)
             val defaults = ElementStyles.resolve(model.defaultEdgeStyles)
-            val lists = StyleListCache()
+            val lists = StyleListCache(checks)
             for (edge in model.edges) edges.add(sources.style(ElementStyles.edgeStyle(edge, classes, defaults, lists)))
             val clusters = ArrayList<ResolvedStyle>(model.clusters.size)
             for (cluster in model.clusters) clusters.add(sources.style(ElementStyles.clusterStyle(cluster, classes)))
@@ -196,7 +198,8 @@ public class Planner(public val theme: Theme) {
         var declarations = 0L
         for (d in model.classDefs) declarations += d.styles.size.toLong() + d.textStyles.size
         if (!control.charge(declarations)) return PlanOutcome(null, "stopped")
-        val styles = ResolvedStyles.of(model, theme.sources)
+        val styles = ResolvedStyles.of(model, theme.sources, control)
+        if (control.stopReason != null) return PlanOutcome(null, "stopped")
         val budget = viewport.budget(theme.metrics.fontSize)
         // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.
         val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY

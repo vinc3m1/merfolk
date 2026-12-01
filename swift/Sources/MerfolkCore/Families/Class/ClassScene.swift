@@ -241,26 +241,43 @@ enum ClassScene {
     }
 
     /// Each CSS class's declarations: every classDef of that name's, split at commas.
-    private static func classStyles(_ model: ClassModel) -> ClassStyleCache {
-        var byName: [[UInt16]: [FlowClassDef]] = [:] // lookup only, never iterated
-        for def in model.classDefs { byName[Array(def.id.utf16), default: []].append(def) }
+    private static func classStyles(_ model: ClassModel, _ checks: StyleChecks) -> ClassStyleCache {
+        var byName: [CodeUnitKey: [FlowClassDef]] = [:] // lookup only, never iterated
+        for def in model.classDefs { byName[CodeUnitKey(def.id), default: []].append(def) }
         return ClassStyleCache { name in
             var declarations: [String] = []
-            for def in byName[Array(name.utf16)] ?? [] {
+            for def in byName[CodeUnitKey(name)] ?? [] {
+                if !checks.read(def.styles.count) { break }
                 for s in def.styles { declarations.append(contentsOf: split(s, ",")) }
             }
-            return declarations
+            return ElementStyles.resolve(declarations, checks)
         }
     }
 
     /// A class's element style: its classDefs' declarations, by its CSS classes (`classes`), then its own.
-    private static func classStyle(_ c: ClassNodeModel, _ classes: ClassStyleCache) -> ResolvedStyle {
+    /// The CSS class text (charged before, a unit per 16 UTF-16 units) is read a name at a time, each
+    /// seen by `checks` as one declaration and one more per `nameText` UTF-16 units of it: a class may
+    /// name thousands of long classes.
+    private static func classStyle(_ c: ClassNodeModel, _ classes: ClassStyleCache, _ checks: StyleChecks) -> ResolvedStyle {
         var style = ResolvedStyle.none
-        for name in split(c.cssClasses, " ") { style = ElementStyles.merge(style, classes.of(name)) }
-        return ElementStyles.merge(style, ElementStyles.resolve(c.styles))
+        let bytes = c.cssClasses.utf8
+        var start = bytes.startIndex
+        while true {
+            // A space is one byte in UTF-8, as one unit in UTF-16, and never part of another character's.
+            let end = bytes[start...].firstIndex(of: 0x20) ?? bytes.endIndex
+            let name = String(decoding: bytes[start..<end], as: UTF8.self)
+            if !checks.read(1 + name.utf16.count / nameText) { return .none }
+            style = ElementStyles.merge(style, classes.of(name))
+            if end == bytes.endIndex { break }
+            start = bytes.index(after: end)
+        }
+        return ElementStyles.merge(style, ElementStyles.resolve(c.styles, checks))
     }
 
-    private static func measure(_ model: ClassModel, _ graph: Graph, _ measurer: any TextMeasurer, _ theme: Theme) -> Measured {
+    /// UTF-16 units of a CSS class name read as one declaration (`classStyle`).
+    private static let nameText = 16
+
+    private static func measure(_ model: ClassModel, _ graph: Graph, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control) -> Measured {
         let size = theme.metrics.fontSize
         let small = Js.round(size * 0.875)
         let tiny = Js.round(size * 0.8)
@@ -277,7 +294,8 @@ enum ClassScene {
         }
         var texts: [Texts] = []
         texts.reserveCapacity(graph.nodes.count)
-        let classes = classStyles(model)
+        let checks = StyleChecks(control)
+        let classes = classStyles(model, checks)
         for node in graph.nodes {
             let t = Texts()
             t.fontSize = size
@@ -286,7 +304,7 @@ enum ClassScene {
                 if !node.label.isEmpty { t.label = add(TextRequest(node.label, size: size)) }
             case classKind:
                 let c = model.classes[node.index]
-                let style = theme.sources.style(classStyle(c, classes))
+                let style = theme.sources.style(classStyle(c, classes, checks))
                 t.style = style
                 let fontSize = style.fontSize ?? size
                 t.fontSize = fontSize
@@ -859,7 +877,7 @@ enum ClassScene {
         for c in model.classes { styleWork += c.cssClasses.utf16.count / 16 + c.styles.count }
         for d in model.classDefs { styleWork += d.styles.count }
         if !control.charge(graph.nodes.count + graph.edges.count + styleWork) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-        let measured = measure(model, graph, measurer, theme)
+        let measured = measure(model, graph, measurer, theme, control)
         if !control.charge(0) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let budget = viewport.budget(theme.metrics.fontSize)
         let adaptive = policy == .adaptive && budget != Double.infinity

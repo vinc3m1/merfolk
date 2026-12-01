@@ -49,20 +49,45 @@ package struct ResolvedStyle: Hashable, Sendable {
     package static let none = ResolvedStyle()
 }
 
+/// A check on a render's `control` every `every` declarations read. A scene charges the declarations
+/// its elements' styles read before it reads them (a unit each); a long list (a class named many
+/// times, `classDef a,a,…`, one `linkStyle` on many edges, a class copied onto many elements) must
+/// not then run long without a check. Without a control nothing stops.
+final class StyleChecks {
+    private let control: Control?
+    private var pending = 0
+
+    init(_ control: Control?) { self.control = control }
+
+    /// Notes `n` more declarations read, and checks once `every` are; false once the control says stop.
+    func read(_ n: Int) -> Bool {
+        guard let c = control else { return true }
+        if c.stopReason != nil { return false }
+        pending += n
+        if pending < Self.every { return true }
+        pending = 0
+        _ = c.charge(0)
+        return c.stopReason == nil
+    }
+
+    /// Declarations read between two checks: a tenth of a millisecond or so on the JVM.
+    static let every = 4_096
+}
+
 /// Classes' resolved declarations, each class resolved once, however many elements use it: a
 /// `classDef` of thousands of declarations on thousands of elements costs its declarations once.
 /// Exact: ``ElementStyles/resolve(_:)`` of an element's declarations is the ``ElementStyles/merge(_:_:)``
-/// of its parts' resolutions. `declarations` gives a class's own.
+/// of its parts' resolutions. `resolveClass` resolves a class's own.
 final class ClassStyleCache {
-    private let declarations: (String) -> [String]
-    private var resolved: [[UInt16]: ResolvedStyle] = [:] // lookup only, never iterated
+    private let resolveClass: (String) -> ResolvedStyle
+    private var resolved: [CodeUnitKey: ResolvedStyle] = [:] // lookup only, never iterated
 
-    init(_ declarations: @escaping (String) -> [String]) { self.declarations = declarations }
+    init(_ resolveClass: @escaping (String) -> ResolvedStyle) { self.resolveClass = resolveClass }
 
     func of(_ name: String) -> ResolvedStyle {
-        let key = Array(name.utf16)
+        let key = CodeUnitKey(name)
         if let known = resolved[key] { return known }
-        let style = ElementStyles.resolve(declarations(name))
+        let style = resolveClass(name)
         resolved[key] = style
         return style
     }
@@ -70,7 +95,7 @@ final class ClassStyleCache {
 
 /// Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
 /// class's declarations onto every element of it; one `linkStyle` names many edges). Lists are the
-/// same when their code units are.
+/// same when their code units are. `checks`, when given, sees each list read (its lookup reads it).
 final class StyleListCache {
     /// A list by its strings' UTF-8 bytes (equal bytes, equal code units). Hashed by `String`'s own hash,
     /// which equal bytes give equally (it hashes the canonical form); compared in place, and at once
@@ -88,38 +113,22 @@ final class StyleListCache {
             // Both are alive here, so the same storage address is the same storage.
             let shared = a.list.withUnsafeBufferPointer { x in b.list.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
             if shared { return true }
-            for k in a.list.indices where !same(a.list[k], b.list[k]) { return false }
+            for k in a.list.indices where !sameCodeUnits(a.list[k], b.list[k]) { return false }
             return true
-        }
-
-        private static func same(_ a: String, _ b: String) -> Bool {
-            let n = a.utf8.count
-            if b.utf8.count != n { return false }
-            // Different canonical forms are different bytes; the same canonical form may still be.
-            if a != b { return false }
-            let fast = a.utf8.withContiguousStorageIfAvailable { x in
-                b.utf8.withContiguousStorageIfAvailable { y in
-                    if x.baseAddress == y.baseAddress { return true }
-                    var i = 0
-                    while i < n {
-                        if x[i] != y[i] { return false }
-                        i += 1
-                    }
-                    return true
-                }
-            }
-            if let fast, let answer = fast { return answer }
-            return a.utf8.elementsEqual(b.utf8)
         }
     }
 
+    private let checks: StyleChecks?
     private var resolved: [Key: ResolvedStyle] = [:] // lookup only, never iterated
+
+    init(_ checks: StyleChecks? = nil) { self.checks = checks }
 
     func resolve(_ declarations: [String]) -> ResolvedStyle {
         if declarations.isEmpty { return .none }
+        if let checks, !checks.read(declarations.count) { return .none }
         let key = Key(list: declarations)
         if let known = resolved[key] { return known }
-        let style = ElementStyles.resolve(declarations)
+        let style = ElementStyles.resolve(declarations, checks)
         resolved[key] = style
         return style
     }
@@ -140,18 +149,16 @@ package enum ElementStyles {
         )
     }
 
-    /// The flowchart's classes, each resolved once (``ClassStyleCache``): its getCompiledStyles.
-    static func classStyles(_ model: FlowchartModel) -> ClassStyleCache {
+    /// The flowchart's classes, each resolved once (``ClassStyleCache``): its getCompiledStyles (its styles,
+    /// then its text styles, trimmed), found by name and read where it is (`classDef a,a,…` makes it
+    /// millions long); `checks`, when given, sees them read.
+    static func classStyles(_ model: FlowchartModel, _ checks: StyleChecks? = nil) -> ClassStyleCache {
         // The first classDef of each name, as `compile` finds it.
         var byName: [[UInt16]: FlowClassDef] = [:] // lookup only, never iterated
         for def in model.classDefs where byName[Array(def.id.utf16)] == nil { byName[Array(def.id.utf16)] = def }
         return ClassStyleCache { name in
-            var out: [String] = []
-            if let def = byName[Array(name.utf16)] {
-                for s in def.styles { out.append(MermaidLexing.jsTrim(s)) }
-                for s in def.textStyles { out.append(MermaidLexing.jsTrim(s)) }
-            }
-            return out
+            guard let def = byName[Array(name.utf16)] else { return .none }
+            return merge(resolve(def.styles, checks, trim: true), resolve(def.textStyles, checks, trim: true))
         }
     }
 
@@ -217,7 +224,11 @@ package enum ElementStyles {
     }
 
     /// What `declarations` draw: each property's last readable value.
-    package static func resolve(_ declarations: [String]) -> ResolvedStyle {
+    package static func resolve(_ declarations: [String]) -> ResolvedStyle { resolve(declarations, nil) }
+
+    /// `resolve`, with `checks` seeing each declaration read (once they say stop, nothing: the render has
+    /// stopped), and each declaration trimmed first when `trim` is.
+    static func resolve(_ declarations: [String], _ checks: StyleChecks?, trim: Bool = false) -> ResolvedStyle {
         if declarations.isEmpty { return .none }
         var fill: Rgba?
         var stroke: Rgba?
@@ -229,20 +240,31 @@ package enum ElementStyles {
         var size: Double?
         // A declaration reads the same wherever it is, and a long list repeats them (a class named
         // many times, `classDef a,a,…`): there, each distinct one is read once.
-        var read: [[UInt16]: ResolvedStyle]? = declarations.count > reread ? [:] : nil // lookup only, never iterated
-        for d in declarations {
+        var read: [CodeUnitKey: ResolvedStyle]? = declarations.count > reread ? [:] : nil // lookup only, never iterated
+        var last: String?
+        var lastOne = ResolvedStyle.none
+        for raw in declarations {
+            if let checks, !checks.read(1) { return .none }
+            // The same declaration again (a repeated class's list repeats them all): read already.
             let one: ResolvedStyle
-            if read == nil {
-                one = declaration(d)
+            if let last, sameCodeUnits(raw, last) {
+                one = lastOne
             } else {
-                let key = Array(d.utf16)
-                if let known = read?[key] {
-                    one = known
-                } else {
+                let d = trim ? MermaidLexing.jsTrim(raw) : raw
+                if read == nil {
                     one = declaration(d)
-                    read?[key] = one
+                } else {
+                    let key = CodeUnitKey(d)
+                    if let known = read?[key] {
+                        one = known
+                    } else {
+                        one = declaration(d)
+                        read?[key] = one
+                    }
                 }
             }
+            last = raw
+            lastOne = one
             if one.isEmpty { continue }
             if let p = one.fill { fill = p }
             if let p = one.stroke { stroke = p }

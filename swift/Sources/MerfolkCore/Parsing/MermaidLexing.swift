@@ -95,6 +95,13 @@ enum MermaidLexing {
     /// JavaScript's `String.prototype.trim`. A string with nothing to trim is returned as it is, without
     /// copying its units (as Kotlin's `substring` of the whole string is): a long one is often trimmed again.
     static func jsTrim(_ s: String) -> String {
+        // ASCII at both ends (a byte each in UTF-8, a unit each in UTF-16) and neither a space: nothing
+        // to trim, found without decoding (a declaration list may hold millions to trim).
+        if let b0 = s.utf8.first, let b1 = s.utf8.last, b0 < 0x80, b1 < 0x80,
+            !CharClasses.isJsSpace(UInt16(b0)), !CharClasses.isJsSpace(UInt16(b1))
+        {
+            return s
+        }
         let units = s.utf16
         guard let first = units.first, let last = units.last else { return s }
         if !CharClasses.isJsSpace(first) && !CharClasses.isJsSpace(last) { return s }

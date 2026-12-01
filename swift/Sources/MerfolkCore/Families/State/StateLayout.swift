@@ -129,7 +129,7 @@ enum StateLayout {
     private static func classStyles(_ model: StateModel) -> ClassStyleCache {
         var byName: [[UInt16]: [String]] = [:] // lookup only, never iterated
         for d in model.classDefs { byName[Array(d.id.utf16), default: []].append(contentsOf: d.styles) }
-        return ClassStyleCache { name in byName[Array(name.utf16)] ?? [] }
+        return ClassStyleCache { name in ElementStyles.resolve(byName[Array(name.utf16)] ?? []) }
     }
 
     /// Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too, from `classes`), then its `style`s.

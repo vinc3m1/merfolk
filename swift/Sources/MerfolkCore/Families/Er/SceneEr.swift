@@ -186,7 +186,7 @@ enum SceneEr {
         let classes = ClassStyleCache { name in
             var out: [String] = []
             compile(model, name, &out)
-            return out
+            return ElementStyles.resolve(out)
         }
         return Drawn(
             entities: entities, subgraphs: subgraphs, flow: FlowchartModel(direction: model.direction, nodes: nodes, edges: edges, clusters: clusters),

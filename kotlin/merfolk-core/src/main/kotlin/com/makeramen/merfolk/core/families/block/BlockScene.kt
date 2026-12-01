@@ -137,7 +137,7 @@ internal object BlockScene {
 
     /** The declarations a block is drawn with: its classes' styles in order, then its own `style`. */
     /** Each class's declarations: its first classDef's. */
-    private fun classStyles(model: BlockModel): ClassStyleCache = ClassStyleCache { name -> model.classDef(name)?.styles ?: emptyList() }
+    private fun classStyles(model: BlockModel): ClassStyleCache = ClassStyleCache { name -> ElementStyles.resolve(model.classDef(name)?.styles ?: emptyList()) }
 
     /** A block's style: its classes' declarations ([classes]), then its own. */
     private fun styleOf(node: BlockNode, classes: ClassStyleCache): ResolvedStyle {

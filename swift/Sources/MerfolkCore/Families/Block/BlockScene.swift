@@ -156,7 +156,7 @@ enum BlockScene {
     /// The declarations a block is drawn with: its classes' styles in order, then its own `style`.
     /// Each class's declarations: its first classDef's.
     private static func classStyles(_ model: BlockModel) -> ClassStyleCache {
-        ClassStyleCache { name in model.classDef(name)?.styles ?? [] }
+        ClassStyleCache { name in ElementStyles.resolve(model.classDef(name)?.styles ?? []) }
     }
 
     /// A block's style: its classes' declarations (`classes`), then its own.

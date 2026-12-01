@@ -6209,13 +6209,13 @@ hostile/a state label read as Markdown	6012	256	256	6/7/7	0/1/1	0/2000/2000
 hostile/a requirement text read as Markdown	6021	257	513	4/7/12	0/3/6	0/2016/4032
 hostile/a long plain label	6011	254	254	3/7/7	0/1/1	0/2000/2000
 hostile/flowchart classDef	23123	15323	39369	1904/1945/1972	0/1900/1900	0/8390/8390
-hostile/class diagram classDef	21025	12411	12411	4506/3036/3036	0/1500/1500	0/6390/6390
+hostile/class diagram classDef	21025	12411	12411	4506/3037/3037	0/1500/1500	0/6390/6390
 hostile/state classDef	22511	13793	13793	6006/1234/1234	0/1200/1200	0/4890/4890
 hostile/ER classDef	27422	17223	17223	5705/1945/1945	0/1900/1900	0/8390/8390
 hostile/block classDef	7202	5003	35013	2003/3019/33029	0/1000/1000	0/3890/3890
-hostile/requirement classDef	1005184	986529	992358	3506/737/773	0/1400/2800	0/10390/20780
-hostile/linkStyle on many edges	14128	10697	29151	983/1502/1531	0/980/980	0/3700/3700
-hostile/linkStyle of widths on many edges	18635	10697	29151	984/1502/1531	0/980/980	0/3700/3700
+hostile/requirement classDef	1005184	986529	992358	3506/970/1006	0/1400/2800	0/10390/20780
+hostile/linkStyle on many edges	14128	10697	29151	983/1665/1694	0/980/980	0/3700/3700
+hostile/linkStyle of widths on many edges	18635	10697	29151	984/1600/1629	0/980/980	0/3700/3700
 hostile/a task with thousands of actors	5120	21003	21003	7/35003/35003	0/14002/14002	0/67785/67785
 hostile/many tasks with many actors	5530	17791	24692	605/28657/29866	0/11761/18362	0/60171/92362
 hostile/nested activations	11029	14704	14704	4903/4906/4914	0/3/11	0/3/11
@@ -6272,9 +6272,9 @@ hostile/a journey legend cut a character at a time	6257	2840	3096	9/74/85	0/37/4
 hostile/participants named by thousands of messages	10414	12328	12328	4167/8165/12165	0/2000/6000	0/8000/24000
 hostile/thousands of theme variables in one list	89943	5	5	757/5/5	0/3/3	0/5/5
 hostile/a click naming one node thousands of times with a long link	18144	4	4	5/7/7	0/1/1	0/1/1
-hostile/a classDef naming one class many times	92340	90004	90004	5/7/7	0/1/1	0/1/1
-hostile/a cssClass naming one class many times	1002393	62567	62567	1006/7/7	0/1/1	0/1/1
-hostile/a classDef against long class lists	1286992	79482	79482	2907/617/617	0/300/300	0/1090/1090
+hostile/a classDef naming one class many times	92340	90004	90004	5/28/28	0/1/1	0/1/1
+hostile/a cssClass naming one class many times	1002393	62567	62567	1006/22/22	0/1/1	0/1/1
+hostile/a classDef against long class lists	1286992	79482	79482	2907/634/634	0/300/300	0/1090/1090
 hostile/a state style of many ids and styles	56040	0	0	7/5/5	0/0/0	0/0/0
 hostile/many state keywords on one line	31006	0	0	12404/5/5	0/0/0	0/0/0
 hostile/a state with thousands of classes visited thousands of times	1519576	3006	3006	6007/7/7	0/1/1	0/1/1
@@ -6362,11 +6362,11 @@ audit/config-theme-variable-probes	89943	5	5	757/5/5	0/3/3	0/5/5
 audit/config-yaml-flow-map-keys	31176	5	5	237/5/5	0/3/3	0/5/5
 audit/source-style-colons-no-hash	22891	4	4	5/7/7	0/1/1	0/1/1
 audit/source-style-colons-pie-title	6245	255	255	5/5/5	0/3/3	0/2005/2005
-audit/flowchart-classdef-repeated-ids	36046515	36000004	36000004	5/7/7	0/1/1	0/1/1
+audit/flowchart-classdef-repeated-ids	36046515	36000004	36000004	5/8796/8796	0/1/1	0/1/1
 audit/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
 audit/flowchart-reportbreaks-one-letter-words	6283	6291	7143	72/74/112	0/24/24	0/47750/47750
-audit/class-cssclass-concat	32018518	2000505	2000505	8006/7/7	0/1/1	0/1/1
-audit/class-classdef-scan	8525867	511773	511773	6507/2028/2028	0/1000/1000	0/3890/3890
+audit/class-cssclass-concat	32018518	2000505	2000505	8006/477/477	0/1/1	0/1/1
+audit/class-classdef-scan	8525867	511773	511773	6507/2139/2139	0/1000/1000	0/3890/3890
 audit/requirement-class-scan	16022876	6	6	4208/7/7	0/2/2	0/12/12
 audit/er-class-ids-x-names	50002176	0	0	4170/0/0	0/0/0	0/0/0
 audit/state-style-ids-x-styles	56040	0	0	7/5/5	0/0/0	0/0/0
@@ -6415,10 +6415,10 @@ regression/sequence-transcript-block-scan	16447	10201	10201	10199/9/9	0/5/5	0/10
 regression/source-style-colons-no-hash	22891	4	4	5/7/7	0/1/1	0/1/1
 regression/source-style-colons-pie-title	6245	255	255	5/5/5	0/3/3	0/2005/2005
 regression/xychart-spoken-category	10165	251007	251007	3986/1992/1992	0/4/4	0/2001/2001
-regression/class-classdef-scan-300	1286992	79482	79482	2907/617/617	0/300/300	0/1090/1090
-regression/class-cssclass-concat-1000	1002393	62567	62567	1006/7/7	0/1/1	0/1/1
+regression/class-classdef-scan-300	1286992	79482	79482	2907/634/634	0/300/300	0/1090/1090
+regression/class-cssclass-concat-1000	1002393	62567	62567	1006/22/22	0/1/1	0/1/1
 regression/er-class-ids-x-names-300	91662	90004	90004	307/7/7	0/1/1	0/1/1
-regression/flowchart-classdef-repeated-ids-300	92340	90004	90004	5/7/7	0/1/1	0/1/1
+regression/flowchart-classdef-repeated-ids-300	92340	90004	90004	5/28/28	0/1/1	0/1/1
 regression/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
 regression/quadrant-classdef-indexof-2000	7865	8	8	2003/2/2	0/9/9	0/0/0
 regression/requirement-class-scan-400	163076	6	6	608/7/7	0/2/2	0/12/12

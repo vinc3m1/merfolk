@@ -177,7 +177,7 @@ internal object SceneEr {
         val classes = ClassStyleCache { name ->
             val out = ArrayList<String>()
             compile(model, name, out)
-            out
+            ElementStyles.resolve(out)
         }
         return Drawn(entities, subgraphs, FlowchartModel(model.direction, nodes, edges, clusters), edgeOf, classes)
     }

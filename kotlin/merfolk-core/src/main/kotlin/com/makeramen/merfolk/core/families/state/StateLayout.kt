@@ -131,7 +131,7 @@ internal object StateLayout {
     private fun classStyles(model: StateModel): ClassStyleCache {
         val byName = HashMap<String, ArrayList<String>>() // lookup only, never iterated
         for (d in model.classDefs) byName.getOrPut(d.id) { ArrayList() }.addAll(d.styles)
-        return ClassStyleCache { name -> byName[name] ?: emptyList() }
+        return ClassStyleCache { name -> ElementStyles.resolve(byName[name] ?: emptyList()) }
     }
 
     /** Each node's style: its classes' `classDef`s (in class order, `statediagram-*` ones too, from [classes]), then its `style`s. */

@@ -13,20 +13,13 @@ regression/gitgraph-lexer-unclosed-string	parse 24.3 ms without a check (5 check
 hostile/a click naming one node thousands of times with a long link	-	adaptive 1.0 ms for 4 units, 392x	a node's link of thousands of UTF-16 units written into each scene for a few units
 audit/flowchart-click-repeated-ids-long-link	-	scene 1.0 ms for 4 units, 411x	a node's link of thousands of UTF-16 units written into each scene for a few units
 regression/flowchart-click-repeated-ids-long-link	-	scene 1.0 ms for 4 units, 422x	a node's link of thousands of UTF-16 units written into each scene for a few units
-audit/flowchart-classdef-repeated-ids	scene 867.5 ms without a check (7 checks, 36,000,004 units)	scene 2438.0 ms without a check (7 checks, 36,000,004 units)	ids x items charged in one step before the work, which then runs without a check
+audit/flowchart-classdef-repeated-ids	parse 178.3 ms without a check (5 checks, 36,046,515 units)	parse 79.6 ms without a check (5 checks, 36,046,515 units)	ids x items charged in one step before the work, which then runs without a check
 audit/er-class-ids-x-names	parse 154.1 ms without a check (4,171 checks, 50,008,175 units)	parse 54.8 ms without a check (4,171 checks, 50,008,175 units)	ids x items charged in one step before the work, which then runs without a check
-audit/class-cssclass-concat	adaptive 9.0 ms without a check (7 checks, 2,000,505 units)	scene 225.9 ms without a check (7 checks, 2,000,505 units)	ids x items charged in one step before the work, which then runs without a check
 audit/requirement-class-scan	parse 17.6 ms without a check (4,207 checks, 16,020,819 units)	parse 7.5 ms without a check (4,207 checks, 16,020,819 units)	ids x items charged in one step before the work, which then runs without a check
-hostile/requirement classDef	-	adaptive 13.4 ms without a check (731 checks, 1,000,300 units)	ids x items charged in one step before the work, which then runs without a check
-hostile/linkStyle on many edges	-	adaptive 7.6 ms without a check (1,516 checks, 63,210 units)	ids x items charged in one step before the work, which then runs without a check
-hostile/a cssClass naming one class many times	-	scene 7.6 ms without a check (7 checks, 62,567 units)	ids x items charged in one step before the work, which then runs without a check
-hostile/a classDef against long class lists	-	scene 8.9 ms without a check (613 checks, 80,900 units)	ids x items charged in one step before the work, which then runs without a check
 hostile/a state with thousands of classes visited thousands of times	-	parse 9.0 ms without a check (6,006 checks, 1,518,011 units)	ids x items charged in one step before the work, which then runs without a check
-audit/class-classdef-scan	-	adaptive 58.2 ms without a check (2,013 checks, 516,500 units)	ids x items charged in one step before the work, which then runs without a check
+audit/class-classdef-scan	-	parse 50.5 ms without a check (6,507 checks, 8,525,867 units)	ids x items charged in one step before the work, which then runs without a check
 audit/state-class-join	-	parse 16.9 ms without a check (12,006 checks, 3,036,011 units)	ids x items charged in one step before the work, which then runs without a check
-regression/class-classdef-scan-300	-	scene 8.6 ms without a check (613 checks, 80,900 units)	ids x items charged in one step before the work, which then runs without a check
 regression/state-class-join-3000	-	parse 9.0 ms without a check (6,006 checks, 1,518,011 units)	ids x items charged in one step before the work, which then runs without a check
-regression/class-cssclass-concat-1000	-	scene 7.4 ms without a check (7 checks, 62,567 units)	ids x items charged in one step before the work, which then runs without a check
 hostile/C4 300 elements	-	adaptive 9.2 ms without a check (314 checks, 254,180 units)	a loop without a check that only Swift's string and array handling makes long
 audit/state-lexer-state-rescan	parse 7.5 ms without a check (12,404 checks, 31,006 units)	-	one step of a cold JVM: the lexer's first scan of a 49,600-unit line for each of its six rules (the audit's inputs are not warmed before they are timed; 1 ms for the same source as hostile/many state keywords on one line, and in Swift since its ignore-case comparison stopped copying)
 audit/state-descriptions-copy	-	adaptive 11.7 ms without a check (7 checks, 12,005 units)	a loop without a check that only Swift's string and array handling makes long

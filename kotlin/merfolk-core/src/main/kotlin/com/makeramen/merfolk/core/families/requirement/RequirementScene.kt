@@ -101,11 +101,11 @@ internal object RequirementScene {
      */
     private class NodeText(val lines: List<MarkdownText>, val style: ResolvedStyle, val divided: Boolean)
 
-    private fun boxes(model: RequirementModel, sources: SourceFilter): List<NodeText> {
+    private fun boxes(model: RequirementModel, sources: SourceFilter, control: Control): List<NodeText> {
         val out = ArrayList<NodeText>(model.requirements.size + model.elements.size)
         // The parser copies a class's declarations onto each of its elements, as Mermaid's database
-        // does: each distinct list is resolved once.
-        val lists = StyleListCache()
+        // does: each distinct list is resolved once, and every list is read to find it (checked).
+        val lists = StyleListCache(StyleChecks(control))
         for (r in model.requirements) {
             val lines = ArrayList<MarkdownText>(6)
             lines.add(MarkdownText("<<" + r.type + ">>", emptyList()))
@@ -232,7 +232,8 @@ internal object RequirementScene {
         for (r in model.requirements) styleWork += r.styles.size
         for (e in model.elements) styleWork += e.styles.size
         if (!control.charge(styleWork)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-        val boxes = boxes(model, theme.sources)
+        val boxes = boxes(model, theme.sources, control)
+        if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         var fallback = false
         var rounds = 0
         var layouts = 0

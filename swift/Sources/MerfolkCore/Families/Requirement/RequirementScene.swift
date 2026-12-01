@@ -108,11 +108,11 @@ enum RequirementScene {
         let divided: Bool
     }
 
-    private static func boxes(_ model: RequirementModel, _ sources: SourceFilter) -> [NodeText] {
+    private static func boxes(_ model: RequirementModel, _ sources: SourceFilter, _ control: Control) -> [NodeText] {
         var out: [NodeText] = []
         // The parser copies a class's declarations onto each of its elements, as Mermaid's database
-        // does: each distinct list is resolved once.
-        let lists = StyleListCache()
+        // does: each distinct list is resolved once, and every list is read to find it (checked).
+        let lists = StyleListCache(StyleChecks(control))
         for r in model.requirements {
             var lines: [MarkdownText] = []
             lines.append(MarkdownText(text: "<<" + r.type + ">>", spans: []))
@@ -244,7 +244,8 @@ enum RequirementScene {
         for r in model.requirements { styleWork += r.styles.count }
         for e in model.elements { styleWork += e.styles.count }
         if !control.charge(styleWork) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-        let boxes = boxes(model, theme.sources)
+        let boxes = boxes(model, theme.sources, control)
+        if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var fallback = false
         var rounds = 0
         var layouts = 0

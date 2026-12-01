@@ -41,18 +41,44 @@ public class ResolvedStyle(
 }
 
 /**
+ * A check on a render's [control] every [EVERY] declarations read. A scene charges the declarations
+ * its elements' styles read before it reads them (a unit each); a long list (a class named many
+ * times, `classDef a,a,…`, one `linkStyle` on many edges, a class copied onto many elements) must
+ * not then run long without a check. Without a control nothing stops.
+ */
+internal class StyleChecks(private val control: Control?) {
+    private var pending = 0L
+
+    /** Notes [n] more declarations read, and checks once [EVERY] are; false once the control says stop. */
+    fun read(n: Int): Boolean {
+        val c = control ?: return true
+        if (c.stopReason != null) return false
+        pending += n.toLong()
+        if (pending < EVERY) return true
+        pending = 0L
+        c.charge(0)
+        return c.stopReason == null
+    }
+
+    companion object {
+        /** Declarations read between two checks: a tenth of a millisecond or so on the JVM. */
+        const val EVERY: Long = 4_096L
+    }
+}
+
+/**
  * Classes' resolved declarations, each class resolved once, however many elements use it: a
  * `classDef` of thousands of declarations on thousands of elements costs its declarations once.
  * Exact: [ElementStyles.resolve] of an element's declarations is the [ElementStyles.merge] of its
- * parts' resolutions. [declarations] gives a class's own.
+ * parts' resolutions. [resolveClass] resolves a class's own.
  */
-internal class ClassStyleCache(private val declarations: (String) -> List<String>) {
+internal class ClassStyleCache(private val resolveClass: (String) -> ResolvedStyle) {
     private val resolved = HashMap<String, ResolvedStyle>() // lookup only, never iterated
 
     fun of(name: String): ResolvedStyle {
         val known = resolved[name]
         if (known != null) return known
-        val style = ElementStyles.resolve(declarations(name))
+        val style = resolveClass(name)
         resolved[name] = style
         return style
     }
@@ -61,16 +87,17 @@ internal class ClassStyleCache(private val declarations: (String) -> List<String
 /**
  * Elements' whole declaration lists, each distinct list resolved once (a requirement diagram copies a
  * class's declarations onto every element of it; one `linkStyle` names many edges). Lists are the
- * same when their code units are.
+ * same when their code units are. [checks], when given, sees each list read (its lookup reads it).
  */
-internal class StyleListCache {
+internal class StyleListCache(private val checks: StyleChecks? = null) {
     private val resolved = HashMap<List<String>, ResolvedStyle>() // lookup only, never iterated
 
     fun resolve(declarations: List<String>): ResolvedStyle {
         if (declarations.isEmpty()) return ResolvedStyle.NONE
+        if (checks != null && !checks.read(declarations.size)) return ResolvedStyle.NONE
         val known = resolved[declarations]
         if (known != null) return known
-        val style = ElementStyles.resolve(declarations)
+        val style = ElementStyles.resolve(declarations, checks)
         resolved[declarations] = style
         return style
     }
@@ -134,19 +161,18 @@ public object ElementStyles {
         )
     }
 
-    /** The flowchart's classes, each resolved once ([ClassStyleCache]): its getCompiledStyles, found by name. */
-    internal fun classStyles(model: FlowchartModel): ClassStyleCache {
+    /**
+     * The flowchart's classes, each resolved once ([ClassStyleCache]): its getCompiledStyles (its styles,
+     * then its text styles, trimmed), found by name and read where it is (`classDef a,a,…` makes it
+     * millions long); [checks], when given, sees them read.
+     */
+    internal fun classStyles(model: FlowchartModel, checks: StyleChecks? = null): ClassStyleCache {
         // The first classDef of each name, as [compile] finds it.
         val byName = HashMap<String, FlowClassDef>() // lookup only, never iterated
         for (def in model.classDefs) byName.putIfAbsent(def.id, def)
         return ClassStyleCache { name ->
-            val out = ArrayList<String>()
             val def = byName[name]
-            if (def != null) {
-                for (s in def.styles) out.add(MermaidLexing.jsTrim(s))
-                for (s in def.textStyles) out.add(MermaidLexing.jsTrim(s))
-            }
-            out
+            if (def == null) ResolvedStyle.NONE else merge(resolve(def.styles, checks, true), resolve(def.textStyles, checks, true))
         }
     }
 
@@ -175,7 +201,13 @@ public object ElementStyles {
     }
 
     /** What [declarations] draw: each property's last readable value. */
-    public fun resolve(declarations: List<String>): ResolvedStyle {
+    public fun resolve(declarations: List<String>): ResolvedStyle = resolve(declarations, null)
+
+    /**
+     * [resolve], with [checks] seeing each declaration read (once they say stop, nothing: the render has
+     * stopped), and each declaration trimmed first when [trim] is.
+     */
+    internal fun resolve(declarations: List<String>, checks: StyleChecks?, trim: Boolean = false): ResolvedStyle {
         if (declarations.isEmpty()) return ResolvedStyle.NONE
         var fill: Rgba? = null
         var stroke: Rgba? = null
@@ -188,8 +220,19 @@ public object ElementStyles {
         // A declaration reads the same wherever it is, and a long list repeats them (a class named
         // many times, `classDef a,a,…`): there, each distinct one is read once.
         val read = if (declarations.size > REREAD) HashMap<String, ResolvedStyle>() else null // lookup only, never iterated
-        for (d in declarations) {
-            val one = if (read == null) declaration(d) else read.getOrPut(d) { declaration(d) }
+        var last: String? = null
+        var lastOne = ResolvedStyle.NONE
+        for (raw in declarations) {
+            if (checks != null && !checks.read(1)) return ResolvedStyle.NONE
+            // The same declaration again (a repeated class's list repeats them all): read already.
+            val one = if (raw == last) {
+                lastOne
+            } else {
+                val d = if (trim) MermaidLexing.jsTrim(raw) else raw
+                if (read == null) declaration(d) else read.getOrPut(d) { declaration(d) }
+            }
+            last = raw
+            lastOne = one
             if (one.isEmpty) continue
             one.fill?.let { fill = it }
             one.stroke?.let { stroke = it }

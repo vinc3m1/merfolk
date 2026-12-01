@@ -137,15 +137,17 @@ struct ResolvedStyles {
     let edges: [ResolvedStyle]
     let clusters: [ResolvedStyle]
 
-    static func of(_ model: FlowchartModel, _ sources: SourceFilter) -> ResolvedStyles {
-        let classes = ElementStyles.classStyles(model)
+    /// The styles, with `control` checked as their declarations are read (``StyleChecks``); see its stopReason after.
+    static func of(_ model: FlowchartModel, _ sources: SourceFilter, _ control: Control? = nil) -> ResolvedStyles {
+        let checks = StyleChecks(control)
+        let classes = ElementStyles.classStyles(model, checks)
         var nodes: [ResolvedStyle] = []
         nodes.reserveCapacity(model.nodes.count)
         for node in model.nodes { nodes.append(sources.style(ElementStyles.nodeStyle(model, node, classes))) }
         var edges: [ResolvedStyle] = []
         edges.reserveCapacity(model.edges.count)
         let defaults = ElementStyles.resolve(model.defaultEdgeStyles)
-        let lists = StyleListCache()
+        let lists = StyleListCache(checks)
         for edge in model.edges { edges.append(sources.style(ElementStyles.edgeStyle(edge, classes, defaults, lists))) }
         var clusters: [ResolvedStyle] = []
         clusters.reserveCapacity(model.clusters.count)
@@ -258,7 +260,8 @@ package struct Planner: Sendable {
         var declarations = 0
         for d in model.classDefs { declarations += d.styles.count + d.textStyles.count }
         if !control.charge(declarations) { return PlanOutcome(nil, "stopped") }
-        let styles = ResolvedStyles.of(model, theme.sources)
+        let styles = ResolvedStyles.of(model, theme.sources, control)
+        if control.stopReason != nil { return PlanOutcome(nil, "stopped") }
         let budget = viewport.budget(theme.metrics.fontSize)
         // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.
         let adaptive = policy == .adaptive && budget != Double.infinity

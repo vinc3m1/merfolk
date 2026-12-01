@@ -21,8 +21,9 @@ package com.makeramen.merfolk.core
 //
 // Adaptive, for a bounded width the authored grid does not fit at readable size: every grid is laid
 // out at most k columns wide (spans cut to k), for the largest k that fits, down to one column
-// (Adaptations.REFLOW_COLUMNS). The blocks keep their sizes from their labels; the links are
-// routed again between the new places, each end cut at its outline towards the other block's centre
+// (Adaptations.REFLOW_COLUMNS). Each block keeps to its cell, its label wrapped at the cell's width less its
+// shape's sides and the cell widened for what still does not fit; the links are routed again
+// between the new places, each end cut at its outline towards the other block's centre
 // and the link straight between the cuts (its label halfway along), since a reflowed row's halfway
 // point can fall inside a block, where Mermaid's cut would turn the end back.
 
@@ -332,19 +333,30 @@ internal object BlockScene {
     /**
      * Each block's label as drawn ([requests], [labels], by node index): wrapped at its shape's width
      * in a layout ([at], infinite for as measured). Kept across the reflow's layouts, so a label is
-     * measured again only at a width it was not last measured at.
+     * measured again only at a width it was not last measured at. A label whose block the reflow
+     * widened is wrapped at no more than it was then ([limit]), so the block keeps to its wider cell.
      */
     private class Wrapped(prepared: Prepared) {
         val at = DoubleArray(prepared.labels.size) { Double.POSITIVE_INFINITY }
+        val limit = DoubleArray(prepared.labels.size) { Double.POSITIVE_INFINITY }
         val requests = prepared.requests.copyOf()
         val labels = prepared.labels.copyOf()
     }
 
     /**
      * Wraps each label in [wrapped] at its shape's width in [laid], as Mermaid draws a label at the
-     * layout's size (most fit as measured), measuring those at a new width in one batch.
+     * layout's size (most fit as measured), measuring those at a new width in one batch; [reflowed], at
+     * the width that keeps its shape to its cell ([BlockShapes.fitWidth], [padding] the block padding).
      */
-    private fun wrap(model: BlockModel, prepared: Prepared, laid: BlockLaidOut, wrapped: Wrapped, measure: Measure) {
+    private fun wrap(
+        model: BlockModel,
+        prepared: Prepared,
+        laid: BlockLaidOut,
+        wrapped: Wrapped,
+        measure: Measure,
+        padding: Double,
+        reflowed: Boolean,
+    ) {
         val again = ArrayList<TextRequest>()
         val againOf = ArrayList<Int>()
         for (i in prepared.order) {
@@ -353,7 +365,8 @@ internal object BlockScene {
             val node = model.nodes[i]
             val w = if (laid.sized[i]) laid.width[i] else 0.0
             val h = if (laid.sized[i]) laid.height[i] else 0.0
-            var at = BlockShapes.wrapWidth(node.type, w, h)
+            var at = if (reflowed) BlockShapes.fitWidth(node.type, w, l.height, padding) else BlockShapes.wrapWidth(node.type, w, h)
+            if (at > wrapped.limit[i]) at = wrapped.limit[i]
             // A shape's width less its sides can come out a rounding error under the label it was sized
             // from (a cylinder's 263.4 − 24 is 239.39999…): within the wrapping code's slack it still fits.
             if (at + LabelWrap.SLACK >= l.width) at = Double.POSITIVE_INFINITY
@@ -374,6 +387,23 @@ internal object BlockScene {
         }
     }
 
+    /** [geo] with its [label] as drawn, relative to the block's centre: left, top, right and bottom. */
+    private fun drawnBox(geo: BlockGeometry, label: TextMeasurement?): DoubleArray {
+        var x0 = geo.minX
+        var y0 = geo.minY
+        var x1 = geo.maxX
+        var y1 = geo.maxY
+        if (label != null) {
+            val l = geo.labelX - label.width / 2.0
+            val t = geo.labelY - label.height / 2.0
+            if (l < x0) x0 = l
+            if (t < y0) y0 = t
+            if (l + label.width > x1) x1 = l + label.width
+            if (t + label.height > y1) y1 = t + label.height
+        }
+        return doubleArrayOf(x0, y0, x1, y1)
+    }
+
     /** One edge as drawn: its ends, markers and label place. */
     private class Routed(val edge: Int, val from: Point, val to: Point, val midX: Double, val midY: Double)
 
@@ -381,26 +411,33 @@ internal object BlockScene {
     private fun draw(model: BlockModel, prepared: Prepared, measure: Measure, theme: Theme, padding: Double, cap: Int, control: Control): Drawing? {
         val g = theme.geometry
         val order = prepared.order
-        // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
-        // from its label alone (a stretched cylinder, a double circle, a label that wraps onto more
-        // lines in a cell narrower than it) grows its row, and the grid is laid out again (heights only
-        // grow, so a few rounds settle it). Each block is measured as it is drawn: its label wrapped at
-        // its shape's width in the layout. The least heights are by hierarchy block, as the layout's
-        // sizes are: the natural sizes go on the database's block for each id, which is another block
-        // when a `class a, b` or a space's cell took the id.
-        var least: DoubleArray? = null
+        // Reflowed, each block keeps to its cell: its label wraps at the cell's width less the shape's
+        // sides, and a block drawn wider or taller than its cell all the same (a word wider than its wrap
+        // width, a circle or diamond sized by its label, a stretched cylinder, a label that wraps onto
+        // more lines in a cell narrower than it, a block whose id another took) is laid out again at
+        // least as wide and tall as drawn, its grid's columns widened and its row grown (sizes only grow
+        // and a widened block's label keeps its wrap width, so a few rounds settle it). Each block is
+        // measured as it is drawn, its label with it. The least sizes are by hierarchy block, as the
+        // layout's sizes are: the natural sizes go on the database's block for each id, which is another
+        // block when a `class a, b` or a space's cell took the id.
+        val reflowed = cap != 0
+        var leastWidth: DoubleArray? = null
+        var leastHeight: DoubleArray? = null
         var laid: BlockLaidOut
         val wrapped = Wrapped(prepared)
         var round = 0
         while (true) {
-            laid = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, least, padding, cap, control) ?: run {
+            laid = BlockLayout.layout(
+                model, order, prepared.naturalWidth, prepared.naturalHeight, leastWidth, leastHeight, padding, cap, control,
+            ) ?: run {
                 if (control.stopReason != null) return null
                 throw TooDeep()
             }
-            if (cap == 0 || round == GROW_ROUNDS) break
+            if (!reflowed || round == GROW_ROUNDS) break
             round++
-            wrap(model, prepared, laid, wrapped, measure)
-            var grown: DoubleArray? = null
+            wrap(model, prepared, laid, wrapped, measure, padding, true)
+            var wider: DoubleArray? = null
+            var taller: DoubleArray? = null
             for (i in order) {
                 if (!laid.sized[i] || !shown(model, laid.mapped, i)) continue
                 val node = model.nodes[i]
@@ -409,15 +446,28 @@ internal object BlockScene {
                     node.type, l?.width ?: 0.0, l?.height ?: 0.0, laid.width[i], laid.height[i], padding, node.directions,
                     node.widthInColumns ?: 1.0, true, true,
                 )
-                val drawn = geo.maxY - geo.minY
-                if (drawn > laid.height[i] && drawn > (least?.get(i) ?: 0.0)) {
-                    val next = grown ?: (least?.copyOf() ?: DoubleArray(model.nodes.size)).also { grown = it }
-                    next[i] = drawn
+                val box = drawnBox(geo, l)
+                val drawnHeight = box[3] - box[1]
+                if (drawnHeight > laid.height[i] && drawnHeight > (leastHeight?.get(i) ?: 0.0)) {
+                    val next = taller ?: (leastHeight?.copyOf() ?: DoubleArray(model.nodes.size)).also { taller = it }
+                    next[i] = drawnHeight
+                }
+                // Across, as much as the cell must hold on each side of the block's centre, as a right block arrow
+                // sits a quarter of its height off it; a composite is as wide as its grid, its label wrapped at that
+                // width. Within the wrapping code's slack a block fits its cell (a label kept as measured within it,
+                // a shape a rounding error over, Mermaid's diamond half a point off its centre).
+                val drawnWidth = 2.0 * (if (-box[0] > box[2]) -box[0] else box[2])
+                if (node.type != BlockType.COMPOSITE && drawnWidth > laid.width[i] + LabelWrap.SLACK && drawnWidth > (leastWidth?.get(i) ?: 0.0)) {
+                    val next = wider ?: (leastWidth?.copyOf() ?: DoubleArray(model.nodes.size)).also { wider = it }
+                    next[i] = drawnWidth
+                    wrapped.limit[i] = wrapped.at[i]
                 }
             }
-            least = grown ?: break
+            if (wider == null && taller == null) break
+            if (wider != null) leastWidth = wider
+            if (taller != null) leastHeight = taller
         }
-        wrap(model, prepared, laid, wrapped, measure)
+        wrap(model, prepared, laid, wrapped, measure, padding, reflowed)
         val shown = ArrayList<Shown>()
         val geometryOf = arrayOfNulls<BlockGeometry>(model.nodes.size)
         var minX = Double.POSITIVE_INFINITY

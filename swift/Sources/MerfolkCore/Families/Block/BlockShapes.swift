@@ -74,6 +74,46 @@ enum BlockShapes {
         }
     }
 
+    /// The width at which `type`'s label wraps in a cell `width` wide of the phone reflow (merfolk's;
+    /// Mermaid wraps at `wrapWidth`): the cell's width less the shape's sides, so the shape drawn around
+    /// the label keeps to its cell. Sides that grow with the shape's height (a lean's, a trapezoid's, the
+    /// notch's, a hexagon's) are taken at the height the shape has from its label `lh` as measured, not
+    /// at its row's (a label wrapped narrower for a taller row would make the row taller still); sides
+    /// that grow with the label (a circle's, a diamond's, a stadium's, a block arrow's) at their least.
+    /// The reflow widens the cell for what is left, as for a word wider than its wrap width. `p` is the
+    /// block padding. At least 8, as the cylinder's.
+    static func fitWidth(_ type: BlockType?, _ width: Double, _ lh: Double, _ p: Double) -> Double {
+        if width == 0.0 { return Double.infinity }
+        let reduced: Double
+        switch type {
+        case .composite:
+            return width
+        case .hexagon:
+            reduced = width - 2.0 * ((lh + 70.0) / 3.5) - 32.0
+        case .cylinder:
+            reduced = width - 24.0
+        case .leanRight, .leanLeft, .trapezoid:
+            reduced = width - (lh + p) - 2.0 * p
+        case .invTrapezoid:
+            reduced = width - (lh + 2.0 * p) - 4.0 * p
+        case .odd:
+            reduced = width - (lh + 24.0) / 4.0 - 42.0
+        case .subroutine:
+            reduced = width - 44.0
+        case .doubleCircle:
+            reduced = width - 56.0
+        case .diamond:
+            reduced = width - 2.0 * p
+        case .blockArrow:
+            reduced = width - 3.0 * p
+        case .stadium:
+            reduced = width - 46.0
+        default:
+            reduced = width - 32.0
+        }
+        return reduced < 8.0 ? 8.0 : reduced
+    }
+
     /// Mermaid's size for `type` from its label alone (`lw` × `lh`): the bounding box of the shape and
     /// its label, as calculateBlockSize measures it with getBBox. `p` is the block padding.
     static func natural(_ type: BlockType?, _ lw: Double, _ lh: Double, _ p: Double, _ directions: [String]?, _ span: Double) -> (Double, Double) {
@@ -143,7 +183,10 @@ enum BlockShapes {
             let w = spanning ? width : natural
             return polygon(arrowPoints(directions ?? [], lh, p, w), -w / 2.0, h / 2.0, 0.0, 0.0)
         case .odd:
-            let h = max(lh + 24.0, height)
+            var h = max(lh + 24.0, height)
+            // The notch is a quarter of the height across: reflowed, the shape stretches to its row only as
+            // far as its cell's width leaves room for, so its width never grows with its row (merfolk's).
+            if reflowed && width != 0.0 { h = stretched(lh + 24.0, h, 4.0 * (width - (lw + 42.0))) }
             let notchWidth = h / 4.0
             let w = max(lw + 42.0, width - notchWidth)
             let x = -w / 2.0
@@ -154,7 +197,9 @@ enum BlockShapes {
             )
         case .leanRight, .leanLeft, .trapezoid, .invTrapezoid:
             let inv = type == .invTrapezoid
-            let h = max(lh + (inv ? 2.0 * p : p), height)
+            var h = max(lh + (inv ? 2.0 * p : p), height)
+            // The slanted sides take half the height across each: as the notch, reflowed.
+            if reflowed && width != 0.0 { h = stretched(lh + (inv ? 2.0 * p : p), h, width - (lw + (inv ? 4.0 * p : 2.0 * p))) }
             let w = max(lw + (inv ? 4.0 * p : 2.0 * p), width - h)
             let s = (3.0 * h) / 6.0
             let points: [Point]
@@ -170,7 +215,9 @@ enum BlockShapes {
             return circles(r, -1.0)
         case .doubleCircle:
             let labelRadius = (lw * lw + lh * lh).squareRoot() / 2.0
-            let inner = (width != 0.0 ? width / 2.0 : labelRadius) + 16.0
+            // Mermaid's inner ring is half the layout's width and 16 more, so its outer ring is 56 wider than
+            // its cell; reflowed, it keeps its own size, as the circle does.
+            let inner = (width != 0.0 && !reflowed ? width / 2.0 : labelRadius) + 16.0
             return circles(inner + 12.0, inner)
         case .stadium:
             return stadium(lw, lh)
@@ -206,6 +253,9 @@ enum BlockShapes {
     }
 
     private static func max(_ a: Double, _ b: Double) -> Double { a > b ? a : b }
+
+    /// A height `h` stretched to its row, kept to the `room` its cell's width leaves, but at least its `own`.
+    private static func stretched(_ own: Double, _ h: Double, _ room: Double) -> Double { h > room ? max(own, room) : h }
 
     private static func rect(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ r: Double) -> BlockGeometry {
         let b: [ShapePart] = [.rect(ShapePart.Rect(x, y, w, h, r, body))]

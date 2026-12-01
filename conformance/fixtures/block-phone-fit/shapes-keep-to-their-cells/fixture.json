@@ -1,0 +1,13 @@
+{
+  "description": "Every shape, reflowed for a phone: each keeps to its cell. The double circle keeps its own size (Mermaid's outer ring is 56 points wider than its cell, which drew it 197 points wide and grew its row to that), and the parallelogram, trapezoids and notched shape stretch to their row only as far as their cell's width leaves room for (stretched to the double circle's row, the parallelogram drew 293 points wide in a cell of 141, over the double circle). Each label wraps at its cell's width less its shape's sides.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

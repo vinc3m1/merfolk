@@ -21,7 +21,8 @@ import kotlin.math.floor
 // widths and column counts above 1,000 as 1,000; the sizing passes are counted against [Control] and
 // stop at [MAX_PASSES]. For a phone, a column cap lays every grid out at most that many columns wide,
 // each row as tall as its own tallest block (merfolk's adaptation, not Mermaid's arithmetic: with one
-// column, Mermaid's rule would make every block as tall as the tallest composite).
+// column, Mermaid's rule would make every block as tall as the tallest composite), and a block the
+// scene drew wider or taller than its cell at least that wide or tall.
 
 /** Every block's centre and size after layout, by index into [BlockModel.nodes]; [sized] is false for a block with none. */
 internal class BlockLaidOut(
@@ -72,9 +73,10 @@ internal object BlockLayout {
 
     /**
      * Lays out [model]: [naturalWidth] and [naturalHeight] are each hierarchy block's size from
-     * calculateBlockSize (by node index; kept on the database's block for its id), [least] the least
-     * height each block is laid out at (by node index, the block itself; null for none: the scene's
-     * reflow grows a block drawn taller than its cell), [padding] the block padding, [cap] the most
+     * calculateBlockSize (by node index; kept on the database's block for its id), [leastWidth] and
+     * [leastHeight] the least width and height each block is laid out at (by node index, the block
+     * itself; null for none: the scene's reflow grows a block drawn wider or taller than its cell, its
+     * grid's columns as wide as that takes across the columns it fills), [padding] the block padding, [cap] the most
      * columns a grid may have (0 for as written). Null when [control] stops it, or after [MAX_PASSES]
      * passes.
      */
@@ -83,7 +85,8 @@ internal object BlockLayout {
         order: IntArray,
         naturalWidth: DoubleArray,
         naturalHeight: DoubleArray,
-        least: DoubleArray?,
+        leastWidth: DoubleArray?,
+        leastHeight: DoubleArray?,
         padding: Double,
         cap: Int,
         control: Control,
@@ -123,7 +126,7 @@ internal object BlockLayout {
             columns[i] = c
             span[i] = s
         }
-        if (!setBlockSizes(model, w, h, x, y, sized, least, columns, span, padding, cap > 0, control)) return null
+        if (!setBlockSizes(model, w, h, x, y, sized, leastWidth, leastHeight, columns, span, padding, cap > 0, control)) return null
         layoutBlocks(model, w, h, x, y, columns, span, padding)
         return BlockLaidOut(x, y, w, h, sized, mapped)
     }
@@ -138,6 +141,9 @@ internal object BlockLayout {
         /** Reflowed: the rows' heights added up, and how many rows. */
         var rowSum = 0.0
         var rowCount = 0
+
+        /** Reflowed: the columns each child fills in its row. */
+        var fills = DoubleArray(0)
     }
 
     private fun setBlockSizes(
@@ -147,7 +153,8 @@ internal object BlockLayout {
         x: DoubleArray,
         y: DoubleArray,
         sized: BooleanArray,
-        least: DoubleArray?,
+        leastWidth: DoubleArray?,
+        leastHeight: DoubleArray?,
         columns: DoubleArray,
         span: DoubleArray,
         p: Double,
@@ -174,7 +181,7 @@ internal object BlockLayout {
                         y[b] = 0.0
                     }
                     // merfolk's reflow: a block drawn taller than its cell is laid out at least that tall.
-                    if (least != null && h[b] < least[b]) h[b] = least[b]
+                    if (leastHeight != null && h[b] < leastHeight[b]) h[b] = leastHeight[b]
                     if (children.isEmpty()) {
                         stack.removeAt(stack.size - 1)
                         continue
@@ -187,14 +194,31 @@ internal object BlockLayout {
                         stack.add(Sizing(children[f.next++], 0.0, 0.0))
                         continue
                     }
+                    // Reflowed, the columns each child fills in its row: its span, cut at the end of the row.
+                    val fills = DoubleArray(children.size)
+                    if (compact) {
+                        var colPos = 0.0
+                        for (k in children.indices) {
+                            fills[k] = filled(span[children[k]], columns[b], colPos)
+                            colPos += fills[k]
+                        }
+                    }
                     // getMaxChildSize: spaces left out, each width over its span.
                     var maxWidth = 0.0
                     var maxHeight = 0.0
-                    for (c in children) {
+                    for (k in children.indices) {
+                        val c = children[k]
                         if (model.nodes[c].type == BlockType.SPACE) continue
                         val width = if (sized[c]) w[c] else 0.0
                         val height = if (sized[c]) h[c] else 0.0
-                        val normalized = width / span[c]
+                        // Reflowed, a composite's width is its grid's, which cannot wrap: it is spread over the columns it
+                        // fills, so a composite cut at the end of its row still holds its grid (merfolk's).
+                        var normalized = width / (if (compact && model.nodes[c].children.isNotEmpty()) fills[k] else span[c])
+                        // merfolk's reflow: a block drawn wider than its cell is that wide across the columns it fills.
+                        if (leastWidth != null && compact) {
+                            val need = leastWidth[c] / fills[k]
+                            if (need > normalized) normalized = need
+                        }
                         if (normalized > maxWidth) maxWidth = normalized
                         if (height > maxHeight) maxHeight = height
                     }
@@ -214,7 +238,7 @@ internal object BlockLayout {
                             }
                             val height = if (sized[c]) h[c] else 0.0
                             if (model.nodes[c].type != BlockType.SPACE && height > (rowMax[r] ?: 0.0)) rowMax[r] = height
-                            colPos += filled(span[c], columns[b], colPos)
+                            colPos += fills[k]
                         }
                         // A row of spaces alone takes no room: spaces are not drawn.
                         var sum = 0.0
@@ -232,13 +256,17 @@ internal object BlockLayout {
                     for (k in children.indices) {
                         val c = children[k]
                         if (!sized[c]) continue
-                        w[c] = maxWidth * span[c] + p * (span[c] - 1.0)
+                        // Reflowed, a block is as wide as the columns it fills, so it stays in its grid (Mermaid: as its
+                        // span, wider than the grid or its row where the span is cut).
+                        val across = if (compact) fills[k] else span[c]
+                        w[c] = maxWidth * across + p * (across - 1.0)
                         h[c] = if (compact) rowMax[rowOfChild[k]] ?: 0.0 else maxHeight
                         x[c] = 0.0
                         y[c] = 0.0
                     }
                     f.maxWidth = maxWidth
                     f.maxHeight = maxHeight
+                    f.fills = fills
                     f.phase = 2
                     f.next = 0
                 }
@@ -252,6 +280,13 @@ internal object BlockLayout {
                     for (c in children) numItems += span[c]
                     var xSize = children.size.toDouble()
                     if (cols > 0.0 && cols < numItems) xSize = cols
+                    if (compact) {
+                        // Reflowed, the grid is as many columns wide as its blocks fill (Mermaid: as it has blocks,
+                        // when they fit on one row, so a block spanning columns is wider than its grid).
+                        var used = 0.0
+                        for (fill in f.fills) used += fill
+                        xSize = if (cols > 0.0 && cols < used) cols else used
+                    }
                     val ySize = ceilOf(numItems / xSize)
                     var width = xSize * (f.maxWidth + p) + p
                     var height = if (compact) f.rowSum + f.rowCount * p + p else ySize * (f.maxHeight + p) + p
@@ -260,9 +295,11 @@ internal object BlockLayout {
                         if (!compact) height = f.siblingHeight
                         val childWidth = (f.siblingWidth - xSize * p - p) / xSize
                         val childHeight = (f.siblingHeight - ySize * p - p) / ySize
-                        for (c in children) {
+                        for (k in children.indices) {
+                            val c = children[k]
                             if (!sized[c]) continue
-                            w[c] = childWidth
+                            // Reflowed, each block as wide as the columns it fills.
+                            w[c] = if (compact) childWidth * f.fills[k] + p * (f.fills[k] - 1.0) else childWidth
                             if (!compact) h[c] = childHeight
                             x[c] = 0.0
                             y[c] = 0.0
@@ -271,10 +308,13 @@ internal object BlockLayout {
                     val own = if (sized[b] && w[b] == w[b]) w[b] else 0.0
                     if (width < own) {
                         width = own
-                        val num = if (cols > 0.0) minOf(children.size.toDouble(), cols) else children.size.toDouble()
+                        val num = if (compact) xSize else if (cols > 0.0) minOf(children.size.toDouble(), cols) else children.size.toDouble()
                         if (num > 0.0) {
                             val childWidth = (width - num * p - p) / num
-                            for (c in children) if (sized[c]) w[c] = childWidth
+                            for (k in children.indices) {
+                                val c = children[k]
+                                if (sized[c]) w[c] = if (compact) childWidth * f.fills[k] + p * (f.fills[k] - 1.0) else childWidth
+                            }
                         }
                     }
                     sized[b] = true

@@ -151,7 +151,7 @@ block/e2e-block-pr-check-composite-block-with-a-set-width-f-and-g-should-split-t
 block/e2e-block-pr-check-hexagon-shape-block-should-span-correctly	9	43	87
 block/e2e-block-pr-check-look-neo-with-the-neo-dark-theme	17	78	170
 block/e2e-block-pr-check-mixed-column-spans-should-not-shrink-column-widths-issue-7503	6	32	58
-block/e2e-block-pr-check-nested-blocks-spanning-columns-should-not-overlap-issue-5706	19	129	434
+block/e2e-block-pr-check-nested-blocks-spanning-columns-should-not-overlap-issue-5706	19	129	432
 block/e2e-block-pr-check-rows-with-different-heights-should-not-overlap	20	98	98
 block/e2e-block-pr-check-should-align-block-widths-and-handle-columns-statements-in-deeper-sub-b	12	55	55
 block/e2e-block-pr-check-should-handle-edges-from-blocks-in-sub-blocks-to-other-blocks	8	26	26
@@ -159,7 +159,7 @@ block/e2e-block-pr-check-space-and-an-edge	6	20	20
 block/e2e-block-visual-check-composites-redux-color-theme	15	53	53
 block/e2e-block-visual-check-flat-redux-color-theme	5	18	18
 block/e2e-block-visual-check-nested-redux-color-theme	15	63	63
-block/e2e-block-visual-check-shapes-inside-a-container-redux-color-theme	13	66	155
+block/e2e-block-visual-check-shapes-inside-a-container-redux-color-theme	13	66	154
 block/e2e-block-visual-check-user-styled-redux-color-theme	9	25	25
 block/e2e-platform-dev-diagrams-layout-tests-block-diagrams-test1	6	32	58
 block/e2e-platform-dev-diagrams-layout-tests-block-diagrams-test2	4	20	40
@@ -182,7 +182,7 @@ block/spec-block-014	5	21	21
 block/spec-block-015	7	31	31
 block/spec-block-016	5	16	16
 block/spec-block-017	8	26	26
-block/spec-block-018	5	20	40
+block/spec-block-018	5	20	54
 block/spec-block-019	10	40	40
 block/spec-block-020	4	15	15
 block/spec-block-021	5	19	19

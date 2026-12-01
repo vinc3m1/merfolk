@@ -185,7 +185,7 @@
   },
   "e2e-block-nightly-check-block-types-2-odd-diamond-and-hexagon": {
     "unbounded": "188772ebbc4bf0d1",
-    "w320": "7a6a3aa05d0b87a8"
+    "w320": "e45980ce410ed776"
   },
   "e2e-block-nightly-check-block-types-3-stadium": {
     "unbounded": "b2e2781ced38aea5",
@@ -193,7 +193,7 @@
   },
   "e2e-block-nightly-check-block-types-4-lean-right-lean-left-trapezoid-and-inv-trapezoid": {
     "unbounded": "6f077c5ffc8bf8b4",
-    "w320": "ca5427c782ff800b"
+    "w320": "1c6accbe40ebbf94"
   },
   "e2e-block-nightly-check-composite-block-with-a-set-width-f-should-use-the-available-space": {
     "unbounded": "5872cdbfa725f792",
@@ -293,7 +293,7 @@
   },
   "e2e-block-pr-check-nested-blocks-spanning-columns-should-not-overlap-issue-5706": {
     "unbounded": "a63b4ae805ed4a6e",
-    "w320": "55d7104e4182c91d"
+    "w320": "06e238c417d0eca1"
   },
   "e2e-block-pr-check-rows-with-different-heights-should-not-overlap": {
     "unbounded": "c0e94d82a3ca4a25",
@@ -337,7 +337,7 @@
   },
   "e2e-platform-dev-diagrams-layout-tests-block-diagrams-test2": {
     "unbounded": "c4e7ba03d5fa759b",
-    "w320": "e76b0d67cccf526e"
+    "w320": "612a1c15b97a208e"
   },
   "e2e-platform-dev-diagrams-layout-tests-block-diagrams-test3": {
     "unbounded": "7d9a04f23a148d2e",
@@ -417,7 +417,7 @@
   },
   "spec-block-018": {
     "unbounded": "4f9246759c9501db",
-    "w320": "c3e0d3f80a88ef84"
+    "w320": "d6d69631706dc36e"
   },
   "spec-block-019": {
     "unbounded": "d05ea823f5f46f19",

@@ -17,7 +17,8 @@
 // widths and column counts above 1,000 as 1,000; the sizing passes are counted against `Control` and
 // stop at `maxPasses`. For a phone, a column cap lays every grid out at most that many columns wide,
 // each row as tall as its own tallest block (merfolk's adaptation, not Mermaid's arithmetic: with one
-// column, Mermaid's rule would make every block as tall as the tallest composite).
+// column, Mermaid's rule would make every block as tall as the tallest composite), and a block the
+// scene drew wider or taller than its cell at least that wide or tall.
 
 /// Every block's centre and size after layout, by index into `BlockModel.nodes`; `sized` is false for a block with none.
 struct BlockLaidOut {
@@ -61,14 +62,15 @@ enum BlockLayout {
     }
 
     /// Lays out `model`: `naturalWidth` and `naturalHeight` are each hierarchy block's size from
-    /// calculateBlockSize (by node index; kept on the database's block for its id), `least` the least
-    /// height each block is laid out at (by node index, the block itself; nil for none: the scene's
-    /// reflow grows a block drawn taller than its cell), `padding` the block padding, `cap` the most
+    /// calculateBlockSize (by node index; kept on the database's block for its id), `leastWidth` and
+    /// `leastHeight` the least width and height each block is laid out at (by node index, the block
+    /// itself; nil for none: the scene's reflow grows a block drawn wider or taller than its cell, its
+    /// grid's columns as wide as that takes across the columns it fills), `padding` the block padding, `cap` the most
     /// columns a grid may have (0 for as written). Nil when `control` stops it, or after `maxPasses`
     /// passes.
     static func layout(
-        _ model: BlockModel, _ order: [Int], _ naturalWidth: [Double], _ naturalHeight: [Double], _ least: [Double]?, _ padding: Double,
-        _ cap: Int, _ control: Control
+        _ model: BlockModel, _ order: [Int], _ naturalWidth: [Double], _ naturalHeight: [Double], _ leastWidth: [Double]?,
+        _ leastHeight: [Double]?, _ padding: Double, _ cap: Int, _ control: Control
     ) -> BlockLaidOut? {
         let n = model.nodes.count
         let mapped = mapped(model)
@@ -104,7 +106,7 @@ enum BlockLayout {
             columns[i] = c
             span[i] = s
         }
-        if !setBlockSizes(model, &out, least, columns, span, padding, cap > 0, control) { return nil }
+        if !setBlockSizes(model, &out, leastWidth, leastHeight, columns, span, padding, cap > 0, control) { return nil }
         layoutBlocks(model, &out, columns, span, padding)
         return out
     }
@@ -123,6 +125,9 @@ enum BlockLayout {
         var rowSum = 0.0
         var rowCount = 0
 
+        /// Reflowed: the columns each child fills in its row.
+        var fills: [Double] = []
+
         /// The block's children that are blocks, found on the first visit: the frame is visited again after
         /// each child, and finding them every time cost a grid of thousands of blocks their square.
         var children: [Int]?
@@ -135,8 +140,8 @@ enum BlockLayout {
     }
 
     private static func setBlockSizes(
-        _ model: BlockModel, _ o: inout BlockLaidOut, _ least: [Double]?, _ columns: [Double], _ span: [Double], _ p: Double,
-        _ compact: Bool, _ control: Control
+        _ model: BlockModel, _ o: inout BlockLaidOut, _ leastWidth: [Double]?, _ leastHeight: [Double]?, _ columns: [Double],
+        _ span: [Double], _ p: Double, _ compact: Bool, _ control: Control
     ) -> Bool {
         var stack: [Sizing] = [Sizing(0, 0.0, 0.0)]
         var passes = 0
@@ -166,7 +171,7 @@ enum BlockLayout {
                     o.y[b] = 0.0
                 }
                 // merfolk's reflow: a block drawn taller than its cell is laid out at least that tall.
-                if let least, b < least.count, o.height[b] < least[b] { o.height[b] = least[b] }
+                if let leastHeight, b < leastHeight.count, o.height[b] < leastHeight[b] { o.height[b] = leastHeight[b] }
                 if children.isEmpty {
                     stack.removeLast()
                     continue
@@ -179,14 +184,30 @@ enum BlockLayout {
                     f.next += 1
                     continue
                 }
+                // Reflowed, the columns each child fills in its row: its span, cut at the end of the row.
+                var fills = [Double](repeating: 0.0, count: children.count)
+                if compact {
+                    var colPos = 0.0
+                    for (k, c) in children.enumerated() {
+                        fills[k] = filled(span[c], columns[b], colPos)
+                        colPos += fills[k]
+                    }
+                }
                 // getMaxChildSize: spaces left out, each width over its span.
                 var maxWidth = 0.0
                 var maxHeight = 0.0
-                for c in children {
+                for (k, c) in children.enumerated() {
                     if model.nodes[c].type == .space { continue }
                     let width = o.sized[c] ? o.width[c] : 0.0
                     let height = o.sized[c] ? o.height[c] : 0.0
-                    let normalized = width / span[c]
+                    // Reflowed, a composite's width is its grid's, which cannot wrap: it is spread over the columns it
+                    // fills, so a composite cut at the end of its row still holds its grid (merfolk's).
+                    var normalized = width / (compact && !model.nodes[c].children.isEmpty ? fills[k] : span[c])
+                    // merfolk's reflow: a block drawn wider than its cell is that wide across the columns it fills.
+                    if let leastWidth, compact, c < leastWidth.count {
+                        let need = leastWidth[c] / fills[k]
+                        if need > normalized { normalized = need }
+                    }
                     if normalized > maxWidth { maxWidth = normalized }
                     if height > maxHeight { maxHeight = height }
                 }
@@ -206,7 +227,7 @@ enum BlockLayout {
                         }
                         let height = o.sized[c] ? o.height[c] : 0.0
                         if model.nodes[c].type != .space && height > (rowMax[r] ?? 0.0) { rowMax[r] = height }
-                        colPos += filled(span[c], columns[b], colPos)
+                        colPos += fills[k]
                     }
                     // A row of spaces alone takes no room: spaces are not drawn.
                     var sum = 0.0
@@ -222,13 +243,17 @@ enum BlockLayout {
                     f.rowCount = count
                 }
                 for (k, c) in children.enumerated() where o.sized[c] {
-                    o.width[c] = maxWidth * span[c] + p * (span[c] - 1.0)
+                    // Reflowed, a block is as wide as the columns it fills, so it stays in its grid (Mermaid: as its
+                    // span, wider than the grid or its row where the span is cut).
+                    let across = compact ? fills[k] : span[c]
+                    o.width[c] = maxWidth * across + p * (across - 1.0)
                     o.height[c] = compact ? rowMax[rowOfChild[k]] ?? 0.0 : maxHeight
                     o.x[c] = 0.0
                     o.y[c] = 0.0
                 }
                 f.maxWidth = maxWidth
                 f.maxHeight = maxHeight
+                f.fills = fills
                 f.phase = 2
                 f.next = 0
             default:
@@ -242,6 +267,13 @@ enum BlockLayout {
                 for c in children { numItems += span[c] }
                 var xSize = Double(children.count)
                 if cols > 0.0 && cols < numItems { xSize = cols }
+                if compact {
+                    // Reflowed, the grid is as many columns wide as its blocks fill (Mermaid: as it has blocks,
+                    // when they fit on one row, so a block spanning columns is wider than its grid).
+                    var used = 0.0
+                    for fill in f.fills { used += fill }
+                    xSize = cols > 0.0 && cols < used ? cols : used
+                }
                 let ySize = ceilOf(numItems / xSize)
                 var width = xSize * (f.maxWidth + p) + p
                 var height = compact ? f.rowSum + Double(f.rowCount) * p + p : ySize * (f.maxHeight + p) + p
@@ -250,8 +282,9 @@ enum BlockLayout {
                     if !compact { height = f.siblingHeight }
                     let childWidth = (f.siblingWidth - xSize * p - p) / xSize
                     let childHeight = (f.siblingHeight - ySize * p - p) / ySize
-                    for c in children where o.sized[c] {
-                        o.width[c] = childWidth
+                    for (k, c) in children.enumerated() where o.sized[c] {
+                        // Reflowed, each block as wide as the columns it fills.
+                        o.width[c] = compact ? childWidth * f.fills[k] + p * (f.fills[k] - 1.0) : childWidth
                         if !compact { o.height[c] = childHeight }
                         o.x[c] = 0.0
                         o.y[c] = 0.0
@@ -260,10 +293,12 @@ enum BlockLayout {
                 let own = o.sized[b] && o.width[b] == o.width[b] ? o.width[b] : 0.0
                 if width < own {
                     width = own
-                    let num = cols > 0.0 ? min(Double(children.count), cols) : Double(children.count)
+                    let num = compact ? xSize : cols > 0.0 ? min(Double(children.count), cols) : Double(children.count)
                     if num > 0.0 {
                         let childWidth = (width - num * p - p) / num
-                        for c in children where o.sized[c] { o.width[c] = childWidth }
+                        for (k, c) in children.enumerated() where o.sized[c] {
+                            o.width[c] = compact ? childWidth * f.fills[k] + p * (f.fills[k] - 1.0) : childWidth
+                        }
                     }
                 }
                 o.sized[b] = true

@@ -106,8 +106,12 @@ class BlockSceneTest {
         // A label is drawn wrapped at its shape's width in its cell, onto more lines where the cell is
         // narrower than the label; its row grows to the block as drawn. The parallelogram spanning six
         // columns of a one-column group measured 18 points into the row below from its label on one
-        // line; the cylinder wrapped a hair under its label's width measured a line short. Blocks in a
-        // row share its centre, and no block reaches into another row.
+        // line; the cylinder wrapped a hair under its label's width measured a line short. And each block
+        // keeps to its cell across: the cylinder whose id another took drew 200 points wide in a cell of
+        // 120, over its neighbours; the double circle drew 56 points wider than its cell and the
+        // parallelogram beside it, stretched to its row, 152 wider than its own; the right block arrow
+        // sits 8.4 points right of its centre. Blocks in a row share its centre: no two in a row overlap,
+        // and no block reaches into another row.
         val sources = listOf(
             "block-beta\n  columns 6\n  block:orders:2\n    columns 1\n" +
                 "    events[/\"Every order event waits in this queue for payments\"/]:6\n    payments>\"Payments service\"]:5\n" +
@@ -115,6 +119,12 @@ class BlockSceneTest {
             "block-beta\ncolumns 3\nb0{{\"orders orders\"}} b1[(\"inventory queue payments cache\")] b2{\"orders queue\"} b3{\"authentication x queue\"}\n",
             "block-beta\ncolumns 6\na[\"alpha alpha\"] b[(\"a tall cylinder here\")] c[\"gamma gamma\"] d[\"delta delta\"]" +
                 " e[\"epsilon eps\"] f[\"zeta zeta\"]\nclass a, b foo\n",
+            "block-beta\ncolumns 6\na[\"alpha alpha\"] b[(\"authenticationservice\")] c[\"gamma gamma\"] d[\"delta delta\"]" +
+                " e[\"epsilon eps\"] f[\"zeta zeta\"]\nclass a, b foo\n",
+            "block-beta\n  columns 3\n  a[\"Square\"] b(\"Round\") c((\"Circle\"))\n  d{\"Diamond\"} e{{\"Hexagon\"}} f([\"Stadium\"])\n" +
+                "  g[[\"Subroutine\"]] h[(\"Cylinder\")] i(((\"Double\")))\n  j[/\"Lean right\"/] k[\\\"Lean left\"\\] l[/\"Trapezoid\"\\]\n" +
+                "  m[\\\"Inverted\"/] n>\"Odd\"] o<[\"Arrow\"]>(right)\n",
+            "block-beta\ncolumns auto\nb0[/\"Customer\"\\]\nspace\nb1<[\"the x Customer\"]>(right)\nb2\n",
         )
         for (source in sources) {
             for (width in listOf(320.0, 358.0)) {
@@ -125,7 +135,11 @@ class BlockSceneTest {
                     for (q in p + 1 until blocks.size) {
                         val a = blocks[p].bounds
                         val b = blocks[q].bounds
-                        if (abs(centre(a).y - centre(b).y) < 1e-6) continue
+                        if (abs(centre(a).y - centre(b).y) < 1e-6) {
+                            val beside = a.x + a.width <= b.x || b.x + b.width <= a.x
+                            assertTrue(beside, "$width: ${blocks[p].id} $a overlaps ${blocks[q].id} $b in its row in $source")
+                            continue
+                        }
                         val apart = a.y + a.height <= b.y || b.y + b.height <= a.y
                         assertTrue(apart, "$width: ${blocks[p].id} $a reaches into the row of ${blocks[q].id} $b in $source")
                     }

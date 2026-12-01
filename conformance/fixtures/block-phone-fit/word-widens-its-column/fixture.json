@@ -1,0 +1,13 @@
+{
+  "description": "A cylinder whose one-word label cannot wrap to its reflowed cell (`class a, b foo` puts a new `b` in the database, so the drawn `b` takes its cell from the other blocks): drawn 200 points wide in a cell of 120, it overlapped its neighbours by 32 points each. The reflow gives it a cell as wide as it is drawn, widening its grid's columns, and lays the grid out at the most columns that then fit (one).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

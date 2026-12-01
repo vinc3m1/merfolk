@@ -87,6 +87,35 @@ internal object BlockShapes {
     }
 
     /**
+     * The width at which [type]'s label wraps in a cell [width] wide of the phone reflow (merfolk's;
+     * Mermaid wraps at [wrapWidth]): the cell's width less the shape's sides, so the shape drawn around
+     * the label keeps to its cell. Sides that grow with the shape's height (a lean's, a trapezoid's, the
+     * notch's, a hexagon's) are taken at the height the shape has from its label [lh] as measured, not
+     * at its row's (a label wrapped narrower for a taller row would make the row taller still); sides
+     * that grow with the label (a circle's, a diamond's, a stadium's, a block arrow's) at their least.
+     * The reflow widens the cell for what is left, as for a word wider than its wrap width. [p] is the
+     * block padding. At least 8, as the cylinder's.
+     */
+    fun fitWidth(type: BlockType?, width: Double, lh: Double, p: Double): Double {
+        if (width == 0.0) return Double.POSITIVE_INFINITY
+        val reduced = when (type) {
+            BlockType.COMPOSITE -> return width
+            BlockType.HEXAGON -> width - 2.0 * ((lh + 70.0) / 3.5) - 32.0
+            BlockType.CYLINDER -> width - 24.0
+            BlockType.LEAN_RIGHT, BlockType.LEAN_LEFT, BlockType.TRAPEZOID -> width - (lh + p) - 2.0 * p
+            BlockType.INV_TRAPEZOID -> width - (lh + 2.0 * p) - 4.0 * p
+            BlockType.ODD -> width - (lh + 24.0) / 4.0 - 42.0
+            BlockType.SUBROUTINE -> width - 44.0
+            BlockType.DOUBLE_CIRCLE -> width - 56.0
+            BlockType.DIAMOND -> width - 2.0 * p
+            BlockType.BLOCK_ARROW -> width - 3.0 * p
+            BlockType.STADIUM -> width - 46.0
+            else -> width - 32.0
+        }
+        return if (reduced < 8.0) 8.0 else reduced
+    }
+
+    /**
      * Mermaid's size for [type] from its label alone ([lw] × [lh]): the bounding box of the shape and
      * its label, as calculateBlockSize measures it with getBBox. [p] is the block padding.
      */
@@ -173,7 +202,10 @@ internal object BlockShapes {
                 polygon(arrowPoints(directions ?: emptyList(), lh, p, w), -w / 2.0, h / 2.0, 0.0, 0.0)
             }
             BlockType.ODD -> {
-                val h = max(lh + 24.0, height)
+                var h = max(lh + 24.0, height)
+                // The notch is a quarter of the height across: reflowed, the shape stretches to its row only as
+                // far as its cell's width leaves room for, so its width never grows with its row (merfolk's).
+                if (reflowed && width != 0.0) h = stretched(lh + 24.0, h, 4.0 * (width - (lw + 42.0)))
                 val notchWidth = h / 4.0
                 val w = max(lw + 42.0, width - notchWidth)
                 val x = -w / 2.0
@@ -186,7 +218,9 @@ internal object BlockShapes {
             }
             BlockType.LEAN_RIGHT, BlockType.LEAN_LEFT, BlockType.TRAPEZOID, BlockType.INV_TRAPEZOID -> {
                 val inv = type == BlockType.INV_TRAPEZOID
-                val h = max(lh + (if (inv) 2.0 * p else p), height)
+                var h = max(lh + (if (inv) 2.0 * p else p), height)
+                // The slanted sides take half the height across each: as the notch, reflowed.
+                if (reflowed && width != 0.0) h = stretched(lh + (if (inv) 2.0 * p else p), h, width - (lw + (if (inv) 4.0 * p else 2.0 * p)))
                 val w = max(lw + (if (inv) 4.0 * p else 2.0 * p), width - h)
                 val s = (3.0 * h) / 6.0
                 val points = when (type) {
@@ -203,7 +237,9 @@ internal object BlockShapes {
             }
             BlockType.DOUBLE_CIRCLE -> {
                 val labelRadius = sqrt(lw * lw + lh * lh) / 2.0
-                val inner = (if (width != 0.0) width / 2.0 else labelRadius) + 16.0
+                // Mermaid's inner ring is half the layout's width and 16 more, so its outer ring is 56 wider than
+                // its cell; reflowed, it keeps its own size, as the circle does.
+                val inner = (if (width != 0.0 && !reflowed) width / 2.0 else labelRadius) + 16.0
                 circles(inner + 12.0, inner)
             }
             BlockType.STADIUM -> stadium(lw, lh)
@@ -237,6 +273,9 @@ internal object BlockShapes {
     }
 
     private fun max(a: Double, b: Double): Double = if (a > b) a else b
+
+    /** A height [h] stretched to its row, kept to the [room] its cell's width leaves, but at least its [own]. */
+    private fun stretched(own: Double, h: Double, room: Double): Double = if (h > room) max(own, room) else h
 
     private fun rect(x: Double, y: Double, w: Double, h: Double, r: Double): BlockGeometry {
         val b = ArrayList<ShapePart>()

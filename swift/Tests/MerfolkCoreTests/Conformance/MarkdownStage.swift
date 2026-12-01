@@ -20,7 +20,7 @@ enum MarkdownStage {
         return .object(["complete": partsJson(complete), "streaming": partsJson(streaming)])
     }
 
-    private static func partsJson(_ parts: [MarkdownPart]) -> JsonValue {
+    static func partsJson(_ parts: [MarkdownPart]) -> JsonValue {
         .array(parts.map { part -> JsonValue in
             switch part {
             case .text(let text):
@@ -101,7 +101,7 @@ enum MarkdownStage {
     }
 
     /// The parts are in order, inside the message and apart; ranges agree with offsets; indexes count from 0; each body line maps onto the same text.
-    private static func checkParts(_ message: [UInt16], _ parts: [MarkdownPart]) throws {
+    static func checkParts(_ message: [UInt16], _ parts: [MarkdownPart]) throws {
         let at = positions(message)
         var end = 0
         var index = 0
@@ -133,7 +133,7 @@ enum MarkdownStage {
     /// For each prefix of `message` that does not split a surrogate pair, both splits keep the rules above; and
     /// while streaming, diagrams are only added, keep their index and start, never change once complete, and an
     /// incomplete one's source only grows at its end.
-    private static func checkPrefixes(_ message: [UInt16]) throws {
+    static func checkPrefixes(_ message: [UInt16]) throws {
         var previous: [MarkdownPart.Diagram] = []
         var end = 0
         while end <= message.count {

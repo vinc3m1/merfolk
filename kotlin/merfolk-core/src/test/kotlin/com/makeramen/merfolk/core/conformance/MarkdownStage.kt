@@ -23,7 +23,7 @@ internal object MarkdownStage {
         return JsonObject(mapOf("complete" to partsJson(complete), "streaming" to partsJson(streaming)))
     }
 
-    private fun partsJson(parts: List<MarkdownPart>): JsonValue = JsonArray(
+    internal fun partsJson(parts: List<MarkdownPart>): JsonValue = JsonArray(
         parts.map { part ->
             when (part) {
                 is MarkdownPart.Text -> JsonObject(
@@ -115,7 +115,7 @@ internal object MarkdownStage {
     }
 
     /** The parts are in order, inside the message and apart; ranges agree with offsets; indexes count from 0; each body line maps onto the same text. */
-    private fun checkParts(message: String, parts: List<MarkdownPart>) {
+    internal fun checkParts(message: String, parts: List<MarkdownPart>) {
         val at = positions(message)
         var end = 0
         var index = 0
@@ -148,7 +148,7 @@ internal object MarkdownStage {
      * while streaming, diagrams are only added, keep their index and start, never change once complete, and an
      * incomplete one's source only grows at its end.
      */
-    private fun checkPrefixes(message: String) {
+    internal fun checkPrefixes(message: String) {
         var previous: List<MarkdownPart.Diagram> = emptyList()
         for (end in 0..message.length) {
             if (end in 1 until message.length && message[end].isLowSurrogate() && message[end - 1].isHighSurrogate()) continue

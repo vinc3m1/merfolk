@@ -11,7 +11,7 @@ import XCTest
 //
 // Any Xcode update may rename or remove them. When a class or selector is missing,
 // `SynthesizedTouches.available()` throws `XCTSkip`, so the tests that need it are skipped, not failed.
-// Written against Xcode 27.2 (an iOS 26.2 simulator), as WebDriverAgent calls them. Selectors used:
+// Written against Xcode 27.2 and run by CI with Xcode 26.6 (iOS 26.2 simulators). Selectors used:
 //   +[XCPointerEventPath alloc], -initForTouchAtPoint:offset:, -moveToPoint:atOffset:, -liftUpAtOffset:
 //   +[XCSynthesizedEventRecord alloc], -initWithName:interfaceOrientation:, -addPointerEventPath:
 //   -[XCUIDevice eventSynthesizer], -[<XCUIEventSynthesizing> synthesizeEvent:completion:]

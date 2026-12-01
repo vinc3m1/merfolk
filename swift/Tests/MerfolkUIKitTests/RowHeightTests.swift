@@ -287,8 +287,14 @@ struct RowHeightTests {
     }
 
     /// What the first frame of a row costs the main thread for its placeholder's height, as Android's
-    /// `TextEstimateDeviceTest`: the best of five runs of 200 calls, after a warm-up, printed. The bound is
-    /// loose; the guess reads at most 8,192 code units whatever the source.
+    /// `TextEstimateDeviceTest`: the best of five runs of 200 calls, after a warm-up, printed. The guess
+    /// reads at most 8,192 code units whatever the source. The time is the main thread's CPU time, as the
+    /// core's worst-case tests time theirs, so the suites running beside it do not count; the bound, 2 ms
+    /// a call on an M5 Pro (where the debug build takes 0.6 to 1.2 ms), is scaled by how much slower the
+    /// machine runs the core's calibration workload, timed here beside the guess and again after it if the
+    /// guess is over: GitHub's macOS runners took 2.6 ms of wall time a call, and coverage instrumentation
+    /// slows both alike. A scan that grew with the source would show on any machine: the longest source is
+    /// six times the scan, and must cost under twice what one at the scan's limit does.
     @Test func theGuessFromTheTextIsCheapOnTheMainThread() {
         func lines(_ header: String, _ line: String, _ units: Int) -> String {
             var s = header
@@ -305,20 +311,23 @@ struct RowHeightTests {
             ("the core's longest source (50,000 units)", lines("sequenceDiagram\n", "  Alice->>Bob: message number #\n", 50_000)),
             ("the same, not ASCII (50,000 units)", lines("sequenceDiagram\n", "  Алиса->>Боб: сообщение номер #\n", 50_000)),
         ]
-        var worst = 0.0
-        for (name, source) in cases {
-            for _ in 0..<200 { _ = EstimatedSize.ofText(source) }
-            var best = Double.greatestFiniteMagnitude
-            for _ in 0..<5 {
-                let start = DispatchTime.now().uptimeNanoseconds
+        let boundM5Pro = 2_000.0
+        var bound = boundM5Pro * CpuTime.machineFactor()
+        let times = cases.map { name, source in
+            let best = CpuTime.bestMicroseconds(warmUps: 1, runs: 5) {
                 for _ in 0..<200 { _ = EstimatedSize.ofText(source) }
-                let each = Double(DispatchTime.now().uptimeNanoseconds - start) / 200 / 1000
-                best = min(best, each)
-            }
+            } / 200
             print("TextEstimate: \(name): \(String(format: "%.1f", best)) µs a call (\(EstimatedSize.ofText(source)))")
-            worst = max(worst, best)
+            return best
         }
-        #expect(worst < 2_000, "the guess takes at most 2 ms a call on the main thread (worst \(worst) µs)")
+        let worst = times.max() ?? 0
+        if worst >= bound { bound = max(bound, boundM5Pro * CpuTime.machineFactor()) }
+        #expect(
+            worst < bound,
+            "the guess takes at most 2 ms a call on an M5 Pro's main thread, \(Int(bound)) µs on this machine (worst \(Int(worst)) µs)"
+        )
+        // On any machine: the longest source costs about what one at the scan's limit does, not six times.
+        #expect(times[2] < 2 * times[1], "50,000 units cost \(Int(times[2])) µs, 8,192 units \(Int(times[1])) µs")
     }
 
     func isOnScreen(_ view: UIView, in window: UIWindow) -> Bool {

@@ -6,6 +6,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 // The runner's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Conformance/ConformanceRulesTests.swift.
@@ -155,5 +156,18 @@ class ConformanceRulesTest {
         val shared = dir.listFiles().orEmpty().filter { it.isDirectory }.map { it.name }
             .filter { Fixtures.familyOf("$it/x") == null }.sorted()
         assertEquals(listOf("diagram-family", "fuzz-regressions", "host-style", "markdown", "test-measurer", "theme", "validate"), shared)
+    }
+
+    @Test
+    fun markdownSourceLineMatchesItsMessageLine() {
+        // A diagram's source line is its message line, unit for unit; the one swap the splitter makes is an empty
+        // line's `\n` written `\r` after a source line ending with a lone `\r`. Any other swap is a mismatch.
+        assertTrue(MarkdownStage.sameLine("A\r\n", "A\r\n", false))
+        assertTrue(MarkdownStage.sameLine("\n", "\r", true))
+        assertFalse(MarkdownStage.sameLine("\n", "\r", false))
+        assertFalse(MarkdownStage.sameLine("A\n", "A\r", true))
+        assertFalse(MarkdownStage.sameLine("A\r", "A\n", false))
+        assertFalse(MarkdownStage.sameLine("\r", "\n", true))
+        assertFalse(MarkdownStage.sameLine("\r\n", "\n\r", false))
     }
 }

@@ -91,13 +91,11 @@ enum MarkdownStage {
         }
     }
 
-    /// Whether a source line is the message's text at its place, unit for unit, except that a line break may be
-    /// written as another one: an empty line after one that ends with a lone `\r` ends with `\r` in the source.
-    private static func sameLine(_ inMessage: ArraySlice<UInt16>, _ inSource: ArraySlice<UInt16>) -> Bool {
-        for (m, s) in zip(inMessage, inSource) where s != m && !((s == 0x0D || s == 0x0A) && (m == 0x0D || m == 0x0A)) {
-            return false
-        }
-        return true
+    /// Whether a source line is the message's text at its place, unit for unit, except for the one line break the
+    /// splitter writes as another: an empty line `afterLoneCarriageReturn`, after a source line that ends with a
+    /// lone `\r`, is `\r` in the source where the message has `\n`.
+    static func sameLine(_ inMessage: ArraySlice<UInt16>, _ inSource: ArraySlice<UInt16>, _ afterLoneCarriageReturn: Bool) -> Bool {
+        inMessage.elementsEqual(inSource) || (afterLoneCarriageReturn && Array(inSource) == [0x0D] && Array(inMessage) == [0x0A])
     }
 
     /// The parts are in order, inside the message and apart; ranges agree with offsets; indexes count from 0; each body line maps onto the same text.
@@ -123,7 +121,7 @@ enum MarkdownStage {
                 if k + 1 >= points.count { break }
                 let b = points[k + 1]
                 let m = r0.start
-                if m + (b - a) > message.count || !sameLine(message[m..<(m + (b - a))], source[a..<b]) {
+                if m + (b - a) > message.count || !sameLine(message[m..<(m + (b - a))], source[a..<b], a > 0 && source[a - 1] == 0x0D) {
                     throw JsonError("diagram \(d.index): source line at \(a) does not map onto the same text in the message")
                 }
             }

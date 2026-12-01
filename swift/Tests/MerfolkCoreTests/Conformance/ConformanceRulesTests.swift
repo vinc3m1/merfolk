@@ -150,4 +150,19 @@ struct ConformanceRulesTests {
             .filter { Fixtures.familyOf($0 + "/x") == nil }.sorted()
         #expect(shared == ["diagram-family", "fuzz-regressions", "host-style", "markdown", "test-measurer", "theme", "validate"])
     }
+
+    @Test func markdownSourceLineMatchesItsMessageLine() {
+        // A diagram's source line is its message line, unit for unit; the one swap the splitter makes is an empty
+        // line's `\n` written `\r` after a source line ending with a lone `\r`. Any other swap is a mismatch.
+        func same(_ inMessage: String, _ inSource: String, _ afterLoneCarriageReturn: Bool) -> Bool {
+            MarkdownStage.sameLine(ArraySlice(inMessage.utf16), ArraySlice(inSource.utf16), afterLoneCarriageReturn)
+        }
+        #expect(same("A\r\n", "A\r\n", false))
+        #expect(same("\n", "\r", true))
+        #expect(!same("\n", "\r", false))
+        #expect(!same("A\n", "A\r", true))
+        #expect(!same("A\r", "A\n", false))
+        #expect(!same("\r", "\n", true))
+        #expect(!same("\r\n", "\n\r", false))
+    }
 }

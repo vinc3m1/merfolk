@@ -224,6 +224,31 @@ struct PlannerAdaptTests {
         #expect(turned.layout.clusters[0].direction == .lr)
     }
 
+    @Test func linksFromASubgraphStayOnItsOutlineBesideLinksThroughIt() throws {
+        // n8's links leave g0 at n8's place on its right side, near its top once the nodes are narrowed; the six
+        // links of g0 itself that leave that side before them in order did not fit above them, and Pele centred
+        // them on the room there was, 10.4 points of it above the subgraph (conformance fixture
+        // flowchart-phone-fit/subgraph-links-beside-links-through-it). They are squeezed into that room instead.
+        let source = "flowchart LR\n  subgraph g0 [Payment kappa Cache]\n  n8\n  end\n  n8 --> n6\n  n8 --> n0\n  g0 --> m1\n  g0 --> m3\n"
+            + "  g0 --> n6\n  g0 --> n3\n  n6 --> g0\n  n5 --> g0\n"
+        for width in [240.0, 358.0, Double.infinity] {
+            let p = try planned(source, viewport: Viewport(WidthClass.of(width)))
+            if width == 358.0 { #expect(p.report.adaptations.contains(Adaptations.narrowNodes)) }
+            let box = p.layout.clusters[0].box
+            for (e, edge) in p.model.edges.enumerated() {
+                let points = p.layout.edges[e].points
+                guard let first = points.first, let last = points.last else { continue }
+                for (end, pt) in [(edge.from, first), (edge.to, last)] where end == "g0" {
+                    let across = abs(pt.x - box.x) < 1e-6 || abs(pt.x - box.x - box.width) < 1e-6
+                    let along = abs(pt.y - box.y) < 1e-6 || abs(pt.y - box.y - box.height) < 1e-6
+                    let onSide = (across && pt.y >= box.y - 1e-6 && pt.y <= box.y + box.height + 1e-6)
+                        || (along && pt.x >= box.x - 1e-6 && pt.x <= box.x + box.width + 1e-6)
+                    #expect(onSide, "at \(width): edge \(e)'s end \(pt) is off g0's outline \(box)")
+                }
+            }
+        }
+    }
+
     @Test func aFailedSecondRoundMeasuresEverythingWithTheTestMeasurer() throws {
         let p = try planned(fanOut, CountingMeasurer(failOn: 2))
         #expect(p.report.measurerFallback)

@@ -294,6 +294,7 @@ flowchart-phone-fit/flip-keeps-subgraph-direction	89	102	337	19/51/149	0/8/8	0/7
 flowchart-phone-fit/flip-lr-to-tb	74	171	593	9/44/119	0/10/10	0/119/119
 flowchart-phone-fit/flip-rl-to-bt	27	56	181	3/23/61	0/4/4	0/66/66
 flowchart-phone-fit/refits-share	54	124	404	7/41/113	0/7/7	0/153/153
+flowchart-phone-fit/subgraph-links-beside-links-through-it	78	240	1125	22/80/325	0/8/8	0/33/33
 flowchart-phone-fit/wrap-edge-label	21	31	80	3/19/47	0/3/4	0/54/100
 flowchart-phone-fit/wrap-node-labels	37	64	191	7/30/89	0/4/5	0/103/128
 flowchart-phone-fit/wrap-styled-labels	37	64	191	7/30/89	0/4/5	0/100/125

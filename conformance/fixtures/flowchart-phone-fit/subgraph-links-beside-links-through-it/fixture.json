@@ -1,0 +1,14 @@
+{
+  "description": "Links of a subgraph's own and links from its member leave its right side; fitted with narrowed nodes, the member's links leave near the subgraph's top and the six of its own that come before them are squeezed into the room above them, on its outline, not centred on that room and 10.4 points past its top (an invariant source of 2026-12-01, reduced).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "adapt",
+    "estimate"
+  ]
+}

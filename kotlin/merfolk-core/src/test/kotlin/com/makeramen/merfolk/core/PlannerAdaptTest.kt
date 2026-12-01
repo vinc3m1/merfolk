@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core
 
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -210,6 +211,32 @@ class PlannerAdaptTest {
         val turned = assertNotNull(plan(uncrossed).planned)
         assertTrue(Adaptations.FLIP_DIRECTION in turned.report.adaptations)
         assertEquals(FlowDirection.LR, turned.layout.clusters[0].direction)
+    }
+
+    @Test
+    fun linksFromASubgraphStayOnItsOutlineBesideLinksThroughIt() {
+        // n8's links leave g0 at n8's place on its right side, near its top once the nodes are narrowed; the six
+        // links of g0 itself that leave that side before them in order did not fit above them, and Pele centred
+        // them on the room there was, 10.4 points of it above the subgraph (conformance fixture
+        // flowchart-phone-fit/subgraph-links-beside-links-through-it). They are squeezed into that room instead.
+        val source = "flowchart LR\n  subgraph g0 [Payment kappa Cache]\n  n8\n  end\n  n8 --> n6\n  n8 --> n0\n  g0 --> m1\n  g0 --> m3\n" +
+            "  g0 --> n6\n  g0 --> n3\n  n6 --> g0\n  n5 --> g0\n"
+        for (width in listOf(240.0, 358.0, Double.POSITIVE_INFINITY)) {
+            val planned = assertNotNull(plan(source, viewport = Viewport(WidthClass.of(width))).planned)
+            if (width == 358.0) assertTrue(Adaptations.NARROW_NODES in planned.report.adaptations)
+            val box = planned.layout.clusters[0].box
+            for ((e, edge) in planned.model.edges.withIndex()) {
+                val points = planned.layout.edges[e].points
+                for ((end, p) in listOf(edge.from to points.first(), edge.to to points.last())) {
+                    if (end != "g0") continue
+                    val across = abs(p.x - box.x) < 1e-6 || abs(p.x - box.x - box.width) < 1e-6
+                    val along = abs(p.y - box.y) < 1e-6 || abs(p.y - box.y - box.height) < 1e-6
+                    val onSide = (across && p.y >= box.y - 1e-6 && p.y <= box.y + box.height + 1e-6) ||
+                        (along && p.x >= box.x - 1e-6 && p.x <= box.x + box.width + 1e-6)
+                    assertTrue(onSide, "at $width: edge $e's end $p is off g0's outline $box")
+                }
+            }
+        }
     }
 
     @Test

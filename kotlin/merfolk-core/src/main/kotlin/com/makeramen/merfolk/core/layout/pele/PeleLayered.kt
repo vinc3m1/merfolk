@@ -18,12 +18,16 @@ import kotlin.math.min
 //  - functions that return two numbers return them one at a time, or in a small array;
 //  - [Work] is charged at loop level (PeleLayout.kt) and throws [Stopped] to end the layout;
 //  - crossing counts are Long.
-// One difference with effect, merfolk's own: an edge can have a mark at its start (`<-->`, `x--x`,
+// Two differences with effect, merfolk's own. An edge can have a mark at its start (`<-->`, `x--x`,
 // `o--o`), which upstream draws but does not lay out for. Such an end ([LEdge.startMark]) is
 // End.MARKED rather than End.LEAVES, and gets a place of its own on its side (`sideEnds`), as the
 // end of an edge into a node does at first; ends that leave side by side otherwise share one place
-// when the side is short, and their marks would be drawn on top of each other. Without start
-// marks the result is upstream's.
+// when the side is short, and their marks would be drawn on top of each other. And where a run of
+// ends that may move cannot fit between an end held in place (an edge through a group's border, at
+// its member's place) and the side's start or end, or another held end, upstream centres the run on
+// the room it has, which can put ends past the side, off the group's outline. There `settle`
+// squeezes the run into that room instead, its ends closer than their pitch, and where there is no
+// room keeps it on the side. Without start marks or such runs the result is upstream's.
 //
 // Layered (Sugiyama-style) layout of one flat graph. Ranks run down the y axis; callers
 // rotate the result for other directions.
@@ -1404,6 +1408,7 @@ private fun settle(g: Graph, nodes: List<LNode>, xs: DoubleArray, EFK: IntArray,
             val dx = if (side == 0) ETD else EFD
             var k = 0
             var lo = -span / 2
+            var afterHeld = false // merfolk's
             for (i in 0..all.size) {
                 val held = i < all.size && kinds[all[i]] == End.HELD
                 if (i < all.size && !held) continue
@@ -1435,13 +1440,21 @@ private fun settle(g: Graph, nodes: List<LNode>, xs: DoubleArray, EFK: IntArray,
                         }
                     }
                     val total = before
+                    // merfolk's (see the top): a run beside a held end that cannot fit in the room it has there, and
+                    // that centred on that room would reach past the end of the side, off the node, is squeezed into
+                    // the room, if there is any, and kept on the part of the side edges spread along if there is
+                    // none. (A run with no held end beside it fits that part, but for rounding.)
+                    val centred = (lo + hi - total) / 2
+                    val off = (held || afterHeld) && hi - total < lo && (centred < -W[v] / 2 || centred + total > W[v] / 2)
+                    val squeeze = if (off && hi > lo) (hi - lo) / total else 1.0
+                    val kept = if (off) max(-span / 2, min(span / 2 - total, centred)) else centred
                     var j = 0
                     before = 0.0
                     for (b in 0 until sum.size) {
                         // Center the run if it cannot fit between held ends.
-                        val level = if (hi - total < lo) (lo + hi - total) / 2 else max(lo, min(hi - total, sum[b] / count[b]))
+                        val level = if (squeeze < 1.0) lo else if (hi - total < lo) kept else max(lo, min(hi - total, sum[b] / count[b]))
                         for (c in 0 until count[b]) {
-                            if (j > 0) before += room[k + j]
+                            if (j > 0) before += room[k + j] * squeeze
                             if (abs(dx[ids[k + j]] - level - before) > 0.01) moved = true
                             dx[ids[k + j]] = level + before
                             j++
@@ -1449,7 +1462,10 @@ private fun settle(g: Graph, nodes: List<LNode>, xs: DoubleArray, EFK: IntArray,
                     }
                     k += size
                 }
-                if (held) lo = dx[all[i]] + PORT_PITCH
+                if (held) {
+                    lo = dx[all[i]] + PORT_PITCH
+                    afterHeld = true
+                }
             }
         }
         pass++

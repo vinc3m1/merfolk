@@ -1,0 +1,148 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "n6",
+      "id": "L_n8_n6_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n8",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n0",
+      "id": "L_n8_n0_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n8",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "m1",
+      "id": "L_g0_m1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "g0",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "m3",
+      "id": "L_g0_m3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "g0",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n6",
+      "id": "L_g0_n6_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "g0",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n3",
+      "id": "L_g0_n3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "g0",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "g0",
+      "id": "L_n6_g0_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n6",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "g0",
+      "id": "L_n5_g0_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "g0",
+      "labelType": "text",
+      "nodes": [
+        "n8"
+      ],
+      "title": "Payment kappa Cache"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "n8",
+      "label": "n8",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "n6",
+      "label": "n6",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "n0",
+      "label": "n0",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "g0",
+      "label": "g0",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "m1",
+      "label": "m1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "m3",
+      "label": "m3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "n3",
+      "label": "n3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "n5",
+      "label": "n5",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

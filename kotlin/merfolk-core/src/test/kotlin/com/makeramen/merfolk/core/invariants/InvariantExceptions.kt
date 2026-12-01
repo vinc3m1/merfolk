@@ -122,14 +122,6 @@ internal object InvariantExceptions {
         model is SequenceModel && id.startsWith("note:") && lines == 1
 
     /**
-     * Open (found by the phone-fit invariants on 2026-12-01, not yet fixed): fitted for a phone with its nodes
-     * narrowed, a flowchart link from a subgraph can leave it beside the subgraph rather than on its outline (10.4
-     * points above its top right corner in `flowchart LR` with a `direction TB` subgraph linked both ways to
-     * many nodes). Until it is fixed, a link's end at a subgraph is not checked there.
-     */
-    fun subgraphEndsHoldWhenFitted(scene: Scene): Boolean = "narrowNodes" !in scene.report.adaptations
-
-    /**
      * Whether a phone-fitted scene's nodes hold their labels and text. Not where a node's text is drawn outside
      * it as Mermaid draws it: a pie's and a radar's labels (legend rows beside the chart), a packet field's bit
      * numbers (above it), and an XY chart's axis labels (the first and last tick's label hang past the axis).

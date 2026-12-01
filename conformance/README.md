@@ -396,7 +396,7 @@ By origin (fixtures, of which `agree`): Mermaid's parser tests 921 (920), the fl
 
 No source merfolk claims to support disagrees: every verdict difference but `bug-rejects-valid` stops at an `MF2xxx` construct, and every model strict mode accepts matches Mermaid's, subgraphs, edge marks, ids and data, shapes, Markdown label types, icon fields, classes, styles, links, tooltips, curves and accessibility included, up to the six HTML labels.
 
-The accepted fixtures of `flowchart-shapes`, some of `flowchart-parse` and of `flowchart-style`, and the 8 hand-written `flowchart-phone-fit` fixtures also have a `mermaidDb` stage (their database recorded with `tools/oracle/oracle.mjs`'s projection, as the corpus's are); they must agree, and the summary table counts only `mermaid-flowchart`.
+The accepted fixtures of `flowchart-shapes`, some of `flowchart-parse` and of `flowchart-style`, and the hand-written `flowchart-phone-fit` fixtures also have a `mermaidDb` stage (their database recorded with `tools/oracle/oracle.mjs`'s projection, as the corpus's are); they must agree, and the summary table counts only `mermaid-flowchart`.
 
 There is no CI job for the oracle: the recorded verdicts and databases are in the corpus, so CI checks merfolk against them on every run, and re-recording needs Node and Mermaid (`tools/oracle/README.md`; `verify.mjs` re-records and fails on any change).
 

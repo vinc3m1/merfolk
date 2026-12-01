@@ -1,0 +1,425 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:n8"
+        ],
+        "direction": null,
+        "elementId": "cluster:g0",
+        "id": "g0",
+        "parent": null,
+        "range": {
+          "end": 59,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Payment kappa Cache"
+      }
+    ],
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:n8->n6#0",
+        "from": "n8",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_n8_n6_0",
+        "range": {
+          "end": 71,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 62,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "stroke": "solid",
+        "to": "n6"
+      },
+      {
+        "elementId": "edge:n8->n0#0",
+        "from": "n8",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_n8_n0_0",
+        "range": {
+          "end": 83,
+          "endColumn": 12,
+          "endLine": 6,
+          "start": 74,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "stroke": "solid",
+        "to": "n0"
+      },
+      {
+        "elementId": "edge:g0->m1#0",
+        "from": "g0",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_g0_m1_0",
+        "range": {
+          "end": 95,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 86,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "stroke": "solid",
+        "to": "m1"
+      },
+      {
+        "elementId": "edge:g0->m3#0",
+        "from": "g0",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_g0_m3_0",
+        "range": {
+          "end": 107,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 98,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "stroke": "solid",
+        "to": "m3"
+      },
+      {
+        "elementId": "edge:g0->n6#0",
+        "from": "g0",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_g0_n6_0",
+        "range": {
+          "end": 119,
+          "endColumn": 12,
+          "endLine": 9,
+          "start": 110,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "stroke": "solid",
+        "to": "n6"
+      },
+      {
+        "elementId": "edge:g0->n3#0",
+        "from": "g0",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_g0_n3_0",
+        "range": {
+          "end": 131,
+          "endColumn": 12,
+          "endLine": 10,
+          "start": 122,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "stroke": "solid",
+        "to": "n3"
+      },
+      {
+        "elementId": "edge:n6->g0#0",
+        "from": "n6",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_n6_g0_0",
+        "range": {
+          "end": 143,
+          "endColumn": 12,
+          "endLine": 11,
+          "start": 134,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "stroke": "solid",
+        "to": "g0"
+      },
+      {
+        "elementId": "edge:n5->g0#0",
+        "from": "n5",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_n5_g0_0",
+        "range": {
+          "end": 155,
+          "endColumn": 12,
+          "endLine": 12,
+          "start": 146,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "stroke": "solid",
+        "to": "g0"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:n8",
+        "id": "n8",
+        "label": "n8",
+        "parent": "g0",
+        "range": {
+          "end": 53,
+          "endColumn": 5,
+          "endLine": 3,
+          "start": 51,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:n6",
+        "id": "n6",
+        "label": "n6",
+        "parent": null,
+        "range": {
+          "end": 71,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 69,
+          "startColumn": 10,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:n0",
+        "id": "n0",
+        "label": "n0",
+        "parent": null,
+        "range": {
+          "end": 83,
+          "endColumn": 12,
+          "endLine": 6,
+          "start": 81,
+          "startColumn": 10,
+          "startLine": 6
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:m1",
+        "id": "m1",
+        "label": "m1",
+        "parent": null,
+        "range": {
+          "end": 95,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 93,
+          "startColumn": 10,
+          "startLine": 7
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:m3",
+        "id": "m3",
+        "label": "m3",
+        "parent": null,
+        "range": {
+          "end": 107,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 105,
+          "startColumn": 10,
+          "startLine": 8
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:n3",
+        "id": "n3",
+        "label": "n3",
+        "parent": null,
+        "range": {
+          "end": 131,
+          "endColumn": 12,
+          "endLine": 10,
+          "start": 129,
+          "startColumn": 10,
+          "startLine": 10
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:n5",
+        "id": "n5",
+        "label": "n5",
+        "parent": null,
+        "range": {
+          "end": 148,
+          "endColumn": 5,
+          "endLine": 12,
+          "start": 146,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 62,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 74,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 86,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 98,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 110,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 132,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 122,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 144,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 134,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 156,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 146,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    }
+  ]
+}

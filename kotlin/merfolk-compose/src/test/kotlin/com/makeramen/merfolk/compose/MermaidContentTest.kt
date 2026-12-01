@@ -8,7 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -48,11 +50,14 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * The Compose `Mermaid()`'s content identity on Robolectric, as merfolk-android's
  * MermaidViewContentTest: a source recomposed to unrelated content never shows, reads out or keeps
- * the previous diagram, even when the new source fails; an edit keeps its last good one; a content
+ * the previous diagram, even when the new source fails; an edit keeps its last good one, which stays
+ * composed behind the error; a content
  * id decides; a diagram taller than Constraints can hold lays out; and a given `MermaidState.Ready`
  * draws on its first frame with no render, a diagram from other content starting at the initial fit.
  */
@@ -214,6 +219,34 @@ class MermaidContentTest {
         compose.waitForIdle()
         assertFalse(viewport.isTransformed)
         assertEquals(base, viewport.scale, 1e-9)
+    }
+
+    /**
+     * A good diagram that turns into an error, the same diagram kept behind it: the diagram stays
+     * composed, so a zoom animation in flight runs to its end (it stopped where it was, with the
+     * content disposed and composed again).
+     */
+    @Test
+    fun aDiagramKeptBehindAnErrorStaysComposed() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val d = MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), unique(wide), options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
+        var state by mutableStateOf<MermaidState>(MermaidState.Ready(d))
+        val viewport = MermaidViewportState()
+        var scope: CoroutineScope? = null
+        compose.setContent {
+            scope = rememberCoroutineScope()
+            Mermaid(state, Modifier.fillMaxWidth(), viewportState = viewport)
+        }
+        compose.waitForIdle()
+        val base = viewport.scale
+        compose.mainClock.autoAdvance = false
+        scope!!.launch { viewport.animateZoomTo(2.0) }
+        compose.mainClock.advanceTimeBy(100)
+        assertTrue("under way", viewport.scale > base && viewport.scale < 2.0)
+        state = MermaidState.Failed(emptyList(), d)
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeBy(400)
+        assertEquals("the animation ran to its end", 2.0, viewport.scale, 1e-9)
     }
 
     /**

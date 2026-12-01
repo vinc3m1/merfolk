@@ -236,16 +236,15 @@ private fun MermaidContent(
     error: @Composable (MermaidFailure) -> Unit,
 ) {
     // Taps and long presses only on a diagram: never on the placeholder, or an error with none.
-    when (state) {
-        is MermaidState.Ready -> MermaidDiagramContent(state.diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
-        is MermaidState.Failed -> {
-            val lastGood = state.lastGood
-            if (lastGood != null) {
-                MermaidDiagramContent(lastGood, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
-            } else {
-                Box(modifier) { error(state.failure) }
-            }
-        }
+    // One call site for the diagram on screen, ready or the last good one behind an error: a good
+    // diagram that turns into an error stays composed, so a drag, a zoom animation and TalkBack's
+    // focus go on.
+    val diagram = state.diagram
+    if (diagram != null) {
+        MermaidDiagramContent(diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
+    } else when (state) {
+        is MermaidState.Ready -> {} // always has a diagram
+        is MermaidState.Failed -> Box(modifier) { error(state.failure) }
         is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
             val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
             // A very tall guess is cut to what Constraints can hold.

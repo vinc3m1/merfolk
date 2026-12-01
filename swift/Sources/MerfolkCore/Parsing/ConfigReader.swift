@@ -425,6 +425,20 @@ final class YamlConfigReader {
         let at: Int
     }
 
+    /// Each map's keys so far, by the map, for js-yaml's "duplicated mapping key" (a comparison with
+    /// every earlier key, at every key, was quadratic in their number). The map is held with its keys,
+    /// so its identifier is not reused while the reader runs.
+    private var keySets: [ObjectIdentifier: (map: ConfigValue, keys: Set<[UInt16]>)] = [:] // lookup only, never iterated
+
+    private func hasKey(_ map: ConfigValue, _ key: [UInt16]) -> Bool { keySets[ObjectIdentifier(map)]?.keys.contains(key) == true }
+
+    private func addKey(_ map: ConfigValue, _ key: [UInt16]) {
+        map.keys.append(key)
+        let id = ObjectIdentifier(map)
+        if keySets[id] == nil { keySets[id] = (map, []) }
+        keySets[id]?.keys.insert(key)
+    }
+
     private var lastPending: Pending?
     private var lastNextLine = 0
 
@@ -763,7 +777,7 @@ final class YamlConfigReader {
             key = keyString(plain(slice(p, e), p, e))
             keyEnd = e
         }
-        for existing in map.keys where existing == key {
+        if hasKey(map, key) {
             fail(p, "duplicated mapping key")
             return -1
         }
@@ -780,7 +794,7 @@ final class YamlConfigReader {
 
     private func attach(_ parent: ConfigValue, _ key: [UInt16], _ keyStart: Int, _ keyEnd: Int, _ value: ConfigValue) {
         if parent.kind == ConfigValue.map {
-            parent.keys.append(key)
+            addKey(parent, key)
             parent.keyStarts.append(keyStart)
             parent.keyEnds.append(keyEnd)
         }
@@ -1092,7 +1106,7 @@ final class YamlConfigReader {
         let v = value ?? ConfigValue(ConfigValue.null, "null", fq, fq)
         let target: ConfigValue
         if frame.value.kind == ConfigValue.map {
-            for existing in frame.value.keys where existing == name {
+            if hasKey(frame.value, name) {
                 fail(key?.start ?? frame.keyStart, "duplicated mapping key")
                 return false
             }
@@ -1101,7 +1115,7 @@ final class YamlConfigReader {
             target = ConfigValue(ConfigValue.map, [], frame.keyStart, fq)
             frame.value.values.append(target)
         }
-        target.keys.append(name)
+        addKey(target, name)
         target.keyStarts.append(key?.start ?? frame.keyStart)
         target.keyEnds.append(key?.end ?? frame.keyStart)
         target.values.append(v)

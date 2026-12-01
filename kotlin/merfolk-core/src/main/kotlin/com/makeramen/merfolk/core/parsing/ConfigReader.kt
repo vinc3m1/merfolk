@@ -391,6 +391,19 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
     /** A map key or a sequence entry whose value starts on a later line. */
     private class Pending(val parent: ConfigValue, val column: Int, val key: String, val keyStart: Int, val keyEnd: Int, val at: Int)
 
+    /**
+     * Each map's keys so far, by the map, for js-yaml's "duplicated mapping key" (a comparison with
+     * every earlier key, at every key, was quadratic in their number).
+     */
+    private val keySets = HashMap<ConfigValue, HashSet<String>>() // lookup only, never iterated
+
+    private fun hasKey(map: ConfigValue, key: String): Boolean = keySets[map]?.contains(key) == true
+
+    private fun addKey(map: ConfigValue, key: String) {
+        map.keys.add(key)
+        keySets.getOrPut(map) { HashSet() }.add(key)
+    }
+
     init {
         var i = begin
         while (i <= end) {
@@ -719,11 +732,9 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
             key = keyString(plain(s.substring(p, e), p, e))
             keyEnd = e
         }
-        for (existing in map.keys) {
-            if (existing == key) {
-                fail(p, "duplicated mapping key")
-                return -1
-            }
+        if (hasKey(map, key)) {
+            fail(p, "duplicated mapping key")
+            return -1
         }
         var q = colon + 1
         while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
@@ -738,7 +749,7 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
 
     private fun attach(parent: ConfigValue, key: String, keyStart: Int, keyEnd: Int, value: ConfigValue) {
         if (parent.kind == ConfigValue.MAP) {
-            parent.keys.add(key)
+            addKey(parent, key)
             parent.keyStarts.add(keyStart)
             parent.keyEnds.add(keyEnd)
         }
@@ -1045,18 +1056,16 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         val v = value ?: ConfigValue(ConfigValue.NULL, "null", fq, fq)
         val target: ConfigValue
         if (frame.value.kind == ConfigValue.MAP) {
-            for (existing in frame.value.keys) {
-                if (existing == name) {
-                    fail(key?.start ?: frame.keyStart, "duplicated mapping key")
-                    return false
-                }
+            if (hasKey(frame.value, name)) {
+                fail(key?.start ?: frame.keyStart, "duplicated mapping key")
+                return false
             }
             target = frame.value
         } else {
             target = ConfigValue(ConfigValue.MAP, "", frame.keyStart, fq)
             frame.value.values.add(target)
         }
-        target.keys.add(name)
+        addKey(target, name)
         target.keyStarts.add(key?.start ?: frame.keyStart)
         target.keyEnds.add(key?.end ?: frame.keyStart)
         target.values.add(v)

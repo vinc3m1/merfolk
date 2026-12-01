@@ -14,6 +14,9 @@ struct AdversarialInputTests {
             + (0..<nodes).map(node).joined()
     }
 
+    /// `n` copies of `item` joined with commas.
+    private static func list(_ item: String, _ n: Int) -> String { [String](repeating: item, count: n).joined(separator: ",") }
+
     /// `edges` edges `aN-->bN`, then one `linkStyle` naming them all with `count` × `declaration`.
     private static func linkStyles(_ edges: Int, _ declaration: String, _ count: Int, withDefault: Bool = false) -> String {
         let list = [String](repeating: declaration, count: count).joined(separator: ",")
@@ -140,6 +143,45 @@ struct AdversarialInputTests {
             "%%{init: {\"themeVariables\": {\"pie1\": [" + [String](repeating: "\"!\"", count: 12_000).joined(separator: ",") + "]}}}%%\npie\n\"a\" : 1\n",
             4_000, 50_000
         ),
+        // Statements whose items expand: an id list that is one token naming an id thousands of times,
+        // or ids × items stored. Smaller than the audit's where Mermaid's model is ids × items itself.
+        // A click's link sanitised (up to 33 decoding rounds) once per id.
+        Case(
+            "a click naming one node thousands of times with a long link",
+            "flowchart TD\nA\nclick " + list("A", 12_000) + " href \"https://a.example/" + rep("%2541", 5_000) + "\"\n", 600, 20_000
+        ),
+        // `classDef a,a,…` stores ids × declarations, as Mermaid does: charged per declaration stored and resolved.
+        Case("a classDef naming one class many times", "flowchart TD\nclassDef " + list("a", 300) + " " + list("x:1", 300) + "\nA:::a\n", 1_500, 400_000),
+        // A class's cssClasses copied at each id it was appended to.
+        Case("a cssClass naming one class many times", "classDiagram\nclass a\ncssClass \"" + list("a", 1_000) + "\" " + rep("x", 1_000) + "\n", 1_000, 1_500_000),
+        // Every class's cssClasses searched for an id once per repetition of the id.
+        Case(
+            "a classDef against long class lists",
+            "classDiagram\n" + (0..<300).map { "class c\($0)\n" }.joined() + "cssClass \"" + (0..<300).map { "c\($0)" }.joined(separator: ",") + "\" "
+                + rep("x", 4_000) + "\nclassDef " + list("y", 2_000) + " fill:#f00\n",
+            1_500, 2_000_000
+        ),
+        // A fresh list of every style for each id.
+        Case("a state style of many ids and styles", "stateDiagram-v2\nstyle a" + rep(",", 24_900) + " x" + rep(",", 24_900) + "x\n", 600, 75_000),
+        // The lexer's look-ahead rules scanned the line from every `state` keyword on it.
+        Case("many state keywords on one line", "stateDiagram-v2\n" + rep("state a ", 6_200) + "\n", 1_000, 40_000),
+        // A state's classes joined at every visit.
+        Case(
+            "a state with thousands of classes visited thousands of times",
+            "stateDiagram-v2\nclass " + list("a", 3_000) + " " + rep("c", 500) + "\n" + rep("a\n", 3_000), 1_200, 2_000_000
+        ),
+        // A state's descriptions copied at every visit.
+        Case("a state described thousands of times", "stateDiagram-v2\n" + rep("a:x\n", 6_000), 1_500, 60_000),
+        // ER `class` stores ids × names, as Mermaid does: charged per name stored and merged.
+        Case("an ER class naming one entity many times", "erDiagram\na\nclass " + list("a", 300) + " " + list("x", 300) + "\n", 600, 400_000),
+        // `classes.includes(id)` a scan of ids × names for each classDef id.
+        Case(
+            "a requirement classDef against long class lists",
+            "requirementDiagram\nelement a {\n}\nclass " + list("a", 400) + " " + list("x", 400) + "\nclassDef " + list("y", 200) + " fill:#f00\n",
+            600, 250_000
+        ),
+        // Each classDef looked its name up among those before it.
+        Case("thousands of quadrant classDefs", "quadrantChart\n" + (0..<2_000).map { "classDef c\($0) radius:1\n" }.joined(), 600, 5_000),
     ]
 
     /// Both parses and both scenes of `source`, or what went wrong, with the units the lenient parse and

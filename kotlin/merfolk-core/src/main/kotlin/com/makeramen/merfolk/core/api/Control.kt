@@ -8,7 +8,10 @@ package com.makeramen.merfolk.core
 //
 //  - parse: one unit per token lexed plus one per statement loop step, charged once per statement;
 //    and one unit per UTF-16 unit of a Markdown label's inline lexing where a parser reads it
-//    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing;
+//    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing; and where
+//    one statement's items expand (an id list that is one token, ids × declarations or class names
+//    stored), one unit per id and per item stored, one per UTF-16 unit of class text appended, and
+//    one per 16 UTF-16 units of class text searched, charged before the work;
 //  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
 //    when adapting, one unit per first-batch request before each label re-wrap, and the second
 //    round's requests before measuring them, with a check after;
@@ -17,7 +20,8 @@ package com.makeramen.merfolk.core
 //  - layout: nodes + edges for cycle breaking and ranking; the layer graph's size; each ordering
 //    sweep pair the layer graph's size, and each crossing count the square of each rank pair's
 //    segment count; each coordinate pass the layer graph's size; nodes + edges for routing;
-//  - scene: one unit per element.
+//  - scene: one unit per element; and one per class an element names and per declaration its style
+//    reads (a class diagram's class text: one per 16 UTF-16 units).
 
 /** Why work stopped early. */
 public enum class StopReason {

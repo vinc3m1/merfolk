@@ -14,6 +14,9 @@ class AdversarialInputTest {
     private fun classDefs(header: String, node: (Int) -> String, nodes: Int, declaration: String = "stroke-width:1px"): String =
         header + "\nclassDef c " + (0 until 1_400).joinToString(",") { declaration } + "\n" + (0 until nodes).joinToString("") { node(it) }
 
+    /** [n] copies of [item] joined with commas. */
+    private fun list(item: String, n: Int): String = (0 until n).joinToString(",") { item }
+
     /** [edges] edges `aN-->bN`, then one `linkStyle` naming them all with [count] × [declaration]. */
     private fun linkStyles(edges: Int, declaration: String, count: Int, default: Boolean = false): String =
         "graph TD\n" + (0 until edges).joinToString("") { "a$it-->b$it\n" } +
@@ -110,6 +113,39 @@ class AdversarialInputTest {
         Case("participants named by thousands of messages", participantLookups(), 150, 200_000),
         // Each item of a themeVariables list is its own variable: a whole theme derivation for each.
         Case("thousands of theme variables in one list", "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n", 200, 50_000),
+        // Statements whose items expand: an id list that is one token naming an id thousands of times,
+        // or ids × items stored. Smaller than the audit's where Mermaid's model is ids × items itself.
+        // A click's link sanitised (up to 33 decoding rounds) once per id.
+        Case("a click naming one node thousands of times with a long link", "flowchart TD\nA\nclick " + list("A", 12_000) + " href \"https://a.example/" + "%2541".repeat(5_000) + "\"\n", 100, 20_000),
+        // `classDef a,a,…` stores ids × declarations, as Mermaid does: charged per declaration stored and resolved.
+        Case("a classDef naming one class many times", "flowchart TD\nclassDef " + list("a", 300) + " " + list("x:1", 300) + "\nA:::a\n", 100, 400_000),
+        // A class's cssClasses copied at each id it was appended to.
+        Case("a cssClass naming one class many times", "classDiagram\nclass a\ncssClass \"" + list("a", 1_000) + "\" " + "x".repeat(1_000) + "\n", 100, 1_500_000),
+        // Every class's cssClasses searched for an id once per repetition of the id.
+        Case(
+            "a classDef against long class lists",
+            "classDiagram\n" + (0 until 300).joinToString("") { "class c$it\n" } + "cssClass \"" + (0 until 300).joinToString(",") { "c$it" } + "\" " +
+                "x".repeat(4_000) + "\nclassDef " + list("y", 2_000) + " fill:#f00\n",
+            100, 2_000_000,
+        ),
+        // A fresh list of every style for each id.
+        Case("a state style of many ids and styles", "stateDiagram-v2\nstyle a" + ",".repeat(24_900) + " x" + ",".repeat(24_900) + "x\n", 100, 75_000),
+        // The lexer's look-ahead rules scanned the line from every `state` keyword on it.
+        Case("many state keywords on one line", "stateDiagram-v2\n" + "state a ".repeat(6_200) + "\n", 100, 40_000),
+        // A state's classes joined at every visit.
+        Case("a state with thousands of classes visited thousands of times", "stateDiagram-v2\nclass " + list("a", 3_000) + " " + "c".repeat(500) + "\n" + "a\n".repeat(3_000), 100, 2_000_000),
+        // A state's descriptions copied at every visit.
+        Case("a state described thousands of times", "stateDiagram-v2\n" + "a:x\n".repeat(6_000), 100, 60_000),
+        // ER `class` stores ids × names, as Mermaid does: charged per name stored and merged.
+        Case("an ER class naming one entity many times", "erDiagram\na\nclass " + list("a", 300) + " " + list("x", 300) + "\n", 100, 400_000),
+        // `classes.includes(id)` a scan of ids × names for each classDef id.
+        Case(
+            "a requirement classDef against long class lists",
+            "requirementDiagram\nelement a {\n}\nclass " + list("a", 400) + " " + list("x", 400) + "\nclassDef " + list("y", 200) + " fill:#f00\n",
+            100, 250_000,
+        ),
+        // Each classDef looked its name up among those before it.
+        Case("thousands of quadrant classDefs", "quadrantChart\n" + (0 until 2_000).joinToString("") { "classDef c$it radius:1\n" }, 100, 5_000),
     )
 
     /**

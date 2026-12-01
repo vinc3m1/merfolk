@@ -59,5 +59,6 @@ node harness/compare.mjs out/res/pele/syn out/res/swift/syn syn --strict
 - A self-loop gets an empty route from Pele's layout (Pele's SVG step draws it with `loopPath`, which is not ported yet). `run_pele.ts` still passes it to `routePath`, which writes `MNaN,NaN`, so its drawn curve is one `[null,null]` point. Both port runners write the same. On the 1,290 `loop` inputs (2,331 self-loops) both ports are bit-identical to Pele.
 - Run the bundle of the current `run_pele.ts`: an older one that ignores `style` makes the `__trk`, `__str` and `loop` inputs look different.
 - `--strict` exits 1 on any difference.
+- On 2026-12-01, after the ports' work charges were weighed by cost and their crossing reduction made optional work under a budget, both were again identical to Pele `3a2f075` on 939 inputs: `syn`, `seeds`, the 114 flowcharts of Pele's own documentation as `real` (without merman's fixtures), their 670 variants and 134 `loop` inputs. The runners lay out with no budget; under one whose share runs out, a port's layout differs from Pele's by design ([render limits](../../docs/design/2026-12-01-render-limits.md), "Pele's units and optional work").
 - To time the port, pass more reps (for example 30); the first runs include JIT warm-up.
 - The pele-rs runner needs only `pele` and `serde_json`. Drop `dugong` from `rust/Cargo.toml` if merman is not cloned.

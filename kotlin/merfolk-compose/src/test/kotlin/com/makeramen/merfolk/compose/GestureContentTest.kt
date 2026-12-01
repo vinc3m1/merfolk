@@ -45,7 +45,8 @@ import java.util.concurrent.TimeUnit
  * that grows keeps the drag, a tap waiting for the double-tap timeout and a long press held down,
  * which new content ends. A touch that began before the diagram composable came (a given
  * placeholder, a source in no cache, the other `Mermaid()` call site) does nothing on it, its moves,
- * a second finger or its lift, until every finger lifts.
+ * a second finger or its lift, until every finger lifts. A tap waiting on a second press goes with its
+ * composable.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -442,5 +443,51 @@ class GestureContentTest {
         compose.mainClock.advanceTimeBy(1_000)
         assertFalse(viewport.isTransformed)
         assertEquals(emptyList<String>(), heard)
+    }
+
+    /** A tap on the diagram shown, then a finger down again within the double-tap timeout, held: the tap waits on it. */
+    private fun tapThenHoldASecondPress() {
+        compose.mainClock.autoAdvance = false
+        rootTouch { click(Offset(300f, 200f)) }
+        compose.mainClock.advanceTimeBy(80)
+        rootTouch { down(0, Offset(306f, 204f)) }
+        compose.mainClock.advanceTimeBy(50)
+        assertTrue("waits for the second press: $heard", heard.isEmpty())
+    }
+
+    @Test
+    fun aTapWaitingOnASecondPressGoesWithItsComposable() {
+        shownState = MermaidState.Ready(given())
+        showEither(MermaidViewportState())
+        tapThenHoldASecondPress()
+        shownState = MermaidState.Placeholder()
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeBy(600)
+        rootTouch { up(0) }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals("the tap went with its diagram", emptyList<String>(), heard)
+    }
+
+    @Test
+    fun aTapWaitingOnASecondPressGoesWhenTheOtherCallSiteTakesItsPlace() {
+        val states = ArrayList<MermaidState>()
+        val other = wide()
+        // Shown once, so it is ready from the caches on the frame it is given.
+        shownSource = other
+        showEither(MermaidViewportState(), states)
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        val a = given()
+        compose.runOnIdle {
+            shownState = MermaidState.Ready(a)
+            shownSource = null
+        }
+        compose.waitForIdle()
+        tapThenHoldASecondPress()
+        shownSource = other
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeBy(600)
+        rootTouch { up(0) }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals("the tap went with its diagram", emptyList<String>(), heard)
     }
 }

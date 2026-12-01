@@ -757,7 +757,9 @@ private fun beganHere(first: PointerEvent): Boolean {
  * A tap belongs to the [content] it went down on: once new content comes, a tap still waiting for the
  * double-tap timeout does nothing, and the next press is a first press on the new content (a tap of
  * its own, or a long press), never the second of a double tap, as on the View, whose
- * `GestureDetector` drops the waiting tap. A streamed diagram of the same content keeps it.
+ * `GestureDetector` drops the waiting tap. A streamed diagram of the same content keeps it. A second
+ * press that is cancelled (the platform took the touch, or the composable went with that press down)
+ * drops it too, as `GestureDetector` does.
  */
 private suspend fun PointerInputScope.detectTaps(content: () -> Int, onDoubleTap: ((Offset) -> Unit)?, onTap: (Offset) -> Unit) {
     awaitEachGesture {
@@ -790,6 +792,9 @@ private suspend fun PointerInputScope.detectTaps(content: () -> Int, onDoubleTap
                 onDoubleTap(secondUp.position)
                 return@awaitEachGesture
             }
+            // The second press was cancelled (the composable went, or the platform took the touch):
+            // the first tap goes with it, as `GestureDetector` drops it on the View.
+            if (second != null && currentEvent.changes.none { it.pressed }) return@awaitEachGesture
             // The first press was a tap; a held or dragged second one does nothing more.
             if (content() == shown) onTap(up.position)
             if (second == null) {

@@ -588,7 +588,8 @@ only two fingers pan ("Two fingers").
   `gestures`, `pan` or `doubleTap`, the rest of that gesture does nothing: no pan, zoom, fling or
   tap, on the old diagram or the new one, even one ready on the same frame from the caches. A tap
   whose finger has lifted but which still waits out the double-tap timeout goes with its content
-  too: the new diagram never hears it, and the next press, on the new diagram, is a first press of
+  too, also while a second press is down (as it goes when that press is cancelled): the new
+  diagram never hears it, and the next press, on the new diagram, is a first press of
   its own (a tap or a long press), never the second of a double tap (Compose heard nothing of that
   press until 2026-12-01). A
   stretched edge springs back, and the new diagram stays at its initial fit until the next finger

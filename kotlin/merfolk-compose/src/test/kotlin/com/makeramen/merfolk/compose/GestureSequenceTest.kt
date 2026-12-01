@@ -421,9 +421,6 @@ class GestureSequenceTest {
         /** Until then a fling from the last drag may still run (a finger down stops it). */
         var flingUntil = 0L
 
-        /** Which call site shows the content: a source's `Mermaid()`, a given state's, or none. */
-        var site = 0
-
         init {
             // A fresh composition and viewport state for each run.
             visible = false
@@ -654,32 +651,8 @@ class GestureSequenceTest {
 
         var lastState: MermaidState? = null
 
-        /**
-         * Known bug, excluded (found by this test, 2026-12-01): a tap waits for the double-tap timeout,
-         * a finger is down again (its second press, or one after a second press that was cancelled),
-         * and the diagram composable goes (a placeholder, an uncached source, no Mermaid(), the other
-         * call site): the waiting tap fires then, on the diagram that goes, where the README says it
-         * goes with its content ("New content under a finger"); the View drops it. Another diagram on
-         * the same composable is fine. Left out: the composable going while a finger is down within a
-         * second of a press on the same content that may have been a tap.
-         */
-        private fun cutsSecondPress(step: Step): Boolean {
-            if (fingers == 0) return false
-            val t = now
-            val tapped = presses.dropLast(1).any { it.gen == gen && it.mayTap && it.upAt >= 0 && t - it.upAt < 1_000 }
-            if (!tapped) return false
-            return when (step) {
-                Placeholder, Hide, Uncached -> true
-                is Stream -> site != 1 || shown == null
-                is Given -> site != 2 || shown == null
-                is With -> cutsSecondPress(step.content)
-                else -> false
-            }
-        }
-
         /** Sets a content step's state, if it applies to what is shown; true when it did. */
         private fun content(step: Step): Boolean {
-            if (cutsSecondPress(step)) return false
             // A held render goes with its content: the next content takes its place.
             if (step != Land && step !is Grow && step != Fail) release()
             when (step) {
@@ -697,7 +670,6 @@ class GestureSequenceTest {
                     this@GestureSequenceTest.complete = this.complete
                 }
                 is Stream -> {
-                    atSite(1)
                     show(Key("c${gen + 1}", null))
                     kind = Kind.STREAM
                     stream = step.k
@@ -718,7 +690,6 @@ class GestureSequenceTest {
                         interrupt()
                         return true
                     }
-                    atSite(2)
                     show(Key(null, d))
                     kind = Kind.GIVEN
                     givenState = MermaidState.Ready(d)
@@ -742,7 +713,6 @@ class GestureSequenceTest {
                 }
                 Placeholder -> {
                     if (detached && kind == Kind.NONE && givenState is MermaidState.Placeholder) return false
-                    atSite(2)
                     goes()
                     kind = Kind.NONE
                     givenState = MermaidState.Placeholder()
@@ -751,14 +721,12 @@ class GestureSequenceTest {
                 }
                 Hide -> {
                     if (!visible) return false
-                    atSite(0)
                     goes()
                     kind = Kind.NONE
                     visible = false
                     shown = null
                 }
                 Uncached -> {
-                    atSite(1)
                     hold()
                     show(Key("c${gen + 1}", null))
                     kind = Kind.UNCACHED
@@ -777,11 +745,6 @@ class GestureSequenceTest {
                 else -> return false
             }
             return true
-        }
-
-        /** The content moves to call site [next]. */
-        private fun atSite(next: Int) {
-            site = next
         }
 
         /** The diagram goes (a placeholder, no Mermaid()): a touch on it is over, and calls wait for the next content. */

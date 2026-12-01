@@ -116,7 +116,7 @@ A Swift trap ends the process, so `MerfolkFuzz` runs as a parent and a child. Th
 ## Turning a finding into a regression fixture
 
 1. Get the source: for Kotlin `structured`, replay with `-Pfuzz.sourceOut`; for Swift, the `.mmd` next to the finding.
-2. Minimise it by hand or with a script around `fuzzRepro` or `--repro`, keeping what makes the check fail (a performance bug can go in `worstCaseInputsStayFast` in `FlowParserTest.kt` and `FlowParserTests.swift` instead, at full size).
+2. Minimise it by hand or with a script around `fuzzRepro` or `--repro`, keeping what makes the check fail (a performance bug can go in `worstCaseInputsChargeTheirUnits` in `FlowParserTest.kt` and `FlowParserTests.swift` instead, at full size, with its units, and in the performance gate's hostile set, `tools/perf/budget/inputs.py`).
 3. Add `conformance/fixtures/fuzz-regressions/<name>/` with `fixture.json` and `source.mmd` (see [the corpus README](../../conformance/README.md)), record Mermaid's verdict, and regenerate the expected files with both regenerators.
 4. Fix both languages, in separate commits.
 

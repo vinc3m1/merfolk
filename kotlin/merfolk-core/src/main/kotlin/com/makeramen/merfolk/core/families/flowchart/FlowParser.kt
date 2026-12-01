@@ -812,6 +812,9 @@ internal class FlowParser(
     /**
      * `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`).
      * Any vertex may carry edge data, `e1@{ … }`. Leaves the separator unconsumed.
+     *
+     * A chain can run over thousands of lines (a link takes the line break after it), so each link is a
+     * check, charged the tokens lexed since the last: the statement loop's units, charged sooner.
      */
     private fun parseVertexStatement(): Boolean {
         if (!parseNodeGroup(true)) return false
@@ -819,6 +822,11 @@ internal class FlowParser(
             val t = peek()
             if (isSeparator(t.type)) return true
             if (t.type == Tok.LINK || t.type == Tok.START_LINK || t.type == Tok.LINK_ID) {
+                if (!control.charge(lexed - charged)) {
+                    stopForControl()
+                    return false
+                }
+                charged = lexed
                 val link = parseLink() ?: return false
                 pendingLinks.add(link)
                 if (!parseNodeGroup(false)) return false

@@ -939,12 +939,20 @@ final class FlowParser: ProblemSink {
 
     /// `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`).
     /// Any vertex may carry edge data, `e1@{ … }`. Leaves the separator unconsumed.
+    ///
+    /// A chain can run over thousands of lines (a link takes the line break after it), so each link is a
+    /// check, charged the tokens lexed since the last: the statement loop's units, charged sooner.
     private func parseVertexStatement() -> Bool {
         if !parseNodeGroup(true) { return false }
         while true {
             let t = peek()
             if isSeparator(t.type) { return true }
             if t.type == .LINK || t.type == .START_LINK || t.type == .LINK_ID {
+                if !control.charge(lexed - charged) {
+                    stopForControl()
+                    return false
+                }
+                charged = lexed
                 guard let link = parseLink() else { return false }
                 pendingLinks.append(link)
                 if !parseNodeGroup(false) { return false }

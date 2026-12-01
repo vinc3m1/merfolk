@@ -4,7 +4,8 @@
 // cancelling; a budget caps work in deterministic units, so a budget cut falls at the same place in
 // Kotlin and Swift. Parse, layout and scene charge units at loop level:
 //
-//  - parse: one unit per token lexed plus one per statement loop step, charged once per statement;
+//  - parse: one unit per token lexed plus one per statement loop step, charged once per statement
+//    (and, for the tokens, at each link of a flowchart chain, which may run over many lines);
 //    and one unit per UTF-16 unit of a Markdown label's inline lexing where a parser reads it
 //    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing; and where
 //    one statement's items expand (an id list that is one token, ids × declarations or class names

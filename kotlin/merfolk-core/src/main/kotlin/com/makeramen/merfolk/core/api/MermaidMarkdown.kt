@@ -4,7 +4,7 @@ package com.makeramen.merfolk.core
 // (docs/design/2026-11-30-markdown-fences.md): stable tier. Port changes line by line to MermaidMarkdown.swift.
 //
 // Text is handled as UTF-16 code units. One pass over the lines, keeping CommonMark's block quotes and list
-// items (the containers) and the open fenced code block.
+// items (the containers) and the open leaf block (a paragraph or a fenced code block).
 
 /**
  * Splits a Markdown message into its Markdown text and its ```` ```mermaid ```` fences, so a host draws the
@@ -137,13 +137,54 @@ public sealed class MarkdownPart {
 internal class MarkdownFences(private val text: String, private val isComplete: Boolean) {
     private val n = text.length
 
-    // The open containers, outermost first: a block quote or a list item; an item's content indentation in
-    // columns, from where its marker's indentation starts; whether an item holds anything yet; and where each
-    // one's markers end on the current line, as text (a tab partly taken is taken whole).
-    private val kinds = IntArray(MAX_DEPTH)
-    private val widths = IntArray(MAX_DEPTH)
-    private val hasContent = BooleanArray(MAX_DEPTH)
-    private val markersEnd = IntArray(MAX_DEPTH)
+    /** A block quote or a list item. */
+    private enum class ContainerKind { QUOTE, ITEM }
+
+    /**
+     * An open container: its [kind]; an item's content indentation in columns, from where its marker's
+     * indentation starts; whether an item holds anything yet; and where its markers end on the current line,
+     * as text (a tab partly taken is taken whole).
+     */
+    private class Container(val kind: ContainerKind, val width: Int, var hasContent: Boolean, var markersEnd: Int)
+
+    /**
+     * The open leaf block, which decides what the next line can be. Each line leaves one of these, so every
+     * kind of line is a decision about it.
+     */
+    private sealed class Leaf {
+        /**
+         * Nothing a line can continue: before the first line, and after a blank line, a heading (ATX or setext),
+         * a thematic break, an indented code block or a fence.
+         */
+        data object None : Leaf()
+
+        /**
+         * A paragraph: a lazy line continues it, a setext underline makes it a heading, and an empty item or an
+         * ordered one that does not start at 1 cannot interrupt it.
+         */
+        data object Paragraph : Leaf()
+
+        /**
+         * A fenced code block: its character, length and indentation; and the diagram being read when it is a
+         * mermaid fence, null for any other (whose lines are text).
+         */
+        class Fence(val char: Char, val length: Int, val indent: Int, val diagram: OpenDiagram?) : Leaf()
+    }
+
+    /**
+     * A mermaid fence being read: where it starts, its body, the body's map (MarkdownPart.Diagram.map), and the
+     * place after its last line read (the opening fence's or the body's).
+     */
+    private class OpenDiagram(val start: Int, val line: Int) {
+        val body = StringBuilder()
+        val map = ArrayList<Int>()
+        var afterOffset = 0
+        var afterLine = 0
+        var afterColumn = 0
+    }
+
+    // The open containers, outermost first; past [depth] are closed ones whose places are reused.
+    private val containers = ArrayList<Container>()
     private var depth = 0
 
     // The current line, and the cursor on it: the next unit, its column (a tab runs to the next multiple of
@@ -154,24 +195,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
     private var col = 0
     private var partial = false
 
-    private var paragraphOpen = false
-
-    // The open fenced code block: its character, length and indentation, and whether it is a mermaid fence.
-    private var inFence = false
-    private var fenceChar = ' '
-    private var fenceLength = 0
-    private var fenceIndent = 0
-    private var inMermaid = false
-
-    // The mermaid fence being read: where it starts, its body, the body's map (MarkdownPart.Diagram.map),
-    // and the place after its last line read (the opening fence's or the body's).
-    private var diagramStart = 0
-    private var diagramLine = 0
-    private val body = StringBuilder()
-    private val map = ArrayList<Int>()
-    private var bodyAfterOffset = 0
-    private var bodyAfterLine = 0
-    private var bodyAfterColumn = 0
+    private var leaf: Leaf = Leaf.None
 
     // The text part being gathered, from where it starts; and how many of the open containers held the last
     // diagram, whose list indentation the text after it loses.
@@ -203,7 +227,10 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             start = next
             lineNo++
         }
-        if (inFence && inMermaid) finishDiagram(bodyAfterOffset, bodyAfterLine, bodyAfterColumn, false)
+        val open = leaf
+        if (open is Leaf.Fence && open.diagram != null) {
+            finishDiagram(open.diagram, open.diagram.afterOffset, open.diagram.afterLine, open.diagram.afterColumn, false)
+        }
         flushText(afterOffset, afterLine, afterColumn)
         return parts
     }
@@ -218,42 +245,44 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         // Continue the open containers.
         var matched = 0
         while (matched < depth) {
-            if (kinds[matched] == QUOTE) {
+            if (containers[matched].kind == ContainerKind.QUOTE) {
                 if (!quoteMarker()) break
             } else {
                 val ind = indent()
                 if (restBlank()) {
-                    if (!hasContent[matched]) break
+                    if (!containers[matched].hasContent) break
                     advanceColumns(ind)
-                } else if (ind >= widths[matched]) {
-                    advanceColumns(widths[matched])
+                } else if (ind >= containers[matched].width) {
+                    advanceColumns(containers[matched].width)
                 } else {
                     break
                 }
             }
-            markersEnd[matched] = restStart()
+            containers[matched].markersEnd = restStart()
             matched++
         }
         val allMatched = matched == depth
         // Only spaces so far where a container's markers should be: the line may still continue it.
         if (unfinished && !allMatched && restBlank()) return false
-        if (inFence) {
+        val fence = leaf
+        if (fence is Leaf.Fence) {
+            val diagram = fence.diagram
             if (allMatched) {
-                if (unfinished && mayClose()) return false
-                if (closingFence()) {
+                if (unfinished && mayClose(fence)) return false
+                if (closingFence(fence)) {
                     setAfter(start, end, next, lineNo)
-                    inFence = false
-                    if (inMermaid) {
-                        finishDiagram(afterOffset, afterLine, afterColumn, true)
+                    leaf = Leaf.None
+                    if (diagram != null) {
+                        finishDiagram(diagram, afterOffset, afterLine, afterColumn, true)
                         stripDepth = depth
                     } else {
                         appendText(start, next, matched)
                     }
                     return true
                 }
-                if (inMermaid) {
-                    advanceColumns(minOf(indent(), fenceIndent))
-                    addBodyLine(restStart(), end, next, lineNo)
+                if (diagram != null) {
+                    advanceColumns(minOf(indent(), fence.indent))
+                    addBodyLine(diagram, restStart(), end, next, lineNo)
                 } else {
                     appendText(start, next, matched)
                 }
@@ -261,15 +290,15 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 return true
             }
             // The container the fence is in has ended, and the fence with it.
-            inFence = false
-            if (inMermaid) {
-                finishDiagram(bodyAfterOffset, bodyAfterLine, bodyAfterColumn, true)
+            leaf = Leaf.None
+            if (diagram != null) {
+                finishDiagram(diagram, diagram.afterOffset, diagram.afterLine, diagram.afterColumn, true)
                 stripDepth = matched
             }
         }
         // Open new containers. An empty item, or an ordered one that does not start at 1, does not
         // interrupt a paragraph.
-        val mayInterrupt = allMatched && paragraphOpen
+        val mayInterrupt = allMatched && isParagraph
         var opened = 0
         while (matched + opened < MAX_DEPTH) {
             val ind = indent()
@@ -278,7 +307,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             if (f >= lineEnd) break
             if (text[f] == '>') {
                 quoteMarker()
-                push(matched + opened, QUOTE, 0, false)
+                push(matched + opened, ContainerKind.QUOTE, 0, false)
                 opened++
                 continue
             }
@@ -299,23 +328,24 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 width = ind + markerWidth + spaces
                 advanceColumns(spaces)
             }
-            push(matched + opened, ITEM, width, !empty)
+            push(matched + opened, ContainerKind.ITEM, width, !empty)
             opened++
         }
         val blank = restBlank()
         if (unfinished && mayOpenMermaid()) return false
         // A paragraph's lazy continuation line keeps its containers open.
-        val lazy = !allMatched && opened == 0 && paragraphOpen && !blank && !startsBlock()
+        val lazy = !allMatched && opened == 0 && isParagraph && !blank && !startsBlock()
         if (!lazy) {
             if (stripDepth > matched) stripDepth = matched
-            if (opened > 0 || !allMatched) paragraphOpen = false
+            // A paragraph ends with its container, and cannot go on in a new one.
+            if (opened > 0 || !allMatched) leaf = Leaf.None
             depth = matched + opened
         }
         if (lazy) {
             markContent()
             appendText(start, next, matched)
         } else if (blank) {
-            paragraphOpen = false
+            leaf = Leaf.None
             appendText(start, next, matched)
         } else {
             val ind = indent()
@@ -323,32 +353,31 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             val run = if (ind <= 3) fenceRun(f) else 0
             markContent()
             if (run > 0) {
-                paragraphOpen = false
-                inFence = true
-                fenceChar = text[f]
-                fenceLength = run
-                fenceIndent = ind
-                inMermaid = isMermaidInfo(f + run)
-                if (inMermaid) {
-                    startDiagram(start, lineNo)
+                val diagram = if (isMermaidInfo(f + run)) startDiagram(start, lineNo) else null
+                leaf = Leaf.Fence(text[f], run, ind, diagram)
+                if (diagram != null) {
                     setAfter(start, end, next, lineNo)
-                    bodyAfterOffset = afterOffset
-                    bodyAfterLine = afterLine
-                    bodyAfterColumn = afterColumn
+                    diagram.afterOffset = afterOffset
+                    diagram.afterLine = afterLine
+                    diagram.afterColumn = afterColumn
                     return true
                 }
             } else if (ind >= 4) {
-                // An indented code block, or a paragraph's continuation: the paragraph stays as it was.
+                // An indented code block, or a paragraph's continuation: the leaf stays as it was.
             } else if (atxHeading(f) || thematicBreak(f)) {
-                paragraphOpen = false
+                leaf = Leaf.None
             } else {
-                paragraphOpen = true
+                leaf = Leaf.Paragraph
             }
             appendText(start, next, matched)
         }
         setAfter(start, end, next, lineNo)
         return true
     }
+
+    /** Whether the open leaf is a paragraph. */
+    private val isParagraph: Boolean
+        get() = leaf == Leaf.Paragraph
 
     /** Sets the place after the line from [start] to [end] (its line break up to [next]). */
     private fun setAfter(start: Int, end: Int, next: Int, lineNo: Int) {
@@ -363,17 +392,15 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         }
     }
 
-    private fun push(index: Int, kind: Int, width: Int, content: Boolean) {
-        if (index > 0 && kinds[index - 1] == ITEM) hasContent[index - 1] = true
-        kinds[index] = kind
-        widths[index] = width
-        hasContent[index] = content
-        markersEnd[index] = restStart()
+    private fun push(index: Int, kind: ContainerKind, width: Int, content: Boolean) {
+        if (index > 0 && containers[index - 1].kind == ContainerKind.ITEM) containers[index - 1].hasContent = true
+        val container = Container(kind, width, content, restStart())
+        if (index < containers.size) containers[index] = container else containers.add(container)
     }
 
     /** The innermost container now holds something. */
     private fun markContent() {
-        if (depth > 0 && kinds[depth - 1] == ITEM) hasContent[depth - 1] = true
+        if (depth > 0 && containers[depth - 1].kind == ContainerKind.ITEM) containers[depth - 1].hasContent = true
     }
 
     /** The text line from [start] to [next], without the list indentation of the containers that held the last diagram. */
@@ -381,8 +408,8 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         val k = minOf(stripDepth, matched)
         var from = start
         for (i in 0 until k) {
-            val to = markersEnd[i]
-            if (kinds[i] == QUOTE) textOut.append(text, from, to)
+            val to = containers[i].markersEnd
+            if (containers[i].kind == ContainerKind.QUOTE) textOut.append(text, from, to)
             from = to
         }
         textOut.append(text, from, next)
@@ -404,42 +431,39 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         textOut.setLength(0)
     }
 
-    private fun startDiagram(start: Int, lineNo: Int) {
+    /** A mermaid fence opens on the line at [start]: the text part before it ends. */
+    private fun startDiagram(start: Int, lineNo: Int): OpenDiagram {
         flushText(start, lineNo, 1)
-        diagramStart = start
-        diagramLine = lineNo
-        body.setLength(0)
-        map.clear()
+        return OpenDiagram(start, lineNo)
     }
 
-    /** A body line: from [contentStart], after the markers and the fence's indentation, to [next]. */
-    private fun addBodyLine(contentStart: Int, end: Int, next: Int, lineNo: Int) {
-        map.add(body.length)
-        map.add(contentStart)
-        map.add(lineNo)
-        map.add(contentStart - lineStart + 1)
-        body.append(text, contentStart, next)
+    /** A body line of [diagram]: from [contentStart], after the markers and the fence's indentation, to [next]. */
+    private fun addBodyLine(diagram: OpenDiagram, contentStart: Int, end: Int, next: Int, lineNo: Int) {
+        diagram.map.add(diagram.body.length)
+        diagram.map.add(contentStart)
+        diagram.map.add(lineNo)
+        diagram.map.add(contentStart - lineStart + 1)
+        diagram.body.append(text, contentStart, next)
         if (next > end) {
-            bodyAfterOffset = next
-            bodyAfterLine = lineNo + 1
-            bodyAfterColumn = 1
+            diagram.afterOffset = next
+            diagram.afterLine = lineNo + 1
+            diagram.afterColumn = 1
         } else {
-            bodyAfterOffset = end
-            bodyAfterLine = lineNo
-            bodyAfterColumn = end - lineStart + 1
+            diagram.afterOffset = end
+            diagram.afterLine = lineNo
+            diagram.afterColumn = end - lineStart + 1
         }
     }
 
-    /** The diagram ends at the given place: [closed] by its closing fence or its container. */
-    private fun finishDiagram(offset: Int, line: Int, column: Int, closed: Boolean) {
-        map.add(body.length)
-        map.add(bodyAfterOffset)
-        map.add(bodyAfterLine)
-        map.add(bodyAfterColumn)
-        val range = SourceRange(diagramStart, offset, diagramLine, 1, line, column)
-        parts.add(MarkdownPart.Diagram(body.toString(), closed || isComplete, diagrams, range, map.toIntArray()))
+    /** [diagram] ends at the given place: [closed] by its closing fence or its container. */
+    private fun finishDiagram(diagram: OpenDiagram, offset: Int, line: Int, column: Int, closed: Boolean) {
+        diagram.map.add(diagram.body.length)
+        diagram.map.add(diagram.afterOffset)
+        diagram.map.add(diagram.afterLine)
+        diagram.map.add(diagram.afterColumn)
+        val range = SourceRange(diagram.start, offset, diagram.line, 1, line, column)
+        parts.add(MarkdownPart.Diagram(diagram.body.toString(), closed || isComplete, diagrams, range, diagram.map.toIntArray()))
         diagrams++
-        inMermaid = false
         textStartOffset = offset
         textStartLine = line
         textStartColumn = column
@@ -545,20 +569,20 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         return true
     }
 
-    /** A closing fence: the open fence's character, at least as many, after at most 3 columns, then only spaces and tabs. */
-    private fun closingFence(): Boolean {
+    /** A closing fence for [fence]: its character, at least as many, after at most 3 columns, then only spaces and tabs. */
+    private fun closingFence(fence: Leaf.Fence): Boolean {
         if (indent() > 3) return false
         val f = firstNonSpace()
         var i = f
-        while (i < lineEnd && text[i] == fenceChar) i++
-        if (i - f < fenceLength) return false
+        while (i < lineEnd && text[i] == fence.char) i++
+        if (i - f < fence.length) return false
         return skipSpaces(i) >= lineEnd
     }
 
-    /** An unfinished line in a fence that may still become its closing fence: spaces, perhaps a run of the fence's character, spaces. */
-    private fun mayClose(): Boolean {
+    /** An unfinished line in [fence] that may still become its closing fence: spaces, perhaps a run of its character, spaces. */
+    private fun mayClose(fence: Leaf.Fence): Boolean {
         var i = firstNonSpace()
-        while (i < lineEnd && text[i] == fenceChar) i++
+        while (i < lineEnd && text[i] == fence.char) i++
         return skipSpaces(i) >= lineEnd
     }
 
@@ -644,9 +668,6 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
     private fun isDigit(u: Char): Boolean = u in '0'..'9'
 
     private companion object {
-        const val QUOTE = 0
-        const val ITEM = 1
-
         /** At most this many containers are open at once; a marker past that is text. */
         const val MAX_DEPTH = 64
 

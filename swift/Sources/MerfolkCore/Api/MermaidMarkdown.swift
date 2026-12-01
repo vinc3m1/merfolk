@@ -2,7 +2,7 @@
 // (docs/design/2026-11-30-markdown-fences.md): stable tier. Port changes line by line to MermaidMarkdown.kt.
 //
 // Text is handled as UTF-16 code units, as Kotlin's strings are. One pass over the lines, keeping CommonMark's
-// block quotes and list items (the containers) and the open fenced code block.
+// block quotes and list items (the containers) and the open leaf block (a paragraph or a fenced code block).
 
 /// Splits a Markdown message into its Markdown text and its ```` ```mermaid ```` fences, so a host draws the
 /// text with its Markdown library and each fence with a merfolk view. See ``split(_:isComplete:)``.
@@ -125,26 +125,70 @@ public enum MarkdownPart: Hashable, Sendable {
 
 /// One split of a message (docs/design/2026-11-30-markdown-fences.md, "The rules").
 struct MarkdownFences {
-    private static let quote = 0
-    private static let item = 1
-
     /// At most this many containers are open at once; a marker past that is text.
     private static let maxDepth = 64
 
     /// `mermaid`, as UTF-16 units.
     private static let mermaid: [UInt16] = Array("mermaid".utf16)
 
+    /// A block quote or a list item.
+    private enum ContainerKind { case quote, item }
+
+    /// An open container: its `kind`; an item's content indentation in columns, from where its marker's
+    /// indentation starts; whether an item holds anything yet; and where its markers end on the current line,
+    /// as text (a tab partly taken is taken whole).
+    private struct Container {
+        let kind: ContainerKind
+        let width: Int
+        var hasContent: Bool
+        var markersEnd: Int
+    }
+
+    /// The open leaf block, which decides what the next line can be. Each line leaves one of these, so every
+    /// kind of line is a decision about it.
+    private enum Leaf {
+        /// Nothing a line can continue: before the first line, and after a blank line, a heading (ATX or setext),
+        /// a thematic break, an indented code block or a fence.
+        case none
+        /// A paragraph: a lazy line continues it, a setext underline makes it a heading, and an empty item or an
+        /// ordered one that does not start at 1 cannot interrupt it.
+        case paragraph
+        /// A fenced code block.
+        case fence(Fence)
+    }
+
+    /// A fenced code block: its character, length and indentation; and the diagram being read when it is a
+    /// mermaid fence, nil for any other (whose lines are text).
+    private struct Fence {
+        let char: UInt16
+        let length: Int
+        let indent: Int
+        let diagram: OpenDiagram?
+    }
+
+    /// A mermaid fence being read: where it starts, its body, the body's map (MarkdownPart.Diagram.map), and the
+    /// place after its last line read (the opening fence's or the body's).
+    private final class OpenDiagram {
+        let start: Int
+        let line: Int
+        var body: [UInt16] = []
+        var map: [Int] = []
+        var afterOffset = 0
+        var afterLine = 0
+        var afterColumn = 0
+
+        init(_ start: Int, _ line: Int) {
+            self.start = start
+            self.line = line
+        }
+    }
+
     private let text: [UInt16]
     private let isComplete: Bool
     private let n: Int
 
-    // The open containers, outermost first: a block quote or a list item; an item's content indentation in
-    // columns, from where its marker's indentation starts; whether an item holds anything yet; and where each
-    // one's markers end on the current line, as text (a tab partly taken is taken whole).
-    private var kinds = [Int](repeating: 0, count: MarkdownFences.maxDepth)
-    private var widths = [Int](repeating: 0, count: MarkdownFences.maxDepth)
-    private var hasContent = [Bool](repeating: false, count: MarkdownFences.maxDepth)
-    private var markersEnd = [Int](repeating: 0, count: MarkdownFences.maxDepth)
+    // The open containers, outermost first; past `depth` are closed ones whose places are reused.
+    private var containers: [Container] = []
     private var depth = 0
 
     // The current line, and the cursor on it: the next unit, its column (a tab runs to the next multiple of
@@ -155,24 +199,7 @@ struct MarkdownFences {
     private var col = 0
     private var partial = false
 
-    private var paragraphOpen = false
-
-    // The open fenced code block: its character, length and indentation, and whether it is a mermaid fence.
-    private var inFence = false
-    private var fenceChar: UInt16 = 0x20
-    private var fenceLength = 0
-    private var fenceIndent = 0
-    private var inMermaid = false
-
-    // The mermaid fence being read: where it starts, its body, the body's map (MarkdownPart.Diagram.map),
-    // and the place after its last line read (the opening fence's or the body's).
-    private var diagramStart = 0
-    private var diagramLine = 0
-    private var body: [UInt16] = []
-    private var map: [Int] = []
-    private var bodyAfterOffset = 0
-    private var bodyAfterLine = 0
-    private var bodyAfterColumn = 0
+    private var leaf = Leaf.none
 
     // The text part being gathered, from where it starts; and how many of the open containers held the last
     // diagram, whose list indentation the text after it loses.
@@ -210,7 +237,9 @@ struct MarkdownFences {
             start = next
             lineNo += 1
         }
-        if inFence && inMermaid { finishDiagram(bodyAfterOffset, bodyAfterLine, bodyAfterColumn, false) }
+        if case .fence(let open) = leaf, let diagram = open.diagram {
+            finishDiagram(diagram, diagram.afterOffset, diagram.afterLine, diagram.afterColumn, false)
+        }
         flushText(afterOffset, afterLine, afterColumn)
         return parts
     }
@@ -225,42 +254,43 @@ struct MarkdownFences {
         // Continue the open containers.
         var matched = 0
         while matched < depth {
-            if kinds[matched] == Self.quote {
+            if containers[matched].kind == .quote {
                 if !quoteMarker() { break }
             } else {
                 let ind = indent()
                 if restBlank() {
-                    if !hasContent[matched] { break }
+                    if !containers[matched].hasContent { break }
                     advanceColumns(ind)
-                } else if ind >= widths[matched] {
-                    advanceColumns(widths[matched])
+                } else if ind >= containers[matched].width {
+                    advanceColumns(containers[matched].width)
                 } else {
                     break
                 }
             }
-            markersEnd[matched] = restStart()
+            containers[matched].markersEnd = restStart()
             matched += 1
         }
         let allMatched = matched == depth
         // Only spaces so far where a container's markers should be: the line may still continue it.
         if unfinished && !allMatched && restBlank() { return false }
-        if inFence {
+        if case .fence(let fence) = leaf {
+            let diagram = fence.diagram
             if allMatched {
-                if unfinished && mayClose() { return false }
-                if closingFence() {
+                if unfinished && mayClose(fence) { return false }
+                if closingFence(fence) {
                     setAfter(start, end, next, lineNo)
-                    inFence = false
-                    if inMermaid {
-                        finishDiagram(afterOffset, afterLine, afterColumn, true)
+                    leaf = .none
+                    if let diagram {
+                        finishDiagram(diagram, afterOffset, afterLine, afterColumn, true)
                         stripDepth = depth
                     } else {
                         appendText(start, next, matched)
                     }
                     return true
                 }
-                if inMermaid {
-                    advanceColumns(min(indent(), fenceIndent))
-                    addBodyLine(restStart(), end, next, lineNo)
+                if let diagram {
+                    advanceColumns(min(indent(), fence.indent))
+                    addBodyLine(diagram, restStart(), end, next, lineNo)
                 } else {
                     appendText(start, next, matched)
                 }
@@ -268,15 +298,15 @@ struct MarkdownFences {
                 return true
             }
             // The container the fence is in has ended, and the fence with it.
-            inFence = false
-            if inMermaid {
-                finishDiagram(bodyAfterOffset, bodyAfterLine, bodyAfterColumn, true)
+            leaf = .none
+            if let diagram {
+                finishDiagram(diagram, diagram.afterOffset, diagram.afterLine, diagram.afterColumn, true)
                 stripDepth = matched
             }
         }
         // Open new containers. An empty item, or an ordered one that does not start at 1, does not
         // interrupt a paragraph.
-        let mayInterrupt = allMatched && paragraphOpen
+        let mayInterrupt = allMatched && isParagraph
         var opened = 0
         while matched + opened < Self.maxDepth {
             let ind = indent()
@@ -285,7 +315,7 @@ struct MarkdownFences {
             if f >= lineEnd { break }
             if text[f] == 0x3E {
                 _ = quoteMarker()
-                push(matched + opened, Self.quote, 0, false)
+                push(matched + opened, .quote, 0, false)
                 opened += 1
                 continue
             }
@@ -306,23 +336,24 @@ struct MarkdownFences {
                 width = ind + markerWidth + spaces
                 advanceColumns(spaces)
             }
-            push(matched + opened, Self.item, width, !empty)
+            push(matched + opened, .item, width, !empty)
             opened += 1
         }
         let blank = restBlank()
         if unfinished && mayOpenMermaid() { return false }
         // A paragraph's lazy continuation line keeps its containers open.
-        let lazy = !allMatched && opened == 0 && paragraphOpen && !blank && !startsBlock()
+        let lazy = !allMatched && opened == 0 && isParagraph && !blank && !startsBlock()
         if !lazy {
             if stripDepth > matched { stripDepth = matched }
-            if opened > 0 || !allMatched { paragraphOpen = false }
+            // A paragraph ends with its container, and cannot go on in a new one.
+            if opened > 0 || !allMatched { leaf = .none }
             depth = matched + opened
         }
         if lazy {
             markContent()
             appendText(start, next, matched)
         } else if blank {
-            paragraphOpen = false
+            leaf = .none
             appendText(start, next, matched)
         } else {
             let ind = indent()
@@ -330,31 +361,32 @@ struct MarkdownFences {
             let run = ind <= 3 ? fenceRun(f) : 0
             markContent()
             if run > 0 {
-                paragraphOpen = false
-                inFence = true
-                fenceChar = text[f]
-                fenceLength = run
-                fenceIndent = ind
-                inMermaid = isMermaidInfo(f + run)
-                if inMermaid {
-                    startDiagram(start, lineNo)
+                let diagram = isMermaidInfo(f + run) ? startDiagram(start, lineNo) : nil
+                leaf = .fence(Fence(char: text[f], length: run, indent: ind, diagram: diagram))
+                if let diagram {
                     setAfter(start, end, next, lineNo)
-                    bodyAfterOffset = afterOffset
-                    bodyAfterLine = afterLine
-                    bodyAfterColumn = afterColumn
+                    diagram.afterOffset = afterOffset
+                    diagram.afterLine = afterLine
+                    diagram.afterColumn = afterColumn
                     return true
                 }
             } else if ind >= 4 {
-                // An indented code block, or a paragraph's continuation: the paragraph stays as it was.
+                // An indented code block, or a paragraph's continuation: the leaf stays as it was.
             } else if atxHeading(f) || thematicBreak(f) {
-                paragraphOpen = false
+                leaf = .none
             } else {
-                paragraphOpen = true
+                leaf = .paragraph
             }
             appendText(start, next, matched)
         }
         setAfter(start, end, next, lineNo)
         return true
+    }
+
+    /// Whether the open leaf is a paragraph.
+    private var isParagraph: Bool {
+        if case .paragraph = leaf { return true }
+        return false
     }
 
     /// Sets the place after the line from `start` to `end` (its line break up to `next`).
@@ -370,17 +402,15 @@ struct MarkdownFences {
         }
     }
 
-    private mutating func push(_ index: Int, _ kind: Int, _ width: Int, _ content: Bool) {
-        if index > 0 && kinds[index - 1] == Self.item { hasContent[index - 1] = true }
-        kinds[index] = kind
-        widths[index] = width
-        hasContent[index] = content
-        markersEnd[index] = restStart()
+    private mutating func push(_ index: Int, _ kind: ContainerKind, _ width: Int, _ content: Bool) {
+        if index > 0 && containers[index - 1].kind == .item { containers[index - 1].hasContent = true }
+        let container = Container(kind: kind, width: width, hasContent: content, markersEnd: restStart())
+        if index < containers.count { containers[index] = container } else { containers.append(container) }
     }
 
     /// The innermost container now holds something.
     private mutating func markContent() {
-        if depth > 0 && kinds[depth - 1] == Self.item { hasContent[depth - 1] = true }
+        if depth > 0 && containers[depth - 1].kind == .item { containers[depth - 1].hasContent = true }
     }
 
     /// The text line from `start` to `next`, without the list indentation of the containers that held the last diagram.
@@ -389,8 +419,8 @@ struct MarkdownFences {
         var from = start
         var i = 0
         while i < k {
-            let to = markersEnd[i]
-            if kinds[i] == Self.quote { textOut.append(contentsOf: text[from..<to]) }
+            let to = containers[i].markersEnd
+            if containers[i].kind == .quote { textOut.append(contentsOf: text[from..<to]) }
             from = to
             i += 1
         }
@@ -411,42 +441,39 @@ struct MarkdownFences {
         textOut.removeAll(keepingCapacity: true)
     }
 
-    private mutating func startDiagram(_ start: Int, _ lineNo: Int) {
+    /// A mermaid fence opens on the line at `start`: the text part before it ends.
+    private mutating func startDiagram(_ start: Int, _ lineNo: Int) -> OpenDiagram {
         flushText(start, lineNo, 1)
-        diagramStart = start
-        diagramLine = lineNo
-        body.removeAll(keepingCapacity: true)
-        map.removeAll(keepingCapacity: true)
+        return OpenDiagram(start, lineNo)
     }
 
-    /// A body line: from `contentStart`, after the markers and the fence's indentation, to `next`.
-    private mutating func addBodyLine(_ contentStart: Int, _ end: Int, _ next: Int, _ lineNo: Int) {
-        map.append(body.count)
-        map.append(contentStart)
-        map.append(lineNo)
-        map.append(contentStart - lineStart + 1)
-        body.append(contentsOf: text[contentStart..<next])
+    /// A body line of `diagram`: from `contentStart`, after the markers and the fence's indentation, to `next`.
+    private func addBodyLine(_ diagram: OpenDiagram, _ contentStart: Int, _ end: Int, _ next: Int, _ lineNo: Int) {
+        diagram.map.append(diagram.body.count)
+        diagram.map.append(contentStart)
+        diagram.map.append(lineNo)
+        diagram.map.append(contentStart - lineStart + 1)
+        diagram.body.append(contentsOf: text[contentStart..<next])
         if next > end {
-            bodyAfterOffset = next
-            bodyAfterLine = lineNo + 1
-            bodyAfterColumn = 1
+            diagram.afterOffset = next
+            diagram.afterLine = lineNo + 1
+            diagram.afterColumn = 1
         } else {
-            bodyAfterOffset = end
-            bodyAfterLine = lineNo
-            bodyAfterColumn = end - lineStart + 1
+            diagram.afterOffset = end
+            diagram.afterLine = lineNo
+            diagram.afterColumn = end - lineStart + 1
         }
     }
 
-    /// The diagram ends at the given place: `closed` by its closing fence or its container.
-    private mutating func finishDiagram(_ offset: Int, _ line: Int, _ column: Int, _ closed: Bool) {
-        map.append(body.count)
-        map.append(bodyAfterOffset)
-        map.append(bodyAfterLine)
-        map.append(bodyAfterColumn)
-        let range = SourceRange(start: diagramStart, end: offset, startLine: diagramLine, startColumn: 1, endLine: line, endColumn: column)
-        parts.append(.diagram(MarkdownPart.Diagram(utf16String(body), body.count, closed || isComplete, diagrams, range, map)))
+    /// `diagram` ends at the given place: `closed` by its closing fence or its container.
+    private mutating func finishDiagram(_ diagram: OpenDiagram, _ offset: Int, _ line: Int, _ column: Int, _ closed: Bool) {
+        diagram.map.append(diagram.body.count)
+        diagram.map.append(diagram.afterOffset)
+        diagram.map.append(diagram.afterLine)
+        diagram.map.append(diagram.afterColumn)
+        let range = SourceRange(start: diagram.start, end: offset, startLine: diagram.line, startColumn: 1, endLine: line, endColumn: column)
+        parts.append(.diagram(MarkdownPart.Diagram(utf16String(diagram.body), diagram.body.count, closed || isComplete, diagrams, range, diagram.map)))
         diagrams += 1
-        inMermaid = false
         textStartOffset = offset
         textStartLine = line
         textStartColumn = column
@@ -558,20 +585,20 @@ struct MarkdownFences {
         return true
     }
 
-    /// A closing fence: the open fence's character, at least as many, after at most 3 columns, then only spaces and tabs.
-    private func closingFence() -> Bool {
+    /// A closing fence for `fence`: its character, at least as many, after at most 3 columns, then only spaces and tabs.
+    private func closingFence(_ fence: Fence) -> Bool {
         if indent() > 3 { return false }
         let f = firstNonSpace()
         var i = f
-        while i < lineEnd && text[i] == fenceChar { i += 1 }
-        if i - f < fenceLength { return false }
+        while i < lineEnd && text[i] == fence.char { i += 1 }
+        if i - f < fence.length { return false }
         return skipSpaces(i) >= lineEnd
     }
 
-    /// An unfinished line in a fence that may still become its closing fence: spaces, perhaps a run of the fence's character, spaces.
-    private func mayClose() -> Bool {
+    /// An unfinished line in `fence` that may still become its closing fence: spaces, perhaps a run of its character, spaces.
+    private func mayClose(_ fence: Fence) -> Bool {
         var i = firstNonSpace()
-        while i < lineEnd && text[i] == fenceChar { i += 1 }
+        while i < lineEnd && text[i] == fence.char { i += 1 }
         return skipSpaces(i) >= lineEnd
     }
 

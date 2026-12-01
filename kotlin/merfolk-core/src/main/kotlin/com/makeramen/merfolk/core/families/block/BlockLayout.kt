@@ -72,14 +72,18 @@ internal object BlockLayout {
 
     /**
      * Lays out [model]: [naturalWidth] and [naturalHeight] are each hierarchy block's size from
-     * calculateBlockSize (by node index), [padding] the block padding, [cap] the most columns a grid
-     * may have (0 for as written). Null when [control] stops it, or after [MAX_PASSES] passes.
+     * calculateBlockSize (by node index; kept on the database's block for its id), [least] the least
+     * height each block is laid out at (by node index, the block itself; null for none: the scene's
+     * reflow grows a block drawn taller than its cell), [padding] the block padding, [cap] the most
+     * columns a grid may have (0 for as written). Null when [control] stops it, or after [MAX_PASSES]
+     * passes.
      */
     fun layout(
         model: BlockModel,
         order: IntArray,
         naturalWidth: DoubleArray,
         naturalHeight: DoubleArray,
+        least: DoubleArray?,
         padding: Double,
         cap: Int,
         control: Control,
@@ -119,7 +123,7 @@ internal object BlockLayout {
             columns[i] = c
             span[i] = s
         }
-        if (!setBlockSizes(model, w, h, x, y, sized, columns, span, padding, cap > 0, control)) return null
+        if (!setBlockSizes(model, w, h, x, y, sized, least, columns, span, padding, cap > 0, control)) return null
         layoutBlocks(model, w, h, x, y, columns, span, padding)
         return BlockLaidOut(x, y, w, h, sized, mapped)
     }
@@ -143,6 +147,7 @@ internal object BlockLayout {
         x: DoubleArray,
         y: DoubleArray,
         sized: BooleanArray,
+        least: DoubleArray?,
         columns: DoubleArray,
         span: DoubleArray,
         p: Double,
@@ -168,6 +173,8 @@ internal object BlockLayout {
                         x[b] = 0.0
                         y[b] = 0.0
                     }
+                    // merfolk's reflow: a block drawn taller than its cell is laid out at least that tall.
+                    if (least != null && h[b] < least[b]) h[b] = least[b]
                     if (children.isEmpty()) {
                         stack.removeAt(stack.size - 1)
                         continue

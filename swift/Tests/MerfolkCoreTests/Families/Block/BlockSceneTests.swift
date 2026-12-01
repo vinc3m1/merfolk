@@ -78,4 +78,26 @@ struct BlockSceneTests {
         #expect(texts == ["c"])
         #expect(s.elements.first(where: { $0.kind == .edge })?.labelBounds == nil)
     }
+
+    @Test func aReflowedRowGrowsForABlockWhoseIdAnotherTook() throws {
+        // `class a, b foo` (with the space) puts a new `b` in the database, so the drawn cylinder `b` is
+        // another block than the one its id maps to. Reflowed, it draws taller than its cell, and its
+        // own row grows: no block overlaps another.
+        let s = try scene(
+            "block-beta\ncolumns 6\na[\"alpha alpha\"] b[(\"a tall cylinder here\")] c[\"gamma gamma\"] d[\"delta delta\"]"
+                + " e[\"epsilon eps\"] f[\"zeta zeta\"]\nclass a, b foo\n",
+            358.0
+        )
+        #expect(s.report.adaptations == [Adaptations.reflowColumns])
+        let blocks = s.elements.filter { $0.kind == .node }
+        #expect(blocks.count == 6)
+        for p in blocks.indices {
+            for q in (p + 1)..<blocks.count {
+                let a = blocks[p].bounds
+                let b = blocks[q].bounds
+                let apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+                #expect(apart, "\(blocks[p].id) \(a) overlaps \(blocks[q].id) \(b)")
+            }
+        }
+    }
 }

@@ -338,12 +338,14 @@ internal object BlockScene {
         val order = prepared.order
         // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
         // from its label alone (a stretched cylinder, a double circle) grows its row, and the grid is
-        // laid out again (heights only grow, so a few rounds settle it).
-        var heights = prepared.naturalHeight
+        // laid out again (heights only grow, so a few rounds settle it). The least heights are by
+        // hierarchy block, as the layout's sizes are: the natural sizes go on the database's block for
+        // each id, which is another block when a `class a, b` or a space's cell took the id.
+        var least: DoubleArray? = null
         var laid: BlockLaidOut
         var round = 0
         while (true) {
-            laid = BlockLayout.layout(model, order, prepared.naturalWidth, heights, padding, cap, control) ?: run {
+            laid = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, least, padding, cap, control) ?: run {
                 if (control.stopReason != null) return null
                 throw TooDeep()
             }
@@ -359,12 +361,12 @@ internal object BlockScene {
                     node.widthInColumns ?: 1.0, true,
                 )
                 val drawn = geo.maxY - geo.minY
-                if (drawn > laid.height[i] && drawn > heights[i]) {
-                    val next = grown ?: heights.copyOf().also { grown = it }
+                if (drawn > laid.height[i] && drawn > (least?.get(i) ?: 0.0)) {
+                    val next = grown ?: (least?.copyOf() ?: DoubleArray(model.nodes.size)).also { grown = it }
                     next[i] = drawn
                 }
             }
-            heights = grown ?: break
+            least = grown ?: break
         }
         // Labels drawn at the layout's size wrap at the shape's width there; most fit as measured.
         val again = ArrayList<TextRequest>()

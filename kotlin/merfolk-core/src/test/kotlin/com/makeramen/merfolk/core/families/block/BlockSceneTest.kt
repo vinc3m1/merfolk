@@ -76,4 +76,27 @@ class BlockSceneTest {
         assertEquals(listOf("c"), texts)
         assertEquals(null, s.elements.first { it.kind == ElementKind.EDGE }.labelBounds)
     }
+
+    @Test
+    fun aReflowedRowGrowsForABlockWhoseIdAnotherTook() {
+        // `class a, b foo` (with the space) puts a new `b` in the database, so the drawn cylinder `b` is
+        // another block than the one its id maps to. Reflowed, it draws taller than its cell, and its
+        // own row grows: no block overlaps another.
+        val s = scene(
+            "block-beta\ncolumns 6\na[\"alpha alpha\"] b[(\"a tall cylinder here\")] c[\"gamma gamma\"] d[\"delta delta\"]" +
+                " e[\"epsilon eps\"] f[\"zeta zeta\"]\nclass a, b foo\n",
+            358.0,
+        )
+        assertEquals(listOf(Adaptations.REFLOW_COLUMNS), s.report.adaptations)
+        val blocks = s.elements.filter { it.kind == ElementKind.NODE }
+        assertEquals(6, blocks.size)
+        for (p in blocks.indices) {
+            for (q in p + 1 until blocks.size) {
+                val a = blocks[p].bounds
+                val b = blocks[q].bounds
+                val apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+                assertTrue(apart, "${blocks[p].id} $a overlaps ${blocks[q].id} $b")
+            }
+        }
+    }
 }

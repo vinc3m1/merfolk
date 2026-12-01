@@ -376,12 +376,14 @@ enum BlockScene {
         let order = prepared.order
         // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
         // from its label alone (a stretched cylinder, a double circle) grows its row, and the grid is
-        // laid out again (heights only grow, so a few rounds settle it).
-        var heights = prepared.naturalHeight
+        // laid out again (heights only grow, so a few rounds settle it). The least heights are by
+        // hierarchy block, as the layout's sizes are: the natural sizes go on the database's block for
+        // each id, which is another block when a `class a, b` or a space's cell took the id.
+        var least: [Double]?
         var laid: BlockLaidOut
         var round = 0
         while true {
-            guard let next = BlockLayout.layout(model, order, prepared.naturalWidth, heights, padding, cap, control) else {
+            guard let next = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, least, padding, cap, control) else {
                 if control.stopReason != nil { return nil }
                 throw Failure.tooDeep
             }
@@ -398,14 +400,14 @@ enum BlockScene {
                     node.widthInColumns ?? 1.0, true
                 )
                 let drawn = geo.maxY - geo.minY
-                if drawn > laid.height[i] && drawn > heights[i] {
-                    var g2 = grown ?? heights
+                if drawn > laid.height[i] && drawn > (least?[i] ?? 0.0) {
+                    var g2 = grown ?? least ?? [Double](repeating: 0.0, count: model.nodes.count)
                     g2[i] = drawn
                     grown = g2
                 }
             }
             guard let g2 = grown else { break }
-            heights = g2
+            least = g2
         }
         let ids = byId(model)
         // Labels drawn at the layout's size wrap at the shape's width there; most fit as measured.

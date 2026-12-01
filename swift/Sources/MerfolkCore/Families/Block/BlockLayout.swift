@@ -61,11 +61,14 @@ enum BlockLayout {
     }
 
     /// Lays out `model`: `naturalWidth` and `naturalHeight` are each hierarchy block's size from
-    /// calculateBlockSize (by node index), `padding` the block padding, `cap` the most columns a grid
-    /// may have (0 for as written). Nil when `control` stops it, or after `maxPasses` passes.
+    /// calculateBlockSize (by node index; kept on the database's block for its id), `least` the least
+    /// height each block is laid out at (by node index, the block itself; nil for none: the scene's
+    /// reflow grows a block drawn taller than its cell), `padding` the block padding, `cap` the most
+    /// columns a grid may have (0 for as written). Nil when `control` stops it, or after `maxPasses`
+    /// passes.
     static func layout(
-        _ model: BlockModel, _ order: [Int], _ naturalWidth: [Double], _ naturalHeight: [Double], _ padding: Double, _ cap: Int,
-        _ control: Control
+        _ model: BlockModel, _ order: [Int], _ naturalWidth: [Double], _ naturalHeight: [Double], _ least: [Double]?, _ padding: Double,
+        _ cap: Int, _ control: Control
     ) -> BlockLaidOut? {
         let n = model.nodes.count
         let mapped = mapped(model)
@@ -101,7 +104,7 @@ enum BlockLayout {
             columns[i] = c
             span[i] = s
         }
-        if !setBlockSizes(model, &out, columns, span, padding, cap > 0, control) { return nil }
+        if !setBlockSizes(model, &out, least, columns, span, padding, cap > 0, control) { return nil }
         layoutBlocks(model, &out, columns, span, padding)
         return out
     }
@@ -132,8 +135,8 @@ enum BlockLayout {
     }
 
     private static func setBlockSizes(
-        _ model: BlockModel, _ o: inout BlockLaidOut, _ columns: [Double], _ span: [Double], _ p: Double, _ compact: Bool,
-        _ control: Control
+        _ model: BlockModel, _ o: inout BlockLaidOut, _ least: [Double]?, _ columns: [Double], _ span: [Double], _ p: Double,
+        _ compact: Bool, _ control: Control
     ) -> Bool {
         var stack: [Sizing] = [Sizing(0, 0.0, 0.0)]
         var passes = 0
@@ -162,6 +165,8 @@ enum BlockLayout {
                     o.x[b] = 0.0
                     o.y[b] = 0.0
                 }
+                // merfolk's reflow: a block drawn taller than its cell is laid out at least that tall.
+                if let least, b < least.count, o.height[b] < least[b] { o.height[b] = least[b] }
                 if children.isEmpty {
                     stack.removeLast()
                     continue

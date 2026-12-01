@@ -1,0 +1,13 @@
+{
+  "description": "`class a, b foo` (with the space) puts a new block b in the database, so the drawn cylinder b is another block than the one its id maps to. Reflowed for a phone, the cylinder draws taller than its cell and its own row grows to hold it, so it does not overlap the row below (BlockSceneTest checks no two blocks overlap).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

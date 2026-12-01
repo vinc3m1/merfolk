@@ -251,6 +251,42 @@ class GestureContentTest {
         assertEquals(listOf(a, view.diagram), heard)
     }
 
+    /**
+     * A finger that goes down on the placeholder is the platform's to the end of its touch, as on any
+     * View, even when the diagram lands under it: a long-clickable row's long press does not fire once
+     * the list takes the drag, and the view is not left pressed.
+     */
+    @Test
+    fun aTouchThatBeganOnThePlaceholderStaysThePlatforms() {
+        val view = view(wide())
+        val a = view.diagram!!
+        view.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.height)
+        var longClicks = 0
+        view.setOnLongClickListener {
+            longClicks++
+            true
+        }
+        view.clear()
+        looper.idle()
+        assertTrue(view.state is MermaidState.Placeholder)
+        val x = 300f
+        val y = view.height / 2f
+        send(view, MotionEvent.ACTION_DOWN, x to y)
+        assertTrue("the platform's press", view.isPressed)
+        // The diagram lands under the finger, which moves a little; then the list takes the drag.
+        view.setDiagram(a)
+        send(view, MotionEvent.ACTION_MOVE, x + 4f to y)
+        send(view, MotionEvent.ACTION_CANCEL, x + 4f to y)
+        looper.idleFor(Duration.ofMillis(1000))
+        assertEquals("no long press after the touch was cancelled", 0, longClicks)
+        assertFalse("not left pressed", view.isPressed)
+        // The next touch is the diagram's: a long press on it is heard.
+        send(view, MotionEvent.ACTION_DOWN, x to y)
+        looper.idleFor(Duration.ofMillis(1000))
+        send(view, MotionEvent.ACTION_UP, x to y)
+        assertEquals(1, longClicks)
+    }
+
     @Test
     fun aStreamOfTheSameContentThatGrowsKeepsTheDrag() {
         val first = wide()

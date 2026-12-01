@@ -213,7 +213,8 @@ public class MermaidView @JvmOverloads constructor(
      *
      * Long presses are detected only while this is set or the view is long-clickable (a long-click
      * listener or a context menu makes it so); otherwise a long hold is a tap, as on any view. Never on
-     * a placeholder, or an error with no diagram: the view then handles touches as a plain `View`.
+     * a placeholder, or an error with no diagram: the view then handles touches as a plain `View`,
+     * to the end of a touch that began there, even when the diagram lands under the finger.
      */
     public var onLongPress: ((MermaidPressEvent) -> Unit)? = null
         set(value) {
@@ -1046,8 +1047,15 @@ public class MermaidView @JvmOverloads constructor(
      * ([Gesture.TapWaiting]) until it is confirmed.
      */
     private sealed class Gesture {
-        /** No finger down (or one that went down before there was a diagram). */
+        /** No finger down. */
         data object Idle : Gesture()
+
+        /**
+         * A finger went down with no diagram (a placeholder, or an error with none): the view handles
+         * that touch as a plain `View` to its end, even when a diagram lands under the finger, so the
+         * platform sees the finger lift or the touch cancelled (a press, a long click, a click).
+         */
+        data object Platform : Gesture()
 
         /** One finger down, still inside the touch slop: whose drag it is is not decided yet. */
         class Pending(val pointerId: Int, val downX: Float, val downY: Float) : Gesture()
@@ -1103,7 +1111,7 @@ public class MermaidView @JvmOverloads constructor(
                 is Parent -> pointerId
                 is Pinch -> pointerId
                 is DoubleTap -> pointerId
-                Idle, Lost, TapWaiting -> MotionEvent.INVALID_POINTER_ID
+                Idle, Platform, Lost, TapWaiting -> MotionEvent.INVALID_POINTER_ID
             }
     }
 
@@ -1130,8 +1138,17 @@ public class MermaidView @JvmOverloads constructor(
         } else if (gesture === Gesture.Lost) {
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = Gesture.Idle
             return true
+        } else if (gesture === Gesture.Platform) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = Gesture.Idle
+            return super.onTouchEvent(event)
         }
-        val v = syncViewport() ?: return super.onTouchEvent(event)
+        val v = syncViewport()
+        if (v == null) {
+            val handled = super.onTouchEvent(event)
+            // The platform's to its end, if it takes it.
+            if (action == MotionEvent.ACTION_DOWN && handled) gesture = Gesture.Platform
+            return handled
+        }
         val pans = zoom.pans
         val zooms = zoom.zooms
         val twoFingers = zoom.twoFingerPan
@@ -1405,7 +1422,8 @@ public class MermaidView @JvmOverloads constructor(
      */
     private fun loseGesture() {
         val lifted = when (gesture) {
-            Gesture.Idle, Gesture.Lost -> return
+            // A touch the platform has (it began with no diagram) is left to it.
+            Gesture.Idle, Gesture.Platform, Gesture.Lost -> return
             // No finger down: nothing more of this touch to ignore.
             Gesture.TapWaiting -> true
             else -> false

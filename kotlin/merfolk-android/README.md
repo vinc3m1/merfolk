@@ -258,7 +258,9 @@ The rules, the same on every view:
   long-clickable view (a long-click listener or a context menu makes it so). With nothing listening
   a long hold is a tap, as on any view.
 - Neither fires on a placeholder, or an error with no diagram; the View then handles touches as a
-  plain `View`.
+  plain `View`, and a touch that begins there stays the plain `View`'s to its end, even when the
+  diagram lands under the finger: the platform sees the finger lift or the touch cancelled, so a
+  long-clickable row's long press does not fire once the list takes the drag.
 
 **The View's listeners.** `MermaidView` calls `performClick()` after every tap on the diagram, on an
 element or not, so `setOnClickListener` hears every tap (before, it heard only taps on an element).
@@ -575,7 +577,7 @@ only two fingers pan ("Two fingers").
   stretched edge springs back, and the new diagram stays at its initial fit until the next finger
   down. A stream of the same content that grows keeps the gesture. In the View the gesture is one
   value (`Gesture` in `MermaidView`: idle, pending inside the touch slop, pan, the parent's, pinch,
-  double tap, lost, a tap waiting) with one place that ends it; Compose consumes the rest of the touch, as after a
+  double tap, lost, a tap waiting, and a touch that began with no diagram, the platform's) with one place that ends it; Compose consumes the rest of the touch, as after a
   long press; iOS turns its recognizers off and on again, which cancels what they were recognizing.
 
 ### Accessibility

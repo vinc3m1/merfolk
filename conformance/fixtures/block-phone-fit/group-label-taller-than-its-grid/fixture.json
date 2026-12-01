@@ -1,0 +1,13 @@
+{
+  "description": "A labelled group holding only spaces, so its grid (spaces take no room reflowed) is shorter than its label. The grow loop recorded the label's height as the group's least height, but the group's height was always set from its grid, so the loop ended with the label 9.5 points past the group's cell. Reflowed, a group is laid out at least as tall as it was drawn, as a block is, so its row grows to it in one round.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

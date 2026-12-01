@@ -113,8 +113,10 @@ class BlockSceneTest {
         // sits 8.4 points right of its centre. A space's row, counted where the blocks are placed but not
         // where their group was sized, put the block after it below its group. A group holding a block
         // spanning seven columns, in a one-column group, grew by the gaps after its parent's column was set
-        // and stuck out of it by 24 points. Blocks in a row share its centre: no two in a row overlap, no
-        // block reaches into another row, and every block and group lies inside the group it is in.
+        // and stuck out of it by 24 points; a group holding only spaces drew its label 9.5 points past its
+        // cell, into its parent's padding. Blocks in a row share its centre: no two in a row overlap, no
+        // block reaches into another row, and every block and group lies inside the padding of the group
+        // it is in.
         val sources = listOf(
             "block-beta\n  columns 6\n  block:orders:2\n    columns 1\n" +
                 "    events[/\"Every order event waits in this queue for payments\"/]:6\n    payments>\"Payments service\"]:5\n" +
@@ -131,6 +133,7 @@ class BlockSceneTest {
             "block-beta\ncolumns 4\na[\"alpha alpha\"] b[\"beta beta\"] c[\"gamma gamma\"] d[\"delta delta\"]\nblock:g\n  space\n" +
                 "  e[\"epsilon\"]\nend\nf[\"the zeta zeta zeta zeta\"]\nclass f, e foo\n",
             "block-beta\nblock:g6\ncolumns 1\nA{{\"1\"}} B[/\"iiii\"/] block:g9\nC[\"gateway inventoryservice a\"]:7\nend\nend\n",
+            "block-beta\nb3[\"日本語のラベル inventoryreconciliationservice\"]:4 block:g4\nblock:4[\"Users\"]\nspace:3\nend\nend\n",
         )
         for (source in sources) {
             for (width in listOf(320.0, 358.0)) {
@@ -150,14 +153,16 @@ class BlockSceneTest {
                         assertTrue(apart, "$width: ${blocks[p].id} $a reaches into the row of ${blocks[q].id} $b in $source")
                     }
                 }
+                // Inside the group's padding, within the wrapping code's point of slack.
                 val model = assertNotNull(Merfolk().parse(source).model) as BlockModel
                 val byId = s.elements.associateBy { it.id }
+                val inset = BlockScene.PADDING - LabelWrap.SLACK
                 for (group in model.nodes) {
                     val outer = byId[group.elementId]?.bounds ?: continue
                     for (k in group.children) {
                         val inner = byId[model.nodes[k].elementId]?.bounds ?: continue
-                        val inside = inner.x >= outer.x - 1e-6 && inner.y >= outer.y - 1e-6 &&
-                            inner.x + inner.width <= outer.x + outer.width + 1e-6 && inner.y + inner.height <= outer.y + outer.height + 1e-6
+                        val inside = inner.x >= outer.x + inset && inner.y >= outer.y + inset &&
+                            inner.x + inner.width <= outer.x + outer.width - inset && inner.y + inner.height <= outer.y + outer.height - inset
                         assertTrue(inside, "$width: ${model.nodes[k].elementId} $inner is not inside its group ${group.elementId} $outer in $source")
                     }
                 }

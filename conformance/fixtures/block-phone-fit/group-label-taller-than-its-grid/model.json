@@ -1,0 +1,242 @@
+{
+  "model": {
+    "database": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "edges": [],
+    "nodes": [
+      {
+        "children": [
+          1,
+          2
+        ],
+        "columns": "-1",
+        "elementId": "block:root",
+        "id": "root",
+        "label": null,
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        },
+        "type": "composite"
+      },
+      {
+        "elementId": "block:b3",
+        "id": "b3",
+        "label": "日本語のラベル inventoryreconciliationservice",
+        "range": {
+          "end": 55,
+          "endColumn": 45,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "type": "square",
+        "widthInColumns": "4"
+      },
+      {
+        "children": [
+          3
+        ],
+        "colorIndex": 0,
+        "elementId": "block:g4",
+        "id": "g4",
+        "label": "",
+        "range": {
+          "end": 66,
+          "endColumn": 56,
+          "endLine": 2,
+          "start": 58,
+          "startColumn": 48,
+          "startLine": 2
+        },
+        "type": "composite",
+        "widthInColumns": "1"
+      },
+      {
+        "children": [
+          5,
+          6,
+          7
+        ],
+        "colorIndex": 1,
+        "elementId": "block:4",
+        "id": "4",
+        "label": "Users",
+        "range": {
+          "end": 83,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 67,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "type": "composite",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:id-1",
+        "generated": true,
+        "id": "id-1",
+        "label": "id-1",
+        "range": {
+          "end": 91,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "elementId": "block:id-1-0",
+        "generated": true,
+        "id": "id-1-0",
+        "label": "id-1",
+        "range": {
+          "end": 91,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "elementId": "block:id-1-1",
+        "generated": true,
+        "id": "id-1-1",
+        "label": "id-1",
+        "range": {
+          "end": 91,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "elementId": "block:id-1-2",
+        "generated": true,
+        "id": "id-1-2",
+        "label": "id-1",
+        "range": {
+          "end": 91,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 84,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      }
+    ],
+    "type": "block"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 11,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 57,
+        "endColumn": 47,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 66,
+        "endColumn": 56,
+        "endLine": 2,
+        "start": 58,
+        "startColumn": 48,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 83,
+        "endColumn": 17,
+        "endLine": 3,
+        "start": 67,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 91,
+        "endColumn": 8,
+        "endLine": 4,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 95,
+        "endColumn": 4,
+        "endLine": 5,
+        "start": 92,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 99,
+        "endColumn": 4,
+        "endLine": 6,
+        "start": 96,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

@@ -309,6 +309,9 @@ enum BlockLayout {
                         }
                     }
                 }
+                // merfolk's reflow: a group drawn taller than its grid (a label taller than what it holds) is laid out
+                // at least that tall, as a block is, so its row grows to it once.
+                if compact, let leastHeight, b < leastHeight.count, height < leastHeight[b] { height = leastHeight[b] }
                 o.sized[b] = true
                 o.width[b] = width
                 o.height[b] = height

@@ -418,25 +418,6 @@ internal object SceneEr {
         return EntityBox(w, y + headerHeight, headerHeight, rowTops, rowHeights, columns, keys, comment)
     }
 
-    /**
-     * Whether the self-relationships of entity [i] loop out of its bottom: the flow it is laid out in
-     * (its nearest subgraph's own direction, else [direction]) runs across.
-     */
-    fun loopsBelow(drawn: Drawn, i: Int, direction: FlowDirection, clusterIndex: Map<String, Int>): Boolean {
-        val flow = drawn.flow
-        var d: FlowDirection? = null
-        var p = flow.nodes[i].parent
-        var hops = 0
-        while (p != null && d == null && hops <= flow.clusters.size) {
-            val j = clusterIndex[p] ?: break
-            d = flow.clusters[j].direction
-            p = flow.clusters[j].parent
-            hops++
-        }
-        val flowDir = d ?: direction
-        return flowDir == FlowDirection.LR || flowDir == FlowDirection.RL
-    }
-
     /** The layout's theme: [theme] with room beside entities for self-relationships and no head room (Pele's ER layout). */
     fun layoutTheme(theme: Theme): Theme {
         val m = theme.metrics
@@ -464,11 +445,11 @@ internal object SceneEr {
             fallback = true
             measured = TestTextMeasurer().measure(req.requests)
         }
+        // Whether each entity's and subgraph's self-relationships loop out of its bottom (the flow it
+        // is laid out in runs across) or its side, worked out once by the layout's own rule, for the
+        // box and the loops alike: entity i at i, subgraph j after the entities.
+        val below = LayoutFlowchart.flowsSideways(drawn.flow, model.direction)
         // The room each entity's self-relationships take along its side: a band each.
-        val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
-        for (j in drawn.flow.clusters.indices) clusterIndex[drawn.flow.clusters[j].id] = j
-        val belowOf = BooleanArray(drawn.entities.size)
-        for (i in drawn.entities.indices) belowOf[i] = loopsBelow(drawn, i, model.direction, clusterIndex)
         val loopRoom = DoubleArray(drawn.entities.size)
         val entityAt = HashMap<String, Int>() // lookup only, never iterated
         for (i in drawn.entities.indices) entityAt[drawn.entities[i].name] = i
@@ -477,8 +458,7 @@ internal object SceneEr {
             if (edge.from != edge.to) continue
             val i = entityAt[edge.from] ?: continue
             val at = req.edgeAt[k]
-            val below = belowOf[i]
-            var band = if (at < 0) 0.0 else if (below) measured[at].width + 12.0 else measured[at].height + 6.0
+            var band = if (at < 0) 0.0 else if (below[i]) measured[at].width + 12.0 else measured[at].height + 6.0
             if (band < LOOP_BAND) band = LOOP_BAND
             loopRoom[i] += band
         }
@@ -491,7 +471,7 @@ internal object SceneEr {
                 val at = req.cellAt[req.cellStart[i] + k]
                 cells.add(if (at < 0) null else measured[at])
             }
-            val b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], belowOf[i])
+            val b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], below[i])
             boxes.add(b)
             shapes.add(LayoutNodeInput(b.width, b.height, Boundary.BOX, 0.0))
         }
@@ -510,7 +490,7 @@ internal object SceneEr {
             emptyList(), fallback, policy, viewport.widthClass, model.direction, null, 0, layout.width <= budget, fitSize, 1, 1,
             AdaptationDecision.NONE,
         )
-        val scene = build(model, drawn, req, measured, boxes, layout, theme, control, report)
+        val scene = build(model, drawn, req, measured, boxes, below, layout, theme, control, report)
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         return SceneResult(scene, emptyList())
     }
@@ -521,6 +501,7 @@ internal object SceneEr {
         req: Requests,
         measured: List<TextMeasurement>,
         boxes: List<EntityBox>,
+        below: BooleanArray,
         layout: PositionedLayout,
         theme: Theme,
         control: Control,
@@ -623,21 +604,19 @@ internal object SceneEr {
         val loopBand = DoubleArray(model.relationships.size)
         for (end in 0 until nn + nc) {
             val own = loops[end] ?: continue
-            val firstLoop = layout.edges[drawn.edgeOf[own[0]]] as? PositionedEdge.Loop ?: continue
-            val below = firstLoop.sideways
             var total = 0.0
             for (k in own) {
                 val at = req.edgeAt[drawn.edgeOf[k]]
                 val lw = if (at < 0) 0.0 else measured[at].width
                 val lh = if (at < 0) 0.0 else measured[at].height
-                var band = if (below) lw + 12.0 else lh + 6.0
+                var band = if (below[end]) lw + 12.0 else lh + 6.0
                 if (band < LOOP_BAND) band = LOOP_BAND
                 loopBand[k] = band
                 total += band
             }
-            val side = if (end < nn) (if (below) layout.nodes[end].width else layout.nodes[end].height) else {
+            val side = if (end < nn) (if (below[end]) layout.nodes[end].width else layout.nodes[end].height) else {
                 val b = layout.clusters[end - nn].box
-                if (below) b.width else b.height
+                if (below[end]) b.width else b.height
             }
             var room = side - 8.0
             if (room < 0.0) room = 0.0
@@ -706,7 +685,7 @@ internal object SceneEr {
                 val lh = if (at < 0) 0.0 else measured[at].height
                 var lx: Double
                 var ly: Double
-                if (routed.sideways) {
+                if (below[from]) {
                     val x = cx + loopAt[k]
                     val y = cy + h / 2.0
                     val turn = y + LOOP_STRAIGHT

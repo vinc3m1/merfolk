@@ -154,18 +154,7 @@ package enum LayoutFlowchart {
             return d ?? rootDir
         }
         // Whether the flow around a node runs across: its first ancestor with a direction decides.
-        func flowsSideways(_ i: Int) -> Bool {
-            var d: Dir? = nil
-            var p = cnodes[i].parent
-            var hops = 0
-            while p >= 0 && d == nil && hops < 10000 {
-                d = cnodes[p].dir
-                p = cnodes[p].parent
-                hops += 1
-            }
-            let flow = d ?? rootDir
-            return flow == .LR || flow == .RL
-        }
+        func flowsSideways(_ i: Int) -> Bool { sideways(cnodes, i, rootDir) }
         // How much of each side edges may spread along (Pele's shape spans, for merfolk's shapes).
         for j in 0..<nc { cnodes[clusterAt[j]].span = Double.infinity }
         for i in 0..<nn {
@@ -492,6 +481,67 @@ package enum LayoutFlowchart {
             if !kept { return true }
         }
         return false
+    }
+
+    /// Whether the flow around each node and cluster of `model` runs across, as `layout` decides it
+    /// with `direction` at the top level: node i at i, cluster j at the node count plus j. A
+    /// cluster's own direction counts unless an edge crosses it (`inheritCrossedDirections`); then
+    /// the nearest one kept around it does, else `direction`. A scene that sizes a node before layout
+    /// for what goes on one of its sides (ER's self-relationships) asks this, so its box and the
+    /// layout agree.
+    package static func flowsSideways(_ model: FlowchartModel, _ direction: FlowDirection) -> [Bool] {
+        let nc = model.clusters.count
+        let nn = model.nodes.count
+        // The layout's graph, without sizes, built as `layout` builds it: the clusters last first,
+        // then the nodes, ids mapped in that order.
+        var cnodes: [CNode] = []
+        cnodes.reserveCapacity(nc + nn)
+        var clusterAt = [Int](repeating: 0, count: nc)
+        var index: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for j in stride(from: nc - 1, through: 0, by: -1) {
+            let c = cnode(0.0, 0.0)
+            c.isGroup = true
+            c.dir = model.clusters[j].direction.map { dir($0) }
+            clusterAt[j] = cnodes.count
+            index[Array(model.clusters[j].id.utf16)] = cnodes.count
+            cnodes.append(c)
+        }
+        let nodeAt = cnodes.count
+        for i in 0..<nn {
+            index[Array(model.nodes[i].id.utf16)] = cnodes.count
+            cnodes.append(cnode(0.0, 0.0))
+        }
+        for j in 0..<nc {
+            let parent = model.clusters[j].parent
+            cnodes[clusterAt[j]].parent = parent.map { index[Array($0.utf16)] ?? -1 } ?? -1
+        }
+        for i in 0..<nn {
+            let parent = model.nodes[i].parent
+            cnodes[nodeAt + i].parent = parent.map { index[Array($0.utf16)] ?? -1 } ?? -1
+        }
+        var ends: [[Int]] = []
+        ends.reserveCapacity(model.edges.count)
+        for edge in model.edges { ends.append([index[Array(edge.from.utf16)] ?? -1, index[Array(edge.to.utf16)] ?? -1]) }
+        inheritCrossedDirections(cnodes, ends)
+        let rootDir = dir(direction)
+        var out = [Bool](repeating: false, count: nn + nc)
+        for i in 0..<nn { out[i] = sideways(cnodes, nodeAt + i, rootDir) }
+        for j in 0..<nc { out[nn + j] = sideways(cnodes, clusterAt[j], rootDir) }
+        return out
+    }
+
+    /// Whether the flow around layout node `i` runs across: its first ancestor with a direction decides, else `rootDir`.
+    private static func sideways(_ cnodes: [CNode], _ i: Int, _ rootDir: Dir) -> Bool {
+        var d: Dir? = nil
+        var p = cnodes[i].parent
+        var hops = 0
+        while p >= 0 && d == nil && hops < 10000 {
+            d = cnodes[p].dir
+            p = cnodes[p].parent
+            hops += 1
+        }
+        let flow = d ?? rootDir
+        return flow == .LR || flow == .RL
     }
 
     private static func dir(_ d: FlowDirection) -> Dir {

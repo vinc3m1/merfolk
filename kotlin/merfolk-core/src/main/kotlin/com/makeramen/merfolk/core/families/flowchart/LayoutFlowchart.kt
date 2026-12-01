@@ -156,18 +156,7 @@ internal object LayoutFlowchart {
             return d ?: rootDir
         }
         // Whether the flow around a node runs across: its first ancestor with a direction decides.
-        fun flowsSideways(i: Int): Boolean {
-            var d: Dir? = null
-            var p = cnodes[i].parent
-            var hops = 0
-            while (p >= 0 && d == null && hops < 10000) {
-                d = cnodes[p].dir
-                p = cnodes[p].parent
-                hops++
-            }
-            val flow = d ?: rootDir
-            return flow == Dir.LR || flow == Dir.RL
-        }
+        fun flowsSideways(i: Int): Boolean = sideways(cnodes, i, rootDir)
         // How much of each side edges may spread along (Pele's shape spans, for merfolk's shapes).
         for (j in 0 until nc) cnodes[clusterAt[j]].span = Double.POSITIVE_INFINITY
         for (i in 0 until nn) {
@@ -483,6 +472,67 @@ internal object LayoutFlowchart {
             if (!kept) return true
         }
         return false
+    }
+
+    /**
+     * Whether the flow around each node and cluster of [model] runs across, as [layout] decides it
+     * with [direction] at the top level: node i at i, cluster j at the node count plus j. A
+     * cluster's own direction counts unless an edge crosses it ([inheritCrossedDirections]); then
+     * the nearest one kept around it does, else [direction]. A scene that sizes a node before layout
+     * for what goes on one of its sides (ER's self-relationships) asks this, so its box and the
+     * layout agree.
+     */
+    fun flowsSideways(model: FlowchartModel, direction: FlowDirection): BooleanArray {
+        val nc = model.clusters.size
+        val nn = model.nodes.size
+        // The layout's graph, without sizes, built as [layout] builds it: the clusters last first,
+        // then the nodes, ids mapped in that order.
+        val cnodes = ArrayList<CNode>(nc + nn)
+        val clusterAt = IntArray(nc)
+        val index = HashMap<String, Int>() // lookup only, never iterated
+        for (j in nc - 1 downTo 0) {
+            val c = cnode(0.0, 0.0)
+            c.isGroup = true
+            c.dir = model.clusters[j].direction?.let { dir(it) }
+            clusterAt[j] = cnodes.size
+            index[model.clusters[j].id] = cnodes.size
+            cnodes.add(c)
+        }
+        val nodeAt = cnodes.size
+        for (i in 0 until nn) {
+            index[model.nodes[i].id] = cnodes.size
+            cnodes.add(cnode(0.0, 0.0))
+        }
+        for (j in 0 until nc) {
+            val parent = model.clusters[j].parent
+            cnodes[clusterAt[j]].parent = if (parent == null) -1 else (index[parent] ?: -1)
+        }
+        for (i in 0 until nn) {
+            val parent = model.nodes[i].parent
+            cnodes[nodeAt + i].parent = if (parent == null) -1 else (index[parent] ?: -1)
+        }
+        val ends = ArrayList<IntArray>(model.edges.size)
+        for (edge in model.edges) ends.add(intArrayOf(index[edge.from] ?: -1, index[edge.to] ?: -1))
+        inheritCrossedDirections(cnodes, ends)
+        val rootDir = dir(direction)
+        val out = BooleanArray(nn + nc)
+        for (i in 0 until nn) out[i] = sideways(cnodes, nodeAt + i, rootDir)
+        for (j in 0 until nc) out[nn + j] = sideways(cnodes, clusterAt[j], rootDir)
+        return out
+    }
+
+    /** Whether the flow around layout node [i] runs across: its first ancestor with a direction decides, else [rootDir]. */
+    private fun sideways(cnodes: List<CNode>, i: Int, rootDir: Dir): Boolean {
+        var d: Dir? = null
+        var p = cnodes[i].parent
+        var hops = 0
+        while (p >= 0 && d == null && hops < 10000) {
+            d = cnodes[p].dir
+            p = cnodes[p].parent
+            hops++
+        }
+        val flow = d ?: rootDir
+        return flow == Dir.LR || flow == Dir.RL
     }
 
     private fun dir(d: FlowDirection): Dir = when (d) {

@@ -1,0 +1,12 @@
+{
+  "description": "A relationship crosses subgraph S's border, so the layout drops its direction LR (Mermaid's rule) and NODE's self-relationships loop out of its side, one band each along its height: the box is sized for that side too, by the same rule, not for loops out of its bottom.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

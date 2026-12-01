@@ -431,23 +431,6 @@ enum SceneEr {
         )
     }
 
-    /// Whether the self-relationships of entity `i` loop out of its bottom: the flow it is laid out in
-    /// (its nearest subgraph's own direction, else `direction`) runs across.
-    static func loopsBelow(_ drawn: Drawn, _ i: Int, _ direction: FlowDirection, _ clusterIndex: [[UInt16]: Int]) -> Bool {
-        let flow = drawn.flow
-        var d: FlowDirection?
-        var p = flow.nodes[i].parent
-        var hops = 0
-        while let q = p, d == nil, hops <= flow.clusters.count {
-            guard let j = clusterIndex[key(q)] else { break }
-            d = flow.clusters[j].direction
-            p = flow.clusters[j].parent
-            hops += 1
-        }
-        let flowDir = d ?? direction
-        return flowDir == .lr || flowDir == .rl
-    }
-
     /// The layout's theme: `theme` with room beside entities for self-relationships and no head room (Pele's ER layout).
     static func layoutTheme(_ theme: Theme) -> Theme {
         let m = theme.metrics
@@ -481,11 +464,11 @@ enum SceneEr {
         }
         let measured = measuredOrNil ?? []
         if measured.count != req.requests.count { return SceneResult(nil, [Merfolk.internalErrorDiagnostic("measured the wrong count")]) }
+        // Whether each entity's and subgraph's self-relationships loop out of its bottom (the flow it
+        // is laid out in runs across) or its side, worked out once by the layout's own rule, for the
+        // box and the loops alike: entity i at i, subgraph j after the entities.
+        let below = LayoutFlowchart.flowsSideways(drawn.flow, model.direction)
         // The room each entity's self-relationships take along its side: a band each.
-        var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
-        for j in drawn.flow.clusters.indices { clusterIndex[key(drawn.flow.clusters[j].id)] = j }
-        var belowOf = [Bool](repeating: false, count: drawn.entities.count)
-        for i in drawn.entities.indices { belowOf[i] = loopsBelow(drawn, i, model.direction, clusterIndex) }
         var loopRoom = [Double](repeating: 0.0, count: drawn.entities.count)
         var entityAt: [[UInt16]: Int] = [:] // lookup only, never iterated
         for i in drawn.entities.indices { entityAt[key(drawn.entities[i].name)] = i }
@@ -494,8 +477,7 @@ enum SceneEr {
             if key(edge.from) != key(edge.to) { continue }
             guard let i = entityAt[key(edge.from)] else { continue }
             let at = req.edgeAt[k]
-            let below = belowOf[i]
-            var band = at < 0 ? 0.0 : below ? measured[at].width + 12.0 : measured[at].height + 6.0
+            var band = at < 0 ? 0.0 : below[i] ? measured[at].width + 12.0 : measured[at].height + 6.0
             if band < loopBand { band = loopBand }
             loopRoom[i] += band
         }
@@ -508,7 +490,7 @@ enum SceneEr {
                 let at = req.cellAt[req.cellStart[i] + k]
                 cells.append(at < 0 ? nil : measured[at])
             }
-            let b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], belowOf[i])
+            let b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], below[i])
             boxes.append(b)
             shapes.append(LayoutNodeInput(b.width, b.height, .box, 0.0))
         }
@@ -530,14 +512,14 @@ enum SceneEr {
         let report = AdaptationReport(
             [], fallback, policy, viewport.widthClass, model.direction, nil, 0, layout.width <= budget, fitSize, 1, 1, AdaptationDecision.none
         )
-        let scene = build(model, drawn, req, measured, boxes, layout, theme, control, report)
+        let scene = build(model, drawn, req, measured, boxes, below, layout, theme, control, report)
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         return SceneResult(scene, [])
     }
 
     private static func build(
-        _ model: ErModel, _ drawn: Drawn, _ req: Requests, _ measured: [TextMeasurement], _ boxes: [EntityBox], _ layout: PositionedLayout,
-        _ theme: Theme, _ control: Control, _ report: AdaptationReport
+        _ model: ErModel, _ drawn: Drawn, _ req: Requests, _ measured: [TextMeasurement], _ boxes: [EntityBox], _ below: [Bool],
+        _ layout: PositionedLayout, _ theme: Theme, _ control: Control, _ report: AdaptationReport
     ) -> Scene {
         let g = theme.geometry
         let flow = drawn.flow
@@ -640,25 +622,23 @@ enum SceneEr {
         var loopAt = [Double](repeating: 0.0, count: model.relationships.count)
         var loopBands = [Double](repeating: 0.0, count: model.relationships.count)
         for end in 0..<(nn + nc) {
-            guard let own = loops[end], let first = own.first else { continue }
-            guard case .loop(let firstLoop) = layout.edges[drawn.edgeOf[first]] else { continue }
-            let below = firstLoop.sideways
+            guard let own = loops[end] else { continue }
             var total = 0.0
             for k in own {
                 let at = req.edgeAt[drawn.edgeOf[k]]
                 let lw = at < 0 ? 0.0 : measured[at].width
                 let lh = at < 0 ? 0.0 : measured[at].height
-                var band = below ? lw + 12.0 : lh + 6.0
+                var band = below[end] ? lw + 12.0 : lh + 6.0
                 if band < loopBand { band = loopBand }
                 loopBands[k] = band
                 total += band
             }
             let side: Double
             if end < nn {
-                side = below ? layout.nodes[end].width : layout.nodes[end].height
+                side = below[end] ? layout.nodes[end].width : layout.nodes[end].height
             } else {
                 let b = layout.clusters[end - nn].box
-                side = below ? b.width : b.height
+                side = below[end] ? b.width : b.height
             }
             var room = side - 8.0
             if room < 0.0 { room = 0.0 }
@@ -700,7 +680,7 @@ enum SceneEr {
             var edx = 0.0
             var edy = 0.0
             var drawnLine = false
-            if case .loop(let routed) = routed, from >= 0 {
+            if case .loop = routed, from >= 0 {
                 // Pele's ER loop: out straight, a turn, and back, in the band this loop has on the side.
                 let cx: Double
                 let cy: Double
@@ -727,7 +707,7 @@ enum SceneEr {
                 let lh = at < 0 ? 0.0 : measured[at].height
                 let lx: Double
                 let ly: Double
-                if routed.sideways {
+                if below[from] {
                     let x = cx + loopAt[k]
                     let y = cy + h / 2.0
                     let turn = y + loopStraight

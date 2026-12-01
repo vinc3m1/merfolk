@@ -366,6 +366,33 @@ struct ViewerTests {
         rowWindow.isHidden = true
     }
 
+    /// The controller renders as authored only while it is open: not when a host loads its view before
+    /// showing it, and not for a style set after it went. Those renders would land on a viewer no one
+    /// sees; showing it renders for the style and text size it has then.
+    @Test func theControllerRendersAsAuthoredOnlyWhileShown() async throws {
+        let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
+        defer { rowWindow.isHidden = true }
+        let given = try #require(row.diagram)
+        let viewer = MermaidViewerController(diagram: given, source: unique(ZoomViewTests.wide), asAuthored: true)
+        viewer.loadViewIfNeeded()
+        #expect(viewer.authoredTask == nil, "loaded, not shown")
+        #expect(!viewer.authoredLayout.isRendering)
+        let root = UIViewController()
+        let nav = UINavigationController(rootViewController: root)
+        let window = host(nav)
+        defer { window.isHidden = true }
+        nav.pushViewController(viewer, animated: false)
+        window.layoutIfNeeded()
+        let task = try #require(viewer.authoredTask, "rendering as authored once shown")
+        await task.value
+        #expect(viewer.mermaidView.diagram !== given)
+        nav.popViewController(animated: false)
+        window.layoutIfNeeded()
+        viewer.mermaidView.style.fontSize = 24
+        #expect(viewer.authoredTask == nil, "gone: a new font starts no render")
+        #expect(!viewer.authoredLayout.isRendering)
+    }
+
     @Test func theBarsButtonsAreLabelledButtons() async throws {
         let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
         let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: "flowchart TD\n  A --> B")

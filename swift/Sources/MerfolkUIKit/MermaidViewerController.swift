@@ -184,7 +184,6 @@ public final class MermaidViewerController: UIViewController {
                 viewer.layOutAsAuthored()
             }
         }
-        layOutAsAuthored()
     }
 
     /// iOS 16: the bar follows a new appearance, and a new text size lays the source out again as
@@ -286,9 +285,10 @@ public final class MermaidViewerController: UIViewController {
     }
 
     /// Lays the source out as authored for the style and text size now, unless that is done or under
-    /// way. The diagram on screen stays until the render ends.
+    /// way. The diagram on screen stays until the render ends. Only while the viewer is open: loaded
+    /// before it is shown, or gone, it starts nothing (showing it lays out for the style then).
     private func layOutAsAuthored() {
-        guard authoredMode, isViewLoaded, let source else { return }
+        guard authoredMode, isOpen, isViewLoaded, let source else { return }
         let request = AuthoredRequest(given: given, source: source, style: mermaidView.style, contentSizeCategory: AuthoredRender.contentSizeCategory(traitCollection))
         guard let number = authored.begin(request) else { return }
         authoredTask?.cancel()

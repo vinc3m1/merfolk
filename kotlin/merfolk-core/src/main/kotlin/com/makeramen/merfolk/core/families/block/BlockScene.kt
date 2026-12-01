@@ -407,7 +407,7 @@ internal object BlockScene {
                 val l = wrapped.labels[i]
                 val geo = BlockShapes.geometry(
                     node.type, l?.width ?: 0.0, l?.height ?: 0.0, laid.width[i], laid.height[i], padding, node.directions,
-                    node.widthInColumns ?: 1.0, true,
+                    node.widthInColumns ?: 1.0, true, true,
                 )
                 val drawn = geo.maxY - geo.minY
                 if (drawn > laid.height[i] && drawn > (least?.get(i) ?: 0.0)) {
@@ -436,7 +436,7 @@ internal object BlockScene {
             val cy = if (laid.sized[i]) laid.y[i] else 0.0
             val lw = label?.width ?: 0.0
             val lh = label?.height ?: 0.0
-            val geo = BlockShapes.geometry(node.type, lw, lh, w, h, padding, node.directions, node.widthInColumns ?: 1.0, true)
+            val geo = BlockShapes.geometry(node.type, lw, lh, w, h, padding, node.directions, node.widthInColumns ?: 1.0, true, cap != 0)
             geometryOf[i] = geo
             var bx0 = cx + geo.minX
             var by0 = cy + geo.minY

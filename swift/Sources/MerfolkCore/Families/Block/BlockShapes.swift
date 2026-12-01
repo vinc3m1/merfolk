@@ -77,7 +77,7 @@ enum BlockShapes {
     /// Mermaid's size for `type` from its label alone (`lw` × `lh`): the bounding box of the shape and
     /// its label, as calculateBlockSize measures it with getBBox. `p` is the block padding.
     static func natural(_ type: BlockType?, _ lw: Double, _ lh: Double, _ p: Double, _ directions: [String]?, _ span: Double) -> (Double, Double) {
-        let g = geometry(type, lw, lh, 0.0, 0.0, p, directions, span, false)
+        let g = geometry(type, lw, lh, 0.0, 0.0, p, directions, span, false, false)
         var minX = g.minX
         var minY = g.minY
         var maxX = g.maxX
@@ -102,10 +102,11 @@ enum BlockShapes {
 
     /// `type`'s drawing at the layout's `width` and `height` (0 for none, as Mermaid passes `undefined`
     /// for a zero size) when `positioned`, or from the label alone. `lw` × `lh` is the label as
-    /// measured for it, `p` the block padding, `directions` a block arrow's, `span` its width in columns.
+    /// measured for it, `p` the block padding, `directions` a block arrow's, `span` its width in columns;
+    /// `reflowed` in a grid the phone reflow laid out, where a shape keeps to its cell (merfolk's).
     static func geometry(
         _ type: BlockType?, _ lw: Double, _ lh: Double, _ width: Double, _ height: Double, _ p: Double, _ directions: [String]?,
-        _ span: Double, _ positioned: Bool
+        _ span: Double, _ positioned: Bool, _ reflowed: Bool
     ) -> BlockGeometry {
         switch type {
         case .composite:
@@ -195,7 +196,7 @@ enum BlockShapes {
                 BlockIntersect(kind: BlockIntersect.polygon, width: totalW, height: h, rx: 0.0, ry: 0.0, points: points)
             )
         case .cylinder:
-            return cylinder(lw, lh, width, height, p)
+            return cylinder(lw, lh, width, height, p, reflowed)
         default:
             // drawRect: the label padded 16 across and 12 down (neo), at least the layout's size.
             let w = max(lw + 32.0, width)
@@ -278,7 +279,12 @@ enum BlockShapes {
     }
 
     /// cylinder.ts under neo: 24 more each way, an ellipse of rx = w / 2, ry = rx / (2.5 + w / 50) at each end.
-    private static func cylinder(_ lw: Double, _ lh: Double, _ width: Double, _ height: Double, _ p: Double) -> BlockGeometry {
+    /// Mermaid takes the ends off the layout's height at their depth for the layout's width; `reflowed`,
+    /// at their depth for the width drawn, so a cylinder wider than its cell (a word wider than its wrap
+    /// width) is drawn as tall as its cell, and the reflow's row grows to a height that holds it.
+    private static func cylinder(
+        _ lw: Double, _ lh: Double, _ width: Double, _ height: Double, _ p: Double, _ reflowed: Bool
+    ) -> BlockGeometry {
         var nw = 0.0
         var nh = 0.0
         if width != 0.0 {
@@ -286,8 +292,9 @@ enum BlockShapes {
             if nw < 8.0 { nw = 8.0 }
         }
         if height != 0.0 {
-            let rx0 = width / 2.0
-            let ry0 = rx0 / (2.5 + width / 50.0)
+            let ends = reflowed ? max(nw, lw) + 24.0 : width
+            let rx0 = ends / 2.0
+            let ry0 = rx0 / (2.5 + ends / 50.0)
             nh = height - 24.0 - ry0 * 3.0
             if nh < 8.0 { nh = 8.0 }
         }

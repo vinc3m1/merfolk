@@ -91,7 +91,7 @@ internal object BlockShapes {
      * its label, as calculateBlockSize measures it with getBBox. [p] is the block padding.
      */
     fun natural(type: BlockType?, lw: Double, lh: Double, p: Double, directions: List<String>?, span: Double): DoubleArray {
-        val g = geometry(type, lw, lh, 0.0, 0.0, p, directions, span, false)
+        val g = geometry(type, lw, lh, 0.0, 0.0, p, directions, span, false, false)
         var minX = g.minX
         var minY = g.minY
         var maxX = g.maxX
@@ -117,7 +117,8 @@ internal object BlockShapes {
     /**
      * [type]'s drawing at the layout's [width] and [height] (0 for none, as Mermaid passes `undefined`
      * for a zero size) when [positioned], or from the label alone. [lw] × [lh] is the label as
-     * measured for it, [p] the block padding, [directions] a block arrow's, [span] its width in columns.
+     * measured for it, [p] the block padding, [directions] a block arrow's, [span] its width in columns;
+     * [reflowed] in a grid the phone reflow laid out, where a shape keeps to its cell (merfolk's).
      */
     fun geometry(
         type: BlockType?,
@@ -129,6 +130,7 @@ internal object BlockShapes {
         directions: List<String>?,
         span: Double,
         positioned: Boolean,
+        reflowed: Boolean,
     ): BlockGeometry {
         return when (type) {
             BlockType.COMPOSITE -> {
@@ -224,7 +226,7 @@ internal object BlockShapes {
                 val outline = listOf(Point(-totalW / 2.0, -h / 2.0), Point(totalW / 2.0, -h / 2.0), Point(totalW / 2.0, h / 2.0), Point(-totalW / 2.0, h / 2.0))
                 built(b, outline, -totalW / 2.0, -h / 2.0, totalW / 2.0, h / 2.0, 0.0, 0.0, BlockIntersect(BlockIntersect.POLYGON, totalW, h, 0.0, 0.0, points))
             }
-            BlockType.CYLINDER -> cylinder(lw, lh, width, height, p)
+            BlockType.CYLINDER -> cylinder(lw, lh, width, height, p, reflowed)
             else -> {
                 // drawRect: the label padded 16 across and 12 down (neo), at least the layout's size.
                 val w = max(lw + 32.0, width)
@@ -303,8 +305,13 @@ internal object BlockShapes {
         return built(b, outline, -w / 2.0, -h / 2.0, w / 2.0, h / 2.0, 0.0, 0.0, BlockIntersect(BlockIntersect.POLYGON, w, h, 0.0, 0.0, outline))
     }
 
-    /** cylinder.ts under neo: 24 more each way, an ellipse of rx = w / 2, ry = rx / (2.5 + w / 50) at each end. */
-    private fun cylinder(lw: Double, lh: Double, width: Double, height: Double, p: Double): BlockGeometry {
+    /**
+     * cylinder.ts under neo: 24 more each way, an ellipse of rx = w / 2, ry = rx / (2.5 + w / 50) at each end.
+     * Mermaid takes the ends off the layout's height at their depth for the layout's width; [reflowed],
+     * at their depth for the width drawn, so a cylinder wider than its cell (a word wider than its wrap
+     * width) is drawn as tall as its cell, and the reflow's row grows to a height that holds it.
+     */
+    private fun cylinder(lw: Double, lh: Double, width: Double, height: Double, p: Double, reflowed: Boolean): BlockGeometry {
         var nw = 0.0
         var nh = 0.0
         if (width != 0.0) {
@@ -312,8 +319,9 @@ internal object BlockShapes {
             if (nw < 8.0) nw = 8.0
         }
         if (height != 0.0) {
-            val rx0 = width / 2.0
-            val ry0 = rx0 / (2.5 + width / 50.0)
+            val ends = if (reflowed) max(nw, lw) + 24.0 else width
+            val rx0 = ends / 2.0
+            val ry0 = rx0 / (2.5 + ends / 50.0)
             nh = height - 24.0 - ry0 * 3.0
             if (nh < 8.0) nh = 8.0
         }

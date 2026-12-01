@@ -1,0 +1,1972 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "block:a",
+      "block:b",
+      "block:c",
+      "block:d",
+      "block:e",
+      "block:f"
+    ],
+    "report": {
+      "adaptations": [
+        "reflowColumns"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 11.588,
+      "fits": true,
+      "layouts": 3,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "alpha alpha",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 80.191,
+            "width": 120.200,
+            "x": 5.000,
+            "y": 5.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 5.000,
+                "y": 5.000
+              },
+              {
+                "x": 125.200,
+                "y": 5.000
+              },
+              {
+                "x": 125.200,
+                "y": 85.191
+              },
+              {
+                "x": 5.000,
+                "y": 85.191
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:a",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 37,
+            "endColumn": 17,
+            "endLine": 3,
+            "start": 21,
+            "startColumn": 1,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "authorization",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 80.191,
+            "width": 133.200,
+            "x": 126.700,
+            "y": 5.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 126.700,
+                "y": 17.897
+              },
+              {
+                "x": 128.053,
+                "y": 15.298
+              },
+              {
+                "x": 131.934,
+                "y": 12.877
+              },
+              {
+                "x": 138.074,
+                "y": 10.686
+              },
+              {
+                "x": 146.207,
+                "y": 8.777
+              },
+              {
+                "x": 156.063,
+                "y": 7.203
+              },
+              {
+                "x": 167.376,
+                "y": 6.014
+              },
+              {
+                "x": 179.878,
+                "y": 5.262
+              },
+              {
+                "x": 193.300,
+                "y": 5.000
+              },
+              {
+                "x": 206.722,
+                "y": 5.262
+              },
+              {
+                "x": 219.224,
+                "y": 6.014
+              },
+              {
+                "x": 230.537,
+                "y": 7.203
+              },
+              {
+                "x": 240.393,
+                "y": 8.777
+              },
+              {
+                "x": 248.526,
+                "y": 10.686
+              },
+              {
+                "x": 254.666,
+                "y": 12.877
+              },
+              {
+                "x": 258.547,
+                "y": 15.298
+              },
+              {
+                "x": 259.900,
+                "y": 17.897
+              },
+              {
+                "x": 259.900,
+                "y": 72.294
+              },
+              {
+                "x": 258.547,
+                "y": 74.893
+              },
+              {
+                "x": 254.666,
+                "y": 77.314
+              },
+              {
+                "x": 248.526,
+                "y": 79.505
+              },
+              {
+                "x": 240.393,
+                "y": 81.413
+              },
+              {
+                "x": 230.537,
+                "y": 82.988
+              },
+              {
+                "x": 219.224,
+                "y": 84.177
+              },
+              {
+                "x": 206.722,
+                "y": 84.929
+              },
+              {
+                "x": 193.300,
+                "y": 85.191
+              },
+              {
+                "x": 179.878,
+                "y": 84.929
+              },
+              {
+                "x": 167.376,
+                "y": 84.177
+              },
+              {
+                "x": 156.063,
+                "y": 82.988
+              },
+              {
+                "x": 146.207,
+                "y": 81.413
+              },
+              {
+                "x": 138.074,
+                "y": 79.505
+              },
+              {
+                "x": 131.934,
+                "y": 77.314
+              },
+              {
+                "x": 128.053,
+                "y": 74.893
+              },
+              {
+                "x": 126.700,
+                "y": 72.294
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:b",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 58,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 38,
+            "startColumn": 18,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "gamma gamma",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 80.191,
+            "width": 120.200,
+            "x": 261.400,
+            "y": 5.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 261.400,
+                "y": 5.000
+              },
+              {
+                "x": 381.600,
+                "y": 5.000
+              },
+              {
+                "x": 381.600,
+                "y": 85.191
+              },
+              {
+                "x": 261.400,
+                "y": 85.191
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:c",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 75,
+            "endColumn": 55,
+            "endLine": 3,
+            "start": 59,
+            "startColumn": 39,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "delta delta",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 41.500,
+            "width": 120.200,
+            "x": 5.000,
+            "y": 93.191
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 5.000,
+                "y": 93.191
+              },
+              {
+                "x": 125.200,
+                "y": 93.191
+              },
+              {
+                "x": 125.200,
+                "y": 134.691
+              },
+              {
+                "x": 5.000,
+                "y": 134.691
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:d",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 92,
+            "endColumn": 72,
+            "endLine": 3,
+            "start": 76,
+            "startColumn": 56,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "epsilon eps",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 41.500,
+            "width": 120.200,
+            "x": 133.200,
+            "y": 93.191
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 133.200,
+                "y": 93.191
+              },
+              {
+                "x": 253.400,
+                "y": 93.191
+              },
+              {
+                "x": 253.400,
+                "y": 134.691
+              },
+              {
+                "x": 133.200,
+                "y": 134.691
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:e",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 109,
+            "endColumn": 89,
+            "endLine": 3,
+            "start": 93,
+            "startColumn": 73,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "zeta zeta",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 41.500,
+            "width": 120.200,
+            "x": 261.400,
+            "y": 93.191
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 261.400,
+                "y": 93.191
+              },
+              {
+                "x": 381.600,
+                "y": 93.191
+              },
+              {
+                "x": 381.600,
+                "y": 134.691
+              },
+              {
+                "x": 261.400,
+                "y": 134.691
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:f",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 124,
+            "endColumn": 104,
+            "endLine": 3,
+            "start": 110,
+            "startColumn": 90,
+            "startLine": 3
+          }
+        }
+      ],
+      "height": 139.691,
+      "ops": [
+        {
+          "element": "block:a",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 9.000,
+              "y": 9.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 5.000,
+              "y": 5.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 21.000,
+                "y": 36.345
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 47.545,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 21.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "alpha alpha",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:b",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 130.700,
+                  "y": 21.897
+                },
+                {
+                  "cmd": "C",
+                  "x": 197.300,
+                  "x1": 130.700,
+                  "x2": 160.518,
+                  "y": 9.000,
+                  "y1": 14.774,
+                  "y2": 9.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 263.900,
+                  "x1": 234.082,
+                  "x2": 263.900,
+                  "y": 21.897,
+                  "y1": 9.000,
+                  "y2": 14.774
+                },
+                {
+                  "cmd": "L",
+                  "x": 263.900,
+                  "y": 76.294
+                },
+                {
+                  "cmd": "C",
+                  "x": 197.300,
+                  "x1": 263.900,
+                  "x2": 234.082,
+                  "y": 89.191,
+                  "y1": 83.417,
+                  "y2": 89.191
+                },
+                {
+                  "cmd": "C",
+                  "x": 130.700,
+                  "x1": 160.518,
+                  "x2": 130.700,
+                  "y": 76.294,
+                  "y1": 89.191,
+                  "y2": 83.417
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "shadowColor"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 126.700,
+                  "y": 17.897
+                },
+                {
+                  "cmd": "C",
+                  "x": 193.300,
+                  "x1": 126.700,
+                  "x2": 156.518,
+                  "y": 5.000,
+                  "y1": 10.774,
+                  "y2": 5.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 259.900,
+                  "x1": 230.082,
+                  "x2": 259.900,
+                  "y": 17.897,
+                  "y1": 5.000,
+                  "y2": 10.774
+                },
+                {
+                  "cmd": "L",
+                  "x": 259.900,
+                  "y": 72.294
+                },
+                {
+                  "cmd": "C",
+                  "x": 193.300,
+                  "x1": 259.900,
+                  "x2": 230.082,
+                  "y": 85.191,
+                  "y1": 79.417,
+                  "y2": 85.191
+                },
+                {
+                  "cmd": "C",
+                  "x": 126.700,
+                  "x1": 156.518,
+                  "x2": 126.700,
+                  "y": 72.294,
+                  "y1": 85.191,
+                  "y2": 79.417
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "mainBkg"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 126.700,
+                  "y": 17.897
+                },
+                {
+                  "cmd": "C",
+                  "x": 193.300,
+                  "x1": 126.700,
+                  "x2": 156.518,
+                  "y": 30.794,
+                  "y1": 25.020,
+                  "y2": 30.794
+                },
+                {
+                  "cmd": "C",
+                  "x": 259.900,
+                  "x1": 230.082,
+                  "x2": 259.900,
+                  "y": 17.897,
+                  "y1": 30.794,
+                  "y2": 25.020
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 109.200,
+                "x": 138.700,
+                "y": 41.679
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 52.879,
+                  "end": 13,
+                  "start": 0,
+                  "width": 109.200,
+                  "x": 138.700
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "authorization",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:c",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 265.400,
+              "y": 9.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 261.400,
+              "y": 5.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 277.400,
+                "y": 36.345
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 47.545,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 277.400
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "gamma gamma",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:d",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 9.000,
+              "y": 97.191
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 5.000,
+              "y": 93.191
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 21.000,
+                "y": 105.191
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 116.391,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 21.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "delta delta",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:e",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 137.200,
+              "y": 97.191
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 133.200,
+              "y": 93.191
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 149.200,
+                "y": 105.191
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 116.391,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 149.200
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "epsilon eps",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:f",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 265.400,
+              "y": 97.191
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 261.400,
+              "y": 93.191
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 71.400,
+                "x": 285.800,
+                "y": 105.191
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 116.391,
+                  "end": 9,
+                  "start": 0,
+                  "width": 71.400,
+                  "x": 285.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "zeta zeta",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "reflowColumns"
+        ],
+        "measurerFallback": false
+      },
+      "width": 386.600
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "block:a",
+      "block:b",
+      "block:c",
+      "block:d",
+      "block:e",
+      "block:f"
+    ],
+    "report": {
+      "adaptations": [
+        "reflowColumns"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 11.588,
+      "fits": true,
+      "layouts": 3,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "alpha alpha",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 80.191,
+            "width": 120.200,
+            "x": 5.000,
+            "y": 5.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 5.000,
+                "y": 5.000
+              },
+              {
+                "x": 125.200,
+                "y": 5.000
+              },
+              {
+                "x": 125.200,
+                "y": 85.191
+              },
+              {
+                "x": 5.000,
+                "y": 85.191
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:a",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 37,
+            "endColumn": 17,
+            "endLine": 3,
+            "start": 21,
+            "startColumn": 1,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "authorization",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 80.191,
+            "width": 133.200,
+            "x": 126.700,
+            "y": 5.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 126.700,
+                "y": 17.897
+              },
+              {
+                "x": 128.053,
+                "y": 15.298
+              },
+              {
+                "x": 131.934,
+                "y": 12.877
+              },
+              {
+                "x": 138.074,
+                "y": 10.686
+              },
+              {
+                "x": 146.207,
+                "y": 8.777
+              },
+              {
+                "x": 156.063,
+                "y": 7.203
+              },
+              {
+                "x": 167.376,
+                "y": 6.014
+              },
+              {
+                "x": 179.878,
+                "y": 5.262
+              },
+              {
+                "x": 193.300,
+                "y": 5.000
+              },
+              {
+                "x": 206.722,
+                "y": 5.262
+              },
+              {
+                "x": 219.224,
+                "y": 6.014
+              },
+              {
+                "x": 230.537,
+                "y": 7.203
+              },
+              {
+                "x": 240.393,
+                "y": 8.777
+              },
+              {
+                "x": 248.526,
+                "y": 10.686
+              },
+              {
+                "x": 254.666,
+                "y": 12.877
+              },
+              {
+                "x": 258.547,
+                "y": 15.298
+              },
+              {
+                "x": 259.900,
+                "y": 17.897
+              },
+              {
+                "x": 259.900,
+                "y": 72.294
+              },
+              {
+                "x": 258.547,
+                "y": 74.893
+              },
+              {
+                "x": 254.666,
+                "y": 77.314
+              },
+              {
+                "x": 248.526,
+                "y": 79.505
+              },
+              {
+                "x": 240.393,
+                "y": 81.413
+              },
+              {
+                "x": 230.537,
+                "y": 82.988
+              },
+              {
+                "x": 219.224,
+                "y": 84.177
+              },
+              {
+                "x": 206.722,
+                "y": 84.929
+              },
+              {
+                "x": 193.300,
+                "y": 85.191
+              },
+              {
+                "x": 179.878,
+                "y": 84.929
+              },
+              {
+                "x": 167.376,
+                "y": 84.177
+              },
+              {
+                "x": 156.063,
+                "y": 82.988
+              },
+              {
+                "x": 146.207,
+                "y": 81.413
+              },
+              {
+                "x": 138.074,
+                "y": 79.505
+              },
+              {
+                "x": 131.934,
+                "y": 77.314
+              },
+              {
+                "x": 128.053,
+                "y": 74.893
+              },
+              {
+                "x": 126.700,
+                "y": 72.294
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:b",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 58,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 38,
+            "startColumn": 18,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "gamma gamma",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 80.191,
+            "width": 120.200,
+            "x": 261.400,
+            "y": 5.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 261.400,
+                "y": 5.000
+              },
+              {
+                "x": 381.600,
+                "y": 5.000
+              },
+              {
+                "x": 381.600,
+                "y": 85.191
+              },
+              {
+                "x": 261.400,
+                "y": 85.191
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:c",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 75,
+            "endColumn": 55,
+            "endLine": 3,
+            "start": 59,
+            "startColumn": 39,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "delta delta",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 41.500,
+            "width": 120.200,
+            "x": 5.000,
+            "y": 93.191
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 5.000,
+                "y": 93.191
+              },
+              {
+                "x": 125.200,
+                "y": 93.191
+              },
+              {
+                "x": 125.200,
+                "y": 134.691
+              },
+              {
+                "x": 5.000,
+                "y": 134.691
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:d",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 92,
+            "endColumn": 72,
+            "endLine": 3,
+            "start": 76,
+            "startColumn": 56,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "epsilon eps",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 41.500,
+            "width": 120.200,
+            "x": 133.200,
+            "y": 93.191
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 133.200,
+                "y": 93.191
+              },
+              {
+                "x": 253.400,
+                "y": 93.191
+              },
+              {
+                "x": 253.400,
+                "y": 134.691
+              },
+              {
+                "x": 133.200,
+                "y": 134.691
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:e",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 109,
+            "endColumn": 89,
+            "endLine": 3,
+            "start": 93,
+            "startColumn": 73,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "zeta zeta",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 41.500,
+            "width": 120.200,
+            "x": 261.400,
+            "y": 93.191
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 261.400,
+                "y": 93.191
+              },
+              {
+                "x": 381.600,
+                "y": 93.191
+              },
+              {
+                "x": 381.600,
+                "y": 134.691
+              },
+              {
+                "x": 261.400,
+                "y": 134.691
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "block:f",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 124,
+            "endColumn": 104,
+            "endLine": 3,
+            "start": 110,
+            "startColumn": 90,
+            "startLine": 3
+          }
+        }
+      ],
+      "height": 139.691,
+      "ops": [
+        {
+          "element": "block:a",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 9.000,
+              "y": 9.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 5.000,
+              "y": 5.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 21.000,
+                "y": 36.345
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 47.545,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 21.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "alpha alpha",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:b",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 130.700,
+                  "y": 21.897
+                },
+                {
+                  "cmd": "C",
+                  "x": 197.300,
+                  "x1": 130.700,
+                  "x2": 160.518,
+                  "y": 9.000,
+                  "y1": 14.774,
+                  "y2": 9.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 263.900,
+                  "x1": 234.082,
+                  "x2": 263.900,
+                  "y": 21.897,
+                  "y1": 9.000,
+                  "y2": 14.774
+                },
+                {
+                  "cmd": "L",
+                  "x": 263.900,
+                  "y": 76.294
+                },
+                {
+                  "cmd": "C",
+                  "x": 197.300,
+                  "x1": 263.900,
+                  "x2": 234.082,
+                  "y": 89.191,
+                  "y1": 83.417,
+                  "y2": 89.191
+                },
+                {
+                  "cmd": "C",
+                  "x": 130.700,
+                  "x1": 160.518,
+                  "x2": 130.700,
+                  "y": 76.294,
+                  "y1": 89.191,
+                  "y2": 83.417
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "shadowColor"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 126.700,
+                  "y": 17.897
+                },
+                {
+                  "cmd": "C",
+                  "x": 193.300,
+                  "x1": 126.700,
+                  "x2": 156.518,
+                  "y": 5.000,
+                  "y1": 10.774,
+                  "y2": 5.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 259.900,
+                  "x1": 230.082,
+                  "x2": 259.900,
+                  "y": 17.897,
+                  "y1": 5.000,
+                  "y2": 10.774
+                },
+                {
+                  "cmd": "L",
+                  "x": 259.900,
+                  "y": 72.294
+                },
+                {
+                  "cmd": "C",
+                  "x": 193.300,
+                  "x1": 259.900,
+                  "x2": 230.082,
+                  "y": 85.191,
+                  "y1": 79.417,
+                  "y2": 85.191
+                },
+                {
+                  "cmd": "C",
+                  "x": 126.700,
+                  "x1": 156.518,
+                  "x2": 126.700,
+                  "y": 72.294,
+                  "y1": 85.191,
+                  "y2": 79.417
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "mainBkg"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 126.700,
+                  "y": 17.897
+                },
+                {
+                  "cmd": "C",
+                  "x": 193.300,
+                  "x1": 126.700,
+                  "x2": 156.518,
+                  "y": 30.794,
+                  "y1": 25.020,
+                  "y2": 30.794
+                },
+                {
+                  "cmd": "C",
+                  "x": 259.900,
+                  "x1": 230.082,
+                  "x2": 259.900,
+                  "y": 17.897,
+                  "y1": 30.794,
+                  "y2": 25.020
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 109.200,
+                "x": 138.700,
+                "y": 41.679
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 52.879,
+                  "end": 13,
+                  "start": 0,
+                  "width": 109.200,
+                  "x": 138.700
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "authorization",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:c",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 265.400,
+              "y": 9.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 80.191,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 261.400,
+              "y": 5.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 277.400,
+                "y": 36.345
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 47.545,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 277.400
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "gamma gamma",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:d",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 9.000,
+              "y": 97.191
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 5.000,
+              "y": 93.191
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 21.000,
+                "y": 105.191
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 116.391,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 21.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "delta delta",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:e",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 137.200,
+              "y": 97.191
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 133.200,
+              "y": 93.191
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 88.200,
+                "x": 149.200,
+                "y": 105.191
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 116.391,
+                  "end": 11,
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 149.200
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "epsilon eps",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "block:f",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.200,
+              "x": 265.400,
+              "y": 97.191
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 41.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 120.200,
+              "x": 261.400,
+              "y": 93.191
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 71.400,
+                "x": 285.800,
+                "y": 105.191
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 116.391,
+                  "end": 9,
+                  "start": 0,
+                  "width": 71.400,
+                  "x": 285.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "zeta zeta",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "reflowColumns"
+        ],
+        "measurerFallback": false
+      },
+      "width": 386.600
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  }
+]

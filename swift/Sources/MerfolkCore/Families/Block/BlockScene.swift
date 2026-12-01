@@ -449,7 +449,7 @@ enum BlockScene {
                 let l = wrapped.labels[i]
                 let geo = BlockShapes.geometry(
                     node.type, l?.width ?? 0.0, l?.height ?? 0.0, laid.width[i], laid.height[i], padding, node.directions,
-                    node.widthInColumns ?? 1.0, true
+                    node.widthInColumns ?? 1.0, true, true
                 )
                 let drawn = geo.maxY - geo.minY
                 if drawn > laid.height[i] && drawn > (least?[i] ?? 0.0) {
@@ -481,7 +481,7 @@ enum BlockScene {
             let cy = laid.sized[i] ? laid.y[i] : 0.0
             let lw = label?.width ?? 0.0
             let lh = label?.height ?? 0.0
-            let geo = BlockShapes.geometry(node.type, lw, lh, w, h, padding, node.directions, node.widthInColumns ?? 1.0, true)
+            let geo = BlockShapes.geometry(node.type, lw, lh, w, h, padding, node.directions, node.widthInColumns ?? 1.0, true, cap != 0)
             geometryOf[i] = geo
             var bx0 = cx + geo.minX
             var by0 = cy + geo.minY

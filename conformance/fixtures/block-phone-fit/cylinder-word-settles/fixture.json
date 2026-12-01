@@ -1,0 +1,13 @@
+{
+  "description": "A cylinder whose one-word label is wider than its wrap width in its reflowed cell (`class a, b foo` puts a new `b` in the database, so the drawn `b` takes its cell from the other blocks). Its ends are taken off its height at their depth for the width it is drawn at, so its height is a fixed point of its sizing and the row grows once to hold it; with the ends' depth for the cell's width it drew 1.9 points taller than its row each round, never settling.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

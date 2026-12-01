@@ -2,7 +2,8 @@
 # mutation gates"). A workflow of its own, beside ci.yml, so neither has to know about the other.
 #
 # Every change (push to main, pull request) that can move a number, Linux only:
-#   - kotlin:      the Kotlin performance gate and the Android size gate;
+#   - kotlin:      the Kotlin performance gate (work units, budget coverage, wall time) and the
+#                  Android size gate;
 #   - swift-perf:  the Swift performance gate, in the swift:6.3.3-noble container.
 # Nightly and on demand, as well:
 #   - coverage-kotlin: Kover's reports and the per-family table (report only, never fails on a number);
@@ -22,7 +23,7 @@ on:
       - "swift/Sources/**"
       - "swift/Bench/**"
       - "Package.swift"
-      - "conformance/fixtures/mermaid-*/**"
+      - "conformance/fixtures/**"
       - "tools/perf/**"
       - "tools/size/**"
       - "tools/coverage/**"
@@ -33,7 +34,7 @@ on:
       - "swift/Sources/**"
       - "swift/Bench/**"
       - "Package.swift"
-      - "conformance/fixtures/mermaid-*/**"
+      - "conformance/fixtures/**"
       - "tools/perf/**"
       - "tools/size/**"
       - "tools/coverage/**"
@@ -72,8 +73,9 @@ jobs:
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
-      # Work units (exact, the file shared with Swift) and calibrated wall time against tools/perf/.
-      # What it measured is uploaded, so a wall-time baseline can be taken from this machine.
+      # Work units (exact, the file shared with Swift), the budget coverage check and calibrated wall
+      # time against tools/perf/. What it measured is uploaded (with each stage's coverage numbers),
+      # so a wall-time baseline can be taken from this machine.
       - name: Performance gate
         env:
           MERFOLK_PERF_OUT: ${{ runner.temp }}/perf
@@ -110,8 +112,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The gate's inputs come from tools/perf/budget/inputs.py, which the image has no python3 for.
+      - name: Install python3
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
+
       # Only the bench and MerfolkCore, with the optimiser on; the same work units as Kotlin's
-      # (tools/perf/work-units.tsv) and calibrated wall time against tools/perf/time-swift.tsv.
+      # (tools/perf/work-units.tsv), the budget coverage check and calibrated wall time against
+      # tools/perf/time-swift.tsv.
       - name: Performance gate
         env:
           MERFOLK_PERF_OUT: ${{ runner.temp }}/perf

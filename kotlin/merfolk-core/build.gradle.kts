@@ -235,6 +235,8 @@ val bench: SourceSet by sourceSets.creating {
     runtimeClasspath += sourceSets.main.get().output
 }
 configurations[bench.implementationConfigurationName].extendsFrom(configurations.implementation.get())
+// The performance gate's coverage entries run the Markdown lexer alone (MarkedInline, internal).
+kotlin.target.compilations.getByName("bench").associateWith(kotlin.target.compilations.getByName("main"))
 tasks.named("check") { dependsOn(tasks.named(bench.classesTaskName)) }
 
 tasks.register<JavaExec>("bench") {
@@ -250,7 +252,7 @@ tasks.register<JavaExec>("bench") {
 // The performance gate (docs/testing.md): work units and calibrated wall time against tools/perf/.
 // CI runs it on every push; -Pperf.update rewrites the baselines instead.
 tasks.register<JavaExec>("perfGate") {
-    description = "Checks work units and wall time against tools/perf/; -Pperf.update rewrites the baselines."
+    description = "Checks work units, budget coverage and wall time against tools/perf/; -Pperf.update rewrites the baselines."
     group = "verification"
     classpath = bench.runtimeClasspath
     mainClass.set("com.makeramen.merfolk.core.bench.Bench")

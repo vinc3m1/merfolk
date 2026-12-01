@@ -2,16 +2,26 @@
 // twin of Gate.kt in merfolk-core's bench source set. Port changes line by line. Runs on macOS and
 // Linux (CI runs it on Linux).
 //
-// Two checks against baselines committed in tools/perf/:
+// Three checks against what is committed in tools/perf/:
 //
-//  - work units (work-units.tsv, shared with Kotlin): the units a Control is charged for parse, the
-//    as-authored scene and the adaptive scene at 390 points, per input. Deterministic and the same in
-//    both languages, so the check is exact and noise-free: any difference fails (like the API dumps),
-//    and growth past workFamilyMargin for a family or workCaseMargin for one input is called out as a
-//    regression.
+//  - work units (work-units.tsv, shared with Kotlin): per input, the units a Control is charged for the
+//    lenient parse, the as-authored scene and the adaptive scene at 390 points, and beside them the
+//    checks each stage made, its measure requests and the UTF-16 units of text it measured.
+//    Deterministic and the same in both languages, so the check is exact and noise-free: any
+//    difference fails (like the API dumps), and growth past workFamilyMargin for a family or
+//    workCaseMargin for one input is called out as a regression.
+//  - budget coverage (Coverage.swift): every stage's time per unit within a factor of the corpus's, and
+//    no long stretch without a check, in calibrated thread CPU time; known exceptions in
+//    coverage-exceptions.tsv.
 //  - wall time (time-swift.tsv): the fastest of a few rounds per input, summed per family, against a
 //    fixed calibration workload timed in the same process, so a faster or slower machine moves both.
 //    CI machines are noisy, so it only fails on a large regression (timeFamilyMargin).
+//
+// The inputs are the bundle tools/perf/budget/inputs.py writes with --gate (the gate runs it, or reads
+// MERFOLK_PERF_BUNDLE): every conformance fixture, the hostile set (the worst-case tests' inputs among
+// them) and the render-limits audit's inputs, with the coverage entries of work that is not a render;
+// plus generated scale inputs and the regressions of work the budget once did not see. Wall time is
+// timed on the Mermaid oracle corpora, scale and regressions only.
 //
 //   swift run -c release MerfolkBench gate tools/perf            check
 //   swift run -c release MerfolkBench gate tools/perf update     rewrite work-units.tsv and time-swift.tsv
@@ -33,43 +43,55 @@ enum Gate {
     static let timeFloorUs = 2000.0
     static let language = "swift"
 
+    /// One input: its `family` (a conformance fixture's folder without `mermaid-`, or `hostile`, `audit`,
+    /// `scale`, `regression`, or the kind of work that is not a render), whether it is a conformance
+    /// fixture (`corpus`) and whether the wall-time check times it (`timed`).
     struct Input {
         let family: String
         let name: String
         let source: String
+        var kind: Coverage.Kind = .render
+        var corpus = false
+        var timed = true
         var key: String { "\(family)/\(name)" }
     }
 
     static func run(_ baselineDir: URL, update: Bool, rounds: Int, warmups: Int) -> Int32 {
-        let inputs = self.inputs()
-        let units = inputs.map(self.units)
-        let (times, calibration) = time(inputs, rounds: rounds, warmups: warmups)
+        guard let bundle = bundle() else { return 1 }
+        let inputs = self.inputs(bundle)
+        let timedInputs = inputs.filter { $0.timed }
+        let (times, calibration) = time(timedInputs, rounds: rounds, warmups: warmups)
+        var calibrations: [UInt64] = []
+        let stages = Coverage.measure(inputs, timed: !update, &calibrations)
+        let rows = workRows(inputs, stages)
         let workFile = baselineDir.appendingPathComponent("work-units.tsv")
         let timeFile = baselineDir.appendingPathComponent("time-\(language).tsv")
-        let timeNow = familyTimes(inputs, times)
+        let timeNow = familyTimes(timedInputs, times)
         if update {
             try? FileManager.default.createDirectory(at: baselineDir, withIntermediateDirectories: true)
             do {
-                try workText(inputs, units).write(to: workFile, atomically: true, encoding: .utf8)
+                try workText(rows).write(to: workFile, atomically: true, encoding: .utf8)
                 try timeText(timeNow, calibration).write(to: timeFile, atomically: true, encoding: .utf8)
             } catch {
                 FileHandle.standardError.write(Data("perf gate (\(language)): \(error)\n".utf8))
                 return 1
             }
-            print("perf gate (\(language)): wrote \(workFile.path) (\(inputs.count) inputs) and \(timeFile.path)")
+            print("perf gate (\(language)): wrote \(workFile.path) (\(rows.count) inputs) and \(timeFile.path)")
             return 0
         }
         // MERFOLK_PERF_OUT=<dir>: also write what this run measured there (CI uploads it), so a
         // baseline can be taken from a CI machine.
-        if let out = ProcessInfo.processInfo.environment["MERFOLK_PERF_OUT"] {
-            let dir = URL(fileURLWithPath: out)
+        let out = ProcessInfo.processInfo.environment["MERFOLK_PERF_OUT"].map { URL(fileURLWithPath: $0) }
+        if let dir = out {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try? workText(inputs, units).write(to: dir.appendingPathComponent("work-units.tsv"), atomically: true, encoding: .utf8)
+            try? workText(rows).write(to: dir.appendingPathComponent("work-units.tsv"), atomically: true, encoding: .utf8)
             try? timeText(timeNow, calibration).write(to: dir.appendingPathComponent("time-\(language).tsv"), atomically: true, encoding: .utf8)
         }
         var failures: [String] = []
         var notes: [String] = []
-        checkWork(inputs, units, readWork(workFile), &failures, &notes)
+        checkWork(rows, readWork(workFile), &failures, &notes)
+        Coverage.check(
+            inputs, stages, calibrations, Coverage.readExceptions(baselineDir.appendingPathComponent("coverage-exceptions.tsv")), &failures, &notes, out: out)
         checkTime(timeNow, calibration, readTime(timeFile), &failures, &notes)
         for n in notes { print(n) }
         if failures.isEmpty {
@@ -78,27 +100,64 @@ enum Gate {
         }
         var text = "perf gate (\(language)): \(failures.count) failure(s):\n"
         for f in failures { text += "  \(f)\n" }
-        text += "If the change is intended, run swift run -c release MerfolkBench gate tools/perf update and commit tools/perf/ (docs/testing.md).\n"
+        text += "A change to the work that is intended: swift run -c release MerfolkBench gate tools/perf update and commit tools/perf/. "
+            + "A coverage failure is work the budget does not see: charge it (docs/testing.md, \"Performance gate\").\n"
         FileHandle.standardError.write(Data(text.utf8))
         return 1
     }
 
-    static func inputs() -> [Input] {
-        var result = cases().map { Input(family: $0.family, name: $0.name, source: $0.source) }
-        for (name, source) in Scale.cases() { result.append(Input(family: "scale", name: name, source: source)) }
-        for (name, source) in Regressions.cases() { result.append(Input(family: "regression", name: name, source: source)) }
-        return result
+    /// The gate's bundle: MERFOLK_PERF_BUNDLE if set, else what `tools/perf/budget/inputs.py --gate`
+    /// writes (python3, from the repository of the conformance directory).
+    static func bundle() -> URL? {
+        if let path = ProcessInfo.processInfo.environment["MERFOLK_PERF_BUNDLE"] { return URL(fileURLWithPath: path) }
+        let root = conformanceDir().deletingLastPathComponent()
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("merfolk-perf-inputs-\(ProcessInfo.processInfo.processIdentifier).tsv")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+        process.arguments = ["python3", "-I", root.appendingPathComponent("tools/perf/budget/inputs.py").path, file.path, "--gate"]
+        do {
+            try process.run()
+            process.waitUntilExit()
+        } catch {
+            FileHandle.standardError.write(Data("perf gate (\(language)): could not run tools/perf/budget/inputs.py: \(error)\n".utf8))
+            return nil
+        }
+        if process.terminationStatus != 0 {
+            FileHandle.standardError.write(Data("perf gate (\(language)): tools/perf/budget/inputs.py --gate failed\n".utf8))
+            return nil
+        }
+        return file
     }
 
-    /// Units charged for parse, the as-authored scene and the adaptive scene, each with its own Control.
-    static func units(_ c: Input) -> [Int] {
-        let parseControl = Control()
-        guard let model = merfolk.parse(c.source, control: parseControl).model else { return [parseControl.workUsed, 0, 0] }
-        let sceneControl = Control()
-        _ = merfolk.scene(model, measurer, control: sceneControl)
-        let adaptiveControl = Control()
-        _ = merfolk.scene(model, measurer, control: adaptiveControl, viewport: phone, policy: .adaptive)
-        return [parseControl.workUsed, sceneControl.workUsed, adaptiveControl.workUsed]
+    static func inputs(_ bundle: URL) -> [Input] {
+        var result: [Input] = []
+        if let data = FileManager.default.contents(atPath: bundle.path), let text = String(data: data, encoding: .utf8) {
+            for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+                let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
+                if cols.count < 3 { continue }
+                let group = String(cols[0])
+                let name = Budget.unescape(String(cols[1]))
+                let source = Budget.unescape(String(cols[2]))
+                if group.hasPrefix("corpus/") {
+                    let dir = String(group.dropFirst("corpus/".count))
+                    let family = dir.hasPrefix("mermaid-") ? String(dir.dropFirst("mermaid-".count)) : dir
+                    result.append(Input(family: family, name: name, source: source, corpus: true, timed: dir.hasPrefix("mermaid-")))
+                } else if group == "lexer" {
+                    result.append(Input(family: group, name: name, source: source, kind: .lexer, timed: false))
+                } else if group == "validate" {
+                    result.append(Input(family: group, name: name, source: source, kind: .validate, timed: false))
+                } else if group == "markdown" {
+                    result.append(Input(family: group, name: name, source: source, kind: .markdown, timed: false))
+                } else {
+                    result.append(Input(family: group, name: name, source: source, timed: false))
+                }
+            }
+        }
+        for (name, source) in Scale.cases() { result.append(Input(family: "scale", name: name, source: source)) }
+        for (name, source) in Regressions.cases() { result.append(Input(family: "regression", name: name, source: source)) }
+        var keys = Set<String>()
+        for c in result where !keys.insert(c.key).inserted { fatalError("two gate inputs are named \(c.key)") }
+        return result
     }
 
     /// The fastest round per input, in microseconds (parse + scene + adaptive scene), and the fastest
@@ -152,60 +211,79 @@ enum Gate {
 
     // MARK: Work units
 
-    static let workHeader = "input\tparse\tscene\tadaptive"
+    static let workHeader = "input\tparse\tscene\tadaptive\tchecks\trequests\tmeasured"
 
-    static func workText(_ inputs: [Input], _ units: [[Int]]) -> String {
-        var text = "# Work units per input (tools/perf, docs/testing.md). Shared by Kotlin and Swift; rewritten by the perf gate's update.\n"
-        text += workHeader + "\n"
-        for (i, c) in inputs.enumerated() {
-            text += "\(c.key)\t\(units[i][0])\t\(units[i][1])\t\(units[i][2])\n"
+    /// One render input's line: units per stage, then its checks, measure requests and measured UTF-16 units, each as parse/scene/adaptive.
+    struct Row {
+        let key: String
+        let family: String
+        let units: [Int]
+        let rest: String
+        var text: String { "\(units[0])\t\(units[1])\t\(units[2])\t\(rest)" }
+    }
+
+    static func workRows(_ inputs: [Input], _ stages: [[Coverage.Stage]]) -> [Row] {
+        var rows: [Row] = []
+        for (i, c) in inputs.enumerated() where c.kind == .render {
+            let s = stages[i]
+            func triple(_ f: (Coverage.Stage) -> Int) -> String { "\(f(s[0]))/\(f(s[1]))/\(f(s[2]))" }
+            rows.append(Row(key: c.key, family: c.family, units: s.map { $0.units }, rest: "\(triple { $0.checks })\t\(triple { $0.requests })\t\(triple { $0.measured })"))
         }
+        return rows
+    }
+
+    static func workText(_ rows: [Row]) -> String {
+        var text = "# Work units per input (tools/perf, docs/testing.md): parse, scene and adaptive scene, then each stage's checks, measure requests and\n"
+        text += "# measured UTF-16 units (parse/scene/adaptive). Shared by Kotlin and Swift; rewritten by the perf gate's update.\n"
+        text += workHeader + "\n"
+        for r in rows { text += "\(r.key)\t\(r.text)\n" }
         return text
     }
 
-    static func readWork(_ url: URL) -> [(String, [Int])] {
+    static func readWork(_ url: URL) -> [(String, Row)] {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        var result: [(String, [Int])] = []
+        var result: [(String, Row)] = []
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
-            if line.hasPrefix("#") || line == workHeader { continue }
+            if line.hasPrefix("#") || line.hasPrefix("input\t") { continue }
             let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
             guard cols.count >= 4 else { continue }
-            result.append((String(cols[0]), [Int(cols[1]) ?? 0, Int(cols[2]) ?? 0, Int(cols[3]) ?? 0]))
+            let key = String(cols[0])
+            result.append((key, Row(key: key, family: "", units: [Int(cols[1]) ?? 0, Int(cols[2]) ?? 0, Int(cols[3]) ?? 0], rest: cols.dropFirst(4).joined(separator: "\t"))))
         }
         return result
     }
 
-    /// Units are exact, so any difference fails, like the API dumps: a change that is meant is committed
-    /// with the rewritten baseline, and the diff shows which inputs moved. Kotlin and Swift share the file,
-    /// so a change in one language only fails the other's gate. Growth past the margins is called out as
-    /// a regression.
-    static func checkWork(_ inputs: [Input], _ units: [[Int]], _ baselineRows: [(String, [Int])], _ failures: inout [String], _ notes: inout [String]) {
+    /// Units, checks, requests and measured text are exact, so any difference fails, like the API dumps:
+    /// a change that is meant is committed with the rewritten baseline, and the diff shows which inputs
+    /// moved. Kotlin and Swift share the file, so a change in one language only fails the other's gate.
+    /// Growth of the units past the margins is called out as a regression.
+    static func checkWork(_ rows: [Row], _ baselineRows: [(String, Row)], _ failures: inout [String], _ notes: inout [String]) {
         if baselineRows.isEmpty {
             failures.append("work-units.tsv is missing or empty")
             return
         }
-        var baseline: [String: [Int]] = [:]
+        var baseline: [String: Row] = [:]
         for (k, v) in baselineRows { baseline[k] = v }
         var familyNow: [String: Int] = [:]
         var familyBase: [String: Int] = [:]
         var changes: [String] = []
         var seen = Set<String>()
-        func joined(_ u: [Int]) -> String { u.map(String.init).joined(separator: "/") }
-        for (i, c) in inputs.enumerated() {
-            let u = units[i]
-            seen.insert(c.key)
-            familyNow[c.family, default: 0] += u.reduce(0, +)
-            guard let b = baseline[c.key] else {
-                changes.append("new input \(c.key) (\(joined(u)))")
+        func spaced(_ s: String) -> String { s.replacingOccurrences(of: "\t", with: " ") }
+        for r in rows {
+            let u = r.units
+            seen.insert(r.key)
+            familyNow[r.family, default: 0] += u.reduce(0, +)
+            guard let b = baseline[r.key] else {
+                changes.append("new input \(r.key) (\(spaced(r.text)))")
                 continue
             }
-            familyBase[c.family, default: 0] += b.reduce(0, +)
-            if u != b {
-                changes.append("\(c.key) \(joined(b)) -> \(joined(u)) (parse/scene/adaptive)")
+            familyBase[r.family, default: 0] += b.units.reduce(0, +)
+            if r.text != b.text {
+                changes.append("\(r.key) \(spaced(b.text)) -> \(spaced(r.text)) (units parse scene adaptive, checks, requests, measured)")
                 let n = u.reduce(0, +)
-                let o = b.reduce(0, +)
+                let o = b.units.reduce(0, +)
                 if n - o > workCaseFloor && Double(n) > Double(o) * (1 + workCaseMargin) {
-                    failures.append("work: regression: \(c.key) grew from \(o) to \(n) units (more than \(pct(workCaseMargin)))")
+                    failures.append("work: regression: \(r.key) grew from \(o) to \(n) units (more than \(pct(workCaseMargin)))")
                 }
             }
         }

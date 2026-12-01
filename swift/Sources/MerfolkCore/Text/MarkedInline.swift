@@ -20,7 +20,7 @@
 //
 // Port changes line by line to MarkedInline.kt.
 
-enum MarkedInline {
+package enum MarkedInline {
     /// Bold, as a style bit for `lex`.
     static let bold = 1
 
@@ -51,6 +51,15 @@ enum MarkedInline {
         lexer.run()
         out.append(contentsOf: lexer.out)
         styles.append(contentsOf: lexer.styles)
+    }
+
+    /// `lex` alone on `text`, charging `control`, as the performance gate's coverage entries run it
+    /// (swift/Bench/Coverage.swift; Coverage.kt calls `lex` itself): the UTF-16 units it wrote.
+    package static func lexAlone(_ text: String, _ control: Control) -> Int {
+        var out: [UInt16] = []
+        var styles: [Int] = []
+        lex(Array(text.utf16), &out, &styles, control)
+        return out.count
     }
 }
 

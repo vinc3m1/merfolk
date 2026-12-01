@@ -16,9 +16,20 @@ one input per line, the source escaped as \\\\, \\n, \\r and \\t. The groups:
   - extra/<dir>           any directories of .mmd files given with --extra (for example candidates from
                           an audit of uncharged loops).
 
-The probes add each language's Scale inputs (group scale) themselves.
+With --gate, the performance gate's bundle (Gate.kt, swift/Bench/Gate.swift; docs/testing.md): the
+corpus and the hostile set as above, the hostile set with the inputs of the worst-case tests that used
+to bound CPU time (now each bounds its work units), and:
 
-    python3 tools/perf/budget/inputs.py <out.tsv> [--extra DIR ...] [--no-corpus] [--no-hostile] [--every N]
+  - audit                 the render-limits audit's inputs (tools/perf/budget/uncharged/), fixed;
+  - lexer, validate,      work that is not a render, each a coverage entry of its own: the Markdown
+    markdown              lexer alone on texts past the label limit (MarkedInline.lex, which charges a
+                          unit per UTF-16 unit), `validate` and its two texts, and the Markdown splitter
+                          (MermaidMarkdown.split); for the last two the units are the text's length.
+
+The probes and the gate add each language's Scale inputs (group scale) themselves; the gate its
+Regressions (group regression) too.
+
+    python3 tools/perf/budget/inputs.py <out.tsv> [--extra DIR ...] [--no-corpus] [--no-hostile] [--every N] [--gate]
 
 --every N keeps every Nth corpus fixture (a quicker run on a slow target); hostile and extra inputs
 are always kept.
@@ -197,9 +208,233 @@ def at_the_limits():
     return cases
 
 
-def hostile():
+def lst(item, n):
+    """n copies of item joined with commas (AdversarialInputTest's list)."""
+    return ",".join([item] * n)
+
+
+def packet(bits, label):
+    """One field of bits bits labelled label, in rows of 4,096 bits 1,000 points apart: no row fits a phone."""
+    return "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-" + str(bits - 1) + ': "' + label + '"\n'
+
+
+def participant_lookups():
+    """2,000 participants named by 1,000 messages, then messages from the last to itself up to the limit."""
+    ids = []
+    for a in "abcdefghijklmnopqrstuvwxyz":
+        for b in "abcdefghijklmnopqrstuvwxyz":
+            for c in "abcdefghijklmnopqrstuvwxyz":
+                if len(ids) < 2_000:
+                    ids.append("p" + a + b + c)
+    s = "sequenceDiagram\n"
+    for k in range(0, 2_000, 2):
+        s += ids[k] + "->" + ids[k + 1] + ":\n"
+    line = ids[1_999] + "->" + ids[1_999] + ":\n"
+    lines = 1_001
+    while len(s) + len(line) <= 50_000 - 10 and lines < 4_991:
+        s += line
+        lines += 1
+    return s
+
+
+def b36(n):
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    out = ""
+    while True:
+        out = digits[n % 36] + out
+        n //= 36
+        if n == 0:
+            return out
+
+
+def architecture_group_slide(line=1_150, groups=48, arm=9):
+    lines = ["architecture-beta"]
+    lines += ["service l" + b36(i) for i in range(line)]
+    lines += ["group g" + b36(g) for g in range(groups)]
+    lines += [f"service m{b36(g)}_{b36(j)} in g{b36(g)}" for g in range(groups) for j in range(2 * arm - 1)]
+    lines.append("align row " + " ".join("l" + b36(i) for i in range(line)))
+    for g in range(groups):
+        lines.append("align row " + " ".join(f"m{b36(g)}_{b36(i)}" for i in range(arm)))
+        lines.append("align column " + " ".join(f"m{b36(g)}_{b36(i)}" for i in range(arm - 1, 2 * arm - 1)))
+    lines += [f"l{b36(g)}:T -- T:m{b36(g)}_0" for g in range(groups)]
+    return "\n".join(lines) + "\n"
+
+
+def worst_case_tests():
+    """The inputs of the worst-case tests that bounded CPU time and now bound work units, the same
+    strings: the rest of AdversarialInputTest.cases (after those in adversarial()) and its charged
+    cases, then FlowParserTest's, SubgraphParserTest's, GanttSceneTest's and SequenceInputTest's (and
+    their Swift twins'), so the coverage gate checks that their units track their time."""
+    legend_head = "journey\n  title T\n  section S\n    Task: 5: "
+    out = [
+        ("packet pieces split again for a phone", packet(4_096 * 100, "x" * 2_000)),
+        ("packet pieces of a label of many lines", packet(4_096 * 6, "x\n" * 1_000)),
+        ("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x")),
+        ("a journey legend cut a character at a time", legend_head + "a" * 50 + "́" * (50_000 - len(legend_head) - 60) + "\n"),
+        ("participants named by thousands of messages", participant_lookups()),
+        ("thousands of theme variables in one list", '%%{init: {"themeVariables": {"pie1": [' + ",".join(['"!"'] * 12_000) + ']}}}%%\npie\n"a" : 1\n'),
+        ("a click naming one node thousands of times with a long link", "flowchart TD\nA\nclick " + lst("A", 12_000) + ' href "https://a.example/' + "%2541" * 5_000 + '"\n'),
+        ("a classDef naming one class many times", "flowchart TD\nclassDef " + lst("a", 300) + " " + lst("x:1", 300) + "\nA:::a\n"),
+        ("a cssClass naming one class many times", 'classDiagram\nclass a\ncssClass "' + lst("a", 1_000) + '" ' + "x" * 1_000 + "\n"),
+        ("a classDef against long class lists", "classDiagram\n" + "".join(f"class c{i}\n" for i in range(300)) + 'cssClass "'
+            + ",".join(f"c{i}" for i in range(300)) + '" ' + "x" * 4_000 + "\nclassDef " + lst("y", 2_000) + " fill:#f00\n"),
+        ("a state style of many ids and styles", "stateDiagram-v2\nstyle a" + "," * 24_900 + " x" + "," * 24_900 + "x\n"),
+        ("many state keywords on one line", "stateDiagram-v2\n" + "state a " * 6_200 + "\n"),
+        ("a state with thousands of classes visited thousands of times", "stateDiagram-v2\nclass " + lst("a", 3_000) + " " + "c" * 500 + "\n" + "a\n" * 3_000),
+        ("a state described thousands of times", "stateDiagram-v2\n" + "a:x\n" * 6_000),
+        ("an ER class naming one entity many times", "erDiagram\na\nclass " + lst("a", 300) + " " + lst("x", 300) + "\n"),
+        ("a requirement classDef against long class lists", "requirementDiagram\nelement a {\n}\nclass " + lst("a", 400) + " " + lst("x", 400)
+            + "\nclassDef " + lst("y", 200) + " fill:#f00\n"),
+        ("thousands of quadrant classDefs", "quadrantChart\n" + "".join(f"classDef c{i} radius:1\n" for i in range(2_000))),
+        ("a Gantt date format of unclosed brackets", "gantt\ndateFormat " + "[" * 48_000 + "\nsection s\na :2020-01-01, 1d\n"),
+        ("a Gantt date of 45,000 digits", "gantt\ndateFormat MMMM\nsection s\na :" + "1" * 45_000 + ", 1d\n"),
+        ("Gantt days excluded with a long format", "gantt\ndateFormat " + "[" * 2_000 + "\nexcludes weekends\nsection s\na :2020-01-01, 1200d\n"),
+        ("Gantt days included with a long format", "gantt\ndateFormat " + "[" * 3_000 + "\nincludes 2099-01-01\nsection s\na :2020-01-01, 1800d\n"),
+        ("Gantt week ticks far apart", "gantt\ndateFormat x\ntickInterval 99999week\nsection s\na :0, 8640000000000000\n"),
+        ("a Gantt click naming one task thousands of times", "gantt\ndateFormat YYYY-MM-DD\nsection s\na :a, 2020-01-01, 1d\nclick " + lst("a", 12_000)
+            + " call f(" + "x" * 25_000 + ")\n"),
+        ("Gantt axis labels of 2,000 units", "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c" * 91 + "\ntickInterval 1000day\nsection s\na :0500-01-01, 0516-09-01\n"),
+        ("Gantt axis labels written from 2,000 directives", "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c" * 2_000 + "\ntickInterval 1day\nsection s\na :2000-01-01, 199d\n"),
+        # AdversarialInputTest's charged cases (workTheBudgetDidNotSeeIsCharged).
+        ("a pie title of colons", "pie title style classDef" + ":" * 49_900 + ';\n"a" : 1\n'),
+        ("a style line of colons", "flowchart TD\nA\nstyle A classDef" + ":" * 49_900 + ";\n"),
+        ("kanban ticket patterns", "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + "a" * 24_000 + "#TICKET#'\n---\nkanban\n  todo[Todo]\n"
+            + "".join(f'    c{i}[C]@{{ ticket: "' + "$`" * 300 + '" }\n' for i in range(38))),
+        ("kanban cards sharing a long link", "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + "#38;" * 40 + "a" * 20_000
+            + "'\n---\nkanban\ntodo\n" + " a@{ticket: x}\n" * 1_980),
+        ("sankey prefix and suffix", "---\nconfig:\n  sankey:\n    prefix: '" + "p" * 23_800 + "'\n    suffix: '" + "s" * 23_800 + "'\n---\nsankey-beta\n"
+            + "".join(f"a{i},b{i},1\n" for i in range(100))),
+        ("architecture groups sliding along a row", architecture_group_slide()),
+        ("git graph quotes never closed", "gitGraph\n" + '"\\' * ((50_000 - 20 - 9) // 2)),
+        ("a YAML flow map of many keys", "---\nconfig:\n  extra: {" + ", ".join(f"v{i}: 1" for i in range(4_500)) + '}\n---\npie\n"a" : 1\n'),
+    ]
+    head = "radar-beta\nticks 0\naxis " + ",".join(["a"] * 2_000) + "\ncurve c{"
+    out.append(("radar entries by name", head + "z 1," * ((50_000 - 10 - len(head) - 5) // 4) + "a 1}\n"))
+    curves = "curve " + ",".join(f"c{i}{{1}}" for i in range(1_999)) + "\n"
+    out.append(("radar axis label in every curve", 'radar-beta\naxis a["' + "x" * (50_000 - 10 - 11 - len(curves) - 20) + '"]\n' + curves))
+    out += [
+        ("mindmap blank lines", "mindmap\nroot\n" + ":::%\n:::\n \n" * ((50_000 - 13) // 11)),
+        ("xy chart category in every bar", "xychart-beta\nx-axis [" + "a" * 33_500 + "]\n" + "bar [1]\n" * 1_990),
+        ("sequence transcript of many blocks", "sequenceDiagram\nA->B:x\nalt\n" + "else\n" * ((50_000 - 27 - 4 - 9 * 999) // 5) + "end\n" + "loop\nend\n" * 999),
+        ("sequence activations ended out of order", "sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n" * 520 + "activate b\n" * 1_135 + "deactivate a\n" * 520),
+    ]
+    # FlowParserTest.worstCaseInputsChargeTheirUnits.
+    flow = [
+        "graph TD\n" + "\n " * 24_000,
+        "graph TD\n" + "a@" * 24_000,
+        "graph TD\n" + "direction " * 4_900,
+        "graph TD\nA -- " + "x" * 49_000,
+        "graph TD\n" + "-" * 49_000,
+        "graph TD\n" + "A-" * 24_000,
+        "graph TD\n" + "#a" * 24_000,
+        "graph TD\n" + "A -- x\n" * 7_000,
+        "graph TD\n" + "A[x\n" * 12_000,
+        "graph TD\n" + 'A["x\n' * 9_000,
+        "graph TD\n" + "A -. x\n" * 7_000,
+        "graph TD\nA[" + "x\n" * 24_000,
+        "graph TD\n" + "A-.\n" * 12_000 + '"',
+        "graph TD\n" + "A-.x\n" * 9_900 + ".->",
+        "graph TD\n" + "G -->\n" * 8_300,
+        "graph TD\n" + "G --\nG -->\n" * 4_100,
+        "graph TD\n" + "A & " * 12_000 + "B",
+        "graph TD\n" + "A & " * 6_000 + "X --> " + "B & " * 6_000 + "C",
+        "graph TD\n" + "A & B -->\n" * 4_900,
+        "graph TD\nA e1@--> B\n" + "e1@{ animate: true }\n" * 2_000,
+    ]
+    out += [(f"flowchart parse {i}", s) for i, s in enumerate(flow)]
+    # SubgraphParserTest.deepNestingIsBoundedAndChargesItsUnits.
+    sub = [
+        "graph TD\n" + "subgraph a\n" * 4_500,
+        "graph TD\n" + "subgraph a\n" * 60 + "x\n" + "end\n" * 60,
+        "graph TD\n" + "subgraph\n" * 3_000 + "x\n" + "end\n" * 3_000,
+        "graph TD\n" + "subgraph a\nend\n" * 3_000,
+        "graph TD\n" + 'subgraph "a b"\nend\n' * 2_400,
+        "graph TD\n" + "end\n" * 12_000,
+        "graph TD\n" + "".join(f"subgraph s{i}\ns{i + 1}\nend\n" for i in range(1_800)),
+        "graph TD\n" + "".join(f"subgraph s{i}\n" for i in range(1_500)) + "".join(f"s{i}\n" for i in range(1_500)) + "end\n" * 1_500,
+        "graph TD\nsubgraph p\n" + "".join(f"subgraph c{i}\nend\n" for i in range(900)) + "end\n" + "".join(f"subgraph q{i}\nc{i}\nend\n" for i in range(900)),
+    ]
+    out += [(f"subgraph nesting {i}", s) for i, s in enumerate(sub)]
+    # GanttSceneTest.worstCaseInputsChargeTheirUnits: its excluded dates are the 4,000 days from 2014-01-01.
+    import datetime
+    day = datetime.date(2014, 1, 1)
+    dates = []
+    for _ in range(4_000):
+        dates.append(day.isoformat())
+        day += datetime.timedelta(days=1)
+    gantt = [
+        "gantt\n    dateFormat YYYY-MM-DD\n    excludes not a date\n    section A\n    Long task :a1, 2014-01-06, 8000005d\n    Next :after a1, 5d\n",
+        "gantt\n    dateFormat DD.MM.YYYY HH:mm\n    excludes weekends, not a date\n    section A\n    Long task :a1, 06.01.2014 10:30, 8000005d\n    Next :after a1, 5d\n",
+        "gantt\n    dateFormat YYYY-MM-DD\n    excludes weekends\n    section A\n" + "".join(f"    T{i} :2014-01-06, 14000d\n" for i in range(21)),
+        "gantt\n    dateFormat YYYY-MM-DD\n    excludes " + ",".join(dates) + "\n    section A\n    Long task :a1, 2014-01-06, 30000d\n    Next :after a1, 5d\n",
+        "gantt\n    dateFormat YYYY-MM-DD\n" + "".join(f"section S{i}\nT{i} :t{i}, 2014-01-01, 1d\n" for i in range(1_100)),
+        "---\nconfig:\n  gantt:\n    displayMode: compact\n---\ngantt\n    dateFormat YYYY-MM-DD\n"
+        + "".join(f"section S{i % 40}\nT{i} :t{i}, 2014-01-01, {i % 7 + 1}d\n" for i in range(1_100)),
+    ]
+    out += [(f"gantt scene {i}", s) for i, s in enumerate(gantt)]
+    # SequenceInputTest.oneStatementWithManyKeys.
+    out.append(("sequence properties of one long string", 'sequenceDiagram\nproperties A: "' + "x" * 49_000 + '"\n'))
+    out.append(("sequence properties of a wide list", "sequenceDiagram\nproperties A: [" + "1," * 24_900 + "1]\n"))
+    return out
+
+
+def work_entries():
+    """Work that is not a render, each a coverage entry of the gate's own, as (group, name, text):
+    the texts of AdversarialInputTest.theLexerStaysNearLinearOnTextPastTheLimit, the sources of
+    validateFindsThousandsOfDiagnosticsAndWritesThem and the message of MermaidMarkdownTest.aHostileMessageIsOneText
+    (and their Swift twins)."""
+    lexer = [
+        ("emphasis that never closes", "**a " * 12_000),
+        ("single emphasis", "*a " * 16_000),
+        ("underscores", "_a " * 16_000),
+        ("nested emphasis", "*" * 20_000 + "a" + "*" * 20_000),
+        ("HTML comments never closed", "<!--" * 12_000),
+        ("processing instructions", "<?" * 20_000),
+        ("strikethrough never closed", "~~a~ " * 9_000),
+        ("links never closed", "[a](" * 12_000),
+        ("images never closed", "![a](" * 9_600),
+        ("a link title of escaped quotes", '[a](x "' + '\\"' * 20_000),
+        ("code spans in link labels", "[`a" * 15_000),
+        ("escapes", "\\!" * 20_000),
+        ("URL trailing punctuation", "www.a" + ")" * 40_000),
+        ("an address domain", "a@" + "a.-" * 15_000),
+        ("autolink addresses", "<a@" * 15_000),
+        ("address characters", "~" * 45_000 + "a"),
+    ]
+    validate = [
+        ("many unquoted labels", "flowchart TD\n" + "A[foo (bar)] --> B\n" * 2_600),
+        ("one long line of icons", "flowchart TD\n" + "".join(f"n{i}@{{ icon: 'x' }};" for i in range(2_000))),
+        ("many smart quotes", "flowchart TD\n" + "A[“x (y)”] --> B\n" * 2_700),
+        ("many sequence messages with pipe labels", "sequenceDiagram\n" + "A->>|x| B\n" * 4_900),
+        ("many sequence messages cut by a semicolon", "sequenceDiagram\n" + "A->>B: x; y\n" * 4_000),
+        ("many code fences drawn as a node", "flowchart TD\n" + "```\n" * 12_000),
+        ("many code fences the parse rejects", "sequenceDiagram\n" + "```\n" * 12_000),
+    ]
+    markdown = [
+        ("deeply nested Markdown containers", "- " * 25_000 + "x\n" + "\n" * 25_000 + "> " * 25_000 + "```mermaid\n"),
+    ]
+    return [("lexer", n, t) for n, t in lexer] + [("validate", n, t) for n, t in validate] + [("markdown", n, t) for n, t in markdown]
+
+
+def audit():
+    """The render-limits audit's inputs (tools/perf/budget/uncharged/gen.py's parts), fixed on 2026-12-01."""
+    import importlib.util
+    sys.dont_write_bytecode = True  # no __pycache__ beside the parts
+    parts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uncharged", "parts")
     out = []
-    for name, source in adversarial() + validate_cases() + at_the_limits():
+    for fn in sorted(os.listdir(parts)):
+        if not fn.endswith(".py"):
+            continue
+        spec = importlib.util.spec_from_file_location("uncharged_" + fn[:-3], os.path.join(parts, fn))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        out += module.sources()
+    return out
+
+
+def hostile(tests=False):
+    out = []
+    for name, source in adversarial() + validate_cases() + at_the_limits() + (worst_case_tests() if tests else []):
         # Over the source limit a source is rejected at once, so it would be no test of the work bound:
         # cut it to the limit (all of these are BMP text, so a code point is a UTF-16 unit).
         out.append((name, source[:LIMIT]))
@@ -217,6 +452,7 @@ def main():
     ap.add_argument("--no-corpus", action="store_true")
     ap.add_argument("--no-hostile", action="store_true")
     ap.add_argument("--every", type=int, default=1)
+    ap.add_argument("--gate", action="store_true", help="the performance gate's bundle (above)")
     args = ap.parse_args()
     rows = []
     if not args.no_corpus:
@@ -235,14 +471,19 @@ def main():
                         rows.append(("corpus/" + d, f, fh.read()))
                 k += 1
     if not args.no_hostile:
-        for name, source in hostile():
+        for name, source in hostile(args.gate):
             rows.append(("hostile", name, source))
+    if args.gate:
+        for name, source in audit():
+            rows.append(("audit", name, source))
+        rows += work_entries()
     for extra in args.extra:
         tag = os.path.basename(os.path.normpath(extra))
         for f in sorted(os.listdir(extra)):
             if f.endswith(".mmd"):
                 with open(os.path.join(extra, f), encoding="utf-8") as fh:
                     rows.append(("extra/" + tag, f[:-4], fh.read()))
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8", newline="\n") as out:
         for group, name, source in rows:
             out.write(f"{group}\t{escape(name)}\t{escape(source)}\n")

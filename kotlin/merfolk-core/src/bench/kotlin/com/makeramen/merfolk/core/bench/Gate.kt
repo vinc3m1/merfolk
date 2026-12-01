@@ -1,6 +1,5 @@
 package com.makeramen.merfolk.core.bench
 
-import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.TestTextMeasurer
@@ -8,24 +7,32 @@ import com.makeramen.merfolk.core.Viewport
 import com.makeramen.merfolk.core.WidthClass
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 // The performance gate (docs/testing.md, "Performance, size, coverage and mutation gates"): the Kotlin
 // twin of swift/Bench/Gate.swift. Port changes line by line.
 //
-// Two checks against baselines committed in tools/perf/:
+// Three checks against what is committed in tools/perf/:
 //
-//  - work units (work-units.tsv, shared with Swift): the units a Control is charged for parse, the
-//    as-authored scene and the adaptive scene at 390 points, per input. Deterministic and the same in
-//    both languages, so the check is exact and noise-free: any difference fails (like the API dumps),
-//    and growth past WORK_FAMILY_MARGIN for a family or WORK_CASE_MARGIN for one input is called out
-//    as a regression.
+//  - work units (work-units.tsv, shared with Swift): per input, the units a Control is charged for the
+//    lenient parse, the as-authored scene and the adaptive scene at 390 points, and beside them the
+//    checks each stage made, its measure requests and the UTF-16 units of text it measured.
+//    Deterministic and the same in both languages, so the check is exact and noise-free: any
+//    difference fails (like the API dumps), and growth past WORK_FAMILY_MARGIN for a family or
+//    WORK_CASE_MARGIN for one input is called out as a regression.
+//  - budget coverage (Coverage.kt): every stage's time per unit within a factor of the corpus's, and
+//    no long stretch without a check, in calibrated thread CPU time; known exceptions in
+//    coverage-exceptions.tsv.
 //  - wall time (time-kotlin.tsv): the fastest of a few rounds per input, summed per family, divided by
 //    a fixed calibration workload timed in the same process so a faster or slower machine moves both.
 //    CI machines are noisy, so it only fails on a large regression (TIME_FAMILY_MARGIN).
 //
-// The inputs are every source.mmd of the Mermaid oracle corpora (conformance/fixtures/mermaid-*) plus
-// generated scale inputs (Scale below), so a change that is fine on small diagrams but grows faster
-// than linearly shows too, and the regressions of work the budget once did not see (Regressions).
+// The inputs are the bundle tools/perf/budget/inputs.py writes with --gate (the gate runs it, or reads
+// MERFOLK_PERF_BUNDLE): every conformance fixture, the hostile set (the worst-case tests' inputs among
+// them) and the render-limits audit's inputs, with the coverage entries of work that is not a render;
+// plus generated scale inputs (Scale below), so a change that is fine on small diagrams but grows
+// faster than linearly shows too, and the regressions of work the budget once did not see
+// (Regressions). Wall time is timed on the Mermaid oracle corpora, scale and regressions only.
 //
 //   ./gradlew :merfolk-core:perfGate                   check
 //   ./gradlew :merfolk-core:perfGate -Pperf.update     rewrite work-units.tsv and time-kotlin.tsv
@@ -49,7 +56,19 @@ internal object Gate {
     private val measurer = TestTextMeasurer()
     private val phone = Viewport(WidthClass.of(390.0))
 
-    class Case(val family: String, val name: String, val source: String) {
+    /**
+     * One input: its [family] (a conformance fixture's folder without `mermaid-`, or `hostile`, `audit`,
+     * `scale`, `regression`, or the kind of work that is not a render), whether it is a conformance
+     * fixture ([corpus]) and whether the wall-time check times it ([timed]).
+     */
+    class Case(
+        val family: String,
+        val name: String,
+        val source: String,
+        val kind: Coverage.Kind = Coverage.Kind.RENDER,
+        val corpus: Boolean = false,
+        val timed: Boolean = true,
+    ) {
         val key get() = "$family/$name"
     }
 
@@ -57,29 +76,34 @@ internal object Gate {
     private var sink = 0L
 
     fun run(fixturesDir: File, baselineDir: File, update: Boolean, rounds: Int, warmups: Int): Int {
-        val cases = cases(fixturesDir)
-        val units = cases.map(::units)
-        val (times, calibration) = time(cases, rounds, warmups)
+        val cases = cases(bundle(fixturesDir))
+        val timedCases = cases.filter { it.timed }
+        val (times, calibration) = time(timedCases, rounds, warmups)
+        val calibrations = ArrayList<Long>()
+        val stages = Coverage.measure(cases, !update, calibrations)
+        val rows = workRows(cases, stages)
         val workFile = baselineDir.resolve("work-units.tsv")
         val timeFile = baselineDir.resolve("time-${LANGUAGE}.tsv")
-        val timeNow = familyTimes(cases, times)
+        val timeNow = familyTimes(timedCases, times)
         if (update) {
             baselineDir.mkdirs()
-            workFile.writeText(workText(cases, units), Charsets.UTF_8)
+            workFile.writeText(workText(rows), Charsets.UTF_8)
             timeFile.writeText(timeText(timeNow, calibration), Charsets.UTF_8)
-            println("perf gate ($LANGUAGE): wrote ${workFile.path} (${cases.size} inputs) and ${timeFile.path}")
+            println("perf gate ($LANGUAGE): wrote ${workFile.path} (${rows.size} inputs) and ${timeFile.path}")
             return 0
         }
         // MERFOLK_PERF_OUT=<dir>: also write what this run measured there (CI uploads it), so a
         // baseline can be taken from a CI machine.
-        System.getenv("MERFOLK_PERF_OUT")?.let { out ->
-            File(out).mkdirs()
-            File(out, "work-units.tsv").writeText(workText(cases, units), Charsets.UTF_8)
+        val out = System.getenv("MERFOLK_PERF_OUT")?.let(::File)
+        if (out != null) {
+            out.mkdirs()
+            File(out, "work-units.tsv").writeText(workText(rows), Charsets.UTF_8)
             File(out, "time-$LANGUAGE.tsv").writeText(timeText(timeNow, calibration), Charsets.UTF_8)
         }
         val failures = ArrayList<String>()
         val notes = ArrayList<String>()
-        checkWork(cases, units, readWork(workFile), failures, notes)
+        checkWork(rows, readWork(workFile), failures, notes)
+        Coverage.check(cases, stages, calibrations, Coverage.readExceptions(baselineDir.resolve("coverage-exceptions.tsv")), failures, notes, out)
         checkTime(timeNow, calibration, readTime(timeFile), failures, notes)
         notes.forEach { println(it) }
         if (failures.isEmpty()) {
@@ -88,35 +112,56 @@ internal object Gate {
         }
         System.err.println("perf gate ($LANGUAGE): ${failures.size} failure(s):")
         failures.forEach { System.err.println("  $it") }
-        System.err.println("If the change is intended, run ./gradlew :merfolk-core:perfGate -Pperf.update and commit tools/perf/ (docs/testing.md).")
+        System.err.println(
+            "A change to the work that is intended: ./gradlew :merfolk-core:perfGate -Pperf.update and commit tools/perf/. " +
+                "A coverage failure is work the budget does not see: charge it (docs/testing.md, \"Performance gate\").",
+        )
         return 1
     }
 
     private const val LANGUAGE = "kotlin"
 
-    fun cases(fixturesDir: File): List<Case> {
+    /**
+     * The gate's bundle: MERFOLK_PERF_BUNDLE if set, else what `tools/perf/budget/inputs.py --gate`
+     * writes (python3, from the repository of [fixturesDir]).
+     */
+    private fun bundle(fixturesDir: File): File {
+        System.getenv("MERFOLK_PERF_BUNDLE")?.let { return File(it) }
+        val root = fixturesDir.absoluteFile.parentFile.parentFile
+        val file = File.createTempFile("merfolk-perf-inputs", ".tsv")
+        file.deleteOnExit()
+        val process = ProcessBuilder("python3", "-I", File(root, "tools/perf/budget/inputs.py").path, file.path, "--gate")
+            .inheritIO().start()
+        if (!process.waitFor(10, TimeUnit.MINUTES) || process.exitValue() != 0) error("tools/perf/budget/inputs.py --gate failed")
+        return file
+    }
+
+    fun cases(bundle: File): List<Case> {
         val result = ArrayList<Case>()
-        val families = fixturesDir.listFiles { f -> f.isDirectory && f.name.startsWith("mermaid-") }.orEmpty().sortedBy { it.name }
-        for (family in families) {
-            for (fixture in family.listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
-                val source = fixture.resolve("source.mmd")
-                if (source.isFile) result.add(Case(family.name.removePrefix("mermaid-"), fixture.name, source.readText(Charsets.UTF_8)))
-            }
+        bundle.forEachLine(Charsets.UTF_8) { line ->
+            if (line.isEmpty()) return@forEachLine
+            val cols = line.split('\t')
+            val group = cols[0]
+            val name = Budget.unescape(cols[1])
+            val source = Budget.unescape(cols[2])
+            result.add(
+                when {
+                    group.startsWith("corpus/") -> {
+                        val dir = group.removePrefix("corpus/")
+                        Case(dir.removePrefix("mermaid-"), name, source, corpus = true, timed = dir.startsWith("mermaid-"))
+                    }
+                    group == "lexer" -> Case(group, name, source, Coverage.Kind.LEXER, timed = false)
+                    group == "validate" -> Case(group, name, source, Coverage.Kind.VALIDATE, timed = false)
+                    group == "markdown" -> Case(group, name, source, Coverage.Kind.MARKDOWN, timed = false)
+                    else -> Case(group, name, source, timed = false)
+                },
+            )
         }
         for ((name, source) in Scale.cases()) result.add(Case("scale", name, source))
         for ((name, source) in Regressions.cases()) result.add(Case("regression", name, source))
+        val keys = HashSet<String>()
+        for (c in result) check(keys.add(c.key)) { "two gate inputs are named ${c.key}" }
         return result
-    }
-
-    /** Units charged for parse, the as-authored scene and the adaptive scene, each with its own Control. */
-    fun units(c: Case): LongArray {
-        val parseControl = Control()
-        val model = merfolk.parse(c.source, control = parseControl).model ?: return longArrayOf(parseControl.workUsed, 0, 0)
-        val sceneControl = Control()
-        merfolk.scene(model, measurer, control = sceneControl)
-        val adaptiveControl = Control()
-        merfolk.scene(model, measurer, control = adaptiveControl, viewport = phone, policy = LayoutPolicy.ADAPTIVE)
-        return longArrayOf(parseControl.workUsed, sceneControl.workUsed, adaptiveControl.workUsed)
     }
 
     /**
@@ -173,36 +218,52 @@ internal object Gate {
 
     // --- work units -----------------------------------------------------------------------------
 
-    private const val WORK_HEADER = "input\tparse\tscene\tadaptive"
+    private const val WORK_HEADER = "input\tparse\tscene\tadaptive\tchecks\trequests\tmeasured"
 
-    private fun workText(cases: List<Case>, units: List<LongArray>): String {
-        val sb = StringBuilder()
-        sb.append("# Work units per input (tools/perf, docs/testing.md). Shared by Kotlin and Swift; rewritten by the perf gate's update.\n")
-        sb.append(WORK_HEADER).append('\n')
+    /** One render input's line: units per stage, then its checks, measure requests and measured UTF-16 units, each as parse/scene/adaptive. */
+    class Row(val key: String, val family: String, val units: LongArray, val rest: String) {
+        val text get() = "${units[0]}\t${units[1]}\t${units[2]}\t$rest"
+    }
+
+    private fun workRows(cases: List<Case>, stages: List<Array<Coverage.Stage>>): List<Row> {
+        val rows = ArrayList<Row>()
         for ((i, c) in cases.withIndex()) {
-            sb.append(c.key).append('\t').append(units[i][0]).append('\t').append(units[i][1]).append('\t').append(units[i][2]).append('\n')
+            if (c.kind != Coverage.Kind.RENDER) continue
+            val s = stages[i]
+            fun triple(f: (Coverage.Stage) -> Long) = "${f(s[0])}/${f(s[1])}/${f(s[2])}"
+            rows.add(Row(c.key, c.family, LongArray(3) { s[it].units }, "${triple { it.checks }}\t${triple { it.requests }}\t${triple { it.measured }}"))
         }
+        return rows
+    }
+
+    private fun workText(rows: List<Row>): String {
+        val sb = StringBuilder()
+        sb.append("# Work units per input (tools/perf, docs/testing.md): parse, scene and adaptive scene, then each stage's checks, measure requests and\n")
+        sb.append("# measured UTF-16 units (parse/scene/adaptive). Shared by Kotlin and Swift; rewritten by the perf gate's update.\n")
+        sb.append(WORK_HEADER).append('\n')
+        for (r in rows) sb.append(r.key).append('\t').append(r.text).append('\n')
         return sb.toString()
     }
 
-    private fun readWork(file: File): Map<String, LongArray> {
+    private fun readWork(file: File): Map<String, Row> {
         if (!file.isFile) return emptyMap()
-        val result = LinkedHashMap<String, LongArray>()
+        val result = LinkedHashMap<String, Row>()
         for (line in file.readLines(Charsets.UTF_8)) {
-            if (line.isEmpty() || line.startsWith("#") || line == WORK_HEADER) continue
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("input\t")) continue
             val cols = line.split('\t')
-            result[cols[0]] = longArrayOf(cols[1].toLong(), cols[2].toLong(), cols[3].toLong())
+            if (cols.size < 4) continue
+            result[cols[0]] = Row(cols[0], "", longArrayOf(cols[1].toLong(), cols[2].toLong(), cols[3].toLong()), cols.drop(4).joinToString("\t"))
         }
         return result
     }
 
     /**
-     * Units are exact, so any difference fails, like the API dumps: a change that is meant is committed
-     * with the rewritten baseline, and the diff shows which inputs moved. Kotlin and Swift share the file,
-     * so a change in one language only fails the other's gate. Growth past the margins is called out as
-     * a regression.
+     * Units, checks, requests and measured text are exact, so any difference fails, like the API dumps:
+     * a change that is meant is committed with the rewritten baseline, and the diff shows which inputs
+     * moved. Kotlin and Swift share the file, so a change in one language only fails the other's gate.
+     * Growth of the units past the margins is called out as a regression.
      */
-    private fun checkWork(cases: List<Case>, units: List<LongArray>, baseline: Map<String, LongArray>, failures: MutableList<String>, notes: MutableList<String>) {
+    private fun checkWork(rows: List<Row>, baseline: Map<String, Row>, failures: MutableList<String>, notes: MutableList<String>) {
         if (baseline.isEmpty()) {
             failures.add("work-units.tsv is missing or empty")
             return
@@ -211,21 +272,21 @@ internal object Gate {
         val familyBase = sortedMapOf<String, Long>()
         val changes = ArrayList<String>()
         val seen = HashSet<String>()
-        for ((i, c) in cases.withIndex()) {
-            val u = units[i]
-            seen.add(c.key)
-            familyNow[c.family] = (familyNow[c.family] ?: 0L) + u.sum()
-            val b = baseline[c.key]
+        for (r in rows) {
+            val u = r.units
+            seen.add(r.key)
+            familyNow[r.family] = (familyNow[r.family] ?: 0L) + u.sum()
+            val b = baseline[r.key]
             if (b == null) {
-                changes.add("new input ${c.key} (${u.joinToString("/")})")
+                changes.add("new input ${r.key} (${r.text.replace('\t', ' ')})")
                 continue
             }
-            familyBase[c.family] = (familyBase[c.family] ?: 0L) + b.sum()
-            if (!u.contentEquals(b)) {
-                changes.add("${c.key} ${b.joinToString("/")} -> ${u.joinToString("/")} (parse/scene/adaptive)")
-                val grew = u.sum() - b.sum()
-                if (grew > WORK_CASE_FLOOR && u.sum() > b.sum() * (1 + WORK_CASE_MARGIN)) {
-                    failures.add("work: regression: ${c.key} grew from ${b.sum()} to ${u.sum()} units (more than ${pct(WORK_CASE_MARGIN)})")
+            familyBase[r.family] = (familyBase[r.family] ?: 0L) + b.units.sum()
+            if (r.text != b.text) {
+                changes.add("${r.key} ${b.text.replace('\t', ' ')} -> ${r.text.replace('\t', ' ')} (units parse scene adaptive, checks, requests, measured)")
+                val grew = u.sum() - b.units.sum()
+                if (grew > WORK_CASE_FLOOR && u.sum() > b.units.sum() * (1 + WORK_CASE_MARGIN)) {
+                    failures.add("work: regression: ${r.key} grew from ${b.units.sum()} to ${u.sum()} units (more than ${pct(WORK_CASE_MARGIN)})")
                 }
             }
         }

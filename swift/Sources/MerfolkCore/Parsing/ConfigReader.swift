@@ -1463,6 +1463,9 @@ final class ConfigReader {
     private var themeStarts: [Int] = []
     private var themeEnds: [Int] = []
 
+    /// Each theme variable's place in `themeNames`, so a list of thousands of items is read in linear time.
+    private var themeIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+
     init(_ source: [UInt16], _ src: MermaidSource, _ section: ConfigSection) {
         self.source = source
         self.src = src
@@ -1823,12 +1826,13 @@ final class ConfigReader {
     }
 
     private func addTheme(_ name: [UInt16], _ v: ConfigValue, _ value: [UInt16]) {
-        for i in 0..<themeNames.count where themeNames[i] == name {
+        if let i = themeIndex[name], i < themeValues.count, i < themeStarts.count, i < themeEnds.count {
             themeValues[i] = value
             themeStarts[i] = v.start
             themeEnds[i] = v.end
             return
         }
+        themeIndex[name] = themeNames.count
         themeNames.append(name)
         themeValues.append(value)
         themeStarts.append(v.start)
@@ -1844,7 +1848,11 @@ final class ConfigReader {
         for i in 0..<themeNames.count where i < themeValues.count {
             let n = themeNames[i]
             let gone = name.isEmpty || n == name || MermaidSource.startsWith(n, name + [ch(".")], 0) || MermaidSource.startsWith(n, name + [ch("[")], 0)
-            if gone { continue }
+            if gone {
+                themeIndex[n] = nil
+                continue
+            }
+            themeIndex[n] = names.count
             names.append(n)
             values.append(themeValues[i])
             starts.append(themeStarts.checkedValue(i))

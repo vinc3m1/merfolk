@@ -28,19 +28,34 @@ struct ThemeName: Hashable, Sendable {
     }
 }
 
-/// A theme's colour variables by name, in the order they were first set (JavaScript key order).
+/// A theme's colour variables by name, in the order they were first set (JavaScript key order). When
+/// `recording`, every name read, set or removed is added to `accessed`.
 final class ThemeVariables {
     private var order: [String] = []
     private var listed: Set<ThemeName> = []
     private var values: [ThemeName: ThemeColor] = [:]
+    private let recording: Bool
+    private(set) var accessed: Set<ThemeName> = []
+
+    init(recording: Bool = false) {
+        self.recording = recording
+    }
+
+    private func access(_ name: String) {
+        if recording { accessed.insert(ThemeName(name)) }
+    }
 
     /// The override khroma failed on first (the `origin` of the first `ThemeColor.failed` value set),
     /// or -1. Mermaid throws there.
     private(set) var khromaFailure = -1
 
     subscript(name: String) -> ThemeColor? {
-        get { values[ThemeName(name)] }
+        get {
+            access(name)
+            return values[ThemeName(name)]
+        }
         set {
+            access(name)
             let key = ThemeName(name)
             guard let value = newValue else {
                 values[key] = nil
@@ -55,6 +70,7 @@ final class ThemeVariables {
     }
 
     func remove(_ name: String) {
+        access(name)
         values[ThemeName(name)] = nil
     }
 
@@ -74,12 +90,16 @@ final class ThemeVariables {
 
     /// The value of `name` where JavaScript reads it as true: nil when there is none or it is empty.
     func truthy(_ name: String) -> ThemeColor? {
+        access(name)
         guard let value = values[ThemeName(name)] else { return nil }
         return value.kind == ThemeColor.empty ? nil : value
     }
 
     /// A variable every theme sets before it is read.
-    func need(_ name: String) -> ThemeColor { values[ThemeName(name)] ?? Self.missing }
+    func need(_ name: String) -> ThemeColor {
+        access(name)
+        return values[ThemeName(name)] ?? Self.missing
+    }
 
     /// Names with a value, in order.
     func names() -> [String] { order.filter { values[ThemeName($0)] != nil } }
@@ -107,6 +127,16 @@ enum ThemeDerivation {
         for (name, color) in overrides { v[name] = color }
         return v
     }
+
+    /// Every name the light derivation reads, sets or removes with no overrides: derived once. An
+    /// override of any other name is never read, so the derivation runs as without it, and khroma
+    /// never fails on it (`ThemeResolver.rejectedByMermaid` needs no probe for it).
+    static let lightNames: Set<ThemeName> = {
+        let v = ThemeVariables(recording: true)
+        lightConstructor(v)
+        lightUpdateColors(v)
+        return v.accessed
+    }()
 
     private static let borderColors = [
         "#E879F9", "#2DD4BF", "#FB923C", "#22D3EE", "#4ADE80", "#A78BFA",

@@ -210,14 +210,16 @@ public object ThemeResolver {
     /**
      * The indices of the [source] overrides whose value makes Mermaid 12.2.0's parse throw: its theme
      * derivation (`redux-color`, which `mermaid.parse` runs) computes with the variable, and khroma cannot
-     * read the value (not a colour, or a CSS name khroma lacks). One probe derivation per such value;
-     * values khroma reads never throw. Values only the render reads (`edgeLabelBackground`) do not count.
+     * read the value (not a colour, or a CSS name khroma lacks). One probe derivation per such value
+     * of a name the derivation reads ([ThemeDerivation.LIGHT_NAMES]: no other name is ever read, so it
+     * cannot throw); values khroma reads never throw. Values only the render reads
+     * (`edgeLabelBackground`) do not count.
      */
     public fun rejectedByMermaid(source: List<ThemeOverride>): List<Int> {
         val out = ArrayList<Int>()
         for (i in source.indices) {
             val o = source[i]
-            if (o.name in NON_COLOR_NAMES) continue
+            if (o.name in NON_COLOR_NAMES || o.name !in ThemeDerivation.LIGHT_NAMES) continue
             val color = if (o.value.isEmpty()) ThemeColor.empty() else ThemeColor.parseOverride(o.value)
             // A value khroma cannot read at all stands in as a CSS colour it cannot read either.
             val probe = color ?: ThemeColor.cssOnlyColor(0, 0, 0)

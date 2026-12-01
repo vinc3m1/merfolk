@@ -134,6 +134,12 @@ struct AdversarialInputTests {
         ),
         // A message names its participants: a scan of all of them for each.
         Case("participants named by thousands of messages", participantLookups(), 2_500, 200_000),
+        // Each item of a themeVariables list is its own variable: a whole theme derivation for each.
+        Case(
+            "thousands of theme variables in one list",
+            "%%{init: {\"themeVariables\": {\"pie1\": [" + [String](repeating: "\"!\"", count: 12_000).joined(separator: ",") + "]}}}%%\npie\n\"a\" : 1\n",
+            4_000, 50_000
+        ),
     ]
 
     /// Both parses and both scenes of `source`, or what went wrong, with the units the lenient parse and

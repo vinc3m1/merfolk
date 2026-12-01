@@ -1405,6 +1405,9 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
     private val themeStarts = ArrayList<Int>()
     private val themeEnds = ArrayList<Int>()
 
+    /** Each theme variable's place in [themeNames], so a list of thousands of items is read in linear time. */
+    private val themeIndex = HashMap<String, Int>() // lookup only, never iterated
+
     /** Reads everything. Returns false when the frontmatter is not YAML Mermaid reads (an `MF1008` or `MF2004` problem). */
     fun read(): Boolean {
         val fm = src.frontmatter
@@ -1722,14 +1725,14 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
     }
 
     private fun addTheme(name: String, v: ConfigValue, value: String) {
-        for (i in themeNames.indices) {
-            if (themeNames[i] == name) {
-                themeValues[i] = value
-                themeStarts[i] = v.start
-                themeEnds[i] = v.end
-                return
-            }
+        val i = themeIndex[name]
+        if (i != null) {
+            themeValues[i] = value
+            themeStarts[i] = v.start
+            themeEnds[i] = v.end
+            return
         }
+        themeIndex[name] = themeNames.size
         themeNames.add(name)
         themeValues.add(value)
         themeStarts.add(v.start)
@@ -1742,11 +1745,15 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
         for (i in themeNames.indices) {
             val n = themeNames[i]
             val gone = name.isEmpty() || n == name || n.startsWith("$name.") || n.startsWith("$name[")
-            if (gone) continue
+            if (gone) {
+                themeIndex.remove(n)
+                continue
+            }
             themeNames[w] = n
             themeValues[w] = themeValues[i]
             themeStarts[w] = themeStarts[i]
             themeEnds[w] = themeEnds[i]
+            themeIndex[n] = w
             w++
         }
         while (themeNames.size > w) {

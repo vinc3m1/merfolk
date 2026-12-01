@@ -108,6 +108,8 @@ class AdversarialInputTest {
         Case("a journey legend cut a character at a time", legendHead + "a".repeat(50) + "\u0301".repeat(50_000 - legendHead.length - 60) + "\n", 150, 50_000),
         // A message names its participants: a scan of all of them for each.
         Case("participants named by thousands of messages", participantLookups(), 150, 200_000),
+        // Each item of a themeVariables list is its own variable: a whole theme derivation for each.
+        Case("thousands of theme variables in one list", "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n", 200, 50_000),
     )
 
     /**

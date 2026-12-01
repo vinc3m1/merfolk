@@ -17,8 +17,11 @@ import com.makeramen.merfolk.core.ThemeColor.Companion.mkBorder
 // to `name[i]` and the `xyChart` object to `xyChart.key`. Neither theme sets `darkMode`, so both
 // derive as Mermaid's light branch does (dark-mode `git` colours are darkened, as in Mermaid).
 
-/** A theme's colour variables by name, in the order they were first set (JavaScript key order). */
-internal class ThemeVariables {
+/**
+ * A theme's colour variables by name, in the order they were first set (JavaScript key order). With
+ * [accessed], every name read, set or removed is added to it.
+ */
+internal class ThemeVariables(private val accessed: HashSet<String>? = null) {
     private val order = ArrayList<String>()
     private val listed = HashSet<String>()
     private val values = HashMap<String, ThemeColor>()
@@ -30,9 +33,13 @@ internal class ThemeVariables {
     var khromaFailure: Int = -1
         private set
 
-    operator fun get(name: String): ThemeColor? = values[name]
+    operator fun get(name: String): ThemeColor? {
+        accessed?.add(name)
+        return values[name]
+    }
 
     operator fun set(name: String, value: ThemeColor) {
+        accessed?.add(name)
         if (value.kind == ThemeColor.FAILED && khromaFailure < 0) khromaFailure = value.origin
         if (values.put(name, value) == null && !listed.contains(name)) {
             listed.add(name)
@@ -41,6 +48,7 @@ internal class ThemeVariables {
     }
 
     fun remove(name: String) {
+        accessed?.add(name)
         values.remove(name)
     }
 
@@ -60,12 +68,16 @@ internal class ThemeVariables {
 
     /** The value of [name] where JavaScript reads it as true: null when there is none or it is empty. */
     fun truthy(name: String): ThemeColor? {
+        accessed?.add(name)
         val value = values[name] ?: return null
         return if (value.kind == ThemeColor.EMPTY) null else value
     }
 
     /** A variable every theme sets before it is read. */
-    fun need(name: String): ThemeColor = values[name] ?: MISSING
+    fun need(name: String): ThemeColor {
+        accessed?.add(name)
+        return values[name] ?: MISSING
+    }
 
     /** Names with a value, in order. */
     fun names(): List<String> = order.filter { values[it] != null }
@@ -96,6 +108,19 @@ internal object ThemeDerivation {
         if (dark) darkUpdateColors(v) else lightUpdateColors(v)
         for ((name, color) in overrides) v[name] = color
         return v
+    }
+
+    /**
+     * Every name the light derivation reads, sets or removes with no overrides: derived once. An
+     * override of any other name is never read, so the derivation runs as without it, and khroma
+     * never fails on it ([ThemeResolver.rejectedByMermaid] needs no probe for it).
+     */
+    val LIGHT_NAMES: Set<String> by lazy {
+        val accessed = HashSet<String>() // lookup only, never iterated
+        val v = ThemeVariables(accessed)
+        lightConstructor(v)
+        lightUpdateColors(v)
+        accessed
     }
 
     private val BORDER_COLORS = listOf(

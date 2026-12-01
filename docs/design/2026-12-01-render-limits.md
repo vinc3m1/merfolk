@@ -1,0 +1,324 @@
+# Render limits: bound the work, not the clock
+
+- **Date**: 2026-12-01T01:24-08:00
+- **Status**: Proposed. Nothing in the library changes with this document: the views' 2-second deadline and the 50,000,000-unit work budget stay as they are until the owner decides.
+- **Builds on**: [the views' render loop](2026-11-27-view-render-loop.md) (section "Deadline and work budget"), [validation](2026-11-29-validation.md) (`validate` uses the budget where the views use the deadline), [the native architecture](2026-11-16-native-architecture.md) (section 10, limits and safety), [the 2026-11-27 design review](../research/2026-11-27-fable-design-review.md) (findings 1 and 2, why the deadline and the budget were added)
+- **Evidence**: the measurements below, made with the probe in `tools/perf/budget/` (committed with this document); an audit of the Kotlin core for loops the budget does not see (its 40 inputs are `tools/perf/budget/uncharged/`); public CPU benchmarks and how other systems bound work (cited inline)
+- **Prompted by**: commit 573862c10, where a small flowchart that renders in about 160 ms cold took 3.1 seconds on a loaded test runner and failed with `MF3012`
+
+## In brief
+
+A render is bounded twice today: by a work budget counted in units (deterministic, the same in Kotlin and Swift) and by a 2-second deadline counted in wall-clock time (the device's speed and load). Measured on every conformance fixture and on every hostile input we know:
+
+- **The units are the same everywhere.** Kotlin on the JVM and on Android's runtime, Swift on macOS and in the iOS Simulator charge the same units, make the same checks and measure the same text, on every stage of every input (18,740 stages of 6,258 inputs), and on the 31 audit inputs both languages finished. A verdict made from units is the same on a server and on a phone.
+- **The clock is not.** On a loaded machine a stage's wall time was a median 8 and up to 70 times its CPU time; interpreted code on Android's runtime took a median 70 (25 to 470) times as long as compiled code; a low-end Android phone is 20 to 30 times slower than the machine these numbers come from (public benchmarks). The largest real diagram renders in 4 ms here; on a low-end phone running merfolk's code before it is compiled it could take 2 to 3.5 seconds (an estimate), so today's deadline can fail it.
+- **The units do not yet track time.** One unit costs from 0.1 nanoseconds (Pele's crossing counts) to milliseconds (a whole parse charged as one statement), and the audit found inputs within every documented limit that take 2 to 14 seconds of CPU time on the JVM here (up to 55 s in Swift, and seven over 150 s) while charging 4 to 164 units, almost none of them at a check (22 of its 40 inputs take over a second; one takes 18 s for 819,412 units, measuring 822 million characters for them; two run out of a 2 GB heap): neither the budget nor the deadline can stop them. A valid 480-edge flowchart hits the budget in 9 ms and fails, on every device.
+
+**Recommendation**: make the work budget the only limit that decides whether a diagram fails, and make it trustworthy first: charge every loop in proportion to its time (and measured text by its length), check often, let optional layout work (crossing minimisation) stop early instead of failing, and size the budget from the slowest device merfolk supports. The wall clock becomes two things that never decide a verdict: a second after a render is asked for, the placeholder says the diagram is still drawing, and after 30 seconds of the render thread's CPU time a backstop stops work the budget missed, with its own diagnostic, never cached, tried again later, and reported as a bug. Tests then check units, which are exact, and a coverage gate checks that time per unit stays within a factor across the corpus, so new uncharged work fails CI instead of failing a phone.
+
+## The problem
+
+The deadline counts the wall-clock time a render's own work takes (the parse, then measure, layout and scene, each on its thread or lane; waiting for a lane does not count). Wall-clock time depends on everything about the device: its CPU, its thermal state, whether the code is compiled yet, and what else runs. On the test runner of commit 573862c10, `check` ran beside lint, Dokka and other Robolectric tests on 4 virtual CPUs, and a flowchart whose render takes 3 ms warm took 3.1 s; the row showed `MF3012` until it was attached again. The fix gave that test a 60-second deadline, as `HeadlessRenderTest` already had. A phone can be in the same state: an A53-class phone at API 24, a busy app, a hot device, merfolk's code not compiled yet. The user sees an error for a valid diagram, and not reproducibly. And `validate`, which a server uses to predict what the phone will do, cannot see the deadline, so its verdict and the phone's can differ.
+
+## What the bound is for
+
+| # | Need | Met today? |
+|---|---|---|
+| 1 | A hostile or huge input stops in bounded time and battery, and frees its render slot (the iOS render pool has two lanes; Android renders on `Dispatchers.Default`) | Partly. The budget and the deadline are both read only at the core's checks. Where a loop runs without one, neither can stop it: the audit found inputs that take 2 to 14 s of CPU time on this machine with almost no check (table "Work the budget does not see"), which on a low-end phone is minutes. |
+| 2 | A valid diagram within the documented limits never fails because of the device's speed or load | No. The deadline is wall time: load alone multiplied a stage's wall time by a median 8 and up to 70 here, the interpreter by 25 to 470. |
+| 3 | The verdict is deterministic: the same source fails or draws everywhere, so `validate` on a server predicts the phone | For the budget, yes (identical units, measured). For the deadline, no. Also: a few scene stages branch on measured widths, so the phone's measurer may charge a little differently from `validate`'s test measurer (not measured yet; test plan item 8). |
+| 4 | The user never waits forever on a placeholder | Only where checks are frequent (as need 1). |
+| 5 | Streaming re-renders, one per completed statement, do not multiply the cost | Mostly. One render is in flight per view and the text between is skipped, so a stream keeps at most one core busy while it streams. But each render re-parses the whole prefix and has a fresh budget and deadline, so a stream of a heavy diagram burns a core for the whole stream, and a stream whose prefixes are over the budget keeps trying each new statement. |
+| 6 | A stop is prompt: once a limit is passed, work ends within a short time | Only where checks are frequent. The longest stretch without a check in a legitimate fixture is 14 to 43 ms (a Gantt chart's schedule, depending on the target); in hostile inputs, seconds. |
+| 7 | A failure caused by the device is tried again; a failure caused by the source is not redone | Yes for the deadline (tried again on reattach or restart) and the budget (not retried). But a budget failure is not cached, so every new view of the same source (a list row scrolled back) spends the whole budget again. |
+| 8 | Enforcement is cheap | Yes: a check reads the wall clock (9 to 34 ns) and, in Swift, takes two locks; a render makes up to about 15,000 checks a stage. |
+| 9 | Hosts can choose: `MermaidConfiguration.workBudget` (null or nil for none), cancellation | Yes. |
+| 10 | Tests do not depend on the speed of the machine they run on | No: the worst-case timing tests bound CPU time (scaled by a calibration workload), and every view test that renders a real diagram runs under the real 2-second deadline. |
+| 11 | What the user and the host see says what happened: "too complex" is the source's fault, "took too long here" is the device's | Partly: `MF3004` and `MF3012` are different codes, but `MF3012` blames the deadline for what is mostly load, and `MF3004`'s message counts units a user cannot act on. |
+
+## How it was measured
+
+The probe (`tools/perf/budget/`) runs each input's three stages as the performance gate does: the lenient parse, the scene as authored, and the adaptive scene at a 390-point phone width, each with its own `Control` at the views' budget and the test measurer. For every stage it records:
+
+- the units charged, the number of checks (each check is where a view reads its deadline), and the text measured (requests, and UTF-16 units of text in them);
+- wall time and the thread's CPU time, the fastest of three runs after a warm-up pass over every input;
+- from two instrumented runs (the one with the shorter result is kept, so a garbage collection is not taken for uncharged work): the longest stretch of time between two checks, with the units charged at the checks on either side, and the time after the last check.
+
+The inputs (`tools/perf/budget/inputs.py`) are every `conformance/fixtures/*/*/source.mmd` (6,168: the Mermaid oracle corpora, merfolk's own fixtures, and 31 fuzz regressions, which count as hostile here), the cases of the worst-case timing tests (`AdversarialInputTest` and its Swift twin, the same strings), `validate`'s many-diagnostics cases (33 and 6), 37 shapes at the documented limits (2,000 nodes, 500 edges, nesting 64, 2,000-unit labels, 4,900 sequence messages, Gantt charts that walk excluded days, every family at its node limit), and the 14 generated scale inputs of the performance gate. The 40 audit inputs (`tools/perf/budget/uncharged/gen.py`) were run one process each (`each.py`), since some run for seconds and two run out of a 2 GB heap.
+
+| Target | How | Inputs |
+|---|---|---|
+| JVM | HotSpot 25, one performance core of an M5 Pro, `./gradlew :merfolk-core:bench -Pbench.args="budget …"` | 6,258 |
+| Swift, macOS | release build, M5 Pro, `MerfolkBench budget` | 6,258 |
+| iOS Simulator | iOS 26.0 (iPhone 16e), the core and the probe compiled `-O` for the simulator, `simctl spawn` (`ios-sim.sh`) | 6,244 (no scale inputs there) |
+| Android, API 24 emulator, compiled | `merfolk_hard_api24` (arm64, 4 virtual CPUs on the M5 Pro), the core dexed and run with `app_process` as an app's process runs (interpreter, then JIT), after the warm-up pass (`android.sh … jit`) | 6,258 |
+| Android, API 24 emulator, interpreted | `dalvikvm -Xint`: every method interpreted, the worst a first render can be before merfolk's code is compiled (`android.sh … interpret`) | 707 (every 10th fixture, all hostile and scale inputs) |
+| Slow-core stand-ins | the JVM, and the API 24 emulator's process, at background priority (`taskpolicy -b`), which macOS keeps on the efficiency cores at a low clock | 707 |
+| Loaded machine | the JVM at background priority beside 16 busy loops at normal priority (the reproduction in commit 573862c10) | 214 (every 50th fixture, all hostile) |
+
+The runs on the performance cores were made at a load average of about 8 from other work; the later ones (the efficiency-core runs and the audit inputs) at load averages of 300 to 950, so their wall times carry that load and their CPU times are the better guide.
+
+No physical phone was used. A low-end phone is estimated from the emulator by the ratio of single-core benchmark scores (Geekbench 6 single core, all from public listings): the M5 Pro scores about 4,300 ([Notebookcheck](https://www.notebookcheck.net/Apple-M5-Pro-18-Core-Processor-Benchmarks-and-Specs.1242671.0.html)); Cortex-A53-class phones that run API 24 to today's cheapest (Helio A22 189, Snapdragon 450 166, Snapdragon 425 144, Unisoc SC9863A 196) are **20 to 30 times slower**; the Unisoc T606, Helio G85 and Pixel 3a class about **11 times**; the A11 of the iPhone 8 and X, the oldest iPhones on iOS 16, about **3.9 times** (1,100) and the A12 about 3.2 times. Sustained load costs phones 10 to 30% more ([Notebookcheck](https://www.notebookcheck.net/Top-smartphone-throttles-to-70-performance-in-test-and-it-seems-to-make-absolutely-no-difference.1240291.0.html), [Beebom](https://gadgets.beebom.com/guides/mediatek-dimensity-6300-benchmark-specs)). These are estimates; the emulator runs on the M5 Pro's cores, so it shows what Android's runtime costs, not what a phone's CPU costs.
+
+## Results
+
+### Kotlin and Swift charge the same units
+
+`report.py --parity` over every pair of runs: on all 18,740 stages (6,258 inputs, up to three stages each), the units, the number of checks, the measure requests, the measured text and the stop reason are identical in Kotlin on the JVM, Kotlin on Android's runtime (compiled and interpreted), Swift on macOS and Swift in the iOS Simulator. The same holds for the 31 of the 40 audit inputs that both languages finished (Kotlin on the JVM, Swift on macOS). The line-by-line port makes the units a portable, deterministic measure; the performance gate already checks this for 4,945 inputs (`tools/perf/work-units.tsv`), and the test plan below extends it to all of them.
+
+### How much a legitimate diagram uses
+
+| | Units (parse + scene + adaptive scene) | One view render (parse + adaptive scene) | Share of the 50,000,000 budget |
+|---|---:|---:|---:|
+| Largest legitimate input: `mermaid-flowchart/platform-knsv-4442-005` (4,134 source units) | 716,097 | 575,140 | 1.15% (87 times headroom) |
+| Next: two Mermaid layout tests and a dagre test | 481,785 to 537,652 | | about 1% |
+| Generated `scale/flowchart-160` (160 nodes, 213 edges) | 472,445 | | about 0.8% |
+| Valid inputs at the documented limits (hostile set): 490 edges between 40 subgraphs; 250 ranks with long edges over them; 480 edges between three ranks of 16 | 16.7 M; 43.2 M; 79.3 M (stopped) | | 33%; 86%; **over: `MF3004`** |
+
+Almost all units of large diagrams are Pele's: the crossing counts are charged the square of each rank pair's segment count. The third shape at the limits, 48 nodes and 480 edges, is a valid diagram that Mermaid draws; merfolk stops it at the budget after 9 ms on the JVM (its parse and adaptive scene), on every device, and shows `MF3004`.
+
+### Time per unit
+
+Stages of at least 1 ms, fastest of three runs:
+
+| Target | ns per unit: lowest / median / highest | Pele (`long edges over a 250-rank chain`, 43.2 M units) | Largest legitimate (716,097 units) | Slowest legitimate: `gantt-dates/excludes-many-long-tasks` (1,369 units) |
+|---|---|---:|---:|---:|
+| JVM | 0.1 / 334 / 2,148,917 | 31 ms (0.7 ns/unit) | 5.6 ms (7.8 ns/unit) | 26 ms (19,000 ns/unit) |
+| Swift, macOS | 0.2 / 958 / 2,403,333 | 57 ms (1.3) | 5.3 ms (7.4) | 38 ms (28,000) |
+| iOS Simulator | 0.2 / 1,305 / 3,109,792 | 56 ms (1.3) | 5.9 ms (8.3) | 39 ms (29,000) |
+| Android API 24 emulator, compiled | 0.3 / 931 / 2,868,375 | 59 ms (1.4) | 5.0 ms (7.0) | 87 ms (64,000) |
+| Android API 24 emulator, interpreted | 36 / 61,863 / 299,783,625 | 4,348 ms (101) | 140 ms (196) | not in the subset |
+| JVM, efficiency cores | 0.3 / 1,340 / 11,532,833 | 117 ms (2.7) | 34 ms (48) | not in the subset |
+| API 24 emulator, efficiency cores (load 300 to 900) | 1.6 / 19,269 / 24,278,900 | 539 ms (12.5) | 443 ms (619) | not in the subset |
+
+One unit costs anything from a tenth of a nanosecond to milliseconds: seven orders of magnitude on every target. The lowest are Pele's crossing counts. The highest are stages that charge almost nothing for real work: an XY chart's parse charges 1 unit for 2 to 3 ms of data arrays; a state description or requirement text of 48,000 characters is one statement; a Gantt chart's scene charges one unit per task while its schedule, date walks, axis ticks and text are uncharged (the slowest legitimate fixture spends 64 µs per unit on the emulator). Between platforms the ratios are steadier (`report.py --ratio`, the same stages, those of at least 1 ms): Swift on macOS takes a median 1.9 times the JVM's time (0.6 to 9.2; its sequence parses are the slowest), the iOS Simulator 1.24 times Swift on macOS (0.9 to 4.6), Android's runtime compiled 2.4 times the JVM's (0.5 to 5), and interpreted a median 70 times compiled (25 to 470).
+
+Reference inputs on every target (wall ms for the three stages; the units are the same everywhere):
+
+| Input (units) | JVM | Swift macOS | iOS Sim | API 24 compiled | JVM efficiency cores | API 24 efficiency cores | API 24 interpreted |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| largest legitimate (716,097) | 5.6 | 5.3 | 5.9 | 5.0 | 34 | 443 | 140 |
+| Gantt, 1,500 chained four-year tasks without weekends (13,519) | 46 | 71 | 80 | 139 | 121 | 827 | 6,353 |
+| sequence, 4,900 nested activations (34,310) | 15 | 81 | 89 | 39 | 47 | 338 | 5,743 |
+| 250 ranks with long edges (43,188,957) | 31 | 57 | 56 | 59 | 117 | 539 | 4,348 |
+| 480 edges between three ranks (79,298,544, stopped at the budget) | 13 | 19 | 21 | 30 | 30 | 154 | 3,251 |
+| packet, 2,000 fields (12,010) | 5.8 | 8.0 | 9.9 | 14 | 34 | 56 | 5,613 |
+
+**Estimates for slow devices.** One view render is the parse and one scene (the adaptive one here). Multiplying the API 24 emulator's times by 20 to 30 for an A53-class phone, and the iOS Simulator's by 3.9 for an iPhone 8:
+
+| One view render (parse + adaptive scene) | JVM | API 24 emulator, compiled / interpreted | iOS Simulator | A53-class phone, compiled (est.) | A53-class phone, interpreted (est.) | iPhone 8 (est.) |
+|---|---:|---:|---:|---:|---:|---:|
+| Largest legitimate diagram (575,140 units) | 4.3 ms | 4.1 / 114 ms | 4.7 ms | 0.08 to 0.12 s | 2.3 to 3.4 s | 18 ms |
+| Slowest legitimate fixture, a Gantt chart with excluded days (1,068 units) | 13 ms | 47 ms / not in the subset | 20 ms | 0.9 to 1.4 s | several seconds | 80 ms |
+| A render that reaches the 50 M budget on Pele's units (the 480-edge diagram) | 9.1 ms | 21.5 / 2,536 ms | 15 ms | 0.4 to 0.65 s | 50 to 75 s | 60 ms |
+
+The interpreted column is a worst case: Android interprets an app's code until it is compiled (a Baseline Profile compiles merfolk's at install, from Play or after `ProfileInstaller` runs), and the JIT compiles a hot loop part way through a long render, so a real first render falls between the two columns. The performance research (2026-11-22) measured a small diagram's first render on the API 24 emulator at 44.7 ms interpreted against 18.9 ms with the profile compiled.
+
+### Work the budget does not see
+
+The audit read every family's parser, layout and scene for loops whose cost is not charged in proportion, and wrote an input for each (`tools/perf/budget/uncharged/`). Its 40 inputs, each run in a process of its own: the CPU time of one cold run (no warm-up, as a first render), on this machine while it ran at a load average of 300 to 900 from other work, so the times are rough; the units are exact and the same in both languages wherever both finished. "Over 150 s": the two runs (one instrumented, one timed) did not finish within the 300-second limit. "Out of memory": the JVM's 2 GB heap; Swift has no such cap and finished.
+
+| Input | What it drives | Units (all stages) | JVM, CPU time | Swift, CPU time | Text measured (UTF-16 units) |
+|---|---|---:|---:|---:|---:|
+| `packet-resplit-long-label` | packet, adaptive: millions of re-split pieces, each measuring the field's whole label for 1 unit (821 M units of text) (`PacketScene`) | 819,412 | 17.79 s | 11.35 s | 821,747,633 |
+| `kanban-ticket-dollar-expand` | kanban: each `$` in a ticket template re-inserts the URL prefix, so the link grows quadratically (`KanbanModel`) | 164 | 13.90 s | 19.11 s | 45,684 |
+| `gantt-axis-format-expansion` | Gantt: up to 20,000 axis ticks, each formatted with a long `axisFormat`, measured and drawn, uncharged | 32 | 13.75 s | over 150 s | 40,000,005 |
+| `source-style-colons-pie-title` | a pie title `style classDef:::…;`: from every `:` a scan to the line's last `;`, before parsing, in every family (`MermaidSource.matchEnd`) | 14 | 9.03 s | 3.86 s | 4,010 |
+| `source-style-colons-no-hash` | the same scan on a flowchart `style` line | 16,658 | 8.82 s | 3.72 s | 2 |
+| `requirement-class-scan` | requirement `class` statements scanning ids × classes (`RequirementParser`) | 16 | 5.64 s | over 150 s | 24 |
+| `gantt-includes-walk-bracket-format` | Gantt: the same through `includes` (`GanttLayout.excludeRanges`, up to 2,200 days) | 28 | 5.47 s | over 150 s | 405 |
+| `flowchart-click-repeated-ids-long-link` | flowchart `click` naming one id thousands of times with a long link: the link is sanitised (up to 33 decode rounds) once per id (`FlowParser`, `LinkUrl`) | 21 | 5.21 s | 6.85 s | 2 |
+| `gantt-word-token-long-digits` | Gantt: a digit run scanned from every offset, and the tolerant schedule re-parses every task in 11 passes | 24 | 5.19 s | 6.89 s | 5 |
+| `journey-legend-charbreak` | journey legend broken character by character, measuring each prefix (`JourneyScene`) | 99,928 | 4.85 s | 15.92 s | 195,649,987 |
+| `gantt-excludes-walk-bracket-format` | Gantt: a quadratic date format run once per excluded day walked (`GanttDates.format`, `GanttSchedule.checkTaskDates`) | 28 | 4.58 s | 17.53 s | 755 |
+| `er-class-ids-x-names` | ER `class` ids × names (`ErParser`, `SceneEr`) | 14 | 4.15 s | 42.33 s | 2 |
+| `class-cssclass-concat` | class diagram `cssClass` concatenating per id (`ClassParser`) | 15 | 3.91 s | 5.85 s | 2 |
+| `kanban-ticket-sanitize-per-card` | kanban: the ticket link sanitised again for every card | 7,932 | 3.74 s | 4.16 s | 7,928 |
+| `state-style-ids-x-styles` | state `style` naming ids × style items in one statement (`StateParser`) | 4 | 3.27 s | 55.36 s | 0 |
+| `gantt-axis-20000-long-ticks` | Gantt: 20,002 axis ticks of long text, measured (38.7 M units of text) and drawn, uncharged | 32 | 3.23 s | 6.35 s | 77,329,649 |
+| `flowchart-classdef-repeated-ids` | flowchart `classDef a,a,…` × thousands of declarations: ids × declarations kept and resolved (`FlowParser`, `ElementStyles`) | 36,020 | 3.14 s | over 150 s | 2 |
+| `state-lexer-state-rescan` | state lexer rescanning a line from each position (`StateLexer`) | 12,402 | 2.88 s | over 150 s | 0 |
+| `gantt-week-tick-interval-walk` | Gantt (5 lines): week ticks found by walking one week per step, up to 100,000 steps a tick | 28 | 2.50 s | 4.98 s | 2,845 |
+| `gantt-dateformat-unclosed-brackets` | Gantt `dateFormat [[[…`: a scan to `]` from every `[`, at every date parse (`GanttDates.compile`) | 24 | 2.26 s | 2.31 s | 145 |
+| `class-classdef-scan` | class diagram `classDef` scanning (`ClassParser`) | 28,005 | 1.84 s | over 150 s | 7,780 |
+| `state-class-join` | state `class` joining class lists per id (`StateParser`) | 12,015 | 1.82 s | over 150 s | 2 |
+| `config-theme-variable-probes` | front matter `themeVariables` list items: one whole theme derivation each (`ThemeResolver`) | 13 | 0.37 s | 1.41 s | 10 |
+| `sequence-participant-lookup` | sequence: participants looked up by scanning | 32,916 | 0.18 s | 2.82 s | 23,928 |
+| `packet-resplit-newline-label-oom` | packet: the same, with a line break in the label | 49,176 | out of memory | 1.45 s | 49,275,822 |
+| `packet-resplit-full-oom` | packet, 88 characters: the same re-split | 16,388,012 | out of memory | 14.36 s | 64,454,344 |
+
+Under a second in both languages, though still far more time than their units: `sankey-prefix-suffix-per-node`, `architecture-group-slide`, `gitgraph-lexer-unclosed-string`, `config-yaml-flow-map-keys`, `gantt-click-callback-repeated-ids`, `state-descriptions-copy`, `radar-named-entry-indexof`, `radar-spoken-axis-label`, `mindmap-spaceline-hascomment`, `xychart-spoken-category`, `sequence-transcript-block-scan`, `flowchart-reportbreaks-one-letter-words`, `quadrant-classdef-indexof`, `sequence-activation-settle`. Swift is much slower than the JVM on some (`state-style-ids-x-styles` 55 s against 3.3 s, `er-class-ids-x-names` 42 s against 4.2 s, and seven that did not finish), where its string handling or copying differs; the units do not see that either.
+
+Patterns: one statement whose items expand (repeated ids, list items, `$` expansions), scans to a closing character that never comes (quadratic in the length of a line, before the label cut), measuring charged per request rather than per character, and a family's own internal limits (Gantt's 400,000,000 "steps" and 400,000 walked days) that are never charged to the `Control`. Every one of these is a bug to fix on its own (each a fuzz regression fixture, as for the design review's findings); together they show that today the budget is not a bound on time.
+
+Where the probe saw the same thing on its own inputs:
+
+| Input | Stage | Longest stretch without a check | Units charged around it |
+|---|---|---:|---:|
+| Gantt, 2,000 chained tasks (Swift) | adaptive | 36.7 ms | 3,555 (charged at the start, for the tasks) |
+| Gantt, 150 four-year tasks without weekends (Swift) | scene | 20.0 ms | 301 |
+| `gantt-dates/excludes-many-long-tasks` (legitimate; API 24 compiled) | adaptive | 41.9 ms | 301 |
+| `packet-phone-fit/past-row-cap` (legitimate fixture, JVM) | adaptive | 23.9 ms after the last check (46,081 measure requests in it) | 15,364 |
+| journey, one task with 7,000 actors (Swift) | scene | 3.6 ms | 1 |
+| timeline, 1,500 events (Swift) | adaptive | 3.3 ms | 0 |
+
+### Text measured
+
+Each measure request is charged one unit, whatever its length (up to 2,000 UTF-16 units after the cut). The probe counts the text: a sequence of 24 messages of 2,000 units measures 143,284 units of text for 52 work units in its adaptive stage (2,755 per unit); a sequence with 800 notes measures 240,895 in 5,238 requests; the packet fixture `past-row-cap` 197,502 in 46,081 requests. The audit's Gantt axis input measures 38.7 million units of text in 20,002 requests, and its packet input 821 million. The core never sees the platform measurer's time (CoreText on iOS, `StaticLayout` on Android), which grows with the text; on a device it is about a millisecond for a small diagram (performance research, 2026-11-22). Measurement must be charged by length.
+
+### What load does to wall time and to CPU time
+
+The JVM at background priority (the efficiency cores), alone and beside 16 busy loops at normal priority:
+
+| Input, stage | CPU time alone | CPU time beside the loops | Wall time alone | Wall time beside the loops |
+|---|---:|---:|---:|---:|
+| `lr-outlines` (a 1,208-unit flowchart), adaptive | 1.19 ms | 1.17 ms | 1.16 ms | 28.8 ms |
+| timeline, 1,500 events, adaptive | 9.5 ms | 14.5 ms | 9.6 ms | 564 ms |
+| sequence, 4,900 nested activations, parse | 8.1 ms | 9.4 ms | 16.5 ms | 152 ms |
+| All 184 stages of at least 1 ms | | median 1.25 times alone | | **median 8.5, 90th percentile 21, highest 70 times its CPU time** |
+| Commit 573862c10's flowchart (Robolectric, from its message) | | | about 163 ms cold | 3,100 ms |
+
+Wall time is the fastest of three runs here; a view gets one run. CPU time moves little with load. It moves with the core: the efficiency cores alone took a median 1.7 and up to 3.4 times the performance cores' CPU time. And it moves with the interpreter (25 to 470 times). Inside an emulator, the guest's CPU time also grows when the host is busy, since the guest does not see the host preempting it: on the loaded host at background priority, the largest legitimate diagram's parse took 31 ms of the guest's CPU time, against 0.7 ms on an idle performance core.
+
+### What reading a clock costs
+
+| Runtime | Wall clock | Thread CPU time | `Control.charge` without a host check |
+|---|---:|---:|---:|
+| JVM (HotSpot 25, macOS) | 9 to 11 ns (`System.nanoTime`) | 530 ns (`ThreadMXBean`) | 1.5 ns |
+| Swift, macOS and iOS Simulator | 8.8 ns (`DispatchTime.now`) | 103 to 104 ns (`clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)`) | 9 to 10 ns (two lock round trips) |
+| Swift on Linux (the performance gate's `swift:6.3.3-noble` container, in Docker on the same Mac) | 17.9 ns | 257 ns (`clock_gettime`) | 10.2 ns |
+| Android's runtime, API 24 emulator, compiled | 31 to 34 ns | 185 to 203 ns (`Debug.threadCpuTimeNanos`, through reflection) | 2.7 to 2.9 ns |
+| Android's runtime, interpreted | 43 ns | 450 to 900 ns | 76 to 77 ns |
+
+A thread's CPU time is a system call on Linux and Android (the vDSO serves only the wall clocks; [Linux](https://github.com/torvalds/linux/blob/master/include/vdso/datapage.h)) and a kernel call on Darwin; `SystemClock.currentThreadTimeMillis()` has millisecond resolution. A stage makes up to about 15,000 checks (the packet fixture), so reading CPU time at every check would cost up to 3 ms (8 on the JVM); read every 64th check it costs nothing measurable. Systems that bound untrusted work do the same: they count deterministically and look at a clock now and then (tree-sitter every 100 operations, QuickJS every 10,000 checks; JavaScriptCore's watchdog measures thread CPU time when a wall-clock timer fires) ([tree-sitter](https://github.com/tree-sitter/tree-sitter/blob/master/lib/src/parser.c), [QuickJS](https://github.com/bellard/quickjs/blob/master/quickjs.c), [JavaScriptCore](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/Watchdog.cpp)).
+
+## How others bound work
+
+| System | Bound | Deterministic | When it is hit |
+|---|---|---|---|
+| Mermaid 12.2.0 | `maxTextSize` 50,000 and `maxEdges` 500; no render timeout ([schema](https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/schemas/config.schema.yaml), [flowDb](https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/diagrams/flowchart/flowDb.ts)) | yes | an error diagram; past that, the browser's own hang dialog (Chrome: 5 s on Android, 15 s on desktop; Firefox 10 s) |
+| Pele, and merfolk's port of it | fixed iteration caps per layout phase (native architecture, section 10); the port also charges the `Control` | yes | the caps make the layout worse; the budget fails it |
+| Graphviz dot, dagre, ELK | iteration caps on the optional phases: `nslimit`, `mclimit`, `searchsize`; dagre stops crossing reduction after 4 passes without gain; ELK's `thoroughness` ([Graphviz](https://graphviz.org/docs/attrs/mclimit/), [dagre](https://github.com/dagrejs/dagre/blob/master/lib/order/index.ts)) | yes | a worse layout, never a failure |
+| wasmtime | "fuel" (operations, 15 to 40% overhead) or "epochs" (a wall-clock tick, about 10%) ([wasmtime](https://docs.wasmtime.dev/examples-interrupting-wasm.html)) | fuel yes, epochs no | the program traps |
+| Ethereum | gas per operation; mispriced operations were a denial-of-service route until repriced ([EIP-150](https://eips.ethereum.org/EIPS/eip-150)) | yes | the transaction reverts |
+| SQLite | a progress callback every N virtual-machine instructions ([SQLite](https://www.sqlite.org/c3ref/progress_handler.html)) | the counting is | the host's callback decides |
+| RE2, Rust's regex | linear-time matching plus memory caps ([RE2](https://github.com/google/re2/blob/main/re2/re2.h)) | yes | compile fails or falls back |
+| .NET regex | a match timeout, infinite by default ([.NET](https://learn.microsoft.com/en-us/dotnet/api/system.text.regularexpressions.regex.matchtimeout)) | no | an exception |
+| Android, iOS | the main thread: an ANR after 5 s of blocked input; iOS's watchdog ([Android](https://developer.android.com/topic/performance/vitals/anr), [Apple](https://developer.apple.com/documentation/xcode/addressing-watchdog-terminations)) | no | the app is killed |
+
+Two lessons. Bounds that decide an outcome are counted, not timed; clocks are backstops. And layout engines bound their optional phases with caps that make the layout worse rather than fail it; Ethereum's repricing is the cautionary tale for a count whose weights do not match the cost.
+
+## The options
+
+| | (A) Budget only | (B) Budget decides, long backstop | (C) Thread CPU time for the deadline | (D) Soft deadline, then budget | (E) Deadline scaled by device speed | (F) B + D + calibrated units (recommended) |
+|---|---|---|---|---|---|---|
+| 1. Hostile input stops, slot freed | only once every loop is charged and checked; a missed loop or a bug holds a lane forever | yes: the backstop catches what the budget misses, at checks | yes, at checks | yes with a hard stop | yes, at checks | yes |
+| 2. Valid diagram never fails for speed or load | yes | yes, unless a device is so slow it reaches the backstop (30 s of CPU) | load no longer counts; a slow, hot or interpreting CPU still does (up to 3.4 times on efficiency cores, 25 to 470 interpreted) | yes | no: load and warm-up change between calibration and render | yes |
+| 3. Deterministic, `validate` predicts the phone | yes | yes; the backstop is a device event, not a verdict | no | yes | no | yes |
+| 4. Never waits forever | not if a loop is uncharged | yes, at most the backstop | yes | yes, with a visible "still drawing" | yes | yes |
+| 5. Streaming does not multiply cost | as today | as today | as today | a slow render shows progress instead of an error | as today | plus: stop trying prefixes once one is over the budget |
+| 6. Stops promptly | needs frequent checks | needs frequent checks | needs frequent checks | needs frequent checks | needs frequent checks | gap bound in CI |
+| 8. Cost | none | a wall or CPU read every N checks | 100 to 530 ns a read; amortise | a timer and a view state | a calibration run at start (battery) | as B and D, plus calibrating the charges |
+| 10. Tests need no clock | yes | yes, but for the backstop's own (fake clock) | no | the soft deadline's own (fake clock) | no | yes |
+| Failure modes | an uncharged loop or an infinite loop is a stuck lane and a hot phone | a mis-sized backstop; a backstop hit means a bug, so it must be reported | flakes on slow and interpreting devices and in emulators, where the guest's CPU time grows with the host's load | a lane held longer by a slow render | as C, plus wrong calibration | as B |
+| Effort | small (remove) | small | small | medium (a state on four views) | medium | medium to large: the charges, then B and D |
+
+**(A) Budget only.** Deterministic and simple, but it trusts every loop to be charged; the audit shows that today they are not, and an unbounded loop with no clock behind it would hold one of iOS's two render lanes until the view goes away (cancellation still works at checks). Not without a backstop.
+
+**(B) Budget decides; a long backstop.** The budget is the verdict (`MF3004`, the same as `validate`). A backstop far past any calibrated render (proposed: 30 s of the render thread's CPU time) catches work the budget misses and reports it with a code of its own ("this diagram took too long to draw on this device"), which is not cached and is tried again on the next attach or restart, as `MF3012` is today. The backstop should never fire on a supported device; when it does, it points at a loop to charge. CPU time, read every 64th check, keeps load out of it (wall time would also work at 30 s; CPU time is chosen so a starved test runner cannot reach it).
+
+**(C) Thread CPU time instead of wall time.** Removes waiting and preemption, which is what failed on the test runner. It does not remove the device's speed: the efficiency cores alone took up to 3.4 times the CPU time, the interpreter 25 to 470 times, and an A53-class phone is 20 to 30 times slower than this machine. A 2-second CPU deadline still fails valid diagrams on slow phones, still is not deterministic, and in an emulator the guest's CPU time includes the host's load. Useful as the backstop's clock (B), not as the verdict.
+
+**(D) Soft deadline, then the budget.** A second after the render is asked for, the placeholder says "still drawing" (and a screen reader hears it) instead of failing; the render goes on within the budget. The user sees progress, never an error caused by speed. Needs a hard stop behind it (the budget, and B's backstop), and a host-visible state (an additive property on the placeholder state, not a new case of the public state type). A slow render holds its lane longer; on iOS, with two lanes, two such renders delay the rest, which is what the lanes already accept for a render that runs to its deadline.
+
+**(E) A deadline scaled by measured device speed.** A calibration run at start, as the performance gate does on CI machines, cannot see load or thermal state at render time or the difference between interpreted and compiled code (which changes during the first renders), costs battery, and is still not deterministic. Rejected.
+
+**(F) What is better: B and D on calibrated units.** Everything above depends on the budget meaning time. Today it does not (seven orders of magnitude per unit). So: charge in proportion (every loop the audit and the probe found, measured text by length), check at least every few milliseconds of work, give optional layout work a share of the budget that stops it early with the best result so far instead of failing (as dagre, Graphviz and ELK do), and size the budget from the slowest supported device. Then the budget is a real bound on time and battery on every device, and the clock only reports.
+
+## What the user sees, what is cached, streaming, and `validate`
+
+| Event | User sees | Host sees | Cached | Tried again | While streaming |
+|---|---|---|---|---|---|
+| Render not back 1 s after it was asked for (proposed) | the placeholder, with "Drawing…" and a progress indicator; a screen reader announces it once | the placeholder state, with `isDrawing` (name to choose) | nothing yet | | the last good diagram stays, with the same indicator |
+| Over the work budget (`MF3004`) | the failure view: "This diagram is too complex to draw" (the message names the budget for developers) | `Failed` with `MF3004` | **yes (proposed)**: a negative entry keyed as the scene is, plus the budget, so a list row scrolled back does not spend the budget again | no: the same source stops again | errors wait for `isComplete`; the last good diagram stays; once a prefix is over the budget, the view stops trying new prefixes until the text is complete or has grown by half (proposed) |
+| Backstop (proposed new code, after 30 s of CPU) | the failure view: "This diagram took too long to draw" | `Failed` with the new code; a debug log names the source's hash, as a bug report | no | on the next attach or restart, as `MF3012` today | the last good diagram stays |
+| Cancelled (`MF3005`) | nothing changes | | no | when needed | |
+
+`validate` then says what the phone will do, without the caveat it has today ("a diagram that draws here could still run out of time on a slow phone"): its budget is the phone's. It should also report the units the render used and the share of the budget (an additive `workUsed` on `Validation`, and a warning past a quarter of the budget), so a server can tell a model to simplify before the phone has to. One difference remains: the phone measures with its fonts. Where a scene's work depends on measured widths (the planner's second round of re-wraps, packet re-splits), the phone's units can differ from the test measurer's; the test plan measures how much, and the headroom must cover it.
+
+## Recommendation
+
+1. **The work budget is the only limit that fails a diagram.** Remove the 2-second failure (`MF3012`).
+2. **Make units track time before relying on them**, in this order:
+   - fix the loops the audit found as bugs (each a fuzz regression fixture and a near-linear rewrite, as the design review's were), and charge Gantt's schedule, walks and axis to the `Control` instead of its own counters;
+   - charge every measure request by its text (for example 1 unit plus 1 per 16 UTF-16 units), so platform measuring is paid for;
+   - charge parsing per token, not per statement, in the families that charge per statement;
+   - re-weight Pele's crossing counts to their cost and give the optional phases (ordering sweeps, the planner's refits) a share of the budget after which they stop early with the best layout so far; the 480-edge diagram then draws;
+   - check at least every few milliseconds of work (the coverage gate's gap bound).
+3. **Size the budget from the slowest supported device.** Proposed device floor: an A53-class Android phone at API 24 with merfolk's code compiled, and an iPhone 8 on iOS 16. After calibration, set the budget so that it takes about 5 seconds there (about 0.2 s on this machine), and require that the largest legitimate diagram use at most a twentieth of it. Until the calibration lands, keep 50,000,000.
+4. **The clock only reports.** One second after a view asked for a render that has not come back (wall time, waits for a lane included, since this is what the user waits through), the placeholder shows that it is still drawing. After 30 seconds of the render thread's CPU time, read every 64th check, a backstop stops it with a new code of its own, never cached, tried again on attach or restart, and logged as a bug. The backstop holds even when the host sets no budget (`workBudget` null or nil), so no setting lets a render hold a lane for ever.
+5. **Cache budget failures** like scenes, and stop re-rendering a stream's prefixes once one is over the budget.
+6. **`validate` reports units** and drops the caveat about slow phones.
+
+This meets needs 1 to 11: the budget bounds time and battery on every supported device once the coverage gate holds, the verdict is the same on a server and a phone, the user sees progress instead of an error, and no test depends on the speed of the machine but the backstop's and the soft deadline's own, which use a test clock as `RenderPipelineTest` already does.
+
+## Test plan
+
+What to add (both cores unless named):
+
+1. **Budget coverage gate** (in the performance gate, Linux, both languages, every change to the core): the probe over every conformance fixture, the hostile set and the audit inputs once fixed. Each stage of at least 1 ms must spend at most K times the corpus's median time per unit (K = 20 to start), and the longest stretch between checks must be at most G (a few milliseconds), both measured in thread CPU time and divided by the gate's calibration workload, so a machine's speed and load cancel out. Today it fails on the inputs in the tables above; that is its purpose. New uncharged work then fails CI, with the stage and input named.
+2. **Units are the same in both languages for every input**: extend `tools/perf/work-units.tsv` (today the 4,945 Mermaid corpus and scale inputs) to every conformance fixture and the hostile set, with the checks, measure requests and measured text beside the units. Today: identical on all 6,258 inputs.
+3. **Headroom**: the largest legitimate render (corpus and scale inputs) uses at most a twentieth of the budget; replace `RenderPipelineTest`'s `WORK_BUDGET >= 50 * 573_861` with this, computed from the corpus.
+4. **Hostile inputs stop within the budget**: every hostile input either draws or stops with `MF3004`, and its units times the slowest target's measured time per unit is within the floor's time; a nightly instrumented run on an API 24 emulator reports the times (and fails only past the backstop).
+5. **The budget's charges**: a measure request costs more for longer text; parse units grow with tokens; the optional phases stop at their share and still draw.
+6. **The clocks' own tests**, with test clocks as today: the soft deadline shows the drawing state and keeps the last good diagram; the backstop stops, is not cached, and is tried again on attach.
+7. **`validate` agrees with the views**: for every fixture, the verdict and `MF3004` of `validate` equal the view's with the test measurer (the views and `validate` already share the draw rule).
+8. **Platform measurers' units**: the corpus through `CoreTextMeasurer` on the iOS Simulator and `StaticLayoutTextMeasurer` on an emulator, against the test measurer's units: the ratio, which the headroom must cover.
+
+What checks the wrong thing today, and what it should become:
+
+| Test | Checks | Problem | Becomes |
+|---|---|---|---|
+| `AdversarialInputTest.adversarialInputsStayFast`, `AdversarialInputTests` (Swift) | CPU time under per-case bounds scaled by a calibration workload | depends on the machine: Swift cases take 2 to 3.5 times longer beside the suite; the macOS runner with coverage took 2,028 ms on a 2,000 ms bound | a bound on each case's units (exact, deterministic), with the coverage gate (item 1) checking that the units track time |
+| `theLexerStaysNearLinearOnTextPastTheLimit`, `validateStaysFastOnThousandsOfDiagnostics`, the timing bounds in `FlowParserTest`, `SubgraphParserTest`, `GanttSceneTest`, `StreamingSessionTest`, `MermaidMarkdownTest` and their Swift twins | CPU time | the same | inputs of the coverage gate; for work that is not a render (the lexer alone, `validate`'s text), a count of steps where the code can count them, else a coverage entry of their own |
+| Every view test that renders a real diagram under `RenderLimits.DEFAULT` (`MermaidViewContentTest`, `MermaidRenderLoopTest`, `PrefetchTest`, `MermaidDiagramRenderTest`, the Compose tests, `ContentIdentityTests` and the other iOS view tests) | the views' behaviour | each also races the 2-second wall-clock deadline on a loaded runner, as `RowHeightTest` did | unchanged; once the deadline only reports, they cannot fail on it, and `RowHeightTest`'s and `HeadlessRenderTest`'s 60-second overrides go |
+| `RenderPipelineTest`: `assertEquals(2_000_000_000L, RenderLimits.DEFAULT.deadlineNanos)` | the constant | | the soft deadline's and the backstop's constants |
+| The performance gate's wall-time check | speed regressions, calibrated, 3 times margin | not a limit; fine as it is | unchanged |
+
+The `waitFor` helpers' 10- and 20-second timeouts in the view tests are liveness bounds, not claims about speed, and stay.
+
+## Open questions for the owner
+
+1. **Should a slow device ever fail a valid diagram?** Recommended: no. Only the budget fails a diagram; the clock shows progress and, far past any supported device's time, stops work the budget missed as a bug.
+2. **The backstop: how long, and which clock?** Recommended: 30 seconds of the render thread's CPU time, read every 64th check. Wall time at 30 s would also do; CPU time keeps a starved test runner from ever reaching it.
+3. **The "still drawing" state: when, and how a host sees it.** Recommended: 1 second after the view asked for the render (wall time, waits included), as an additive property of the placeholder state (`isDrawing` or similar) so hosts that draw their own placeholder can show it, with a screen-reader announcement; no new case in the public state type.
+4. **The device floor the budget is sized for.** Recommended: an A53-class Android phone at API 24 with merfolk's code compiled, and an iPhone 8 on iOS 16; about 5 seconds of work there at most.
+5. **Optional layout work that stops early instead of failing.** Recommended: yes, for crossing minimisation and the planner's refits, so every diagram within the documented limits draws; the budget then fails only what the audit calls bugs.
+6. **`validate` reports units used and warns past a quarter of the budget.** Recommended: yes (additive API: `Validation.workUsed`, a new `MF5xxx` warning).
+7. **Budget failures cached; a stream stops trying prefixes over the budget.** Recommended: yes to both.
+8. **Phones whose units differ from the test measurer's.** Recommended: measure first (test plan item 8); accept differences under 2 times, which the twentyfold headroom covers; if larger, make the width-dependent charges independent of the measurement.
+9. **Order of work.** Recommended: the coverage gate and the unit tests first (they fail today, which is the point), the audit's bugs next, then the charges and the budget's size, and only then the views' switch from the deadline to the soft deadline and backstop.
+
+## Rerunning the measurements
+
+```sh
+python3 tools/perf/budget/inputs.py /tmp/b/bundle.tsv                 # corpus + hostile set (--every N for a subset)
+cd kotlin && ./gradlew :merfolk-core:bench -Pbench.args="budget /tmp/b/bundle.tsv /tmp/b/jvm.tsv 3"
+swift run -c release MerfolkBench budget /tmp/b/bundle.tsv /tmp/b/swift.tsv 3
+tools/perf/budget/ios-sim.sh <booted simulator udid> /tmp/b/bundle.tsv /tmp/b/ios.tsv 3
+tools/perf/budget/android.sh emulator-5554 /tmp/b/bundle.tsv /tmp/b/android.tsv 3 jit        # or interpret
+tools/perf/budget/jvm.sh /tmp/b/bundle.tsv /tmp/b/ecore.tsv 3 "label" --background [--busy 16]
+python3 tools/perf/budget/uncharged/gen.py /tmp/b/uncharged
+python3 tools/perf/budget/inputs.py /tmp/b/audit.tsv --no-corpus --no-hostile --extra /tmp/b/uncharged
+MERFOLK_BUDGET_NO_BUILD=1 python3 tools/perf/budget/each.py /tmp/b/audit.tsv /tmp/b/audit-jvm.tsv --timeout 240 -- tools/perf/budget/jvm.sh {bundle} {out} 1
+python3 tools/perf/budget/each.py /tmp/b/audit.tsv /tmp/b/audit-swift-1.tsv --timeout 300 --shard 1/4 -- .build/release/MerfolkBench budget {bundle} {out} 1   # and 2/4, 3/4, 4/4 at once
+python3 tools/perf/budget/report.py /tmp/b/jvm.tsv                  # per run; --summary across runs
+python3 tools/perf/budget/report.py --parity /tmp/b/jvm.tsv /tmp/b/swift.tsv
+python3 tools/perf/budget/report.py --ratio /tmp/b/jvm.tsv /tmp/b/android.tsv   # --ratio-of cpu_ns wall_ns for one run's wall over CPU
+```
+
+`clocks` instead of `budget` (and `android.sh <serial> - - 1 clocks`, `ios-sim.sh <udid> clocks`) measures what reading each clock costs.
+
+## History
+
+- 2026-12-01T01:24-08:00 — Written, with the measurements, before any change to the library.

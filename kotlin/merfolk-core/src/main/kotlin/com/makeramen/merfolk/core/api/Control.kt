@@ -23,12 +23,17 @@ package com.makeramen.merfolk.core
 //    when adapting, one unit per first-batch request before each label re-wrap, and the second
 //    round's requests before measuring them, with a check after;
 //  - measured text, in every family: one unit per 8 UTF-16 units of each request's text, charged as
-//    the batch reaches the host's measurer (ChargedMeasurer);
+//    the batch reaches the host's measurer (ChargedMeasurer), a piece of at most 64 requests and
+//    4,096 UTF-16 units at a time, each piece a check;
 //  - layout: nodes + edges for cycle breaking and ranking, the layer graph's size and routing, one
 //    unit each; every other loop of Pele's layout by its steps, each weighed by what it costs, so a
 //    unit takes about the corpus's median time per unit (PeleLayout.kt, `Weight`);
 //  - scene: one unit per element; and one per class an element names and per declaration its style
-//    reads (a class diagram's class text: one per 16 UTF-16 units).
+//    reads (a class diagram's class text: one per 16 UTF-16 units), charged before they are read and
+//    checked every 4,096 as they are (StyleChecks); one per 16 UTF-16 units of a spoken label that
+//    repeats a long text on every element (CutText), as it is built. Work charged in one step before
+//    a loop of thousands (a packet's rows, an axis's ticks, a state's descriptions, a C4 diagram's
+//    elements) checks inside the loop.
 //
 // Optional work (docs/design/2026-12-01-render-limits.md): layout work a diagram can be drawn
 // without, only less tidily (Pele's crossing-reduction sweeps and swaps, the phone-fit planner's

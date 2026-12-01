@@ -384,16 +384,32 @@ internal object Scale {
 /**
  * Inputs within the limits that did far more work than they charged (the render-limits audit,
  * tools/perf/budget/uncharged/, under the same names), so their units stay the same in both languages.
- * The same strings as Regressions in swift/Bench/Gate.swift and the cases in AdversarialInputTest.
+ * The same strings as Regressions in swift/Bench/Gate.swift; most are cases in AdversarialInputTest too (some smaller there).
  */
 internal object Regressions {
     fun cases(): List<Pair<String, String>> = listOf(
+        "architecture-group-slide" to architectureGroupSlide(),
         "config-theme-variable-probes" to themeList(),
+        "config-yaml-flow-map-keys" to "---\nconfig:\n  themeVariables:\n    nodeColors: {" + (0 until 3_700).joinToString(", ") { "v$it: '!'" } + "}\n---\npie\n\"a\" : 1\n",
+        "gitgraph-lexer-unclosed-string" to "gitGraph\n" + "\"\\".repeat((50_000 - 20 - 9) / 2),
         "journey-legend-charbreak" to journeyLegend(),
+        "kanban-ticket-dollar-expand" to kanbanTicketPatterns(),
+        "kanban-ticket-sanitize-per-card" to
+            "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + "#38;".repeat(40) + "a".repeat(20_000) + "'\n---\nkanban\ntodo\n" + " a@{ticket: x}\n".repeat(1_980),
+        "mindmap-spaceline-hascomment" to "mindmap\nroot\n" + ":::%\n:::\n \n".repeat((50_000 - 13) / 11),
         "packet-resplit-full-oom" to packet(4_096 * 2_000, "x"),
         "packet-resplit-long-label" to packet(4_096 * 100, "x".repeat(2_000)),
         "packet-resplit-newline-label-oom" to packet(4_096 * 6, "x\n".repeat(1_000)),
+        "radar-named-entry-indexof" to radarNamedEntries(),
+        "radar-spoken-axis-label" to radarLongAxisLabel(),
+        "sankey-prefix-suffix-per-node" to sankeyPrefixSuffix(),
+        "sequence-activation-settle" to
+            "sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n".repeat(1_040) + "activate b\n".repeat(2_270) + "deactivate a\n".repeat(1_040),
         "sequence-participant-lookup" to sequenceLookup(),
+        "sequence-transcript-block-scan" to "sequenceDiagram\nA->B:x\nalt\n" + "else\n".repeat((50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + "loop\nend\n".repeat(999),
+        "source-style-colons-no-hash" to "flowchart TD\nA\nstyle A classDef" + ":".repeat(49_900) + ";\n",
+        "source-style-colons-pie-title" to "pie title style classDef" + ":".repeat(49_900) + ";\n\"a\" : 1\n",
+        "xychart-spoken-category" to "xychart-beta\nx-axis [" + "a".repeat(33_500) + "]\n" + "bar [1]\n".repeat(1_990),
         // The parsers' statements whose items expand (AdversarialInputTest has the same strings): the
         // audit's where they are the same, else smaller, named with their size, where Mermaid's model is
         // ids × items itself.
@@ -426,6 +442,47 @@ internal object Regressions {
 
     /** [n] copies of [item] joined with commas. */
     private fun list(item: String, n: Int): String = (0 until n).joinToString(",") { item }
+
+    /** 48 groups of 17 services, each attached by like sides to a row of 1,150 aligned services. */
+    fun architectureGroupSlide(): String {
+        fun b36(n: Int): String = n.toString(36)
+        val lines = ArrayList<String>()
+        lines.add("architecture-beta")
+        for (i in 0 until 1_150) lines.add("service l" + b36(i))
+        for (g in 0 until 48) lines.add("group g" + b36(g))
+        for (g in 0 until 48) for (j in 0 until 17) lines.add("service m${b36(g)}_${b36(j)} in g${b36(g)}")
+        lines.add("align row " + (0 until 1_150).joinToString(" ") { "l" + b36(it) })
+        for (g in 0 until 48) {
+            lines.add("align row " + (0 until 9).joinToString(" ") { "m${b36(g)}_${b36(it)}" })
+            lines.add("align column " + (8 until 17).joinToString(" ") { "m${b36(g)}_${b36(it)}" })
+        }
+        for (g in 0 until 48) lines.add("l${b36(g)}:T -- T:m${b36(g)}_0")
+        return lines.joinToString("\n") + "\n"
+    }
+
+    /** 38 cards whose ticket is 300 `$`` patterns, each the 24,000-unit base URL's prefix again. */
+    fun kanbanTicketPatterns(): String =
+        "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + "a".repeat(24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n" +
+            (0 until 38).joinToString("") { "    c$it[C]@{ ticket: \"" + "\$`".repeat(300) + "\" }\n" }
+
+    /** 2,000 axes all named `a`, and one curve with about 11,500 entries before its `a`. */
+    fun radarNamedEntries(): String {
+        val head = "radar-beta\nticks 0\naxis " + (0 until 2_000).joinToString(",") { "a" } + "\ncurve c{"
+        return head + "z 1,".repeat((50_000 - 10 - head.length - 5) / 4) + "a 1}\n"
+    }
+
+    /** One axis label of about 38,000 units, named in each of 1,999 curves' spoken text. */
+    fun radarLongAxisLabel(): String {
+        val curves = "curve " + (0 until 1_999).joinToString(",") { "c$it{1}" } + "\n"
+        return "radar-beta\naxis a[\"" + "x".repeat(50_000 - 10 - 11 - curves.length - 20) + "\"]\n" + curves
+    }
+
+    /** 500 links, with a prefix and a suffix of about 22,000 units each on every node's value. */
+    fun sankeyPrefixSuffix(): String {
+        val body = (0 until 500).joinToString("") { "a$it,b$it,1\n" }
+        val half = (50_000 - 10 - body.length - 120) / 2
+        return "---\nconfig:\n  sankey:\n    prefix: '" + "p".repeat(half) + "'\n    suffix: '" + "s".repeat(half) + "'\n---\nsankey-beta\n" + body
+    }
 
     /** 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...). */
     fun themeList(): String = "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n"

@@ -352,16 +352,43 @@ enum Scale {
 
 /// Inputs within the limits that did far more work than they charged (the render-limits audit,
 /// tools/perf/budget/uncharged/, under the same names), so their units stay the same in both languages.
-/// The same strings as Regressions in Gate.kt and the cases in AdversarialInputTests.
+/// The same strings as Regressions in Gate.kt; most are cases in AdversarialInputTests too (some smaller there).
 enum Regressions {
     static func cases() -> [(String, String)] {
         [
+            ("architecture-group-slide", architectureGroupSlide()),
             ("config-theme-variable-probes", themeList()),
+            (
+                "config-yaml-flow-map-keys",
+                "---\nconfig:\n  themeVariables:\n    nodeColors: {" + (0..<3_700).map { "v\($0): '!'" }.joined(separator: ", ") + "}\n---\npie\n\"a\" : 1\n"
+            ),
+            ("gitgraph-lexer-unclosed-string", "gitGraph\n" + rep("\"\\", (50_000 - 20 - 9) / 2)),
             ("journey-legend-charbreak", journeyLegend()),
+            ("kanban-ticket-dollar-expand", kanbanTicketPatterns()),
+            (
+                "kanban-ticket-sanitize-per-card",
+                "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + rep("#38;", 40) + rep("a", 20_000) + "'\n---\nkanban\ntodo\n"
+                    + rep(" a@{ticket: x}\n", 1_980)
+            ),
+            ("mindmap-spaceline-hascomment", "mindmap\nroot\n" + rep(":::%\n:::\n \n", (50_000 - 13) / 11)),
             ("packet-resplit-full-oom", packet(4_096 * 2_000, "x")),
             ("packet-resplit-long-label", packet(4_096 * 100, String(repeating: "x", count: 2_000))),
             ("packet-resplit-newline-label-oom", packet(4_096 * 6, String(repeating: "x\n", count: 1_000))),
+            ("radar-named-entry-indexof", radarNamedEntries()),
+            ("radar-spoken-axis-label", radarLongAxisLabel()),
+            ("sankey-prefix-suffix-per-node", sankeyPrefixSuffix()),
+            (
+                "sequence-activation-settle",
+                "sequenceDiagram\nparticipant a\nparticipant b\n" + rep("activate a\n", 1_040) + rep("activate b\n", 2_270) + rep("deactivate a\n", 1_040)
+            ),
             ("sequence-participant-lookup", sequenceLookup()),
+            (
+                "sequence-transcript-block-scan",
+                "sequenceDiagram\nA->B:x\nalt\n" + rep("else\n", (50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + rep("loop\nend\n", 999)
+            ),
+            ("source-style-colons-no-hash", "flowchart TD\nA\nstyle A classDef" + rep(":", 49_900) + ";\n"),
+            ("source-style-colons-pie-title", "pie title style classDef" + rep(":", 49_900) + ";\n\"a\" : 1\n"),
+            ("xychart-spoken-category", "xychart-beta\nx-axis [" + rep("a", 33_500) + "]\n" + rep("bar [1]\n", 1_990)),
             // The parsers' statements whose items expand (AdversarialInputTests has the same strings): the
             // audit's where they are the same, else smaller, named with their size, where Mermaid's model is
             // ids × items itself.
@@ -430,6 +457,51 @@ enum Regressions {
         var s = "gantt\ndateFormat YYYY-MM-DD\nsection A\n"
         for i in 0..<2_000 { s += i == 0 ? "t0 :t0, 2020-01-01, 1d\n" : "t\(i) :t\(i), after t\(i - 1), 1d\n" }
         return String(decoding: Array(s.utf16.prefix(50_000)), as: UTF16.self)
+    }
+
+    private static func rep(_ s: String, _ n: Int) -> String { String(repeating: s, count: n) }
+
+    /// 48 groups of 17 services, each attached by like sides to a row of 1,150 aligned services.
+    static func architectureGroupSlide() -> String {
+        func b36(_ n: Int) -> String { String(n, radix: 36) }
+        var lines = ["architecture-beta"]
+        for i in 0..<1_150 { lines.append("service l" + b36(i)) }
+        for g in 0..<48 { lines.append("group g" + b36(g)) }
+        for g in 0..<48 {
+            for j in 0..<17 { lines.append("service m\(b36(g))_\(b36(j)) in g\(b36(g))") }
+        }
+        lines.append("align row " + (0..<1_150).map { "l" + b36($0) }.joined(separator: " "))
+        for g in 0..<48 {
+            lines.append("align row " + (0..<9).map { "m\(b36(g))_\(b36($0))" }.joined(separator: " "))
+            lines.append("align column " + (8..<17).map { "m\(b36(g))_\(b36($0))" }.joined(separator: " "))
+        }
+        for g in 0..<48 { lines.append("l\(b36(g)):T -- T:m\(b36(g))_0") }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// 38 cards whose ticket is 300 `$`` patterns, each the 24,000-unit base URL's prefix again.
+    static func kanbanTicketPatterns() -> String {
+        "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + rep("a", 24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n"
+            + (0..<38).map { "    c\($0)[C]@{ ticket: \"" + rep("$`", 300) + "\" }\n" }.joined()
+    }
+
+    /// 2,000 axes all named `a`, and one curve with about 11,500 entries before its `a`.
+    static func radarNamedEntries() -> String {
+        let head = "radar-beta\nticks 0\naxis " + [String](repeating: "a", count: 2_000).joined(separator: ",") + "\ncurve c{"
+        return head + rep("z 1,", (50_000 - 10 - head.utf16.count - 5) / 4) + "a 1}\n"
+    }
+
+    /// One axis label of about 38,000 units, named in each of 1,999 curves' spoken text.
+    static func radarLongAxisLabel() -> String {
+        let curves = "curve " + (0..<1_999).map { "c\($0){1}" }.joined(separator: ",") + "\n"
+        return "radar-beta\naxis a[\"" + rep("x", 50_000 - 10 - 11 - curves.utf16.count - 20) + "\"]\n" + curves
+    }
+
+    /// 500 links, with a prefix and a suffix of about 22,000 units each on every node's value.
+    static func sankeyPrefixSuffix() -> String {
+        let body = (0..<500).map { "a\($0),b\($0),1\n" }.joined()
+        let half = (50_000 - 10 - body.utf16.count - 120) / 2
+        return "---\nconfig:\n  sankey:\n    prefix: '" + rep("p", half) + "'\n    suffix: '" + rep("s", half) + "'\n---\nsankey-beta\n" + body
     }
 
     /// 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...).

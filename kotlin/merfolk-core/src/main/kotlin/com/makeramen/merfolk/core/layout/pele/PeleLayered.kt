@@ -1392,7 +1392,7 @@ private fun settle(g: Graph, nodes: List<LNode>, xs: DoubleArray, EFK: IntArray,
     val count = IntList()
     while (moved && pass < 6) {
         moved = false
-        work.charge(ends + sides.size.toLong())
+        work.charge(ends + sides.size.toLong(), Weight.SETTLE)
         for (sd in sides) {
             val v = sd.v
             val side = sd.side
@@ -1484,7 +1484,7 @@ private fun snap(g: Graph, xs: DoubleArray, empty: IntArray?, opt: LayeredOption
         da.add(EFD[e])
         db.add(ETD[f])
     }
-    work.charge(EF.size.toLong() + n.toLong())
+    work.charge(EF.size.toLong() + n.toLong(), Weight.SNAP)
     fun off(k: Int): Double = xs[b[k]] + db[k] - xs[a[k]] - da[k]
     // The nodes in line with each other move as one.
     val block = IntArray(n)
@@ -1546,7 +1546,7 @@ private fun snap(g: Graph, xs: DoubleArray, empty: IntArray?, opt: LayeredOption
         for (t in 0 until list.size) if (KIND[list[t]] != Kind.DUMMY) return false
         return true
     }
-    work.charge(near.size.toLong())
+    work.charge(near.size.toLong(), Weight.SNAP)
     for (t in 0 until near.size) {
         val k = near[t]
         val d = off(k)
@@ -1661,7 +1661,7 @@ private fun assignTracks(pieces: Pieces, trackCount: IntArray, curved: Boolean, 
                 y++
             }
         }
-        work.charge(list.size.toLong() + pairs.size.toLong())
+        work.charge(list.size.toLong() + pairs.size.toLong(), Weight.NEAR_PAIRS)
         return pairs
     }
 
@@ -1735,7 +1735,7 @@ private fun assignTracks(pieces: Pieces, trackCount: IntArray, curved: Boolean, 
             }
             val placed = BooleanArray(count)
             sequence = IntList(count)
-            work.charge(count.toLong() * count.toLong())
+            work.charge(count.toLong() * count.toLong(), Weight.LAY)
             for (done in 0 until count) {
                 var pick = -1
                 for (i in 0 until count) {
@@ -1785,7 +1785,7 @@ private fun assignTracks(pieces: Pieces, trackCount: IntArray, curved: Boolean, 
             track[k] = t
             if (t >= rows) rows = t + 1
         }
-        work.charge(steps + count.toLong())
+        work.charge(steps + count.toLong(), Weight.LAY)
         val first = IntArray(count) { rows }
         val last = IntArray(count) { -1 }
         for (i in 0 until count) {
@@ -1862,13 +1862,14 @@ private fun assignTracks(pieces: Pieces, trackCount: IntArray, curved: Boolean, 
             }
         }
         val pairs = nearPairs(all)
-        work.charge(pairs.size.toLong() * (SAMPLES * SAMPLES).toLong())
+        work.charge(pairs.size.toLong(), Weight.PAIR)
         var p = 0
         while (p < pairs.size) {
             val a = all[pairs[p]]
             val b = all[pairs[p + 1]]
             p += 2
             if ((level[a] && level[b]) || !clash(a, b) || (from[a] < to[a]) != (from[b] < to[b])) continue
+            work.charge(1, Weight.NEAR)
             if (near(a, b, room[r], if (wide[a] == 1 || wide[b] == 1) LEVEL_CLEAR else LEVEL_TOUCH)) {
                 if (!level[a]) {
                     level[a] = true
@@ -2141,7 +2142,7 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     val countUnits = n.toLong() + EF.size.toLong()
 
     fun count(): Long {
-        work.charge(countUnits)
+        work.charge(countUnits, Weight.COUNT)
         var total = 0L
         for (r in 0 until maxRank) {
             var southLen = layerStart[r + 2] - layerStart[r + 1]
@@ -2295,7 +2296,7 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     val sweepUnits = n.toLong() + EF.size.toLong()
 
     fun sweep(down: Boolean, biasRight: Boolean) {
-        work.charge(sweepUnits)
+        work.charge(sweepUnits, Weight.SWEEP)
         val first = if (down) predStart else succStart
         val list = if (down) predE else succE
         val other = if (down) EF else ET
@@ -2351,7 +2352,7 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     fun outOfOrder(): Long {
         var total = 0L
         for (r in 0..maxRank) {
-            work.charge((layerStart[r + 1] - layerStart[r]).toLong() * (layerStart[r + 1] - layerStart[r]).toLong())
+            work.charge((layerStart[r + 1] - layerStart[r]).toLong() * (layerStart[r + 1] - layerStart[r]).toLong(), Weight.OUT_OF_ORDER)
             for (i in layerStart[r] until layerStart[r + 1]) {
                 if (order[i] >= real) continue
                 for (j in i + 1 until layerStart[r + 1]) if (order[j] < order[i]) total++
@@ -2410,7 +2411,7 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
                     improved = true
                     i++
                 }
-                work.charge(units)
+                work.charge(units, Weight.TRANSPOSE)
             }
             if (!improved) break
         }
@@ -2502,7 +2503,7 @@ private fun position(g: Graph, opt: LayeredOptions, work: Work): DoubleArray {
     val pos = g.pos
     val segments = EF.size
     val units = n.toLong() + segments.toLong()
-    work.charge(units)
+    work.charge(units, Weight.POSITION)
     val gap = DoubleArray(n)
     for (i in 0 until n) gap[i] = halfRoom(g, opt, i)
 
@@ -2561,7 +2562,7 @@ private fun position(g: Graph, opt: LayeredOptions, work: Work): DoubleArray {
     val x = DoubleArray(n)
 
     for (variant in 0 until 4) {
-        work.charge(units)
+        work.charge(units, Weight.POSITION)
         val up = variant < 2
         val right = (variant and 1) == 1
         val start = if (up) predStart else succStart

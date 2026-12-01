@@ -14,14 +14,71 @@ import com.makeramen.merfolk.core.LayoutValidation
 // the same place in Kotlin and Swift. Where each charge goes is marked `work.charge` in
 // PeleLayered.kt and PeleCompound.kt; in short, each pass over the layer graph (a crossing
 // count, a sweep, a coordinate variant, a settle pass) costs its size, and the pairwise loops
-// (transpose, tracks, crossing bands) cost the pairs they compare.
+// (transpose, tracks, crossing bands) cost the pairs they compare. A loop's steps are weighed by
+// what they cost ([Weight]), so that a unit of Pele's takes about as long as the corpus's median
+// unit; the passes that charge one unit an item (ranking, the layer graph, routing) already did.
 
 /** Stops a layout: thrown by [Work.charge] once the [Control] says stop, caught by [PeleLayout.layout]. */
 internal class Stopped : RuntimeException("layout stopped", null, false, false)
 
+/**
+ * What one step of each of Pele's loops costs, in 256ths of a work unit: about its time on the JVM
+ * (1.3 ns a 256th, a unit being the corpus's median of about 330 ns), measured over the conformance
+ * corpus and the render-limits probe's inputs (docs/design/2026-12-01-render-limits.md, "Pele's
+ * units"). The passes not listed charge one whole unit an item, which takes about 330 ns too.
+ */
+internal object Weight {
+    /** A crossing count, per node and segment of the layer graph: about 9 ns. */
+    const val COUNT: Int = 7
+
+    /** An ordering sweep, per node and segment: about 9.5 ns. */
+    const val SWEEP: Int = 7
+
+    /** A swap of neighbours tried (`transpose`), per unit of its pairs' degrees: about 2.7 ns. */
+    const val TRANSPOSE: Int = 2
+
+    /** Nodes out of their given order, per pair of places in a rank: under 1 ns. */
+    const val OUT_OF_ORDER: Int = 1
+
+    /** A coordinate pass, per node and segment: about 18 ns. */
+    const val POSITION: Int = 14
+
+    /** Settling ends along their sides, per end and side: about 63 ns. */
+    const val SETTLE: Int = 49
+
+    /** Snapping bends into line, per segment, node and near pair: about 18 ns. */
+    const val SNAP: Int = 14
+
+    /** Finding the pieces of a gap that could meet, per piece and pair found: about 3.6 ns. */
+    const val NEAR_PAIRS: Int = 3
+
+    /** Giving the pieces of a gap their tracks, per step: about 12 ns. */
+    const val LAY: Int = 9
+
+    /** A pair of pieces checked for passing too near, per index of the pair (two a pair): about 2 ns. */
+    const val PAIR: Int = 2
+
+    /** Two curves sampled and compared (`near`): about 0.8 µs. */
+    const val NEAR: Int = 640
+
+    /** Crossings between routes, per segment and pair compared: about 51 ns. */
+    const val ROUTE_CROSSINGS: Int = 40
+}
+
 /** Charges a [Control] for the layout's work and stops the layout when it says so. */
 internal class Work(private val control: Control) {
+    // 256ths of a unit charged by weighed steps and not yet whole: carried to the next charge.
+    private var fine = 0L
+
     fun charge(units: Long) {
+        if (!control.charge(units)) throw Stopped()
+    }
+
+    /** Charges [steps] steps of a loop whose step costs [weight] 256ths of a unit ([Weight]). */
+    fun charge(steps: Long, weight: Int) {
+        fine += steps * weight
+        val units = fine shr 8
+        fine = fine and 255L
         if (!control.charge(units)) throw Stopped()
     }
 }

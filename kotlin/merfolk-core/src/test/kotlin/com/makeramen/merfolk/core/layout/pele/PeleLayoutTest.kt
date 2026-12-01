@@ -491,6 +491,6 @@ class PeleLayoutTest {
     }
 
     private companion object {
-        const val FIXED_GRAPH_WORK: Long = 14_796L
+        const val FIXED_GRAPH_WORK: Long = 610L
     }
 }

@@ -185,7 +185,7 @@ internal fun styleOf(opt: LayeredOptions): Int = if (opt.tracks) Style.STEPPED e
 internal fun routeCrossings(nodes: List<CNode>, edges: List<CEdge>, style: Int, work: Work): Long {
     var size = 0
     for (e in edges) if (e.src != e.dst && e.route.size > 3) size += (e.route.size / 3 - 1) * STEP_PIECES
-    work.charge(size.toLong() + edges.size.toLong())
+    work.charge(size.toLong() + edges.size.toLong(), Weight.ROUTE_CROSSINGS)
     val ax = DoubleArray(size)
     val ay = DoubleArray(size)
     val bx = DoubleArray(size)
@@ -426,7 +426,7 @@ internal fun routeCrossings(nodes: List<CNode>, edges: List<CEdge>, style: Int, 
                 total++
             }
         }
-        work.charge(compared + (bandEnd - bandStart[band]).toLong())
+        work.charge(compared + (bandEnd - bandStart[band]).toLong(), Weight.ROUTE_CROSSINGS)
     }
     return total
 }

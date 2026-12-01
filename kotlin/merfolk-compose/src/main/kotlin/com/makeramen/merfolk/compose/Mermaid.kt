@@ -730,42 +730,50 @@ private fun Modifier.loseTouchOnNewContent(holder: MermaidViewportState, press: 
  * release.
  *
  * A tap belongs to the [content] it went down on: once new content comes, a tap still waiting for the
- * double-tap timeout does nothing, and neither does a second press, as on the View. A streamed diagram
- * of the same content keeps it.
+ * double-tap timeout does nothing, and the next press is a first press on the new content (a tap of
+ * its own, or a long press), never the second of a double tap, as on the View, whose
+ * `GestureDetector` drops the waiting tap. A streamed diagram of the same content keeps it.
  */
 private suspend fun PointerInputScope.detectTaps(content: () -> Int, onDoubleTap: ((Offset) -> Unit)?, onTap: (Offset) -> Unit) {
     awaitEachGesture {
-        val down = awaitFirstDown()
-        val shown = content()
-        down.consume()
-        val up = awaitTapUp(down) ?: return@awaitEachGesture
-        up.consume()
-        if (onDoubleTap == null) {
+        var down = awaitFirstDown()
+        while (true) {
+            val shown = content()
+            down.consume()
+            val up = awaitTapUp(down) ?: return@awaitEachGesture
+            up.consume()
+            if (onDoubleTap == null) {
+                if (content() == shown) onTap(up.position)
+                return@awaitEachGesture
+            }
+            val secondDown = awaitSecondDown(up)
+            if (content() != shown) {
+                // The waiting tap went with its content; a press on the new one starts afresh.
+                down = secondDown ?: return@awaitEachGesture
+                continue
+            }
+            if (secondDown == null) {
+                onTap(up.position)
+                return@awaitEachGesture
+            }
+            secondDown.consume()
+            // Null when the second press outlasts the long-press timeout; empty when it is no tap.
+            val second = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { listOfNotNull(awaitTapUp(secondDown)) }
+            val secondUp = second?.firstOrNull()
+            if (secondUp != null) {
+                secondUp.consume()
+                onDoubleTap(secondUp.position)
+                return@awaitEachGesture
+            }
+            // The first press was a tap; a held or dragged second one does nothing more.
             if (content() == shown) onTap(up.position)
+            if (second == null) {
+                do {
+                    val event = awaitPointerEvent()
+                    for (c in event.changes) c.consume()
+                } while (event.changes.any { it.pressed })
+            }
             return@awaitEachGesture
-        }
-        val secondDown = awaitSecondDown(up)
-        if (content() != shown) return@awaitEachGesture
-        if (secondDown == null) {
-            onTap(up.position)
-            return@awaitEachGesture
-        }
-        secondDown.consume()
-        // Null when the second press outlasts the long-press timeout; empty when it is no tap.
-        val second = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { listOfNotNull(awaitTapUp(secondDown)) }
-        val secondUp = second?.firstOrNull()
-        if (secondUp != null) {
-            secondUp.consume()
-            onDoubleTap(secondUp.position)
-            return@awaitEachGesture
-        }
-        // The first press was a tap; a held or dragged second one does nothing more.
-        if (content() == shown) onTap(up.position)
-        if (second == null) {
-            do {
-                val event = awaitPointerEvent()
-                for (c in event.changes) c.consume()
-            } while (event.changes.any { it.pressed })
         }
     }
 }
@@ -804,7 +812,8 @@ private suspend fun AwaitPointerEventScope.awaitSecondDown(firstUp: PointerInput
  * A long press, while [enabled]: one finger down for the long-press timeout without passing the touch
  * slop, and no second finger. Not `detectTapGestures`' own, which fires however far the finger has
  * moved inside the composable and with two fingers down. Not on the second press of a double tap
- * ([doubleTaps]), which is the tap detector's. Once it fires ([onLongPress], where the finger went
+ * ([doubleTaps]), which is the tap detector's; a press after new content came is a first press, as
+ * there. Once it fires ([onLongPress], where the finger went
  * down), every change of the touch is consumed until the last finger lifts, so the tap detector
  * cancels its tap, and the drags and the list never start; [press] says so meanwhile. A press held
  * while new content comes ([MermaidViewportState.content]) is no long press; one held while a
@@ -813,6 +822,8 @@ private suspend fun AwaitPointerEventScope.awaitSecondDown(firstUp: PointerInput
 private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, press: PressState, holder: MermaidViewportState, onLongPress: (Offset) -> Unit): Modifier =
     pointerInput(enabled, doubleTaps, holder) {
         var lastUp = Long.MIN_VALUE / 2
+        // The content the last tap was on: on new content, the next press is no second press.
+        var lastUpContent = 0
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             val shown = holder.content
@@ -820,7 +831,7 @@ private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, pres
             press.longPressed = false
             if (!enabled) return@awaitEachGesture
             // The second press of a double tap is the tap detector's.
-            if (doubleTaps && down.uptimeMillis - lastUp < viewConfiguration.doubleTapTimeoutMillis) return@awaitEachGesture
+            if (doubleTaps && shown == lastUpContent && down.uptimeMillis - lastUp < viewConfiguration.doubleTapTimeoutMillis) return@awaitEachGesture
             val slop = viewConfiguration.touchSlop
             val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                 var over = false
@@ -828,7 +839,10 @@ private fun Modifier.detectLongPress(enabled: Boolean, doubleTaps: Boolean, pres
                     val event = awaitPointerEvent()
                     val change = event.changes.firstOrNull { it.id == down.id }
                     if (change == null || !change.pressed) {
-                        if (change != null) lastUp = change.uptimeMillis
+                        if (change != null) {
+                            lastUp = change.uptimeMillis
+                            lastUpContent = shown
+                        }
                         over = true
                     } else if (event.changes.count { it.pressed } > 1 || change.isConsumed || (change.position - down.position).getDistance() > slop) {
                         over = true

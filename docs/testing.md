@@ -71,6 +71,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T05:05-08:00 (a restore asked on a Compose viewport state with new content shown from a placeholder, or while the placeholder shows, is for the diagram that comes, as on the View: merfolk-compose's `ViewportRestoreTest`)
 - **Revised**: 2026-12-01T05:15-08:00 (a restored Compose diagram measured to nothing and back is restored again, as on the View: `ViewportRestoreTest`)
 - **Revised**: 2026-12-01T05:20-08:00 (a zoom asked on a Compose viewport state while a restored diagram is measured to nothing ends the restore once applied, so the next size keeps it, as on the View: `ViewportRestoreTest`)
+- **Revised**: 2026-12-01T05:30-08:00 (a Compose press on new content that came within the double-tap timeout of a tap on the last is a first press, a tap or a long press, as on the View and iOS: merfolk-compose's `PressAfterNewContentTest`)
 
 ## Overview
 

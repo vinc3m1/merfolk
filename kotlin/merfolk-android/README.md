@@ -587,7 +587,9 @@ only two fingers pan ("Two fingers").
   `gestures`, `pan` or `doubleTap`, the rest of that gesture does nothing: no pan, zoom, fling or
   tap, on the old diagram or the new one, even one ready on the same frame from the caches. A tap
   whose finger has lifted but which still waits out the double-tap timeout goes with its content
-  too: the new diagram never hears it. A
+  too: the new diagram never hears it, and the next press, on the new diagram, is a first press of
+  its own (a tap or a long press), never the second of a double tap (Compose heard nothing of that
+  press until 2026-12-01). A
   stretched edge springs back, and the new diagram stays at its initial fit until the next finger
   down. A stream of the same content that grows keeps the gesture. In the View the gesture is one
   value (`Gesture` in `MermaidView`: idle, pending inside the touch slop, pan, the parent's, pinch,

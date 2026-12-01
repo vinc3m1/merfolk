@@ -146,23 +146,56 @@ package enum ThemeResolver {
         // Without overrides the result depends on the scheme only, and every scene of every family but
         // the flowchart asks for it: derived once per scheme (performance note).
         if host.isEmpty && source.isEmpty { return dark ? unoverriddenDark : unoverriddenLight }
-        return derive(dark, host, source)
+        return derive(dark, host, source, nil) ?? ResolvedColors([], []) // never nil without a charge
+    }
+
+    /// Overrides read, diagnostics written and colours put in the table between two checks of a charged `resolve`.
+    private static let checkEvery = 256
+
+    /// `resolve`, charged as it goes to `charge` (a scene's Control, or a parse's), so a source's list
+    /// of thousands of theme variables is paid for wherever it is derived
+    /// (docs/design/2026-12-01-render-limits.md): one unit per override before they are read (their
+    /// reading and the first derivation, each in proportion to them), one per override kept before
+    /// each derivation again after one dropped a colour khroma cannot read, and a check every
+    /// `checkEvery` overrides read, diagnostics written and colours put in the table. Nil once `charge`
+    /// says stop.
+    package static func resolve(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride], charge: @escaping (Int) -> Bool) -> ResolvedColors? {
+        if host.isEmpty && source.isEmpty { return dark ? unoverriddenDark : unoverriddenLight }
+        return derive(dark, host, source, charge)
+    }
+
+    /// A scene's colours for `dark` with the source's `source` overrides, charged to `control` as
+    /// `resolve(_:_:_:charge:)` says; once it stops, the colours without them (the render has stopped,
+    /// and its scene is dropped).
+    package static func forScene(_ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> ResolvedColors {
+        resolve(dark, [], source) { control.charge($0) } ?? resolve(dark, [])
     }
 
     /// `resolve` with no overrides, derived once per scheme on first use (a static let is lazy and
     /// thread-safe, as Kotlin's object initialisation is).
-    private static let unoverriddenLight = derive(false, [], [])
-    private static let unoverriddenDark = derive(true, [], [])
+    private static let unoverriddenLight = derive(false, [], [], nil) ?? ResolvedColors([], []) // never nil without a charge
+    private static let unoverriddenDark = derive(true, [], [], nil) ?? ResolvedColors([], []) // never nil without a charge
 
-    private static func derive(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride]) -> ResolvedColors {
+    /// The colours for `dark` with `host`'s and then `source`'s overrides, charged to `charge` when
+    /// there is one (`resolve(_:_:_:charge:)`); nil once it says stop.
+    private static func derive(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride], _ charge: ((Int) -> Bool)?) -> ResolvedColors? {
+        if let charge, !charge(host.count + source.count) { return nil }
+        var ticks = 0
+        func tick() -> Bool {
+            ticks += 1
+            guard let charge, ticks % checkEvery == 0 else { return true }
+            return charge(0)
+        }
         var diagnostics: [Diagnostic] = []
         var accepted: [(ThemeOverride, ThemeColor)] = []
-        read(host, &accepted, &diagnostics)
-        read(source, &accepted, &diagnostics)
+        if !read(host, &accepted, &diagnostics, tick) || !read(source, &accepted, &diagnostics, tick) { return nil }
         // Where Mermaid throws on a colour khroma cannot read, drop that override and derive again;
-        // each pass drops one, so this ends.
+        // each pass drops one, so this ends. A pass after the first is charged its overrides before it.
         var v: ThemeVariables
+        var pass = 0
         while true {
+            if pass > 0, let charge, !charge(accepted.count) { return nil }
+            pass += 1
             var overrides: [(String, ThemeColor)] = []
             overrides.reserveCapacity(accepted.count)
             for i in 0..<accepted.count { overrides.append((accepted[i].0.name, accepted[i].1.withOrigin(i))) }
@@ -190,6 +223,7 @@ package enum ThemeResolver {
             accepted.remove(at: failure)
         }
         for (o, color) in accepted where color.kind == ThemeColor.empty {
+            if !tick() { return nil }
             diagnostics.append(
                 Diagnostic(
                     code: .invalidThemeColor,
@@ -203,6 +237,7 @@ package enum ThemeResolver {
         var entries: [PaletteEntry] = []
         var hasShadow = false
         for name in v.names() {
+            if !tick() { return nil }
             guard let color = v[name] else { continue }
             if color.kind == ThemeColor.empty { continue }
             if name.utf16.elementsEqual(Tokens.shadowColor.utf16) { hasShadow = true }
@@ -235,8 +270,12 @@ package enum ThemeResolver {
         return out
     }
 
-    private static func read(_ list: [ThemeOverride], _ out: inout [(ThemeOverride, ThemeColor)], _ diagnostics: inout [Diagnostic]) {
+    /// Reads `list`'s colours into `out`, a `tick` each; false once one says stop.
+    private static func read(
+        _ list: [ThemeOverride], _ out: inout [(ThemeOverride, ThemeColor)], _ diagnostics: inout [Diagnostic], _ tick: () -> Bool
+    ) -> Bool {
         for o in list {
+            if !tick() { return false }
             if nonColorSet.contains(ThemeName(o.name)) { continue }
             guard let color = o.value.isEmpty ? ThemeColor.emptyColor() : ThemeColor.parseOverride(o.value) else {
                 diagnostics.append(
@@ -251,5 +290,6 @@ package enum ThemeResolver {
             }
             out.append((o, color))
         }
+        return true
     }
 }

@@ -35,9 +35,9 @@ enum SequenceScene {
     ]
 
     /// `theme`'s palette for `dark` with the sequence tokens added, resolved with `source` overrides.
-    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride]) -> Palette {
+    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         for t in tokens { entries.append(PaletteEntry(t, resolved.color(t) ?? Rgba(0, 0, 0, 0xff))) }
@@ -281,8 +281,8 @@ enum SequenceScene {
         ops.append(contentsOf: middle)
         ops.append(contentsOf: front)
         let source = theme.sources.overrides(model.sourceTheme)
-        let light = palette(theme, false, source)
-        let dark = palette(theme, true, source)
+        let light = palette(theme, false, source, control)
+        let dark = palette(theme, true, source, control)
         var stickyBottom = 0.0
         for a in g.actors where a.shown && model.participants[a.index].createdAt == nil { stickyBottom = max(stickyBottom, sy(a.starty + a.height)) }
         let sticky: StickyHeader? = header.isEmpty ? nil : StickyHeader(0.0, min(stickyBottom + conf.boxMargin, g.height), header)

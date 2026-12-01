@@ -71,9 +71,9 @@ internal object JourneyScene {
     private val BLACK = ColorRef.Literal(Rgba(0x00, 0x00, 0x00, 0xff))
 
     /** [theme]'s palette for [dark] with the journey tokens added, resolved with [source] overrides. */
-    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + 1 + SECTION_FILLS)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         entries.add(PaletteEntry(TEXT_COLOR, resolved.color(TEXT_COLOR) ?: Rgba(0, 0, 0, 0xff)))
@@ -127,8 +127,8 @@ internal object JourneyScene {
         val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
-        val light = palette(theme, false, source)
-        val dark = palette(theme, true, source)
+        val light = palette(theme, false, source, control)
+        val dark = palette(theme, true, source, control)
         // The authored layout first; stacked when it is wider than the width allows at readable size.
         val authored = authored(model, measure, fontSize, control) ?: return null
         val widthClass = if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED

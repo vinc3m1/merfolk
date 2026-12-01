@@ -274,7 +274,7 @@ struct AdversarialInputTests {
         "a packet of 2,000 rows split again for a phone": [2013, 6006, 64006],
         "a journey legend cut a character at a time": [6257, 2840, 3096],
         "participants named by thousands of messages": [10414, 12328, 12328],
-        "thousands of theme variables in one list": [89943, 5, 5],
+        "thousands of theme variables in one list": [89943, 24005, 24005],
         "a click naming one node thousands of times with a long link": [18144, 4, 4],
         "a classDef naming one class many times": [92340, 90004, 90004],
         "a cssClass naming one class many times": [1002393, 62567, 62567],

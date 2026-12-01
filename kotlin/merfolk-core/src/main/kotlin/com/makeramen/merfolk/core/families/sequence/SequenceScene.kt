@@ -37,9 +37,9 @@ internal object SequenceScene {
     )
 
     /** [theme]'s palette for [dark] with the sequence tokens added, resolved with [source] overrides. */
-    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + TOKENS.size + 3 * Tokens.CLUSTER_SLOTS)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         for (t in TOKENS) entries.add(PaletteEntry(t, resolved.color(t) ?: Rgba(0, 0, 0, 0xff)))
@@ -298,8 +298,8 @@ internal object SequenceScene {
         ops.addAll(layers.middle)
         ops.addAll(layers.front)
         val source = theme.sources.overrides(model.sourceTheme)
-        val light = palette(theme, false, source)
-        val dark = palette(theme, true, source)
+        val light = palette(theme, false, source, control)
+        val dark = palette(theme, true, source, control)
         var stickyBottom = 0.0
         for (a in g.actors) if (a.shown && model.participants[a.index].createdAt == null) stickyBottom = max(stickyBottom, sy(a.starty + a.height))
         val sticky = if (header.isEmpty()) null else StickyHeader(0.0, min(stickyBottom + conf.boxMargin, g.height), header)

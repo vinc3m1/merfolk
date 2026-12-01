@@ -268,8 +268,8 @@ enum BlockScene {
         var light = theme.light
         var dark = theme.dark
         if !source.isEmpty {
-            light = ThemeResolver.resolve(false, [], source).palette(theme.light)
-            dark = ThemeResolver.resolve(true, [], source).palette(theme.dark)
+            light = ThemeResolver.forScene(false, source, control).palette(theme.light)
+            dark = ThemeResolver.forScene(true, source, control).palette(theme.dark)
         }
         if !control.charge(model.nodes.count + model.edges.count + 1) { return nil }
         let prepared = try prepare(model, measure, fontSize, padding, theme.sources)

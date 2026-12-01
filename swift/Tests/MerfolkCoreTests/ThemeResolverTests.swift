@@ -140,7 +140,7 @@ struct ThemeResolverTests {
         ]
         let host = keys.enumerated().map { i, key in ThemeOverride("packet.\(key)", "#10203" + String(i)) }
         for dark in [false, true] {
-            let base = PacketScene.palette(Theme.neoLite, dark, [])
+            let base = PacketScene.palette(Theme.neoLite, dark, [], Control())
             let fill = dark ? ThemeResolver.resolve(true, []).color("background")?.hex() : "#efefefff"
             #expect(base.color(PacketScene.blockFill)?.hex() == fill, "\(dark)")
             let r = ThemeResolver.resolve(dark, host)

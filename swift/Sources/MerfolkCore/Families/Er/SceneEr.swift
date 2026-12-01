@@ -952,8 +952,8 @@ enum SceneEr {
         var light = theme.light
         var dark = theme.dark
         if !sourceTheme.isEmpty {
-            light = ThemeResolver.resolve(false, [], sourceTheme).palette(theme.light)
-            dark = ThemeResolver.resolve(true, [], sourceTheme).palette(theme.dark)
+            light = ThemeResolver.forScene(false, sourceTheme, control).palette(theme.light)
+            dark = ThemeResolver.forScene(true, sourceTheme, control).palette(theme.dark)
         }
         // Self-relationships of a subgraph hang outside its box, and may reach past the layout.
         var right = layout.width

@@ -1274,8 +1274,8 @@ internal object ClassScene {
         var light = theme.light
         var dark = theme.dark
         if (sourceTheme.isNotEmpty()) {
-            light = ThemeResolver.resolve(false, emptyList(), sourceTheme).palette(theme.light)
-            dark = ThemeResolver.resolve(true, emptyList(), sourceTheme).palette(theme.dark)
+            light = ThemeResolver.forScene(false, sourceTheme, control).palette(theme.light)
+            dark = ThemeResolver.forScene(true, sourceTheme, control).palette(theme.dark)
         }
         return Scene(d.width, d.height, light, dark, ops, elements, report, model.accTitle ?: model.title, model.accDescr, sourceTheme)
     }

@@ -143,24 +143,62 @@ public object ThemeResolver {
         // Without overrides the result depends on the scheme only, and every scene of every family but
         // the flowchart asks for it: derived once per scheme (performance note).
         if (host.isEmpty() && source.isEmpty()) return if (dark) Unoverridden.DARK else Unoverridden.LIGHT
-        return derive(dark, host, source)
+        return derive(dark, host, source, null) ?: ResolvedColors(emptyList(), emptyList()) // never null without a charge
     }
+
+    /** Overrides read, diagnostics written and colours put in the table between two checks of a charged [resolve]. */
+    private const val CHECK_EVERY = 256
+
+    /**
+     * [resolve], charged as it goes to [charge] (a scene's Control, or a parse's), so a source's list
+     * of thousands of theme variables is paid for wherever it is derived
+     * (docs/design/2026-12-01-render-limits.md): one unit per override before they are read (their
+     * reading and the first derivation, each in proportion to them), one per override kept before
+     * each derivation again after one dropped a colour khroma cannot read, and a check every
+     * [CHECK_EVERY] overrides read, diagnostics written and colours put in the table. Null once
+     * [charge] says stop.
+     */
+    internal fun resolve(dark: Boolean, host: List<ThemeOverride>, source: List<ThemeOverride>, charge: (Long) -> Boolean): ResolvedColors? {
+        if (host.isEmpty() && source.isEmpty()) return if (dark) Unoverridden.DARK else Unoverridden.LIGHT
+        return derive(dark, host, source, charge)
+    }
+
+    /**
+     * A scene's colours for [dark] with the source's [source] overrides, charged to [control] as the
+     * charged [resolve] says; once it stops, the colours without them (the render has stopped, and its
+     * scene is dropped).
+     */
+    internal fun forScene(dark: Boolean, source: List<ThemeOverride>, control: Control): ResolvedColors =
+        resolve(dark, emptyList(), source, control::charge) ?: resolve(dark, emptyList())
 
     /** [resolve] with no overrides, derived once per scheme on first use. */
     private object Unoverridden {
-        val LIGHT: ResolvedColors = derive(false, emptyList(), emptyList())
-        val DARK: ResolvedColors = derive(true, emptyList(), emptyList())
+        val LIGHT: ResolvedColors = derive(false, emptyList(), emptyList(), null) ?: ResolvedColors(emptyList(), emptyList()) // never null without a charge
+        val DARK: ResolvedColors = derive(true, emptyList(), emptyList(), null) ?: ResolvedColors(emptyList(), emptyList()) // never null without a charge
     }
 
-    private fun derive(dark: Boolean, host: List<ThemeOverride>, source: List<ThemeOverride>): ResolvedColors {
+    /**
+     * The colours for [dark] with [host]'s and then [source]'s overrides, charged to [charge] when there
+     * is one (the charged [resolve]); null once it says stop.
+     */
+    private fun derive(dark: Boolean, host: List<ThemeOverride>, source: List<ThemeOverride>, charge: ((Long) -> Boolean)?): ResolvedColors? {
+        if (charge != null && !charge(host.size.toLong() + source.size)) return null
+        var ticks = 0
+        fun tick(): Boolean {
+            ticks++
+            if (charge == null || ticks % CHECK_EVERY != 0) return true
+            return charge(0)
+        }
         val diagnostics = ArrayList<Diagnostic>()
         val accepted = ArrayList<Pair<ThemeOverride, ThemeColor>>()
-        read(host, accepted, diagnostics)
-        read(source, accepted, diagnostics)
+        if (!read(host, accepted, diagnostics, ::tick) || !read(source, accepted, diagnostics, ::tick)) return null
         // Where Mermaid throws on a colour khroma cannot read, drop that override and derive again;
-        // each pass drops one, so this ends.
+        // each pass drops one, so this ends. A pass after the first is charged its overrides before it.
         var v: ThemeVariables
+        var pass = 0
         while (true) {
+            if (pass > 0 && charge != null && !charge(accepted.size.toLong())) return null
+            pass++
             val overrides = ArrayList<Pair<String, ThemeColor>>(accepted.size)
             for (i in accepted.indices) overrides.add(Pair(accepted[i].first.name, accepted[i].second.withOrigin(i)))
             v = ThemeDerivation.calculate(dark, overrides)
@@ -188,6 +226,7 @@ public object ThemeResolver {
         }
         for ((o, color) in accepted) {
             if (color.kind != ThemeColor.EMPTY) continue
+            if (!tick()) return null
             diagnostics.add(
                 Diagnostic(
                     DiagnosticCode.INVALID_THEME_COLOR,
@@ -201,6 +240,7 @@ public object ThemeResolver {
         val entries = ArrayList<PaletteEntry>()
         var hasShadow = false
         for (name in v.names()) {
+            if (!tick()) return null
             val color = v[name] ?: continue
             if (color.kind == ThemeColor.EMPTY) continue
             if (name == Tokens.SHADOW_COLOR) hasShadow = true
@@ -233,8 +273,15 @@ public object ThemeResolver {
         return out
     }
 
-    private fun read(list: List<ThemeOverride>, out: MutableList<Pair<ThemeOverride, ThemeColor>>, diagnostics: MutableList<Diagnostic>) {
+    /** Reads [list]'s colours into [out], a [tick] each; false once one says stop. */
+    private fun read(
+        list: List<ThemeOverride>,
+        out: MutableList<Pair<ThemeOverride, ThemeColor>>,
+        diagnostics: MutableList<Diagnostic>,
+        tick: () -> Boolean,
+    ): Boolean {
         for (o in list) {
+            if (!tick()) return false
             if (o.name in NON_COLOR_SET) continue
             val color = if (o.value.isEmpty()) ThemeColor.empty() else ThemeColor.parseOverride(o.value)
             if (color == null) {
@@ -250,5 +297,6 @@ public object ThemeResolver {
             }
             out.add(Pair(o, color))
         }
+        return true
     }
 }

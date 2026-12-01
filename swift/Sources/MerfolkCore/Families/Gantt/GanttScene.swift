@@ -50,9 +50,9 @@ enum GanttScene {
     static let codes: [DiagnosticCode] = [cannotSchedule]
 
     /// `theme`'s palette for `dark` with the Gantt tokens added, resolved with `source` overrides.
-    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride]) -> Palette {
+    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         for t in tokens { entries.append(PaletteEntry(t, resolved.color(t) ?? Rgba(0, 0, 0, 0xff))) }
@@ -508,8 +508,8 @@ enum GanttScene {
 
         var source: [ThemeOverride] = []
         for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
-        let light = palette(theme, false, source)
-        let dark = palette(theme, true, source)
+        let light = palette(theme, false, source, control)
+        let dark = palette(theme, true, source, control)
         let sticky = g.pinned && g.headerBottom > g.headerTop ? StickyHeader(g.headerTop, g.headerBottom, headerOps) : nil
         var corner: [DrawOp] = []
         if sticky != nil {

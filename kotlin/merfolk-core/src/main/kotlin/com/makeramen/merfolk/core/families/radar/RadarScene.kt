@@ -146,9 +146,9 @@ internal object RadarScene {
     }
 
     /** [theme]'s palette for [dark] with the radar tokens added, resolved with [source] overrides, at the opacities [style] sets. */
-    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, style: Style): Palette {
+    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, style: Style, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + 2 * SLOTS + 8)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         val names = HashSet<String>() // lookup only, never iterated
@@ -519,8 +519,8 @@ internal object RadarScene {
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
-        val light = palette(theme, false, source, style)
-        val dark = palette(theme, true, source, style)
+        val light = palette(theme, false, source, style, control)
+        val dark = palette(theme, true, source, style, control)
         val budget = viewport.budget(fontSize)
         val widthClass = if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED
         val fits = !viewport.widthClass.isBounded || sceneWidth <= budget

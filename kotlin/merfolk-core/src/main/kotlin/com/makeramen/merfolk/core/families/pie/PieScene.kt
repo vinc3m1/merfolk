@@ -150,9 +150,9 @@ internal object PieScene {
     }
 
     /** [theme]'s palette for [dark] with the pie tokens added, resolved with [source] overrides. */
-    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, opacity: Double): Palette {
+    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, opacity: Double, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + TOKENS.size + 2 * Tokens.CLUSTER_SLOTS + 3)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         for (k in 0 until Tokens.CLUSTER_SLOTS) entries.add(PaletteEntry(sliceColor(k), resolved.color(sliceColor(k)) ?: Rgba(0, 0, 0, 0xff)))
@@ -513,8 +513,8 @@ internal object PieScene {
         )
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
-        val light = palette(theme, false, source, st.opacity)
-        val dark = palette(theme, true, source, st.opacity)
+        val light = palette(theme, false, source, st.opacity, control)
+        val dark = palette(theme, true, source, st.opacity, control)
         return Scene(width, height, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
     }
 

@@ -156,7 +156,7 @@ class ThemeResolverTest {
         )
         val host = keys.mapIndexed { i, key -> ThemeOverride("packet.$key", "#10203" + i) }
         for (dark in listOf(false, true)) {
-            val base = PacketScene.palette(Theme.NEO_LITE, dark, emptyList())
+            val base = PacketScene.palette(Theme.NEO_LITE, dark, emptyList(), Control())
             val fill = if (dark) ThemeResolver.resolve(true, emptyList()).color("background")?.hex() else "#efefefff"
             assertEquals(fill, base.color(PacketScene.BLOCK_FILL)?.hex(), "$dark")
             val r = ThemeResolver.resolve(dark, host)

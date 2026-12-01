@@ -44,9 +44,9 @@ enum GitGraphScene {
     private static let tokens = [commitLine, tagText, textColor]
 
     /// `theme`'s palette for `dark` with the git graph tokens added, resolved with `source` overrides.
-    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride]) -> Palette {
+    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         entries.reserveCapacity(base.entries.count + tokens.count + Tokens.clusterSlots)
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
@@ -476,10 +476,10 @@ enum GitGraphScene {
             adaptations, texts.fallback, policy, viewport.widthClass, direction, nil, 0,
             placed.width <= budget, fitTextSize, layouts, layouts, decision
         )
-        return SceneResult(build(model, texts, placed, theme, report), [])
+        return SceneResult(build(model, texts, placed, theme, report, control), [])
     }
 
-    private static func build(_ model: GitGraphModel, _ texts: Measured, _ p: Placed, _ theme: Theme, _ report: AdaptationReport) -> Scene {
+    private static func build(_ model: GitGraphModel, _ texts: Measured, _ p: Placed, _ theme: Theme, _ report: AdaptationReport, _ control: Control) -> Scene {
         let g = theme.geometry
         let dx = p.dx
         let dy = p.dy
@@ -751,8 +751,8 @@ enum GitGraphScene {
 
         var source: [ThemeOverride] = []
         for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
-        let light = palette(theme, false, source)
-        let dark = palette(theme, true, source)
+        let light = palette(theme, false, source, control)
+        let dark = palette(theme, true, source, control)
         return Scene(
             p.width, p.height, light, dark, ops, elements, report, accessibilityTitle: model.accTitle ?? model.drawnTitle,
             accessibilityDescription: model.accDescr, sourceTheme: source

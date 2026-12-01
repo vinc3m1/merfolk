@@ -171,8 +171,8 @@ enum SequenceTranscript {
         let height = y - rowGap + pad
         let report = AdaptationReport([], fallback, .transcript, viewport.widthClass, nil, nil, 0, true, size, 1, 1, .none)
         let source = theme.sources.overrides(model.sourceTheme)
-        let light = SequenceScene.palette(theme, false, source)
-        let dark = SequenceScene.palette(theme, true, source)
+        let light = SequenceScene.palette(theme, false, source, control)
+        let dark = SequenceScene.palette(theme, true, source, control)
         // The element table in the diagram's order: participants, notes, messages, blocks.
         var table: [SceneElement] = []
         for prefix in ["participant:", "note:", "message:", "block:"] {

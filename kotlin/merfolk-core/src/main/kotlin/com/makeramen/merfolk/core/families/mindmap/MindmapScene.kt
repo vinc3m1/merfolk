@@ -147,7 +147,7 @@ internal object MindmapScene {
             if (down) FlowDirection.TB else null, null, 0, !viewport.widthClass.isBounded || laid.width <= budget, fitTextSize,
             rounds, layouts, decision,
         )
-        return SceneResult(build(model, laid, m.first, m.second, theme, report), emptyList())
+        return SceneResult(build(model, laid, m.first, m.second, theme, report, control), emptyList())
     }
 
     /**
@@ -500,9 +500,9 @@ internal object MindmapScene {
     // ---- Scene ----
 
     /** [theme]'s palette for [dark] with the mindmap's tokens added, resolved with [source] overrides. */
-    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + EXTRA_TOKENS.size)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         for (t in EXTRA_TOKENS) entries.add(PaletteEntry(t, resolved.color(t) ?: Rgba(0, 0, 0, 0xff)))
@@ -516,6 +516,7 @@ internal object MindmapScene {
         measured: List<TextMeasurement>,
         theme: Theme,
         report: AdaptationReport,
+        control: Control,
     ): Scene {
         val nodes = model.nodes
         val n = nodes.size
@@ -635,7 +636,7 @@ internal object MindmapScene {
         elements.addAll(edgeElements)
         val source = theme.sources.overrides(sourceTheme(model))
         return Scene(
-            laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,
+            laid.width, laid.height, palette(theme, false, source, control), palette(theme, true, source, control), ops, elements, report,
             model.title, null, source,
         )
     }

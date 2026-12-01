@@ -174,8 +174,8 @@ internal object SequenceTranscript {
         val height = y - ROW_GAP + PAD
         val report = AdaptationReport(emptyList(), fallback, LayoutPolicy.TRANSCRIPT, viewport.widthClass, null, null, 0, true, size, 1, 1, AdaptationDecision.NONE)
         val source = theme.sources.overrides(model.sourceTheme)
-        val light = SequenceScene.palette(theme, false, source)
-        val dark = SequenceScene.palette(theme, true, source)
+        val light = SequenceScene.palette(theme, false, source, control)
+        val dark = SequenceScene.palette(theme, true, source, control)
         // The element table in the diagram's order: participants, notes, messages, blocks.
         val table = ArrayList<SceneElement>(elements.size)
         for (prefix in arrayOf("participant:", "note:", "message:", "block:")) {

@@ -71,9 +71,9 @@ enum JourneyScene {
     private static func actorColour(_ a: Int) -> ColorRef { .literal(actorColours[a % actorColours.count]) }
 
     /// `theme`'s palette for `dark` with the journey tokens added, resolved with `source` overrides.
-    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride]) -> Palette {
+    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         entries.append(PaletteEntry(textColor, resolved.color(textColor) ?? Rgba(0, 0, 0, 0xff)))
@@ -131,8 +131,8 @@ enum JourneyScene {
         let adaptive = policy == .adaptive && budget != Double.infinity
         var source: [ThemeOverride] = []
         for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
-        let light = palette(theme, false, source)
-        let dark = palette(theme, true, source)
+        let light = palette(theme, false, source, control)
+        let dark = palette(theme, true, source, control)
         // The authored layout first; stacked when it is wider than the width allows at readable size.
         guard let authored = try authored(model, measure, fontSize, control) else { return nil }
         let widthClass = policy == .adaptive ? viewport.widthClass : WidthClass.unbounded

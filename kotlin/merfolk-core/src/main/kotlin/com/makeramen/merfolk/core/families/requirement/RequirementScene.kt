@@ -174,9 +174,9 @@ internal object RequirementScene {
     }
 
     /** [theme]'s palette for [dark] with the requirement tokens added, resolved with [source] overrides. */
-    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val palette = if (source.isEmpty()) base else resolved.palette(base)
         val entries = ArrayList<PaletteEntry>(palette.entries.size + 1)
         entries.addAll(palette.entries)
@@ -490,8 +490,8 @@ internal object RequirementScene {
         elements.addAll(edgeElements)
         val sourceTheme = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) sourceTheme.add(ThemeOverride(v.name, v.value, v.range))
-        val light = palette(theme, false, sourceTheme)
-        val dark = palette(theme, true, sourceTheme)
+        val light = palette(theme, false, sourceTheme, control)
+        val dark = palette(theme, true, sourceTheme, control)
         // Self-relationships hang outside their box, and may reach past the layout.
         var right = layout.width
         var bottom = layout.height

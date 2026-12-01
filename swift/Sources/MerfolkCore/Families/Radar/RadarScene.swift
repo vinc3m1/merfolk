@@ -154,9 +154,9 @@ enum RadarScene {
     }
 
     /// `theme`'s palette for `dark` with the radar tokens added, resolved with `source` overrides, at the opacities `style` sets.
-    private static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ style: Style) -> Palette {
+    private static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ style: Style, _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         // parity: theme token names, fixed ASCII.
@@ -506,8 +506,8 @@ enum RadarScene {
 
         var source: [ThemeOverride] = []
         for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
-        let light = palette(theme, false, source, style)
-        let dark = palette(theme, true, source, style)
+        let light = palette(theme, false, source, style, control)
+        let dark = palette(theme, true, source, style, control)
         let budget = viewport.budget(fontSize)
         let widthClass = policy == .adaptive ? viewport.widthClass : WidthClass.unbounded
         let fits = !viewport.widthClass.isBounded || sceneWidth <= budget

@@ -56,16 +56,17 @@ internal object SourceConfig {
         val overrides = ArrayList<ThemeOverride>(variables.size)
         for (v in variables) overrides.add(ThemeOverride(v.name, v.value, v.range))
         // Each variable is derived three times below (Mermaid's probe, then each scheme): a unit each
-        // time, charged before each derivation (a list of thousands is thousands of overrides); and each
-        // diagnostic a derivation gives a unit, a check every 64.
+        // time, charged before each derivation (a list of thousands is thousands of overrides; each
+        // scheme's derivation charges its own, and checks as it goes); and each diagnostic a derivation
+        // gives a unit, a check every 64.
         if (!sink.charge(overrides.size.toLong())) return reader
         // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
         val rejected = HashSet<SourceRange>() // lookup only, never iterated
         for (i in ThemeResolver.rejectedByMermaid(overrides)) rejected.add(overrides[i].range)
         val seen = HashSet<Diagnostic>() // lookup only, never iterated
         for (dark in BOTH_SCHEMES) {
-            if (!sink.charge(overrides.size.toLong())) return reader
-            val diagnostics = ThemeResolver.resolve(dark, emptyList(), overrides).diagnostics
+            val resolved = ThemeResolver.resolve(dark, emptyList(), overrides, sink::charge) ?: return reader
+            val diagnostics = resolved.diagnostics
             for (k in diagnostics.indices) {
                 if (k % CHECK_DIAGNOSTICS == CHECK_DIAGNOSTICS - 1 && !sink.charge(CHECK_DIAGNOSTICS.toLong())) return reader
                 val d = diagnostics[k]

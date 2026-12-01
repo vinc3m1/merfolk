@@ -155,9 +155,9 @@ enum PieScene {
     }
 
     /// `theme`'s palette for `dark` with the pie tokens added, resolved with `source` overrides.
-    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ opacity: Double) -> Palette {
+    static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ opacity: Double, _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         entries.reserveCapacity(base.entries.count + tokens.count + 2 * Tokens.clusterSlots + 3)
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
@@ -526,8 +526,8 @@ enum PieScene {
         var source: [ThemeOverride] = []
         source.reserveCapacity(model.themeVariables.count)
         for v in theme.sources.variables(model.themeVariables) { source.append(ThemeOverride(v.name, v.value, range: v.range)) }
-        let light = palette(theme, false, source, st.opacity)
-        let dark = palette(theme, true, source, st.opacity)
+        let light = palette(theme, false, source, st.opacity, control)
+        let dark = palette(theme, true, source, st.opacity, control)
         return Scene(
             width, sceneHeight, light, dark, ops, elements, report, accessibilityTitle: model.accTitle ?? model.drawnTitle,
             accessibilityDescription: model.accDescr, sourceTheme: source

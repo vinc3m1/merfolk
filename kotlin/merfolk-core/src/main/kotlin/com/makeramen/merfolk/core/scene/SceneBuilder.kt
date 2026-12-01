@@ -308,8 +308,8 @@ public object SceneBuilder {
         var light = theme.light
         var dark = theme.dark
         if (sourceTheme.isNotEmpty()) {
-            light = ThemeResolver.resolve(false, emptyList(), sourceTheme).palette(theme.light)
-            dark = ThemeResolver.resolve(true, emptyList(), sourceTheme).palette(theme.dark)
+            light = ThemeResolver.forScene(false, sourceTheme, control).palette(theme.light)
+            dark = ThemeResolver.forScene(true, sourceTheme, control).palette(theme.dark)
         }
         val title = model.accTitle ?: model.title
         return Scene(

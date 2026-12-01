@@ -255,7 +255,7 @@ class AdversarialInputTest {
         "a packet of 2,000 rows split again for a phone" to listOf(2013L, 6006L, 64006L),
         "a journey legend cut a character at a time" to listOf(6257L, 2840L, 3096L),
         "participants named by thousands of messages" to listOf(10414L, 12328L, 12328L),
-        "thousands of theme variables in one list" to listOf(89943L, 5L, 5L),
+        "thousands of theme variables in one list" to listOf(89943L, 24005L, 24005L),
         "a click naming one node thousands of times with a long link" to listOf(18144L, 4L, 4L),
         "a classDef naming one class many times" to listOf(92340L, 90004L, 90004L),
         "a cssClass naming one class many times" to listOf(1002393L, 62567L, 62567L),

@@ -1315,8 +1315,8 @@ enum ClassScene {
         var light = theme.light
         var dark = theme.dark
         if !sourceTheme.isEmpty {
-            light = ThemeResolver.resolve(false, [], sourceTheme).palette(theme.light)
-            dark = ThemeResolver.resolve(true, [], sourceTheme).palette(theme.dark)
+            light = ThemeResolver.forScene(false, sourceTheme, control).palette(theme.light)
+            dark = ThemeResolver.forScene(true, sourceTheme, control).palette(theme.dark)
         }
         return Scene(
             d.width, d.height, light, dark, ops, elements, report, accessibilityTitle: model.accTitle ?? model.title,

@@ -85,9 +85,9 @@ internal object TimelineScene {
         return out
     }
 
-    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    private fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + 3 * SLOTS)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         entries.addAll(derived(resolved, dark))
@@ -188,7 +188,7 @@ internal object TimelineScene {
             if (down) FlowDirection.TB else FlowDirection.LR, null, 0, !viewport.widthClass.isBounded || laid.width <= budget,
             fitTextSize, rounds, layouts, decision,
         )
-        return SceneResult(build(model, laid, theme, report), emptyList())
+        return SceneResult(build(model, laid, theme, report, control), emptyList())
     }
 
     /**
@@ -596,7 +596,7 @@ internal object TimelineScene {
         return DrawOp.Path(pen.commands, ColorRef.Token(Tokens.NODE_BORDER), null)
     }
 
-    private fun build(model: TimelineModel, laid: Laid, theme: Theme, report: AdaptationReport): Scene {
+    private fun build(model: TimelineModel, laid: Laid, theme: Theme, report: AdaptationReport, control: Control): Scene {
         val ops = ArrayList<DrawOp>()
         val title = laid.title
         if (title != null) ops.add(SceneText.centered(title.request, title.measured, title.cx, title.cy, ColorRef.Token(Tokens.TITLE_COLOR)))
@@ -652,7 +652,7 @@ internal object TimelineScene {
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
         val label = model.accTitle ?: model.title?.let { speakable(it) } ?: model.frontmatterTitle
         return Scene(
-            laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,
+            laid.width, laid.height, palette(theme, false, source, control), palette(theme, true, source, control), ops, elements, report,
             label, model.accDescr, source,
         )
     }

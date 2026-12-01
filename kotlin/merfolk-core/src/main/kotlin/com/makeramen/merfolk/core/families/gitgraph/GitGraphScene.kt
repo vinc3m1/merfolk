@@ -46,9 +46,9 @@ internal object GitGraphScene {
     private val TOKENS = arrayOf(COMMIT_LINE, TAG_TEXT, TEXT)
 
     /** [theme]'s palette for [dark] with the git graph tokens added, resolved with [source] overrides. */
-    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + TOKENS.size + Tokens.CLUSTER_SLOTS)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         for (t in TOKENS) entries.add(PaletteEntry(t, resolved.color(t) ?: Rgba(0, 0, 0, 0xff)))
@@ -462,10 +462,10 @@ internal object GitGraphScene {
             adaptations, texts.fallback, policy, viewport.widthClass, direction, null, 0,
             placed.width <= budget, fitTextSize, layouts, layouts, decision,
         )
-        return SceneResult(build(model, texts, placed, theme, report), emptyList())
+        return SceneResult(build(model, texts, placed, theme, report, control), emptyList())
     }
 
-    private fun build(model: GitGraphModel, texts: Measured, p: Placed, theme: Theme, report: AdaptationReport): Scene {
+    private fun build(model: GitGraphModel, texts: Measured, p: Placed, theme: Theme, report: AdaptationReport, control: Control): Scene {
         val g = theme.geometry
         val dx = p.dx
         val dy = p.dy
@@ -715,8 +715,8 @@ internal object GitGraphScene {
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
-        val light = palette(theme, false, source)
-        val dark = palette(theme, true, source)
+        val light = palette(theme, false, source, control)
+        val dark = palette(theme, true, source, control)
         return Scene(p.width, p.height, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
     }
 

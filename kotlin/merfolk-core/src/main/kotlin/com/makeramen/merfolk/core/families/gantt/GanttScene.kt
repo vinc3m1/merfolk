@@ -56,9 +56,9 @@ internal object GanttScene {
     val CODES: List<DiagnosticCode> get() = listOf(CANNOT_SCHEDULE)
 
     /** [theme]'s palette for [dark] with the Gantt tokens added, resolved with [source] overrides. */
-    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>): Palette {
+    fun palette(theme: Theme, dark: Boolean, source: List<ThemeOverride>, control: Control): Palette {
         val base = if (dark) theme.dark else theme.light
-        val resolved = ThemeResolver.resolve(dark, emptyList(), source)
+        val resolved = ThemeResolver.forScene(dark, source, control)
         val entries = ArrayList<PaletteEntry>(base.entries.size + TOKENS.size + 6)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         for (t in TOKENS) entries.add(PaletteEntry(t, resolved.color(t) ?: Rgba(0, 0, 0, 0xff)))
@@ -532,8 +532,8 @@ internal object GanttScene {
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in theme.sources.variables(model.themeVariables)) source.add(ThemeOverride(v.name, v.value, v.range))
-        val light = palette(theme, false, source)
-        val dark = palette(theme, true, source)
+        val light = palette(theme, false, source, control)
+        val dark = palette(theme, true, source, control)
         val sticky = if (g.pinned && g.headerBottom > g.headerTop) StickyHeader(g.headerTop, g.headerBottom, headerOps) else null
         val corner = ArrayList<DrawOp>()
         if (sticky != null) {

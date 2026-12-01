@@ -247,8 +247,8 @@ internal object BlockScene {
         var light = theme.light
         var dark = theme.dark
         if (source.isNotEmpty()) {
-            light = ThemeResolver.resolve(false, emptyList(), source).palette(theme.light)
-            dark = ThemeResolver.resolve(true, emptyList(), source).palette(theme.dark)
+            light = ThemeResolver.forScene(false, source, control).palette(theme.light)
+            dark = ThemeResolver.forScene(true, source, control).palette(theme.dark)
         }
         if (!control.charge(model.nodes.size.toLong() + model.edges.size.toLong() + 1)) return null
         val prepared = prepare(model, measure, fontSize, padding, theme.sources)

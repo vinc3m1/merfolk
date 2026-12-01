@@ -150,7 +150,7 @@ enum MindmapScene {
             down ? .tb : nil, nil, 0, !viewport.widthClass.isBounded || laid.width <= budget, fitTextSize,
             rounds, layouts, decision
         )
-        return SceneResult(build(model, laid, m.0, m.1, theme, report), [])
+        return SceneResult(build(model, laid, m.0, m.1, theme, report, control), [])
     }
 
     /// The size guess for `model`: the layout run on labels guessed from their length (0.6 em a
@@ -489,9 +489,9 @@ enum MindmapScene {
     // MARK: Scene
 
     /// `theme`'s palette for `dark` with the mindmap's tokens added, resolved with `source` overrides.
-    private static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride]) -> Palette {
+    private static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         for t in extraTokens { entries.append(PaletteEntry(t, resolved.color(t) ?? Rgba(0, 0, 0, 0xff))) }
@@ -500,7 +500,7 @@ enum MindmapScene {
 
     private static func build(
         _ model: MindmapModel, _ laid: Laid, _ requests: [TextRequest], _ measured: [TextMeasurement], _ theme: Theme,
-        _ report: AdaptationReport
+        _ report: AdaptationReport, _ control: Control
     ) -> Scene {
         let nodes = model.nodes
         let n = nodes.count
@@ -617,7 +617,7 @@ enum MindmapScene {
         let elements = nodeElements + edgeElements
         let source = theme.sources.overrides(sourceTheme(model))
         return Scene(
-            laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,
+            laid.width, laid.height, palette(theme, false, source, control), palette(theme, true, source, control), ops, elements, report,
             accessibilityTitle: model.title, accessibilityDescription: nil, sourceTheme: source
         )
     }

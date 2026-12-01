@@ -81,9 +81,9 @@ enum TimelineScene {
         return out
     }
 
-    private static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride]) -> Palette {
+    private static func palette(_ theme: Theme, _ dark: Bool, _ source: [ThemeOverride], _ control: Control) -> Palette {
         let base = dark ? theme.dark : theme.light
-        let resolved = ThemeResolver.resolve(dark, [], source)
+        let resolved = ThemeResolver.forScene(dark, source, control)
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         entries.append(contentsOf: derived(resolved, dark))
@@ -187,7 +187,7 @@ enum TimelineScene {
             down ? .tb : .lr, nil, 0, !viewport.widthClass.isBounded || laid.width <= budget,
             fitTextSize, rounds, layouts, decision
         )
-        return SceneResult(build(model, laid, theme, report), [])
+        return SceneResult(build(model, laid, theme, report, control), [])
     }
 
     /// The size guess for `model`: the layout run on texts guessed from their length (0.6 em a
@@ -609,7 +609,7 @@ enum TimelineScene {
         return .path(DrawOp.Path(pen.commands, .token(Tokens.nodeBorder), nil))
     }
 
-    private static func build(_ model: TimelineModel, _ laid: Laid, _ theme: Theme, _ report: AdaptationReport) -> Scene {
+    private static func build(_ model: TimelineModel, _ laid: Laid, _ theme: Theme, _ report: AdaptationReport, _ control: Control) -> Scene {
         var ops: [DrawOp] = []
         if let title = laid.title {
             ops.append(.text(SceneText.centered(title.request, title.measured, centerX: title.cx, centerY: title.cy, color: .token(Tokens.titleColor))))
@@ -674,7 +674,7 @@ enum TimelineScene {
         let source = theme.sources.variables(model.themeVariables).map { ThemeOverride($0.name, $0.value, range: $0.range) }
         let label = model.accTitle ?? model.title.map { speakable($0) } ?? model.frontmatterTitle
         return Scene(
-            laid.width, laid.height, palette(theme, false, source), palette(theme, true, source), ops, elements, report,
+            laid.width, laid.height, palette(theme, false, source, control), palette(theme, true, source, control), ops, elements, report,
             accessibilityTitle: label, accessibilityDescription: model.accDescr, sourceTheme: source
         )
     }

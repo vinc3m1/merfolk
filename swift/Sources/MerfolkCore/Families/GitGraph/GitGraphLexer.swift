@@ -101,6 +101,12 @@ final class GitGraphLexer {
     private var directiveClosers: [Int]?
     private var unstableFrom: Int
 
+    // Where a string that reaches each index ends (its end, or -1), by quote, built on first use: a
+    // scan that reaches an index another scan with the same quote reached ends as that one did, so
+    // no index is scanned twice (a scan from every quote of `"\"\"\…` to the end was quadratic).
+    private var doubleEnds: [Int]?
+    private var singleEnds: [Int]?
+
     init(_ text: [UInt16]) {
         self.text = text
         n = text.count
@@ -288,18 +294,38 @@ final class GitGraphLexer {
     private func string(_ p: Int) -> Int {
         let quote = text[p]
         if quote != ch("\"") && quote != ch("'") { return -1 }
+        let double = quote == ch("\"")
+        // Taken out of the lexer while it is written to, so it is not copied.
+        var ends = (double ? doubleEnds : singleEnds) ?? [Int](repeating: GitGraphLexer.unscanned, count: n)
+        if double { doubleEnds = nil } else { singleEnds = nil }
         var e = p + 1
+        var result = -1
         while e < n {
+            let known = ends[e]
+            if known != GitGraphLexer.unscanned {
+                result = known
+                break
+            }
             let c = text[e]
-            if c == quote { return e + 1 }
+            if c == quote {
+                result = e + 1
+                break
+            }
             if c == ch("\\") {
-                if e + 1 >= n || CharClasses.isDotLineEnd(text[e + 1]) { return -1 }
+                if e + 1 >= n || CharClasses.isDotLineEnd(text[e + 1]) { break }
                 e += 2
             } else {
                 e += 1
             }
         }
-        return -1
+        // Every index this scan reached ends as it did.
+        var f = p + 1
+        while f < e {
+            ends[f] = result
+            f += text[f] == ch("\\") ? 2 : 1
+        }
+        if double { doubleEnds = ends } else { singleEnds = ends }
+        return result
     }
 
     /// `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`, or -1.
@@ -385,4 +411,7 @@ final class GitGraphLexer {
         }
         return lo < sorted.count ? sorted[lo] : -1
     }
+
+    /// No string scan has reached the index yet.
+    private static let unscanned = Int.min
 }

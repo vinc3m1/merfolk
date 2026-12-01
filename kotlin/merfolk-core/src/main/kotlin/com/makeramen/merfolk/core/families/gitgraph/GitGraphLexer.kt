@@ -93,6 +93,12 @@ internal class GitGraphLexer(private val text: String) {
     private var directiveClosers: IntArray? = null
     private var unstableFrom = text.length
 
+    // Where a string that reaches each index ends (its end, or -1), by quote, built on first use: a
+    // scan that reaches an index another scan with the same quote reached ends as that one did, so
+    // no index is scanned twice (a scan from every quote of `"\"\"\…` to the end was quadratic).
+    private var doubleEnds: IntArray? = null
+    private var singleEnds: IntArray? = null
+
     private fun unclosed(p: Int) {
         if (p < unstableFrom) unstableFrom = p
     }
@@ -275,18 +281,37 @@ internal class GitGraphLexer(private val text: String) {
     private fun string(p: Int): Int {
         val quote = text[p]
         if (quote != '"' && quote != '\'') return -1
+        val ends = (if (quote == '"') doubleEnds else singleEnds) ?: IntArray(n).also {
+            it.fill(UNSCANNED)
+            if (quote == '"') doubleEnds = it else singleEnds = it
+        }
         var e = p + 1
+        var result = -1
         while (e < n) {
+            val known = ends[e]
+            if (known != UNSCANNED) {
+                result = known
+                break
+            }
             val c = text[e]
-            if (c == quote) return e + 1
+            if (c == quote) {
+                result = e + 1
+                break
+            }
             if (c == '\\') {
-                if (e + 1 >= n || CharClasses.isDotLineEnd(text[e + 1])) return -1
+                if (e + 1 >= n || CharClasses.isDotLineEnd(text[e + 1])) break
                 e += 2
             } else {
                 e++
             }
         }
-        return -1
+        // Every index this scan reached ends as it did.
+        var f = p + 1
+        while (f < e) {
+            ends[f] = result
+            f += if (text[f] == '\\') 2 else 1
+        }
+        return result
     }
 
     /** `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`, or -1. */
@@ -361,5 +386,10 @@ internal class GitGraphLexer(private val text: String) {
             if (sorted[mid] < from) lo = mid + 1 else hi = mid
         }
         return if (lo < sorted.size) sorted[lo] else -1
+    }
+
+    private companion object {
+        /** No string scan has reached the index yet. */
+        const val UNSCANNED = Int.MIN_VALUE
     }
 }

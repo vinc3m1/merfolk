@@ -69,9 +69,11 @@ def sequence_participant_lookup():
 
 
 def sequence_activation_settle():
-    # Ending an old activation scans and settles every activation opened after it: O(K x N).
+    # Ending an old activation scans and settles every activation opened after it: O(K x N). The
+    # participants are declared: an activation of an undeclared one opens nothing (the first version
+    # of this input, 2026-12-01, did not, and drove only the parse).
     K, N = 1040, 2270
-    return ("sequenceDiagram\n" + "activate a\n" * K + "activate b\n" * N + "deactivate a\n" * K)[:LIMIT]
+    return ("sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n" * K + "activate b\n" * N + "deactivate a\n" * K)[:LIMIT]
 
 
 def mindmap_spaceline_hascomment():

@@ -393,6 +393,147 @@ struct AdversarialInputTests {
         }
     }
 
+    private static func b36(_ n: Int) -> String { String(n, radix: 36) }
+
+    /// The render-limits audit's architecture input: groups attached by like sides to a long aligned row.
+    private static func architectureGroupSlide(line: Int = 1_150, groups: Int = 48, arm: Int = 9) -> String {
+        var lines = ["architecture-beta"]
+        for i in 0..<line { lines.append("service l" + b36(i)) }
+        for g in 0..<groups { lines.append("group g" + b36(g)) }
+        for g in 0..<groups {
+            for j in 0..<(2 * arm - 1) { lines.append("service m\(b36(g))_\(b36(j)) in g\(b36(g))") }
+        }
+        lines.append("align row " + (0..<line).map { "l" + b36($0) }.joined(separator: " "))
+        for g in 0..<groups {
+            lines.append("align row " + (0..<arm).map { "m\(b36(g))_\(b36($0))" }.joined(separator: " "))
+            lines.append("align column " + ((arm - 1)..<(2 * arm - 1)).map { "m\(b36(g))_\(b36($0))" }.joined(separator: " "))
+        }
+        for g in 0..<groups { lines.append("l\(b36(g)):T -- T:m\(b36(g))_0") }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Inputs of the render-limits audit (docs/design/2026-12-01-render-limits.md, "Work the budget does
+    /// not see"; tools/perf/budget/uncharged/, the same sources but where named): loops that took up to
+    /// seconds while charging a few units. Each is now near-linear and charges its work: `units` are the
+    /// parse's, the scene's as authored and the third stage's (the adaptive scene at 390 points, or the
+    /// `transcript`), the same in Kotlin and Swift. `boundMs` as for `cases`.
+    private struct Charged {
+        let name: String
+        let source: String
+        let units: [Int]
+        let boundMs: Int
+        let transcript: Bool
+
+        init(_ name: String, _ source: String, _ units: [Int], _ boundMs: Int = 600, transcript: Bool = false) {
+            self.name = name
+            self.source = source
+            self.units = units
+            self.boundMs = boundMs
+            self.transcript = transcript
+        }
+    }
+
+    private static let charged: [Charged] = {
+        let radarHead = "radar-beta\nticks 0\naxis " + [String](repeating: "a", count: 2_000).joined(separator: ",") + "\ncurve c{"
+        let radarCurves = "curve " + (0..<1_999).map { "c\($0){1}" }.joined(separator: ",") + "\n"
+        return [
+            // Mermaid's encodeEntities, before every family: from every `:` a scan to the line's last `;`.
+            Charged("a pie title of colons", "pie title style classDef" + rep(":", 49_900) + ";\n\"a\" : 1\n", [4, 255, 255]),
+            Charged("a style line of colons", "flowchart TD\nA\nstyle A classDef" + rep(":", 49_900) + ";\n", [16_650, 4, 4]),
+            // A ticket of `$`` patterns, each the base URL's 24,000-unit prefix again: cut at 50,000 units,
+            // made and sanitised once for the cards that share it.
+            Charged(
+                "kanban ticket patterns",
+                "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + rep("a", 24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n"
+                    + (0..<38).map { "    c\($0)[C]@{ ticket: \"" + rep("$`", 300) + "\" }\n" }.joined(),
+                [82, 52_891, 52_891]
+            ),
+            // A long base URL of nested entities (33 rounds of decoding) on 1,980 cards with one ticket.
+            Charged(
+                "kanban cards sharing a long link",
+                "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + rep("#38;", 40) + rep("a", 20_000) + "'\n---\nkanban\ntodo\n"
+                    + rep(" a@{ticket: x}\n", 1_980),
+                [3966, 22_156, 22_156]
+            ),
+            // Sankey's prefix and suffix on every node's label and every node's and link's spoken text;
+            // 100 links, not the audit's 500, so the test measurer's 2,000-unit labels do not dominate.
+            Charged(
+                "sankey prefix and suffix",
+                "---\nconfig:\n  sankey:\n    prefix: '" + rep("p", 23_800) + "'\n    suffix: '" + rep("s", 23_800) + "'\n---\nsankey-beta\n"
+                    + (0..<100).map { "a\($0),b\($0),1\n" }.joined(),
+                [100, 55_420, 109_632], 1_000
+            ),
+            // Groups wider than 64 cells sliding along a row of 1,150 services.
+            Charged("architecture groups sliding along a row", architectureGroupSlide(), [6237, 64_629, 126_999]),
+            // A git graph string scan from every `"` of `"\"\…` to the end.
+            Charged("git graph quotes never closed", "gitGraph\n" + rep("\"\\", (50_000 - 20 - 9) / 2), [4, 2, 2]),
+            // js-yaml's duplicated-key check on a flow map of 4,500 keys (the audit's are theme variables,
+            // each also checked by deriving the whole theme; these are a key merfolk ignores).
+            Charged(
+                "a YAML flow map of many keys",
+                "---\nconfig:\n  extra: {" + (0..<4_500).map { "v\($0): 1" }.joined(separator: ", ") + "}\n---\npie\n\"a\" : 1\n",
+                [3, 5, 5]
+            ),
+            // One curve's 11,500 entries searched for each of 2,000 axes, all named `a`.
+            Charged(
+                "radar entries by name",
+                radarHead + rep("z 1,", (50_000 - 10 - radarHead.utf16.count - 5) / 4) + "a 1}\n",
+                [13_498, 6016, 6016]
+            ),
+            // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
+            Charged(
+                "radar axis label in every curve",
+                "radar-beta\naxis a[\"" + rep("x", 50_000 - 10 - 11 - radarCurves.utf16.count - 20) + "\"]\n" + radarCurves,
+                [7, 2272, 2272]
+            ),
+            // A mindmap blank line before a token: a search for `%%` to the end of the text, each time.
+            Charged("mindmap blank lines", "mindmap\nroot\n" + rep(":::%\n:::\n \n", (50_000 - 13) / 11), [9094, 2, 2]),
+            // A 33,500-unit category in every one of 1,990 bars' spoken text.
+            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + rep("a", 33_500) + "]\n" + rep("bar [1]\n", 1_990), [3985, 2257, 2257]),
+            // The transcript's block end: a search of every element for its own.
+            Charged(
+                "sequence transcript of many blocks",
+                "sequenceDiagram\nA->B:x\nalt\n" + rep("else\n", (50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + rep("loop\nend\n", 999),
+                [10_198, 10_201, 10_199], 1_000, transcript: true
+            ),
+            // An early activation ended after 1,135 later ones, 520 times: each later one moves, and each move
+            // is charged (the audit's input is twice the size each way, 2,365,154 units for its scene).
+            Charged(
+                "sequence activations ended out of order",
+                "sequenceDiagram\nparticipant a\nparticipant b\n" + rep("activate a\n", 520) + rep("activate b\n", 1_135) + rep("deactivate a\n", 520),
+                [2179, 592_379, 1_772_779], 2_000
+            ),
+        ]
+    }()
+
+    /// `c`'s three stages, as the performance gate runs them: the units each charged, or what went wrong.
+    private func chargedRun(_ c: Charged) -> ([Int], String?) {
+        let merfolk = Merfolk()
+        let parse = Control()
+        guard let model = merfolk.parse(c.source, control: parse).model else { return ([], "no model") }
+        let scene = Control()
+        let authored = merfolk.scene(model, TestTextMeasurer(), control: scene)
+        if authored.scene == nil { return ([], "\(authored.diagnostics)") }
+        let third = Control()
+        let fitted = merfolk.scene(
+            model, TestTextMeasurer(), control: third, viewport: Viewport(WidthClass.of(390.0)), policy: c.transcript ? .transcript : .adaptive
+        )
+        if fitted.scene == nil { return ([], "\(fitted.diagnostics)") }
+        return ([parse.workUsed, scene.workUsed, third.workUsed], nil)
+    }
+
+    @Test func workTheBudgetDidNotSeeIsChargedAndStaysFast() {
+        for c in Self.charged {
+            #expect(c.source.utf16.count <= 50_000, "\(c.name): \(c.source.utf16.count) units")
+            let (units, problem) = chargedRun(c)
+            let (ms, bound) = cpuTime(bound: c.boundMs) { _ = chargedRun(c) }
+            print("adversarial charged input: \(ms) ms, units \(units) for \(c.name)")
+            #expect(problem == nil, "\(c.name): \(problem ?? "")")
+            #expect(units == c.units, "\(c.name)")
+            #expect(ms < bound, "took \(ms) ms on \(c.name), bound \(bound)")
+        }
+    }
+
     @Test func aLabelPastTheLimitIsDrawnCutWithAWarning() throws {
         let source = "graph TD\nA[\"" + Self.rep("x", 2_500) + "\"]\nB[\"" + Self.rep("y", 2_000) + "\"]"
         for mode in [ParseMode.strict, .lenient] {

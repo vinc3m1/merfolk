@@ -129,6 +129,9 @@ public object ThemeResolver {
         "packet.byteFontSize", "packet.labelFontSize", "packet.titleFontSize", "packet.blockStrokeWidth",
     )
 
+    /** [NON_COLOR_NAMES] for lookup: a list of thousands of variables is not compared with each. */
+    private val NON_COLOR_SET: Set<String> = HashSet(NON_COLOR_NAMES) // lookup only, never iterated
+
     /**
      * Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades
      * `edgeLabelBackground` with `khroma.channel`), so the render throws on a colour khroma cannot read.
@@ -219,7 +222,7 @@ public object ThemeResolver {
         val out = ArrayList<Int>()
         for (i in source.indices) {
             val o = source[i]
-            if (o.name in NON_COLOR_NAMES || o.name !in ThemeDerivation.LIGHT_NAMES) continue
+            if (o.name in NON_COLOR_SET || o.name !in ThemeDerivation.LIGHT_NAMES) continue
             val color = if (o.value.isEmpty()) ThemeColor.empty() else ThemeColor.parseOverride(o.value)
             // A value khroma cannot read at all stands in as a CSS colour it cannot read either.
             val probe = color ?: ThemeColor.cssOnlyColor(0, 0, 0)
@@ -232,7 +235,7 @@ public object ThemeResolver {
 
     private fun read(list: List<ThemeOverride>, out: MutableList<Pair<ThemeOverride, ThemeColor>>, diagnostics: MutableList<Diagnostic>) {
         for (o in list) {
-            if (o.name in NON_COLOR_NAMES) continue
+            if (o.name in NON_COLOR_SET) continue
             val color = if (o.value.isEmpty()) ThemeColor.empty() else ThemeColor.parseOverride(o.value)
             if (color == null) {
                 diagnostics.add(

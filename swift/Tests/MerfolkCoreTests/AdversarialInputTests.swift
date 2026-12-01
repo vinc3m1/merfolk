@@ -269,12 +269,12 @@ struct AdversarialInputTests {
         "activations between messages": [10804, 7204, 7204],
         "activations ended in the middle": [8120, 608858, 1819958],
         "activations and deactivations": [10641, 13804, 13804],
-        "packet pieces split again for a phone": [356, 556, 51456],
-        "packet pieces of a label of many lines": [262, 6274, 12304],
-        "a packet of 2,000 rows split again for a phone": [2006, 6006, 64006],
+        "packet pieces split again for a phone": [363, 556, 51456],
+        "packet pieces of a label of many lines": [269, 6274, 12304],
+        "a packet of 2,000 rows split again for a phone": [2013, 6006, 64006],
         "a journey legend cut a character at a time": [6257, 2840, 3096],
         "participants named by thousands of messages": [10414, 12328, 12328],
-        "thousands of theme variables in one list": [4, 5, 5],
+        "thousands of theme variables in one list": [89943, 5, 5],
         "a click naming one node thousands of times with a long link": [18144, 4, 4],
         "a classDef naming one class many times": [92340, 90004, 90004],
         "a cssClass naming one class many times": [1002393, 62567, 62567],
@@ -499,14 +499,14 @@ struct AdversarialInputTests {
                 "kanban ticket patterns",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + rep("a", 24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n"
                     + (0..<38).map { "    c\($0)[C]@{ ticket: \"" + rep("$`", 300) + "\" }\n" }.joined(),
-                [3056, 52_891, 52_891]
+                [6063, 52_891, 52_891]
             ),
             // A long base URL of nested entities (33 rounds of decoding) on 1,980 cards with one ticket.
             Charged(
                 "kanban cards sharing a long link",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + rep("#38;", 40) + rep("a", 20_000) + "'\n---\nkanban\ntodo\n"
                     + rep(" a@{ticket: x}\n", 1_980),
-                [7680, 22_156, 22_156]
+                [10_206, 22_156, 22_156]
             ),
             // Sankey's prefix and suffix on every node's label and every node's and link's spoken text;
             // 100 links, not the audit's 500, so the test measurer's 2,000-unit labels do not dominate.
@@ -514,7 +514,7 @@ struct AdversarialInputTests {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + rep("p", 23_800) + "'\n    suffix: '" + rep("s", 23_800) + "'\n---\nsankey-beta\n"
                     + (0..<100).map { "a\($0),b\($0),1\n" }.joined(),
-                [224, 55_420, 109_632]
+                [6179, 55_420, 109_632]
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
             Charged("architecture groups sliding along a row", architectureGroupSlide(), [11_374, 64_629, 126_999]),
@@ -525,7 +525,7 @@ struct AdversarialInputTests {
             Charged(
                 "a YAML flow map of many keys",
                 "---\nconfig:\n  extra: {" + (0..<4_500).map { "v\($0): 1" }.joined(separator: ", ") + "}\n---\npie\n\"a\" : 1\n",
-                [4, 5, 5]
+                [9972, 5, 5]
             ),
             // One curve's 11,500 entries searched for each of 2,000 axes, all named `a`.
             Charged(

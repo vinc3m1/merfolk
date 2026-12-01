@@ -250,12 +250,12 @@ class AdversarialInputTest {
         "activations between messages" to listOf(10804L, 7204L, 7204L),
         "activations ended in the middle" to listOf(8120L, 608858L, 1819958L),
         "activations and deactivations" to listOf(10641L, 13804L, 13804L),
-        "packet pieces split again for a phone" to listOf(356L, 556L, 51456L),
-        "packet pieces of a label of many lines" to listOf(262L, 6274L, 12304L),
-        "a packet of 2,000 rows split again for a phone" to listOf(2006L, 6006L, 64006L),
+        "packet pieces split again for a phone" to listOf(363L, 556L, 51456L),
+        "packet pieces of a label of many lines" to listOf(269L, 6274L, 12304L),
+        "a packet of 2,000 rows split again for a phone" to listOf(2013L, 6006L, 64006L),
         "a journey legend cut a character at a time" to listOf(6257L, 2840L, 3096L),
         "participants named by thousands of messages" to listOf(10414L, 12328L, 12328L),
-        "thousands of theme variables in one list" to listOf(4L, 5L, 5L),
+        "thousands of theme variables in one list" to listOf(89943L, 5L, 5L),
         "a click naming one node thousands of times with a long link" to listOf(18144L, 4L, 4L),
         "a classDef naming one class many times" to listOf(92340L, 90004L, 90004L),
         "a cssClass naming one class many times" to listOf(1002393L, 62567L, 62567L),
@@ -452,14 +452,14 @@ class AdversarialInputTest {
                 "kanban ticket patterns",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + "a".repeat(24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n" +
                     (0 until 38).joinToString("") { "    c$it[C]@{ ticket: \"" + "\$`".repeat(300) + "\" }\n" },
-                listOf(3056L, 52_891L, 52_891L),
+                listOf(6063L, 52_891L, 52_891L),
             ),
             // A long base URL of nested entities (33 rounds of decoding) on 1,980 cards with one ticket.
             Charged(
                 "kanban cards sharing a long link",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + "#38;".repeat(40) + "a".repeat(20_000) + "'\n---\nkanban\ntodo\n" +
                     " a@{ticket: x}\n".repeat(1_980),
-                listOf(7680L, 22_156L, 22_156L),
+                listOf(10_206L, 22_156L, 22_156L),
             ),
             // Sankey's prefix and suffix on every node's label and every node's and link's spoken text;
             // 100 links, not the audit's 500, so the test measurer's 2,000-unit labels do not dominate.
@@ -467,7 +467,7 @@ class AdversarialInputTest {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + "p".repeat(23_800) + "'\n    suffix: '" + "s".repeat(23_800) + "'\n---\nsankey-beta\n" +
                     (0 until 100).joinToString("") { "a$it,b$it,1\n" },
-                listOf(224L, 55_420L, 109_632L),
+                listOf(6179L, 55_420L, 109_632L),
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
             Charged("architecture groups sliding along a row", architectureGroupSlide(), listOf(11_374L, 64_629L, 126_999L)),
@@ -478,7 +478,7 @@ class AdversarialInputTest {
             Charged(
                 "a YAML flow map of many keys",
                 "---\nconfig:\n  extra: {" + (0 until 4_500).joinToString(", ") { "v$it: 1" } + "}\n---\npie\n\"a\" : 1\n",
-                listOf(4L, 5L, 5L),
+                listOf(9972L, 5L, 5L),
             ),
             // One curve's 11,500 entries searched for each of 2,000 axes, all named `a`.
             Charged(

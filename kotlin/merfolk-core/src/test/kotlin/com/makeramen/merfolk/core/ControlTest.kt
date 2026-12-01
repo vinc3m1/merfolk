@@ -151,6 +151,26 @@ class ControlTest {
     }
 
     @Test
+    fun aConfigListIsChargedByItsItems() {
+        // A `themeVariables` list of thousands of items is one directive: its text is charged by length,
+        // and each item read, each theme variable kept and each of its three derivations a unit (a check
+        // every 64 items), so twice the items cost at least five units an item more.
+        fun source(n: Int) = "%%{init: {\"themeVariables\": {\"pie1\": [" + List(n) { "\"x\"" }.joinToString(",") + "]}}}%%\npie\n\"a\" : 1\n"
+        fun units(s: String): Long {
+            val control = Control()
+            assertNotNull(merfolk.parse(s, control = control).model)
+            return control.workUsed
+        }
+        val fewer = units(source(1_280))
+        val more = units(source(2_560))
+        assertTrue(more - fewer >= 5L * 1_280, "${more - fewer}")
+        // A budget the list's reading passes stops the parse there, with no model.
+        val result = merfolk.parse(source(2_560), control = Control(workBudget = 1_000))
+        assertNull(result.model)
+        assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), result.diagnostics.map { it.code })
+    }
+
+    @Test
     fun onceStoppedAlwaysStopped() {
         val control = Control(workBudget = 1)
         assertTrue(control.charge(1))

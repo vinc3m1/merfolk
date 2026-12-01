@@ -569,6 +569,13 @@ final class FlowParser: ProblemSink {
         rejected = true
     }
 
+    /// Charges `units` to `control` (the configuration's reading, `SourceConfig`); false, the parse stopped, when it says stop.
+    func charge(_ units: Int) -> Bool {
+        if control.charge(units) { return true }
+        stopForControl()
+        return false
+    }
+
     @discardableResult
     private func fail(_ code: DiagnosticCode, _ message: String, _ start: Int, _ end: Int) -> Bool {
         if failure == nil { failure = Failure(code: code, message: message, start: start, end: end) }

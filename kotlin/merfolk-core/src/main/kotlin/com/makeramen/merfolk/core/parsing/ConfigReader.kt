@@ -129,10 +129,51 @@ internal class ConfigValue(val kind: Int, val text: String, val start: Int, var 
 internal class ConfigProblem(val start: Int, val end: Int, val message: String)
 
 /**
- * JSON.parse over `[begin, end)` of [s], with `'` read as `"` (Mermaid replaces every single quote in
- * the text before it parses a directive). Iterative. [problem] is set when the text is not JSON.
+ * What reading a source's configuration costs (docs/design/2026-12-01-render-limits.md): the text of
+ * its frontmatter and of each directive, a unit per [TextCharge.UNITS] UTF-16 units before it is read,
+ * as a statement's ([ParseContext.step]); and a unit per item read (a JSON value, a YAML line or flow
+ * entry, a theme variable kept), charged and checked every [CHECK_ITEMS] items, so a list or map of
+ * thousands of items in one statement is paid for as it is read. [charge] is the parse's; once it has
+ * said stop, every charge is false and the readers stop.
  */
-internal class JsonConfigReader(private val s: String, private val begin: Int, private val end: Int) {
+internal class ConfigCharge(private val charge: (Long) -> Boolean) {
+    /** The parse's Control said stop. */
+    var stopped = false
+        private set
+
+    private var items = 0L
+
+    /** Charges [length] UTF-16 units of text about to be read; false once stopped. */
+    fun text(length: Int): Boolean = units(length.toLong() / TextCharge.UNITS)
+
+    /** Counts one item read: a check, charged [CHECK_ITEMS] units, every [CHECK_ITEMS] items; false once stopped. */
+    fun item(): Boolean {
+        if (stopped) return false
+        if (++items % CHECK_ITEMS != 0L) return true
+        return units(CHECK_ITEMS)
+    }
+
+    private fun units(n: Long): Boolean {
+        if (stopped) return false
+        if (!charge(n)) stopped = true
+        return !stopped
+    }
+
+    companion object {
+        /** Items read between two checks. */
+        const val CHECK_ITEMS = 64L
+
+        /** For a reader no parse charges. */
+        val NONE = ConfigCharge { true }
+    }
+}
+
+/**
+ * JSON.parse over `[begin, end)` of [s], with `'` read as `"` (Mermaid replaces every single quote in
+ * the text before it parses a directive). Iterative. [problem] is set when the text is not JSON. Each
+ * value is an item of [charge]'s: when it says stop, reading ends with no value.
+ */
+internal class JsonConfigReader(private val s: String, private val begin: Int, private val end: Int, private val charge: ConfigCharge = ConfigCharge.NONE) {
     private var pos = begin
     var problem: ConfigProblem? = null
         private set
@@ -198,6 +239,7 @@ internal class JsonConfigReader(private val s: String, private val begin: Int, p
                     top.end = pos
                     if (stack.isEmpty()) return finish(top)
                     add(stack, pendingKey, pendingKeyStart, pendingKeyEnd, top)
+                    if (!charge.item()) return null
                     continue
                 }
                 return fail("expected ',' or the end of the object or array")
@@ -239,6 +281,7 @@ internal class JsonConfigReader(private val s: String, private val begin: Int, p
             }
             if (stack.isEmpty()) return finish(value)
             add(stack, pendingKey, pendingKeyStart, pendingKeyEnd, value)
+            if (!charge.item()) return null
             state = 2
         }
     }
@@ -375,7 +418,13 @@ internal class JsonConfigReader(private val s: String, private val begin: Int, p
  * [begin] to [end] are the lines between the fences; [indent] is the fence's indent, which is cut from
  * each line that starts with it (as Mermaid does before js-yaml reads it).
  */
-internal class YamlConfigReader(private val s: String, private val begin: Int, private val end: Int, private val indent: String) {
+internal class YamlConfigReader(
+    private val s: String,
+    private val begin: Int,
+    private val end: Int,
+    private val indent: String,
+    private val charge: ConfigCharge = ConfigCharge.NONE,
+) {
     var problem: ConfigProblem? = null
         private set
     var unsupported: ConfigProblem? = null
@@ -453,6 +502,8 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
                 line++
                 continue
             }
+            // A line with content is an item of [charge]'s (a block entry, or a flow collection's start).
+            if (!charge.item()) return null
             if (isDocumentEnd(ls, le)) {
                 // `...` ends the document; anything after it is a second document, which Mermaid rejects.
                 if (!restIsComment(ls + 3, le) || !restIsBlank(line + 1)) return fail(p, "expected a single document in the stream, but found more")
@@ -1044,6 +1095,8 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
      * collection is not read (js-yaml turns it into text). Returns false on a problem.
      */
     private fun flowStore(frame: FlowFrame, key: ConfigValue?, value: ConfigValue?, pair: Boolean): Boolean {
+        // Each entry of a flow collection is an item of [charge]'s.
+        if (!charge.item()) return false
         if (frame.value.kind == ConfigValue.LIST && !pair) {
             frame.value.values.add(key ?: ConfigValue(ConfigValue.NULL, "null", frame.keyStart, frame.keyStart))
             return true
@@ -1398,7 +1451,12 @@ internal class FlowchartConfigSection : ConfigSection() {
  * merfolk ignores (`MF2008`), what Mermaid rejects (`MF1008`) and the YAML merfolk cannot read yet
  * (`MF2004`). Parsers run it through [SourceConfig.read].
  */
-internal class ConfigReader(private val source: String, private val src: MermaidSource, val section: ConfigSection) {
+internal class ConfigReader(
+    private val source: String,
+    private val src: MermaidSource,
+    val section: ConfigSection,
+    private val charge: ConfigCharge = ConfigCharge.NONE,
+) {
     class Problem(val code: DiagnosticCode, val severity: Severity, val message: String, val start: Int, val end: Int)
 
     val problems = ArrayList<Problem>()
@@ -1417,19 +1475,31 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
     /** Each theme variable's place in [themeNames], so a list of thousands of items is read in linear time. */
     private val themeIndex = HashMap<String, Int>() // lookup only, never iterated
 
-    /** Reads everything. Returns false when the frontmatter is not YAML Mermaid reads (an `MF1008` or `MF2004` problem). */
+    /**
+     * Reads everything. Returns false when the frontmatter is not YAML Mermaid reads (an `MF1008` or
+     * `MF2004` problem), or the parse's Control said stop ([ConfigCharge]: then nothing more is read).
+     */
     fun read(): Boolean {
         val fm = src.frontmatter
         if (fm != null && !readFrontmatter(fm[0], fm[1])) return false
+        if (charge.stopped) return false
         readDirectives()
-        return true
+        return !charge.stopped
     }
 
-    /** `themeVariables`, in the order first written; a later value of the same name replaces the earlier. */
+    /** [themeVariables] as last made; null once a variable has changed since. */
+    private var themeList: List<ThemeVariable>? = null
+
+    /**
+     * `themeVariables`, in the order first written; a later value of the same name replaces the earlier.
+     * Made once (the parse's theme check and the family's model both ask, and a list can hold thousands).
+     */
     fun themeVariables(): List<ThemeVariable> {
         if (themeNames.isEmpty()) return emptyList()
+        themeList?.let { return it }
         val variables = ArrayList<ThemeVariable>(themeNames.size)
         for (i in themeNames.indices) variables.add(ThemeVariable(themeNames[i], themeValues[i], src.originalRange(themeStarts[i], themeEnds[i])))
+        themeList = variables
         return variables
     }
 
@@ -1489,8 +1559,10 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
             }
             lineStart = if (e < end && source[e] == '\r' && e + 1 < end && source[e + 1] == '\n') e + 2 else e + 1
         }
-        val reader = YamlConfigReader(source, bodyStart, bodyEnd, indent)
+        if (!charge.text(bodyEnd - bodyStart)) return false
+        val reader = YamlConfigReader(source, bodyStart, bodyEnd, indent, charge)
         val root = reader.read()
+        if (charge.stopped) return false
         val problem = reader.problem
         if (problem != null) {
             problems.add(Problem(DiagnosticCode.INVALID_FRONTMATTER, Severity.ERROR, "Frontmatter is not valid YAML: ${problem.message}", problem.start, problem.end))
@@ -1505,6 +1577,7 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
         }
         if (root == null || root.kind != ConfigValue.MAP) return true
         for (i in root.keys.indices) {
+            if (charge.stopped) return false
             val key = root.keys[i]
             val v = root.values[i]
             if (key == "title") {
@@ -1552,8 +1625,10 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
             }
             initCount++
             if (d[4] != MermaidSource.ARGS_BODY || p >= argsEnd) continue
-            val reader = JsonConfigReader(source, p, argsEnd)
+            if (!charge.text(argsEnd - p)) return
+            val reader = JsonConfigReader(source, p, argsEnd, charge)
             val value = reader.read()
+            if (charge.stopped) return
             if (value == null) {
                 broken = true
                 problems.add(
@@ -1568,6 +1643,7 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
         // so `config` (not a config key) is dropped; one directive keeps it.
         val single = initCount < 2
         for (v in inits) {
+            if (charge.stopped) return
             sanitize(v, true, !single)
             readConfig(v, true, single)
         }
@@ -1710,19 +1786,23 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
      * `themeVariables`: each member, an object's members as `object.member` and an array's items as
      * `name[i]` (one level, as the resolver takes them); deeper values are left out. A string member is
      * as Mermaid's sanitizeDirective leaves it ([sanitizedTheme]). A null clears the member (and an
-     * object's members) when [clearOnNull], and is dropped otherwise.
+     * object's members) when [clearOnNull], and is dropped otherwise. Each member and item is an item of
+     * [charge]'s.
      */
     private fun readThemeVariables(map: ConfigValue, clearOnNull: Boolean) {
         for (i in map.keys.indices) {
+            if (!charge.item()) return
             val key = map.keys[i]
             val v = map.values[i]
             when (v.kind) {
                 ConfigValue.MAP -> for (k in v.keys.indices) {
+                    if (!charge.item()) return
                     val m = v.values[k]
                     if (m.kind == ConfigValue.NULL && clearOnNull) clearTheme("$key.${v.keys[k]}")
                     if (m.kind != ConfigValue.MAP && m.kind != ConfigValue.LIST && m.kind != ConfigValue.NULL) addTheme("$key.${v.keys[k]}", m, m.text)
                 }
                 ConfigValue.LIST -> for (k in v.values.indices) {
+                    if (!charge.item()) return
                     val m = v.values[k]
                     if (m.kind != ConfigValue.MAP && m.kind != ConfigValue.LIST && m.kind != ConfigValue.NULL) addTheme("$key[$k]", m, m.text)
                 }
@@ -1734,6 +1814,7 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
     }
 
     private fun addTheme(name: String, v: ConfigValue, value: String) {
+        themeList = null
         val i = themeIndex[name]
         if (i != null) {
             themeValues[i] = value
@@ -1750,6 +1831,7 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
 
     /** Removes the theme variable [name] and its members (`name.x`, `name[i]`); every one when [name] is empty. */
     private fun clearTheme(name: String) {
+        themeList = null
         var w = 0
         for (i in themeNames.indices) {
             val n = themeNames[i]

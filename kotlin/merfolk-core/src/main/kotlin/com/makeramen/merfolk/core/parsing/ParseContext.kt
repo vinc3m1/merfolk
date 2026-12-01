@@ -14,6 +14,9 @@ internal interface ProblemSink {
     fun report(diagnostic: Diagnostic)
 
     val isStopped: Boolean
+
+    /** Charges [units] to the parse's Control; false, the parse stopped with its `MF3004` or `MF3005`, when it says stop. */
+    fun charge(units: Long): Boolean
 }
 
 /**
@@ -26,6 +29,9 @@ internal interface ProblemSink {
 internal object SourceConfig {
     private val BOTH_SCHEMES = booleanArrayOf(false, true)
 
+    /** A derivation's diagnostics handled between two checks. */
+    private const val CHECK_DIAGNOSTICS = 64
+
     /**
      * Reads [src]'s configuration for [section]. Returns the reader (its `title`, `themeVariables`
      * and `markdownAutoWrap`, and [section] filled in), or null when the source has neither
@@ -33,8 +39,9 @@ internal object SourceConfig {
      */
     fun read(source: String, src: MermaidSource, section: ConfigSection, sink: ProblemSink): ConfigReader? {
         if (src.frontmatter == null && src.directives.isEmpty()) return null
-        val reader = ConfigReader(source, src, section)
+        val reader = ConfigReader(source, src, section, ConfigCharge(sink::charge))
         reader.read()
+        if (sink.isStopped) return reader
         for (p in reader.problems) {
             val r = src.originalRange(minOf(p.start, source.length), minOf(maxOf(p.start, p.end), source.length))
             if (p.severity == Severity.ERROR) {
@@ -48,12 +55,20 @@ internal object SourceConfig {
         if (variables.isEmpty()) return reader
         val overrides = ArrayList<ThemeOverride>(variables.size)
         for (v in variables) overrides.add(ThemeOverride(v.name, v.value, v.range))
+        // Each variable is derived three times below (Mermaid's probe, then each scheme): a unit each
+        // time, charged before each derivation (a list of thousands is thousands of overrides); and each
+        // diagnostic a derivation gives a unit, a check every 64.
+        if (!sink.charge(overrides.size.toLong())) return reader
         // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
         val rejected = HashSet<SourceRange>() // lookup only, never iterated
         for (i in ThemeResolver.rejectedByMermaid(overrides)) rejected.add(overrides[i].range)
         val seen = HashSet<Diagnostic>() // lookup only, never iterated
         for (dark in BOTH_SCHEMES) {
-            for (d in ThemeResolver.resolve(dark, emptyList(), overrides).diagnostics) {
+            if (!sink.charge(overrides.size.toLong())) return reader
+            val diagnostics = ThemeResolver.resolve(dark, emptyList(), overrides).diagnostics
+            for (k in diagnostics.indices) {
+                if (k % CHECK_DIAGNOSTICS == CHECK_DIAGNOSTICS - 1 && !sink.charge(CHECK_DIAGNOSTICS.toLong())) return reader
+                val d = diagnostics[k]
                 if (!seen.add(d)) continue
                 if (d.range in rejected) {
                     sink.problemAt(d.code, d.message, d.range)
@@ -209,7 +224,7 @@ internal open class ParseContext(
     }
 
     /** Charges [units] to [control]; false (and an `MF3004` or `MF3005` error, no model) when it says stop. */
-    fun charge(units: Long): Boolean {
+    override fun charge(units: Long): Boolean {
         if (control.charge(units)) return true
         diagnostics.add(Merfolk.stopDiagnostic(control))
         stopped = true

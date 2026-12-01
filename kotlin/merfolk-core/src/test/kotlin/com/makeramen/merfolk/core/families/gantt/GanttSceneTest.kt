@@ -55,7 +55,7 @@ class GanttSceneTest {
             listOf(202L, 411_972L, 412_086L),
             listOf(5542L, 40_111L, 40_393L),
             listOf(15_409L, 14_197L, 14_175L),
-            listOf(15_238L, 13_353L, 13_075L),
+            listOf(15_243L, 13_353L, 13_075L),
         )
         assertEquals(expected, inputs.map(::render))
     }

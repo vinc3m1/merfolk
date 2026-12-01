@@ -134,6 +134,9 @@ package enum ThemeResolver {
         "packet.byteFontSize", "packet.labelFontSize", "packet.titleFontSize", "packet.blockStrokeWidth",
     ]
 
+    /// `nonColorNames` for lookup: a list of thousands of variables is not compared with each.
+    private static let nonColorSet: Set<ThemeName> = Set(nonColorNames.map(ThemeName.init)) // lookup only, never iterated
+
     /// Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades
     /// `edgeLabelBackground` with `khroma.channel`), so the render throws on a colour khroma cannot read.
     private static let khromaReads: [String] = ["edgeLabelBackground"]
@@ -219,7 +222,7 @@ package enum ThemeResolver {
         var out: [Int] = []
         for i in 0..<source.count {
             let o = source[i]
-            if nonColorNames.contains(where: { $0.utf16.elementsEqual(o.name.utf16) }) || !ThemeDerivation.lightNames.contains(ThemeName(o.name)) {
+            if nonColorSet.contains(ThemeName(o.name)) || !ThemeDerivation.lightNames.contains(ThemeName(o.name)) {
                 continue
             }
             // A value khroma cannot read at all stands in as a CSS colour it cannot read either.
@@ -234,7 +237,7 @@ package enum ThemeResolver {
 
     private static func read(_ list: [ThemeOverride], _ out: inout [(ThemeOverride, ThemeColor)], _ diagnostics: inout [Diagnostic]) {
         for o in list {
-            if nonColorNames.contains(where: { $0.utf16.elementsEqual(o.name.utf16) }) { continue }
+            if nonColorSet.contains(ThemeName(o.name)) { continue }
             guard let color = o.value.isEmpty ? ThemeColor.emptyColor() : ThemeColor.parseOverride(o.value) else {
                 diagnostics.append(
                     Diagnostic(

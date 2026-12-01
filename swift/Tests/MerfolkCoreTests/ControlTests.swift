@@ -153,6 +153,27 @@ struct ControlTests {
         #expect([text.through(1), text.through(2), text.through(5), text.through(9), text.through(100)] == [0, 0, 1, 0, 2])
     }
 
+    @Test func aConfigListIsChargedByItsItems() {
+        // A `themeVariables` list of thousands of items is one directive: its text is charged by length,
+        // and each item read, each theme variable kept and each of its three derivations a unit (a check
+        // every 64 items), so twice the items cost at least five units an item more.
+        func source(_ n: Int) -> String {
+            "%%{init: {\"themeVariables\": {\"pie1\": [" + [String](repeating: "\"x\"", count: n).joined(separator: ",") + "]}}}%%\npie\n\"a\" : 1\n"
+        }
+        func units(_ s: String) -> Int {
+            let control = Control()
+            #expect(merfolk.parse(s, control: control).model != nil)
+            return control.workUsed
+        }
+        let fewer = units(source(1_280))
+        let more = units(source(2_560))
+        #expect(more - fewer >= 5 * 1_280)
+        // A budget the list's reading passes stops the parse there, with no model.
+        let result = merfolk.parse(source(2_560), control: Control(workBudget: 1_000))
+        #expect(result.model == nil)
+        #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded])
+    }
+
     @Test func onceStoppedAlwaysStopped() {
         let control = Control(workBudget: 1)
         #expect(control.charge(1))

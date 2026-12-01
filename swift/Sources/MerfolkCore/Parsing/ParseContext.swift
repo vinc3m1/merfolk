@@ -10,6 +10,9 @@ protocol ProblemSink: AnyObject {
     func report(_ diagnostic: Diagnostic)
 
     var isStopped: Bool { get }
+
+    /// Charges `units` to the parse's Control; false, the parse stopped with its `MF3004` or `MF3005`, when it says stop.
+    func charge(_ units: Int) -> Bool
 }
 
 /// The source's frontmatter and `%%{init}%%` directives, read for one family, with every problem
@@ -18,13 +21,17 @@ protocol ProblemSink: AnyObject {
 /// colours checked as the views will resolve them (`MF4001`: an error where Mermaid's own parse throws
 /// on the value, otherwise a warning).
 enum SourceConfig {
+    /// A derivation's diagnostics handled between two checks.
+    private static let checkDiagnostics = 64
+
     /// Reads `src`'s configuration for `section`. Returns the reader (its `title`, `themeVariables`
     /// and `markdownAutoWrap`, and `section` filled in), or nil when the source has neither
     /// frontmatter nor directives. Check `ProblemSink.isStopped` after.
     static func read(_ source: [UInt16], _ src: MermaidSource, _ section: ConfigSection, _ sink: ProblemSink) -> ConfigReader? {
         if src.frontmatter == nil && src.directives.isEmpty { return nil }
-        let reader = ConfigReader(source, src, section)
+        let reader = ConfigReader(source, src, section, ConfigCharge { sink.charge($0) })
         reader.read()
+        if sink.isStopped { return reader }
         for p in reader.problems {
             let r = src.originalRange(min(p.start, source.count), min(max(p.start, p.end), source.count))
             if p.severity == .error {
@@ -38,12 +45,20 @@ enum SourceConfig {
         if variables.isEmpty { return reader }
         var overrides: [ThemeOverride] = []
         for v in variables { overrides.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        // Each variable is derived three times below (Mermaid's probe, then each scheme): a unit each
+        // time, charged before each derivation (a list of thousands is thousands of overrides); and each
+        // diagnostic a derivation gives a unit, a check every 64.
+        if !sink.charge(overrides.count) { return reader }
         // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
         var rejected = Set<SourceRange>() // lookup only, never iterated
         for i in ThemeResolver.rejectedByMermaid(overrides) where i < overrides.count { rejected.insert(overrides[i].range) }
         var seen = Set<Diagnostic>() // lookup only, never iterated
         for dark in [false, true] {
-            for d in ThemeResolver.resolve(dark, [], overrides).diagnostics {
+            if !sink.charge(overrides.count) { return reader }
+            let diagnostics = ThemeResolver.resolve(dark, [], overrides).diagnostics
+            for k in 0..<diagnostics.count {
+                if k % checkDiagnostics == checkDiagnostics - 1 && !sink.charge(checkDiagnostics) { return reader }
+                let d = diagnostics[k]
                 if !seen.insert(d).inserted { continue }
                 if rejected.contains(d.range) {
                     sink.problemAt(d.code, d.message, d.range)

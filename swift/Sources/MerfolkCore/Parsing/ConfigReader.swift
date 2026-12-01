@@ -140,19 +140,64 @@ struct ConfigProblem {
 @inline(__always)
 private func unit(_ s: [UInt16], _ i: Int) -> UInt16 { i >= 0 && i < s.count ? s[i] : 0 }
 
+/// What reading a source's configuration costs (docs/design/2026-12-01-render-limits.md): the text of
+/// its frontmatter and of each directive, a unit per `TextCharge.units` UTF-16 units before it is read,
+/// as a statement's (`ParseContext.step`); and a unit per item read (a JSON value, a YAML line or flow
+/// entry, a theme variable kept), charged and checked every `checkItems` items, so a list or map of
+/// thousands of items in one statement is paid for as it is read. `charge` is the parse's; once it has
+/// said stop, every charge is false and the readers stop.
+final class ConfigCharge {
+    /// Items read between two checks.
+    static let checkItems = 64
+
+    /// For a reader no parse charges.
+    static var none: ConfigCharge { ConfigCharge { _ in true } }
+
+    private let charge: (Int) -> Bool
+
+    /// The parse's Control said stop.
+    private(set) var stopped = false
+
+    private var items = 0
+
+    init(_ charge: @escaping (Int) -> Bool) {
+        self.charge = charge
+    }
+
+    /// Charges `length` UTF-16 units of text about to be read; false once stopped.
+    func text(_ length: Int) -> Bool { units(length / TextCharge.units) }
+
+    /// Counts one item read: a check, charged `checkItems` units, every `checkItems` items; false once stopped.
+    func item() -> Bool {
+        if stopped { return false }
+        items += 1
+        if items % Self.checkItems != 0 { return true }
+        return units(Self.checkItems)
+    }
+
+    private func units(_ n: Int) -> Bool {
+        if stopped { return false }
+        if !charge(n) { stopped = true }
+        return !stopped
+    }
+}
+
 /// JSON.parse over `[begin, end)` of `s`, with `'` read as `"` (Mermaid replaces every single quote in
-/// the text before it parses a directive). Iterative. `problem` is set when the text is not JSON.
+/// the text before it parses a directive). Iterative. `problem` is set when the text is not JSON. Each
+/// value is an item of `charge`'s: when it says stop, reading ends with no value.
 final class JsonConfigReader {
     private let s: [UInt16]
     private let begin: Int
     private let end: Int
+    private let charge: ConfigCharge
     private var pos: Int
     private(set) var problem: ConfigProblem?
 
-    init(_ s: [UInt16], _ begin: Int, _ end: Int) {
+    init(_ s: [UInt16], _ begin: Int, _ end: Int, _ charge: ConfigCharge = .none) {
         self.s = s
         self.begin = begin
         self.end = end
+        self.charge = charge
         self.pos = begin
     }
 
@@ -217,6 +262,7 @@ final class JsonConfigReader {
                     top.end = pos
                     if stack.isEmpty { return finish(top) }
                     add(stack, pendingKey, pendingKeyStart, pendingKeyEnd, top)
+                    if !charge.item() { return nil }
                     continue
                 }
                 return fail("expected ',' or the end of the object or array")
@@ -258,6 +304,7 @@ final class JsonConfigReader {
             }
             if stack.isEmpty { return finish(value) }
             add(stack, pendingKey, pendingKeyStart, pendingKeyEnd, value)
+            if !charge.item() { return nil }
             state = 2
         }
     }
@@ -401,6 +448,7 @@ final class YamlConfigReader {
     private let begin: Int
     private let end: Int
     private let indent: [UInt16]
+    private let charge: ConfigCharge
     private(set) var problem: ConfigProblem?
     private(set) var unsupported: ConfigProblem?
 
@@ -442,11 +490,12 @@ final class YamlConfigReader {
     private var lastPending: Pending?
     private var lastNextLine = 0
 
-    init(_ s: [UInt16], _ begin: Int, _ end: Int, _ indent: [UInt16]) {
+    init(_ s: [UInt16], _ begin: Int, _ end: Int, _ indent: [UInt16], _ charge: ConfigCharge = .none) {
         self.s = s
         self.begin = begin
         self.end = end
         self.indent = indent
+        self.charge = charge
         var i = begin
         while i <= end {
             var j = i
@@ -505,6 +554,8 @@ final class YamlConfigReader {
                 line += 1
                 continue
             }
+            // A line with content is an item of `charge`'s (a block entry, or a flow collection's start).
+            if !charge.item() { return nil }
             if isDocumentEnd(ls, le) {
                 // `...` ends the document; anything after it is a second document, which Mermaid rejects.
                 if !restIsComment(ls + 3, le) || !restIsBlank(line + 1) { return fail(p, "expected a single document in the stream, but found more") }
@@ -1094,6 +1145,8 @@ final class YamlConfigReader {
     /// mapping key"), a pair in a sequence (`pair`) as a one-entry map, or a lone node. A key that is a
     /// collection is not read (js-yaml turns it into text). Returns false on a problem.
     private func flowStore(_ frame: FlowFrame, _ key: ConfigValue?, _ value: ConfigValue?, _ pair: Bool) -> Bool {
+        // Each entry of a flow collection is an item of `charge`'s.
+        if !charge.item() { return false }
         if frame.value.kind == ConfigValue.list && !pair {
             frame.value.values.append(key ?? ConfigValue(ConfigValue.null, "null", frame.keyStart, frame.keyStart))
             return true
@@ -1466,6 +1519,7 @@ final class ConfigReader {
     private let source: [UInt16]
     private let src: MermaidSource
     let section: ConfigSection
+    private let charge: ConfigCharge
     private(set) var problems: [Problem] = []
     private(set) var title: String?
 
@@ -1480,10 +1534,11 @@ final class ConfigReader {
     /// Each theme variable's place in `themeNames`, so a list of thousands of items is read in linear time.
     private var themeIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
 
-    init(_ source: [UInt16], _ src: MermaidSource, _ section: ConfigSection) {
+    init(_ source: [UInt16], _ src: MermaidSource, _ section: ConfigSection, _ charge: ConfigCharge = .none) {
         self.source = source
         self.src = src
         self.section = section
+        self.charge = charge
     }
 
     /// Adds `problem`, for a section.
@@ -1493,23 +1548,31 @@ final class ConfigReader {
 
     private func c(_ i: Int) -> UInt16 { unit(source, i) }
 
-    /// Reads everything. Returns false when the frontmatter is not YAML Mermaid reads (an `MF1008` or `MF2004` problem).
+    /// Reads everything. Returns false when the frontmatter is not YAML Mermaid reads (an `MF1008` or
+    /// `MF2004` problem), or the parse's Control said stop (`ConfigCharge`: then nothing more is read).
     @discardableResult
     func read() -> Bool {
         if let fm = src.frontmatter, fm.count == 2, !readFrontmatter(fm[0], fm[1]) { return false }
+        if charge.stopped { return false }
         readDirectives()
-        return true
+        return !charge.stopped
     }
 
+    /// `themeVariables` as last made; nil once a variable has changed since.
+    private var themeList: [ThemeVariable]?
+
     /// `themeVariables`, in the order first written; a later value of the same name replaces the earlier.
+    /// Made once (the parse's theme check and the family's model both ask, and a list can hold thousands).
     func themeVariables() -> [ThemeVariable] {
         if themeNames.isEmpty { return [] }
+        if let themeList { return themeList }
         var variables: [ThemeVariable] = []
         for i in 0..<themeNames.count {
             variables.append(ThemeVariable(
                 name: utf16String(themeNames[i]), value: utf16String(themeValues[i]), range: src.originalRange(themeStarts[i], themeEnds[i])
             ))
         }
+        themeList = variables
         return variables
     }
 
@@ -1579,8 +1642,10 @@ final class ConfigReader {
             }
             lineStart = e < end && c(e) == ch("\r") && e + 1 < end && c(e + 1) == ch("\n") ? e + 2 : e + 1
         }
-        let reader = YamlConfigReader(source, bodyStart, bodyEnd, indent)
+        if !charge.text(bodyEnd - bodyStart) { return false }
+        let reader = YamlConfigReader(source, bodyStart, bodyEnd, indent, charge)
         let root = reader.read()
+        if charge.stopped { return false }
         if let problem = reader.problem {
             problems.append(Problem(
                 code: .invalidFrontmatter, severity: .error, message: "Frontmatter is not valid YAML: \(problem.message)",
@@ -1597,6 +1662,7 @@ final class ConfigReader {
         }
         guard let root, root.kind == ConfigValue.map else { return true }
         for i in 0..<root.keys.count where i < root.values.count {
+            if charge.stopped { return false }
             let key = root.keys[i]
             let v = root.values[i]
             if key == Array("title".utf16) {
@@ -1648,8 +1714,11 @@ final class ConfigReader {
             }
             initCount += 1
             if d[4] != MermaidSource.argsBody || p >= argsEnd { continue }
-            let reader = JsonConfigReader(source, p, argsEnd)
-            guard let value = reader.read() else {
+            if !charge.text(argsEnd - p) { return }
+            let reader = JsonConfigReader(source, p, argsEnd, charge)
+            let read = reader.read()
+            if charge.stopped { return }
+            guard let value = read else {
                 broken = true
                 problems.append(Problem(
                     code: .ignoredConfig, severity: .info,
@@ -1664,6 +1733,7 @@ final class ConfigReader {
         // so `config` (not a config key) is dropped; one directive keeps it.
         let single = initCount < 2
         for v in inits {
+            if charge.stopped { return }
             sanitize(v, true, !single)
             readConfig(v, true, single)
         }
@@ -1808,14 +1878,17 @@ final class ConfigReader {
     /// `themeVariables`: each member, an object's members as `object.member` and an array's items as
     /// `name[i]` (one level, as the resolver takes them); deeper values are left out. A string member is
     /// as Mermaid's sanitizeDirective leaves it (`sanitizedTheme`). A null clears the member (and an
-    /// object's members) when `clearOnNull`, and is dropped otherwise.
+    /// object's members) when `clearOnNull`, and is dropped otherwise. Each member and item is an item of
+    /// `charge`'s.
     private func readThemeVariables(_ map: ConfigValue, _ clearOnNull: Bool) {
         for i in 0..<map.keys.count where i < map.values.count {
+            if !charge.item() { return }
             let key = map.keys[i]
             let v = map.values[i]
             switch v.kind {
             case ConfigValue.map:
                 for k in 0..<v.keys.count where k < v.values.count {
+                    if !charge.item() { return }
                     let m = v.values[k]
                     if m.kind == ConfigValue.null && clearOnNull { clearTheme(key + [ch(".")] + v.keys[k]) }
                     if m.kind != ConfigValue.map && m.kind != ConfigValue.list && m.kind != ConfigValue.null {
@@ -1824,6 +1897,7 @@ final class ConfigReader {
                 }
             case ConfigValue.list:
                 for k in 0..<v.values.count {
+                    if !charge.item() { return }
                     let m = v.values[k]
                     if m.kind != ConfigValue.map && m.kind != ConfigValue.list && m.kind != ConfigValue.null {
                         addTheme(key + Array("[\(k)]".utf16), m, m.text)
@@ -1840,6 +1914,7 @@ final class ConfigReader {
     }
 
     private func addTheme(_ name: [UInt16], _ v: ConfigValue, _ value: [UInt16]) {
+        themeList = nil
         if let i = themeIndex[name], i < themeValues.count, i < themeStarts.count, i < themeEnds.count {
             themeValues[i] = value
             themeStarts[i] = v.start
@@ -1855,6 +1930,7 @@ final class ConfigReader {
 
     /// Removes the theme variable `name` and its members (`name.x`, `name[i]`); every one when `name` is empty.
     private func clearTheme(_ name: [UInt16]) {
+        themeList = nil
         var names: [[UInt16]] = []
         var values: [[UInt16]] = []
         var starts: [Int] = []

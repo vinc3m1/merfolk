@@ -444,6 +444,13 @@ internal class FlowParser(
         rejected = true
     }
 
+    /** Charges [units] to [control] (the configuration's reading, [SourceConfig]); false, the parse stopped, when it says stop. */
+    override fun charge(units: Long): Boolean {
+        if (control.charge(units)) return true
+        stopForControl()
+        return false
+    }
+
     private fun fail(code: DiagnosticCode, message: String, start: Int, end: Int): Boolean {
         if (failure == null) failure = Failure(code, message, start, end)
         return false

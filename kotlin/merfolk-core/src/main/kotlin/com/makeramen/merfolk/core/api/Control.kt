@@ -11,7 +11,9 @@ package com.makeramen.merfolk.core
 //    one unit per 8 UTF-16 units of the text, a line at a time as a statement step first reaches it
 //    (ParseContext's TextCharge, every family), so a long statement is paid for before it is read;
 //    inside one statement of thousands of items (a flowchart node list, a sequence `links` or
-//    `properties` list), a check every 64 tokens or items;
+//    `properties` list), a check every 64 tokens or items; the configuration (frontmatter and
+//    directives, SourceConfig): its text the same way, and one unit per item read, per theme
+//    variable kept, per derivation of each and per diagnostic a derivation gives, a check every 64;
 //    and one unit per UTF-16 unit of a Markdown label's inline lexing where a parser reads it
 //    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing; and where
 //    one statement's items expand (an id list that is one token, ids × declarations or class names

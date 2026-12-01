@@ -678,8 +678,10 @@ public final class MermaidViewportState: ObservableObject {
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre of
     /// the view. Before the diagram is on screen, applied (without animation) once it is, after a
-    /// restore asked before it. Asked with no view attached, or in the same action as new content (a
-    /// new `source`), it is for that content. Nothing happens unless the gestures zoom
+    /// restore asked before it. Until the next gesture, a new size applies it again, so a zoom asked
+    /// while SwiftUI is still sizing the view (a list row taking its diagram's height) ends where it
+    /// would asked at the final size. Asked with no view attached, or in the same action as new
+    /// content (a new `source`), it is for that content. Nothing happens unless the gestures zoom
     /// (`.mermaidZoom(_:)`, `.panAndZoom`), or for NaN.
     public func zoom(to scale: CGFloat, animated: Bool = false) {
         guard !scale.isNaN else { return }

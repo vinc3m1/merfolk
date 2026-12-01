@@ -274,7 +274,7 @@ final class HostingConfigurationList: UIViewController, UICollectionViewDataSour
             let path = IndexPath(item: i, section: 0)
             collection.scrollToItem(at: path, at: .centeredVertically, animated: false)
             collection.layoutIfNeeded()
-            HostRowCheck.zoom({ [weak collection] in collection?.cellForItem(at: path) }, to: scale)
+            HostRowCheck.zoom({ [weak collection] in collection?.cellForItem(at: path) }, id: HostRow.all[i].id, to: scale)
         }
         check = HostRowCheck(list: collection, model: list, bottomMargin: { _ in Self.margin }) { [weak collection] in
             guard let collection else { return [] }
@@ -327,7 +327,7 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
             let path = IndexPath(row: i, section: 0)
             table.scrollToRow(at: path, at: .middle, animated: false)
             table.layoutIfNeeded()
-            HostRowCheck.zoom({ [weak table] in table?.cellForRow(at: path) }, to: scale)
+            HostRowCheck.zoom({ [weak table] in table?.cellForRow(at: path) }, id: HostRow.all[i].id, to: scale)
         }
         let hosting = hosting
         check = HostRowCheck(list: table, model: list, bottomMargin: { hosting ? HostingCell.margin : $0.layoutMargins.bottom }) { [weak table] in
@@ -509,13 +509,14 @@ final class HostRowCheck {
     }
 
     /// Puts the Mermaid view in `cell` back at its initial fit, then zooms it to `scale` (unless nil) about
-    /// its centre, once it shows its diagram at its final size, up to 5 s. A cell the list has just made
-    /// gets its diagram a moment later, and a SwiftUI row its height after that: a zoom asked before then
-    /// would be centred in the placeholder's size, and the row would start off centre.
-    static func zoom(_ cell: @escaping () -> UIView?, to scale: CGFloat?) {
+    /// its centre, once it shows row `id`'s content, up to 5 s: in the SwiftUI hosts a cell the list has
+    /// just made or reused gets the row's source a moment later, and new content drops a zoom asked
+    /// before it. The diagram and the row's height need not have come: a zoom asked before the view's
+    /// final size is applied again at it.
+    static func zoom(_ cell: @escaping () -> UIView?, id: String, to scale: CGFloat?) {
         Task { @MainActor in
             for _ in 0..<100 {
-                if let view = cell().flatMap(mermaidView(in:)), view.diagram != nil, abs(view.bounds.height - view.intrinsicContentSize.height) <= 2 {
+                if let view = cell().flatMap(mermaidView(in:)), view.contentID == AnyHashable(id) {
                     view.resetZoom(animated: false)
                     if let scale { view.zoom(to: scale, animated: false) }
                     return

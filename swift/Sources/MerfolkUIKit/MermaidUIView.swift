@@ -451,10 +451,13 @@ public final class MermaidUIView: UIView {
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre.
     /// Before a diagram is on screen, it is applied (without animation) once one is; a new source
-    /// that does not continue the last drops it. Nothing happens unless ``zoom``'s `gestures` are
-    /// `.panAndZoom` (the range is then just the rest scale), or for NaN.
+    /// that does not continue the last drops it. Until the next gesture, a new size applies it again
+    /// (from the initial fit there, or on a restore asked before it), so a zoom asked while the view
+    /// is still being sized (a list row at the placeholder's height) ends where it would asked at
+    /// the final size. Nothing happens unless ``zoom``'s `gestures` are `.panAndZoom` (the range is
+    /// then just the rest scale), or for NaN.
     public func zoom(to scale: CGFloat, animated: Bool) {
-        diagramTransform.setZoom(scale, animated: animated)
+        diagramTransform.setZoom(scale, animated: animated, fromCode: true)
     }
 
     /// True once a gesture or a call moved the diagram from its initial fit. ``resetZoom(animated:)``,
@@ -479,7 +482,8 @@ public final class MermaidUIView: UIView {
 
     /// Puts a ``viewportSnapshot`` back, clamped to this view's zoom range and edges: now if a diagram
     /// is on screen, else once one is (new content drops it, but a fresh view's first content does not).
-    /// Until the next gesture or call, a new size puts it back again. The scale is clamped to the rest
+    /// Until the next gesture or reset, a new size puts it back again (at the scale of a
+    /// ``zoom(to:animated:)`` asked after it, about its centre). The scale is clamped to the rest
     /// scale unless the gestures zoom; nothing happens with ``zoom``'s `gestures` `.none`, where no
     /// touch moves the diagram, or for a snapshot whose scale is not above 0 or whose centre is not
     /// finite. No re-layout either way.

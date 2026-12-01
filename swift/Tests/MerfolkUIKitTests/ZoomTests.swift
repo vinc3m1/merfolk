@@ -334,6 +334,8 @@ struct ZoomViewTests {
         view.layoutIfNeeded()
         if zoomed {
             view.zoom(to: 2, animated: false)
+            // A drag (until which a new size would apply the zoom again, from the initial fit).
+            view.scrollView.delegate?.scrollViewWillBeginDragging?(view.scrollView)
             view.scrollView.setContentOffset(CGPoint(x: view.scrollView.contentOffset.x + 300, y: view.scrollView.contentOffset.y + 40), animated: false)
             // Settled, as after a drag: the sharp detail view covers what shows.
             view.scrollView.delegate?.scrollViewDidEndDecelerating?(view.scrollView)

@@ -188,6 +188,79 @@ struct ViewportStateTests {
         window2.isHidden = true
     }
 
+    /// A zoom or a restore asked while the view is still being sized (a list row shows its diagram at
+    /// the placeholder's height, then takes its own) ends where the same calls asked at the final size
+    /// end: until the first gesture each new size applies it again, a zoom from the initial fit there.
+    /// The view used to keep the zoom and scroll position of the size it was asked at, clamped, so the
+    /// zoom was centred on what the first size showed. Here the view starts 390 points wide, where the
+    /// readable fit shows the diagram's left part, and ends wide enough to show it whole at rest.
+    @Test func aZoomOrRestoreAskedBeforeTheFinalSizeIsAppliedAtIt() async throws {
+        // A centre no edge clamps, at either scale and either size: the same calls then end alike.
+        let snapshot = MermaidViewportSnapshot(scale: 1.5, centerX: 600, centerY: 100)
+        let cases: [(String, (MermaidUIView) -> Void)] = [
+            ("a zoom", { $0.zoom(to: 2, animated: false) }),
+            ("a restore", { $0.restoreViewport(snapshot) }),
+            ("a restore, then a zoom", {
+                $0.restoreViewport(snapshot)
+                $0.zoom(to: 2, animated: false)
+            }),
+        ]
+        let (probe, probeWindow) = try await support.ready(Self.wide)
+        let d = try #require(probe.diagram)
+        probeWindow.isHidden = true
+        let final = (CGFloat(d.width) + 40).rounded(.up)
+        for (name, calls) in cases {
+            // The same calls at the final size.
+            let (reference, referenceWindow) = try await support.ready(Self.wide)
+            referenceWindow.frame.size.width = final
+            referenceWindow.layoutIfNeeded()
+            calls(reference)
+            let expected = try centre(reference)
+            let scale = reference.scale
+            referenceWindow.isHidden = true
+
+            for early in [false, true] {
+                // Asked at 390 points, on the diagram or before it, then the view grows.
+                let view = MermaidUIView()
+                view.options.adaptation = .asAuthored
+                if early { calls(view) }
+                view.setSource(Self.wide)
+                let window = support.host(view)
+                defer { window.isHidden = true }
+                #expect(await support.waitUntil { view.diagram != nil })
+                window.layoutIfNeeded()
+                if !early { calls(view) }
+                window.frame.size.width = final
+                window.layoutIfNeeded()
+                let what = "\(name)\(early ? " before the diagram" : "")"
+                #expect(close(view.scale, scale), "\(what): \(view.scale) vs \(scale)")
+                let got = try centre(view)
+                #expect(close(got.x, expected.x, 0.5) && close(got.y, expected.y, 0.5), "\(what): \(got) vs \(expected)")
+                #expect(view.isTransformed)
+            }
+        }
+        // A zoom from the initial fit, where the whole diagram shows at rest, goes about its centre.
+        let (view, window) = try await support.ready(Self.wide)
+        defer { window.isHidden = true }
+        view.zoom(to: 2, animated: false)
+        let first = try centre(view)
+        #expect(abs(first.x - CGFloat(d.width) / 2) > 100, "at 390 points the zoom goes about the left part: \(first)")
+        window.frame.size.width = final
+        window.layoutIfNeeded()
+        let middle = try centre(view)
+        #expect(close(middle.x, CGFloat(d.width) / 2, 0.5) && close(middle.y, CGFloat(d.height) / 2, 0.5), "\(middle) vs \(d.width / 2), \(d.height / 2)")
+        // After a gesture the zoom and scroll position are the reader's: a new size keeps them, clamped.
+        let scroll = view.scrollView
+        scroll.delegate?.scrollViewWillBeginDragging?(scroll)
+        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x + 100, y: scroll.contentOffset.y), animated: false)
+        scroll.delegate?.scrollViewDidEndDragging?(scroll, willDecelerate: false)
+        let offset = scroll.contentOffset
+        window.frame.size.width = final - 100
+        window.layoutIfNeeded()
+        #expect(close(view.scale, 2))
+        #expect(scroll.contentOffset == offset, "\(scroll.contentOffset) vs \(offset)")
+    }
+
     // MARK: SwiftUI
 
     struct Host: View {
@@ -273,6 +346,30 @@ struct ViewportStateTests {
         #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
         #expect(await support.waitUntil { second.isTransformed })
         window2.isHidden = true
+    }
+
+    /// The state's zoom asked while SwiftUI is still sizing the view (here the hosting controller
+    /// grows after the call, from 390 points, where the readable fit shows the diagram's left part, to
+    /// wide enough for the whole diagram at rest): at the final size it goes about the diagram's
+    /// centre, as the same zoom asked there from rest does. It used to stay about the centre of what
+    /// the first size showed.
+    @Test func theSwiftUIStatesZoomAskedBeforeTheFinalSizeIsAppliedAtIt() async throws {
+        let state = MermaidViewportState()
+        let (view, window) = try await hosted(state)
+        defer { window.isHidden = true }
+        let d = try #require(view.diagram)
+        let final = (CGFloat(d.width) + 40).rounded(.up)
+        state.zoom(to: 2)
+        window.frame.size.width = final
+        #expect(await support.waitUntil {
+            window.layoutIfNeeded()
+            let fits = view.sizeThatFits(CGSize(width: view.bounds.width, height: .infinity)).height
+            return view.bounds.width == final && abs(view.bounds.height - fits) < 1
+        }, "\(view.bounds)")
+        #expect(close(view.scale, 2))
+        let got = try centre(view)
+        #expect(close(got.x, CGFloat(d.width) / 2, 0.5) && close(got.y, CGFloat(d.height) / 2, 0.5), "\(got) vs \(d.width / 2), \(d.height / 2)")
+        #expect(await support.waitUntil { state.isTransformed && state.viewport.map { close(CGFloat($0.scale), 2) } == true })
     }
 
     @Test func aSnapshotGivesAViewShowingTheRowsDiagramTheSameScaleAndCentre() async throws {

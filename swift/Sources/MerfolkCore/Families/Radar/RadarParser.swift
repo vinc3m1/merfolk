@@ -312,7 +312,9 @@ final class RadarParser {
                     skip(s)
                     return
                 }
-                values.append(JsNumber.parse(utf16String(slice(tokStart, tokEnd))))
+                values.append(JsNumber.parse(slice(tokStart, tokEnd)))
+                // A curve of thousands of entries is one statement: a unit and a check every `checkEntries`.
+                if values.count % RadarParser.checkEntries == 0 && !ctx.charge(1) { return }
                 advance()
                 if kind != RadarParser.comma { break }
                 advance()
@@ -740,6 +742,9 @@ final class RadarParser {
     static let noAxes = DiagnosticCode.family("MF1662")
 
     private static let maxTicks = 32.0
+
+    /// A curve's entries read between two checks.
+    private static let checkEntries = 64
 
     private static let eof = 0
     private static let newline = 1

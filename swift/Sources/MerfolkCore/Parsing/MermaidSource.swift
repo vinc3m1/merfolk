@@ -345,6 +345,20 @@ final class MermaidSource {
     }
 
     static func startsWith(_ s: [UInt16], _ prefix: String, _ at: Int) -> Bool {
+        // An ASCII prefix (every one the lexers pass) is compared byte by byte from its UTF-8 storage:
+        // walking a String's UTF-16 view costs far more than the comparison, and the flowchart lexer
+        // asks at every token. A byte past ASCII falls back to the UTF-16 view.
+        let ascii: Bool? = prefix.utf8.withContiguousStorageIfAvailable { bytes -> Bool? in
+            if at < 0 { return false }
+            var i = at
+            for b in bytes {
+                if b >= 0x80 { return nil }
+                if i >= s.count || s[i] != UInt16(b) { return false }
+                i += 1
+            }
+            return true
+        } ?? nil
+        if let ascii { return ascii }
         let units = prefix.utf16
         if at < 0 || at + units.count > s.count { return false }
         var i = at

@@ -45,12 +45,7 @@ regression/class-classdef-scan-300	-	scene 8.6 ms without a check (613 checks, 8
 regression/state-class-join-3000	-	parse 9.0 ms without a check (6,006 checks, 1,518,011 units)	ids x items charged in one step before the work, which then runs without a check
 regression/class-cssclass-concat-1000	-	scene 7.4 ms without a check (7 checks, 62,567 units)	ids x items charged in one step before the work, which then runs without a check
 hostile/C4 300 elements	-	adaptive 9.2 ms without a check (314 checks, 254,180 units)	a loop without a check that only Swift's string and array handling makes long
-hostile/many state keywords on one line	-	parse 12.0 ms without a check (12,403 checks, 24,804 units)	a loop without a check that only Swift's string and array handling makes long
-hostile/radar entries by name	-	parse 7.7 ms without a check (10 checks, 13,498 units)	a loop without a check that only Swift's string and array handling makes long
-audit/radar-named-entry-indexof	-	parse 7.6 ms without a check (10 checks, 13,498 units)	a loop without a check that only Swift's string and array handling makes long
-audit/state-lexer-state-rescan	-	parse 11.6 ms without a check (12,403 checks, 24,804 units)	a loop without a check that only Swift's string and array handling makes long
+audit/state-lexer-state-rescan	parse 7.5 ms without a check (12,404 checks, 31,006 units)	-	one step of a cold JVM: the lexer's first scan of a 49,600-unit line for each of its six rules (the audit's inputs are not warmed before they are timed; 1 ms for the same source as hostile/many state keywords on one line, and in Swift since its ignore-case comparison stopped copying)
 audit/state-descriptions-copy	-	adaptive 11.7 ms without a check (7 checks, 12,005 units)	a loop without a check that only Swift's string and array handling makes long
 audit/sequence-activation-settle	-	scene 11.6 ms without a check (1,045 checks, 2,365,154 units)	a loop without a check that only Swift's string and array handling makes long
 regression/sequence-activation-settle	-	adaptive 11.8 ms without a check (3,129 checks, 7,086,754 units)	a loop without a check that only Swift's string and array handling makes long
-regression/state-lexer-state-rescan	-	parse 11.9 ms without a check (12,403 checks, 24,804 units)	a loop without a check that only Swift's string and array handling makes long
-regression/radar-named-entry-indexof	-	parse 8.4 ms without a check (10 checks, 13,498 units)	a loop without a check that only Swift's string and array handling makes long

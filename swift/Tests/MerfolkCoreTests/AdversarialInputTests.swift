@@ -531,7 +531,7 @@ struct AdversarialInputTests {
             Charged(
                 "radar entries by name",
                 radarHead + rep("z 1,", (50_000 - 10 - radarHead.utf16.count - 5) / 4) + "a 1}\n",
-                [19_746, 6016, 6016]
+                [19_925, 6016, 6016]
             ),
             // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
             Charged(

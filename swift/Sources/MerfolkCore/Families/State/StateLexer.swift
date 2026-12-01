@@ -482,6 +482,17 @@ final class StateLexer {
 
     /// ASCII case-insensitive `lower` at `p` (JavaScript's `/i` without `u` folds only ASCII here).
     private func startsWithIgnoreCase(_ lower: String, _ p: Int) -> Bool {
+        // Every `lower` is an ASCII literal: compared from its UTF-8 storage, with no copy (a copy of
+        // its UTF-16 units at every call made a line's rescans Swift's slowest loop).
+        let ascii: Bool? = lower.utf8.withContiguousStorageIfAvailable { bytes -> Bool? in
+            if p < 0 { return false }
+            for k in 0..<bytes.count {
+                if bytes[k] >= 0x80 { return nil }
+                if p + k >= n || asciiLower(text[p + k]) != UInt16(bytes[k]) { return false }
+            }
+            return true
+        } ?? nil
+        if let ascii { return ascii }
         let units = Array(lower.utf16)
         if p < 0 || p + units.count > n { return false }
         for k in 0..<units.count where asciiLower(text[p + k]) != units[k] {

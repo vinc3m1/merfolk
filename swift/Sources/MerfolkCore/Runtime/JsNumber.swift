@@ -27,8 +27,10 @@ enum JsNumber {
     /// exponent (`5`, `-2.5`, `.5`, `5.`, `1e3`), or `0x`, `0o`, `0b` digits without a sign; anything
     /// else is NaN. A decimal is handed to the platform's correctly rounded reader in one fixed form
     /// (`digits.digitsEexponent`), so both cores read the same double.
-    static func parse(_ string: String) -> Double {
-        let s = Array(string.utf16)
+    static func parse(_ string: String) -> Double { parse(Array(string.utf16)) }
+
+    /// `parse` of UTF-16 units already in hand, with no String made and read back.
+    static func parse(_ s: [UInt16]) -> Double {
         var a = 0
         var b = s.count
         while a < b && CharClasses.isJsSpace(s[a]) { a += 1 }

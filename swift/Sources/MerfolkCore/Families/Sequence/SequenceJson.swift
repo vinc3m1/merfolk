@@ -146,10 +146,9 @@ enum JsJson {
     }
 
     private static func startsWith(_ s: [UInt16], _ word: String, _ at: Int) -> Bool {
-        let w = Array(word.utf16)
-        if at + w.count > s.count { return false }
-        for k in 0..<w.count where s[at + k] != w[k] { return false }
-        return true
+        // No copy of `word`'s UTF-16 units at every value (MermaidSource.startsWith reads an ASCII word
+        // from its UTF-8 storage).
+        MermaidSource.startsWith(s, word, at)
     }
 
     private static func skip(_ s: [UInt16], _ from: Int) -> Int {

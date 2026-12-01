@@ -306,6 +306,8 @@ internal class RadarParser(private val ctx: ParseContext) {
                     return
                 }
                 values.add(JsNumber.parse(text.substring(tokStart, tokEnd)))
+                // A curve of thousands of entries is one statement: a unit and a check every CHECK_ENTRIES.
+                if (values.size % CHECK_ENTRIES == 0 && !ctx.charge(1)) return
                 advance()
                 if (kind != COMMA) break
                 advance()
@@ -736,6 +738,9 @@ internal class RadarParser(private val ctx: ParseContext) {
         val NO_AXES: DiagnosticCode = DiagnosticCode.family("MF1662")
 
         private const val MAX_TICKS = 32.0
+
+        /** A curve's entries read between two checks. */
+        private const val CHECK_ENTRIES = 64
 
         private const val EOF = 0
         private const val NEWLINE = 1

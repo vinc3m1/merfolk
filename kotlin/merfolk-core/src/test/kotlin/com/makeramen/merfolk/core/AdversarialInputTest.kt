@@ -486,7 +486,7 @@ class AdversarialInputTest {
                 ("radar-beta\nticks 0\naxis " + (0 until 2_000).joinToString(",") { "a" } + "\ncurve c{").let { head ->
                     head + "z 1,".repeat((50_000 - 10 - head.length - 5) / 4) + "a 1}\n"
                 },
-                listOf(19_746L, 6016L, 6016L),
+                listOf(19_925L, 6016L, 6016L),
             ),
             // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
             Charged(

@@ -169,4 +169,20 @@ class BlockSceneTest {
             }
         }
     }
+
+    @Test
+    fun aReflowedEmptyGroupWidensForItsLabel() {
+        // A group with nothing in it (lenient mode, or a stream before its first block) has no grid to be
+        // as wide as: reflowed, its label's long word drew 252 points wide in a cell of 154, over the
+        // block beside it. It widens for its label as a block does.
+        val source = "block-beta\nB0[\\\"zeta queue API\"\\]\nblock:g1[\"inventoryreconciliationservice gateway\"]:3\nend\n"
+        for (width in listOf(320.0, 358.0, 390.0)) {
+            val s = scene(source, width)
+            assertEquals(listOf(Adaptations.REFLOW_COLUMNS), s.report.adaptations, "$width")
+            val a = s.elements.first { it.id == "block:B0" }.bounds
+            val b = s.elements.first { it.id == "block:g1" }.bounds
+            val apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+            assertTrue(apart, "$width: block:B0 $a overlaps block:g1 $b")
+        }
+    }
 }

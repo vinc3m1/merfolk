@@ -454,10 +454,12 @@ internal object BlockScene {
                 }
                 // Across, as much as the cell must hold on each side of the block's centre, as a right block arrow
                 // sits a quarter of its height off it; a composite is as wide as its grid, its label wrapped at that
-                // width. Within the wrapping code's slack a block fits its cell (a label kept as measured within it,
-                // a shape a rounding error over, Mermaid's diamond half a point off its centre).
+                // width, but one holding nothing has no grid and widens for a word of its label as a block does.
+                // Within the wrapping code's slack a block fits its cell (a label kept as measured within it, a shape
+                // a rounding error over, Mermaid's diamond half a point off its centre).
                 val drawnWidth = 2.0 * (if (-box[0] > box[2]) -box[0] else box[2])
-                if (node.type != BlockType.COMPOSITE && drawnWidth > laid.width[i] + LabelWrap.SLACK && drawnWidth > (leastWidth?.get(i) ?: 0.0)) {
+                val grid = node.type == BlockType.COMPOSITE && node.children.isNotEmpty()
+                if (!grid && drawnWidth > laid.width[i] + LabelWrap.SLACK && drawnWidth > (leastWidth?.get(i) ?: 0.0)) {
                     val next = wider ?: (leastWidth?.copyOf() ?: DoubleArray(model.nodes.size)).also { wider = it }
                     next[i] = drawnWidth
                     wrapped.limit[i] = wrapped.at[i]

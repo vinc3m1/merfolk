@@ -1,0 +1,13 @@
+{
+  "description": "A labelled group with nothing in it, spanning three columns, whose label has a word wider than its reflowed cell. Mermaid rejects a group with nothing before its `end`; merfolk's lenient mode draws it, as a stream draws a group before its first block arrives. The grow loop widened every block drawn wider than its cell but no group, as a group is as wide as its grid; this one has none, so at 320 points its label drew 252 points wide in a cell of 154, over the lean-left block beside it. Reflowed, a group holding nothing widens for its label as a block does, and the grid falls to the one column that then fits.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

@@ -567,8 +567,8 @@ struct MermaidUIViewTests {
     }
 
     @Test func withTheTwoFingerPanOnlyTwoTouchesPanAndEveryOneFingerDragIsTheLists() async throws {
-        // XCUITest has no two-finger drag, so the demo's UI tests cannot drive this; these are the
-        // recognizer settings and the rule that decides whether the scroll view's pan begins.
+        // The recognizer settings, and the rules that decide whether the scroll view's pan and an
+        // enclosing list's begin. Real two-finger drags are the demo's MerfolkDemoTwoFingerUITests.
         var zoom = MermaidZoom.inline
         zoom.pan = .twoFingers
         let (view, window) = try await wideView(zoom, "two fingers")
@@ -584,6 +584,12 @@ struct MermaidUIViewTests {
         #expect(!s.panBegins(up, touches: 1))
         // No touches (a trackpad or a mouse wheel on iPad): the one-finger rules.
         #expect(s.panBegins(sideways, touches: 0) && !s.panBegins(up, touches: 0))
+        // An enclosing list's pan does not begin with two or more touches all on the diagram: a
+        // `UITableView`'s took drags up from the diagram's pan (the demo's two-finger UI tests, which
+        // drive real touches). With one touch, or a finger off the diagram, it is the list's.
+        #expect(!s.enclosingPanBegins(touches: 2, inside: 2) && !s.enclosingPanBegins(touches: 3, inside: 3))
+        #expect(s.enclosingPanBegins(touches: 1, inside: 1) && s.enclosingPanBegins(touches: 2, inside: 1))
+        #expect(s.enclosingPanBegins(touches: 0, inside: 0))
         // Taps, the double tap and VoiceOver's scrolling are as with one finger.
         let (tap, doubleTap) = view.tapRecognizers
         #expect(tap.isEnabled && doubleTap.isEnabled)
@@ -600,6 +606,7 @@ struct MermaidUIViewTests {
         view.zoom = .inline
         #expect(s.panGestureRecognizer.minimumNumberOfTouches == 1 && s.isScrollEnabled)
         #expect(!s.panBegins(up, touches: 2) && s.panBegins(sideways, touches: 1))
+        #expect(s.enclosingPanBegins(touches: 2, inside: 2), "one finger: the list's pan is not held back")
         // A new pan is no narrowing: a zoom stays.
         view.zoom(to: 2, animated: false)
         view.zoom.pan = .twoFingers

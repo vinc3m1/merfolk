@@ -51,11 +51,27 @@ final class DiagramScrollView: UIScrollView {
         return takesDrag(translation)
     }
 
+    /// Whether an enclosing scroll view's pan (a list's) may begin with `touches` touches, `inside` of
+    /// them on this view: with the two-finger pan, not when two or more are down and all are on the
+    /// diagram, whose drag that is. The list's pan tracks the touches from the first finger down, and
+    /// could begin first and take the drag: a `UITableView`'s did on iOS 26.2, for drags up with the
+    /// fingers landing together or the first one still. A list whose pan began with one finger, before
+    /// the second landed, keeps the drag: it is not asked again.
+    func enclosingPanBegins(touches: Int, inside: Int) -> Bool {
+        !(twoFingerPan && touches >= 2 && inside == touches)
+    }
+
     override func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
         if recognizer === panGestureRecognizer {
             var t = panGestureRecognizer.translation(in: self)
             if t == .zero { t = panGestureRecognizer.velocity(in: self) }
             if !panBegins(t, touches: panGestureRecognizer.numberOfTouches) { return false }
+        } else if twoFingerPan, let pan = recognizer as? UIPanGestureRecognizer, let list = pan.view as? UIScrollView, isDescendant(of: list) {
+            // UIKit asks the touched view about its ancestors' recognizers too (as UISlider holds a
+            // scroll view's pan back from its thumb).
+            let touches = pan.numberOfTouches
+            let inside = (0..<touches).filter { bounds.contains(pan.location(ofTouch: $0, in: self)) }.count
+            if !enclosingPanBegins(touches: touches, inside: inside) { return false }
         }
         return super.gestureRecognizerShouldBegin(recognizer)
     }

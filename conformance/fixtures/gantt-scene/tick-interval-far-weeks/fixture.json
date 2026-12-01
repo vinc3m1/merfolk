@@ -1,0 +1,11 @@
+{
+  "description": "tickInterval 200000week: the first tick after the task falls in the year 5803, so Mermaid 12.2.0 draws the grid with no tick. merfolk's walk of at most 100,000 weeks used to give up and draw one at 1969-12-28.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

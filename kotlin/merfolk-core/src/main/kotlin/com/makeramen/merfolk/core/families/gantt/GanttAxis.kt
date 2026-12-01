@@ -89,15 +89,30 @@ internal object GanttAxis {
                     t = GanttDates.setFullYear(t, kotlin.math.floor(GanttDates.year(t) / step) * step)
                     return GanttDates.startOfDay(GanttDates.setDate(GanttDates.setMonth(t, 0.0), 1.0))
                 }
+                // interval.filter's walk back a week at a time, in one step: weeks are not bounded by a
+                // field, so the passing week can be any number of weeks back.
+                WEEK -> {
+                    t = floorBase(t)
+                    if (t.isNaN()) return t
+                    return offsetBase(t, -weeksPastMultiple(t))
+                }
             }
-            // interval.filter: floor, then back a millisecond until the test passes.
+            // interval.filter: floor, then back a millisecond until the test passes. A field comes round
+            // within a year, so the guard never gives up; if it did, there is no tick (d3 has no guard).
             var guard = 0
             while (true) {
                 t = floorBase(t)
-                if (t.isNaN() || test(t) || guard > 100000) return t
+                if (t.isNaN() || test(t)) return t
+                if (guard >= 100000) return Double.NaN
                 t -= 1.0
                 guard++
             }
+        }
+
+        /** For weeks: how many weeks [t]'s week is past the last one whose count is a multiple of the step. */
+        private fun weeksPastMultiple(t: Double): Double {
+            val r = weeksFromEpoch(t) % step
+            return if (r < 0.0) r + step else r
         }
 
         fun offset(t0: Double, n: Int): Double {
@@ -107,6 +122,14 @@ internal object GanttAxis {
             when (unit) {
                 MILLISECOND -> return GanttDates.timeClip(t + n * step)
                 YEAR -> return GanttDates.setFullYear(t, GanttDates.year(t) + n * step)
+                // interval.filter's walk on a week at a time, in one step per tick.
+                WEEK -> {
+                    for (k in 0 until n) {
+                        if (t.isNaN()) return t
+                        t = offsetBase(t, step - weeksPastMultiple(t))
+                    }
+                    return t
+                }
             }
             for (k in 0 until n) {
                 var guard = 0
@@ -114,6 +137,7 @@ internal object GanttAxis {
                     t = offsetBase(t, 1.0)
                     guard++
                 } while (!t.isNaN() && !test(t) && guard < 100000)
+                if (!t.isNaN() && !test(t)) return Double.NaN
             }
             return t
         }

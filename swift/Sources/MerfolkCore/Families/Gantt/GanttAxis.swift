@@ -93,16 +93,30 @@ enum GanttAxis {
             case GanttAxis.year:
                 t = GanttDates.setFullYear(t, (Double(GanttDates.year(t)) / step).rounded(.down) * step)
                 return GanttDates.startOfDay(GanttDates.setDate(GanttDates.setMonth(t, 0.0), 1.0))
+            // interval.filter's walk back a week at a time, in one step: weeks are not bounded by a
+            // field, so the passing week can be any number of weeks back.
+            case GanttAxis.week:
+                t = floorBase(t)
+                if t.isNaN { return t }
+                return offsetBase(t, -weeksPastMultiple(t))
             default: break
             }
-            // interval.filter: floor, then back a millisecond until the test passes.
+            // interval.filter: floor, then back a millisecond until the test passes. A field comes round
+            // within a year, so the guard never gives up; if it did, there is no tick (d3 has no guard).
             var guardCount = 0
             while true {
                 t = floorBase(t)
-                if t.isNaN || test(t) || guardCount > 100000 { return t }
+                if t.isNaN || test(t) { return t }
+                if guardCount >= 100000 { return Double.nan }
                 t -= 1.0
                 guardCount += 1
             }
+        }
+
+        /// For weeks: how many weeks `t`'s week is past the last one whose count is a multiple of the step.
+        private func weeksPastMultiple(_ t: Double) -> Double {
+            let r = weeksFromEpoch(t).truncatingRemainder(dividingBy: step)
+            return r < 0.0 ? r + step : r
         }
 
         func offset(_ t0: Double, _ n: Int) -> Double {
@@ -112,6 +126,15 @@ enum GanttAxis {
             switch unit {
             case GanttAxis.millisecond: return GanttDates.timeClip(t + Double(n) * step)
             case GanttAxis.year: return GanttDates.setFullYear(t, Double(GanttDates.year(t)) + Double(n) * step)
+            // interval.filter's walk on a week at a time, in one step per tick.
+            case GanttAxis.week:
+                var k = 0
+                while k < n {
+                    if t.isNaN { return t }
+                    t = offsetBase(t, step - weeksPastMultiple(t))
+                    k += 1
+                }
+                return t
             default: break
             }
             var k = 0
@@ -121,6 +144,7 @@ enum GanttAxis {
                     t = offsetBase(t, 1.0)
                     guardCount += 1
                 } while !t.isNaN && !test(t) && guardCount < 100000
+                if !t.isNaN && !test(t) { return Double.nan }
                 k += 1
             }
             return t

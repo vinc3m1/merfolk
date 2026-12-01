@@ -1,0 +1,93 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "A"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "3d",
+        "endTime": 1705104000000,
+        "id": "a",
+        "label": "T ",
+        "order": 0,
+        "range": {
+          "end": 82,
+          "endColumn": 21,
+          "endLine": 5,
+          "start": 62,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "section": "A",
+        "start": "2024-01-10",
+        "startTime": 1704844800000
+      }
+    ],
+    "tickInterval": "200000week",
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 52,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    }
+  ]
+}

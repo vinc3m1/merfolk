@@ -101,9 +101,9 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     /**
      * Puts a [snapshot] back, clamped to the zoom range and the edges: now if the diagram is laid
      * out, else once it is, replacing a [zoomTo] that waits. New content drops it, unless it was asked
-     * while no `Mermaid()` showed this state, or since the composition of the one that shows it
-     * (`source = b` and `restore(saved[b])` in one handler, as `MermaidView.setSource` and then
-     * `restoreViewport`): then it is for whatever content comes next. Until
+     * while no `Mermaid()` showed this state, or since the composition of the one that shows it, or
+     * while that one shows no diagram yet (`source = b` and `restore(saved[b])` in one handler, as
+     * `MermaidView.setSource` and then `restoreViewport`): then it is for whatever content comes next. Until
      * the next gesture or call, a new size puts it back again. With pan only (`MermaidGestures.PAN`) the zoom stays at the initial fit
      * and only the centre is put back; with no gestures (`MermaidGestures.NONE`), or for a snapshot
      * whose scale is not above 0 or whose centre is not finite, nothing happens. No re-layout.
@@ -182,11 +182,11 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
 
     /**
      * What the host asked that no composition of a `Mermaid()` showing this state has seen, by
-     * [pending]'s rule: asked while none showed it (also [restoring]), or since the last. It is for
-     * the content that composition shows, whatever it is: the SwiftUI state hands what it was asked
-     * with no view to its next view, and a call made in the same handler as a new source (which the
-     * composable sees only at its next composition) is for that source, as `MermaidView.setSource`
-     * and then `restoreViewport` are. New content drops the rest of [pending] (the transform kept for
+     * [pending]'s rule: asked while none showed it (also [restoring]), or since the last that showed a
+     * diagram. It is for the content that composition shows, whatever it is: the SwiftUI state hands
+     * what it was asked with no view to its next view, and a call made in the same handler as a new
+     * source (which the composable sees only at its next composition, maybe from a placeholder) is
+     * for that source, as `MermaidView.setSource` and then `restoreViewport` are. New content drops the rest of [pending] (the transform kept for
      * the content that left, what was asked for it) and starts from this.
      */
     private var asked: Deferred = pending
@@ -254,12 +254,15 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      * New content ([ContentKey.continues]: for a source a new id, or with none a source that does not
      * continue the last; for a given diagram another one, unless both come from one source's stream)
      * resets the transform and starts from what was asked since the last composition; otherwise what
-     * was asked is this content's, applied or waiting in [pending].
+     * was asked is this content's, applied or waiting in [pending]. With no diagram yet (a placeholder,
+     * or an error with none), what was asked waits on for the diagram that comes, as on `MermaidView`:
+     * `source = b` and `restore(saved[b])` with `b` not in the caches show a placeholder first.
      */
     internal fun onContent(key: ContentKey?) {
+        if (key == null) return
         val waiting = asked
         asked = Deferred.NONE
-        if (key == null || !lineage.show(key)) return
+        if (!lineage.show(key)) return
         reset()
         pending = waiting
         // Calls wait for the new content's layout.

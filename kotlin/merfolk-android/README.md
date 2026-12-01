@@ -458,7 +458,10 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   handler or action as new content (`source = b` and `restore(saved[b])`), which a Compose state
   takes at the composition that shows the new source and a SwiftUI state gives the view again at
   the update that sets it, as the View takes `setSource` and then `restoreViewport` (decided
-  2026-12-01: until then the call went to the old content and the new one reset it). A call that
+  2026-12-01: until then the call went to the old content and the new one reset it). A new source
+  not in the caches, or a given placeholder, shows a placeholder first: what is asked with it or
+  while it shows is for the diagram that comes (in Compose the placeholder took it until 2026-12-01,
+  and the diagram came at its fit). A call that
   composition, or the SwiftUI view's next layout, has seen stays with its content. A NaN zoom does nothing (an infinite one
   clamps to the largest).
 - **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the

@@ -190,7 +190,7 @@ jobs:
             .build/xfuzz/summary.txt
           if-no-files-found: ignore
 
-  # The invariant tests (docs/testing.md, "Invariant tests") on many more random sources than a
+  # The invariant tests (docs/testing.md, "Invariant tests"), the phone-fit ones with them, on many more random sources than a
   # change's 50 a family: 2,000 a family in Kotlin and 500 in Swift. A scheduled run moves every
   # generator's seed by the run number (MERFOLK_INVARIANT_OFFSET), so each night tests sources no
   # earlier run tested; a failure prints the offset and the source. A run by hand keeps the pinned
@@ -229,6 +229,14 @@ jobs:
           MERFOLK_STREAM_SWEEP: all
         run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.StreamingShortcutSweepTest' --console=plain
 
+      # The Markdown splitter's promises on 20,000 random messages, the seed moved by the run number.
+      - name: Markdown splitter properties
+        env:
+          MERFOLK_MARKDOWN_MESSAGES: "20000"
+          MERFOLK_MARKDOWN_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
+          MERFOLK_INVARIANT_MESSAGES: "40"
+        run: ./gradlew :merfolk-core:test --tests 'com.makeramen.merfolk.core.MarkdownSplitPropertyTest' --console=plain
+
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -252,12 +260,19 @@ jobs:
           MERFOLK_INVARIANT_COUNT: ${{ inputs.invariant_count || '500' }}
           MERFOLK_INVARIANT_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
           MERFOLK_INVARIANT_MESSAGES: "40"
-        run: swift test --filter 'InvariantSourcesTests|UniversalInvariantsTests|FamilyInvariantsTests'
+        run: swift test --filter 'InvariantSourcesTests|UniversalInvariantsTests|FamilyInvariantsTests|PhoneFitInvariantsTests'
 
       - name: Streaming shortcut sweep
         env:
           MERFOLK_STREAM_SWEEP: all
         run: swift test --filter StreamingShortcutSweepTests
+
+      - name: Markdown splitter properties
+        env:
+          MERFOLK_MARKDOWN_MESSAGES: "2000"
+          MERFOLK_MARKDOWN_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
+          MERFOLK_INVARIANT_MESSAGES: "40"
+        run: swift test --filter MarkdownSplitPropertyTests
 
   oracle:
     name: Mermaid oracle (re-verify every recorded verdict)

@@ -150,12 +150,19 @@ final class RadarParser {
                     if ctx.stopped { return nil }
                     continue
                 }
-                let namedUnits = named.map { Array($0.utf16) }
+                // Each name's first entry, found once (a search of the entries for every axis was the
+                // product of their numbers), and charged as one unit an entry and an axis.
+                if !ctx.charge(named.count + axisNames.count) { return nil }
+                var first: [[UInt16]: Int] = [:] // lookup only, never iterated
+                first.reserveCapacity(named.count * 2)
+                for i in named.indices {
+                    let u = Array(named[i].utf16)
+                    if first[u] == nil { first[u] = i }
+                }
                 var ordered: [Double] = []
                 var missing: String?
                 for a in axisNames.indices {
-                    let u = Array(axisNames[a].utf16)
-                    guard let at = namedUnits.firstIndex(of: u), at < values.count else {
+                    guard let at = first[Array(axisNames[a].utf16)], at < values.count else {
                         missing = axisLabels[a] ?? axisNames[a]
                         break
                     }

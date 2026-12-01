@@ -141,10 +141,17 @@ internal class RadarParser(private val ctx: ParseContext) {
                     if (ctx.stopped) return null
                     continue
                 }
+                // Each name's first entry, found once (a search of the entries for every axis was the
+                // product of their numbers), and charged as one unit an entry and an axis.
+                if (!ctx.charge(named.size.toLong() + axisNames.size)) return null
+                val first = HashMap<String, Int>(named.size * 2) // lookup only, never iterated
+                for (i in named.indices) {
+                    if (first[named[i]] == null) first[named[i]] = i
+                }
                 val ordered = ArrayList<Double>(axisNames.size)
                 var missing: String? = null
                 for (a in axisNames.indices) {
-                    val at = named.indexOf(axisNames[a])
+                    val at = first[axisNames[a]] ?: -1
                     if (at < 0) {
                         missing = axisLabels[a] ?: axisNames[a]
                         break

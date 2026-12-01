@@ -457,7 +457,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   content comes next; Compose dropped it too until 2026-12-01. So is a call made in the same
   handler or action as new content (`source = b` and `restore(saved[b])`), which a Compose state
   takes at the composition that shows the new source and a SwiftUI state gives the view again at
-  the update that sets it, as the View takes `setSource` and then `restoreViewport` (decided
+  the update that sets it (or the view that update makes for it, as `.id(source)` does), as the View takes `setSource` and then `restoreViewport` (decided
   2026-12-01: until then the call went to the old content and the new one reset it). A new source
   not in the caches, or a given placeholder, shows a placeholder first: what is asked with it or
   while it shows is for the diagram that comes (in Compose the placeholder took it until 2026-12-01,

@@ -607,6 +607,58 @@ struct ViewportStateTests {
         #expect(view.isTransformed)
     }
 
+    /// A diagram whose view is made again for each source (`.id(source)`).
+    struct NewViewHost: View {
+        let source: String
+        let viewport: MermaidViewportState
+
+        var body: some View {
+            VStack {
+                MermaidView(source, viewport: viewport)
+                    .mermaidOptions(MermaidOptions(adaptation: .asAuthored))
+                    .id(source)
+                Spacer()
+            }
+        }
+    }
+
+    /// A restore asked with a new source whose view is a new one: SwiftUI makes the new view, which
+    /// the state takes, before it dismantles the old, so the restore was dropped and the old view, which
+    /// the state no longer let go of, still reported into it. Now the new view gets the restore and the
+    /// old one is unhooked.
+    @Test func aRestoreAskedWithANewSourceInANewViewIsForThatSource() async throws {
+        let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
+        let snapshot = MermaidViewportSnapshot(scale: 2, centerX: 400, centerY: 60)
+        let state = MermaidViewportState()
+        let controller = UIHostingController(rootView: NewViewHost(source: Self.wide, viewport: state))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func shows(_ label: String) -> MermaidUIView? {
+            controller.view.layoutIfNeeded()
+            guard let v = ZoomViewTests().findMermaidViews(in: controller.view).first, v.diagramFit() != nil,
+                v.diagram?.elements.contains(where: { $0.label == label }) == true
+            else { return nil }
+            return v
+        }
+        #expect(await support.waitUntil { shows("Write the code") != nil && state.viewport != nil })
+        let old = try #require(shows("Write the code"))
+        controller.rootView = NewViewHost(source: other, viewport: state)
+        state.restore(snapshot)
+        #expect(await support.waitUntil { shows("Draft the code") != nil })
+        let view = try #require(shows("Draft the code"))
+        #expect(view !== old, "a new view")
+        window.layoutIfNeeded()
+        #expect(close(view.scale, 2), "scale \(view.scale)")
+        #expect(await support.waitUntil { state.viewport.map { close(CGFloat($0.scale), 2) } ?? false })
+        // The old view, out of the window, no longer reports into the state.
+        #expect(old.onViewportSettle == nil)
+        old.zoom(to: 3, animated: false)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        #expect(state.viewport.map { close(CGFloat($0.scale), 2) } ?? false, "\(String(describing: state.viewport))")
+    }
+
     /// A zoom asked while the view is out of a window, where SwiftUI does not update it, then other
     /// content when it is back: the zoom was for the diagram it showed, and the new one opens at its
     /// fit. With no layout pass out of a window, the state kept the zoom and gave it to the new source.

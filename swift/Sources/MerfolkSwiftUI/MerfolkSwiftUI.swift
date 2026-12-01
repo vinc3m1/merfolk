@@ -544,6 +544,9 @@ private struct MermaidRepresentable: UIViewRepresentable {
     static func dismantleUIView(_ view: MermaidUIView, coordinator: Coordinator) {
         coordinator.viewportState?.detach(view)
         coordinator.viewportState = nil
+        // Also when the state took another view first (it let this one go then): never a report from
+        // a view that went.
+        view.onViewportSettle = nil
         // A list can dismantle a row's view and make a new one for the same row: the old view must not
         // report into the row's state after the new one has (a late placeholder would undo a ready).
         view.onStateChange = nil
@@ -657,6 +660,12 @@ public final class MermaidViewportState: ObservableObject {
     /// the new source. Each call brings an update (``asks``), which ends it: the update of that action,
     /// or one of its own, so a call is never carried to content that comes later.
     private var sinceUpdate = DeferredViewport()
+    /// What updates in the pass now under way saw (``sinceUpdate``, then the view's own content), for
+    /// the next view SwiftUI makes in the same pass: with `.id(source)`, the call's own update reaches
+    /// the old view, with its old source, before the new view for the new source is made. Ends with
+    /// the pass, on the next turn of the main queue, or when a new view takes it.
+    private var seenThisPass = DeferredViewport()
+    private var passEnds = false
 
     /// Observed by the representable, so that each call on the attached view brings its update.
     let asks = Asks()
@@ -677,8 +686,7 @@ public final class MermaidViewportState: ObservableObject {
     /// calls had reached that view. A restore asked since replaced what the view held.
     private var waiting: DeferredViewport {
         var all = detached?.held ?? DeferredViewport()
-        if let snapshot = asked.restore { all.restore(snapshot) }
-        if let scale = asked.zoom { all.zoom(to: scale) }
+        all.take(asked)
         return all
     }
 
@@ -693,6 +701,7 @@ public final class MermaidViewportState: ObservableObject {
         asked = DeferredViewport()
         detached = nil
         sinceUpdate = DeferredViewport()
+        seenThisPass = DeferredViewport()
         view?.resetZoom(animated: animated)
     }
 
@@ -744,17 +753,17 @@ public final class MermaidViewportState: ObservableObject {
         guard self.view !== view else {
             if !sinceUpdate.isEmpty, let shown, shown.isNew(in: view) {
                 // Asked in the same action as the new source, which reset the view.
-                let all = sinceUpdate
-                if let snapshot = all.restore { view.restoreViewport(snapshot) }
-                if let scale = all.zoom { view.zoom(to: scale, animated: false) }
+                view.replay(sinceUpdate)
             }
-            sinceUpdate = DeferredViewport()
+            seen()
             shown = Content(view)
             return
         }
+        // Another view while one is attached: SwiftUI makes the next view (`.id(source)`, say) before
+        // it dismantles the last. The last goes now, so it no longer reports here.
+        if let last = self.view { detach(last) }
         self.view = view
         shown = Content(view)
-        sinceUpdate = DeferredViewport()
         view.onViewportSettle = { [weak self] viewport in
             // Delivered on a later turn of the run loop than the view update, so it may publish.
             self?.viewport = viewport
@@ -762,26 +771,59 @@ public final class MermaidViewportState: ObservableObject {
         if let d = detached, d.content.isNew(in: view) {
             detached = nil
         }
-        // Replayed in order, so the view keeps them by the same rule.
-        let all = waiting
-        if let snapshot = all.restore { view.restoreViewport(snapshot) }
-        if let scale = all.zoom { view.zoom(to: scale, animated: false) }
+        // Replayed in order, so the view keeps them by the same rule; then what the last view was
+        // asked in the action whose update pass makes this one, which goes to this one alone.
+        var all = waiting
+        all.take(seenThisPass)
+        view.replay(all)
         asked = DeferredViewport()
         detached = nil
+        seenThisPass = DeferredViewport()
         // A view another state had already reported to: it says where it rests now, on a later turn,
         // by its reports, so that it knows what this state holds and tells it when that changes.
         view.reportViewportToNewListener()
     }
 
-    /// The view is going away: keep its zoom, or what still waits in it, for the next one.
+    /// The view is going away: keep its zoom, or what still waits in it, for the next one of its
+    /// content; and what it was asked since its last update for a view made in the same pass.
     func detach(_ view: MermaidUIView) {
         guard self.view === view else { return }
         view.onViewportSettle = nil
         self.view = nil
         shown = nil
-        sinceUpdate = DeferredViewport()
+        seen()
         let held = view.viewportHandover
         detached = held.isEmpty ? nil : Detached(held: held, content: Content(view))
+    }
+
+    /// An update pass saw what was asked since the last: kept for a view made in the same pass.
+    private func seen() {
+        guard !sinceUpdate.isEmpty else { return }
+        seenThisPass.take(sinceUpdate)
+        sinceUpdate = DeferredViewport()
+        guard !passEnds else { return }
+        passEnds = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.seenThisPass = DeferredViewport()
+            self.passEnds = false
+        }
+    }
+}
+
+extension DeferredViewport {
+    /// The calls in `later`, made after these, by the rule the views keep.
+    fileprivate mutating func take(_ later: DeferredViewport) {
+        if let snapshot = later.restore { restore(snapshot) }
+        if let scale = later.zoom { zoom(to: scale) }
+    }
+}
+
+extension MermaidUIView {
+    /// The calls in `calls` again, in order, so the view keeps them by its own rule.
+    fileprivate func replay(_ calls: DeferredViewport) {
+        if let snapshot = calls.restore { restoreViewport(snapshot) }
+        if let scale = calls.zoom { zoom(to: scale, animated: false) }
     }
 }
 

@@ -300,7 +300,7 @@ row.onBackgroundTap = { event ->
 }
 ```
 
-A viewer back at its fit hands nothing back (`viewportSnapshot` is null), and the row resets. With `asAuthored` (`MermaidViewerDialog(context, diagram, source, asAuthored = true)`) the viewer renders the source again laid out as authored, through `MermaidDiagram.render` and its caches, and swaps it in when it is ready; until then, and if that fails, it keeps the given diagram. Its layout differs from the row's, so it then starts at its fit and hands nothing back.
+A viewer back at its fit hands nothing back (`viewportSnapshot` is null), and the row resets. With `asAuthored` (`MermaidViewerDialog(context, diagram, source, asAuthored = true)`) the viewer renders the source again laid out as authored, through `MermaidDiagram.render` and its caches, and swaps it in when it is ready; until then, and if that fails, it keeps the given diagram. A style with another font, font size, source styles or minimum font size lays it out again, with the last layout as authored on screen, and given to `onShare`, until the new one is ready; if that fails, the given diagram shows. Its layout differs from the row's, so it then starts at its fit and hands nothing back, after a failure too.
 
 **Rotation.** A framework dialog does not survive its activity being recreated: dismiss it in `onDestroy`, or let the activity handle the change. For a viewer that does survive, put a `MermaidViewerView` (the dialog's content, public) in a `DialogFragment` of your own and keep the message and the zoom in its arguments and saved state:
 

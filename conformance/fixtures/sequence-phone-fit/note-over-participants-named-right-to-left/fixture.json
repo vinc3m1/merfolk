@@ -1,0 +1,13 @@
+{
+  "description": "A note over two participants named right to left is as wide as their span, its one line of text twice as wide, as Mermaid 12.2.0 draws it (a 250-wide note; named left to right, Mermaid moves the participants apart for it); as authored the diagram fits 390 points, and the phone fit wraps the note anyway, as it wraps the same note named left to right.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "adapt"
+  ]
+}

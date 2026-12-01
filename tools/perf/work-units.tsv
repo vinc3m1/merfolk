@@ -6030,6 +6030,7 @@ sequence-parse/wrap-config	3	6	6	3/8/16	0/4/12	0/6/18
 sequence-parse/wrap-directive	4	9	9	4/10/10	0/6/6	0/32/32
 sequence-phone-fit/checkout-blocks	23	69	179	23/45/129	0/30/114	0/307/1403
 sequence-phone-fit/combining-mark-participant	4	8	8	4/9/9	0/4/4	0/7/7
+sequence-phone-fit/note-over-participants-named-right-to-left	6	15	38	6/8/15	0/4/11	0/76/281
 sequence-phone-fit/phone	15	44	114	15/24/62	0/13/51	0/201/869
 sequence-scene/arrows-numbered	21	41	41	21/59/59	0/38/38	0/86/86
 sequence-scene/autonumber-decimal	8	19	19	8/17/17	0/10/10	0/58/58

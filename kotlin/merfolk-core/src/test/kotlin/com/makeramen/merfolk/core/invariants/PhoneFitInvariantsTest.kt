@@ -134,7 +134,6 @@ class PhoneFitInvariantsTest {
             if (el.kind != ElementKind.NODE) continue
             el.labelBounds?.let { l -> f.check(case, InvariantChecks.contains(el.bounds, l, 0.5)) { "${el.id}'s label $l is outside its bounds ${el.bounds}" } }
             for (t in text[el.id] ?: emptyList()) {
-                if (InvariantExceptions.noteTextMayOverflow(model, el.id, t.lines.size)) continue
                 var x0 = t.lines[0].x
                 var x1 = x0 + t.lines[0].width
                 for (line in t.lines) {

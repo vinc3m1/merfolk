@@ -112,16 +112,6 @@ internal object InvariantExceptions {
     }
 
     /**
-     * Open (found by the phone-fit invariants on 2026-12-01, not yet triaged against Mermaid's sizing): a
-     * sequence diagram's note over two participants named right to left (`Note over P1,P0: …`) is as wide as the
-     * participants' span and its text, on one line, can be twice as wide; as authored, and at 390 points, where
-     * the phone fit wraps no labels for it (it does for the same note named left to right). Until it is triaged,
-     * a note's text on one line is not checked to be inside the note.
-     */
-    fun noteTextMayOverflow(model: DiagramModel, id: String, lines: Int): Boolean =
-        model is SequenceModel && id.startsWith("note:") && lines == 1
-
-    /**
      * Whether a phone-fitted scene's nodes hold their labels and text. Not where a node's text is drawn outside
      * it as Mermaid draws it: a pie's and a radar's labels (legend rows beside the chart), a packet field's bit
      * numbers (above it), and an XY chart's axis labels (the first and last tick's label hang past the axis).

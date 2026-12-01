@@ -57,9 +57,9 @@ enum SequenceFamily: DiagramFamily {
     /// `Merfolk.scene` for `model`. As authored: Mermaid's layout. `.adaptive` for a bounded width: the
     /// bottom row of participants is left out (the view keeps the top row in sight instead,
     /// `Scene.stickyHeader`); then, while the diagram is wider than the width allows at readable size,
-    /// messages, notes and participant names wrap at Mermaid's participant width, then the participants
-    /// move closer together and narrower (layout strategy doc, section 4.4). `.transcript`: the messages
-    /// as a list (`SequenceTranscript`).
+    /// or a note's text is wider than its note (`notesOverflow`), messages, notes and participant names
+    /// wrap at Mermaid's participant width, then the participants move closer together and narrower
+    /// (layout strategy doc, section 4.4). `.transcript`: the messages as a list (`SequenceTranscript`).
     static func scene(
         _ model: SequenceModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double?
@@ -102,10 +102,11 @@ enum SequenceFamily: DiagramFamily {
             return SceneResult(nil, [Merfolk.stopDiagnostic(control)])
         }
         var geometry = try SequenceLayout(model, measure, conf, fontSize, false, control).run()
-        if adaptive && geometry.width > budget {
+        let overflow = adaptive && notesOverflow(geometry)
+        if adaptive && (geometry.width > budget || overflow) {
             layouts += 1
             let wrapped = try SequenceLayout(model, measure, conf, fontSize, true, control).run()
-            if wrapped.width < geometry.width {
+            if wrapped.width < geometry.width || overflow {
                 geometry = wrapped
                 adaptations.append(Adaptations.wrapLabels)
             }
@@ -137,6 +138,19 @@ enum SequenceFamily: DiagramFamily {
     }
 
     private static let adaptationOrder = [Adaptations.compactSpacing, Adaptations.wrapLabels, Adaptations.hideFooter]
+
+    /// Whether a note's text, on the lines it was measured on, is wider than the room its note leaves it (by
+    /// more than a point). Mermaid makes room between two participants for a note over both only when the
+    /// note names them left to right (`Note over A,B` with A drawn first): over them named right to left, the
+    /// note is as wide as their span and a long text runs out of it (and can run off the diagram), as Mermaid
+    /// 12.2.0 draws it. The phone fit wraps it, as it wraps the same note named left to right.
+    private static func notesOverflow(_ g: SequenceGeometry) -> Bool {
+        for n in g.notes {
+            guard let m = n.text else { continue }
+            if m.width > n.width - 2.0 * g.conf.noteMargin + 1.0 { return true }
+        }
+        return false
+    }
 
     /// `EstimatedSize.of` for `model`, before it is fitted to a width: counts only, no text measured.
     /// Mermaid's participant width and spacing across, and a row per message and note down, the

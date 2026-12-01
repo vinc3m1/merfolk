@@ -1,0 +1,35 @@
+{
+  "actors": [
+    {
+      "description": "P0",
+      "id": "P0",
+      "name": "P0",
+      "type": "participant"
+    },
+    {
+      "description": "P1",
+      "id": "P1",
+      "name": "P1",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "P1",
+      "id": "0",
+      "message": "x Order Payment",
+      "to": "P0",
+      "type": "SOLID_POINT"
+    },
+    {
+      "from": "P1",
+      "id": "1",
+      "message": "Report Customer Cache beta gamma Queue Order epsilon zeta",
+      "placement": "OVER",
+      "to": "P0",
+      "type": "NOTE"
+    }
+  ]
+}

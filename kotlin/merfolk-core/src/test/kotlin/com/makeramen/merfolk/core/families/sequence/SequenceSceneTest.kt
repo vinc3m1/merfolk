@@ -50,4 +50,36 @@ class SequenceSceneTest {
         assertEquals("else: no", e.accessibilityLabel)
         assertTrue(e.bounds.height >= 0.0)
     }
+
+    @Test
+    fun aNoteOverParticipantsNamedRightToLeftWrapsOnAPhone() {
+        // Mermaid 12.2.0 makes no room for a note over two participants named right to left: the note is as wide as
+        // their span, and its line of text runs out of it. The diagram fits 360 points as authored, but the phone fit
+        // wraps the note, as it does the same note named left to right (fixture
+        // sequence-phone-fit/note-over-participants-named-right-to-left).
+        val source = "sequenceDiagram\n  participant P0\n  actor P1\n  P1-)P0: x Order Payment\n" +
+            "  Note over P1,P0: Report Customer Cache beta gamma Queue Order epsilon zeta\n"
+        fun group(ops: List<DrawOp>): DrawOp.Group? {
+            for (op in ops) {
+                if (op !is DrawOp.Group) continue
+                if (op.elementId == "note:1") return op
+                group(op.ops)?.let { return it }
+            }
+            return null
+        }
+        fun noteText(s: Scene): Pair<Box, DrawOp.Text> {
+            val note = assertNotNull(s.elements.firstOrNull { it.id == "note:1" })
+            val ops = assertNotNull(group(s.ops)).ops
+            return note.bounds to assertNotNull(ops.firstNotNullOfOrNull { it as? DrawOp.Text })
+        }
+        val (authoredNote, authoredText) = noteText(scene(source))
+        assertEquals(1, authoredText.lines.size)
+        assertTrue(authoredText.lines[0].width > authoredNote.width, "as authored, as Mermaid draws it")
+        val fitted = scene(source, LayoutPolicy.ADAPTIVE)
+        assertTrue(fitted.report.fits)
+        assertTrue(Adaptations.WRAP_LABELS in fitted.report.adaptations)
+        val (note, text) = noteText(fitted)
+        assertTrue(text.lines.size > 1)
+        for (line in text.lines) assertTrue(line.x >= note.x && line.x + line.width <= note.x + note.width, "$line in $note")
+    }
 }

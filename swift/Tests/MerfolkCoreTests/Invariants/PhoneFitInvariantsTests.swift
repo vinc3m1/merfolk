@@ -127,7 +127,6 @@ struct PhoneFitInvariantsTests {
         for el in scene.elements where el.kind == .node {
             if let l = el.labelBounds { f.check(c, InvariantChecks.contains(el.bounds, l, 0.5), "\(el.id)'s label \(l) is outside its bounds \(el.bounds)") }
             for t in text[el.id] ?? [] {
-                if InvariantExceptions.noteTextMayOverflow(model, el.id, t.lines.count) { continue }
                 guard let first = t.lines.first else { continue }
                 var x0 = first.x
                 var x1 = x0 + first.width

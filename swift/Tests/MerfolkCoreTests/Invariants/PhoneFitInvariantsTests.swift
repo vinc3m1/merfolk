@@ -159,7 +159,6 @@ struct PhoneFitInvariantsTests {
                 for i in node.children where i >= 0 && i < model.nodes.count {
                     let child = model.nodes[i]
                     guard let k = byId[child.elementId] else { continue }
-                    if InvariantExceptions.spanMayOverflowWhenReflowed(node, child) { continue }
                     f.check(c, InvariantChecks.contains(outer, k.bounds), "\(k.id) \(k.bounds) is outside its group \(node.elementId) \(outer)")
                 }
             }

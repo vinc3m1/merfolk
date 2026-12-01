@@ -2,7 +2,6 @@ package com.makeramen.merfolk.core.invariants
 
 import com.makeramen.merfolk.core.ArchitectureModel
 import com.makeramen.merfolk.core.BlockModel
-import com.makeramen.merfolk.core.BlockNode
 import com.makeramen.merfolk.core.BlockType
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.DiagramModel
@@ -96,20 +95,6 @@ internal object InvariantExceptions {
      * legend rows, lines of text 20 points apart (Mermaid's) whose boxes are the text's 20.3-point line height.
      */
     fun isShapeWhenFitted(model: DiagramModel, id: String): Boolean = !(model is JourneyModel && id.startsWith("actor:"))
-
-    /**
-     * Open (found by the phone-fit invariants on 2026-12-01, not yet fixed): reflowed for a phone, a block or a
-     * group that spans more columns than the group it is in has ([child] in [parent]) can reach past that group's
-     * right edge by its padding, 8 points at 390 points for
-     * `block-beta\ncolumns 1\nb0[["delta Cache Order mu Payment lambda"]]\nblock:g1:2\ncolumns 1\nb2[\"a long-word"\]\nspace\nblock:g3:2\nb4{{"Shipping kappa x"}}:2\nb5["Order"]:2\nb6[\"mu Payment"/]:3\nend\nend`
-     * (the group g3) and for
-     * `block-beta\ncolumns 6\nspace:3 b0[\"x theta"\]:5 space b1[/"beta"/]\nblock:g2:3\ncolumns 1\nblock:g3\ncolumns 3\nb4:6\nend\nend\nb5 b6[/"a long-word"\] b7((("eta iota")))`
-     * (the block b4). Until it is fixed, such a block is not checked to be inside its group.
-     */
-    fun spanMayOverflowWhenReflowed(parent: BlockNode, child: BlockNode): Boolean {
-        val columns = parent.columns ?: return false
-        return columns > 0.0 && (child.widthInColumns ?: 1.0) > columns
-    }
 
     /**
      * Whether a phone-fitted scene's nodes hold their labels and text. Not where a node's text is drawn outside

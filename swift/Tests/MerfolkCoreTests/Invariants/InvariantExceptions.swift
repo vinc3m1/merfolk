@@ -71,18 +71,6 @@ enum InvariantExceptions {
         return true
     }
 
-    /// Open (found by the phone-fit invariants on 2026-12-01, not yet fixed): reflowed for a phone, a block or a
-    /// group that spans more columns than the group it is in has (`child` in `parent`) can reach past that group's
-    /// right edge by its padding, 8 points at 390 points for
-    /// `block-beta\ncolumns 1\nb0[["delta Cache Order mu Payment lambda"]]\nblock:g1:2\ncolumns 1\nb2[\"a long-word"\]\nspace\nblock:g3:2\nb4{{"Shipping kappa x"}}:2\nb5["Order"]:2\nb6[\"mu Payment"/]:3\nend\nend`
-    /// (the group g3) and for
-    /// `block-beta\ncolumns 6\nspace:3 b0[\"x theta"\]:5 space b1[/"beta"/]\nblock:g2:3\ncolumns 1\nblock:g3\ncolumns 3\nb4:6\nend\nend\nb5 b6[/"a long-word"\] b7((("eta iota")))`
-    /// (the block b4). Until it is fixed, such a block is not checked to be inside its group.
-    static func spanMayOverflowWhenReflowed(_ parent: BlockNode, _ child: BlockNode) -> Bool {
-        guard let columns = parent.columns else { return false }
-        return columns > 0.0 && (child.widthInColumns ?? 1.0) > columns
-    }
-
     /// Whether a phone-fitted scene's nodes hold their labels and text. Not where a node's text is drawn outside
     /// it as Mermaid draws it: a pie's and a radar's labels (legend rows beside the chart), a packet field's bit
     /// numbers (above it), and an XY chart's axis labels (the first and last tick's label hang past the axis).

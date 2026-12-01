@@ -165,7 +165,6 @@ class PhoneFitInvariantsTest {
                 for (c in node.children) {
                     val child = model.nodes[c]
                     val k = byId[child.elementId] ?: continue
-                    if (InvariantExceptions.spanMayOverflowWhenReflowed(node, child)) continue
                     f.check(case, InvariantChecks.contains(outer, k.bounds)) { "${k.id} ${k.bounds} is outside its group ${node.elementId} $outer" }
                 }
             }

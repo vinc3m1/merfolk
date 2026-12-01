@@ -253,6 +253,11 @@ package struct Planner: Sendable {
         _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control, _ viewport: Viewport, _ policy: LayoutPolicy,
         _ prior: AdaptationDecision?
     ) -> PlanOutcome {
+        // Each class an element uses is resolved once, reading all its declarations: charged as every
+        // class's declarations, which `classDef a,a,…` multiplies.
+        var declarations = 0
+        for d in model.classDefs { declarations += d.styles.count + d.textStyles.count }
+        if !control.charge(declarations) { return PlanOutcome(nil, "stopped") }
         let styles = ResolvedStyles.of(model, theme.sources)
         let budget = viewport.budget(theme.metrics.fontSize)
         // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.

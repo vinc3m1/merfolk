@@ -1490,7 +1490,7 @@ internal class FlowParser(
                 val edgeData = r.edgeData
                 if (edgeData != null) applyEdgeData(edgeData)
                 val styleClass = r.styleClass
-                if (styleClass != null) setClass(r.id, styleClass)
+                if (styleClass != null) setClass(splitIds(r.id), styleClass, false)
                 continue
             }
             val index = nodeIndex[r.id]
@@ -1523,7 +1523,7 @@ internal class FlowParser(
             }
             // `A:::name`, right after the node is added, as Mermaid's styledVertex does.
             val styleClass = r.styleClass
-            if (styleClass != null) setClass(r.id, styleClass)
+            if (styleClass != null) setClass(splitIds(r.id), styleClass, false)
         }
         var lastLink: LinkInfo? = null
         var label: String? = null
@@ -2046,10 +2046,10 @@ internal class FlowParser(
                 checkStyles(st)
                 entry.styles.addAll(st.styles)
             }
-            Tok.CLASSDEF -> addClassDef(st)
-            Tok.CLASS -> setClass(st.target, st.className)
+            Tok.CLASSDEF -> if (!addClassDef(st)) return
+            Tok.CLASS -> if (!setClass(splitIds(st.target), st.className, true)) return
             Tok.LINKSTYLE -> if (!commitLinkStyle(st)) return
-            Tok.CLICK -> commitClick(st)
+            Tok.CLICK -> if (!commitClick(st)) return
             Tok.ACC_TITLE -> accTitle = leadingTrimmed(st.value ?: "")
             Tok.ACC_DESCR, Tok.ACC_DESCR_MULTILINE -> {
                 val v = st.value
@@ -2094,8 +2094,12 @@ internal class FlowParser(
      * each id (split at `,`), a new class or more declarations for an old one. A declaration that
      * mentions `color` is also a text style, with `fill` turned into `bgFill`. The declarations are the
      * text from the first style to the last, which only commas separate.
+     *
+     * The ids are one token and may repeat, and each takes every declaration again (`classDef a,a,… d1,…`
+     * stores ids × declarations, as Mermaid does): one unit per id and per declaration it stores, charged
+     * before they are stored. False once the work budget stops the parse.
      */
-    private fun addClassDef(st: StyleStatement) {
+    private fun addClassDef(st: StyleStatement): Boolean {
         val declarations = ArrayList<String>()
         val current = StringBuilder()
         val from = st.styleStarts[0]
@@ -2121,7 +2125,17 @@ internal class FlowParser(
         }
         declarations.add(current.toString())
         checkStyle(current.toString(), declarationStart, to)
-        for (id in splitIds(st.target)) {
+        // The text styles, made once for all the ids.
+        val textStyles = ArrayList<String>()
+        for (d in declarations) {
+            if (d.contains("color")) textStyles.add(d.replaceFirst("fill", "bgFill"))
+        }
+        val ids = splitIds(st.target)
+        if (!control.charge(ids.size.toLong() * (1L + declarations.size + textStyles.size))) {
+            stopForControl()
+            return false
+        }
+        for (id in ids) {
             var k = classDefIndex[id]
             if (k == null) {
                 k = classDefIds.size
@@ -2130,11 +2144,10 @@ internal class FlowParser(
                 classDefStyles.add(ArrayList())
                 classDefTextStyles.add(ArrayList())
             }
-            for (d in declarations) {
-                if (d.contains("color")) classDefTextStyles[k].add(d.replaceFirst("fill", "bgFill"))
-                classDefStyles[k].add(d)
-            }
+            classDefStyles[k].addAll(declarations)
+            classDefTextStyles[k].addAll(textStyles)
         }
+        return true
     }
 
     /** JavaScript's `ids.split(',')`. */
@@ -2154,10 +2167,16 @@ internal class FlowParser(
 
     /**
      * Mermaid's setClass: for each id (split at `,`), the class goes to the node with that id, the edge with
-     * that Mermaid id, and the subgraph with that id once its `end` has been read.
+     * that Mermaid id, and the subgraph with that id once its `end` has been read. A `class` statement's
+     * ids are one token however many there are, so [charge] charges one unit per id first. False once the
+     * work budget stops the parse.
      */
-    private fun setClass(ids: String, className: String) {
-        for (id in splitIds(ids)) {
+    private fun setClass(ids: List<String>, className: String, charge: Boolean): Boolean {
+        if (charge && !control.charge(ids.size.toLong())) {
+            stopForControl()
+            return false
+        }
+        for (id in ids) {
             val n = nodeIndex[id]
             if (n != null) nodes[n].classes.add(className)
             val e = edgeIds[id]
@@ -2165,6 +2184,7 @@ internal class FlowParser(
             val c = clusterIndex[id]
             if (c != null) clusters[c].classes.add(className)
         }
+        return true
     }
 
     /**
@@ -2229,25 +2249,44 @@ internal class FlowParser(
         return v
     }
 
-    /** Mermaid's setLink or setClickEvent, then setTooltip, for each id (split at `,`). */
-    private fun commitClick(st: StyleStatement) {
-        for (id in splitIds(st.target)) {
+    /**
+     * Mermaid's setLink or setClickEvent, then setTooltip, for each id (split at `,`). The ids are one
+     * token and may repeat: one unit per id, charged first. The link is the same for every id, so it is
+     * sanitised once (up to 33 decoding rounds), and so are the arguments, which name the id only when
+     * there are none. False once the work budget stops the parse.
+     */
+    private fun commitClick(st: StyleStatement): Boolean {
+        val ids = splitIds(st.target)
+        if (!control.charge(ids.size.toLong())) {
+            stopForControl()
+            return false
+        }
+        var link: String? = null
+        var linkMade = false
+        val args = st.callbackArgs
+        val shared = if (st.isCallback && args != null) CallbackArgs.split(args, "") else null
+        for (id in ids) {
             val n = nodeIndex[id] ?: continue
             val entry = nodes[n]
             entry.clicked = true
             if (st.isCallback) {
                 entry.callback = st.callback
-                entry.callbackArgs = CallbackArgs.split(st.callbackArgs, id)
+                entry.callbackArgs = shared ?: CallbackArgs.split(null, id)
             } else {
-                entry.link = LinkUrl.format(st.link ?: "")
+                if (!linkMade) {
+                    link = LinkUrl.format(st.link ?: "")
+                    linkMade = true
+                }
+                entry.link = link
                 entry.linkTarget = st.linkTarget
             }
         }
-        setClass(st.target, "clickable")
+        setClass(ids, "clickable", false)
         val tooltip = st.tooltip
         if (tooltip != null) {
-            for (id in splitIds(st.target)) tooltips[id] = tooltip
+            for (id in ids) tooltips[id] = tooltip
         }
+        return true
     }
 
     /** commonDb's setAccTitle: leading white space removed. */

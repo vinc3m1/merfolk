@@ -134,11 +134,20 @@ public object ElementStyles {
         )
     }
 
-    /** The flowchart's classes, each resolved once ([ClassStyleCache]): its getCompiledStyles. */
-    internal fun classStyles(model: FlowchartModel): ClassStyleCache = ClassStyleCache { name ->
-        val out = ArrayList<String>()
-        compile(model, name, out)
-        out
+    /** The flowchart's classes, each resolved once ([ClassStyleCache]): its getCompiledStyles, found by name. */
+    internal fun classStyles(model: FlowchartModel): ClassStyleCache {
+        // The first classDef of each name, as [compile] finds it.
+        val byName = HashMap<String, FlowClassDef>() // lookup only, never iterated
+        for (def in model.classDefs) byName.putIfAbsent(def.id, def)
+        return ClassStyleCache { name ->
+            val out = ArrayList<String>()
+            val def = byName[name]
+            if (def != null) {
+                for (s in def.styles) out.add(MermaidLexing.jsTrim(s))
+                for (s in def.textStyles) out.add(MermaidLexing.jsTrim(s))
+            }
+            out
+        }
     }
 
     /** What [node] is drawn with: [node]'s declarations resolved, its classes' from [classes]. */

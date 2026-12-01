@@ -1578,7 +1578,7 @@ final class FlowParser: ProblemSink {
             if swallowed[i] {
                 // Mermaid makes no node: edge data goes to the edge, and so does `:::` (setClass).
                 if let edgeData = r.edgeData { applyEdgeData(edgeData) }
-                if let styleClass = r.styleClass { setClass(r.key, utf16String(styleClass)) }
+                if let styleClass = r.styleClass { setClass(splitIds(r.key), utf16String(styleClass), false) }
                 continue
             }
             let label = r.label
@@ -1612,7 +1612,7 @@ final class FlowParser: ProblemSink {
                 nodes[index].end = r.end
             }
             // `A:::name`, right after the node is added, as Mermaid's styledVertex does.
-            if let styleClass = r.styleClass { setClass(r.key, utf16String(styleClass)) }
+            if let styleClass = r.styleClass { setClass(splitIds(r.key), utf16String(styleClass), false) }
         }
         var lastLink: LinkInfo?
         var label: String?
@@ -2141,13 +2141,13 @@ final class FlowParser: ProblemSink {
             checkStyles(st)
             nodes[n].styles.append(contentsOf: st.styles)
         case .CLASSDEF:
-            addClassDef(st)
+            if !addClassDef(st) { return }
         case .CLASS:
-            setClass(st.target, st.className)
+            if !setClass(splitIds(st.target), st.className, true) { return }
         case .LINKSTYLE:
             if !commitLinkStyle(st) { return }
         case .CLICK:
-            commitClick(st)
+            if !commitClick(st) { return }
         case .ACC_TITLE:
             accTitle = utf16String(leadingTrimmed(st.value ?? []))
         case .ACC_DESCR, .ACC_DESCR_MULTILINE:
@@ -2191,7 +2191,11 @@ final class FlowParser: ProblemSink {
     /// each id (split at `,`), a new class or more declarations for an old one. A declaration that
     /// mentions `color` is also a text style, with `fill` turned into `bgFill`. The declarations are the
     /// text from the first style to the last, which only commas separate.
-    private func addClassDef(_ st: StyleStatement) {
+    ///
+    /// The ids are one token and may repeat, and each takes every declaration again (`classDef a,a,… d1,…`
+    /// stores ids × declarations, as Mermaid does): one unit per id and per declaration it stores, charged
+    /// before they are stored. False once the work budget stops the parse.
+    private func addClassDef(_ st: StyleStatement) -> Bool {
         var declarations: [[UInt16]] = []
         var current: [UInt16] = []
         let from = st.styleStarts.first ?? 0
@@ -2217,7 +2221,19 @@ final class FlowParser: ProblemSink {
         }
         declarations.append(current)
         checkStyle(utf16String(current), declarationStart, to)
-        for id in splitIds(st.target) {
+        // The text styles, made once for all the ids.
+        var styles: [String] = []
+        var textStyles: [String] = []
+        for d in declarations {
+            if MermaidSource.indexOf(d, "color", 0) >= 0 { textStyles.append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
+            styles.append(utf16String(d))
+        }
+        let ids = splitIds(st.target)
+        if !control.charge(ids.count * (1 + styles.count + textStyles.count)) {
+            stopForControl()
+            return false
+        }
+        for id in ids {
             let k: Int
             if let existing = classDefIndex[id] {
                 k = existing
@@ -2230,13 +2246,12 @@ final class FlowParser: ProblemSink {
             }
             guard k >= 0 && k < classDefStyles.count && k < classDefTextStyles.count else {
                 fault = true
-                return
+                return true
             }
-            for d in declarations {
-                if MermaidSource.indexOf(d, "color", 0) >= 0 { classDefTextStyles[k].append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
-                classDefStyles[k].append(utf16String(d))
-            }
+            classDefStyles[k].append(contentsOf: styles)
+            classDefTextStyles[k].append(contentsOf: textStyles)
         }
+        return true
     }
 
     /// `s` with the first `old` replaced by `new`, as JavaScript's `String.replace` with a string.
@@ -2262,9 +2277,16 @@ final class FlowParser: ProblemSink {
     }
 
     /// Mermaid's setClass: for each id (split at `,`), the class goes to the node with that id, the edge with
-    /// that Mermaid id, and the subgraph with that id once its `end` has been read.
-    private func setClass(_ ids: [UInt16], _ className: String) {
-        for id in splitIds(ids) {
+    /// that Mermaid id, and the subgraph with that id once its `end` has been read. A `class` statement's
+    /// ids are one token however many there are, so `charge` charges one unit per id first. False once the
+    /// work budget stops the parse.
+    @discardableResult
+    private func setClass(_ ids: [[UInt16]], _ className: String, _ charge: Bool) -> Bool {
+        if charge && !control.charge(ids.count) {
+            stopForControl()
+            return false
+        }
+        for id in ids {
             if let n = nodeIndex[id] {
                 if n >= 0 && n < nodes.count { nodes[n].classes.append(className) } else { fault = true }
             }
@@ -2273,6 +2295,7 @@ final class FlowParser: ProblemSink {
             }
             if let c = clusterIndex[id] { cluster(c).classes.append(className) }
         }
+        return true
     }
 
     /// Mermaid's updateLinkInterpolate, then updateLink, for each index in order. An index past the last
@@ -2338,9 +2361,20 @@ final class FlowParser: ProblemSink {
         return v
     }
 
-    /// Mermaid's setLink or setClickEvent, then setTooltip, for each id (split at `,`).
-    private func commitClick(_ st: StyleStatement) {
-        for id in splitIds(st.target) {
+    /// Mermaid's setLink or setClickEvent, then setTooltip, for each id (split at `,`). The ids are one
+    /// token and may repeat: one unit per id, charged first. The link is the same for every id, so it is
+    /// sanitised once (up to 33 decoding rounds), and so are the arguments, which name the id only when
+    /// there are none. False once the work budget stops the parse.
+    private func commitClick(_ st: StyleStatement) -> Bool {
+        let ids = splitIds(st.target)
+        if !control.charge(ids.count) {
+            stopForControl()
+            return false
+        }
+        var link: String?
+        var linkMade = false
+        let shared: [String]? = st.isCallback && st.callbackArgs != nil ? CallbackArgs.split(st.callbackArgs, "") : nil
+        for id in ids {
             guard let n = nodeIndex[id] else { continue }
             guard n >= 0 && n < nodes.count else {
                 fault = true
@@ -2349,16 +2383,21 @@ final class FlowParser: ProblemSink {
             nodes[n].clicked = true
             if st.isCallback {
                 nodes[n].callback = st.callback
-                nodes[n].callbackArgs = CallbackArgs.split(st.callbackArgs, utf16String(id))
+                nodes[n].callbackArgs = shared ?? CallbackArgs.split(nil, utf16String(id))
             } else {
-                nodes[n].link = LinkUrl.format(st.link ?? [])
+                if !linkMade {
+                    link = LinkUrl.format(st.link ?? [])
+                    linkMade = true
+                }
+                nodes[n].link = link
                 nodes[n].linkTarget = st.linkTarget
             }
         }
-        setClass(st.target, "clickable")
+        setClass(ids, "clickable", false)
         if let tooltip = st.tooltip {
-            for id in splitIds(st.target) { tooltips[id] = tooltip }
+            for id in ids { tooltips[id] = tooltip }
         }
+        return true
     }
 
     /// commonDb's setAccTitle: leading white space removed.

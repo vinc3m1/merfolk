@@ -92,8 +92,14 @@ enum MermaidLexing {
         return Array(s[start..<end])
     }
 
-    /// JavaScript's `String.prototype.trim`.
-    static func jsTrim(_ s: String) -> String { utf16String(jsTrim(Array(s.utf16))) }
+    /// JavaScript's `String.prototype.trim`. A string with nothing to trim is returned as it is, without
+    /// copying its units (as Kotlin's `substring` of the whole string is): a long one is often trimmed again.
+    static func jsTrim(_ s: String) -> String {
+        let units = s.utf16
+        guard let first = units.first, let last = units.last else { return s }
+        if !CharClasses.isJsSpace(first) && !CharClasses.isJsSpace(last) { return s }
+        return utf16String(jsTrim(Array(units)))
+    }
 
     /// commonDb's setAccTitle, after the grammar's trim: leading white space removed (DOMPurify is not ported).
     static func accTitle(_ value: String) -> String {

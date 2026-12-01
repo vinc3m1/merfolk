@@ -142,9 +142,15 @@ package enum ElementStyles {
 
     /// The flowchart's classes, each resolved once (``ClassStyleCache``): its getCompiledStyles.
     static func classStyles(_ model: FlowchartModel) -> ClassStyleCache {
-        ClassStyleCache { name in
+        // The first classDef of each name, as `compile` finds it.
+        var byName: [[UInt16]: FlowClassDef] = [:] // lookup only, never iterated
+        for def in model.classDefs where byName[Array(def.id.utf16)] == nil { byName[Array(def.id.utf16)] = def }
+        return ClassStyleCache { name in
             var out: [String] = []
-            compile(model, name, &out)
+            if let def = byName[Array(name.utf16)] {
+                for s in def.styles { out.append(MermaidLexing.jsTrim(s)) }
+                for s in def.textStyles { out.append(MermaidLexing.jsTrim(s)) }
+            }
             return out
         }
     }
@@ -204,8 +210,8 @@ package enum ElementStyles {
     /// Mermaid's getCompiledStyles for one class: its styles, then its text styles, trimmed.
     private static func compile(_ model: FlowchartModel, _ name: String, _ out: inout [String]) {
         for def in model.classDefs where def.id.utf16.elementsEqual(name.utf16) {
-            for s in def.styles { out.append(utf16String(MermaidLexing.jsTrim(Array(s.utf16)))) }
-            for s in def.textStyles { out.append(utf16String(MermaidLexing.jsTrim(Array(s.utf16)))) }
+            for s in def.styles { out.append(MermaidLexing.jsTrim(s)) }
+            for s in def.textStyles { out.append(MermaidLexing.jsTrim(s)) }
             return
         }
     }

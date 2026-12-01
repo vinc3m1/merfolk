@@ -191,6 +191,11 @@ public class Planner(public val theme: Theme) {
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
     ): PlanOutcome {
+        // Each class an element uses is resolved once, reading all its declarations: charged as every
+        // class's declarations, which `classDef a,a,…` multiplies.
+        var declarations = 0L
+        for (d in model.classDefs) declarations += d.styles.size.toLong() + d.textStyles.size
+        if (!control.charge(declarations)) return PlanOutcome(null, "stopped")
         val styles = ResolvedStyles.of(model, theme.sources)
         val budget = viewport.budget(theme.metrics.fontSize)
         // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.

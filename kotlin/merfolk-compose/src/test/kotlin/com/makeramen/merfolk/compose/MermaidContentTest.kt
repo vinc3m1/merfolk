@@ -255,6 +255,49 @@ class MermaidContentTest {
     }
 
     /**
+     * A zoom or a restore asked while no `Mermaid()` shows the state is for whatever content comes
+     * next, as the SwiftUI state hands what it was asked with no view to its next view (and as
+     * `Mermaid(state)`'s KDoc says); the zoom kept for the content that left goes with that content.
+     * New content dropped both.
+     */
+    @Test
+    fun aZoomOrRestoreAskedWhileNoMermaidShowsTheStateIsForTheNextContent() {
+        val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
+        val context = RuntimeEnvironment.getApplication()
+        val asAuthored = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        val d = MermaidDiagram.renderBlocking(context, unique(wide), options = asAuthored)
+        val e = MermaidDiagram.renderBlocking(context, unique(wide), options = asAuthored)
+        var shown by mutableStateOf<MermaidDiagram?>(d)
+        val viewport = MermaidViewportState()
+        compose.setContent { shown?.let { Mermaid(MermaidState.Ready(it), Modifier.fillMaxWidth(), viewportState = viewport) } }
+        compose.waitForIdle()
+        compose.runOnIdle { viewport.zoomTo(2.0) }
+        compose.runOnIdle { shown = null }
+        compose.waitForIdle()
+        // Asked with no Mermaid(): for the next content, which is other content.
+        compose.runOnIdle { viewport.zoomTo(1.5) }
+        compose.runOnIdle { shown = e }
+        compose.waitForIdle()
+        assertEquals(1.5, viewport.scale, 1e-9)
+        assertTrue(viewport.isTransformed)
+        // A restore the same way.
+        val snapshot = com.makeramen.merfolk.core.MermaidViewportSnapshot(2.5, 200.0, 20.0)
+        compose.runOnIdle { shown = null }
+        compose.waitForIdle()
+        compose.runOnIdle { viewport.restore(snapshot) }
+        compose.runOnIdle { shown = d }
+        compose.waitForIdle()
+        assertEquals(2.5, viewport.scale, 1e-9)
+        assertEquals(snapshot.centerX, viewport.snapshot!!.centerX, 0.5)
+        // The zoom kept for the content that left goes with it.
+        compose.runOnIdle { shown = null }
+        compose.waitForIdle()
+        compose.runOnIdle { shown = e }
+        compose.waitForIdle()
+        assertFalse(viewport.isTransformed)
+    }
+
+    /**
      * A good diagram that turns into an error, the same diagram kept behind it: the diagram stays
      * composed, so a zoom animation in flight runs to its end (it stopped where it was, with the
      * content disposed and composed again).

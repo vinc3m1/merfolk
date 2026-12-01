@@ -382,7 +382,7 @@ class MermaidViewportStateTest {
     }
 
     @Test
-    fun aNewSourceDropsAWaitingZoomOrRestore() {
+    fun aNewSourceDropsTheZoomKeptOffScreenButNotOneAskedThere() {
         setUp()
         rule.runOnIdle { v().zoomTo(2.0) }
         rule.waitForIdle()
@@ -397,7 +397,7 @@ class MermaidViewportStateTest {
         rule.waitForIdle()
         assertFalse(v().isTransformed)
         val base = v().scale
-        // A zoom asked while off screen is dropped the same way.
+        // A zoom asked while off screen is for whatever comes next, as with the SwiftUI state.
         rule.runOnIdle { shown = false }
         rule.waitForIdle()
         rule.runOnIdle { v().zoomTo(3.0) }
@@ -407,8 +407,8 @@ class MermaidViewportStateTest {
         }
         rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription(node("Validate")).fetchSemanticsNode() }.isSuccess }
         rule.waitForIdle()
-        assertFalse(v().isTransformed)
-        assertTrue(v().scale < 3.0)
+        assertTrue(v().isTransformed)
+        assertEquals(3.0, v().scale, 0.0001)
         assertTrue(base > 0.0)
     }
 

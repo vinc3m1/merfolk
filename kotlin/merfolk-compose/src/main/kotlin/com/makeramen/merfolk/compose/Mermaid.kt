@@ -196,7 +196,8 @@ public fun Mermaid(
  * hoisted from [rememberMermaidState] (preview tier) works too.
  *
  * A diagram from other content (another render, or another source's stream) starts at the initial
- * fit, unless a restore is waiting ([MermaidViewportState.restore]); the diagrams one streamed source
+ * fit, unless a restore or a zoom was asked while no `Mermaid()` showed [viewportState]
+ * ([MermaidViewportState.restore]); the diagrams one streamed source
  * gives as it grows keep the zoom, as `Mermaid(source)` does. [accessibility] as for `Mermaid(source)`.
  */
 @Composable

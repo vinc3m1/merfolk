@@ -81,10 +81,8 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
 
     /** Back to the initial fit, as before the first gesture: no animation, no re-layout. */
     public fun resetZoom() {
-        pending = Deferred.NONE
-        stopZoomAnimation()
-        viewport.reset()
-        changed()
+        asked = Deferred.NONE
+        reset()
     }
 
     /**
@@ -102,7 +100,8 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
 
     /**
      * Puts a [snapshot] back, clamped to the zoom range and the edges: now if the diagram is laid
-     * out, else once it is (a new source or diagram drops it), replacing a [zoomTo] that waits. Until
+     * out, else once it is, replacing a [zoomTo] that waits. New content drops it, unless it was asked
+     * while no `Mermaid()` showed this state: then it is for whatever content comes next. Until
      * the next gesture or call, a new size puts it back again. With pan only (`MermaidGestures.PAN`) the zoom stays at the initial fit
      * and only the centre is put back; with no gestures (`MermaidGestures.NONE`), or for a snapshot
      * whose scale is not above 0 or whose centre is not finite, nothing happens. No re-layout.
@@ -111,6 +110,7 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         if (!snapshot.isValid) return
         stopZoomAnimation()
         pending = pending.restoring(snapshot)
+        if (animationScope == null) asked = asked.restoring(snapshot)
         val zoom = lastZoom
         if (!laidOut || zoom == null) return
         if (applyPending(zoom)) {
@@ -122,7 +122,8 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     /**
      * Zooms to [scale] (clamped to [minScale]..[maxScale]) about the centre of the view, at once.
      * Before the diagram is laid out, it is applied when it is, after a restore asked before it (about
-     * the restored centre, as with the diagram laid out). Does nothing unless the gestures are
+     * the restored centre, as with the diagram laid out); new content drops it, unless it was asked
+     * while no `Mermaid()` showed this state, as for [restore]. Does nothing unless the gestures are
      * `MermaidGestures.PAN_AND_ZOOM` (the range is then just the initial fit), or for NaN.
      */
     public fun zoomTo(scale: Double) {
@@ -130,6 +131,7 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         stopZoomAnimation()
         if (!laidOut) {
             pending = pending.zooming(scale)
+            if (animationScope == null) asked = asked.zooming(scale)
             return
         }
         if (viewport.zoomTo(scale, width / 2.0, height / 2.0)) changed()
@@ -177,6 +179,14 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     private var laidOut = false
     private var pending: Deferred = restoring?.takeIf { it.isValid }?.let { Deferred.NONE.restoring(it) } ?: Deferred.NONE
 
+    /**
+     * What the host asked while no `Mermaid()` showed this state (also [restoring]), by [pending]'s
+     * rule: for the next diagram laid out, whatever its content, as the SwiftUI state hands what it
+     * was asked with no view to its next view. New content drops the rest of [pending] (the transform
+     * kept for the content that left, what was asked for it), not this. A layout pass has it.
+     */
+    private var asked: Deferred = pending
+
     /** The gesture settings of the last [sync], for a [restore] once the diagram is laid out. */
     private var lastZoom: MermaidZoom? = null
 
@@ -198,6 +208,8 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      */
     internal fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
         lastZoom = zoom
+        // Laid out, or waiting in [pending] for this content's layout: new content drops it now.
+        asked = Deferred.NONE
         var moved = viewport.update(diagram, density, width, height, fontSize, zoom)
         // A new fit or narrower gestures went back to the initial fit: the restore is over too.
         if (!viewport.isUserTransformed) restoredTo = null
@@ -224,7 +236,18 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      * both come from one source's stream) resets the transform.
      */
     internal fun onContent(key: ContentKey) {
-        if (lineage.show(key)) resetZoom()
+        if (!lineage.show(key)) return
+        reset()
+        // What the host asked with no Mermaid() is for this content.
+        pending = asked
+    }
+
+    /** Back to the initial fit, with nothing waiting. */
+    private fun reset() {
+        pending = Deferred.NONE
+        stopZoomAnimation()
+        viewport.reset()
+        changed()
     }
 
     /**

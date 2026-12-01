@@ -452,7 +452,9 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   SwiftUI's states with no view attached; a SwiftUI view that goes before its diagram came hands
   what waits in it to the next view of the same content. New content drops what is waiting (a
   source that does not continue the last, another given diagram), except a fresh view's first
-  content: so set a viewer's diagram, then restore. A NaN zoom does nothing (an infinite one
+  content: so set a viewer's diagram, then restore. What a Compose or SwiftUI state is asked while
+  no view shows it (no `Mermaid()` composed with it, no SwiftUI view attached) is for whatever
+  content comes next; Compose dropped it too until 2026-12-01. A NaN zoom does nothing (an infinite one
   clamps to the largest).
 - **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the
   initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and

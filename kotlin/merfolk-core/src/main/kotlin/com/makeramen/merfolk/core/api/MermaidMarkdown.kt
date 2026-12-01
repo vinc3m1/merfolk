@@ -200,6 +200,11 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
 
     private var leaf: Leaf = Leaf.None
 
+    // The open paragraph's text while it may still be only link reference definitions (its first line starts
+    // with `[`): each line from its first unit that is not a space or tab, with `\n`, as CommonMark keeps it.
+    private val paragraphText = StringBuilder()
+    private var mayBeDefinitions = false
+
     // The text part being gathered, from where it starts; and how many of the open containers held the last
     // diagram, whose list indentation the text after it loses.
     private val textOut = StringBuilder()
@@ -356,6 +361,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         }
         if (lazy) {
             markContent()
+            paragraphLine(true)
             appendText(start, next, matched)
         } else if (blank) {
             leaf = Leaf.None
@@ -377,12 +383,21 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 }
             } else if (ind >= 4) {
                 // An indented code block, or a paragraph's continuation: the leaf stays as it was.
+                if (isParagraph) paragraphLine(true)
             } else if (atxHeading(f) || thematicBreak(f)) {
                 leaf = Leaf.None
             } else if (inParagraph && opened == 0 && setextUnderline(f)) {
-                // The paragraph is a heading now, which no line continues.
-                leaf = Leaf.None
+                if (mayBeDefinitions && onlyDefinitions()) {
+                    // CommonMark takes the definitions off first, and with nothing left the underline is the
+                    // paragraph's text, which goes on; it cannot be a definition, nor can what follows it.
+                    mayBeDefinitions = false
+                    paragraphText.setLength(0)
+                } else {
+                    // The paragraph is a heading now, which no line continues.
+                    leaf = Leaf.None
+                }
             } else {
+                paragraphLine(isParagraph)
                 leaf = Leaf.Paragraph
             }
             appendText(start, next, matched)
@@ -568,6 +583,146 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         while (i < lineEnd && text[i] == c) i++
         return skipSpaces(i) >= lineEnd
     }
+
+    /**
+     * The rest of the line, from its first unit that is not a space or tab, is the open paragraph's first line,
+     * or [more] of it: kept while the paragraph may still be only link reference definitions.
+     */
+    private fun paragraphLine(more: Boolean) {
+        val f = firstNonSpace()
+        if (!more) {
+            paragraphText.setLength(0)
+            mayBeDefinitions = f < lineEnd && text[f] == '['
+        }
+        if (mayBeDefinitions) {
+            paragraphText.append(text, f, lineEnd)
+            paragraphText.append('\n')
+        }
+    }
+
+    /**
+     * Whether the open paragraph is only link reference definitions, as CommonMark takes them off its start
+     * before a setext underline. Each is read once: the underline ends the paragraph or this text.
+     */
+    private fun onlyDefinitions(): Boolean {
+        var i = 0
+        while (i < paragraphText.length) {
+            i = definitionEnd(paragraphText, i)
+            if (i < 0) return false
+        }
+        return true
+    }
+
+    /**
+     * The end of the link reference definition at [start] in [s] (after its line break), or -1: a label, `:`, a
+     * destination, an optional title, then only spaces and tabs on the line. Each part may start on the next
+     * line. As commonmark.js 0.31 reads them, except that tabs count as spaces as the spec has it.
+     */
+    private fun definitionEnd(s: CharSequence, start: Int): Int {
+        val n = s.length
+        // The label: `[`, at most 999 units with no unescaped bracket and not only white space, `]`.
+        if (s[start] != '[') return -1
+        var i = start + 1
+        var blank = true
+        while (true) {
+            if (i >= n || i - start > 1000) return -1
+            val c = s[i]
+            if (c == ']') break
+            if (c == '[') return -1
+            if (c != ' ' && c != '\t' && c != '\n') blank = false
+            if (c == '\\') {
+                if (i + 1 >= n) return -1
+                i++
+            }
+            i++
+        }
+        if (blank || i + 1 >= n || s[i + 1] != ':') return -1
+        i = skipSpaceAndLine(s, i + 2)
+        // The destination: `<…>` without line breaks or unescaped angle brackets, or units up to white space
+        // with balanced parentheses (not empty).
+        if (i < n && s[i] == '<') {
+            i++
+            while (true) {
+                if (i >= n) return -1
+                val c = s[i]
+                if (c == '>') break
+                if (c == '<' || c == '\n') return -1
+                if (c == '\\') {
+                    if (i + 1 >= n || s[i + 1] == '\n') return -1
+                    i++
+                }
+                i++
+            }
+            i++
+        } else {
+            val from = i
+            var parens = 0
+            while (i < n) {
+                val c = s[i]
+                if (c == '\\' && i + 1 < n && isPunctuation(s[i + 1])) {
+                    i += 2
+                } else if (c == '(') {
+                    parens++
+                    i++
+                } else if (c == ')') {
+                    if (parens < 1) break
+                    parens--
+                    i++
+                } else if (c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r') {
+                    break
+                } else {
+                    i++
+                }
+            }
+            if ((i == from && (i >= n || s[i] != ')')) || parens != 0) return -1
+        }
+        // The title, after a space, a tab or a line break: `"…"`, `'…'` or `(…)`; a definition whose title is not
+        // the end of its line ends with its destination, if that is.
+        val beforeTitle = i
+        val t = skipSpaceAndLine(s, i)
+        if (t > beforeTitle && t < n) {
+            val close = when (s[t]) {
+                '"' -> '"'
+                '\'' -> '\''
+                '(' -> ')'
+                else -> ' '
+            }
+            var j = t + 1
+            while (close != ' ' && j < n) {
+                val c = s[j]
+                if (c == close) {
+                    val end = definitionLineEnd(s, j + 1)
+                    if (end >= 0) return end
+                    break
+                }
+                if (close == ')' && c == '(') break
+                if (c == '\\') j++
+                j++
+            }
+        }
+        return definitionLineEnd(s, beforeTitle)
+    }
+
+    /** Spaces and tabs from [from] in [s], then at most one line break and the spaces and tabs after it. */
+    private fun skipSpaceAndLine(s: CharSequence, from: Int): Int {
+        var i = from
+        while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+        if (i < s.length && s[i] == '\n') {
+            i++
+            while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+        }
+        return i
+    }
+
+    /** After spaces and tabs from [from] in [s], the end of the line (after its line break), or -1 if more follows. */
+    private fun definitionLineEnd(s: CharSequence, from: Int): Int {
+        var i = from
+        while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+        return if (i == s.length) i else if (s[i] == '\n') i + 1 else -1
+    }
+
+    /** ASCII punctuation, which a backslash escapes. */
+    private fun isPunctuation(u: Char): Boolean = u in '!'..'/' || u in ':'..'@' || u in '['..'`' || u in '{'..'~'
 
     /** Whether the rest of the line starts another block (a fence, a heading, a thematic break), so is not a lazy line. */
     private fun startsBlock(): Boolean {

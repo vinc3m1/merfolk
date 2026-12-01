@@ -53,6 +53,29 @@ struct MermaidMarkdownTests {
         #expect(diagrams(dash).map(\.source) == ["B\n"])
     }
 
+    @Test func aParagraphOfOnlyLinkReferenceDefinitionsTakesNoUnderline() {
+        // CommonMark takes the definitions off before an underline; with nothing left, `===` is the paragraph's
+        // text, so `2. x` and the fence indented 4 are more of it (commonmark.js 0.31 agrees).
+        let extra = MermaidMarkdown.split("[a]: /u\n===\n2. x\n    ```mermaid\n    A\n    ```\n")
+        #expect(diagrams(extra).map(\.source) == [])
+        // The paragraph in the item stays open, so `more` is a lazy line of it and the fence is in the item.
+        let lost = MermaidMarkdown.split("1.  [a]: /u\n    ===\nmore\n    ```mermaid\n    A\n    ```\n")
+        #expect(diagrams(lost).map(\.source) == ["A\n"])
+        // A definition across lines, with its title on lines of its own, and a lone `-` or `--`.
+        for underline in ["-", "--", "  ==="] {
+            let message = "[b]:\n  <v w>\n\"a\ntitle\"\n\(underline)\n10. ```mermaid\n    B\n    ```\n"
+            #expect(diagrams(MermaidMarkdown.split(message)).count == 0, "\(message)")
+        }
+        // Text left once the definitions are off makes a heading: a line that is not one, a title with more after
+        // it, a label of only spaces, an unescaped bracket in the label, an unclosed angle destination.
+        for paragraph in ["[a]: /u\nb", "[a]: /u \"t\" x", "[ ]: /u", "[a[b]]: /u", "[a]: <u", "[a]:"] {
+            let message = "\(paragraph)\n===\n2. ```mermaid\n   C\n   ```\n"
+            #expect(diagrams(MermaidMarkdown.split(message)).count == 1, "\(message)")
+        }
+        // Tabs count as spaces around a definition's parts, as the spec has it (commonmark.js 0.31 takes spaces only).
+        #expect(diagrams(MermaidMarkdown.split("[a]:\t/u\t'x'\t\n==\n2. ```mermaid\n   C\n   ```\n")).count == 0)
+    }
+
     @Test func theNextItemAfterADiagramStartsItsOwnText() {
         // A host reads each text part on its own: in one part, `2. Second step` would be more of the paragraph
         // `This shows X.` (an item numbered 2 cannot interrupt a paragraph). On its own it is a list from 2.

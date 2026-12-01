@@ -1,0 +1,43 @@
+[a]: /u
+===
+2. x
+    ```mermaid
+    A
+    ```
+
+1.  [a]: /u
+    ===
+more
+    ```mermaid
+    B
+    ```
+
+[b]:
+/v
+"title
+across lines"
+--
+10. x
+    ```mermaid
+    C
+    ```
+
+[c]: /w 'title'
+Not a definition
+===
+10. Step:
+    ```mermaid
+    D
+    ```
+
+[d\]]: <a b> (t)
+[e]: /x "t" more
+==
+3. ```mermaid
+   E
+   ```
+
+> [f]: /y
+> -
+> 2. ```mermaid
+>    F

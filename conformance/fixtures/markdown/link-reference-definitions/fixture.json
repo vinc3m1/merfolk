@@ -1,0 +1,8 @@
+{
+  "description": "A paragraph made only of link reference definitions (on one line or several, with a title across lines) takes no setext underline: CommonMark takes the definitions off, finds nothing left and keeps ===, -- or a lone - as the paragraph's text, so an item numbered 2 or 10 under it, and the fence indented 4 or in that item, are more of that text (A, C and F are not diagrams), while a definition in an item keeps the item's paragraph open for a lazy line (B is). Where text is left (a line that is not a definition, a title with more after it), the underline makes a heading and the fence under it is a diagram (D, E). commonmark.js 0.31 agrees.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

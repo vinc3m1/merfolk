@@ -204,6 +204,11 @@ struct MarkdownFences {
 
     private var leaf = Leaf.none
 
+    // The open paragraph's text while it may still be only link reference definitions (its first line starts
+    // with `[`): each line from its first unit that is not a space or tab, with `\n`, as CommonMark keeps it.
+    private var paragraphText: [UInt16] = []
+    private var mayBeDefinitions = false
+
     // The text part being gathered, from where it starts; and how many of the open containers held the last
     // diagram, whose list indentation the text after it loses.
     private var textOut: [UInt16] = []
@@ -366,6 +371,7 @@ struct MarkdownFences {
         }
         if lazy {
             markContent()
+            paragraphLine(true)
             appendText(start, next, matched)
         } else if blank {
             leaf = .none
@@ -387,12 +393,21 @@ struct MarkdownFences {
                 }
             } else if ind >= 4 {
                 // An indented code block, or a paragraph's continuation: the leaf stays as it was.
+                if isParagraph { paragraphLine(true) }
             } else if atxHeading(f) || thematicBreak(f) {
                 leaf = .none
             } else if inParagraph && opened == 0 && setextUnderline(f) {
-                // The paragraph is a heading now, which no line continues.
-                leaf = .none
+                if mayBeDefinitions && onlyDefinitions() {
+                    // CommonMark takes the definitions off first, and with nothing left the underline is the
+                    // paragraph's text, which goes on; it cannot be a definition, nor can what follows it.
+                    mayBeDefinitions = false
+                    paragraphText.removeAll(keepingCapacity: true)
+                } else {
+                    // The paragraph is a heading now, which no line continues.
+                    leaf = .none
+                }
             } else {
+                paragraphLine(isParagraph)
                 leaf = .paragraph
             }
             appendText(start, next, matched)
@@ -582,6 +597,143 @@ struct MarkdownFences {
         var i = f
         while i < lineEnd && text[i] == c { i += 1 }
         return skipSpaces(i) >= lineEnd
+    }
+
+    /// The rest of the line, from its first unit that is not a space or tab, is the open paragraph's first line,
+    /// or `more` of it: kept while the paragraph may still be only link reference definitions.
+    private mutating func paragraphLine(_ more: Bool) {
+        let f = firstNonSpace()
+        if !more {
+            paragraphText.removeAll(keepingCapacity: true)
+            mayBeDefinitions = f < lineEnd && text[f] == 0x5B
+        }
+        if mayBeDefinitions {
+            paragraphText.append(contentsOf: text[f..<lineEnd])
+            paragraphText.append(0x0A)
+        }
+    }
+
+    /// Whether the open paragraph is only link reference definitions, as CommonMark takes them off its start
+    /// before a setext underline. Each is read once: the underline ends the paragraph or this text.
+    private func onlyDefinitions() -> Bool {
+        var i = 0
+        while i < paragraphText.count {
+            i = Self.definitionEnd(paragraphText, i)
+            if i < 0 { return false }
+        }
+        return true
+    }
+
+    /// The end of the link reference definition at `start` in `s` (after its line break), or -1: a label, `:`, a
+    /// destination, an optional title, then only spaces and tabs on the line. Each part may start on the next
+    /// line. As commonmark.js 0.31 reads them, except that tabs count as spaces as the spec has it.
+    private static func definitionEnd(_ s: [UInt16], _ start: Int) -> Int {
+        let n = s.count
+        // The label: `[`, at most 999 units with no unescaped bracket and not only white space, `]`.
+        if s[start] != 0x5B { return -1 }
+        var i = start + 1
+        var blank = true
+        while true {
+            if i >= n || i - start > 1000 { return -1 }
+            let c = s[i]
+            if c == 0x5D { break }
+            if c == 0x5B { return -1 }
+            if c != 0x20 && c != 0x09 && c != 0x0A { blank = false }
+            if c == 0x5C {
+                if i + 1 >= n { return -1 }
+                i += 1
+            }
+            i += 1
+        }
+        if blank || i + 1 >= n || s[i + 1] != 0x3A { return -1 }
+        i = skipSpaceAndLine(s, i + 2)
+        // The destination: `<…>` without line breaks or unescaped angle brackets, or units up to white space
+        // with balanced parentheses (not empty).
+        if i < n && s[i] == 0x3C {
+            i += 1
+            while true {
+                if i >= n { return -1 }
+                let c = s[i]
+                if c == 0x3E { break }
+                if c == 0x3C || c == 0x0A { return -1 }
+                if c == 0x5C {
+                    if i + 1 >= n || s[i + 1] == 0x0A { return -1 }
+                    i += 1
+                }
+                i += 1
+            }
+            i += 1
+        } else {
+            let from = i
+            var parens = 0
+            while i < n {
+                let c = s[i]
+                if c == 0x5C && i + 1 < n && isPunctuation(s[i + 1]) {
+                    i += 2
+                } else if c == 0x28 {
+                    parens += 1
+                    i += 1
+                } else if c == 0x29 {
+                    if parens < 1 { break }
+                    parens -= 1
+                    i += 1
+                } else if c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0B || c == 0x0C || c == 0x0D {
+                    break
+                } else {
+                    i += 1
+                }
+            }
+            if (i == from && (i >= n || s[i] != 0x29)) || parens != 0 { return -1 }
+        }
+        // The title, after a space, a tab or a line break: `"…"`, `'…'` or `(…)`; a definition whose title is not
+        // the end of its line ends with its destination, if that is.
+        let beforeTitle = i
+        let t = skipSpaceAndLine(s, i)
+        if t > beforeTitle && t < n {
+            let close: UInt16
+            switch s[t] {
+            case 0x22: close = 0x22
+            case 0x27: close = 0x27
+            case 0x28: close = 0x29
+            default: close = 0x20
+            }
+            var j = t + 1
+            while close != 0x20 && j < n {
+                let c = s[j]
+                if c == close {
+                    let end = definitionLineEnd(s, j + 1)
+                    if end >= 0 { return end }
+                    break
+                }
+                if close == 0x29 && c == 0x28 { break }
+                if c == 0x5C { j += 1 }
+                j += 1
+            }
+        }
+        return definitionLineEnd(s, beforeTitle)
+    }
+
+    /// Spaces and tabs from `from` in `s`, then at most one line break and the spaces and tabs after it.
+    private static func skipSpaceAndLine(_ s: [UInt16], _ from: Int) -> Int {
+        var i = from
+        while i < s.count && (s[i] == 0x20 || s[i] == 0x09) { i += 1 }
+        if i < s.count && s[i] == 0x0A {
+            i += 1
+            while i < s.count && (s[i] == 0x20 || s[i] == 0x09) { i += 1 }
+        }
+        return i
+    }
+
+    /// After spaces and tabs from `from` in `s`, the end of the line (after its line break), or -1 if more follows.
+    private static func definitionLineEnd(_ s: [UInt16], _ from: Int) -> Int {
+        var i = from
+        while i < s.count && (s[i] == 0x20 || s[i] == 0x09) { i += 1 }
+        return i == s.count ? i : (s[i] == 0x0A ? i + 1 : -1)
+    }
+
+    /// ASCII punctuation, which a backslash escapes.
+    private static func isPunctuation(_ u: UInt16) -> Bool {
+        (u >= 0x21 && u <= 0x2F) || (u >= 0x3A && u <= 0x40) || (u >= 0x5B && u <= 0x60) || (u >= 0x7B && u <= 0x7E)
     }
 
     /// Whether the rest of the line starts another block (a fence, a heading, a thematic break), so is not a lazy line.

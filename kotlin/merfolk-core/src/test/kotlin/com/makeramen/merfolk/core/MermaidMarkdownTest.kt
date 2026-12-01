@@ -41,6 +41,30 @@ class MermaidMarkdownTest {
     }
 
     @Test
+    fun aParagraphOfOnlyLinkReferenceDefinitionsTakesNoUnderline() {
+        // CommonMark takes the definitions off before an underline; with nothing left, `===` is the paragraph's
+        // text, so `2. x` and the fence indented 4 are more of it (commonmark.js 0.31 agrees).
+        val extra = MermaidMarkdown.split("[a]: /u\n===\n2. x\n    ```mermaid\n    A\n    ```\n")
+        assertEquals(emptyList(), extra.filterIsInstance<MarkdownPart.Diagram>().map { it.source })
+        // The paragraph in the item stays open, so `more` is a lazy line of it and the fence is in the item.
+        val lost = MermaidMarkdown.split("1.  [a]: /u\n    ===\nmore\n    ```mermaid\n    A\n    ```\n")
+        assertEquals(listOf("A\n"), lost.filterIsInstance<MarkdownPart.Diagram>().map { it.source })
+        // A definition across lines, with its title on lines of its own, and a lone `-` or `--`.
+        for (underline in listOf("-", "--", "  ===")) {
+            val message = "[b]:\n  <v w>\n\"a\ntitle\"\n$underline\n10. ```mermaid\n    B\n    ```\n"
+            assertEquals(0, MermaidMarkdown.split(message).count { it is MarkdownPart.Diagram }, message)
+        }
+        // Text left once the definitions are off makes a heading: a line that is not one, a title with more after
+        // it, a label of only spaces, an unescaped bracket in the label, an unclosed angle destination.
+        for (paragraph in listOf("[a]: /u\nb", "[a]: /u \"t\" x", "[ ]: /u", "[a[b]]: /u", "[a]: <u", "[a]:")) {
+            val message = "$paragraph\n===\n2. ```mermaid\n   C\n   ```\n"
+            assertEquals(1, MermaidMarkdown.split(message).count { it is MarkdownPart.Diagram }, message)
+        }
+        // Tabs count as spaces around a definition's parts, as the spec has it (commonmark.js 0.31 takes spaces only).
+        assertEquals(0, MermaidMarkdown.split("[a]:\t/u\t'x'\t\n==\n2. ```mermaid\n   C\n   ```\n").count { it is MarkdownPart.Diagram })
+    }
+
+    @Test
     fun theNextItemAfterADiagramStartsItsOwnText() {
         // A host reads each text part on its own: in one part, `2. Second step` would be more of the paragraph
         // `This shows X.` (an item numbered 2 cannot interrupt a paragraph). On its own it is a list from 2.

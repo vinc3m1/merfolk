@@ -1,0 +1,270 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "[a]: /u\n===\n2. x\n    ```mermaid\n    A\n    ```\n\n1.  [a]: /u\n    ===\nmore\n",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 12,
+          "offset": 91,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 93,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 72,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "[b]:\n/v\n\"title\nacross lines\"\n--\n10. x\n    ```mermaid\n    C\n    ```\n\n[c]: /w 'title'\nNot a definition\n===\n10. Step:\n",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 102,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 30,
+          "offset": 236,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 31,
+          "offset": 238,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 246,
+        "endColumn": 1,
+        "endLine": 32,
+        "start": 217,
+        "startColumn": 1,
+        "startLine": 29
+      },
+      "source": "D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "[d\\]]: <a b> (t)\n[e]: /x \"t\" more\n==\n",
+      "range": {
+        "end": 284,
+        "endColumn": 1,
+        "endLine": 36,
+        "start": 247,
+        "startColumn": 1,
+        "startLine": 33
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 37,
+          "offset": 301,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 38,
+          "offset": 303,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 310,
+        "endColumn": 1,
+        "endLine": 39,
+        "start": 284,
+        "startColumn": 1,
+        "startLine": 36
+      },
+      "source": "E\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> [f]: /y\n> -\n> 2. ```mermaid\n>    F\n",
+      "range": {
+        "end": 348,
+        "endColumn": 1,
+        "endLine": 44,
+        "start": 311,
+        "startColumn": 1,
+        "startLine": 40
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "[a]: /u\n===\n2. x\n    ```mermaid\n    A\n    ```\n\n1.  [a]: /u\n    ===\nmore\n",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 12,
+          "offset": 91,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 93,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 72,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "[b]:\n/v\n\"title\nacross lines\"\n--\n10. x\n    ```mermaid\n    C\n    ```\n\n[c]: /w 'title'\nNot a definition\n===\n10. Step:\n",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 102,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 30,
+          "offset": 236,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 31,
+          "offset": 238,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 246,
+        "endColumn": 1,
+        "endLine": 32,
+        "start": 217,
+        "startColumn": 1,
+        "startLine": 29
+      },
+      "source": "D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "[d\\]]: <a b> (t)\n[e]: /x \"t\" more\n==\n",
+      "range": {
+        "end": 284,
+        "endColumn": 1,
+        "endLine": 36,
+        "start": 247,
+        "startColumn": 1,
+        "startLine": 33
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 37,
+          "offset": 301,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 38,
+          "offset": 303,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 310,
+        "endColumn": 1,
+        "endLine": 39,
+        "start": 284,
+        "startColumn": 1,
+        "startLine": 36
+      },
+      "source": "E\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> [f]: /y\n> -\n> 2. ```mermaid\n>    F\n",
+      "range": {
+        "end": 348,
+        "endColumn": 1,
+        "endLine": 44,
+        "start": 311,
+        "startColumn": 1,
+        "startLine": 40
+      }
+    }
+  ]
+}

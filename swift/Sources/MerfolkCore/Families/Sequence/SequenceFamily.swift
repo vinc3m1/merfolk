@@ -101,10 +101,10 @@ enum SequenceFamily: DiagramFamily {
         if !control.charge(model.events.count + model.participants.count) {
             return SceneResult(nil, [Merfolk.stopDiagnostic(control)])
         }
-        var geometry = try SequenceLayout(model, measure, conf, fontSize, false).run()
+        var geometry = try SequenceLayout(model, measure, conf, fontSize, false, control).run()
         if adaptive && geometry.width > budget {
             layouts += 1
-            let wrapped = try SequenceLayout(model, measure, conf, fontSize, true).run()
+            let wrapped = try SequenceLayout(model, measure, conf, fontSize, true, control).run()
             if wrapped.width < geometry.width {
                 geometry = wrapped
                 adaptations.append(Adaptations.wrapLabels)
@@ -112,7 +112,7 @@ enum SequenceFamily: DiagramFamily {
             if geometry.width > budget {
                 layouts += 1
                 let compact = conf.compact()
-                let tight = try SequenceLayout(model, measure, compact, fontSize, true).run()
+                let tight = try SequenceLayout(model, measure, compact, fontSize, true, control).run()
                 if tight.width < geometry.width {
                     geometry = tight
                     conf = compact

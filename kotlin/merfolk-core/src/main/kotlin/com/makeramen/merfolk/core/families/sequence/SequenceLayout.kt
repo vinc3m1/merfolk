@@ -140,7 +140,9 @@ internal class SequenceLayout(
     private val conf0: SequenceConfig,
     baseFontSize: Double,
     /** The phone fit's wrap: every message, note and participant name wraps, as Mermaid's `wrap: true` does. */
-    private val forceWrap: Boolean = false,
+    private val forceWrap: Boolean,
+    /** Charged for what the layout's own count of events does not cover ([endActivation]). */
+    private val control: Control,
 ) {
     // Mermaid's setConf copies the top-level fontSize (16, here 8/7 of neo-lite's 14) onto the
     // participant, note and message fonts alike.
@@ -712,7 +714,8 @@ internal class SequenceLayout(
                         push(act)
                     }
                 }
-                SequenceEventKind.ACTIVE_END -> endActivation(e.from)
+                // These activations are only for widths: no starty is read.
+                SequenceEventKind.ACTIVE_END -> endActivation(e.from, false)
                 else -> {}
             }
             if (e.placement != null) {
@@ -748,8 +751,11 @@ internal class SequenceLayout(
         return loops
     }
 
-    /** endActivation: the actor's latest activation (Mermaid's `splice(lastIndexOf)`, which takes the last one when there is none). */
-    private fun endActivation(id: String?): SeqActivationGeo? {
+    /**
+     * endActivation: the actor's latest activation (Mermaid's `splice(lastIndexOf)`, which takes the last
+     * one when there is none); with [settling], the starty of each open one is brought up to date.
+     */
+    private fun endActivation(id: String?, settling: Boolean = true): SeqActivationGeo? {
         if (activations.isEmpty()) return null
         val a = actor(id)
         // The actor's latest is the top of its stack; the last open one is the top of its actor's.
@@ -757,8 +763,14 @@ internal class SequenceLayout(
         if (a != null && stacks[a.index].isNotEmpty()) target = stacks[a.index][stacks[a.index].size - 1]
         var i = activations.size - 1
         while (activations[i] !== target) i--
-        // It and those after it change places: their starty takes the updates at their old ones.
-        for (k in i until activations.size) settle(activations[k], k)
+        // It and those after it change places: their starty takes the updates at their old ones. Those
+        // after it are charged one unit each: activations ended out of order move all those opened after
+        // them, the product of their numbers in all, and an exact starty needs each move. Once stopped,
+        // the layout is not used, so it does not settle them.
+        val moved = activations.size - 1 - i
+        if (settling && (moved == 0 || control.charge(moved.toLong()))) {
+            for (k in i until activations.size) settle(activations[k], k)
+        }
         val stack = stacks[target.actor]
         stack.removeAt(stack.size - 1)
         return activations.removeAt(i)

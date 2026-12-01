@@ -111,10 +111,10 @@ internal object SequenceFamily : DiagramFamily<SequenceModel> {
         }
         var layouts = 1
         if (!control.charge(model.events.size.toLong() + model.participants.size)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-        var geometry = SequenceLayout(model, measure, conf, fontSize, false).run()
+        var geometry = SequenceLayout(model, measure, conf, fontSize, false, control).run()
         if (adaptive && geometry.width > budget) {
             layouts++
-            val wrapped = SequenceLayout(model, measure, conf, fontSize, true).run()
+            val wrapped = SequenceLayout(model, measure, conf, fontSize, true, control).run()
             if (wrapped.width < geometry.width) {
                 geometry = wrapped
                 adaptations.add(Adaptations.WRAP_LABELS)
@@ -122,7 +122,7 @@ internal object SequenceFamily : DiagramFamily<SequenceModel> {
             if (geometry.width > budget) {
                 layouts++
                 val compact = conf.compact()
-                val tight = SequenceLayout(model, measure, compact, fontSize, true).run()
+                val tight = SequenceLayout(model, measure, compact, fontSize, true, control).run()
                 if (tight.width < geometry.width) {
                     geometry = tight
                     conf = compact

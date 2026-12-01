@@ -162,15 +162,21 @@ final class SequenceLayout {
     private let conf0: SequenceConfig
     /// The phone fit's wrap: every message, note and participant name wraps, as Mermaid's `wrap: true` does.
     private let forceWrap: Bool
+    /// Charged for what the layout's own count of events does not cover (`endActivation`).
+    private let control: Control
     private let actorFont: Double
     private let noteFont: Double
     private let messageFont: Double
 
-    init(_ model: SequenceModel, _ measurer: any SequenceMeasure, _ conf: SequenceConfig, _ baseFontSize: Double, _ forceWrap: Bool = false) {
+    init(
+        _ model: SequenceModel, _ measurer: any SequenceMeasure, _ conf: SequenceConfig, _ baseFontSize: Double, _ forceWrap: Bool,
+        _ control: Control
+    ) {
         self.model = model
         self.measurer = measurer
         conf0 = conf
         self.forceWrap = forceWrap
+        self.control = control
         // Mermaid's setConf copies the top-level fontSize (16, here 8/7 of neo-lite's 14) onto the
         // participant, note and message fonts alike.
         messageFont = baseFontSize * 8.0 / 7.0
@@ -726,7 +732,8 @@ final class SequenceLayout {
                     push(act)
                 }
             case .activeEnd:
-                _ = endActivation(e.from)
+                // These activations are only for widths: no starty is read.
+                _ = endActivation(e.from, false)
             default:
                 break
             }
@@ -762,15 +769,22 @@ final class SequenceLayout {
         return loops
     }
 
-    /// endActivation: the actor's latest activation (Mermaid's `splice(lastIndexOf)`, which takes the last one when there is none).
-    private func endActivation(_ id: String?) -> SeqActivationGeo? {
+    /// endActivation: the actor's latest activation (Mermaid's `splice(lastIndexOf)`, which takes the last
+    /// one when there is none); with `settling`, the starty of each open one is brought up to date.
+    private func endActivation(_ id: String?, _ settling: Bool = true) -> SeqActivationGeo? {
         guard var target = activations.last else { return nil }
         // The actor's latest is the top of its stack; the last open one is the top of its actor's.
         if let a = actor(id), a.index >= 0, a.index < stacks.count, let top = stacks[a.index].last { target = top }
         var i = activations.count - 1
         while i > 0 && activations[i] !== target { i -= 1 }
-        // It and those after it change places: their starty takes the updates at their old ones.
-        for k in i..<activations.count { settle(activations[k], k) }
+        // It and those after it change places: their starty takes the updates at their old ones. Those
+        // after it are charged one unit each: activations ended out of order move all those opened after
+        // them, the product of their numbers in all, and an exact starty needs each move. Once stopped,
+        // the layout is not used, so it does not settle them.
+        let moved = activations.count - 1 - i
+        if settling && (moved == 0 || control.charge(moved)) {
+            for k in i..<activations.count { settle(activations[k], k) }
+        }
         if target.actor >= 0 && target.actor < stacks.count { _ = stacks[target.actor].popLast() }
         return activations.remove(at: i)
     }

@@ -142,6 +142,9 @@ internal object KanbanScene {
     /** One card's texts: indices into the requests, -1 for none. */
     private class CardTexts(val label: Int, val ticket: Int, val assigned: Int)
 
+    /** A ticket's link ([KanbanModel.ticketLink]) and the tap that carries it, sanitised. */
+    private class TicketLink(val link: String?, val click: FlowClick?)
+
     private fun build(
         model: KanbanModel,
         measurer: TextMeasurer,
@@ -248,6 +251,9 @@ internal object KanbanScene {
         var order = 0
         val textColor = ColorRef.Token(TEXT_COLOR)
         val border = Stroke(ColorRef.Token(Tokens.NODE_BORDER), 1.0, emptyList())
+        // Each ticket's link and tap, made and sanitised once, by the ticket, and charged one unit a UTF-16
+        // unit of the link: every card's link repeats the base URL, which may be as long as the source.
+        val ticketLinks = HashMap<String, TicketLink>() // lookup only, never iterated
         for (k in model.columns.indices) {
             if (!control.charge(1)) return null
             val column = model.columns[k]
@@ -289,7 +295,21 @@ internal object KanbanScene {
                 val textLeft = cardLeft + PADDING
                 ops.add(SceneText.placed(requests[t.label], label, textLeft, cy - m / 2.0 - label.height / 2.0, label.width, TextAlign.LEFT, textColor))
                 val rowY = cy - m / 2.0 + label.height / 2.0
-                val link = model.ticketLink(card)
+                val ticket = card.ticket
+                var tl: TicketLink? = null
+                if (ticket != null) {
+                    tl = ticketLinks[ticket]
+                    if (tl == null) {
+                        val made = model.ticketLink(card)
+                        if (made != null && !control.charge(made.length.toLong())) return null
+                        // The tap carries the link after Mermaid's URL sanitising, as every family's does: Mermaid
+                        // writes the raw link as the anchor's href, and DOMPurify drops a javascript:, data: or
+                        // vbscript: one.
+                        tl = TicketLink(made, if (made == null) null else LinkUrl.format(made)?.let { FlowClick(it, "_blank", null, emptyList()) })
+                        ticketLinks[ticket] = tl
+                    }
+                }
+                val link = tl?.link
                 if (t.ticket >= 0) {
                     val tm = measured[t.ticket]
                     val op = SceneText.placed(requests[t.ticket], tm, textLeft, rowY, tm.width, TextAlign.LEFT, textColor)
@@ -302,9 +322,7 @@ internal object KanbanScene {
                     ops.add(SceneText.placed(requests[t.assigned], am, cardLeft + cardWidth - PADDING - am.width, rowY + below, am.width, TextAlign.LEFT, textColor))
                 }
                 cardOps.add(DrawOp.Group(card.elementId, ops))
-                // The tap carries the link after Mermaid's URL sanitising, as every family's does: Mermaid writes
-                // the raw link as the anchor's href, and DOMPurify drops a javascript:, data: or vbscript: one.
-                val click = if (link == null) null else LinkUrl.format(link)?.let { FlowClick(it, "_blank", null, emptyList()) }
+                val click = tl?.click
                 elements.add(
                     SceneElement(
                         card.elementId, ElementKind.NODE, cardBox, HitShape.RoundedRect(cardBox, CORNER), null, spokenCard(card),

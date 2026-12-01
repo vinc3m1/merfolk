@@ -149,6 +149,12 @@ enum KanbanScene {
         let assigned: Int
     }
 
+    /// A ticket's link (`KanbanModel.ticketLink`) and the tap that carries it, sanitised.
+    private struct TicketLink {
+        let link: String?
+        let click: FlowClick?
+    }
+
     private static func build(
         _ model: KanbanModel, _ measurer: any TextMeasurer, _ fallback: Bool, _ theme: Theme, _ control: Control, _ viewport: Viewport,
         _ policy: LayoutPolicy
@@ -248,6 +254,9 @@ enum KanbanScene {
         var order = 0
         let text: ColorRef = .token(textColor)
         let border = Stroke(.token(Tokens.nodeBorder), 1.0, [])
+        // Each ticket's link and tap, made and sanitised once, by the ticket, and charged one unit a UTF-16
+        // unit of the link: every card's link repeats the base URL, which may be as long as the source.
+        var ticketLinks: [[UInt16]: TicketLink] = [:] // lookup only, never iterated
         for k in model.columns.indices {
             if !control.charge(1) { return nil }
             let column = model.columns[k]
@@ -304,7 +313,24 @@ enum KanbanScene {
                     )
                 )
                 let rowY = cy - m / 2.0 + label.height / 2.0
-                let link = model.ticketLink(card)
+                var tl: TicketLink?
+                if let ticket = card.ticket {
+                    let key = Array(ticket.utf16)
+                    tl = ticketLinks[key]
+                    if tl == nil {
+                        let made = model.ticketLink(card)
+                        if let made, !control.charge(made.utf16.count) { return nil }
+                        // The tap carries the link after Mermaid's URL sanitising, as every family's does: Mermaid
+                        // writes the raw link as the anchor's href, and DOMPurify drops a javascript:, data: or
+                        // vbscript: one.
+                        let click: FlowClick? = made.flatMap { l in
+                            LinkUrl.format(Array(l.utf16)).map { FlowClick(link: $0, target: "_blank", callback: nil, callbackArgs: []) }
+                        }
+                        tl = TicketLink(link: made, click: click)
+                        ticketLinks[key] = tl
+                    }
+                }
+                let link = tl?.link
                 if t.ticket >= 0 {
                     let tm = measured[t.ticket]
                     let op = SceneText.placed(requests[t.ticket], tm, left: textLeft, top: rowY, width: tm.width, align: .left, color: text)
@@ -324,11 +350,7 @@ enum KanbanScene {
                     )
                 }
                 cardOps.append(.group(DrawOp.Group(card.elementId, ops)))
-                // The tap carries the link after Mermaid's URL sanitising, as every family's does: Mermaid writes
-                // the raw link as the anchor's href, and DOMPurify drops a javascript:, data: or vbscript: one.
-                let click: FlowClick? = link.flatMap { l in
-                    LinkUrl.format(Array(l.utf16)).map { FlowClick(link: $0, target: "_blank", callback: nil, callbackArgs: []) }
-                }
+                let click = tl?.click
                 elements.append(
                     SceneElement(
                         card.elementId, .node, cardBox, .roundedRect(HitShape.RoundedRect(cardBox, corner)), nil, spokenCard(card), order,

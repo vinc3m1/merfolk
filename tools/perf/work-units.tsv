@@ -3574,7 +3574,7 @@ journey/spec-journey-006	6	6	12
 journey/spec-journey-007	24	38	79
 kanban/docs-syntax-kanban-001	31	7	7
 kanban/docs-syntax-kanban-002	31	7	7
-kanban/docs-syntax-kanban-003	459	72	72
+kanban/docs-syntax-kanban-003	459	219	219
 kanban/e2e-kanban-nightly-check-7-should-handle-prioritization	58	18	18
 kanban/e2e-kanban-pr-check-1-should-render-a-kanban-with-a-single-section	61	13	13
 kanban/e2e-kanban-pr-check-10-full-example	431	76	76

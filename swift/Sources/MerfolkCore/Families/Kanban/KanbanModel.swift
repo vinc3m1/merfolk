@@ -88,6 +88,9 @@ public struct KanbanModel: Hashable, Sendable, CustomStringConvertible {
     static let defaultSectionWidth = 200.0
     static let mark = "#TICKET#"
 
+    /// The most of a ticket link kept: the default source length limit.
+    static let maxLinkLength = 50_000
+
     package init(
         _ columns: [KanbanColumn], title: String? = nil, themeVariables: [ThemeVariable] = [],
         sectionWidth: Double = KanbanModel.defaultSectionWidth, ticketBaseUrl: String = ""
@@ -110,15 +113,44 @@ public struct KanbanModel: Hashable, Sendable, CustomStringConvertible {
     /// or nil when there is no ticket or no base URL. This is the raw link Mermaid writes as the anchor's
     /// href, not sanitised: the card's tap (`SceneElement.click`) carries it after Mermaid's URL sanitising,
     /// so a `javascript:` base URL reaches the host as `about:blank`.
+    ///
+    /// Each `` $` `` and `$'` repeats part of the base URL, so a ticket of them can make a link as long as
+    /// the square of the source: Mermaid writes all of it; merfolk keeps its first 50,000 UTF-16 units (the
+    /// default source length limit, ``Limits/maxSourceLength``), never ending inside a surrogate pair, and
+    /// builds no more than that.
     public func ticketLink(_ card: KanbanItem) -> String? {
         guard let ticket = card.ticket, !ticket.isEmpty, !ticketBaseUrl.isEmpty else { return nil }
         let base = Array(ticketBaseUrl.utf16)
         let markUnits = Array(KanbanModel.mark.utf16)
         guard let at = KanbanModel.indexOf(base, markUnits) else { return ticketBaseUrl }
+        let after = at + markUnits.count
         let t = Array(ticket.utf16)
-        var b: [UInt16] = Array(base[0..<at])
+        // The whole link's length, then as much of it as is kept.
+        var length = at + (base.count - after)
         var i = 0
         while i < t.count {
+            if t[i] == ch("$") && i + 1 < t.count {
+                let d = t[i + 1]
+                let expanded = d == ch("$") ? 1 : d == ch("&") ? markUnits.count : d == ch("`") ? at : d == ch("'") ? base.count - after : -1
+                if expanded >= 0 {
+                    length += expanded
+                    i += 2
+                    continue
+                }
+            }
+            length += 1
+            i += 1
+        }
+        let limit = KanbanModel.maxLinkLength
+        var b: [UInt16] = []
+        b.reserveCapacity(min(length, limit))
+        func put(_ s: [UInt16], _ from: Int, _ to: Int) {
+            let room = limit - b.count
+            if room > 0 { b.append(contentsOf: s[from..<(to - from < room ? to : from + room)]) }
+        }
+        put(base, 0, at)
+        i = 0
+        while i < t.count && b.count < limit {
             let c = t[i]
             if c == ch("$") && i + 1 < t.count {
                 let d = t[i + 1]
@@ -128,17 +160,17 @@ public struct KanbanModel: Hashable, Sendable, CustomStringConvertible {
                     continue
                 }
                 if d == ch("&") {
-                    b.append(contentsOf: markUnits)
+                    put(markUnits, 0, markUnits.count)
                     i += 2
                     continue
                 }
                 if d == ch("`") {
-                    b.append(contentsOf: base[0..<at])
+                    put(base, 0, at)
                     i += 2
                     continue
                 }
                 if d == ch("'") {
-                    b.append(contentsOf: base[(at + markUnits.count)...])
+                    put(base, after, base.count)
                     i += 2
                     continue
                 }
@@ -146,7 +178,8 @@ public struct KanbanModel: Hashable, Sendable, CustomStringConvertible {
             b.append(c)
             i += 1
         }
-        b.append(contentsOf: base[(at + markUnits.count)...])
+        put(base, after, base.count)
+        if length > limit, let last = b.last, UTF16.isLeadSurrogate(last) { b.removeLast() }
         return utf16String(b)
     }
 

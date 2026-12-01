@@ -121,16 +121,47 @@ public class KanbanModel internal constructor(
      * or null when there is no ticket or no base URL. This is the raw link Mermaid writes as the anchor's
      * href, not sanitised: the card's tap ([SceneElement.click]) carries it after Mermaid's URL sanitising,
      * so a `javascript:` base URL reaches the host as `about:blank`.
+     *
+     * Each `` $` `` and `$'` repeats part of the base URL, so a ticket of them can make a link as long as
+     * the square of the source: Mermaid writes all of it; merfolk keeps its first 50,000 UTF-16 units (the
+     * default source length limit, [Limits.maxSourceLength]), never ending inside a surrogate pair, and
+     * builds no more than that.
      */
     public fun ticketLink(card: KanbanItem): String? {
         val ticket = card.ticket ?: return null
         if (ticket.isEmpty() || ticketBaseUrl.isEmpty()) return null
         val at = ticketBaseUrl.indexOf(MARK)
         if (at < 0) return ticketBaseUrl
-        val b = StringBuilder()
-        b.append(ticketBaseUrl, 0, at)
+        val after = at + MARK.length
+        // The whole link's length, then as much of it as is kept.
+        var length = at.toLong() + (ticketBaseUrl.length - after)
         var i = 0
         while (i < ticket.length) {
+            if (ticket[i] == '$' && i + 1 < ticket.length) {
+                val expanded = when (ticket[i + 1]) {
+                    '$' -> 1
+                    '&' -> MARK.length
+                    '`' -> at
+                    '\'' -> ticketBaseUrl.length - after
+                    else -> -1
+                }
+                if (expanded >= 0) {
+                    length += expanded
+                    i += 2
+                    continue
+                }
+            }
+            length++
+            i++
+        }
+        val b = StringBuilder(if (length < MAX_LINK_LENGTH) length.toInt() else MAX_LINK_LENGTH)
+        fun put(s: String, from: Int, to: Int) {
+            val room = MAX_LINK_LENGTH - b.length
+            if (room > 0) b.append(s, from, if (to - from < room) to else from + room)
+        }
+        put(ticketBaseUrl, 0, at)
+        i = 0
+        while (i < ticket.length && b.length < MAX_LINK_LENGTH) {
             val c = ticket[i]
             if (c == '$' && i + 1 < ticket.length) {
                 when (ticket[i + 1]) {
@@ -140,17 +171,17 @@ public class KanbanModel internal constructor(
                         continue
                     }
                     '&' -> {
-                        b.append(MARK)
+                        put(MARK, 0, MARK.length)
                         i += 2
                         continue
                     }
                     '`' -> {
-                        b.append(ticketBaseUrl, 0, at)
+                        put(ticketBaseUrl, 0, at)
                         i += 2
                         continue
                     }
                     '\'' -> {
-                        b.append(ticketBaseUrl, at + MARK.length, ticketBaseUrl.length)
+                        put(ticketBaseUrl, after, ticketBaseUrl.length)
                         i += 2
                         continue
                     }
@@ -159,12 +190,16 @@ public class KanbanModel internal constructor(
             b.append(c)
             i++
         }
-        b.append(ticketBaseUrl, at + MARK.length, ticketBaseUrl.length)
+        put(ticketBaseUrl, after, ticketBaseUrl.length)
+        if (length > MAX_LINK_LENGTH && Character.isHighSurrogate(b[b.length - 1])) b.setLength(b.length - 1)
         return b.toString()
     }
 
     internal companion object {
         const val DEFAULT_SECTION_WIDTH: Double = 200.0
         const val MARK: String = "#TICKET#"
+
+        /** The most of a ticket link kept: the default source length limit. */
+        const val MAX_LINK_LENGTH: Int = 50_000
     }
 }

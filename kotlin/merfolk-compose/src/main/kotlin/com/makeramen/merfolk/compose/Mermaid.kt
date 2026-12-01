@@ -181,9 +181,8 @@ public fun Mermaid(
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
         // New content starts a fresh zoom and pan, as `MermaidView.setSource` does, from what was
-        // asked of the state since the last composition (read here, so a call brings one).
-        viewportState.asks
-        SideEffect { viewportState.onContent(ContentKey.Source(source, contentId)) }
+        // asked of the state since the last composition.
+        ShowContent(viewportState, ContentKey.Source(source, contentId))
         MermaidContent(state, Modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
     }
 }
@@ -218,10 +217,19 @@ public fun Mermaid(
     error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
-    val diagram = state.diagram
-    viewportState.asks
-    SideEffect { viewportState.onContent(diagram?.let { ContentKey.Given(it) }) }
+    ShowContent(viewportState, state.diagram?.let { ContentKey.Given(it) })
     MermaidContent(state, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
+}
+
+/**
+ * Tells [viewportState] which content its `Mermaid()` shows ([MermaidViewportState.onContent]), at
+ * every composition and at every call the host makes on the state: [MermaidViewportState.asks] is
+ * read here, in a scope of its own, so a call recomposes only this and not the whole `Mermaid()`.
+ */
+@Composable
+private fun ShowContent(viewportState: MermaidViewportState, key: ContentKey?) {
+    viewportState.asks
+    SideEffect { viewportState.onContent(key) }
 }
 
 @Composable

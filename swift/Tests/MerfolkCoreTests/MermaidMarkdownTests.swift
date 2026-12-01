@@ -34,6 +34,18 @@ struct MermaidMarkdownTests {
         #expect(diagram.messageOffset(length) == units.count - "   > ```\n".utf16.count)
     }
 
+    @Test func aSetextHeadingEndsItsParagraph() {
+        // The underline makes the paragraph a heading, so an item numbered 10, or an empty one, opens below it
+        // and the fence indented 4 is in the item, not a paragraph's text (commonmark.js 0.31 agrees).
+        let numbered = MermaidMarkdown.split("Title\n===\n10. Step:\n    ```mermaid\n    graph TD\n    ```\n")
+        #expect(diagrams(numbered).map(\.source) == ["graph TD\n"])
+        let empty = MermaidMarkdown.split("Title\n===\n-\n    ```mermaid\n    A\n    ```\n")
+        #expect(diagrams(empty).map(\.source) == ["A\n"])
+        // A lone - under a paragraph is an underline too, not an empty item.
+        let dash = MermaidMarkdown.split("Title\n-\n2. ```mermaid\n   B\n   ```\n")
+        #expect(diagrams(dash).map(\.source) == ["B\n"])
+    }
+
     @Test func aHostileMessageStaysLinear() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.

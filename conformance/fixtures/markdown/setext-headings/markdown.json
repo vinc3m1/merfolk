@@ -1,0 +1,246 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Title\n===\n10. Step:\n",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 5,
+          "offset": 39,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 48,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": "graph TD\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nAnother title\n-\n-\n",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 12,
+          "offset": 94,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 102,
+          "source": 8
+        }
+      ],
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 75,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n> Quoted title\n> --\n",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 110,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 18,
+          "offset": 152,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 19,
+          "offset": 156,
+          "source": 4
+        }
+      ],
+      "range": {
+        "end": 165,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 131,
+        "startColumn": 1,
+        "startLine": 17
+      },
+      "source": "pie\n"
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Title\n===\n10. Step:\n",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 5,
+          "offset": 39,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 6,
+          "offset": 48,
+          "source": 9
+        }
+      ],
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": "graph TD\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\nAnother title\n-\n-\n",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 12,
+          "offset": 94,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 13,
+          "offset": 102,
+          "source": 8
+        }
+      ],
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 75,
+        "startColumn": 1,
+        "startLine": 11
+      },
+      "source": "A --> B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n> Quoted title\n> --\n",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 110,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 18,
+          "offset": 152,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 19,
+          "offset": 156,
+          "source": 4
+        }
+      ],
+      "range": {
+        "end": 165,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 131,
+        "startColumn": 1,
+        "startLine": 17
+      },
+      "source": "pie\n"
+    }
+  ]
+}

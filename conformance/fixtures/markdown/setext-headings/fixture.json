@@ -1,0 +1,8 @@
+{
+  "description": "A setext heading's underline (===, a lone - and -- in a block quote) ends its paragraph, so an ordered item starting at 10 or 2, or an empty item, opens on the next line and the fence in it is a diagram (commonmark.js 0.31 agrees).",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

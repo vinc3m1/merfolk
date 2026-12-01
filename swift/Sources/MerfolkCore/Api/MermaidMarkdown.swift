@@ -304,9 +304,9 @@ struct MarkdownFences {
                 stripDepth = matched
             }
         }
-        // Open new containers. An empty item, or an ordered one that does not start at 1, does not
-        // interrupt a paragraph.
-        let mayInterrupt = allMatched && isParagraph
+        // Open new containers. A line in every container of an open paragraph may interrupt it, but not with
+        // an empty item or an ordered one that does not start at 1; or it may be its setext underline.
+        let inParagraph = allMatched && isParagraph
         var opened = 0
         while matched + opened < Self.maxDepth {
             let ind = indent()
@@ -322,7 +322,7 @@ struct MarkdownFences {
             let markerEnd = listMarkerEnd(f)
             if markerEnd < 0 || thematicBreak(f) { break }
             let empty = skipSpaces(markerEnd) >= lineEnd
-            if mayInterrupt && opened == 0 && (empty || (isDigit(text[f]) && !isOne(f, markerEnd - 1))) { break }
+            if inParagraph && opened == 0 && (empty || (isDigit(text[f]) && !isOne(f, markerEnd - 1))) { break }
             advanceColumns(ind)
             let markerWidth = markerEnd - pos
             pos = markerEnd
@@ -373,6 +373,9 @@ struct MarkdownFences {
             } else if ind >= 4 {
                 // An indented code block, or a paragraph's continuation: the leaf stays as it was.
             } else if atxHeading(f) || thematicBreak(f) {
+                leaf = .none
+            } else if inParagraph && opened == 0 && setextUnderline(f) {
+                // The paragraph is a heading now, which no line continues.
                 leaf = .none
             } else {
                 leaf = .paragraph
@@ -537,6 +540,16 @@ struct MarkdownFences {
         while i < lineEnd && text[i] == 0x23 { i += 1 }
         let count = i - f
         return count >= 1 && count <= 6 && (i >= lineEnd || isSpace(text[i]))
+    }
+
+    /// A setext heading's underline from `f`: a run of `=` or of `-`, then only spaces and tabs.
+    private func setextUnderline(_ f: Int) -> Bool {
+        if f >= lineEnd { return false }
+        let c = text[f]
+        if c != 0x3D && c != 0x2D { return false }
+        var i = f
+        while i < lineEnd && text[i] == c { i += 1 }
+        return skipSpaces(i) >= lineEnd
     }
 
     /// Whether the rest of the line starts another block (a fence, a heading, a thematic break), so is not a lazy line.

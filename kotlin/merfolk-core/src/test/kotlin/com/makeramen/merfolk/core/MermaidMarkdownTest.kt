@@ -28,6 +28,19 @@ class MermaidMarkdownTest {
     }
 
     @Test
+    fun aSetextHeadingEndsItsParagraph() {
+        // The underline makes the paragraph a heading, so an item numbered 10, or an empty one, opens below it
+        // and the fence indented 4 is in the item, not a paragraph's text (commonmark.js 0.31 agrees).
+        val numbered = MermaidMarkdown.split("Title\n===\n10. Step:\n    ```mermaid\n    graph TD\n    ```\n")
+        assertEquals(listOf("graph TD\n"), numbered.filterIsInstance<MarkdownPart.Diagram>().map { it.source })
+        val empty = MermaidMarkdown.split("Title\n===\n-\n    ```mermaid\n    A\n    ```\n")
+        assertEquals(listOf("A\n"), empty.filterIsInstance<MarkdownPart.Diagram>().map { it.source })
+        // A lone - under a paragraph is an underline too, not an empty item.
+        val dash = MermaidMarkdown.split("Title\n-\n2. ```mermaid\n   B\n   ```\n")
+        assertEquals(listOf("B\n"), dash.filterIsInstance<MarkdownPart.Diagram>().map { it.source })
+    }
+
+    @Test
     fun aHostileMessageStaysLinear() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.

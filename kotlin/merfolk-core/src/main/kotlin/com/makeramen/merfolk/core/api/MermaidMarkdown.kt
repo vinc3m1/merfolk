@@ -296,9 +296,9 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 stripDepth = matched
             }
         }
-        // Open new containers. An empty item, or an ordered one that does not start at 1, does not
-        // interrupt a paragraph.
-        val mayInterrupt = allMatched && isParagraph
+        // Open new containers. A line in every container of an open paragraph may interrupt it, but not with
+        // an empty item or an ordered one that does not start at 1; or it may be its setext underline.
+        val inParagraph = allMatched && isParagraph
         var opened = 0
         while (matched + opened < MAX_DEPTH) {
             val ind = indent()
@@ -314,7 +314,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             val markerEnd = listMarkerEnd(f)
             if (markerEnd < 0 || thematicBreak(f)) break
             val empty = skipSpaces(markerEnd) >= lineEnd
-            if (mayInterrupt && opened == 0 && (empty || (isDigit(text[f]) && !isOne(f, markerEnd - 1)))) break
+            if (inParagraph && opened == 0 && (empty || (isDigit(text[f]) && !isOne(f, markerEnd - 1)))) break
             advanceColumns(ind)
             val markerWidth = markerEnd - pos
             pos = markerEnd
@@ -365,6 +365,9 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             } else if (ind >= 4) {
                 // An indented code block, or a paragraph's continuation: the leaf stays as it was.
             } else if (atxHeading(f) || thematicBreak(f)) {
+                leaf = Leaf.None
+            } else if (inParagraph && opened == 0 && setextUnderline(f)) {
+                // The paragraph is a heading now, which no line continues.
                 leaf = Leaf.None
             } else {
                 leaf = Leaf.Paragraph
@@ -523,6 +526,16 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         while (i < lineEnd && text[i] == '#') i++
         val count = i - f
         return count in 1..6 && (i >= lineEnd || isSpace(text[i]))
+    }
+
+    /** A setext heading's underline from [f]: a run of `=` or of `-`, then only spaces and tabs. */
+    private fun setextUnderline(f: Int): Boolean {
+        if (f >= lineEnd) return false
+        val c = text[f]
+        if (c != '=' && c != '-') return false
+        var i = f
+        while (i < lineEnd && text[i] == c) i++
+        return skipSpaces(i) >= lineEnd
     }
 
     /** Whether the rest of the line starts another block (a fence, a heading, a thematic break), so is not a lazy line. */

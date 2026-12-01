@@ -2,6 +2,7 @@
 
 - **Date**: 2026-11-30T07:02-08:00
 - **Status**: accepted; written before the code
+- **Revised**: 2026-12-01T01:56-08:00 (setext heading underlines end their paragraph; found by the [second pass over implicit state machines](../research/2026-12-01-implicit-state-machines-second-pass.md))
 - **Evidence**: section 6 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (the splitter is a copy-paste helper with a confirmed bug) and section 5 (diagnostics carry ranges a host wants to show in the message)
 
 ## The problem
@@ -63,13 +64,14 @@ Fenced code blocks as [CommonMark 0.31](https://spec.commonmark.org/0.31.2/#fenc
 - A list item is `-`, `+` or `*`, or 1 to 9 digits and `.` or `)`, after at most 3 columns of indentation, then 1 to 4 columns of spaces or tabs, after which its content starts; when the line ends after the marker, or 5 or more columns follow it, the content starts one column after the marker. A line continues the item when it is indented at least that far, or is blank (unless the item began with a blank line and nothing has followed it).
 - A line of three or more `-`, `*` or `_`, with spaces between, is a thematic break, not a list item.
 - An ordered item that starts at a number other than 1, or an empty item, does not interrupt a paragraph.
+- A setext heading's underline (a run of `=`, or of `-`, then only spaces and tabs, after at most 3 columns, in the same containers as a paragraph's last line) makes the paragraph a heading, which ends it: an empty item or one numbered 10 may start on the next line. A lone `-` under a paragraph is an underline, not an empty item.
 - A paragraph's lazy continuation line (one that does not start another block) keeps its containers open.
 - A fence inside a container ends when a line does not continue the container (no lazy lines in code). The diagram is then complete.
 - The body loses each line's container markers and indentation: `>`, the item's indentation, then the fence's own.
 - Text after a fence that closed inside a list item, while the item continues, loses the item's indentation (a block quote's `>` stays). Otherwise a paragraph indented 4 columns after the diagram, common in a nested list, would be read as an indented code block once it is a separate text part. Every other text part is the message's text as written.
 - At most 64 containers are open at once; a marker past that is text. This bounds the work on a hostile message (a line of 50,000 nested `- ` items, then 50,000 blank lines) to a constant per line.
 
-Not handled, and read as ordinary lines: HTML blocks (a fence inside `<pre>` or an HTML comment is still a fence), setext heading underlines (they cannot be fences, so this changes nothing), link reference definitions, and other extensions' containers (footnotes, admonitions, `:::` blocks).
+Not handled, and read as ordinary lines: HTML blocks (a fence inside `<pre>` or an HTML comment is still a fence), link reference definitions (so a paragraph of only definitions still takes a setext underline), and other extensions' containers (footnotes, admonitions, `:::` blocks).
 
 **Streaming.** With `isComplete` false:
 
